@@ -1,0 +1,360 @@
+#!/usr/bin/env python3
+"""Zero-dependency architecture boundary check for Python and Dart/Flutter projects.
+
+Usage:  python3 check_boundaries.py [path/to/architecture-rules.json]
+Config: see references/enforcement.md (same format as check-boundaries.mjs). Dart is used when the
+config says "language": "dart", or when the root has a pubspec.yaml and the config names no language.
+Exit code 1 on violations, so it can run in tests/CI.
+"""
+import ast
+import json
+import re
+import sys
+from pathlib import Path
+
+SKIP_DIRS = {"tests", "__pycache__", ".venv", "venv", "build", "dist"}
+DART_SKIP_DIRS = {"test", "integration_test", "test_driver", ".dart_tool", "build", "android", "ios", "macos",
+                  "linux", "windows", "web", ".fvm", ".pub-cache"}
+DART_DIRECTIVE = re.compile(r"^[ \t]*(import|export|part)[ \t]+(?!of\b)((?:['\"][^'\"]+['\"][^;]*?)+);", re.M | re.S)
+DART_URI = re.compile(r"['\"]([^'\"]+)['\"]")
+
+
+class DartDirective:
+    """One import/export/part URI in a Dart file (conditional imports yield one per URI)."""
+    def __init__(self, kind, uri, lineno):
+        self.kind, self.uri, self.lineno = kind, uri, lineno
+
+
+def find_cycles(graph):
+    cycles, state, stack = [], {}, []
+
+    def visit(n):
+        state[n] = 1
+        stack.append(n)
+        for m in sorted(graph.get(n, ())):
+            if state.get(m) == 1:
+                cycles.append(stack[stack.index(m):] + [m])
+            elif not state.get(m):
+                visit(m)
+        stack.pop()
+        state[n] = 2
+
+    for n in sorted(graph):
+        if not state.get(n):
+            visit(n)
+    return cycles
+
+
+def exported_names(tree):
+    """Names listed in __all__, or None if the module doesn't define it."""
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == "__all__" for t in node.targets):
+            try:
+                return set(ast.literal_eval(node.value))
+            except ValueError:
+                return None
+    return None
+
+
+# --- optional: level-1 diagram vs. code ------------------------------------
+NODE = re.compile(r'^([A-Za-z_][\w-]*)\s*(?:\[\[|\[\(|\(\[|\(\(|\[|\(|\{\{|\{|>)\s*"?`?([^\]\)\}"`]*)')
+ARROW = re.compile(r'\s*(-->|---|-\.->|==>|-\.-)\s*')
+SKIP_LINE = re.compile(r'^(flowchart|graph|subgraph|end\b|classDef|class |style |direction|linkStyle|click )')
+
+
+def level1_diagram(target):
+    files = sorted(p for p in target.rglob("*.md") if not SKIP_DIRS & set(p.parts)) if target.is_dir() else [target]
+    for f in files:
+        for body in re.findall(r"```mermaid\n(.*?)```", f.read_text(errors="ignore"), re.S):
+            if re.search(r"^\s*%%\s*arch:level-1\b", body, re.M):
+                return f, body
+    return None
+
+
+def parse_diagram(body):
+    labels, edges = {}, []
+
+    def note(tok):
+        t = re.sub(r":::\w+$", "", tok.strip())
+        m = NODE.match(t)
+        idm = m.group(1) if m else (re.match(r"^[A-Za-z_][\w-]*", t) or [None])[0]
+        if not idm:
+            return None
+        names = labels.setdefault(idm, {idm.lower()})
+        if m and m.group(2):
+            names.add(m.group(2).strip().rstrip("/").lower())
+        return idm
+
+    for line in body.splitlines():
+        line = line.strip()
+        if not line or line.startswith("%%") or SKIP_LINE.match(line):
+            continue
+        flat = re.sub(r"(-->|---|-\.->|==>|-\.-)\|[^|]*\|", r"\1", line)
+        flat = re.sub(r'--\s*"[^"]*"\s*-->', "-->", flat)
+        flat = re.sub(r'--\s+[^->"]+?\s+-->', "-->", flat)
+        flat = re.sub(r'-\.\s*"[^"]*"\s*\.->', "-.->", flat)
+        flat = re.sub(r'-\.\s+[^.>"]+?\s+\.->', "-.->", flat)
+        flat = re.sub(r'==\s*"[^"]*"\s*==>', "==>", flat)
+        parts = ARROW.split(flat)
+        if len(parts) == 1:
+            note(parts[0])
+            continue
+        for i in range(0, len(parts) - 2, 2):
+            a, b = note(parts[i]), note(parts[i + 2])
+            if a and b:
+                edges.append((a, b, "." in parts[i + 1]))
+    return labels, edges
+
+
+class Checker:
+    def __init__(self, cfg_path):
+        cfg = json.loads(Path(cfg_path).read_text())
+        self.cfg = cfg
+        self.root = (Path(cfg_path).resolve().parent / cfg.get("root", ".")).resolve()
+        self.mroot = Path(cfg["modulesRoot"]).parts
+        self.nested = cfg.get("nested", False)
+        lang = cfg.get("language") or ("dart" if (self.root / "pubspec.yaml").exists() else "python")
+        self.lang = lang
+        self.package = None
+        if lang == "dart":
+            m = re.search(r"^name:\s*([\w]+)", (self.root / "pubspec.yaml").read_text(), re.M) if (self.root / "pubspec.yaml").exists() else None
+            self.package = cfg.get("package") or (m.group(1) if m else None)
+        # Dart's convention is a barrel file named after the folder: lib/features/story/story.dart
+        self.entries = cfg.get("publicEntry", ["{module}.dart"] if lang == "dart" else ["__init__.py"])
+        self.layers = cfg.get("layers", ["domain", "application", "adapters"])  # inner -> outer; [] = boundaries only
+        self.inner = self.layers[0] if self.layers else None
+        self.outer = self.layers[-1] if self.layers else None
+        self.private = set(cfg.get("privateLayers", self.layers[-1:]))  # a public entry must not re-export these
+        self.forbidden = [re.compile(p) for p in cfg.get("domainForbidden", [])]
+        self.allowed = cfg.get("allowedDependencies")
+        self.shared = [dict(s, parts=Path(s["path"]).parts) for s in cfg.get("shared", [])]
+        self.comp_roots = {Path(c).as_posix() for c in cfg.get("compositionRoots", [])}
+        w = cfg.get("wiringEntry")
+        self.wiring = w.rsplit(".", 1)[0] if w else None
+        self.violations = []
+        self.group_graph, self.module_graph = {}, {}
+
+    # --- locating files -------------------------------------------------
+    def locate(self, rel_parts):
+        """{group, module, key, rest} for a path relative to root, or None outside modulesRoot."""
+        n = len(self.mroot)
+        if tuple(rel_parts[:n]) != tuple(self.mroot) or self.shared_of(rel_parts):
+            return None  # outside modulesRoot, or shared code living inside it
+        parts = list(rel_parts[n:])
+        if not self.nested:
+            return dict(group=None, module=parts[0], key=parts[0], rest=parts[1:]) if len(parts) > 1 else None
+        if len(parts) < 2:
+            return None
+        if len(parts) == 2:  # group-level file, e.g. the group facade
+            return dict(group=parts[0], module=None, key=parts[0], rest=parts[1:])
+        return dict(group=parts[0], module=parts[1], key=f"{parts[0]}/{parts[1]}", rest=parts[2:])
+
+    def layer_of(self, loc):
+        if not loc or not loc["module"]:
+            return None
+        return next((l for l in self.layers if l in loc["rest"][:-1]), None)
+
+    def is_entry(self, name, folder=None):
+        return any(name == e.replace("{module}", folder or "") if "{module}" in e else name == e for e in self.entries)
+
+    def is_wiring(self, name):
+        return self.wiring is not None and name.rsplit(".", 1)[0] == self.wiring
+
+    def shared_of(self, rel_parts):
+        return next((s for s in self.shared if tuple(rel_parts[:len(s["parts"])]) == s["parts"]), None)
+
+    # --- import resolution ----------------------------------------------
+    def resolve(self, src_file, node):
+        """[(target path relative to root or None, raw name)] for an import node."""
+        results = []
+        if isinstance(node, ast.Import):
+            results = [(a.name, a.name) for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            base = node.module or ""
+            if node.level:
+                pkg = src_file.parent
+                for _ in range(node.level - 1):
+                    pkg = pkg.parent
+                dotted = ".".join(list(pkg.relative_to(self.root).parts) + ([base] if base else []))
+            else:
+                dotted = base
+            results.append((dotted, ("." * node.level) + base))
+            for a in node.names:  # `from pkg import sub` may import a submodule
+                results.append((f"{dotted}.{a.name}" if dotted else a.name, None))
+        out = []
+        for dotted, raw in results:
+            p = self.root.joinpath(*dotted.split("."))
+            if p.with_suffix(".py").exists():
+                out.append((p.with_suffix(".py").relative_to(self.root), raw or dotted))
+            elif (p / "__init__.py").exists():
+                out.append(((p / "__init__.py").relative_to(self.root), raw or dotted))
+            elif raw is not None:
+                out.append((None, raw))
+        return out
+
+    def dart_directives(self, f):
+        text = f.read_text(errors="ignore")
+        code = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
+        code = re.sub(r"//[^\n]*", "", code)
+        out = []
+        for m in DART_DIRECTIVE.finditer(code):
+            line = code.count("\n", 0, m.start(2)) + 1
+            out += [DartDirective(m.group(1), u, line) for u in DART_URI.findall(m.group(2))]
+        return out
+
+    def resolve_dart(self, src_file, d):
+        """(target path relative to root or None, raw uri) for a Dart directive."""
+        uri = d.uri
+        own = f"package:{self.package}/" if self.package else None
+        if own and uri.startswith(own):
+            p = self.root / "lib" / uri[len(own):]
+        elif ":" in uri.split("/")[0]:  # dart:, package: of another package, http:
+            return (None, uri)
+        else:
+            p = (src_file.parent / uri).resolve()
+        try:
+            return (p.relative_to(self.root), uri) if p.exists() else (None, uri)
+        except ValueError:
+            return (None, uri)
+
+    # --- rules ------------------------------------------------------------
+    def report(self, where, msg):
+        self.violations.append(f"{where}: {msg}")
+
+    def check_allowed(self, where, level, frm, to):
+        if self.allowed is not None and to not in self.allowed.get(frm, []):
+            self.report(where, f"{level} dependency {frm} -> {to} not in allowedDependencies")
+
+    def check_file(self, f):
+        rel = f.relative_to(self.root)
+        src = self.locate(rel.parts)
+        src_layer = self.layer_of(src)
+        src_module_entry = bool(src and src["module"] and len(src["rest"]) == 1 and self.is_entry(src["rest"][0], src["module"]))
+        src_group_facade = bool(self.nested and src and not src["module"] and self.is_entry(src["rest"][0], src["group"]))
+        src_shared = self.shared_of(rel.parts)
+        comp = rel.as_posix() in self.comp_roots
+        if src and src["module"]:
+            self.module_graph.setdefault(src["key"], set())
+        if self.nested and src:
+            self.group_graph.setdefault(src["group"], set())
+        if self.lang == "dart":
+            items = [(d, [self.resolve_dart(f, d)]) for d in self.dart_directives(f)]
+            exports = None
+        else:
+            try:
+                tree = ast.parse(f.read_text(), str(f))
+            except SyntaxError as e:
+                self.report(rel, f"cannot parse ({e.msg})")
+                return
+            exports = exported_names(tree) if src_module_entry else None
+            items = [(n, self.resolve(f, n)) for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom))]
+
+        for node, targets in items:
+            for target, raw in targets:
+                where = f"{rel}:{node.lineno}"
+                if target is None:  # external import
+                    if src_layer and src_layer == self.inner and any(p.search(raw) for p in self.forbidden):
+                        self.report(where, f"{self.inner}/ imports technical library '{raw}'")
+                    continue
+                tgt = self.locate(target.parts)
+                tgt_shared = self.shared_of(target.parts)
+                if src_shared and not src_shared.get("mayImportModules") and tgt:
+                    self.report(where, f"shared code ({src_shared['path']}) imports '{tgt['key']}'")
+                if src_layer and src_layer == self.inner and tgt_shared and not tgt_shared.get("domainMayImport"):
+                    self.report(where, f"{self.inner}/ imports shared technical code ({tgt_shared['path']}); pass it in through a port")
+                if not src or not tgt:
+                    continue
+                self.check_edge(where, node, src, tgt, src_layer, src_module_entry, src_group_facade, exports, comp)
+
+    def check_edge(self, where, node, src, tgt, src_layer, src_module_entry, src_group_facade, exports, comp):
+        rest = tgt["rest"]
+        single = len(rest) == 1
+        if self.nested and src["group"] != tgt["group"]:
+            self.group_graph.setdefault(src["group"], set()).add(tgt["group"])
+            facade = not tgt["module"] and single and self.is_entry(rest[0], tgt["group"])
+            wiring = not tgt["module"] and single and self.is_wiring(rest[0])
+            if wiring and not comp:
+                self.report(where, f"only composition roots may import {tgt['group']}/{self.cfg['wiringEntry']}")
+            elif not facade and not wiring:
+                inner = "/".join(([tgt["module"]] if tgt["module"] else []) + rest)
+                self.report(where, f"imports inside group '{tgt['group']}' ({inner}); use the group facade")
+            self.check_allowed(where, "group", src["group"], tgt["group"])
+            return
+        if tgt["module"] and src["module"] != tgt["module"]:
+            if src["module"]:
+                self.module_graph.setdefault(src["key"], set()).add(tgt["key"])
+                self.check_allowed(where, "module", src["key"], tgt["module"] if self.nested else tgt["key"])
+            entry = single and self.is_entry(rest[0], tgt["module"])
+            wiring = single and self.is_wiring(rest[0])
+            if wiring and not comp:
+                self.report(where, f"only composition roots may import {tgt['key']}/{self.cfg['wiringEntry']}")
+            elif not entry and not wiring:
+                who = "group facade exposes" if src_group_facade else "imports"
+                self.report(where, f"{who} internals of '{tgt['key']}' ({'/'.join(rest)}); use its public entry")
+            return
+        if self.nested and src["module"] and not tgt["module"]:
+            self.report(where, f"module imports its own group's '{'/'.join(rest)}'; import the sibling module's entry instead")
+            return
+        if src["module"] and src["module"] == tgt["module"]:
+            tgt_layer = self.layer_of(tgt)
+            if src_layer and tgt_layer and self.layers.index(tgt_layer) > self.layers.index(src_layer):
+                self.report(where, f"{src_layer}/ imports outer layer {tgt_layer}/")
+            # importing adapters to wire them is fine; re-exporting them (__all__, Dart `export`) is not
+            if self.lang == "dart":
+                if src_module_entry and tgt_layer in self.private and node.kind == "export":
+                    self.report(where, f"public entry exports adapter file {'/'.join(rest)}; keep adapters private")
+            elif src_module_entry and tgt_layer in self.private and exports and isinstance(node, ast.ImportFrom):
+                leaked = sorted(exports & {a.asname or a.name for a in node.names})
+                if leaked:
+                    self.report(where, f"public entry exports adapter(s) {leaked}; keep adapters private")
+
+    def check_diagram(self):
+        found = level1_diagram(self.root / self.cfg["diagram"])
+        if not found:
+            self.violations.append(f"diagram: no Mermaid block marked '%% arch:level-1' in {self.cfg['diagram']}")
+            return
+        f, body = found
+        where = f"{f.relative_to(self.root)} (level-1 diagram)"
+        labels, edges = parse_diagram(body)
+        graph = self.group_graph if self.nested else self.module_graph
+        blocks = sorted(graph)
+        node_of = {b: i for i, names in labels.items() for b in blocks if b.lower() in names}
+        block_of = {i: b for b, i in node_of.items()}
+        for b in blocks:
+            if b not in node_of:
+                self.violations.append(f"{where}: block '{b}' exists in code but not in the diagram")
+
+        def shown(a, b):
+            return any((block_of.get(x) == a and block_of.get(y) == b) or (d and block_of.get(x) == b and block_of.get(y) == a)
+                       for x, y, d in edges)
+        for a in sorted(graph):
+            for b in sorted(graph[a]):
+                if a in node_of and b in node_of and not shown(a, b):
+                    self.violations.append(f"{where}: code depends {a} -> {b}, the diagram doesn't show it")
+        if self.allowed is not None:
+            for x, y, dashed in edges:
+                a, b = block_of.get(x), block_of.get(y)
+                if a and b and not dashed and b not in self.allowed.get(a, []):
+                    self.violations.append(f"{where}: diagram shows {a} -> {b}, allowedDependencies doesn't allow it")
+
+    def run(self):
+        pattern, skip = ("*.dart", DART_SKIP_DIRS) if self.lang == "dart" else ("*.py", SKIP_DIRS)
+        for f in sorted(self.root.rglob(pattern)):
+            if not skip & set(f.relative_to(self.root).parts):
+                self.check_file(f)
+        if self.nested:
+            for c in find_cycles(self.group_graph):
+                self.violations.append("group cycle: " + " -> ".join(c))
+        for c in find_cycles(self.module_graph):
+            self.violations.append("module cycle: " + " -> ".join(c))
+        if self.cfg.get("diagram"):
+            self.check_diagram()
+        for v in self.violations:
+            print("ARCH VIOLATION", v)
+        scope = (f"{len(self.group_graph)} group(s), " if self.nested else "") + f"{len(self.module_graph)} module(s)"
+        print(f"{len(self.violations)} violation(s) across {scope}")
+        return 1 if self.violations else 0
+
+
+if __name__ == "__main__":
+    sys.exit(Checker(sys.argv[1] if len(sys.argv) > 1 else "architecture-rules.json").run())

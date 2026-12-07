@@ -1,0 +1,20 @@
+{
+  "language": "dart",
+  "modulesRoot": "lib/features",
+  "layers": ["domain", "data", "presentation"],
+  "privateLayers": ["data"],
+  "domainForbidden": [
+    "^package:(flutter|flutter_riverpod|riverpod|hooks_riverpod|drift|drift_flutter|sqlite3|http|dio|flame|flutter_tts|speech_to_text|opencv_dart|image_picker|flutter_secure_storage|path_provider|go_router)/",
+    "^dart:(io|ui|html)$"
+  ],
+  "allowedDependencies": {
+    "ai": [],
+    "story_script": [],
+    "drawings": ["ai"],
+    "theater": ["story_script"],
+    "stories": ["story_script", "drawings", "theater", "ai"]
+  },
+  "shared": [{ "path": "lib/core" }],
+  "compositionRoots": ["lib/main.dart", "lib/app/app.dart"],
+  "diagram": "docs/architecture/architecture.md"
+}
