@@ -23,7 +23,7 @@ paper-puppet show with captions and on-device voices. Parent and kid use it toge
 
 | # | Quality | Scenario | How it's checked |
 |---|---|---|---|
-| 1 | Kids' privacy | Without parent consent, scanning a drawing makes no network request. With consent, the only outbound request carries the cropped paper image, `provider.data_collection: "deny"`, and nothing about it is logged. | `ai_access` tests against a fake HTTP server; only `ai_access/data` may talk to the network (boundary check + a network-import guard, see §11) |
+| 1 | Kids' privacy | Without parent consent, scanning a drawing makes no network request. With consent, the only outbound request carries the cropped paper image, `provider.data_collection: "deny"`, and nothing about it is logged. | `ai_access` tests against a fake HTTP server; only `ai_access/data` may talk to the network (`test/architecture/network_guard_test.dart`) |
 | 2 | Robust story model | A script from the LLM, a user edit, an imported `.story` file or an older storage version is decoded (and migrated) into the model and validated before the theater sees it. Invalid input leads to repair or a friendly error, never a crash on stage. | validation tests in `story_script`; codec fixtures (good, bad, old versions) in `stories` |
 | 3 | Swappable AI per task | Moving one task (naming figures or writing stories) from OpenRouter to an own server or an on-device model means a new adapter of that task's port, or a provider change in `ai_access`; no domain code changes. | review; domains depend only on their ports |
 | 4 | Local-first, for phones and tablets | Scanning, cutting out, editing and playing saved stories work in airplane mode; every screen works on phone and tablet sizes. | manual airplane-mode run; widget/golden tests at phone and tablet sizes |
@@ -147,8 +147,6 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   validation in `story_script`, one repair round-trip, then a clear error (ADR-0003, ADR-0005).
 - **Voice and motion sync** depends on TTS completion events, which differ between Android and iOS: the timeline runner
   waits on a `Voice` port and is tested with a fake.
-- **No network guard yet:** the rule "only `ai_access/data` talks to the network" is not machine-checked; add a test that
-  fails when `package:http` (or `dart:io` HTTP) is imported outside `ai_access/data` (TASKS.md).
 - **`stories` is the busiest module** (depends on four others). Seam if it grows: split `.story` sharing into its own module.
 
 ## 12. Glossary

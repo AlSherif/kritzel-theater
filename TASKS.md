@@ -5,30 +5,35 @@ the right milestone. Keep it short: one line per task.
 
 ## Now / before M0
 - [x] Rename folder `agpl-mobile-app` → `kritzel-theater`
-- [ ] Decide GitHub repo visibility (private until domains are registered, or public as in Q13)
-- [ ] Register domains: `kritzeltheater.app` (main), `kritzeltheater.com` (Cloudflare), `kritzeltheater.de` + `kritzel-theater.de` (INWX/Namecheap)
+- [x] Decide GitHub repo visibility: public (Q13, confirmed 2026-12-07)
+- [x] Register `kritzeltheater.app` (main)
+- [ ] Register the redirect domains: `kritzeltheater.com` (Cloudflare), `kritzeltheater.de` + `kritzel-theater.de` (INWX/Namecheap)
 - [ ] Trademark search: DPMAregister, EUIPO/TMview, classes 9/41/42
 - [ ] Search App Store + Play Store for the name
-- [ ] Pick a CLA (text + CLA bot) before the first outside PR
+- [x] Pick a CLA (text + CLA bot) before the first outside PR: Harmony CLA in `cla/`, CLA Assistant Lite
+- [ ] Lawyer review of the CLA (outbound "no commitment" + statement of intent in `CONTRIBUTING.md`)
+- [ ] Set up `hello@kritzeltheater.app` (Cloudflare Email Routing)
 
 ## Foundation (before M0 coding)
 - [x] `git init` locally (no remote yet) and commit the planning files (`CLAUDE.md`, `TASKS.md`, `FIRST_DRAFT.md`, `BRAINSTORM.md`)
 - [x] Architecture design with `isaqb-software-architect` (input: `FIRST_DRAFT.md`): module layout as an ADR, `docs/` bundle with architecture document and ADRs, lean scaffold, boundary check, "Project specifics" in `CLAUDE.md`
-- [ ] Install the Flutter SDK (owner), when the scaffold or the first tests need it
+- [x] Install the Flutter SDK (owner), when the scaffold or the first tests need it
 - [x] Owner review of ADR-0002 to ADR-0005 (`docs/architecture/adr/`); set them to accepted or change them
 - [x] Decide: hand-written OpenRouter client vs. the CLAUDE.md "generated clients" rule (ADR-0005)
 - [x] Decide: naming sends the cropped paper area (Q7), not "the photo" (FIRST_DRAFT decision 2); align the wording
 - [x] Validate the docs bundle with the `validate` skill (`.venv` with PyYAML)
 
 ## M0 Setup
-- [ ] Create the GitHub repo and push (after the visibility decision)
-- [ ] `flutter create --platforms android,ios .` in the existing scaffold (keeps `lib/`, adds platform folders)
-- [ ] AGPL-3.0 `LICENSE` + SPDX headers
-- [ ] Lints (`analysis_options.yaml`)
-- [ ] GitHub Actions: `flutter analyze`, `flutter test`, `python3 scripts/check_boundaries.py`, license/dependency check
-- [ ] Network guard test: fail when `package:http` / `dart:io` HTTP is imported outside `ai_access/data`
-- [ ] i18n setup (DE + EN)
-- [ ] Fill in "Build & test" in `CLAUDE.md`
+- [ ] Create the public GitHub repo and push; enable secret scanning + push protection, Dependabot, private vulnerability reporting, `main` ruleset with required checks; create the `cla-signatures` branch
+- [x] `flutter create --platforms android,ios .` in the existing scaffold (app id `app.kritzeltheater.kritzel_theater`)
+- [x] AGPL-3.0 `LICENSE` + SPDX headers (`scripts/check_spdx.py`)
+- [x] Lints (`analysis_options.yaml`, flutter_lints)
+- [x] GitHub Actions: format, `flutter analyze`, `flutter test`, boundary check, SPDX check
+- [ ] Dependency licence check in CI (e.g. `very_good packages check licenses`)
+- [x] Network guard test: fail when `package:http` / `dart:io` HTTP is imported outside `ai_access/data`
+- [x] i18n setup (DE + EN)
+- [x] Fill in "Build & test" in `CLAUDE.md`
+- [x] README, CONTRIBUTING (CLA), SECURITY, Dependabot, CLA workflow
 - [ ] Update `BRAINSTORM.md` with the decisions from `FIRST_DRAFT.md`
 
 ## M1 Script + player (no AI)
