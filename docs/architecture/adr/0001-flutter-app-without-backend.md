@@ -28,5 +28,5 @@ deployable: the app. Code is a modular monolith (ADR-0002).
 ## Consequences
 - No server operations; everything except AI calls works offline.
 - OpenRouter onboarding is a hurdle for families; acceptable for the private beta (Q9).
-- A backend (proxy, hosted tier, own GPU models) can be added later behind the `ai` module (ADR-0005) without touching the others.
+- A backend (proxy, hosted tier, own GPU models) can be added later behind the `ai_access` module (ADR-0005) without touching the others.
 - Revisit when the hosted tier (Q3) or own-server models from the evaluations become real.

@@ -26,13 +26,14 @@ the right milestone. Keep it short: one line per task.
 - [ ] AGPL-3.0 `LICENSE` + SPDX headers
 - [ ] Lints (`analysis_options.yaml`)
 - [ ] GitHub Actions: `flutter analyze`, `flutter test`, `python3 scripts/check_boundaries.py`, license/dependency check
-- [ ] Network guard test: fail when `package:http` / `dart:io` HTTP is imported outside `ai/data`
+- [ ] Network guard test: fail when `package:http` / `dart:io` HTTP is imported outside `ai_access/data`
 - [ ] i18n setup (DE + EN)
 - [ ] Fill in "Build & test" in `CLAUDE.md`
 - [ ] Update `BRAINSTORM.md` with the decisions from `FIRST_DRAFT.md`
 
 ## M1 Script + player (no AI)
-- [ ] Story script JSON schema v1 (scenes, cast, timeline steps, caps from Q8) + validator + good/bad fixtures
+- [ ] Script model in `story_script` (cast, scenes, sealed timeline steps, media references) + validation (caps from Q8, role references)
+- [ ] `Story` + sealed `StoryContent` (`ScriptedStory`) in `stories`; storage format v1 codec + JSON Schema + good/bad fixtures
 - [ ] Hand-written sample script with placeholder sprites
 - [ ] Flame player: enter/exit, move, bounce/wiggle/spin/flip/scale, scene change, captions
 - [ ] Timeline runner synced to `flutter_tts` (unit tests with a fake TTS)
@@ -52,7 +53,7 @@ the right milestone. Keep it short: one line per task.
 
 ## M4 Story generation
 - [ ] Prompt screen: text + mic (on-device speech-to-text, DE/EN) + simple script mode
-- [ ] LLM → validated script, auto-repair / re-ask on errors
+- [ ] `ScriptAuthor` port + LLM adapter (own LLM format and schema) → validated script, auto-repair / re-ask on errors
 - [ ] Regenerate story or one scene, edit line text, swap figure↔role
 
 ## M5 Family polish + private beta

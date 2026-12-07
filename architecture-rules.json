@@ -8,11 +8,11 @@
     "^dart:(io|ui|html)$"
   ],
   "allowedDependencies": {
-    "ai": [],
+    "ai_access": [],
     "story_script": [],
-    "drawings": ["ai"],
+    "drawings": ["ai_access"],
     "theater": ["story_script"],
-    "stories": ["story_script", "drawings", "theater", "ai"]
+    "stories": ["story_script", "drawings", "theater", "ai_access"]
   },
   "shared": [{ "path": "lib/core" }],
   "compositionRoots": ["lib/main.dart", "lib/app/app.dart"],

@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/// A story script: cast plus scenes, versioned.
+/// A story script: cast plus scenes.
 ///
 /// Thin first slice to show the module pattern. The full model (backgrounds, actor placement,
-/// timeline steps, voices), its JSON Schema and JSON mapping come with M1.
+/// sealed timeline steps, media references) comes with M1. The model knows no wire format:
+/// JSON formats and their versions are serializers in `stories` (ADR-0003).
 class StoryScript {
-  const StoryScript({required this.version, required this.cast, required this.scenes});
-
-  /// Format version. Bumped on every change to the format (ADR-0003).
-  final int version;
+  const StoryScript({required this.cast, required this.scenes});
 
   /// Characters that appear in the story. The narrator is not a cast member.
   final List<CastMember> cast;

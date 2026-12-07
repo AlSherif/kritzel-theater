@@ -1,7 +1,7 @@
 # Modules
 
-* [story_script](story_script.md) - defines, validates and migrates the versioned story script format.
+* [story_script](story_script.md) - the story script model and its validation, pure Dart.
 * [theater](theater.md) - performs a story script as a paper-puppet show.
 * [drawings](drawings.md) - turns drawing photos into named, cut-out figures and keeps them.
-* [stories](stories.md) - writes, edits, keeps, shares and plays stories.
-* [ai](ai.md) - OpenRouter connection and the only way off the device for AI requests.
+* [stories](stories.md) - writes, edits, keeps, shares and plays stories; owns Story and the story formats.
+* [ai_access](ai_access.md) - access and privacy gate for AI providers: connection, consent, policy.

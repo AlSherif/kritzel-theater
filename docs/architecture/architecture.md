@@ -4,7 +4,7 @@ title: Kritzel-Theater architecture
 description: Lean arc42 description of Kritzel-Theater, covering goals, constraints, context, solution strategy, building blocks, crosscutting rules, decisions, risks and glossary.
 tags: [architecture, arc42]
 status: draft
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T17:45:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T19:30:00Z }
 sources:
   - id: first-draft
     resource: repository root, FIRST_DRAFT.md
@@ -24,9 +24,9 @@ paper-puppet show with captions and on-device voices. Parent and kid use it toge
 
 | # | Quality | Scenario | How it's checked |
 |---|---|---|---|
-| 1 | Kids' privacy | Without parent consent, scanning a drawing makes no network request. With consent, the only outbound request carries the cropped paper image, `provider.data_collection: "deny"`, and nothing about it is logged. | `ai` tests against a fake HTTP server; only `ai/data` may talk to the network (boundary check + a network-import guard, see §11) |
-| 2 | Robust story contract | A script from the LLM, a user edit, an imported `.story` file or an older format version is validated (and migrated) before the theater sees it. Invalid input leads to repair or a friendly error, never a crash on stage. | fixture tests in `story_script` (good, bad, old versions) |
-| 3 | Swappable AI per task | Moving one task (naming figures or writing stories) from OpenRouter to an own server or an on-device model changes only `ai/data` and wiring. | review; boundary check keeps providers inside `ai` |
+| 1 | Kids' privacy | Without parent consent, scanning a drawing makes no network request. With consent, the only outbound request carries the cropped paper image, `provider.data_collection: "deny"`, and nothing about it is logged. | `ai_access` tests against a fake HTTP server; only `ai_access/data` may talk to the network (boundary check + a network-import guard, see §11) |
+| 2 | Robust story model | A script from the LLM, a user edit, an imported `.story` file or an older storage version is decoded (and migrated) into the model and validated before the theater sees it. Invalid input leads to repair or a friendly error, never a crash on stage. | validation tests in `story_script`; codec fixtures (good, bad, old versions) in `stories` |
+| 3 | Swappable AI per task | Moving one task (naming figures or writing stories) from OpenRouter to an own server or an on-device model means a new adapter of that task's port, or a provider change in `ai_access`; no domain code changes. | review; domains depend only on their ports |
 | 4 | Local-first, for phones and tablets | Scanning, cutting out, editing and playing saved stories work in airplane mode; every screen works on phone and tablet sizes. | manual airplane-mode run; widget/golden tests at phone and tablet sizes |
 
 ## 2. Constraints
@@ -50,32 +50,35 @@ flowchart LR
 
 | External system | Purpose | Protocol / format |
 |---|---|---|
-| OpenRouter | Connect account (OAuth PKCE returns a user API key); vision model names figures; text model writes scripts | HTTPS, OpenAI-compatible chat completions with JSON-schema output (ADR-0005) |
+| OpenRouter | Connect account (OAuth PKCE returns a user API key); vision model names figures; text model writes scripts | HTTPS, OpenAI-compatible chat completions with JSON-schema output, hand-written client (ADR-0005) |
 | Device platform | Camera and photo picker, text-to-speech, speech-to-text, Keychain/Keystore for the key, share sheet | Flutter plugins |
-| Other families | Receive and import shared stories | `.story` file: zip with the script JSON and figure PNGs (ADR-0003) |
+| Other families | Receive and import shared stories | `.story` file: zip with the story in the versioned storage format, figure PNGs and attachments (ADR-0003) |
 | Source repository | AGPL "Source code" link in About | browser link |
 
-The app offers no API to other processes. Its only file format crossing devices is `.story`, whose contract is the story script JSON Schema.
+The app offers no API to other processes. Its only file format crossing devices is `.story`, whose contract is the versioned storage format owned by `stories` (documented by a JSON Schema per version).
 
 ## 4. Solution strategy
 - **One Flutter app, a modular monolith** (ADR-0001): no backend; the deployable is the app on Android and iOS.
 - **Feature modules by domain, Flutter's layers inside** (ADR-0002): `lib/features/<module>/` with `domain/` (pure Dart),
   `data/` (repositories, drift, plugins, HTTP; private) and `presentation/` (widgets, Riverpod providers). One barrel file
   `<module>.dart` per module is its public API. Riverpod for state and wiring, `go_router` for navigation (cheap to change, no ADR).
-- **The story script is the central contract** (ADR-0003), owned by the pure `story_script` module: schema-first JSON,
-  versioned, validated and migrated in one place. The theater depends on it and on nothing else.
+- **The story model comes first** (ADR-0003): the pure `story_script` module owns the script model and its validation;
+  `stories` owns `Story` (metadata plus a sealed `StoryContent`, v1 only `ScriptedStory`). Every JSON format (storage and
+  `.story`, the LLM format) is a serializer in `stories/data`. New ways to perform a story extend the theater (voice
+  sources, renderers), not the model. The theater depends on `story_script` and nothing else.
 - **Each module owns its data** (ADR-0004): its own drift database and file folder; other modules refer to its data by id.
-- **One gate off the device** (ADR-0005): only `ai` talks to AI providers and enforces consent, `data_collection: deny`,
-  kid-safe prompting and output checks; consumers express *what* they need through their own small ports.
+- **AI behind adapters, one gate off the device** (ADR-0005): domains declare ports (`ScriptAuthor`, `FigureNamer`),
+  implemented by adapters in the consuming module's `data/`. Every adapter that calls a provider goes through
+  `ai_access`, which owns connection and consent and enforces `data_collection: deny`, kid-safe prompting and output checks.
 - Quality goals: 1 and 3 by ADR-0005; 2 by ADR-0003; 4 by on-device CV/TTS/STT and local storage (ADR-0004).
 
 | Subdomain | Type | Module |
 |---|---|---|
-| Story format and validation | core | `story_script` |
+| Story script model and validation | core | `story_script` |
 | Puppet performance | core | `theater` |
 | Figure extraction from drawings | core | `drawings` |
 | Story writing, editing, keeping, sharing | supporting | `stories` |
-| AI access and privacy gate | generic (behind a policy) | `ai` |
+| AI access and privacy gate | generic (behind a policy) | `ai_access` |
 
 ## 5. Building block view
 ### Level 1
@@ -88,16 +91,16 @@ flowchart LR
     drawings[drawings]
     theater[theater]
     story_script[story_script]
-    ai[ai]
+    ai_access[ai_access]
   end
   shell -- "routes, wiring, settings" --> stories
-  stories -- "validate, migrate" --> story_script
+  stories -- "script model, validate" --> story_script
   stories -- "cast figures, sprites, import/export" --> drawings
   stories -- "play" --> theater
-  stories -- "write script" --> ai
-  drawings -- "name figures" --> ai
+  stories -- "LLM adapter: write script" --> ai_access
+  drawings -- "LLM adapter: name figures" --> ai_access
   theater -- "read script" --> story_script
-  ai -- "chat + vision, OAuth PKCE" --> openrouter[[OpenRouter]]
+  ai_access -- "chat + vision, OAuth PKCE" --> openrouter[[OpenRouter]]
   drawings -- "camera, photos" --> device[[Device platform]]
   theater -- "text-to-speech" --> device
 ```
@@ -107,11 +110,11 @@ it uses no module.
 
 | Block | Responsibility (one sentence) | Owns data | Public interface |
 |---|---|---|---|
-| [`story_script`](../modules/story_script.md) | Defines, validates and migrates the versioned story script format. | JSON Schema and fixtures (no runtime data) | `story_script.dart`: script model, `checkLimits`, later parse/validate/migrate |
+| [`story_script`](../modules/story_script.md) | Defines the story script model and validates scripts (no wire format). | none | `story_script.dart`: script model, `checkLimits`, later sealed steps and full validation |
 | [`theater`](../modules/theater.md) | Performs a story script as a paper-puppet show with captions and voices. | none | `theater.dart`: theater screen taking a script and a sprite loader |
 | [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and keeps them. | drawings, figure sprites and masks, names, kinds | `drawings.dart`: scan/review screens, figure lookup, sprite bytes, figure import |
-| [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories. | saved stories (script JSON, title, dates) | `stories.dart`: story screens, story list |
-| [`ai`](../modules/ai.md) | Connects the parent's OpenRouter account and is the only way off the device for AI requests. | API key (secure storage), consent, model per task | `ai.dart`: AI gateway (structured completion per task), connect and consent screens |
+| [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories; owns `Story` and the story formats. | stories with metadata, scripts in the storage format, attachments | `stories.dart`: story screens, story list |
+| [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per task | `ai_access.dart`: structured completion per task, connect and consent screens |
 | `app shell` (`lib/app`, `lib/main.dart`) | Composition root: router, home, settings hub, about, wiring. | app settings (language) | none |
 | `core` (`lib/core`) | Technical helpers without business rules: storage paths, theme, l10n, parent gate. | none | imported directly |
 
@@ -122,7 +125,7 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 
 ## 8. Crosscutting concepts
 - **Privacy and logging:** no logging, crash reporting or analytics of images, prompts, names or story text in any module.
-  Network access to AI providers exists only in `ai/data` (ADR-0005).
+  Network access to AI providers exists only in `ai_access/data` (ADR-0005).
 - **Language:** every user-facing string comes from l10n (German + English, `lib/core`); the story language follows the app language.
 - **Phone and tablet:** layouts adapt by width (one column on phones, side by side on tablets); the stage keeps a fixed
   aspect ratio with letterboxing; touch targets are large enough for kids.
@@ -133,20 +136,20 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 ## 9. Architecture decisions
 - [ADR-0001](adr/0001-flutter-app-without-backend.md): one Flutter app without own backend; given stack.
 - [ADR-0002](adr/0002-module-layout.md): feature modules by domain, Flutter layers inside, barrel files, boundary check.
-- [ADR-0003](adr/0003-story-script-contract.md): schema-first, versioned story script owned by `story_script`.
+- [ADR-0003](adr/0003-story-model-first.md): story model first (sealed `StoryContent`, script model in `story_script`), serializers as adapters.
 - [ADR-0004](adr/0004-data-ownership.md): one drift database and file folder per module, references by id.
-- [ADR-0005](adr/0005-ai-gateway.md): all AI traffic through the `ai` module; hand-written OpenRouter client.
+- [ADR-0005](adr/0005-ai-behind-adapters.md): AI behind adapters, `ai_access` as the privacy gate; hand-written OpenRouter client.
 
 ## 11. Risks and technical debt
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask
   editing; the `Segmenter` port keeps a better segmenter (Apple Vision, MobileSAM) a drop-in for `drawings/data`.
 - **opencv_dart app size and build complexity** on both platforms: measure in M2; fall back to a smaller CV subset if needed.
-- **LLM output reliability** (invalid JSON, broken caps, unsafe text): schema-constrained output, validation, one repair
-  round-trip, then a clear error (ADR-0003, ADR-0005).
+- **LLM output reliability** (invalid JSON, broken caps, unsafe text): schema-constrained output in the LLM format,
+  validation in `story_script`, one repair round-trip, then a clear error (ADR-0003, ADR-0005).
 - **Voice and motion sync** depends on TTS completion events, which differ between Android and iOS: the timeline runner
   waits on a `Voice` port and is tested with a fake.
-- **No network guard yet:** the rule "only `ai/data` talks to the network" is not machine-checked; add a test that fails
-  when `package:http` (or `dart:io` HTTP) is imported outside `ai/data` (TASKS.md).
+- **No network guard yet:** the rule "only `ai_access/data` talks to the network" is not machine-checked; add a test that
+  fails when `package:http` (or `dart:io` HTTP) is imported outside `ai_access/data` (TASKS.md).
 - **`stories` is the busiest module** (depends on four others). Seam if it grows: split `.story` sharing into its own module.
 
 ## 12. Glossary
@@ -157,8 +160,11 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 | Figure | A confirmed cut-out with a sprite (transparent PNG), mask, kind and name, kept in the library (`drawings`). |
 | Cast member / role | A part in one story, played by a figure; refers to it by id (`story_script`). |
 | Narrator | The voice telling the story; not a cast member. |
-| Script | The versioned JSON document describing cast, scenes and timeline (`story_script`). |
-| Story | A saved script plus title and dates, which the family can edit, play and share (`stories`). |
+| Script | Cast, scenes and timeline of a scripted story, as a Dart model (`story_script`). |
+| Story | What the family keeps, plays and shares: metadata (title, dates, figures, tags) plus content (`stories`). |
+| Story content | The sealed part that varies by kind: v1 only `ScriptedStory`; later e.g. `UploadedVideo`. |
+| Attachment | A media file on a step or scene, e.g. a recorded line or a rendered scene video; not a story kind. |
+| Storage format | The versioned JSON of a story in the database and in `.story` files, with migrations (`stories`). |
 | Line | One `say` step: text spoken by a cast member or the narrator. |
 | Stage | The theater's Flame canvas on which a script is performed. |
 

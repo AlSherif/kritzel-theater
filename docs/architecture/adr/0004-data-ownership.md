@@ -22,7 +22,7 @@ one shared place and invites cross-module joins.
 
 ## Decision
 Option 1. `drawings` owns `drawings.sqlite` and `<app documents>/drawings/` (cropped drawings, sprite PNGs, masks);
-`stories` owns `stories.sqlite` (script JSON, title, dates). `ai` keeps its key in secure storage and its settings
+`stories` owns `stories.sqlite` (script JSON, title, dates). `ai_access` keeps its key in secure storage and its settings
 (consent, models) in its own small store. `lib/core` only provides the helper that locates the app's storage folders.
 Other modules refer to owned data by id (`FigureRef`) and ask the owner through its barrel file.
 
