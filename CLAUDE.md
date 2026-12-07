@@ -71,7 +71,7 @@ how to run on emulator/simulator. The boundary check and test command are also l
 
 ## Project specifics
 <!-- arch:project-specifics: maintained by isaqb-software-architect. Keep each entry to one line. -->
-- **Architecture:** designed 2026-12-07, ADRs *proposed* until the owner accepts them: [docs/architecture/architecture.md](docs/architecture/architecture.md). Modular monolith: one Flutter app, no backend.
+- **Architecture:** designed and accepted 2026-12-07 (ADR-0001 to ADR-0005): [docs/architecture/architecture.md](docs/architecture/architecture.md). Modular monolith: one Flutter app, no backend.
 - **Stack:** Flutter (Dart 3) + Flame, Riverpod, drift, opencv_dart, flutter_tts, on-device speech-to-text, go_router; Android + iOS, phones and tablets.
 - **Modules:** `lib/features/<module>/`, public entry `lib/features/<module>/<module>.dart` (barrel, exports with `show`): `ai_access`, `drawings`, `stories`, `story_script`, `theater`.
 - **Allowed module dependencies:** `drawings → ai`; `theater → story_script`; `stories → story_script, drawings, theater, ai`; nothing else, no cycles.

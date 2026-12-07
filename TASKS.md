@@ -15,7 +15,7 @@ the right milestone. Keep it short: one line per task.
 - [x] `git init` locally (no remote yet) and commit the planning files (`CLAUDE.md`, `TASKS.md`, `FIRST_DRAFT.md`, `BRAINSTORM.md`)
 - [x] Architecture design with `isaqb-software-architect` (input: `FIRST_DRAFT.md`): module layout as an ADR, `docs/` bundle with architecture document and ADRs, lean scaffold, boundary check, "Project specifics" in `CLAUDE.md`
 - [ ] Install the Flutter SDK (owner), when the scaffold or the first tests need it
-- [ ] Owner review of ADR-0002 to ADR-0005 (`docs/architecture/adr/`); set them to accepted or change them
+- [x] Owner review of ADR-0002 to ADR-0005 (`docs/architecture/adr/`); set them to accepted or change them
 - [x] Decide: hand-written OpenRouter client vs. the CLAUDE.md "generated clients" rule (ADR-0005)
 - [x] Decide: naming sends the cropped paper area (Q7), not "the photo" (FIRST_DRAFT decision 2); align the wording
 - [x] Validate the docs bundle with the `validate` skill (`.venv` with PyYAML)

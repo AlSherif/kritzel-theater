@@ -7,7 +7,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T19:30:00Z }
 ---
 
 # ADR-0003: Story model first, serializers as adapters
-Status: proposed (2026-12-07; rewritten after discussion with the owner, replacing the first "schema-first" draft)
+Status: accepted (approved by the owner, 2026-12-07; rewritten after discussion, replacing the first "schema-first" draft)
 
 ## Context
 A story script is written by an LLM, written or edited by the family, performed by the theater, saved by `stories` and
@@ -56,3 +56,5 @@ Option 3.
 - Two formats to maintain (storage, LLM) plus migrations for the storage format; the storage schema is checked by
   fixtures, not generated.
 - Sealed classes make adding a kind a compile-time checklist: deliberate, but it touches every `switch`.
+- Implementation details (ids for steps and scenes, how attachments are referenced, where the caps apply) are settled
+  and adjusted during development; this ADR fixes only the direction.

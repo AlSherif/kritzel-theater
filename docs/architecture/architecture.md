@@ -3,7 +3,6 @@ type: Architecture
 title: Kritzel-Theater architecture
 description: Lean arc42 description of Kritzel-Theater, covering goals, constraints, context, solution strategy, building blocks, crosscutting rules, decisions, risks and glossary.
 tags: [architecture, arc42]
-status: draft
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T19:30:00Z }
 sources:
   - id: first-draft
@@ -12,8 +11,8 @@ sources:
 ---
 
 # Kritzel-Theater: Architecture
-Lean arc42. Sections are added when they have content. Status: designed 2026-12-07; the ADRs are
-*proposed* until the owner accepts them.
+Lean arc42. Sections are added when they have content. Status: designed 2026-12-07; ADR-0001 to ADR-0005
+accepted by the owner the same day.
 
 ## 1. Introduction and goals
 Families photograph a kid's drawing. The app cuts out the figures on the device, names them with a vision LLM,
