@@ -1,0 +1,74 @@
+# Kritzel-Theater
+
+A Flutter app for families: photograph a kid's drawing → cut out the figures as sprites (on device) → name them with a
+vision LLM → generate a short story script from a prompt or the user's own lines → play it as a live paper-puppet theater
+(Flame) with captions and on-device TTS. App only, no own backend; AI calls go to OpenRouter with the parent's own key.
+
+- **Product decisions and research:** `FIRST_DRAFT.md` (record new product decisions there, with a date)
+- **Architecture:** `docs/` (OKF bundle; architecture document, ADRs, module pages, plans)
+- **Open work:** `TASKS.md`
+- **Early ideas:** `BRAINSTORM.md`
+
+## Workflow (overrides `~/CLAUDE.md`)
+- **No beads (`bd`) in this project.** Plans, decisions and tasks live in readable Markdown files in the repo.
+- **Tasks:** `TASKS.md` is the roadmap (one line per task, ticked when done). A task that gets a plan keeps it in
+  `docs/plans/<task-slug>.md`; the task line links to the plan once it exists and is ticked when the plan is done.
+  Follow-up work found along the way goes into `TASKS.md` under the right milestone.
+- The global "push before ending a session" rule applies only once a git repo with a remote exists (see `TASKS.md`, M0).
+  Never create or publish the GitHub repo without the owner's go-ahead (visibility still open).
+- **Commits: Conventional Commits**, in English: `type(scope): description`. `commit-message-writing` applies this convention.
+  - Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build`; breaking change with `!` / `BREAKING CHANGE:`.
+  - Scopes: one per top-level module as named in "Project specifics", plus `docs`, `ci`, `deps`; no scope for repo-wide changes.
+  - One concern per commit. Not enforced yet; with outside PRs: squash merge + PR title check in CI.
+
+## How we work
+- **System-level design** (a new system or module, module boundaries, technology, API contracts, restructuring): use `isaqb-software-architect`. It owns the architecture documentation and the "Project specifics" block below.
+- **New project:** while "Project specifics" says the architecture is not designed yet, design it with `isaqb-software-architect` before planning or writing the first feature.
+- **Feature-sized changes:** plan with `plan-feature` and implement the approved plan with `execute-approved-plan`, in a fresh session. If a change needs a system-level decision, the plan settles it with `isaqb-software-architect` first.
+- **Small, obvious fixes inside one module** need no plan; the rules below still apply.
+- **Documentation:** after an increment is implemented, run `document-with-okf` as an impact check on the change and apply the targeted updates it finds.
+- **Reviews:** `architecture-review` for an in-depth architecture review; Claude Code's `/code-review` for the code.
+- **Commits and PRs:** commit messages and PR titles follow `commit-message-writing`; PR descriptions come from `pr-summary`.
+
+## Hard rules
+- **License AGPL-3.0.** SPDX header (`// SPDX-License-Identifier: AGPL-3.0-or-later`) in every source file.
+  Only AGPL-compatible dependencies (MIT, BSD, Apache-2.0, MPL-2.0, LGPL ok). Check new dependencies before adding them.
+- **F-Droid-friendly:** no Firebase / Google Play Services / ML Kit in the default build (optional flavor at most).
+- **CLA:** no outside contribution is merged until its author has signed the CLA (needed for App Store builds and dual licensing).
+- **Kids' privacy:** drawings stay on device. Only the cropped paper area goes to OpenRouter, only after parent consent,
+  never in the background, always with `provider.data_collection: "deny"`. No analytics, no accounts, no logging of
+  images, prompts or story text.
+- **No secrets in code.** The OpenRouter key lives only in `flutter_secure_storage`. Model names are config, not hard-coded.
+- **Story script (JSON DSL) is the central contract** between LLM, player and editor. Any change: bump its version,
+  update the JSON schema and the fixtures, keep old versions loadable or migrate them.
+
+## Targets
+- Android + iOS, **phones and tablets**. Check every UI change on a phone size *and* a tablet size (portrait + landscape).
+- Big, playful touch targets (parent and kid use it together). Parent gate only on settings, OpenRouter, costs, sharing, deleting.
+- UI in **German + English** from day one (i18n, no hard-coded user-facing strings). Code, comments and docs in English.
+
+## Documentation
+- All architecture and code documentation is one OKF bundle in `docs/`. If it doesn't exist yet, the first skill that writes documentation starts it. The root files (`CLAUDE.md`, `TASKS.md`, `FIRST_DRAFT.md`, `BRAINSTORM.md`) stay outside the bundle. For a new task, read the bundle's `index.md` and the relevant concepts first, then the code. Code is authoritative for implemented behaviour; fix documentation that disagrees with it.
+- **Architecture:** lean arc42 in `docs/architecture/architecture.md`, with at least the context view (§3) and the level-1 building block view (§5) as Mermaid diagrams. ADRs in `docs/architecture/adr/`, one page per module in `docs/modules/`.
+- **Decisions:** architecture decisions (structure, technology, contracts, data, privacy mechanics) become ADRs; product decisions (scope, audience, business, naming) go into `FIRST_DRAFT.md` with a date.
+- **Plans are kept** as a record in `docs/plans/`, named after the task's slug in `TASKS.md`. They carry `type: Plan` in their frontmatter, like every concept in the bundle.
+- **Sources:** the requirements source is `FIRST_DRAFT.md` (product decisions and research); related repositories: none. Record this in the `## Sources` section of `docs/index.md` when the bundle is created.
+
+## Architecture
+- **Structure:** the code is organized by domain modules (bounded contexts), not by technical layer. Each module owns its data and exposes one public entry point (see "Project specifics"). Use other modules only through that entry point; never import their internals or read their tables.
+- **Placement:** put new code in the module that owns the concept. Business rules belong in the module's domain code, not in widgets, controllers, adapters, queries or shared code. Fix bugs where the rule lives.
+- **Domain purity:** domain code doesn't import frameworks, ORM, HTTP or SDK types; technical code depends on domain code, never the reverse.
+- **Stack idiom:** follow the conventions of the stack named in "Project specifics" and described in the architecture docs (§4); don't introduce patterns from other ecosystems.
+- **API contracts:** every API that crosses a process boundary has a spec generated from the providing side's code, committed and checked in the build. Consumers use clients generated from it; never hand-write them.
+- **Stop and ask** before adding a top-level module, a new dependency between modules or any cycle, an incompatible change to a public interface, event, API contract or persisted schema, or moving data ownership. Propose the change with its trade-off instead of working around the structure.
+- **Keep docs in step:** when responsibilities, interfaces or dependencies change, update the architecture docs or the module's page in the same change. A new or removed top-level module, external system or module dependency also updates the context diagram or the level-1 diagram.
+- **Check before finishing:** the boundary check from "Project specifics" and the affected tests.
+
+## Build & test
+_No code yet. Fill in after `flutter create`:_ `flutter analyze`, `flutter test`, golden tests, license check,
+how to run on emulator/simulator. The boundary check and test command are also listed in "Project specifics".
+
+## Project specifics
+<!-- arch:project-specifics: maintained by isaqb-software-architect. Keep each entry to one line. -->
+- **Architecture:** not designed yet.
+<!-- /arch:project-specifics -->

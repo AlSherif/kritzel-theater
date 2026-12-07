@@ -1,0 +1,198 @@
+# Plan: Drawing-to-Story app (Flutter, app-only + OpenRouter)
+
+## Context
+The project folder only holds `BRAINSTORM.md` (AGPL-3.0, Flutter, Cloudflare + OpenRouter ideas). The product is now defined:
+families photograph or upload **kids' drawings** → the app **extracts figures** (people, houses, animals, ...) as transparent
+sprites → **classifies** them → the user gives a **prompt and/or script** (narrator + character lines) → the app
+generates and **plays an animated story** (moving figures, scenery, captions, spoken text).
+
+User decisions:
+- Audience: **families / kids' drawings** (privacy matters: COPPA / GDPR-K)
+- Playback: **live in-app player**, no rendered video in v1
+- Voices: **on-device TTS** first; **user-recorded lines** later as an option
+- Architecture: **app only + OpenRouter**, no own backend for now
+
+## Key design decisions
+1. **No backend, no embedded key → "Connect OpenRouter" via OpenRouter's OAuth PKCE flow.** The parent signs in to
+   their own OpenRouter account and the app receives a user API key, kept in `flutter_secure_storage`. That avoids
+   shipping a key that could be pulled out of the binary. Fallback: paste your own key. A Cloudflare Worker proxy can be added
+   later for a hosted or free tier.
+2. **Hybrid extraction: on-device computer vision for pixels, a vision LLM for meaning.** Kids' drawings on paper are high
+   contrast, so classic CV works well and runs offline for free:
+   - `opencv_dart` (Apache-2.0, AGPL-compatible): optional perspective/paper crop → adaptive threshold → morphology
+     close → connected components / contours → per-element mask → transparent PNG sprite + bounding box.
+     Small blobs are merged and paper texture filtered out.
+   - **Manual touch-up**: tap to merge or split candidates, plus brush/lasso to fix masks (kids' drawings overlap).
+   - **Classification**: send the photo with numbered candidate boxes drawn on it to an OpenRouter vision model, using
+     structured JSON output: `{id, label, kind: character|prop|scenery|background, suggestedName, facing}`.
+     The user can edit everything. LLMs place boxes poorly, so the masks always come from CV.
+   - Optional later: Apple Vision foreground instance masks on iOS 17+ as a better segmenter. ML Kit is avoided
+     (needs Play Services, breaks F-Droid).
+3. **Story Script DSL (JSON, versioned, schema-validated)** sits at the center. The LLM writes it, the player plays it,
+   and users can edit it:
+   - `cast` (actor id → sprite asset, voice settings), `scenes[]` → `background` (drawing photo, scenery sprite,
+     color/gradient), `actors` placement, `timeline[]` of steps: `say {speaker|narrator, text}`, `move`,
+     `enter/exit`, `jump/bounce/wiggle/spin/flip/scale`, `wait`, with parallel groups.
+   - Generation: prompt and/or script (lines optional) + library of classified sprites → OpenRouter model with JSON
+     schema output → validate → auto-repair or re-ask on errors. A user script with exact lines is kept word for word, and the LLM
+     only adds staging.
+4. **Player: Flame engine inside Flutter.** Cut-out (paper-puppet) animation: tweens on whole sprites (move, rotate,
+   squash-and-stretch walk bob), scene transitions, captions or speech bubbles. A timeline runner waits for
+   `flutter_tts` completion events so voice and action stay in sync. Each character gets its own pitch/rate/voice for distinct voices.
+   Limb rigging comes later.
+5. **Local-first storage**: `drift` (SQLite) for library, stories and scripts; files for sprites. Stories can be shared as
+   a `.story` bundle (zip: script JSON + PNGs). State management with Riverpod. Android + iOS first, **phones and tablets** (iPad / Android tablets).
+6. **Kids and privacy**: everything stays on device except calls to OpenRouter. Before the first upload: parent gate + consent screen.
+   OpenRouter requests use `provider.data_collection: "deny"`. A kid-safe system prompt plus output check. No accounts, no analytics.
+   About screen with an AGPL "Source code" link (Section 13).
+7. **Model choice is config, not hard-coded** (one cheap vision model, one stronger story model), picked at
+   implementation time and editable in settings, since prices and models change.
+
+## Project layout (single Flutter app for now)
+**Provisional, not a decision (2026-12-07):** this folder list was a first sketch. The module layout is decided in the
+architecture design (`TASKS.md`, Foundation) and recorded as an ADR in `docs/architecture/adr/`.
+```
+app/ (or repo root)
+  lib/
+    core/        openrouter_client.dart (OAuth PKCE, chat+vision, JSON-schema), settings, secure storage
+    capture/     camera/gallery (image_picker), paper crop
+    extract/     cv_segmenter.dart (opencv_dart), mask_editor/, classifier.dart (vision LLM)
+    library/     drift db, sprite repository
+    story/       script_model.dart (+ JSON schema), script_validator.dart, story_generator.dart
+    player/      flame_story_game.dart, timeline_runner.dart, tts_service.dart, captions
+    ui/          screens: Home, Scan, Review elements, Library, New story, Player, Settings/About
+  test/fixtures/drawings/   sample kids'-drawing photos for segmentation tests
+LICENSE (AGPL-3.0), SPDX headers, BRAINSTORM.md (updated with decisions)
+```
+
+## Milestones
+- **M0 Setup**: `git init`, `flutter create`, AGPL LICENSE + SPDX headers, lints, GitHub Actions (analyze, test,
+  license check), tasks per milestone in `TASKS.md` (no beads). Update BRAINSTORM.md with the decisions above.
+- **M1 Script + Player first** (highest risk to the "wow" result, and needs no AI): hand-written sample script with
+  placeholder sprites → Flame player with moves, scene change, captions, TTS sync.
+- **M2 Capture & extract**: photo/gallery → CV segmentation → review screen with mask editing → save sprites to library.
+- **M3 Connect OpenRouter + classify**: OAuth PKCE, vision classification, editable labels and names.
+- **M4 Story generation**: prompt/script screen → LLM → validated DSL → play, regenerate, small edits.
+- **M5 Family polish**: parent gate, consent, per-character voices, share/import `.story`, About/source link.
+- **Later**: user-recorded lines (record per `say` step, TTS fallback), limb rigging, AI backgrounds, video export,
+  optional Cloudflare proxy/backend + sync, web build on Cloudflare Pages.
+
+## Verification
+- Unit tests: script JSON parsing/validation (good and bad fixtures), timeline runner ordering with a fake TTS,
+  OpenRouter client against a mocked HTTP server (structured output, error and repair path).
+- Segmentation tests on `test/fixtures/drawings/`: expected number of elements within a tolerance, masks non-empty,
+  transparency correct. Golden image tests for sprite output.
+- Widget/golden tests for player frames at fixed timestamps.
+- Manual end-to-end on Android emulator + iOS simulator, on **phone and tablet** sizes (e.g. iPhone + iPad, phone + 10" Android tablet): scan a real drawing → review → connect OpenRouter →
+  "a story where the girl visits the house" → story plays with motion, captions and voice.
+- CI green: `flutter analyze`, `flutter test`, license check.
+
+## Brainstorm ideas (after first draft)
+### Video generation model (idea, 2026-12-03): **PARKED**
+Status: not on the roadmap. Evaluate first:
+- **Cost and availability** of image-to-video models (per second / per resolution, which providers, through OpenRouter or not).
+- **Lower resolution / shorter clips** as a way to cut cost (e.g. 480p, a few seconds per scene).
+- **Passing the cost on to the user:** only works if the cost can be **predicted before generating**
+  (scenes × seconds × price per second at the chosen resolution) and shown as a quote the parent confirms.
+  Fits the OpenRouter "parent's own account" model, or a paid hosted tier later.
+
+Feed story prompt + drawings / cut-out figures into an image-to-video model and get a real video.
+- **Pros:** much richer motion than paper-puppet tweens (walking, waving, camera moves). Big "wow" factor. An MP4 is easy to share.
+- **Cons:**
+  - Cost (roughly cents to tens of cents per generated second) and slow (minutes per clip).
+  - Clips are short (around 5–10 s), so a story has to be stitched together.
+  - **Characters drift:** the model tends to "beautify" the child's drawing and lose its look.
+  - Not editable, and voice/caption timing has to be laid over afterward.
+  - Long-running jobs (start, then poll for the result).
+  - Kids' drawings go to yet another provider. Needs output moderation.
+- **Best fit: layered on the Story Script, not instead of it.** The script stays the storyboard. Per scene, the
+  Flame player renders the **first frame** (background + placed cut-outs), which goes to image-to-video with
+  that scene's actions as the motion prompt. The clips are stitched together and TTS/captions are added on top, in the app or at export.
+- **Fallback:** if generation fails, is too expensive or is switched off, the puppet player still plays the same script.
+- **Providers:** check at implementation time which video models OpenRouter offers. Otherwise use a dedicated API
+  (fal / Replicate style), which reintroduces a key or proxy question. Open-weight models (e.g. Wan) could suit self-hosters.
+
+### Simpler models that run locally or on own server (idea, 2026-12-03)
+Goal: "good enough" quality without per-call cloud costs. Also fits AGPL self-hosting.
+Hardware and license claims below are from memory and **must be checked in the evaluation**.
+
+| Task | On the phone | On own server (GPU or CPU) |
+|---|---|---|
+| **Animate figures** | puppet tweens (already planned) | **Meta "Animated Drawings"** (open source, MIT): built exactly for **kids' drawings**. Detects a humanoid figure, segments it, finds joints, rigs it and plays motion-capture moves (walk, wave, jump). Solves the "no limbs" problem without video generation. Humanoids mainly |
+| **Video generation** | not realistic at usable quality | open-weight image-to-video, e.g. **Wan** (Apache-2.0, small variant at 480p on a consumer GPU), LTX-Video (fast; check license), CogVideoX-2B. Rented GPU per hour could bring a short low-res clip down to cents or less |
+| **Segmentation** | OpenCV (planned), MobileSAM-style models | SAM 2, BiRefNet / rembg background removal |
+| **Classify figures** | small vision models are possible but heavy | small open VLMs (Qwen-VL small, Moondream, SmolVLM) |
+| **Write the story script** | small LLM (around 1–4B) via llama.cpp / MediaPipe: OK for short stories, weaker at strict JSON | 7–14B open model, good with JSON-schema / grammar-constrained output |
+
+- **Effect on architecture:** anything "server" brings back a **backend** (the Cloudflare-in-front + container route from
+  BRAINSTORM.md, with a GPU host for video or Animated Drawings). On-phone models keep the app-only setup but make the app
+  much larger (models of hundreds of MB to several GB).
+- **Provider abstraction:** treat "AI backend" as configurable per task (OpenRouter / own server / on device) so models can be swapped.
+- **Decision (2026-12-03):** all four tasks (animation, video, story + classify, segmentation) are **options**. Next step is
+  a **cost-effectiveness evaluation** per task: quality on real kids' drawings vs cost per story for
+  cloud (OpenRouter / APIs), own server (rented GPU per hour, utilization) and on device (app size, speed, battery).
+- **Animated Drawings = top evaluation candidate:** spike on a set of real kids' drawings. Measure detection and rig success
+  rate, render time per clip, hosting cost, and how well its output fits into the player (frames/sprite sheet vs live rig).
+- **Weight licenses** differ from code licenses (some ban commercial use or certain regions). Check each before relying on it.
+
+## Grilling decisions (2026-12-04)
+- **Q1 v1 scope: thin end-to-end.** Scan one drawing → cut-outs → classify → prompt → a 30–60 s story plays with puppet
+  motion, captions and on-device TTS. Rough everywhere, whole loop works. Evaluations (Animated Drawings, local models,
+  video) run alongside, not inside v1.
+- **Q2 Users: parent and kid together.** A big, playful UI for the whole flow, used side by side. Parent gate only on
+  settings, OpenRouter connection, costs, sharing and deleting.
+- **Q3 Business: free + paid hosted tier later, then maybe dual license** (AGPL + commercial for edtech etc.).
+  So we keep a **CLA** from the first outside contribution (needed for dual licensing and App Store builds).
+- **Q4 Platforms: Android + iOS together in v1.** The owner holds all copyright for now, so the App Store is fine.
+  The CLA must be in place **before the first outside PR**. Android: Play Store + F-Droid-friendly build.
+  **Target devices: phones and tablets** (decided 2026-12-04). Responsive layout (phone: one column; tablet: library/editor
+  side by side, landscape player), player stage scales to the screen with fixed aspect + letterbox, larger touch targets for
+  kids, mask editing benefits from tablet + stylus. iPad and Android tablets are listed as supported in the stores.
+- **Q5 Motion: whole-figure puppet motion only in v1.** Limb animation comes later, depending on the Animated Drawings evaluation.
+- **Q6 Languages: German + English from day one.** Stories are generated in the app language. A separate story language comes later.
+- **Q7 AI data: only the cropped paper area is sent**, never the raw photo. One-time parent consent is required, plus a small
+  notice on each scan. No automatic or background uploads.
+- **Q8 Story size: small and capped.** 1–3 scenes, 30–90 s, up to 4 characters + narrator. Hard cap in the schema and prompt.
+- **Q9 v1 users: private beta.** Owner + a few friendly families via TestFlight + Play internal testing. OpenRouter
+  onboarding friction is acceptable there. Public release comes after the beta.
+- **Q10 Input: type or speak a prompt.** Text field + mic button (on-device speech-to-text, DE/EN). A simple script mode
+  in v1: plain lines like `Narrator: …` / `Dragon: …`, kept word for word, with the LLM adding only the staging.
+- **Confirmed:** v1 uses **no AI video**. AI only produces text (figure names, story script). The player is a live
+  puppet theater (Flame), not a video player: it performs the script with the child's real cut-outs, captions and TTS.
+- **Q11 Editing: regenerate (whole story or one scene) + edit line text + swap figure↔role.** No timeline or motion editor in v1.
+- **Q12 Order: player first.** Script format + puppet player with a hand-written script and hand-cut figures → scan & cut out
+  → AI naming → AI script writing.
+- **Q13 Repo: public on GitHub from day one**, with LICENSE (AGPL-3.0), CLA bot and SPDX headers from the first commit.
+- **Q14 Name: "Kritzel-Theater"** (folder/repo `kritzel-theater`). Check trademarks and App Store / Play Store names before the beta.
+  Quick check 2026-12-04: no app or product found with that name, no GitHub repos, and no DNS for kritzel-theater / kritzeltheater
+  on .de/.com/.app (probably free). Similar names: "Kritzel Klub" (kids' drawing website), Theater LaKritz (Berlin).
+  **Still to do:** trademark search (DPMAregister, EUIPO/TMview, classes 9/41/42), search both stores directly, register domains.
+
+### Domains (registry check via WHOIS/RDAP, 2026-12-04)
+Free at check time (not reserved; a registry lookup can't see reserved or premium domains, so the registrar's search decides):
+- **Kritzel-Theater:** `kritzeltheater.app` (**main pick**), `kritzeltheater.de` (redirect), `kritzeltheater.com` (redirect),
+  `kritzel-theater.de` (redirect)
+- **English names:** `scribbletheater.app`, `scribbletheatre.app`, `doodletheater.app`, `doodlestage.app`, `scribblestage.com`
+- **Short names (possibly sold at premium prices):** `kritzel.studio`, `kritzel.fun`, `kritzel.tv`
+- **Other:** `malbuehne.de`
+
+Taken: `kritzel.app`, `kritzl.app` (in active use).
+Plan: register `.app`/`.com` with Cloudflare Registrar (at cost). `.de` isn't sold by Cloudflare, so use INWX or Namecheap for those.
+
+### Assumed defaults (not grilled; change anytime)
+- Parent gate: hold-to-unlock or a simple adult question. Kid-safe system prompt + output check. No analytics, no accounts.
+- OpenRouter connect via OAuth PKCE (paste-a-key fallback), `data_collection: deny`, models configurable.
+- Tech: Flutter + Flame, Riverpod, drift, opencv_dart, flutter_tts, on-device speech-to-text.
+
+### Workflow decisions (2026-12-07)
+- **Architecture decisions move to ADRs** in `docs/architecture/adr/` (OKF bundle in `docs/`). This file keeps product
+  decisions and research and is the requirements source for the architecture design.
+
+### Workflow decisions (2026-12-04)
+- **No beads:** plans, decisions and tasks live in readable Markdown files (`FIRST_DRAFT.md`, `TASKS.md`). Rules for agents in `CLAUDE.md`.
+- **Conventional Commits** with fixed scopes (folder names + `docs`, `ci`, `deps`). Not enforced while solo; with outside
+  PRs: squash merge + PR title check in CI, maybe release-please for changelogs.
+
+## Open (not blocking)
+- ~~Folder rename `agpl-mobile-app` → `kritzel-theater`~~ (done).
+- Evaluations: cost-effectiveness of local/server models, Animated Drawings spike, video generation (parked).
