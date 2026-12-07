@@ -1,0 +1,15 @@
+---
+okf_version: "0.2"
+---
+
+# Kritzel-Theater documentation
+
+Architecture and code documentation of Kritzel-Theater. Start with the architecture, then the module you work on.
+
+* [Architecture](architecture/) - lean arc42 description and architecture decisions (ADRs).
+* [Modules](modules/) - one page per top-level module.
+
+## Sources
+
+* **Requirements:** [FIRST_DRAFT.md](../FIRST_DRAFT.md) (repository root) - product decisions and research; authoritative for scope and product rules.
+* **Related repositories:** none.

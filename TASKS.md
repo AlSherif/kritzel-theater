@@ -12,16 +12,21 @@ the right milestone. Keep it short: one line per task.
 - [ ] Pick a CLA (text + CLA bot) before the first outside PR
 
 ## Foundation (before M0 coding)
-- [ ] `git init` locally (no remote yet) and commit the planning files (`CLAUDE.md`, `TASKS.md`, `FIRST_DRAFT.md`, `BRAINSTORM.md`)
-- [ ] Architecture design with `isaqb-software-architect` (input: `FIRST_DRAFT.md`): module layout as an ADR, `docs/` bundle with architecture document and ADRs, lean scaffold, boundary check, "Project specifics" in `CLAUDE.md`
+- [x] `git init` locally (no remote yet) and commit the planning files (`CLAUDE.md`, `TASKS.md`, `FIRST_DRAFT.md`, `BRAINSTORM.md`)
+- [x] Architecture design with `isaqb-software-architect` (input: `FIRST_DRAFT.md`): module layout as an ADR, `docs/` bundle with architecture document and ADRs, lean scaffold, boundary check, "Project specifics" in `CLAUDE.md`
 - [ ] Install the Flutter SDK (owner), when the scaffold or the first tests need it
+- [ ] Owner review of ADR-0002 to ADR-0005 (`docs/architecture/adr/`); set them to accepted or change them
+- [x] Decide: hand-written OpenRouter client vs. the CLAUDE.md "generated clients" rule (ADR-0005)
+- [x] Decide: naming sends the cropped paper area (Q7), not "the photo" (FIRST_DRAFT decision 2); align the wording
+- [x] Validate the docs bundle with the `validate` skill (`.venv` with PyYAML)
 
 ## M0 Setup
 - [ ] Create the GitHub repo and push (after the visibility decision)
-- [ ] `flutter create` (Android + iOS, phones and tablets)
+- [ ] `flutter create --platforms android,ios .` in the existing scaffold (keeps `lib/`, adds platform folders)
 - [ ] AGPL-3.0 `LICENSE` + SPDX headers
 - [ ] Lints (`analysis_options.yaml`)
-- [ ] GitHub Actions: `flutter analyze`, `flutter test`, license/dependency check
+- [ ] GitHub Actions: `flutter analyze`, `flutter test`, `python3 scripts/check_boundaries.py`, license/dependency check
+- [ ] Network guard test: fail when `package:http` / `dart:io` HTTP is imported outside `ai/data`
 - [ ] i18n setup (DE + EN)
 - [ ] Fill in "Build & test" in `CLAUDE.md`
 - [ ] Update `BRAINSTORM.md` with the decisions from `FIRST_DRAFT.md`

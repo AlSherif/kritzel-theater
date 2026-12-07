@@ -23,7 +23,7 @@ User decisions:
      close → connected components / contours → per-element mask → transparent PNG sprite + bounding box.
      Small blobs are merged and paper texture filtered out.
    - **Manual touch-up**: tap to merge or split candidates, plus brush/lasso to fix masks (kids' drawings overlap).
-   - **Classification**: send the photo with numbered candidate boxes drawn on it to an OpenRouter vision model, using
+   - **Classification**: send the **cropped paper area** (never the raw photo, see Q7; aligned 2026-12-07) with numbered candidate boxes drawn on it to an OpenRouter vision model, using
      structured JSON output: `{id, label, kind: character|prop|scenery|background, suggestedName, facing}`.
      The user can edit everything. LLMs place boxes poorly, so the masks always come from CV.
    - Optional later: Apple Vision foreground instance masks on iOS 17+ as a better segmenter. ML Kit is avoided
@@ -49,6 +49,9 @@ User decisions:
    implementation time and editable in settings, since prices and models change.
 
 ## Project layout (single Flutter app for now)
+> **Superseded (2026-12-07):** this sketch was not a deliberate choice. The module layout is decided in
+> `docs/architecture/adr/0002-module-layout.md` (domain modules `ai`, `drawings`, `stories`, `story_script`, `theater`). Kept for history.
+
 **Provisional, not a decision (2026-12-07):** this folder list was a first sketch. The module layout is decided in the
 architecture design (`TASKS.md`, Foundation) and recorded as an ADR in `docs/architecture/adr/`.
 ```

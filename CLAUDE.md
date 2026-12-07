@@ -16,7 +16,7 @@ vision LLM → generate a short story script from a prompt or the user's own lin
   Follow-up work found along the way goes into `TASKS.md` under the right milestone.
 - The global "push before ending a session" rule applies only once a git repo with a remote exists (see `TASKS.md`, M0).
   Never create or publish the GitHub repo without the owner's go-ahead (visibility still open).
-- **Commits: Conventional Commits**, in English: `type(scope): description`. `commit-message-writing` applies this convention.
+- **Commits: Conventional Commits**, in English: `type(scope): description`.
   - Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build`; breaking change with `!` / `BREAKING CHANGE:`.
   - Scopes: one per top-level module as named in "Project specifics", plus `docs`, `ci`, `deps`; no scope for repo-wide changes.
   - One concern per commit. Not enforced yet; with outside PRs: squash merge + PR title check in CI.
@@ -28,7 +28,7 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 - **Small, obvious fixes inside one module** need no plan; the rules below still apply.
 - **Documentation:** after an increment is implemented, run `document-with-okf` as an impact check on the change and apply the targeted updates it finds.
 - **Reviews:** `architecture-review` for an in-depth architecture review; Claude Code's `/code-review` for the code.
-- **Commits and PRs:** commit messages and PR titles follow `commit-message-writing`; PR descriptions come from `pr-summary`.
+- **Commits and PRs:** commit messages and PR titles follow the Conventional Commits rules under "Workflow"; PR descriptions come from `pr-summary`.
 
 ## Hard rules
 - **License AGPL-3.0.** SPDX header (`// SPDX-License-Identifier: AGPL-3.0-or-later`) in every source file.
@@ -59,7 +59,7 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 - **Placement:** put new code in the module that owns the concept. Business rules belong in the module's domain code, not in widgets, controllers, adapters, queries or shared code. Fix bugs where the rule lives.
 - **Domain purity:** domain code doesn't import frameworks, ORM, HTTP or SDK types; technical code depends on domain code, never the reverse.
 - **Stack idiom:** follow the conventions of the stack named in "Project specifics" and described in the architecture docs (§4); don't introduce patterns from other ecosystems.
-- **API contracts:** every API that crosses a process boundary has a spec generated from the providing side's code, committed and checked in the build. Consumers use clients generated from it; never hand-write them.
+- **API contracts:** every API that crosses a process boundary has a spec generated from the providing side's code, committed and checked in the build. Consumers use clients generated from it; never hand-write them. Exception: a third-party API we only consume (OpenRouter) may use a small hand-written client behind one module, with contract tests (ADR-0005).
 - **Stop and ask** before adding a top-level module, a new dependency between modules or any cycle, an incompatible change to a public interface, event, API contract or persisted schema, or moving data ownership. Propose the change with its trade-off instead of working around the structure.
 - **Keep docs in step:** when responsibilities, interfaces or dependencies change, update the architecture docs or the module's page in the same change. A new or removed top-level module, external system or module dependency also updates the context diagram or the level-1 diagram.
 - **Check before finishing:** the boundary check from "Project specifics" and the affected tests.
@@ -70,5 +70,16 @@ how to run on emulator/simulator. The boundary check and test command are also l
 
 ## Project specifics
 <!-- arch:project-specifics: maintained by isaqb-software-architect. Keep each entry to one line. -->
-- **Architecture:** not designed yet.
+- **Architecture:** designed 2026-12-07, ADRs *proposed* until the owner accepts them: [docs/architecture/architecture.md](docs/architecture/architecture.md). Modular monolith: one Flutter app, no backend.
+- **Stack:** Flutter (Dart 3) + Flame, Riverpod, drift, opencv_dart, flutter_tts, on-device speech-to-text, go_router; Android + iOS, phones and tablets.
+- **Modules:** `lib/features/<module>/`, public entry `lib/features/<module>/<module>.dart` (barrel, exports with `show`): `ai`, `drawings`, `stories`, `story_script`, `theater`.
+- **Allowed module dependencies:** `drawings → ai`; `theater → story_script`; `stories → story_script, drawings, theater, ai`; nothing else, no cycles.
+- **Domain code:** `domain/` inside a module (pure Dart: no Flutter, plugins, drift, HTTP or `lib/core`); `data/` is private; `presentation/` holds widgets and Riverpod providers.
+- **Outside the modules:** `lib/main.dart` + `lib/app/` = composition root (router, shell, settings, wiring); `lib/core/` = technical helpers without business rules, imports no module.
+- **Data:** each module owns its own drift database and file folder; other modules refer to its data by id (ADR-0004).
+- **API contracts:** none provided across a process boundary. OpenRouter is consumed through a hand-written client in `ai/data` (ADR-0005, deviation approved by the owner). The story script's JSON Schema in `story_script` is the source of truth for scripts and `.story` files (ADR-0003).
+- **Boundary check:** `python3 scripts/check_boundaries.py` (config `architecture-rules.json`; also compares the level-1 diagram with the code).
+- **Tests:** `flutter test` (Flutter SDK not installed yet; tests have not run).
+- **Commit scopes:** the module names plus `app`, `core`, `docs`, `ci`, `deps`.
+- **Non-negotiables:** only `ai` sends data off the device (consent + `data_collection: deny` enforced there); the theater plays only scripts validated by `story_script`.
 <!-- /arch:project-specifics -->
