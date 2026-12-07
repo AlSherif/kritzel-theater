@@ -7,7 +7,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T19:30:00Z }
 ---
 
 # ADR-0005: AI behind adapters, `ai_access` as the privacy gate
-Status: proposed (2026-12-07; rewritten after discussion with the owner). The hand-written client (deviation from the
+Status: accepted (approved by the owner, 2026-12-07). The hand-written client (deviation from the
 CLAUDE.md "generated clients" rule) was approved by the owner on 2026-12-07.
 
 ## Context
