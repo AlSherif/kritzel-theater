@@ -24,7 +24,8 @@ the right milestone. Keep it short: one line per task.
 - [x] Validate the docs bundle with the `validate` skill (`.venv` with PyYAML)
 
 ## M0 Setup
-- [ ] Create the public GitHub repo and push; enable secret scanning + push protection, Dependabot, private vulnerability reporting, `main` ruleset with required checks; create the `cla-signatures` branch
+- [x] Public repo https://github.com/AlSherif/kritzel-theater: secret scanning + push protection, Dependabot, private vulnerability reporting, rulesets for `main` (required CI, admin bypass) and `cla-signatures`
+- [ ] Optional: issue and pull request templates (GitHub community profile)
 - [x] `flutter create --platforms android,ios .` in the existing scaffold (app id `app.kritzeltheater.kritzel_theater`)
 - [x] AGPL-3.0 `LICENSE` + SPDX headers (`scripts/check_spdx.py`)
 - [x] Lints (`analysis_options.yaml`, flutter_lints)
