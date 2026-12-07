@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appTitle": "Kritzel-Theater",
+  "@appTitle": { "description": "App name, shown as window title and on the start screen." },
+  "homeTagline": "Turn drawings into stories.",
+  "@homeTagline": { "description": "Short line under the app name on the start screen." }
+}
