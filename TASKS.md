@@ -33,7 +33,7 @@ the right milestone. Keep it short: one line per task.
 - [x] Network guard test: fail when `package:http` / `dart:io` HTTP is imported outside `ai_access/data`
 - [x] i18n setup (DE + EN)
 - [x] Fill in "Build & test" in `CLAUDE.md`
-- [x] README, CONTRIBUTING (CLA), SECURITY, Dependabot, CLA workflow
+- [x] README, CONTRIBUTING (CLA), SECURITY, CODE_OF_CONDUCT (Contributor Covenant 3.0), Dependabot, CLA workflow
 - [ ] Update `BRAINSTORM.md` with the decisions from `FIRST_DRAFT.md`
 
 ## M1 Script + player (no AI)

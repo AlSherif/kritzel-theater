@@ -43,7 +43,7 @@ scripts/check_licenses.sh             # dependency licences (needs: dart pub glo
 ## Contributing
 
 Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first: every contributor signs a
-Contributor License Agreement once.
+Contributor License Agreement once. Everyone taking part follows our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 

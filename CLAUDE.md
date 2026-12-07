@@ -32,7 +32,7 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 
 ## Hard rules
 - **License AGPL-3.0.** SPDX header (`// SPDX-License-Identifier: AGPL-3.0-or-later`) in every source file.
-  Only AGPL-compatible dependencies (MIT, BSD, Apache-2.0, MPL-2.0, LGPL ok). Check new dependencies before adding them.
+  Only permissive dependency licences (MIT, BSD, Apache-2.0, Zlib, ISC) plus MPL-2.0 (file-level copyleft, App Store compatible), enforced by `scripts/check_licenses.sh`. No GPL, LGPL or AGPL: it would block App Store builds and dual licensing; an exception needs the owner's decision.
 - **F-Droid-friendly:** no Firebase / Google Play Services / ML Kit in the default build (optional flavor at most).
 - **CLA:** no outside contribution is merged until its author has signed the CLA (needed for App Store builds and dual licensing).
 - **Kids' privacy:** drawings stay on device. Only the cropped paper area goes to OpenRouter, only after parent consent,

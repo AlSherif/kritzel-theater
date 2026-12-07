@@ -1,6 +1,7 @@
 # Contributing to Kritzel-Theater
 
 Thank you for helping! This page explains how to contribute and how the Contributor License Agreement (CLA) works.
+Everyone taking part follows our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Contributor License Agreement
 
@@ -38,8 +39,8 @@ AGPL-3.0-or-later. This is a statement of intent, not a commitment; your rights 
   Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build`.
   Scopes: `ai_access`, `drawings`, `stories`, `story_script`, `theater`, `app`, `core`, `docs`, `ci`, `deps`.
 - **Every source file** starts with `// SPDX-License-Identifier: AGPL-3.0-or-later`.
-- **New dependencies** must have an AGPL-compatible licence (MIT, BSD, Apache-2.0, MPL-2.0, LGPL) and must not need
-  Google Play Services or Firebase.
+- **New dependencies** must have a permissive licence (MIT, BSD, Apache-2.0, Zlib, ISC) or MPL-2.0 (checked by
+  `scripts/check_licenses.sh`) and must not need Google Play Services or Firebase.
 - **User-facing text** goes into `lib/core/l10n/app_en.arb` and `app_de.arb`, never directly into widgets.
 - **UI changes** work on phones and tablets, portrait and landscape.
 - **Checks** pass locally before you push (see the README): format, analyze, tests, boundary check, SPDX check.
