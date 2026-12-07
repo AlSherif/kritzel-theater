@@ -29,7 +29,7 @@ the right milestone. Keep it short: one line per task.
 - [x] AGPL-3.0 `LICENSE` + SPDX headers (`scripts/check_spdx.py`)
 - [x] Lints (`analysis_options.yaml`, flutter_lints)
 - [x] GitHub Actions: format, `flutter analyze`, `flutter test`, boundary check, SPDX check
-- [ ] Dependency licence check in CI (e.g. `very_good packages check licenses`)
+- [x] Dependency licence check in CI (`scripts/check_licenses.sh`, very_good_cli; no copyleft)
 - [x] Network guard test: fail when `package:http` / `dart:io` HTTP is imported outside `ai_access/data`
 - [x] i18n setup (DE + EN)
 - [x] Fill in "Build & test" in `CLAUDE.md`

@@ -36,3 +36,8 @@ jobs:
         run: python3 scripts/check_boundaries.py
       - name: SPDX headers
         run: python3 scripts/check_spdx.py
+      - name: Dependency licences
+        run: |
+          dart pub global activate very_good_cli 1.8.0
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+      - run: scripts/check_licenses.sh

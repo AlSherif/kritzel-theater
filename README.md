@@ -31,6 +31,7 @@ flutter analyze
 flutter test
 python3 scripts/check_boundaries.py   # module boundaries, see docs/architecture
 python3 scripts/check_spdx.py         # licence header in every source file
+scripts/check_licenses.sh             # dependency licences (needs: dart pub global activate very_good_cli)
 ```
 
 ## Documentation

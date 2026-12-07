@@ -75,6 +75,7 @@ flutter analyze
 flutter test                                                 # includes the network guard (test/architecture)
 python3 scripts/check_boundaries.py
 python3 scripts/check_spdx.py
+scripts/check_licenses.sh                                    # needs very_good_cli (dart pub global activate)
 flutter run                                                  # device, emulator or simulator
 ```
 Material comes from `package:material_ui` (not `package:flutter/material.dart`, deprecated since Flutter 3.47).
