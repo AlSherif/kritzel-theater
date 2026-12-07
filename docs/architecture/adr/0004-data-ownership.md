@@ -7,7 +7,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T17:45:00Z }
 ---
 
 # ADR-0004: One drift database and file folder per module
-Status: proposed (2026-12-07)
+Status: accepted (approved by the owner, 2026-12-07)
 
 ## Context
 FIRST_DRAFT.md chose drift (SQLite) for library, stories and scripts, plus files for sprites. Each piece of data needs

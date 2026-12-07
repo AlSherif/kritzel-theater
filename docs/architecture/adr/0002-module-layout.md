@@ -7,7 +7,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T17:45:00Z }
 ---
 
 # ADR-0002: Feature modules by domain, Flutter layers inside
-Status: proposed (2026-12-07)
+Status: accepted (approved by the owner, 2026-12-07)
 
 ## Context
 FIRST_DRAFT.md sketched a layout by technical step (`core/ capture/ extract/ library/ story/ player/ ui/`), not as a
