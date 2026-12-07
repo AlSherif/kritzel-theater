@@ -12,7 +12,7 @@ the right milestone. Keep it short: one line per task.
 - [ ] Search App Store + Play Store for the name
 - [x] Pick a CLA (text + CLA bot) before the first outside PR: Harmony CLA in `cla/`, CLA Assistant Lite
 - [ ] Lawyer review of the CLA (outbound "no commitment" + statement of intent in `CONTRIBUTING.md`)
-- [ ] Set up `hello@kritzeltheater.app` (Cloudflare Email Routing)
+- [x] Set up `hello@kritzeltheater.app` (Cloudflare Email Routing)
 
 ## Foundation (before M0 coding)
 - [x] `git init` locally (no remote yet) and commit the planning files (`CLAUDE.md`, `TASKS.md`, `FIRST_DRAFT.md`, `BRAINSTORM.md`)
