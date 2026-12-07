@@ -4,7 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
 StoryScript script({int scenes = 1, int cast = 1}) => StoryScript(
-      cast: [for (var i = 0; i < cast; i++) CastMember(id: 'c$i', figure: FigureRef('f$i'))],
+      cast: [
+        for (var i = 0; i < cast; i++)
+          CastMember(id: 'c$i', figure: FigureRef('f$i'))
+      ],
       scenes: [for (var i = 0; i < scenes; i++) Scene(id: 's$i')],
     );
 

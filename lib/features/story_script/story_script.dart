@@ -4,5 +4,7 @@
 /// the theater. Pure Dart, no Flutter, no wire format. See docs/modules/story_script.md and ADR-0003.
 library;
 
-export 'domain/script_limits.dart' show LimitViolation, ScriptLimits, checkLimits;
-export 'domain/story_script.dart' show CastMember, FigureRef, Scene, StoryScript;
+export 'domain/script_limits.dart'
+    show LimitViolation, ScriptLimits, checkLimits;
+export 'domain/story_script.dart'
+    show CastMember, FigureRef, Scene, StoryScript;

@@ -17,7 +17,10 @@ enum LimitViolation { noScenes, tooManyScenes, tooManyCharacters }
 
 /// Returns every cap the [script] breaks; an empty list means it is within the limits.
 List<LimitViolation> checkLimits(StoryScript script) => [
-      if (script.scenes.length < ScriptLimits.minScenes) LimitViolation.noScenes,
-      if (script.scenes.length > ScriptLimits.maxScenes) LimitViolation.tooManyScenes,
-      if (script.cast.length > ScriptLimits.maxCharacters) LimitViolation.tooManyCharacters,
+      if (script.scenes.length < ScriptLimits.minScenes)
+        LimitViolation.noScenes,
+      if (script.scenes.length > ScriptLimits.maxScenes)
+        LimitViolation.tooManyScenes,
+      if (script.cast.length > ScriptLimits.maxCharacters)
+        LimitViolation.tooManyCharacters,
     ];
