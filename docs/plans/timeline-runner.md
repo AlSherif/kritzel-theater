@@ -286,3 +286,10 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
 - Intent: replace PR #4's body (pr-summary + decisions, deviations, unfixed review findings, checks, voice table,
   pending acceptance), then `gh pr merge 4 --merge --match-head-commit 6375f1c`; notes commits stay unpushed and
   move to `feat/flame-player`.
+- PR #4 body replaced (pr-summary + decisions, deviations, unfixed review findings #4/#5, accepted iPad-hang CI risk,
+  checks with run links, voice table, pending manual acceptance). Merged with
+  `gh pr merge 4 --merge --match-head-commit 6375f1c` → 93584659c8c9a6b71610d42a4ae5fad9b49b8d27 (2026-12-08 05:33 UTC).
+  `main` pulled; the four unpushed notes commits (65f2788, 3ab8bca, 389bc94, ba94198) cherry-picked onto the new
+  branch `feat/flame-player` (from main 9358465), followed by this closing commit; local `feat/timeline-runner`
+  deleted with `-D` (its unmerged commits touch only this file and are carried over), `git fetch --prune` run.
+- Done: merged as 93584659c8c9a6b71610d42a4ae5fad9b49b8d27 (PR #4), 2026-12-08. Not to be resumed.
