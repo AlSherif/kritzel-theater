@@ -87,8 +87,10 @@ class _TheaterScreenState extends State<TheaterScreen> {
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
     _game.loaded.then((_) {
       if (!mounted || _closed) return;
-      widget.onProbe?.call(_GameProbe(_game));
       _play();
+      // After the show started (a failing test callback must not keep it from playing); the opening
+      // transition has only just begun.
+      widget.onProbe?.call(_GameProbe(_game));
     });
   }
 
