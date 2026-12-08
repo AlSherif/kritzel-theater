@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-08
+* **Update**: drawing library: domain model (drawings, figures with kind, name, can-speak, facing and box, scenery layouts), the `DrawingLibrary` port, its drift store `drawings.sqlite` (schema v1) with the file folder, `drawingLibraryProvider` (first Riverpod wiring, `ProviderScope` in `lib/main.dart`), CI check that the generated drift code is current; State bullet in the architecture §8 — [drawings](/modules/drawings.md), [architecture](/architecture/architecture.md), plan [drawing-library](/plans/drawing-library.md).
 * **Update**: demo drawings: the sample show's figures and meadow are crayon-style drawings painted in code (`lib/app/demo/`), reusable as synthetic test drawings; the CI format check also covers `integration_test/` and `test_driver/`; the M2 plans — [theater](/modules/theater.md), plan [demo-drawings](/plans/demo-drawings.md).
 * **Update**: player scenery: image and canvas backdrops, cut, fade, curtain and pan transitions (with carry-over of shared roles) and the scrolling travel on the Flame stage; "Scenes" section — [theater](/modules/theater.md), plan [player-scenery](/plans/player-scenery.md).
 * **Update**: Flame player: `TheaterScreen` with a letterboxed 16:9 stage, `TheaterGame` implementing `StagePort`, figures with every move and gesture, placeholders, caption overlay, `TheaterImages` port; sample show on the start screen; ADR-0007 on the stage geometry — [theater](/modules/theater.md), [ADR-0007](/architecture/adr/0007-theater-stage.md), plan [flame-player](/plans/flame-player.md).
