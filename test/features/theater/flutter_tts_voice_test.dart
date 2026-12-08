@@ -164,6 +164,18 @@ void main() {
       expect(tts.methods.last, 'speak');
     });
 
+    test('reads the voice list again while it is empty', () async {
+      tts.voices = null; // e.g. the engine is still binding
+      final voice = FlutterTtsVoice();
+      await speak(voice);
+      expect(tts.methods, isNot(contains('setVoice')));
+
+      tts.voices = [zoe];
+      await speak(voice);
+      expect(tts.methods.where((m) => m == 'getVoices'), hasLength(2));
+      expect((tts.argumentOf('setVoice') as Map)['name'], 'Zoe');
+    });
+
     test('reads the voice list once', () async {
       tts.voices = [zoe];
       final voice = FlutterTtsVoice();

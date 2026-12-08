@@ -35,7 +35,7 @@ class FlutterTtsVoice implements VoiceSource {
   final FlutterTts _tts;
   final VoicePreferences _preferences;
 
-  /// The device's voices, read on the first line.
+  /// The device's voices, read on the first line (again while the list is empty).
   Future<List<VoiceOption>>? _voices;
 
   /// Longest wait for the engine while preparing a line (engine start, language, pitch, rate).
@@ -112,8 +112,11 @@ class FlutterTtsVoice implements VoiceSource {
     if (await _tts.setLanguage(language) != 1) {
       throw VoiceUnavailable('language $language could not be set');
     }
+    final voices = await (_voices ??= VoiceCatalog(_tts).voices());
+    // An empty list may be a failed read (engine still binding): read again next line.
+    if (voices.isEmpty) _voices = null;
     final voice = chooseVoice(
-      await (_voices ??= VoiceCatalog(_tts).voices()),
+      voices,
       language,
       preferredId: await _preferences.voiceFor(language),
     );
