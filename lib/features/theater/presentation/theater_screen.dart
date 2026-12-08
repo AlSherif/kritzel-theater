@@ -16,6 +16,8 @@ import 'caption_overlay.dart';
 import 'stage_geometry.dart';
 import 'theater_game.dart';
 
+part 'theater_probe.dart';
+
 /// Plays a validated story script as a paper-puppet show.
 ///
 /// The stage is the largest 16:9 box that fits the screen (the rest is letterbox, ADR-0007), with
@@ -29,6 +31,7 @@ class TheaterScreen extends StatefulWidget {
     required this.language,
     required this.images,
     this.voice,
+    this.onProbe,
   });
 
   final ValidScript script;
@@ -40,6 +43,20 @@ class TheaterScreen extends StatefulWidget {
 
   /// Speaks the lines; null = the device's text-to-speech.
   final VoiceSource? voice;
+
+  /// Gets a [TheaterProbe] of the stage once it has loaded (tests only).
+  @visibleForTesting
+  final void Function(TheaterProbe probe)? onProbe;
+
+  /// The probe of the theater screen whose element is [context], once its stage has loaded; null
+  /// otherwise. For tests of a screen they don't build themselves (the app's sample show).
+  @visibleForTesting
+  static TheaterProbe? probeOf(BuildContext context) => switch (context) {
+        StatefulElement(state: _TheaterScreenState(:final _game))
+            when _game.isLoaded =>
+          _GameProbe(_game),
+        _ => null,
+      };
 
   @override
   State<TheaterScreen> createState() => _TheaterScreenState();
@@ -69,7 +86,11 @@ class _TheaterScreenState extends State<TheaterScreen> {
     unawaited(
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
     _game.loaded.then((_) {
-      if (mounted && !_closed) _play();
+      if (!mounted || _closed) return;
+      _play();
+      // After the show started (a failing test callback must not keep it from playing); the opening
+      // transition has only just begun.
+      widget.onProbe?.call(_GameProbe(_game));
     });
   }
 

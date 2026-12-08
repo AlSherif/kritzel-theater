@@ -7,6 +7,7 @@ import 'package:flame_test/flame_test.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/theater/domain/theater_images.dart';
 import 'package:kritzel_theater/features/theater/presentation/backdrop_component.dart';
 import 'package:kritzel_theater/features/theater/presentation/placeholder_sprite.dart';
 import 'package:kritzel_theater/features/theater/presentation/stage_geometry.dart';
@@ -27,7 +28,8 @@ final dusk = CanvasBackdrop(
     fill: const GradientFill(topArgb: 0xFF111111, bottomArgb: 0xFF999999));
 final woods = CanvasBackdrop(fill: const SolidFill(0xFF2E5E2E));
 
-TheaterGame sceneryGame([MapImages? images, List<Scene> scenes = const []]) =>
+TheaterGame sceneryGame(
+        [TheaterImages? images, List<Scene> scenes = const []]) =>
     TheaterGame(
       cast: [
         ...cast,
@@ -374,20 +376,23 @@ void main() {
       expect(single(game).backdrop, dusk);
       final scroll = Tracked(game.scroll(scene.travel!));
       game.update(0);
-      expect([for (final v in game.views) v.backdrop], [dusk, dusk, woods]);
-      expect([for (final v in game.views) left(v)], [0, width, 2 * width]);
+      // The views in sight plus the next one.
+      expect([for (final v in game.views) v.backdrop], [dusk, dusk]);
+      expect([for (final v in game.views) left(v)], [0, width]);
 
       // Constant speed; the scenery moves left so the roles appear to move right.
-      await advance(game, const Duration(seconds: 1));
+      await advance(game, const Duration(milliseconds: 750));
       expect(game.activity, StageActivity.travel);
+      expect([for (final v in game.views) v.backdrop], [dusk, dusk, woods]);
       expect([
         for (final v in game.views) left(v)
       ], [
-        for (final x in [-width, 0, width]) closeTo(x, 1)
+        for (final x in [-0.75 * width, 0.25 * width, 1.25 * width])
+          closeTo(x, 1)
       ]);
       expect(game.figures[fox]!.position, closeToVector(at(0.4, 0.8)));
 
-      await advance(game, const Duration(milliseconds: 900));
+      await advance(game, const Duration(milliseconds: 1150));
       expect(scroll.done, isFalse);
       await advance(game, const Duration(milliseconds: 150));
       expect(scroll.done, isTrue);
@@ -403,9 +408,9 @@ void main() {
       final scene = await travelScene(game, StageSide.left);
       game.scroll(scene.travel!);
       game.update(0);
-      expect([for (final v in game.views) left(v)], [0, -width, -2 * width]);
-      await advance(game, const Duration(seconds: 1));
-      expect(left(game.views.last), closeTo(-width, 1));
+      expect([for (final v in game.views) left(v)], [0, -width]);
+      await advance(game, const Duration(milliseconds: 750));
+      expect(left(game.views.last), closeTo(-1.25 * width, 1));
     });
   });
 

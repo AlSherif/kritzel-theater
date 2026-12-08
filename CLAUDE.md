@@ -17,7 +17,7 @@ vision LLM → generate a short story script from a prompt or the user's own lin
   Follow-up work found along the way goes into `TASKS.md` under the right milestone.
 - The global "push before ending a session" rule applies only once a git repo with a remote exists (see `TASKS.md`, M0).
   Never create or publish the GitHub repo without the owner's go-ahead (visibility still open).
-- **Commits: Conventional Commits**, in English: `type(scope): description`.
+- **Commits: Conventional Commits**, in English: `type(scope): description`. No `Co-Authored-By` trailer (owner, 2026-12-08: the CLA check maps it to an unsigned GitHub user).
   - Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build`; breaking change with `!` / `BREAKING CHANGE:`.
   - Scopes: one per top-level module as named in "Project specifics", plus `docs`, `ci`, `deps`; no scope for repo-wide changes.
   - One concern per commit. Not enforced yet; with outside PRs: squash merge + PR title check in CI.
@@ -127,6 +127,8 @@ Android debug builds. Use what GitHub Actions offers: matrix runs, caching, buil
 phone, simulator app), screenshots as artifacts, test results in the job summary, Dependabot for actions, and the
 platform jobs as required status checks. Actions are pinned by commit SHA (as in `ci.yml`). Changing repository
 settings or rulesets (e.g. required checks) is the owner's step; paid (larger) runners need the owner's go-ahead.
+The job `platform` sums the platform jobs up as one required check; a pull request that changes only docs (`docs/`,
+root `*.md`, issue/PR templates, `cla/`, `LICENSE`) skips the device and build jobs and still passes it.
 Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulator>`.
 
 ## Project specifics

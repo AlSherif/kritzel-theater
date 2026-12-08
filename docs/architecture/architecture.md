@@ -135,7 +135,9 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 - **Testing:** unit tests for domain and data code, widget tests at phone and tablet sizes (`ci.yml`), and integration
   tests in `integration_test/` that run on an iOS simulator and an Android emulator, each as phone and tablet, in
   `.github/workflows/platform.yml` ([plan](../plans/platform-ci.md)); screenshots, an Android debug APK and an iOS
-  simulator app are uploaded as run artifacts.
+  simulator app are uploaded as run artifacts. Its job `platform` sums the platform jobs up as one check and lets
+  docs-only pull requests skip them ([plan](../plans/theater-hardening.md)). Tests outside `theater` observe the stage
+  only through its `@visibleForTesting` `TheaterProbe`.
 
 ## 9. Architecture decisions
 - [ADR-0001](adr/0001-flutter-app-without-backend.md): one Flutter app without own backend; given stack.
