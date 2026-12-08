@@ -189,16 +189,20 @@ Uint8List straightenSync(Uint8List photo, PaperCorners corners,
   return _encodeJpeg(_flattenLighting(warped), _jpegQuality);
 }
 
-/// The paper's own brightness estimated on a small copy (strokes removed by a closing, then
-/// blurred), scaled back up, and divided out.
+/// The paper's own colour estimated on a small copy and divided out. A dilation (local
+/// maximum) over a third of the sheet removes every stroke and painted area, since such a window
+/// almost always also holds blank paper; a strong blur then keeps only the slow change of light
+/// across the sheet (shadows, a lamp on one side). Large painted areas keep their colour.
 cv.Mat _flattenLighting(cv.Mat sheet) {
   final w = sheet.cols, h = sheet.rows;
   final factor = math.max(1, math.max(w, h) ~/ 256);
   final sw = math.max(1, w ~/ factor), sh = math.max(1, h ~/ factor);
   final small = cv.resize(sheet, (sw, sh), interpolation: cv.INTER_AREA);
-  final kernel = cv.getStructuringElement(cv.MORPH_RECT, (9, 9));
-  final paper = cv.morphologyEx(small, cv.MORPH_CLOSE, kernel);
-  final smooth = cv.gaussianBlur(paper, (0, 0), math.max(sw, sh) / 24);
+  final window = math.max(3, math.max(sw, sh) ~/ 3) | 1;
+  final kernel = cv.getStructuringElement(cv.MORPH_RECT, (window, window));
+  final paper = cv.dilate(small, kernel, borderType: cv.BORDER_REPLICATE);
+  final smooth = cv.gaussianBlur(paper, (0, 0), math.max(sw, sh) / 8,
+      borderType: cv.BORDER_REPLICATE);
   final background = cv.resize(smooth, (w, h), interpolation: cv.INTER_LINEAR);
   return cv.divide(sheet, background, scale: 255);
 }
