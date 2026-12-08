@@ -6,3 +6,4 @@
 * [ADR-0004: One drift database and file folder per module](0004-data-ownership.md) - data ownership, references by id.
 * [ADR-0005: AI behind adapters, ai_access as the privacy gate](0005-ai-behind-adapters.md) - ports in the domains, one access module for providers, hand-written OpenRouter client.
 * [ADR-0006: Story storage format: explicit fields, structural decoding, rules at save and play](0006-story-storage-format.md) - every key required, no defaults, codec checks shape only, raw script in ScriptedStory, validation at save and play.
+* [ADR-0007: Theater stage: fixed 16:9, 1600 × 900, letterbox, landscape while playing](0007-theater-stage.md) - stage geometry that gives stored StagePoints their meaning, figure base height, captions as overlay, runner/port split.
