@@ -67,8 +67,6 @@ const _reliefInk = 0.8;
 /// Outlines: grey levels below this share of the paper's brightness.
 const _outlineShare = 0.35;
 
-bool debugSegmenter = false;
-
 /// [Segmenter] with OpenCV, on the device. Every call runs in a short-lived background isolate.
 /// Images are never logged.
 final class OpenCvSegmenter implements Segmenter {
@@ -115,11 +113,23 @@ cv.Mat _matOf(Uint8List pixels, int width, int height) {
   return mat;
 }
 
+// The pixel readers below copy into Dart memory: a view of a Mat's buffer would dangle once
+// the Mat is no longer referenced and its finalizer frees the buffer.
+
+Uint8List _bytes(cv.Mat mat) => Uint8List.fromList(mat.data);
+
 Int32List _int32s(cv.Mat mat) =>
-    mat.dataPtr.cast<ffi.Int32>().asTypedList(mat.total);
+    Int32List.fromList(mat.dataPtr.cast<ffi.Int32>().asTypedList(mat.total));
 
 Float32List _floats(cv.Mat mat) =>
-    mat.dataPtr.cast<ffi.Float>().asTypedList(mat.total);
+    Float32List.fromList(mat.dataPtr.cast<ffi.Float>().asTypedList(mat.total));
+
+/// A single-channel 32-bit integer Mat holding a copy of [values].
+cv.Mat _int32Mat(Int32List values, int width, int height) {
+  final mat = cv.Mat.zeros(height, width, cv.MatType.CV_32SC1);
+  mat.dataPtr.cast<ffi.Int32>().asTypedList(mat.total).setAll(0, values);
+  return mat;
+}
 
 cv.Mat _ellipse(int size) =>
     cv.getStructuringElement(cv.MORPH_ELLIPSE, (size, size));
@@ -172,9 +182,9 @@ List<Candidate> segmentSync(Uint8List drawingJpeg) {
 
   // 1. Ink map, 2. bridge gaps, 3. solid silhouettes.
   final grayMat = cv.cvtColor(small, cv.COLOR_BGR2GRAY);
-  final gray = grayMat.data;
-  final paperLevel = _paperLevel(grayMat);
-  final lab = cv.cvtColor(small, cv.COLOR_BGR2Lab).data;
+  final gray = _bytes(grayMat);
+  final paperLevel = _paperLevel(gray);
+  final lab = _bytes(cv.cvtColor(small, cv.COLOR_BGR2Lab));
   final ink = _inkMap(small, grayMat, paperLevel, area, longSide);
   final closeSize = math.max(3, (longSide * _closeShare).round()) | 1;
   final closed = cv.morphologyEx(ink, cv.MORPH_CLOSE, _ellipse(closeSize));
@@ -203,11 +213,11 @@ List<Candidate> segmentSync(Uint8List drawingJpeg) {
   }
 
   // 6. Largest first, capped; scaled back to the drawing's pixels.
-  parts.sort((a, b) => _count(b.mask).compareTo(_count(a.mask)));
-  return [
-    for (final part in parts.take(maxCandidates))
-      _toCandidate(part, scale, fullWidth, fullHeight),
-  ].nonNulls.toList();
+  final candidates = [
+    for (final part in parts) _toCandidate(part, scale, fullWidth, fullHeight),
+  ].nonNulls.toList()
+    ..sort((a, b) => b.mask.area.compareTo(a.mask.area));
+  return candidates.take(maxCandidates).toList();
 }
 
 /// Strokes and paint: darker than the neighbourhood (adaptive threshold), coloured (saturation)
@@ -232,21 +242,21 @@ cv.Mat _inkMap(
     if (stats.at<int>(i, 4) >= _speckShare * area) keep[i] = 255;
   }
   final labels = _int32s(labelMat);
-  final pixels = ink.data;
+  final pixels = Uint8List(labels.length);
   for (var p = 0; p < pixels.length; p++) {
     pixels[p] = keep[labels[p]];
   }
-  return ink;
+  return _matOf(pixels, ink.cols, ink.rows);
 }
 
 /// The paper's brightness: the 90th percentile of the grey levels.
-int _paperLevel(cv.Mat gray) {
+int _paperLevel(Uint8List gray) {
   final histogram = List.filled(256, 0);
-  for (final value in gray.data) {
+  for (final value in gray) {
     histogram[value]++;
   }
   var seen = 0;
-  final target = gray.total * 0.9;
+  final target = gray.length * 0.9;
   for (var level = 0; level < 256; level++) {
     seen += histogram[level];
     if (seen >= target) return level;
@@ -312,7 +322,7 @@ void _mergeSmall(List<_Region> regions, Int32List labels, int width, int height,
         }
       }
     }
-    final near = cv.dilate(own, _ellipse(2 * reach + 1)).data;
+    final near = _bytes(cv.dilate(own, _ellipse(2 * reach + 1)));
     final votes = <_Region, int>{};
     for (var y = 0; y < h; y++) {
       for (var x = 0; x < w; x++) {
@@ -343,14 +353,6 @@ int _bordersTouched(_Region r, int width, int height) =>
     (r.x1 >= width ? 1 : 0) +
     (r.y1 >= height ? 1 : 0);
 
-int _count(Uint8List mask) {
-  var n = 0;
-  for (final v in mask) {
-    if (v != 0) n++;
-  }
-  return n;
-}
-
 /// The region as one part, or as several if it looks like touching figures: two or more
 /// distance-transform peaks far enough apart, low solidity, and narrow necks between the
 /// watershed parts.
@@ -376,10 +378,6 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
   for (final contour in contours) {
     hullArea += cv.contourArea(cv.VecPoint.fromMat(cv.convexHull(contour)));
   }
-  // ignore: avoid_print
-  if (debugSegmenter)
-    print(
-        'region ${region.x0},${region.y0} ${region.width}x${region.height} solidity ${(region.area / hullArea).toStringAsFixed(2)}');
   if (hullArea <= 0 || region.area / hullArea >= _maxSolidityToSplit) {
     return [whole()];
   }
@@ -392,29 +390,25 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
       region.width * region.width + region.height * region.height.toDouble());
   final separation = _peakSeparationShare * diagonal;
   final peaks = _peaks(distMat, dist, w, h, maxDist * _peakShare, separation);
-  // ignore: avoid_print
-  if (debugSegmenter)
-    print(
-        '  maxDist ${maxDist.toStringAsFixed(1)} sep ${separation.toStringAsFixed(1)} peaks ${peaks.map((p) => '(${p.$1.round()},${p.$2.round()},${p.$3.toStringAsFixed(1)})').join(' ')}');
   if (peaks.length < 2) return [whole()];
 
   // Watershed on the inverted distance, seeded with a disc per peak; outside is background.
-  final markers = cv.Mat.zeros(h, w, cv.MatType.CV_32SC1);
-  final markerPixels = _int32s(markers);
+  final seeds = Int32List(w * h);
   for (var i = 0; i < peaks.length; i++) {
     final (px, py, d) = peaks[i];
     final radius = math.max(1.0, d * 0.3);
     for (var y = (py - radius).floor(); y <= (py + radius).ceil(); y++) {
       for (var x = (px - radius).floor(); x <= (px + radius).ceil(); x++) {
         if (x < 0 || y < 0 || x >= w || y >= h) continue;
-        if ((x - px) * (x - px) + (y - py) * (y - py) > radius * radius)
+        if ((x - px) * (x - px) + (y - py) * (y - py) > radius * radius) {
           continue;
-        if (mask[y * w + x] != 0) markerPixels[y * w + x] = i + 2;
+        }
+        if (mask[y * w + x] != 0) seeds[y * w + x] = i + 2;
       }
     }
   }
   for (var p = 0; p < mask.length; p++) {
-    if (mask[p] == 0) markerPixels[p] = 1;
+    if (mask[p] == 0) seeds[p] = 1;
   }
   // Relief: outlines (the darkest strokes) are ridges, so each figure floods up to its
   // outline; the inverted distance breaks ties inside unoutlined paint.
@@ -425,15 +419,15 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
     if (y < 0 || x < 0 || y >= gray.length ~/ width || x >= width) continue;
     if (gray[y * width + x] < outlineLevel) outline[p] = 255;
   }
-  final ridges = cv.gaussianBlur(_matOf(outline, w, h), (5, 5), 0).data;
+  final ridges = _bytes(cv.gaussianBlur(_matOf(outline, w, h), (5, 5), 0));
   final relief = Uint8List(w * h);
   for (var p = 0; p < relief.length; p++) {
     final inward = 255 - (dist[p] / maxDist * 255).round().clamp(0, 255);
     relief[p] = (_reliefInk * ridges[p] + (1 - _reliefInk) * inward).round();
   }
-  final seeds =
-      Int32List.fromList(markerPixels); // watershed overwrites the markers
+  final markers = _int32Mat(seeds, w, h);
   cv.watershed(cv.cvtColor(_matOf(relief, w, h), cv.COLOR_GRAY2BGR), markers);
+  final markerPixels = _int32s(markers);
 
   // Part per peak; silhouette pixels left without a peak (watershed lines, edge pixels the
   // background reached) go to a neighbouring part.
@@ -496,9 +490,9 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
       ]) {
         if (part[q] < 0) continue;
         final b = find(part[q]);
-        if (a != b)
-          contact[a < b ? (a, b) : (b, a)] =
-              (contact[a < b ? (a, b) : (b, a)] ?? 0) + 1;
+        if (a == b) continue;
+        final key = a < b ? (a, b) : (b, a);
+        contact[key] = (contact[key] ?? 0) + 1;
       }
     }
     // Infinite unless both parts are painted: unpainted paper inside pencil outlines looks
@@ -521,12 +515,6 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
       return math.sqrt(sum);
     }
 
-    // ignore: avoid_print
-    if (debugSegmenter)
-      print('  sizes $sizes contact $contact colours ${{
-        for (final k in contact.keys)
-          k: colourDistance(k.$1, k.$2).toStringAsFixed(1)
-      }}');
     int? smallest;
     for (final g in sizes.keys) {
       if (sizes[g]! >= minSize) continue;
@@ -702,8 +690,9 @@ List<(double, double, double)> _peaks(cv.Mat distMat, Float32List dist, int w,
   final candidates = <(double, double, double)>[];
   final seen = Uint8List(w * h);
   for (var p = 0; p < dist.length; p++) {
-    if (seen[p] != 0 || dist[p] < minDist || dist[p] < local[p] - 1e-3)
+    if (seen[p] != 0 || dist[p] < minDist || dist[p] < local[p] - 1e-3) {
       continue;
+    }
     // A plateau of equal maxima counts once: its centre.
     final stack = [p];
     seen[p] = 1;

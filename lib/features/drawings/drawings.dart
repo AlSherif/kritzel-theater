@@ -23,6 +23,7 @@ export 'domain/figure.dart'
         normalizeCanSpeak,
         normalizeName;
 export 'domain/ids.dart' show DrawingId, FigureId, LayoutId, newRandomId;
+export 'domain/mask.dart' show Candidate, Mask;
 export 'domain/scenery_layout.dart'
     show
         GradientLayoutFill,
@@ -35,7 +36,12 @@ export 'domain/paper_corners.dart'
     show PaperCorners, PaperDetection, PaperPoint;
 export 'domain/scan_ports.dart'
     show PaperScanner, PhotoSource, PickedPhoto, maxPhotosPerSession;
+export 'domain/segmenter.dart' show Segmenter, maxCandidates;
 export 'presentation/drawings_providers.dart'
-    show drawingLibraryProvider, paperScannerProvider, photoSourceProvider;
+    show
+        drawingLibraryProvider,
+        paperScannerProvider,
+        photoSourceProvider,
+        segmenterProvider;
 export 'presentation/my_drawings_screen.dart' show MyDrawingsScreen;
 export 'presentation/scan_screen.dart' show ScanScreen;
