@@ -154,3 +154,4 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
 - ios-test tablet pass. Rerun of failed jobs (android-test tablet, ios-build, platform) requested for run 48121471407.
 - Found on the iOS screenshot of run 2: the lighting flattening washed out large painted areas (the owl's body), because the stroke-removing closing (9 px on a 256 px copy) kept them in the background estimate. Fixed: background = dilation over a third of the sheet + strong blur; new test (large red patch keeps its colour, light gradient evened out); owl and cat checked by eye. Intent: push (run 3).
 - Pushed 263115e (run 3).
+- Orchestrator: voice-quality plan joins the batch after drawing-capture via docs PR #14 (open at 18:45 UTC); close-out branch follows CLAUDE.md on main (feat/voice-quality if listed, else feat/figure-segmentation); merge origin/main into this branch if #14 lands first.
