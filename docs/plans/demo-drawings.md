@@ -113,3 +113,8 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
   vs "stays resumable" wording (owner's text, the close-out procedure handles it; listed in the PR). Intent: push the fixes.
 - Pushed `dd66c1c`; runs CI 48073627168, Platform 48073627234 (the earlier Platform run 48072884874 on `14b5260`:
   builds green, its test jobs cancelled by the workflow's own concurrency group).
+- Checkpoint (session handed back early): head on origin `dd66c1c`, CI 48073627168 green, Platform 48073627234 in
+  progress. Next: wait for Platform green (rerun only a launch-hang iOS job with `gh run rerun <id> --failed`);
+  download `screenshots-*` by artifact id and check the sample show shows the crayon drawings; write the final PR body
+  (pr-summary) for PR #9; `gh pr merge 9 --merge --match-head-commit dd66c1c7363000d1ff92a646e8847de868d9e1bb`; then
+  the close-out onto `feat/drawing-library` (cherry-pick the unpushed notes commits after `dd66c1c`, Done line).
