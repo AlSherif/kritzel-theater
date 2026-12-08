@@ -3,7 +3,7 @@
 """Pick an available iOS simulator of the newest iOS runtime for CI (platform.yml).
 
 Simulator names change with every Xcode, so nothing is hard-coded: the newest iOS runtime wins,
-then a preferred model (iPhone Pro / iPad Pro), then any iPhone / iPad.
+then a preferred model (iPhone Pro / iPad Pro), then any iPhone / iPad; the highest model number wins.
 Usage: pick_simulator.py phone|tablet [devices.json]  (default: runs `xcrun simctl list devices available -j`)
 Prints `udid=…`, `name=…`, `runtime=…` lines for $GITHUB_OUTPUT.
 """
@@ -35,7 +35,10 @@ def pick(devices: dict, kind: str) -> tuple[str, dict]:
                       if d.get("isAvailable", True) and d["name"].startswith(prefix)]
         if not candidates:
             continue
-        candidates.sort(key=lambda d: (not preferred.search(d["name"]), d["name"]))
+        # Preferred model first, then the highest model numbers (newest model, biggest iPad).
+        candidates.sort(key=lambda d: (not preferred.search(d["name"]),
+                                       [-int(n) for n in re.findall(r"\d+", d["name"])],
+                                       d["name"]))
         return "iOS " + ".".join(map(str, version)), candidates[0]
     raise SystemExit(f"no available {prefix} simulator found")
 

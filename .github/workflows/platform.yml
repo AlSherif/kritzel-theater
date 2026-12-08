@@ -15,7 +15,8 @@ permissions:
 
 concurrency:
   group: platform-${{ github.ref }}
-  cancel-in-progress: true
+  # Cancel superseded PR runs only; every commit on main keeps its full result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   FLUTTER_VERSION: 3.50.2
@@ -41,6 +42,7 @@ jobs:
         run: flutter pub get
       - name: Pick a simulator
         id: sim
+        shell: bash # -o pipefail: a failing picker fails the step despite tee
         run: python3 .github/scripts/pick_simulator.py ${{ matrix.device }} | tee -a "$GITHUB_OUTPUT"
       - name: Boot the simulator
         run: |

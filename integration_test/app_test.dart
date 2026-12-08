@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -12,15 +11,12 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 /// screenshots (`start-<locale>.png`).
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  var surfaceConverted = false;
 
   Future<void> takeScreenshot(WidgetTester tester, String name) async {
-    // Android renders into a platform surface that can't be captured until it's converted once.
-    if (defaultTargetPlatform == TargetPlatform.android && !surfaceConverted) {
-      await binding.convertFlutterSurfaceToImage();
-      surfaceConverted = true;
-      await tester.pumpAndSettle();
-    }
+    // Android can only capture the Flutter surface after converting it to an image. The binding
+    // reverts that at the end of every test, so convert in each test (a no-op on iOS).
+    await binding.convertFlutterSurfaceToImage();
+    await tester.pumpAndSettle();
     await binding.takeScreenshot(name);
   }
 
