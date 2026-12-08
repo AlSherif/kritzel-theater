@@ -156,3 +156,4 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
 - Pushed 263115e (run 3).
 - Orchestrator: voice-quality plan joins the batch after drawing-capture via docs PR #14 (open at 18:45 UTC); close-out branch follows CLAUDE.md on main (feat/voice-quality if listed, else feat/figure-segmentation); merge origin/main into this branch if #14 lands first.
 - Run 3 (263115e): checks, android-build, android-test phone+tablet pass; all three iOS jobs cancelled by GitHub (not acquired, macOS capacity). Rerun of failed jobs requested (attempt 2).
+- PR #14 merged into main (012bf27) while run 3's iOS rerun was in progress; merged origin/main into this branch (clean, docs only). Intent: push (run 4). Close-out branch will be feat/voice-quality (CLAUDE.md on main lists voice-quality after drawing-capture).
