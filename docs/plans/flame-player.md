@@ -286,3 +286,11 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   16141051684 iOS tablet, 16140084073 Android phone, 16139917971 Android tablet; APK 16140521259): placeholder labels
   broke mid-word → fixed in a follow-up commit (label font shrinks to fit one line).
 - Intent: push the docs, review fixes and label fix (second platform run on the new head).
+- Push 2 result: head 167d996 pushed; CI 48001056399 and Platform 48001056402 started.
+- Checkpoint (session handed back while run 2 was in progress): next = wait for CI 48001056399 + Platform 48001056402
+  on 167d996; if green, write the final PR #5 body (pr-summary draft in the session scratchpad; rebuild it from these
+  notes if lost: delivered, decisions, deviations, no unfixed review findings, run links, screenshot artifact links,
+  pending manual acceptance on a real phone/tablet), then `gh pr merge 5 --merge --match-head-commit 167d996…`, then
+  the batch close-out (switch to main, pull, `feat/player-scenery`, cherry-pick unpushed notes commits, Done line,
+  verify diff, delete `feat/flame-player`, prune; don't push `feat/player-scenery`). If red: fix, push, rerun.
+  This commit stays local (no notes-only push while the run is in progress).
