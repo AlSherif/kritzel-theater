@@ -103,6 +103,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   android-test:
+          # Launch-hang evidence (plan theater-hardening, T3): is the app process there and in what state, what
+          # did it and the simulator log in the last 3 minutes.
+          HANG_EVIDENCE: .github/scripts/ios_hang_evidence.sh "$SIM_UDID"
     name: android-test (${{ matrix.device }})
     runs-on: ubuntu-latest
     timeout-minutes: 95
