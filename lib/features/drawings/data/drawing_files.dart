@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import '../domain/ids.dart';
@@ -11,9 +12,12 @@ import '../domain/ids.dart';
 /// Writes go to a temporary name and are renamed, so a crash leaves no half file. A missing file
 /// reads as null.
 class DrawingFiles {
-  DrawingFiles(Future<Directory> Function() root) : _root = root;
+  DrawingFiles(Future<Directory> Function() root, {Random? random})
+      : _root = root,
+        _random = random ?? Random.secure();
 
   final Future<Directory> Function() _root;
+  final Random _random;
   Future<Directory>? _resolved;
 
   Future<Directory> get root => _resolved ??= _root();
@@ -35,12 +39,30 @@ class DrawingFiles {
       File('${(await root).path}/$folder/$name');
 
   /// Writes [bytes] to [file] through a temporary file and a rename.
-  Future<void> write(File file, Uint8List bytes) async {
+  Future<void> write(File file, Uint8List bytes) async =>
+      commit(await stage(file, bytes), file);
+
+  /// Writes [bytes] to a new temporary file next to [file] (a unique name, so concurrent writes
+  /// don't clash) and returns it; [commit] or [discard] it afterwards.
+  Future<File> stage(File file, Uint8List bytes) async {
     await file.parent.create(recursive: true);
-    final temp = File('${file.path}.tmp');
-    await temp.writeAsBytes(bytes, flush: true);
-    await temp.rename(file.path);
+    final temp = File('${file.path}.${newRandomId(_random)}.tmp');
+    try {
+      await temp.writeAsBytes(bytes, flush: true);
+    } catch (_) {
+      await delete([temp]);
+      rethrow;
+    }
+    return temp;
   }
+
+  /// Moves a [staged] file to [file], replacing it.
+  Future<void> commit(File staged, File file) async {
+    await staged.rename(file.path);
+  }
+
+  /// Deletes staged files that won't be committed.
+  Future<void> discard(Iterable<File> staged) => delete(staged);
 
   /// The bytes of [file], or null if it doesn't exist.
   Future<Uint8List?> read(File file) async {

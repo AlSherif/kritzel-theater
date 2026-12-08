@@ -21,6 +21,10 @@ Future<InspectedDrawing> fakeInspect(Uint8List encoded) async {
 
 Uint8List bytes(List<int> values) => Uint8List.fromList(values);
 
+/// Bytes that start like a JPEG file.
+Uint8List jpeg(List<int> body) =>
+    Uint8List.fromList([0xFF, 0xD8, 0xFF, ...body]);
+
 void main() {
   late Directory temp;
   late Directory root;
@@ -73,8 +77,8 @@ void main() {
 
   group('drawings', () {
     test('are added, listed newest first and read back', () async {
-      final first = await library.addDrawing(bytes([1, 2, 3]));
-      final second = await library.addDrawing(bytes([4, 5]));
+      final first = await library.addDrawing(jpeg([1, 2, 3]));
+      final second = await library.addDrawing(jpeg([4, 5]));
 
       expect(first.widthPx, 400);
       expect(first.heightPx, 300);
@@ -83,13 +87,13 @@ void main() {
       expect([for (final d in await library.drawings()) d.id],
           [second.id, first.id]);
       expect((await library.drawing(first.id))!.createdAt, first.createdAt);
-      expect(await library.drawingBytes(first.id), [1, 2, 3]);
+      expect(await library.drawingBytes(first.id), jpeg([1, 2, 3]));
       expect(await library.thumbnailBytes(first.id), [7, 7]);
       expect(await library.drawing(const DrawingId('nope')), isNull);
     });
 
     test('are files next to the database', () async {
-      final drawing = await library.addDrawing(bytes([1]));
+      final drawing = await library.addDrawing(jpeg([1]));
       expect(File('${root.path}/drawings/${drawing.id.value}.jpg').existsSync(),
           isTrue);
       expect(File('${root.path}/thumbs/${drawing.id.value}.png').existsSync(),
@@ -98,25 +102,28 @@ void main() {
     });
 
     test('derived without actors refer to their source', () async {
-      final source = await library.addDrawing(bytes([1]));
-      final derived = await library.addDrawing(bytes([2]),
-          origin: WithoutActors(source.id));
+      final source = await library.addDrawing(jpeg([1]));
+      final derived =
+          await library.addDrawing(jpeg([2]), origin: WithoutActors(source.id));
       expect((await library.drawing(derived.id))!.origin,
           WithoutActors(source.id));
     });
 
     test('need a known source and readable bytes', () async {
       await expectLater(
-          library.addDrawing(bytes([1]),
+          library.addDrawing(jpeg([1]),
               origin: const WithoutActors(DrawingId('nope'))),
           throwsArgumentError);
       await expectLater(library.addDrawing(bytes([])), throwsArgumentError);
+      await expectLater(library.addDrawing(bytes([0x89, 0x50, 0x4E, 0x47])),
+          throwsArgumentError,
+          reason: 'only JPEG is stored as a drawing');
       expect(await library.drawings(), isEmpty);
       expect(await fileCount(), 0);
     });
 
     test('with a missing file read as null bytes', () async {
-      final drawing = await library.addDrawing(bytes([1]));
+      final drawing = await library.addDrawing(jpeg([1]));
       await File('${root.path}/drawings/${drawing.id.value}.jpg').delete();
       expect(await library.drawingBytes(drawing.id), isNull);
       expect(await library.thumbnailBytes(drawing.id), [7, 7]);
@@ -126,7 +133,7 @@ void main() {
 
   group('figures', () {
     late Drawing drawing;
-    setUp(() async => drawing = await library.addDrawing(bytes([1])));
+    setUp(() async => drawing = await library.addDrawing(jpeg([1])));
 
     test('are saved with their files and read back in order', () async {
       final saved = await library.saveFigures(drawing.id, [
@@ -146,7 +153,7 @@ void main() {
     });
 
     test('are filtered by drawing and kind', () async {
-      final other = await library.addDrawing(bytes([2]));
+      final other = await library.addDrawing(jpeg([2]));
       await library.saveFigures(drawing.id,
           [draft(name: 'Fox'), draft(kind: FigureKind.prop, name: 'Ball')]);
       await library
@@ -189,8 +196,24 @@ void main() {
       expect(await fileCount(), 2 + 4, reason: 'the owl files are deleted');
     });
 
+    test('a failed save leaves the files of kept figures as they were',
+        () async {
+      final [fox] = await library.saveFigures(drawing.id, [draft(sprite: 1)]);
+
+      await expectLater(
+          library.saveFigures(drawing.id, [
+            draft(id: fox.id, sprite: 2),
+            draft(box: PixelBox(x: 0, y: 0, width: 401, height: 1)),
+          ]),
+          throwsArgumentError);
+
+      expect(await library.spriteBytes(fox.id), [1, 1]);
+      expect(await library.maskBytes(fox.id), [1, 0]);
+      expect(await fileCount(), 2 + 2, reason: 'no staged files left');
+    });
+
     test('need boxes inside the drawing and ids of this drawing', () async {
-      final other = await library.addDrawing(bytes([2]));
+      final other = await library.addDrawing(jpeg([2]));
       final [foreign] = await library.saveFigures(other.id, [draft()]);
       final [own] = await library.saveFigures(drawing.id, [draft()]);
 
@@ -241,7 +264,7 @@ void main() {
     late Drawing drawing;
 
     setUp(() async {
-      drawing = await library.addDrawing(bytes([1]));
+      drawing = await library.addDrawing(jpeg([1]));
       [tree, ball, fox] = await library.saveFigures(drawing.id, [
         draft(kind: FigureKind.scenery, name: 'Tree'),
         draft(kind: FigureKind.prop, name: 'Ball'),
@@ -334,10 +357,10 @@ void main() {
   group('deleting', () {
     test('a drawing deletes its figures, derived drawings and layout items',
         () async {
-      final source = await library.addDrawing(bytes([1]));
-      final derived = await library.addDrawing(bytes([2]),
-          origin: WithoutActors(source.id));
-      final other = await library.addDrawing(bytes([3]));
+      final source = await library.addDrawing(jpeg([1]));
+      final derived =
+          await library.addDrawing(jpeg([2]), origin: WithoutActors(source.id));
+      final other = await library.addDrawing(jpeg([3]));
       final [tree] = await library
           .saveFigures(source.id, [draft(kind: FigureKind.scenery)]);
       final [bush] = await library
@@ -367,7 +390,7 @@ void main() {
     });
 
     test('everything empties the database and the folder', () async {
-      final drawing = await library.addDrawing(bytes([1]));
+      final drawing = await library.addDrawing(jpeg([1]));
       final [tree] = await library
           .saveFigures(drawing.id, [draft(kind: FigureKind.scenery)]);
       await library.saveLayout(
@@ -382,7 +405,7 @@ void main() {
       expect(await fileCount(), 0);
 
       // The library keeps working afterwards.
-      await library.addDrawing(bytes([2]));
+      await library.addDrawing(jpeg([2]));
       expect(await library.drawings(), hasLength(1));
     });
   });
@@ -392,7 +415,7 @@ void main() {
     final subscription = library.changes.listen((_) => count++);
     addTearDown(subscription.cancel);
 
-    final drawing = await library.addDrawing(bytes([1]));
+    final drawing = await library.addDrawing(jpeg([1]));
     final [tree] = await library
         .saveFigures(drawing.id, [draft(kind: FigureKind.scenery)]);
     await library.updateFigure(tree.id, name: 'Tree');
@@ -411,7 +434,7 @@ void main() {
   test('a file database keeps its data when reopened', () async {
     final file = File('${temp.path}/drawings.sqlite');
     var reopened = open(DrawingsDatabase(NativeDatabase(file)));
-    final drawing = await reopened.addDrawing(bytes([1]));
+    final drawing = await reopened.addDrawing(jpeg([1]));
     final [fox] = await reopened.saveFigures(drawing.id, [draft(name: 'Fox')]);
     await reopened.close();
 
@@ -426,13 +449,13 @@ void main() {
     final real = open(DrawingsDatabase(NativeDatabase.memory()),
         inspect: inspectDrawing);
     addTearDown(real.close);
-    final jpeg =
+    final owl =
         await File('test/fixtures/drawings/real/painted-owl-on-branch.jpg')
             .readAsBytes();
 
-    final drawing = await real.addDrawing(jpeg);
+    final drawing = await real.addDrawing(owl);
 
-    final inspected = await inspectDrawing(jpeg);
+    final inspected = await inspectDrawing(owl);
     expect(drawing.widthPx, inspected.width);
     expect(drawing.heightPx, inspected.height);
     final thumbnail =
@@ -442,7 +465,10 @@ void main() {
         512);
     expect(thumbnail.width / thumbnail.height,
         closeTo(drawing.widthPx / drawing.heightPx, 0.01));
-    await expectLater(real.addDrawing(bytes([1, 2, 3])), throwsArgumentError);
+    await expectLater(real.addDrawing(jpeg([1, 2, 3])), throwsArgumentError);
+    final cutOff = Uint8List.sublistView(owl, 0, owl.length ~/ 3);
+    await expectLater(real.addDrawing(cutOff), throwsArgumentError);
+    expect(await real.drawings(), hasLength(1));
   });
 
   test('the provider can be overridden in tests', () async {

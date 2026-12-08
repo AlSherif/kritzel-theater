@@ -21,7 +21,7 @@ abstract interface class DrawingLibrary {
   // Drawings.
 
   /// Stores a cropped drawing ([jpeg], as captured) and its thumbnail. Throws an [ArgumentError]
-  /// if [jpeg] is not a readable image or a [WithoutActors] source is unknown.
+  /// if [jpeg] is not a readable JPEG image or a [WithoutActors] source is unknown.
   Future<Drawing> addDrawing(Uint8List jpeg,
       {DrawingOrigin origin = const Scanned()});
 

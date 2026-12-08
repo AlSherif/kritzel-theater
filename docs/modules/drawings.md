@@ -29,7 +29,7 @@ the flag (making one a character lets it speak again, like a new one); a layout 
 (and its creation time), the others are deleted with their files. Deleting a figure, or making it a character, removes
 it from every layout. Deleting a drawing deletes its figures and every `WithoutActors` drawing derived from it (with
 their figures). `deleteAll()` empties the database and the folder. Every write emits on `changes`. Invalid input (an
-unknown id, a box outside its drawing, a character in a layout, unreadable image bytes) throws an `ArgumentError`.
+unknown id, a box outside its drawing, a character in a layout, bytes that are not a readable JPEG) throws an `ArgumentError`.
 
 ### Data model
 ```mermaid
@@ -73,9 +73,10 @@ drawings and layouts newest first.
 
 Files under `<app documents>/drawings/`: `drawings/<id>.jpg` (the cropped drawing as captured, JPEG q90),
 `thumbs/<id>.png` (long side 512 px, PNG because `dart:ui` has no JPEG encoder), `sprites/<id>.png` (RGBA, box size)
-and `masks/<id>.png` (8-bit alpha, box size). Files are written to a temporary name and renamed before the row that
-points to them is written, and deleted after their row is gone, so a crash leaves at most an unreferenced file; a row
-whose file is missing reads as null bytes (placeholder), never as an error. The database is opened lazily by drift's
+and `masks/<id>.png` (8-bit alpha, box size). Files are written to a unique temporary name and renamed: a new
+drawing's files before its row is written, a figure save's sprites and masks only after its rows are committed (a
+failed save changes no file), and files are deleted after their row is gone; so a crash leaves at most an unreferenced
+or stale file, never a half one, and a row whose file is missing reads as null bytes (placeholder), never as an error. The database is opened lazily by drift's
 `NativeDatabase` in a background isolate, with `PRAGMA temp_store = MEMORY` (the system temp folder may be out of reach
 in the app sandbox). Schema changes bump `schemaVersion` with a drift migration; the generated code is regenerated with
 `dart run build_runner build` and CI fails when it is stale.
