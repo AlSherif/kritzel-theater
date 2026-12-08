@@ -69,7 +69,9 @@ the right milestone. Keep it short: one line per task.
 - [ ] Backdrop from a whole scanned drawing (`DrawingRef` lookup in `drawings`)
 - [ ] Backdrop with the actors removed: fill cut-out areas (paper colour or OpenCV inpaint), stored as a derived drawing
 - [ ] Backdrop composer: several backdrops from different subsets of background elements (e.g. 9 elements → 2 scenes), auto layout + drag
-- [ ] Owner: 6–10 photos of real paper drawings for `test/fixtures/drawings/` (public repo: no names, faces or home details; no location metadata)
+- [ ] Keep the cropped scan as the original (never overwritten) and rebuild its setup: reopen a drawing as a scene (actor-free backdrop + figures at their original places), drop in figures from other drawings
+- [x] Owner: photos of real paper drawings for `test/fixtures/drawings/` (6 provided 2026-12-08, in `test/fixtures/drawings/real/` with expected results)
+- [ ] Segmentation refinement with the owner on the real photos: add approximate actor boxes or masks, tune thresholds, make the README's "ideal"/"acceptable" lines pass criteria, manual test on a phone and a tablet (after the M2 batch)
 - [ ] Segmentation tests on `test/fixtures/drawings/`
 - [ ] Use the figure's recorded facing when placing sprites (theater assumes right-facing)
 
@@ -89,6 +91,7 @@ the right milestone. Keep it short: one line per task.
 - [ ] `ScriptAuthor` port + LLM adapter (own LLM format and schema) → validated script, auto-repair / re-ask on errors
 - [ ] Regenerate story or one scene, edit line text, swap figure↔role
 - [ ] Story store: save/load stories in `stories.sqlite` (drift) through the storage codec, `validateScript` before save
+- [ ] Story card shows its source drawing as thumbnail ("this is the picture, here is your story"): the story keeps its source drawing ids (storage format bump + migration)
 
 ## M5 Family polish + private beta
 - [ ] Parent gate, kid-safe prompt + output check

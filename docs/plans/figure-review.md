@@ -1,0 +1,136 @@
+---
+type: Plan
+title: "Figure review: merge, split, detailed edge editing and role assignment"
+description: The review screen in drawings after a scan - candidates over the drawing, merge and split (incl. a cut line), zoom, brush, lasso and GrabCut edge refinement, undo, and the role of each figure (actor, prop or background element, can speak, name, facing), saved to the library.
+tags: [plan, drawings, review, mask-editing, ui, m2]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T09:30:00Z }
+contract_version: 3
+plan_id: figure-review
+revision: 1
+mode: detailed
+baseline: 7e5240ef0f160863b9920721ce1540038281b53c
+---
+# Figure review: merge, split, detailed edge editing and role assignment
+
+Ticket: none. TASKS.md, M2: "Review screen: merge/split candidates, brush/lasso mask fixes", "Detailed edge editing in
+the review", "Role assignment UI", "Save sprites to library (drift)". Batch plan 5 of 6 (after
+[figure-segmentation](figure-segmentation.md)). Mode **detailed**: the largest UI of M2, used by parent and kid
+together on phones and tablets, with editing rules that must be exact (undo, mask maths).
+
+## Outcome and scope
+- **Outcome:** after a drawing is scanned (or later, from "My drawings"), the family sees the found figures outlined on
+  the drawing, fixes them (merge, split, cut, brush, lasso, refine edge), says what each one is (actor, prop or
+  background element; whether an actor can speak; an optional name; which way it faces) and saves; the figures then
+  live in the library with sprites and masks.
+- **Acceptance:** domain and widget tests below; integration test of scan → review → save on all four devices.
+- **Non-goals:** no AI suggestions (M3 pre-fills the same fields), no backdrops (next plan), no stylus pressure.
+
+## Repository and architecture
+- `Segmenter`, `Candidate`, `Mask`, `spriteFor` from figure-segmentation; `DrawingLibrary.saveFigures`/`FigureDraft`
+  and the domain rules (kind, can-speak, name) from drawing-library; scan flow from drawing-capture, which now
+  continues into the review after each saved drawing.
+- CLAUDE.md targets: big touch targets, phone and tablet, portrait and landscape, de + en, no hard-coded strings.
+
+### Behavior (binding)
+- **Canvas:** the drawing with each candidate's outline in its own colour (kid-friendly palette), selected ones filled
+  half-transparent; candidates from a watershed split show a small "split" badge. `InteractiveViewer` zoom (to 8×)
+  and pan; all tools act in image coordinates, so zoom gives detail.
+- **Tools** (one active at a time, large icon buttons with labels):
+  - *Select* (tap; tap again to deselect; multi-select).
+  - *Merge* (2+ selected → one figure).
+  - *Cut line*: draw a stroke across a figure → the mask is split along the stroke (stroke dilated by 2 px removed,
+    then connected components; parts < 1 % merged back); no-op with a hint if it doesn't divide the figure.
+  - *Brush add / erase* with three sizes (small, medium, large, scaled by zoom), on the selected figure.
+  - *Lasso add / subtract*: closed freehand polygon on the selected figure; *Lasso new*: creates a new figure.
+  - *Refine edge*: GrabCut (OpenCV, data) initialised from the current mask: eroded mask = sure foreground, outside the
+    dilated mask = sure background, the band between = probable; 3 iterations; the result replaces the mask (undoable).
+  - *Delete* the selected figure (only the candidate, not library data; no parent gate needed).
+  - *Undo / redo* for every change, at least 30 steps.
+- **Mask maths in domain** (pure Dart on `Mask`, tested): union, subtract, polygon fill, brush stamp along a polyline,
+  cut by polyline, connected components, crop to box. GrabCut only in `data/`.
+- **Roles panel** per figure (bottom sheet on phones, side panel on tablets and in landscape): kind as three big
+  toggles with icons (actor, prop, background element); "can speak" switch for actors; name field (optional, 40
+  chars); facing flip. **Offline pre-sort** (marked "suggested" until touched): box height > 60 % of the drawing or
+  width > 70 % or spanning the bottom edge → background element; area < 2 % → prop; else actor (can speak on).
+- **Save** writes all figures via `saveFigures` (sprites from `spriteFor`, masks, boxes, roles). Re-opening a saved
+  drawing loads its figures for editing instead of segmenting again (with "find figures again" as an explicit action).
+- **Several drawings:** after the scan session, the review runs per drawing in order ("next drawing").
+
+### Diagram
+```mermaid
+stateDiagram-v2
+  [*] --> Loading: open drawing
+  Loading --> Editing: segment (new) or load saved figures
+  state Editing {
+    [*] --> Select
+    Select --> Merge
+    Select --> CutLine
+    Select --> Brush
+    Select --> Lasso
+    Select --> Refine: GrabCut
+    Merge --> Select
+    CutLine --> Select
+    Brush --> Select
+    Lasso --> Select
+    Refine --> Select
+  }
+  Editing --> Roles: tap figure info
+  Roles --> Editing
+  Editing --> Saving: save
+  Saving --> [*]: next drawing or library
+```
+All new. Copied (unmarked) into `docs/modules/drawings.md` in T4.
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| Edge refinement | GrabCut from OpenCV (already a dependency) | Snaps a rough edge to the real one without a new dependency; a learned model is an evaluation | owner 2026-12-08, planner |
+| Mask editing | pure-Dart domain ops at working resolution (≤ 1024 px), scaled up on save | Testable, fast enough on phones, no native round trip per stroke | planner |
+| Pre-sort | size and position heuristics, marked "suggested" | Offline and instant; AI suggestions replace it in M3 | owner |
+| Role per figure | stored in the library | Defaults for every story; per-story changes come in M4 | owner, drawing-library |
+
+## Tasks
+### T1 — Mask maths and pre-sort (domain)
+- `lib/features/drawings/domain/` (mask ops, cut by polyline, pre-sort rules, review history with undo/redo);
+  exhaustive unit tests in `test/features/drawings/`.
+- Check: `flutter test test/features/drawings` → pass.
+
+### T2 — GrabCut adapter
+- `lib/features/drawings/data/` (`refineEdge(drawing, mask)` via OpenCV, off the UI isolate); test on synthetic sheets:
+  a mask dilated by 6 px refines back to IoU ≥ 0.9 with the true mask (same host-or-integration rule as earlier plans).
+
+### T3 — Review screen
+- `lib/features/drawings/presentation/` (review screen, canvas painter, tool bar, roles panel, controllers/providers),
+  scan flow continues into it, "My drawings" opens it; l10n keys (de, en).
+- Widget tests at phone and tablet sizes, portrait and landscape: tools switch; merge, cut line, brush, lasso and undo
+  change the selected mask as expected (via the controller); roles panel sets kind / can speak / name / facing with
+  the domain rules; save calls `saveFigures` with sprites, masks and roles; re-open loads saved figures.
+- Integration test `integration_test/review_test.dart` (fake photo source): (a) synthetic sheet with a touching pair:
+  scan → review shows the split badge → merge two parts → assign roles → save → "My drawings" shows the figures;
+  (b) the real `cat-by-tree-sideways.jpg` (rotate, segment): separate the cat from the trunk (cut line or refine edge,
+  whichever the segmentation leaves to do), mark the cat as actor and the trunk as background element, save;
+  screenshots `review-tools-<locale>`, `review-roles-<locale>`.
+- Check: `flutter test` → all pass; `platform.yml` green.
+
+### T4 — Docs
+- `docs/modules/drawings.md` (review behaviour, tool list, state diagram), `docs/log.md`, `TASKS.md` (tick the four
+  lines).
+
+### T5 — Delivery (batch pipeline)
+Branch `feat/figure-review` (prepared by the previous close-out). CLAUDE.md batch pipeline; close-out onto
+`feat/backdrops-and-preview`.
+
+## Verification
+Local gates; `ci.yml` and `platform.yml` green with `review_test.dart` on all four devices; screenshots in the PR.
+Manual (owner, pending): review real drawings on a phone and a tablet, with a finger and (tablet) a stylus.
+
+## Authority
+Edits to the paths in T1–T4 and adjacent tests; the checks above. Agreed extensions (owner batch approval): **no
+dependency changes**; **external runs** and **VCS and remote** as in demo-drawings for branch `feat/figure-review`;
+**judgement** as in the CLAUDE.md batch pipeline. No force push, no push to `main`, no repo settings. Blocking
+questions: none.
+
+## Review
+Approved by the owner: revision 1, 2026-12-08 (batch approval of the M2 plans demo-drawings, drawing-library,
+drawing-capture, figure-segmentation, figure-review, backdrops-and-preview, including publishing the six real test
+drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch pipeline").
