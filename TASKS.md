@@ -38,6 +38,7 @@ the right milestone. Keep it short: one line per task.
 - [x] README, CONTRIBUTING (CLA), SECURITY, CODE_OF_CONDUCT (Contributor Covenant 3.0), Dependabot, CLA workflow
 - [ ] Update `BRAINSTORM.md` with the decisions from `FIRST_DRAFT.md`
 - [ ] Owner: add the platform jobs as required status checks in the `main` ruleset
+- [ ] Fix the CLA workflow: it ends in `startup_failure` on every PR (seen on #2–#6); needed before the first outside PR
 
 ## M1 Script + player (no AI)
 - [x] Script model in `story_script` (cast, scenes, sealed timeline steps, media references) + validation (caps from Q8, role references) — [plan](docs/plans/script-model.md)
@@ -50,6 +51,10 @@ the right milestone. Keep it short: one line per task.
 - [x] Player: backdrops (image, canvas with items), scene transitions (cut, fade, curtain, pan with carry-over), scrolling travel — [plan](docs/plans/player-scenery.md)
 - [x] Timeline runner synced to `flutter_tts` (unit tests with a fake TTS) — [plan](docs/plans/timeline-runner.md)
 - [x] Stage scales to phone + tablet (fixed aspect, letterbox) — [plan](docs/plans/flame-player.md)
+- [ ] Demo drawings for the sample show (meadow backdrop, cast figures), so its image backdrop shows a drawing instead of plain paper
+- [ ] Theater memory: decode drawings per scene instead of all up front; skip drawing off-screen travel views
+- [ ] Theater test hook (`@visibleForTesting`) through the barrel, so integration tests stop importing `theater_game.dart`
+- [ ] Root cause of the intermittent iOS simulator launch hang in CI (no VM Service URL; the runner's guard resets and retries)
 
 ## M2 Capture & extract
 - [ ] Camera/gallery + paper crop
