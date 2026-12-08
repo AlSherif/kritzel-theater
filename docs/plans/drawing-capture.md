@@ -1,0 +1,138 @@
+---
+type: Plan
+title: "Drawing capture: camera or gallery, paper crop, several drawings per session"
+description: The scan flow in drawings - pick photos from the camera or the gallery (several at once), find the paper with OpenCV, let the user adjust the corners, straighten and even out the sheet, and store only the cropped drawing in the library.
+tags: [plan, drawings, opencv, camera, m2]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T09:30:00Z }
+contract_version: 3
+plan_id: drawing-capture
+revision: 1
+mode: detailed
+baseline: 7e5240ef0f160863b9920721ce1540038281b53c
+---
+# Drawing capture: camera or gallery, paper crop, several drawings per session
+
+Ticket: none. TASKS.md, M2: "Camera/gallery + paper crop", "Several drawings per session". Batch plan 3 of 6 (after
+[drawing-library](drawing-library.md)). Executed under the CLAUDE.md "Batch pipeline". Mode **detailed**: brings in
+the native OpenCV dependency (build, app size, F-Droid), device permissions and the first handling of family photos.
+
+## Outcome and scope
+- **Outcome:** from the start screen the family scans one or more drawings: camera or gallery (multi-select), the
+  paper is found automatically, corners can be dragged, the sheet is straightened and its lighting evened out, and the
+  cropped drawing is saved to the library. A simple "My drawings" grid shows what was saved.
+- **Acceptance:** tests below; an integration test runs the whole flow with a fake photo source on all four devices.
+- **Non-goals:** no live camera preview with a paper outline (later), no segmentation (next plan), no upload anywhere.
+
+## Repository and architecture
+- `drawings` public API and store from drawing-library; demo painters from demo-drawings (`lib/app/demo/`) for
+  synthetic test photos; ADR-0004; architecture §11 risk "opencv_dart app size and build complexity".
+- OpenCV binding: `opencv_dart` 2.x on `dartcv4` native-assets hooks. Since dartcv 2.2 OpenCV is **built from source
+  by default** (`DARTCV_BUILD_OPENCV_FROM_SOURCE`), with modules chosen in `pubspec.yaml` under
+  `hooks: user_defines: dartcv4: include_modules` (core always; default core, imgcodecs, imgproc). Needs Dart ≥ 3.10
+  (we have 3.14). Licences: Apache-2.0 (binding and OpenCV).
+
+### Behavior (binding)
+- **Sources:** a `PhotoSource` port (domain) with an `image_picker` adapter (data): `takePhoto()` (system camera) and
+  `pickPhotos()` (gallery, multi-select, up to 10). Integration tests and widget tests use a fake source.
+- **What is kept (owner, 2026-12-08):** the **cropped, straightened drawing is kept permanently** as the original of
+  the scan (JPEG q90, long side at most 2048 px). It is never overwritten: figures, actor-free backdrops, the original
+  setup and later story thumbnails all derive from it. Only the uncropped camera photo is discarded: it is read once
+  and the picker's temp file is deleted after the crop is saved. EXIF data (incl. location) is dropped by re-encoding.
+  No logging of images. Nothing leaves the device.
+- **Paper finding (data, OpenCV, in a background isolate or opencv_dart's async API):** downscale to ~1000 px, gray,
+  blur, edges/threshold, contours, the largest convex quadrilateral covering at least 20 % of the image; otherwise the
+  whole photo with a 3 % inset. Corners ordered top-left, top-right, bottom-right, bottom-left (domain rule, tested).
+- **Corner editing:** four large handles (at least 48 dp touch target, magnifier while dragging), invalid
+  (non-convex) quads are refused with a gentle shake; "reset" goes back to the found corners.
+- **Straighten and even out:** perspective warp to a rectangle whose aspect follows the quad's side lengths; lighting
+  flattened by dividing by a heavily blurred copy (paper becomes near-white, shadows fade); orientation kept as shot,
+  with a rotate-90° button.
+- **Several drawings:** each picked photo gets its own crop step ("next" / "skip"); the session ends with the list of
+  drawings saved in it. Each becomes its own `Drawing` (`origin: Scanned`).
+- **Permissions:** iOS `NSCameraUsageDescription` and `NSPhotoLibraryUsageDescription`, localized (de, en) via
+  `InfoPlist.strings`; Android uses the system photo picker and camera intent (no new permission expected; record what
+  the plugin merges into the manifest).
+
+### Diagram
+```mermaid
+sequenceDiagram
+  actor Family
+  participant Scan as ScanScreen (new)
+  participant Src as PhotoSource (new)
+  participant CV as OpenCvPaper (new)
+  participant Lib as DrawingLibrary
+  Family->>Scan: camera / gallery
+  Scan->>Src: takePhoto() / pickPhotos()
+  Src-->>Scan: photo bytes (temp file)
+  Scan->>CV: findPaper(photo)
+  CV-->>Scan: corners
+  Family->>Scan: drag corners, rotate, next
+  Scan->>CV: straighten(photo, corners)
+  CV-->>Scan: cropped JPEG
+  Scan->>Lib: addDrawing(jpeg)
+  Scan->>Src: delete temp file
+```
+Copied (unmarked) into `docs/modules/drawings.md` in T4.
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| Camera | system camera and gallery via `image_picker` | Small, BSD-3, no ML, works on both platforms; an in-app camera with live paper outline (`camera` plugin) is a later polish | planner, flag to owner |
+| What is kept | the cropped drawing permanently; the uncropped photo discarded | Owner wants the scan kept to rebuild its setup and as story thumbnail; the uncropped photo (table, room, maybe people) adds privacy risk and no use | owner 2026-12-08, planner |
+| OpenCV build | from source (dartcv default), modules `core`, `imgproc`, `imgcodecs`, `photo` (inpaint for backdrops-and-preview) | F-Droid builds from source; a module subset keeps the app smaller. If building from source fails on CI or locally and no in-scope fix works, **stop and report** (prebuilt binaries would touch the F-Droid rule) | F-Droid rule |
+| Working size | long side ≤ 2048 px after crop | Matches the theater's decode cap; enough detail for sprites | planner |
+
+## Tasks
+### T1 — Dependency and OpenCV adapter
+- `flutter pub add opencv_dart image_picker`; set `include_modules` as decided; licence check passes; measure and
+  record: debug APK size before/after, iOS simulator app size, first and cached build time locally (macOS) and on CI.
+- Domain (`lib/features/drawings/domain/`): `PhotoSource` port, `PaperCorners` with ordering and convexity rules.
+- Data: `image_picker` adapter, `OpenCvPaper` (`findPaper`, `straighten`) running off the UI isolate.
+- Tests: corner rules; `findPaper` on synthetic photos (demo drawings painted on a paper rectangle, rotated and put in
+  perspective on a darker table, with a soft shadow) finds corners within 2 % of the truth; no paper → inset fallback; on the real photos in `test/fixtures/drawings/real/` (six photos of real drawings from the owner, with expected results per photo in its `README.md`): the sheet is found where table edges show (`painted-owl-on-branch`, `animals-in-enclosures`), the partly cut-off sheet (`pencil-princesses-sideways`) falls back or yields a quad inside the photo, and full-frame sheets get the inset fallback; the three sideways photos are turned upright by the rotate step;
+  `straighten` output aspect and size cap. If OpenCV can't run in `flutter test` on the host, run these checks in the
+  integration test instead and record it.
+- Check: `flutter test test/features/drawings` → pass.
+
+### T2 — Scan flow UI
+- `lib/features/drawings/presentation/` (scan screen, corner editor, session summary, "My drawings" grid), l10n keys
+  in `lib/core/l10n/app_{en,de}.arb`, iOS `Info.plist` + `InfoPlist.strings`, start-screen buttons "Scan a drawing" and
+  "My drawings" in `lib/app/app.dart`.
+- Widget tests at phone and tablet sizes, portrait and landscape: picking two fake photos leads through two crop steps;
+  corner drag updates the quad; non-convex refused; skip; saved drawings appear in the grid.
+- Check: `flutter test` → all pass.
+
+### T3 — Integration test
+- `integration_test/scan_test.dart` with the fake `PhotoSource` (override through Riverpod) feeding one synthetic photo
+  and the real `painted-owl-on-branch.jpg` (table and curled corner visible): both get cropped and appear in "My drawings"; screenshots `scan-corners-<locale>` and `scan-library-<locale>`
+  (Android surface conversion per test, locale via `localesTestValue`, as earlier integration tests do).
+- Raise `platform.yml` step limits if the OpenCV build makes jobs slower; cache the native build output if that helps.
+- Check: `platform.yml` green on all four devices.
+
+### T4 — Docs
+- `docs/modules/drawings.md` (scan flow, privacy rule "raw photo discarded", sequence diagram), architecture §11
+  (OpenCV risk updated with the measured sizes and times), ADR-0008 "OpenCV built from source with a module subset"
+  (context F-Droid and size, options prebuilt / from source / other library, decision, consequences), ADR index and
+  architecture §9, `docs/log.md`, `TASKS.md` (tick "Camera/gallery + paper crop" and "Several drawings per session").
+
+### T5 — Delivery (batch pipeline)
+Branch `feat/drawing-capture` (prepared by the previous close-out). CLAUDE.md batch pipeline; close-out onto
+`feat/figure-segmentation`.
+
+## Verification
+Local gates; `ci.yml` and `platform.yml` green including `scan_test.dart` on iPhone, iPad, Android phone and tablet;
+measured sizes and build times in the PR. Manual (owner, pending): scan two real drawings on a phone with the camera
+and from the gallery.
+
+## Authority
+Edits to the paths in T1–T4 and adjacent tests; the checks above. Agreed extensions (owner batch approval):
+**dependencies** `opencv_dart` (with `dartcv4` and its from-source OpenCV build, which downloads OpenCV sources during
+the build) and `image_picker`, with the pubspec/lockfile change; **external runs** and **VCS and remote** as in
+demo-drawings for branch `feat/drawing-capture`; **judgement** as in the CLAUDE.md batch pipeline, except: stop if
+OpenCV can only be used from prebuilt binaries. No force push, no push to `main`, no repo settings. Blocking
+questions: none.
+
+## Review
+Approved by the owner: revision 1, 2026-12-08 (batch approval of the M2 plans demo-drawings, drawing-library,
+drawing-capture, figure-segmentation, figure-review, backdrops-and-preview, including publishing the six real test
+drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch pipeline").
