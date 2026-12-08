@@ -6,7 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:kritzel_theater/features/theater/data/flutter_tts_voice.dart';
+import 'package:kritzel_theater/features/theater/data/voice_preferences.dart';
+import 'package:kritzel_theater/features/theater/domain/voice_choice.dart';
 import 'package:kritzel_theater/features/theater/domain/voice_source.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const channel = MethodChannel('flutter_tts');
 
@@ -20,6 +23,9 @@ class FakeTtsChannel {
   final List<MethodCall> calls = [];
   bool languageAvailable = true;
   Object? setLanguageResult = 1;
+
+  /// Answer of `getVoices` (flutter_tts sends maps of strings).
+  Object? voices = const <Object?>[];
 
   /// Answer of `speak`; null keeps the call pending until [speakResult] completes.
   Object? speakAnswer = 1;
@@ -41,6 +47,8 @@ class FakeTtsChannel {
         return languageAvailable;
       case 'setLanguage':
         return setLanguageResult;
+      case 'getVoices':
+        return voices;
       case 'speak':
         return speakAnswer ?? speakResult.future;
       case 'stop':
@@ -66,7 +74,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late FakeTtsChannel tts;
 
-  setUp(() => tts = FakeTtsChannel());
+  setUp(() {
+    tts = FakeTtsChannel();
+    SharedPreferences.setMockInitialValues({});
+  });
   tearDown(() => TestDefaultBinaryMessengerBinding
       .instance.defaultBinaryMessenger
       .setMockMethodCallHandler(channel, null));
@@ -83,6 +94,7 @@ void main() {
       'awaitSpeakCompletion',
       'isLanguageAvailable',
       'setLanguage',
+      'getVoices',
       'setPitch',
       'setSpeechRate',
       'speak',
@@ -93,6 +105,92 @@ void main() {
     expect(tts.argumentOf('setPitch'), 0.8);
     expect(tts.argumentOf('setSpeechRate'), 0.75);
     expect(tts.argumentOf('speak'), 'Hello');
+  });
+
+  group('voice choice', () {
+    const anna = {
+      'name': 'Anna',
+      'locale': 'en-US',
+      'quality': 'default',
+      'identifier': 'com.apple.voice.compact.en-US.Anna',
+    };
+    const zoe = {
+      'name': 'Zoe',
+      'locale': 'en-US',
+      'quality': 'premium',
+      'identifier': 'com.apple.voice.premium.en-US.Zoe',
+    };
+    const network = {
+      'name': 'en-us-x-network',
+      'locale': 'en-US',
+      'quality': 'very high',
+      'network_required': '1',
+    };
+
+    test('sets the best local voice after the language', () async {
+      tts.voices = [anna, zoe, network];
+      await speak(FlutterTtsVoice());
+
+      final methods = tts.methods;
+      expect(methods.indexOf('setVoice'),
+          greaterThan(methods.indexOf('setLanguage')));
+      expect(tts.argumentOf('setVoice'), {
+        'name': 'Zoe',
+        'locale': 'en-US',
+        'identifier': 'com.apple.voice.premium.en-US.Zoe',
+      });
+    });
+
+    test('sets the family\'s preferred voice', () async {
+      tts.voices = [anna, zoe];
+      await VoicePreferences()
+          .setVoiceFor('en-US', 'com.apple.voice.compact.en-US.Anna');
+      await speak(FlutterTtsVoice());
+      expect((tts.argumentOf('setVoice') as Map)['name'], 'Anna');
+    });
+
+    test('sets only the language without a local voice', () async {
+      tts.voices = [network];
+      await speak(FlutterTtsVoice());
+      expect(tts.methods, contains('setLanguage'));
+      expect(tts.methods, isNot(contains('setVoice')));
+      expect(tts.methods.last, 'speak');
+    });
+
+    test('sets only the language when the voice list fails', () async {
+      tts.voices = 'not a list';
+      await speak(FlutterTtsVoice());
+      expect(tts.methods, isNot(contains('setVoice')));
+      expect(tts.methods.last, 'speak');
+    });
+
+    test('reads the voice list once', () async {
+      tts.voices = [zoe];
+      final voice = FlutterTtsVoice();
+      await speak(voice);
+      await speak(voice);
+      expect(tts.methods.where((m) => m == 'getVoices'), hasLength(1));
+      expect(tts.methods.where((m) => m == 'setVoice'), hasLength(2));
+    });
+  });
+
+  group('tempo', () {
+    Future<Object?> rateWith(Tempo tempo, double speed) async {
+      await VoicePreferences().setTempo(tempo);
+      await speak(FlutterTtsVoice(), speed: speed);
+      return tts.argumentOf('setSpeechRate');
+    }
+
+    test('multiplies the role speed', () async {
+      expect(await rateWith(Tempo.slower, 1.0), 0.4);
+      expect(await rateWith(Tempo.faster, 1.0), 0.6);
+    });
+
+    test('stays within the voice bounds', () async {
+      // 2.0 × 1.2 is capped at speed 2.0 (rate 1.0), 0.5 × 0.8 at 0.5 (rate 0.25).
+      expect(await rateWith(Tempo.faster, 2.0), 1.0);
+      expect(await rateWith(Tempo.slower, 0.5), 0.25);
+    });
   });
 
   test('sets up the engine once', () async {
