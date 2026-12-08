@@ -34,6 +34,10 @@ python3 scripts/check_spdx.py         # licence header in every source file
 scripts/check_licenses.sh             # dependency licences (needs: dart pub global activate very_good_cli)
 ```
 
+Platform tests (`.github/workflows/platform.yml`) run the integration tests in `integration_test/` on an iOS simulator
+and an Android emulator, phone and tablet. Every run uploads screenshots, a debug APK to install on an Android phone and
+an iOS simulator app; download them from the run's *Artifacts* section (linked from the pull request's checks).
+
 ## Documentation
 
 - [Architecture](docs/architecture/architecture.md): goals, context, modules and decisions (ADRs)
