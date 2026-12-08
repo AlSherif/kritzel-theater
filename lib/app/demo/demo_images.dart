@@ -1,17 +1,90 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 
-/// Images for the sample show: none, so the stage shows its placeholders.
+import 'demo_art.dart';
+
+/// Images for the sample show: crayon drawings painted in code (`demo_art.dart`), rendered to
+/// PNG on first request and kept for the app's lifetime. Unknown refs give null, so the stage shows
+/// its placeholder.
 class DemoImages implements TheaterImages {
   const DemoImages();
 
-  @override
-  Future<Uint8List?> figure(FigureRef figure) async => null;
+  /// Height of a rendered figure; its width follows the figure's natural aspect.
+  static const int figureHeight = 600;
+
+  /// Size of a rendered drawing (the stage's aspect).
+  static const ui.Size drawingSize = ui.Size(1600, 900);
+
+  static const Map<String, (DemoPainter, double)> _figures = {
+    'demo-fox': (paintFox, foxAspectRatio),
+    'demo-hedgehog': (paintHedgehog, hedgehogAspectRatio),
+    'demo-owl': (paintOwl, owlAspectRatio),
+    'demo-tree': (paintTree, treeAspectRatio),
+    'demo-oak': (paintOak, oakAspectRatio),
+  };
+
+  static const Map<String, DemoPainter> _drawings = {
+    'demo-meadow': paintMeadow,
+  };
+
+  /// Rendered PNGs by `figure:<id>` / `drawing:<id>`. Only finished renders are kept: a render
+  /// in progress belongs to its caller's zone (in tests a fake-time zone may never finish it), so
+  /// sharing it could leave another caller waiting forever.
+  static final Map<String, Uint8List> _cache = {};
 
   @override
-  Future<Uint8List?> drawing(DrawingRef drawing) async => null;
+  Future<Uint8List?> figure(FigureRef figure) async {
+    final subject = _figures[figure.id];
+    if (subject == null) return null;
+    final (paint, aspectRatio) = subject;
+    return _cached(
+        'figure:${figure.id}',
+        () => renderPng(
+            paint,
+            ui.Size((figureHeight * aspectRatio).roundToDouble(),
+                figureHeight.toDouble())));
+  }
+
+  @override
+  Future<Uint8List?> drawing(DrawingRef drawing) async {
+    final paint = _drawings[drawing.id];
+    if (paint == null) return null;
+    return _cached(
+        'drawing:${drawing.id}', () => renderPng(paint, drawingSize));
+  }
+
+  static Future<Uint8List> _cached(
+      String key, Future<Uint8List> Function() render) async {
+    final cached = _cache[key];
+    if (cached != null) return cached;
+    return _cache[key] = await render();
+  }
+}
+
+/// Renders [paint] at [size] (whole pixels) to PNG bytes, with [seed] for the painter.
+Future<Uint8List> renderPng(DemoPainter paint, ui.Size size,
+    {int seed = 1}) async {
+  final width = size.width.round();
+  final height = size.height.round();
+  final recorder = ui.PictureRecorder();
+  final canvas = ui.Canvas(
+      recorder, ui.Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()));
+  paint(canvas, ui.Size(width.toDouble(), height.toDouble()), seed: seed);
+  final picture = recorder.endRecording();
+  try {
+    final image = await picture.toImage(width, height);
+    try {
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      return data!.buffer.asUint8List();
+    } finally {
+      image.dispose();
+    }
+  } finally {
+    picture.dispose();
+  }
 }

@@ -31,7 +31,11 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     stores; a new top-level module or moved data ownership. Everything else (allowlisted dependencies, interfaces,
     format version bumps with migration, ADRs) it decides and documents;
   - before merging: all local gates pass, `/code-review` at medium effort on the branch with confirmed findings fixed
-    (unfixed ones listed in the PR), CI green; then merges with a merge commit, deletes the branch locally and pulls `main`;
+    (unfixed ones listed in the PR), CI green; then merges with a merge commit, deletes the branch locally and pulls `main`.
+    Once the head is green it pushes no notes-only commits (each push reruns the ~35-minute platform run): after the
+    merge it creates the next plan's branch from `main`, cherry-picks its unpushed notes commits, adds the `Done` line
+    there and deletes its own local branch with `-D` after checking that only its plan file differed. The next session
+    starts on that branch. The last plan of a batch does this on a local `docs/close-<batch>` branch that the owner lands;
   - lists in the PR: what was delivered, every decision and answered question, deviations from the plan, the checks run,
     and pending manual acceptance (e.g. real phone/tablet runs).
   - **stays resumable:** after every finished task it appends a line to the plan's `## Execution notes (nonbinding)`
@@ -39,9 +43,10 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Current batch:** none. The last batch (approved 2026-12-08: `docs/plans/platform-ci.md` → `timeline-runner.md` →
-  `flame-player.md` → `player-scenery.md`) is done, merged as PRs #3–#6. A new batch is listed here, in order.
-  **To resume after an interruption:** the first plan in the current batch whose
+- **Current batch (M2, approved 2026-12-08), in order:** `docs/plans/demo-drawings.md` →
+  `drawing-library.md` → `drawing-capture.md` → `figure-segmentation.md` → `figure-review.md` →
+  `backdrops-and-preview.md`. The batch before (M1: platform-ci → timeline-runner → flame-player → player-scenery) is
+  done, merged as PRs #3–#6. **To resume after an interruption:** the first plan in the current batch whose
   execution notes lack a `Done` line is the one in progress; check `git status`, the branch named in its delivery task
   (local and `origin`) and any PR for it (`gh pr list --head <branch> --state all`), then continue it with
   `execute-approved-plan` ("resume `<plan path>`"): confirm done tasks by their checks, finish partial ones from the
@@ -104,7 +109,7 @@ Flutter 3.50 (stable), Python 3 for the repository checks. All of these run in C
 
 ```bash
 flutter pub get                                              # also generates l10n (lib/core/l10n, gitignored)
-dart format --output=none --set-exit-if-changed lib test
+dart format --output=none --set-exit-if-changed lib test integration_test test_driver
 flutter analyze
 flutter test                                                 # includes the network guard (test/architecture)
 python3 scripts/check_boundaries.py

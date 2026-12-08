@@ -27,7 +27,7 @@ jobs:
       - name: Install dependencies (also generates l10n)
         run: flutter pub get
       - name: Format
-        run: dart format --output=none --set-exit-if-changed $(git ls-files 'lib/*.dart' 'test/*.dart')
+        run: dart format --output=none --set-exit-if-changed $(git ls-files 'lib/*.dart' 'test/*.dart' 'integration_test/*.dart' 'test_driver/*.dart')
       - name: Analyze
         run: flutter analyze
       - name: Test

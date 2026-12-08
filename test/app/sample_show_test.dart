@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flame/components.dart';
+import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/demo/demo_images.dart';
@@ -114,12 +116,6 @@ void main() {
     expect(sampleShowVoiceLanguage('en'), 'en-US');
   });
 
-  test('the demo images are all missing', () async {
-    const images = DemoImages();
-    expect(await images.figure(const FigureRef('demo-fox')), isNull);
-    expect(await images.drawing(const DrawingRef('demo-meadow')), isNull);
-  });
-
   testWidgets('the sample show plays to the end on the stage', (tester) async {
     tester.view.physicalSize = const Size(1180, 820);
     tester.view.devicePixelRatio = 1;
@@ -140,6 +136,21 @@ void main() {
         voice: voice,
       ),
     ));
+    final game = tester
+        .widgetList(find.byWidgetPredicate(
+            (w) => w.runtimeType.toString().startsWith('GameWidget')))
+        .map((w) => (w as dynamic).game)
+        .single as FlameGame;
+    // Rendering and decoding the demo drawings is real engine work, which fake time never
+    // completes: give it real time until the stage has loaded.
+    final loading = Stopwatch()..start();
+    while (!game.isLoaded) {
+      expect(loading.elapsed, lessThan(const Duration(seconds: 60)),
+          reason: 'stage not loaded');
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump();
+    }
     const frame = Duration(milliseconds: 100);
     var elapsed = Duration.zero;
     while (find.byKey(const ValueKey('replay')).evaluate().isEmpty) {
@@ -149,6 +160,10 @@ void main() {
     }
     expect(voice.lines,
         hasLength(allSteps(script.script).whereType<SayStep>().length));
+    // At the end the owl, the fox, the hedgehog and the oak are drawn from the demo drawings
+    // (placeholders are not sprites).
+    expect(game.descendants().whereType<SpriteComponent>().length,
+        greaterThanOrEqualTo(4));
     expect(tester.takeException(), isNull);
   });
 }
