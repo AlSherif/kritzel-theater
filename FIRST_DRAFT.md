@@ -77,7 +77,8 @@ LICENSE (AGPL-3.0), SPDX headers, BRAINSTORM.md (updated with decisions)
 - **M3 Connect OpenRouter + classify**: OAuth PKCE, vision classification, editable labels and names.
 - **M4 Story generation**: prompt/script screen → LLM → validated DSL → play, regenerate, small edits.
 - **M5 Family polish**: parent gate, consent, per-character voices, share/import `.story`, About/source link.
-- **Later**: user-recorded lines (record per `say` step, TTS fallback), limb rigging, AI backgrounds, video export,
+- **Later**: user-recorded lines (record per `say` step, TTS fallback), figure animation and transformation (limbs,
+  deformation, morphing; see the brainstorm section, research first), AI backgrounds, video export,
   optional Cloudflare proxy/backend + sync, web build on Cloudflare Pages.
 
 ## Verification
@@ -91,6 +92,31 @@ LICENSE (AGPL-3.0), SPDX headers, BRAINSTORM.md (updated with decisions)
 - CI green: `flutter analyze`, `flutter test`, license check.
 
 ## Brainstorm ideas (after first draft)
+### Figure animation and transformation (requirement, 2026-12-08): **PLANNED, research first**
+Owner decision: animating and transforming the figures themselves is a planned feature, beyond whole-figure puppet
+motion (Q5 keeps v1 at whole-figure motion; the milestone follows the research). Examples: limbs that swing, a body that
+bends or squashes, a figure that grows a part or turns into another figure ("the caterpillar becomes a butterfly").
+
+Routes to research (quick check 2026-12-08; licences and feasibility still to verify in the research task):
+- **Raster mesh deformation (lead candidate):** triangulate the cut-out sprite, deform the mesh (bones with skinning, or
+  as-rigid-as-possible), draw it with Flutter's `Canvas.drawVertices` + `ImageShader`. Keeps the child's exact pixels and
+  crayon texture, needs no new dependency, works in Flame. The same idea Animated Drawings uses on its rig.
+  `dragonbones_flutter` shows skinned meshes and free-form deformation on a Flutter canvas (licence unchecked).
+- **Vector figures:** vectorize the cut-out (VTracer, MIT, Rust: on-device use needs FFI or a port; potrace is GPL and
+  excluded) and animate paths: crisp scaling, per-part animation, path morphing for transformations. Risks: crayon
+  texture lost, kids' drawings trace into many messy paths, morphing between unlike shapes is hard. Rendering:
+  `flutter_svg` / `flame_svg` (MIT). Possibly a hybrid: vector outline for the mesh and parts, raster texture on top.
+- **Authoring runtimes for effects, not for the child's figures:** Rive (Flutter runtime MIT, `rive_native` licence
+  unchecked, editor proprietary) or Lottie (`lottie`, MIT) for prepared effects such as a magic puff that hides a swap.
+  Spine is excluded (proprietary runtime licence).
+- **Server-side rigging:** Animated Drawings (see the evaluation below) for humanoid limb animation.
+- **Cheap transformations without rigging:** squash/stretch and bend via mesh, cross-fade or puff effect for "turns into".
+
+Consequences to settle in the research: how figure parts are found (CV split, the family marks joints, or the vision
+LLM suggests parts with CV masks), where the representation lives (`drawings` owns figures; the script keeps referring
+to them by `FigureRef`, so the script model stays representation-agnostic), new timeline steps (e.g. limb poses,
+`transform into`) as a storage-format version bump, and the effect on the LLM format.
+
 ### Video generation model (idea, 2026-12-03): **PARKED**
 Status: not on the roadmap. Evaluate first:
 - **Cost and availability** of image-to-video models (per second / per resolution, which providers, through OpenRouter or not).
@@ -171,6 +197,14 @@ Hardware and license claims below are from memory and **must be checked in the e
   on .de/.com/.app (probably free). Similar names: "Kritzel Klub" (kids' drawing website), Theater LaKritz (Berlin).
   **Still to do:** trademark search (DPMAregister, EUIPO/TMview, classes 9/41/42), search both stores directly, register domains.
 
+### Backgrounds, scene transitions and travel (requirement, 2026-12-08)
+Owner decision: each scene has a static backdrop: a whole scanned drawing, or a canvas (empty paper, a color or
+gradient, optionally composed of placed figures). Scenes are joined by a transition: cut, fade, curtain (default), or a
+pan in which figures that are in both scenes glide fluidly into the next scene. A scene may open with a *travel*: a
+repeating tile (e.g. woods, tundra) scrolls for a number of screens and stops on the scene's own backdrop, where the
+interaction takes place; narration and steps can play while it scrolls. Modelled in `story_script`
+(docs/plans/script-model.md).
+
 ### Domains (registry check via WHOIS/RDAP, 2026-12-04)
 Free at check time (not reserved; a registry lookup can't see reserved or premium domains, so the registrar's search decides):
 - **Kritzel-Theater:** `kritzeltheater.app` (**main pick**), `kritzeltheater.de` (redirect), `kritzeltheater.com` (redirect),
@@ -198,4 +232,5 @@ Plan: register `.app`/`.com` with Cloudflare Registrar (at cost). `.de` isn't so
 
 ## Open (not blocking)
 - ~~Folder rename `agpl-mobile-app` → `kritzel-theater`~~ (done).
-- Evaluations: cost-effectiveness of local/server models, Animated Drawings spike, video generation (parked).
+- Evaluations: cost-effectiveness of local/server models, Animated Drawings spike, figure animation and transformation
+  (raster mesh vs vector), video generation (parked).
