@@ -3,6 +3,9 @@
 /// theater: performs a story script as a paper-puppet show (Flame stage, timeline runner, captions, voices).
 ///
 /// Public entry point of the module: other modules import only this file.
-/// Public API arrives with M1.
 /// See docs/modules/theater.md.
 library;
+
+export 'domain/theater_images.dart' show TheaterImages;
+export 'domain/voice_source.dart' show VoiceSource, VoiceUnavailable;
+export 'presentation/theater_screen.dart' show TheaterScreen;

@@ -1,0 +1,189 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+
+import 'package:flame/game.dart';
+import 'package:flutter/services.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../data/flutter_tts_voice.dart';
+import '../domain/theater_images.dart';
+import '../domain/timeline_runner.dart';
+import '../domain/voice_source.dart';
+import 'caption_overlay.dart';
+import 'stage_geometry.dart';
+import 'theater_game.dart';
+
+/// Plays a validated story script as a paper-puppet show.
+///
+/// The stage is the largest 16:9 box that fits the screen (the rest is letterbox, ADR-0007), with
+/// the captions on top. While the screen is open it is landscape-only and immersive. The show
+/// starts once the stage has loaded; at the end a replay button appears. The close button stops
+/// the show and leaves at any time.
+class TheaterScreen extends StatefulWidget {
+  const TheaterScreen({
+    super.key,
+    required this.script,
+    required this.language,
+    required this.images,
+    this.voice,
+  });
+
+  final ValidScript script;
+
+  /// BCP 47 tag of the story text (e.g. "de-DE"), for the voice.
+  final String language;
+
+  final TheaterImages images;
+
+  /// Speaks the lines; null = the device's text-to-speech.
+  final VoiceSource? voice;
+
+  @override
+  State<TheaterScreen> createState() => _TheaterScreenState();
+}
+
+/// Letterbox color around the stage: a dark theater curtain.
+const _letterbox = Color(0xFF2A0E14);
+
+class _TheaterScreenState extends State<TheaterScreen> {
+  late final TheaterGame _game = TheaterGame(
+    cast: widget.script.script.cast,
+    images: widget.images,
+  );
+  late final VoiceSource _voice = widget.voice ?? FlutterTtsVoice();
+  TimelineRunner? _runner;
+  var _finished = false;
+  var _closed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]));
+    unawaited(
+        SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
+    _game.loaded.then((_) {
+      if (mounted && !_closed) _play();
+    });
+  }
+
+  void _play() {
+    final runner = TimelineRunner(
+      stage: _game,
+      voice: _voice,
+      language: widget.language,
+    );
+    _runner = runner;
+    setState(() => _finished = false);
+    runner.play(widget.script).then(
+      (_) => _showEnd(runner),
+      onError: (Object error, StackTrace stack) {
+        FlutterError.reportError(FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'theater',
+          context: ErrorDescription('while playing a show'),
+        ));
+        _showEnd(runner);
+      },
+    );
+  }
+
+  void _showEnd(TimelineRunner runner) {
+    if (!mounted || _closed || !identical(runner, _runner)) return;
+    _game.clearCaption();
+    setState(() => _finished = true);
+  }
+
+  void _close() {
+    _closed = true;
+    _runner?.cancel();
+    Navigator.of(context).maybePop();
+  }
+
+  @override
+  void dispose() {
+    _closed = true;
+    _runner?.cancel();
+    _game.caption.dispose();
+    // Flutter can't read the previous preferences; the app sets none, so restore the defaults.
+    unawaited(SystemChrome.setPreferredOrientations(const []));
+    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) {
+          _closed = true;
+          _runner?.cancel();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: _letterbox,
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final box = StageGeometry.stageBox(constraints.biggest);
+            return Stack(
+              children: [
+                Positioned.fromRect(
+                  rect: box,
+                  child: ClipRect(
+                    key: const ValueKey('stage'),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        GameWidget(game: _game),
+                        CaptionOverlay(
+                            caption: _game.caption, stageHeight: box.height),
+                        if (_finished)
+                          Center(
+                            child: FilledButton.icon(
+                              key: const ValueKey('replay'),
+                              onPressed: _play,
+                              icon: const Icon(Icons.replay, size: 40),
+                              label: Text(l10n.theaterReplay),
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(220, 72),
+                                textStyle: const TextStyle(fontSize: 26),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: IconButton.filled(
+                      key: const ValueKey('close'),
+                      onPressed: _close,
+                      tooltip: l10n.theaterClose,
+                      iconSize: 32,
+                      constraints:
+                          const BoxConstraints(minWidth: 56, minHeight: 56),
+                      style: IconButton.styleFrom(
+                        backgroundColor: const Color(0xCC000000),
+                        foregroundColor: Colors.white,
+                      ),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
