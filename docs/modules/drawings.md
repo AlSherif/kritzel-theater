@@ -4,16 +4,16 @@ title: drawings
 description: Turns a photo of a drawing into named, cut-out figures and keeps them as the family's figure library.
 tags: [module, core, extraction]
 status: draft
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T16:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T18:00:00Z }
 ---
 
 # drawings
 **Responsibility:** Turns a photo of a drawing into named, cut-out figures and keeps them as the family's figure library.
 **Owns data:** `drawings.sqlite` (drift, schema v1: drawings, figures with kind, name, can-speak, facing and box, scenery layouts) and `<app documents>/drawings/` (cropped drawings, thumbnails, sprite PNGs, masks) ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
-**Public interface:** `lib/features/drawings/drawings.dart`: the `DrawingLibrary` port (drawings, figures, scenery layouts, bytes, deletes, a `changes` stream) reached through `drawingLibraryProvider` (Riverpod); the domain types `Drawing` (`DrawingOrigin`: `Scanned`, `WithoutActors`), `Figure`, `FigureDraft`, `FigureKind` (character, prop, scenery), `FigureFacing`, `PixelBox`, `SceneryLayout`, `LayoutItem`, `LayoutFill`; the ids `DrawingId`, `FigureId`, `LayoutId` (`stories` maps them to `DrawingRef`/`FigureRef` with the same string, as `drawings` must not import `story_script`). Scan and review screens and the `.story` figure import come with later M2/M5 plans.
-**Depends on:** `ai_access` (naming figures, through its own `FigureNamer` port); device camera and photo picker.
-**Invariants:** masks always come from on-device CV, never from the LLM; only the cropped paper area is sent for naming, never the raw photo (Q7); the family can edit every name and kind; a scanned drawing is never overwritten, and each figure keeps its box in the drawing's pixels plus its mask, so the original setup can always be rebuilt; only characters can speak; layouts hold only props and scenery.
-**Internal layout:** `domain/` ids, `Drawing`, `Figure` with the name and can-speak rules, `SceneryLayout` with its limits, the `DrawingLibrary` port (later: candidates, merge/split and mask rules, ports `Segmenter` and `FigureNamer`); `data/` `DrawingsDatabase` (drift tables, generated `drawings_database.g.dart`, committed), `DrawingFiles`, `inspectDrawing` (size and thumbnail with the engine's codecs), `row_codec.dart` (rows ↔ domain, layout JSON), `DriftDrawingLibrary` (later: opencv_dart segmenter, AI namer on top of `ai_access`); `presentation/` `drawingLibraryProvider` (later: camera, paper crop, review and mask editor).
+**Public interface:** `lib/features/drawings/drawings.dart`: the `DrawingLibrary` port (drawings, figures, scenery layouts, bytes, deletes, a `changes` stream) reached through `drawingLibraryProvider` (Riverpod); the domain types `Drawing` (`DrawingOrigin`: `Scanned`, `WithoutActors`), `Figure`, `FigureDraft`, `FigureKind` (character, prop, scenery), `FigureFacing`, `PixelBox`, `SceneryLayout`, `LayoutItem`, `LayoutFill`; the ids `DrawingId`, `FigureId`, `LayoutId` (`stories` maps them to `DrawingRef`/`FigureRef` with the same string, as `drawings` must not import `story_script`); the scan flow: `ScanScreen` and `MyDrawingsScreen` (opened by the app shell), the ports `PhotoSource`/`PickedPhoto` and `PaperScanner` with `photoSourceProvider` and `paperScannerProvider` (tests override them), `PaperCorners`, `PaperPoint`, `PaperDetection`. Review screens and the `.story` figure import come with later M2/M5 plans.
+**Depends on:** `ai_access` (naming figures, through its own `FigureNamer` port); device camera and photo picker (`image_picker`); OpenCV (`opencv_dart`, built from source, [ADR-0008](../architecture/adr/0008-opencv-from-source.md)).
+**Invariants:** masks always come from on-device CV, never from the LLM; only the cropped paper area is sent for naming, never the raw photo (Q7); the uncropped photo is never stored: it is read once and its temporary file deleted when its crop step ends; the family can edit every name and kind; a scanned drawing is never overwritten, and each figure keeps its box in the drawing's pixels plus its mask, so the original setup can always be rebuilt; only characters can speak; layouts hold only props and scenery.
+**Internal layout:** `domain/` ids, `Drawing`, `Figure` with the name and can-speak rules, `SceneryLayout` with its limits, the `DrawingLibrary` port, `PaperCorners` (ordering, convexity, inset fallback, quarter turns, straightened size) and the scan ports in `scan_ports.dart` (later: candidates, merge/split and mask rules, ports `Segmenter` and `FigureNamer`); `data/` `DrawingsDatabase` (drift tables, generated `drawings_database.g.dart`, committed), `DrawingFiles`, `inspectDrawing` (size and thumbnail with the engine's codecs), `row_codec.dart` (rows ↔ domain, layout JSON), `DriftDrawingLibrary`, `PickerPhotoSource` (`image_picker`), `OpenCvPaper` (paper finding and straightening in `Isolate.run`) (later: opencv_dart segmenter, AI namer on top of `ai_access`); `presentation/` the providers, `ScanScreen`, `CornerEditor`, `MyDrawingsScreen`, `DrawingThumbnail` (later: review and mask editor).
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).
 
@@ -71,7 +71,7 @@ opens). Stored strings are fixed names, not Dart identifiers: origin `scanned`/`
 `character`/`prop`/`scenery`, facing `left`/`right`; times are ISO-8601 text in UTC. Figures list in save order,
 drawings and layouts newest first.
 
-Files under `<app documents>/drawings/`: `drawings/<id>.jpg` (the cropped drawing as captured, JPEG q90),
+Files under `<app documents>/drawings/`: `drawings/<id>.jpg` (the cropped, straightened drawing, JPEG q90, long side ≤ 2048 px),
 `thumbs/<id>.png` (long side 512 px, PNG because `dart:ui` has no JPEG encoder), `sprites/<id>.png` (RGBA, box size)
 and `masks/<id>.png` (8-bit alpha, box size). Files are written to a unique temporary name and renamed: a new
 drawing's files before its row is written, a figure save's sprites and masks only after its rows are committed (a
@@ -80,4 +80,51 @@ or stale file, never a half one, and a row whose file is missing reads as null b
 `NativeDatabase` in a background isolate, with `PRAGMA temp_store = MEMORY` (the system temp folder may be out of reach
 in the app sandbox). Schema changes bump `schemaVersion` with a drift migration; the generated code is regenerated with
 `dart run build_runner build` and CI fails when it is stale.
+
+## Scanning drawings
+The start screen opens `ScanScreen`: "Take a photo" (system camera) or "Choose photos" (system photo picker, up to 10
+at once, no full photo-library access because no metadata is requested). Each photo gets its own crop step: OpenCV
+looks for the sheet, the family drags the four corners (56 dp handles, a magnifier above the finger, a shake when a
+move would make the quadrilateral non-convex), can reset them, turn the drawing a quarter (the arrow on the top side
+moves one side clockwise) or skip the photo, and saves. The session ends with the drawings saved in it ("Scan more" or
+"Done"). Each saved drawing is a `Drawing` with origin `Scanned`; "My drawings" shows them newest first.
+
+```mermaid
+sequenceDiagram
+  actor Family
+  participant Scan as ScanScreen
+  participant Src as PhotoSource
+  participant CV as OpenCvPaper
+  participant Lib as DrawingLibrary
+  Family->>Scan: camera / gallery
+  Scan->>Src: takePhoto() / pickPhotos()
+  Src-->>Scan: photo bytes (temp file)
+  Scan->>CV: findPaper(photo)
+  CV-->>Scan: corners
+  Family->>Scan: drag corners, rotate, next
+  Scan->>CV: straighten(photo, corners)
+  CV-->>Scan: cropped JPEG
+  Scan->>Lib: addDrawing(jpeg)
+  Scan->>Src: delete temp file
+```
+
+**Paper finding** (`findPaper`, data, in a background isolate): the photo is decoded upright (EXIF orientation applied),
+reduced to a long side of 1000 px and turned into "paperness" (HSV value minus saturation: white paper high, wood and
+dark tables low). Candidates come from Canny edges and from two Otsu thresholds (strokes vs. paper, then paper vs. a
+light table) with the strokes closed away; each contour's convex hull is simplified to four corners. The largest
+convex quadrilateral that covers 20–95 % of the photo and whose inner edge band is clearly more paper-like than the
+band outside it wins; otherwise the whole photo with a 3 % inset is used (sheets that fill the frame). The corners are
+ordered top left, top right, bottom right, bottom left (domain rule). The editor shows a 1600 px preview made from the
+same decoded pixels, so corners and preview always agree.
+
+**Straightening** (`straighten`): a perspective warp to a rectangle whose width follows the longer of the top and
+bottom sides and whose height the longer of the left and right sides, capped at a long side of 2048 px; turning
+changes only the corner order. The lighting is flattened by dividing every channel by the sheet's paper colour
+(a small copy with the strokes closed away, blurred and scaled back up), so the paper becomes near-white and shadows
+fade. The result is encoded as JPEG q90, which drops all metadata (EXIF, location), and stored with `addDrawing`.
+
+**Privacy:** nothing leaves the device; the uncropped photo is only held in memory during its crop step and the
+picker's temporary file is deleted when the step ends (saved, skipped, unreadable or the screen closed); no image is
+logged. iOS asks for the camera and the photo library with localized purpose strings (`InfoPlist.strings`, de and en);
+Android uses the system photo picker and the camera intent.
 
