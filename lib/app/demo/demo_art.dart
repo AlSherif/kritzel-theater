@@ -98,21 +98,22 @@ void paintHedgehog(Canvas canvas, Size size, {int seed = 1}) {
     for (final x in [40.0, 86.0]) {
       crayon.shape(_oval(x - 8, 89, x + 8, 97), spikes, _ink);
     }
+    // Spike tips (odd points) at 1.22 × the radius stay inside the box: 66 − 48 × 1.22 ≈ 7.
     const count = 28;
     final back = <(double, double)>[
       for (var i = 0; i <= count; i++)
         (
-          62 +
+          66 +
               math.cos(math.pi + i / count * math.pi * 0.95) *
-                  52 *
+                  48 *
                   (i.isOdd ? 1.22 : 1.0),
           68 +
               math.sin(math.pi + i / count * math.pi * 0.95) *
                   40 *
                   (i.isOdd ? 1.22 : 1.0),
         ),
-      (112, 88),
-      (14, 88),
+      (113, 88),
+      (18, 88),
     ];
     crayon.shape(_polygon(back), spikes, _ink);
     crayon.shape(_oval(24, 74, 106, 93), skin, _ink);

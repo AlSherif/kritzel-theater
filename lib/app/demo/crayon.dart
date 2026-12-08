@@ -62,7 +62,8 @@ class Crayon {
     final angle = _between(0.35, 0.75);
     final direction = Offset(math.cos(angle), math.sin(angle));
     final across = Offset(-direction.dy, direction.dx);
-    final reach = bounds.longestSide;
+    // Every point of the bounds lies within this distance of its centre.
+    final reach = (bounds.bottomRight - bounds.center).distance;
     final hatch = Path();
     var forward = true;
     final points = <Offset>[];

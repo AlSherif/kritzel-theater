@@ -78,13 +78,21 @@ void main() {
     'demo-tree',
     'demo-oak'
   ]) {
-    test('$id has transparent corners and an opaque centre', () async {
+    test('$id has a transparent border and an opaque centre', () async {
       final (image, pixels) =
           await decode((await images.figure(FigureRef(id)))!);
       final w = image.width;
       final h = image.height;
-      for (final (x, y) in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]) {
-        expect(alphaAt(pixels, w, x, y), 0, reason: '$id corner ($x, $y)');
+      // The whole outermost pixel ring is empty: nothing of the figure is cut off at an edge.
+      for (var x = 0; x < w; x++) {
+        for (final y in [0, h - 1]) {
+          if (alphaAt(pixels, w, x, y) != 0) fail('$id ink at ($x, $y)');
+        }
+      }
+      for (var y = 0; y < h; y++) {
+        for (final x in [0, w - 1]) {
+          if (alphaAt(pixels, w, x, y) != 0) fail('$id ink at ($x, $y)');
+        }
       }
       for (var dy = -10; dy <= 10; dy += 5) {
         for (var dx = -10; dx <= 10; dx += 5) {

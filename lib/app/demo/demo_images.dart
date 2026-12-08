@@ -9,7 +9,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'demo_art.dart';
 
 /// Images for the sample show: crayon drawings painted in code (`demo_art.dart`), rendered to
-/// PNG once per ref and kept for the app's lifetime. Unknown refs give null, so the stage shows
+/// PNG on first request and kept for the app's lifetime. Unknown refs give null, so the stage shows
 /// its placeholder.
 class DemoImages implements TheaterImages {
   const DemoImages();
@@ -32,8 +32,10 @@ class DemoImages implements TheaterImages {
     'demo-meadow': paintMeadow,
   };
 
-  /// Rendered PNGs (or renders in progress) by `figure:<id>` / `drawing:<id>`.
-  static final Map<String, Future<Uint8List>> _cache = {};
+  /// Rendered PNGs by `figure:<id>` / `drawing:<id>`. Only finished renders are kept: a render
+  /// in progress belongs to its caller's zone (in tests a fake-time zone may never finish it), so
+  /// sharing it could leave another caller waiting forever.
+  static final Map<String, Uint8List> _cache = {};
 
   @override
   Future<Uint8List?> figure(FigureRef figure) async {
@@ -57,14 +59,10 @@ class DemoImages implements TheaterImages {
   }
 
   static Future<Uint8List> _cached(
-      String key, Future<Uint8List> Function() render) {
-    return _cache.putIfAbsent(key, () {
-      // A failed render is not kept, so the next request tries again.
-      return render()
-        ..then((_) {}, onError: (Object _) {
-          _cache.remove(key);
-        });
-    });
+      String key, Future<Uint8List> Function() render) async {
+    final cached = _cache[key];
+    if (cached != null) return cached;
+    return _cache[key] = await render();
   }
 }
 
