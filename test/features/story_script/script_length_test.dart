@@ -107,4 +107,21 @@ void main() {
           ms(4000 + 1000 + 1000));
     });
   });
+
+  test('an impossible voice speed counts as 1.0 instead of breaking', () {
+    for (final speed in [0.0, -1.0, double.nan]) {
+      final script = oneScene(
+        cast: [
+          CastMember(
+              id: fox,
+              name: 'Fox',
+              figure: const FigureRef('f'),
+              voice: Voice(speed: speed)),
+        ],
+        transition: const Cut(),
+        timeline: [SayStep(const RoleSpeaker(fox), words(10))],
+      );
+      expect(estimateLength(script), ms(4000), reason: 'speed $speed');
+    }
+  });
 }

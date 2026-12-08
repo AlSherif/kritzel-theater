@@ -561,4 +561,93 @@ void main() {
       expect(() => Backdrop.paper.items.clear(), throwsUnsupportedError);
     });
   });
+
+  group('further rules', () {
+    BackdropItem item({double x = 0.5}) =>
+        BackdropItem(figure: const FigureRef('f'), at: StagePoint(x, 0.5));
+
+    test('canvas rules apply to the travel tile and the backdrop alike', () {
+      final script = oneScene(
+        backdrop: CanvasBackdrop(items: [item(), item(x: 1.5)]),
+        travel: Travel(
+          tile: CanvasBackdrop(items: [for (var i = 0; i < 13; i++) item()]),
+          screens: 1,
+        ),
+      );
+      expect(issuesOf(script, except: short), [
+        issue(K.positionOutOfRange, scene: 0, part: P.backdrop, index: 1),
+        issue(K.tooManyBackdropItems, scene: 0, part: P.travelTile),
+      ]);
+    });
+
+    test('blank role ids are not reported as duplicates of each other', () {
+      final script = oneScene(
+        cast: const [
+          CastMember(id: RoleId(''), name: 'A', figure: FigureRef('f')),
+          CastMember(id: RoleId(' '), name: 'B', figure: FigureRef('f')),
+        ],
+        onStage: const [],
+      );
+      expect(issuesOf(script, except: short), [
+        issue(K.emptyRoleId, index: 0, role: const RoleId('')),
+        issue(K.emptyRoleId, index: 1, role: const RoleId(' ')),
+      ]);
+    });
+
+    test('a nested group reports only nestedTogether, not its contents', () {
+      final script = oneScene(timeline: [
+        TogetherStep([
+          const WiggleStep(fox),
+          TogetherStep(
+              const [MoveStep(ghost, middle), WaitStep(Duration.zero)]),
+        ]),
+      ]);
+      expect(issuesOf(script, except: short), [
+        issue(K.nestedTogether, scene: 0, part: P.timeline, index: 0, child: 1),
+      ]);
+    });
+
+    test('durations of together children are checked', () {
+      final script = oneScene(timeline: [
+        TogetherStep(const [
+          WaitStep(Duration.zero),
+          WiggleStep(fox, duration: Duration(seconds: 11)),
+        ]),
+      ]);
+      expect(issuesOf(script, except: short), [
+        issue(K.durationOutOfRange,
+            scene: 0, part: P.timeline, index: 0, child: 0),
+        issue(K.durationOutOfRange,
+            scene: 0, part: P.timeline, index: 0, child: 1),
+      ]);
+    });
+
+    test('an invalid script lists its warnings with the blocking issues', () {
+      final script = oneScene(timeline: [
+        const MoveStep(hedgehog, middle),
+        SayStep(const RoleSpeaker(hedgehog), 'Hello'),
+      ]);
+      final result = validateScript(script);
+      expect(result, isA<InvalidScript>());
+      expect((result as InvalidScript).issues.map((i) => i.kind),
+          [K.tooShort, K.roleNotOnStage, K.speakerNotOnStage]);
+    });
+
+    test('defaults: paper backdrop, curtain, empty scene lists, standard voice',
+        () {
+      final scene = Scene(id: 's');
+      expect(scene.backdrop, same(Backdrop.paper));
+      expect(scene.transition, isA<Curtain>());
+      expect(scene.transition.duration, TimingDefaults.curtain);
+      expect(scene.onStage, isEmpty);
+      expect(scene.timeline, isEmpty);
+      expect(scene.travel, isNull);
+      expect(Backdrop.paper.items, isEmpty);
+      expect(Backdrop.paper.fill, same(Fill.paper));
+      expect(Fill.paper.argb, 0xFFFFF8E7);
+      expect(foxMember.voice, same(Voice.standard));
+      expect(Voice.standard.pitch, 1.0);
+      expect(Voice.standard.speed, 1.0);
+    });
+  });
 }
