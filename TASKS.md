@@ -4,6 +4,7 @@ Open work for Kritzel-Theater. Plan and reasons: `FIRST_DRAFT.md`. Tick boxes as
 the right milestone. Keep it short: one line per task.
 
 ## Now / before M0
+The open items here are postponed until before the beta (owner, 2026-12-08).
 - [x] Rename folder `agpl-mobile-app` → `kritzel-theater`
 - [x] Decide GitHub repo visibility: public (Q13, confirmed 2026-12-07)
 - [x] Register `kritzeltheater.app` (main)
@@ -25,8 +26,8 @@ the right milestone. Keep it short: one line per task.
 
 ## M0 Setup
 - [x] Public repo https://github.com/AlSherif/kritzel-theater: secret scanning + push protection, Dependabot, private vulnerability reporting, rulesets for `main` (required CI, admin bypass) and `cla-signatures`
-- [ ] Optional: issue and pull request templates (GitHub community profile)
-- [ ] Explore: direct commits of working states to `main` instead of PRs (today: ruleset requires CI, admin bypass)
+- [x] Optional: issue and pull request templates (GitHub community profile)
+- [x] Explore: direct commits of working states to `main` instead of PRs. Decided 2026-12-08: PRs stay (batch pipeline, code review and platform tests run on PRs; admin bypass for emergencies)
 - [x] `flutter create --platforms android,ios .` in the existing scaffold (app id `app.kritzeltheater.kritzel_theater`)
 - [x] AGPL-3.0 `LICENSE` + SPDX headers (`scripts/check_spdx.py`)
 - [x] Lints (`analysis_options.yaml`, flutter_lints)
@@ -36,9 +37,9 @@ the right milestone. Keep it short: one line per task.
 - [x] i18n setup (DE + EN)
 - [x] Fill in "Build & test" in `CLAUDE.md`
 - [x] README, CONTRIBUTING (CLA), SECURITY, CODE_OF_CONDUCT (Contributor Covenant 3.0), Dependabot, CLA workflow
-- [ ] Update `BRAINSTORM.md` with the decisions from `FIRST_DRAFT.md`
+- [x] Update `BRAINSTORM.md` with the decisions from `FIRST_DRAFT.md`
 - [ ] Owner: add the platform jobs as required status checks in the `main` ruleset
-- [ ] Fix the CLA workflow: it ends in `startup_failure` on every PR (seen on #2–#6); needed before the first outside PR
+- [ ] Owner: allow the CLA workflow's `pull_request_target` trigger. GitHub blocks it in public repositories by default (Actions event policy), which caused the `startup_failure` on every PR: Settings → Actions → Policies → new policy, enforcement active, scoped to `.github/workflows/cla.yml`, Restrict events: allow `pull_request_target` (and `issue_comment`). Needed before the first outside PR
 
 ## M1 Script + player (no AI)
 - [x] Script model in `story_script` (cast, scenes, sealed timeline steps, media references) + validation (caps from Q8, role references) — [plan](docs/plans/script-model.md)
