@@ -11,6 +11,7 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 
 ## Workflow (overrides `~/CLAUDE.md`)
 - **No beads (`bd`) in this project.** Plans, decisions and tasks live in readable Markdown files in the repo.
+- **No ticket system (no Jira).** Plans are named after the task slug in `TASKS.md` and record `Ticket: none`.
 - **Tasks:** `TASKS.md` is the roadmap (one line per task, ticked when done). A task that gets a plan keeps it in
   `docs/plans/<task-slug>.md`; the task line links to the plan once it exists and is ticked when the plan is done.
   Follow-up work found along the way goes into `TASKS.md` under the right milestone.
