@@ -38,8 +38,9 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [x] Fill in "Build & test" in `CLAUDE.md`
 - [x] README, CONTRIBUTING (CLA), SECURITY, CODE_OF_CONDUCT (Contributor Covenant 3.0), Dependabot, CLA workflow
 - [x] Update `BRAINSTORM.md` with the decisions from `FIRST_DRAFT.md`
-- [ ] Owner: add the platform jobs as required status checks in the `main` ruleset
-- [ ] Owner: allow the CLA workflow's `pull_request_target` trigger. GitHub blocks it in public repositories by default (Actions event policy), which caused the `startup_failure` on every PR: Settings → Actions → Policies → new policy, enforcement active, scoped to `.github/workflows/cla.yml`, Restrict events: allow `pull_request_target` (and `issue_comment`). Needed before the first outside PR
+- [x] Owner: add the platform jobs as required status checks in the `main` ruleset (done 2026-12-08)
+- [ ] Skip the device tests for docs-only PRs (they now wait ~35 min for required checks): one aggregate required check that passes when the tests pass or are skipped; needs the owner to swap the six required checks for it
+- [x] Owner: allow the CLA workflow's `pull_request_target` trigger (done 2026-12-08). GitHub blocks it in public repositories by default (Actions event policy), which caused the `startup_failure` on every PR: Settings → Actions → Policies → new policy, enforcement active, scoped to `.github/workflows/cla.yml`, Restrict events: allow `pull_request_target` (and `issue_comment`). Needed before the first outside PR
 
 ## M1 Script + player (no AI)
 - [x] Script model in `story_script` (cast, scenes, sealed timeline steps, media references) + validation (caps from Q8, role references) — [plan](docs/plans/script-model.md)
