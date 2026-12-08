@@ -32,8 +32,9 @@ completes at once without error. A runner plays once; errors of the stage propag
 is ignored until recorded lines arrive as a voice source; there is no pause yet.
 
 `FlutterTtsVoice` sets language, pitch and rate per line (rate = 0.5 × speed, the plugin's normal rate on both
-platforms) and completes a line itself on stop, cancel and engine errors, because the plugin doesn't on every platform;
-an unavailable language, a failed line or an engine that doesn't answer within 10 s throws `VoiceUnavailable`. On iOS it
+platforms) and completes a line itself on stop and on engine errors, because the plugin doesn't on every platform (a stop
+during the line's setup ends it at once); an unavailable language, a failed line or an engine that doesn't answer
+within 10 s throws `VoiceUnavailable`, and the next line tries the engine setup again. On iOS it
 sets the playback audio category (audible with the silent switch on); the Android manifest declares the `TTS_SERVICE`
 query (Android 11+).
 

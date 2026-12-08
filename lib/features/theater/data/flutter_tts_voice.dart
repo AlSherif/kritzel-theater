@@ -13,9 +13,11 @@ import '../domain/voice_source.dart';
 /// been spoken. It throws [VoiceUnavailable] when the language isn't available, the engine
 /// doesn't answer within [setupTimeout], the engine reports an error or speaking fails.
 ///
-/// The adapter completes a line itself on [stop] and on the engine's cancel and error callbacks,
-/// because the plugin doesn't complete a pending `speak` there on every platform (iOS never
-/// answers a stopped line; Android answers 0 after a stop and never answers a failed line).
+/// The adapter completes a line itself on [stop] and on the engine's error callback, because the
+/// plugin doesn't complete a pending `speak` there on every platform (iOS never answers a stopped
+/// line; Android answers 0 after a stop and never answers a failed line). It ignores the engine's
+/// cancel callback: cancels only follow its own [stop], and they arrive late, when a next line
+/// may already be playing.
 class FlutterTtsVoice implements VoiceSource {
   FlutterTtsVoice({
     FlutterTts? tts,
@@ -33,6 +35,9 @@ class FlutterTtsVoice implements VoiceSource {
   /// Counts [stop] calls, so a line still being prepared when [stop] comes is not spoken.
   var _stops = 0;
 
+  /// Completed (and replaced) by [stop], so a line being prepared ends at once.
+  var _stopSignal = Completer<void>();
+
   @override
   Future<void> speak(
     String text, {
@@ -42,18 +47,23 @@ class FlutterTtsVoice implements VoiceSource {
   }) async {
     final stops = _stops;
     try {
-      await _prepare(language, pitch, speed).timeout(setupTimeout);
+      await Future.any([
+        _prepare(language, pitch, speed).timeout(setupTimeout),
+        _stopSignal.future,
+      ]);
     } on VoiceUnavailable {
       rethrow;
     } on TimeoutException {
+      _setUp = null; // A slow engine start is tried again with the next line.
       throw const VoiceUnavailable('text-to-speech engine did not answer');
     } on Object catch (error) {
+      _setUp = null;
       throw VoiceUnavailable('text-to-speech setup failed: $error');
     }
     if (stops != _stops) return;
 
-    _finish(
-        _line); // At most one line at a time: a new line ends the previous one.
+    // At most one line at a time: a new line ends the previous one.
+    _finish(_line);
     final line = _line = Completer<void>();
     _tts.speak(text).then(
           (result) => result == 1
@@ -69,6 +79,8 @@ class FlutterTtsVoice implements VoiceSource {
   @override
   Future<void> stop() async {
     _stops++;
+    _stopSignal.complete();
+    _stopSignal = Completer<void>();
     _finish(_line);
     try {
       await _tts.stop();
@@ -91,10 +103,8 @@ class FlutterTtsVoice implements VoiceSource {
   }
 
   Future<void> _setUpOnce() async {
-    _tts
-      ..setCancelHandler(() => _finish(_line))
-      ..setErrorHandler((message) => _finish(_line,
-          error: VoiceUnavailable('text-to-speech error: $message')));
+    _tts.setErrorHandler((message) => _finish(_line,
+        error: VoiceUnavailable('text-to-speech error: $message')));
     await _tts.awaitSpeakCompletion(true);
     // iOS only (the plugin ignores it elsewhere): the playback category keeps the show audible
     // with the silent switch on.

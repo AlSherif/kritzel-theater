@@ -145,12 +145,18 @@ void main() {
       await line;
     });
 
-    test('when the engine does not answer', () async {
+    test('when the engine does not answer, and tries again next line',
+        () async {
       tts.hang = true;
-      await expectLater(
-        speak(FlutterTtsVoice(setupTimeout: const Duration(milliseconds: 50))),
-        throwsA(isA<VoiceUnavailable>()),
-      );
+      final voice =
+          FlutterTtsVoice(setupTimeout: const Duration(milliseconds: 50));
+      await expectLater(speak(voice), throwsA(isA<VoiceUnavailable>()));
+
+      tts.hang = false;
+      await speak(voice);
+      expect(
+          tts.methods.where((m) => m == 'awaitSpeakCompletion'), hasLength(2));
+      expect(tts.methods.last, 'speak');
     });
 
     test('when the plugin is missing', () async {
@@ -185,12 +191,34 @@ void main() {
       expect(tts.methods, isNot(contains('speak')));
     });
 
-    test('completes a line the engine cancelled', () async {
-      tts.speakAnswer = null;
-      final line = speak(FlutterTtsVoice());
+    test('while the engine does not answer ends the line at once', () async {
+      tts.hang = true;
+      final voice = FlutterTtsVoice();
+      final line = speak(voice);
       await pumpEventQueue();
-      await tts.callBack('speak.onCancel');
-      await line;
+      await voice.stop();
+      await line.timeout(const Duration(seconds: 1));
+      expect(tts.methods, isNot(contains('speak')));
+    });
+
+    test('a late cancel callback does not end the next line', () async {
+      tts.speakAnswer = null;
+      final voice = FlutterTtsVoice();
+      final first = speak(voice);
+      await pumpEventQueue();
+      await voice.stop();
+      await first;
+
+      var secondDone = false;
+      tts.speakResult = Completer<Object?>();
+      final second = speak(voice).then((_) => secondDone = true);
+      await pumpEventQueue();
+      await tts.callBack('speak.onCancel'); // late, from the stopped first line
+      await pumpEventQueue();
+      expect(secondDone, isFalse);
+
+      tts.speakResult.complete(1);
+      await second;
     });
   });
 }
