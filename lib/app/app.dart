@@ -12,8 +12,8 @@ import 'demo/sample_show.dart';
 /// App shell and composition root: the only place that may wire all feature modules together
 /// (router, home, settings hub, Riverpod overrides). See docs/architecture/architecture.md, section 5.
 ///
-/// For now a start screen that plays the sample show, scans drawings and shows the saved ones;
-/// the router and the story library arrive later (see TASKS.md).
+/// For now a start screen that plays the sample show, scans drawings, shows the saved ones and
+/// opens the voice settings; the router and the story library arrive later (see TASKS.md).
 class KritzelTheaterApp extends StatelessWidget {
   const KritzelTheaterApp({super.key});
 
@@ -41,6 +41,25 @@ class _StartScreen extends StatelessWidget {
       textStyle: textTheme.titleLarge,
     );
     return Scaffold(
+      appBar: AppBar(
+        toolbarHeight: 80,
+        backgroundColor: Colors.transparent,
+        actions: [
+          // Opens the settings directly until the parent gate exists (plan backdrops-and-preview
+          // puts them behind it).
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: IconButton.filledTonal(
+              key: const ValueKey('settings'),
+              onPressed: () => _open(context, const VoiceSettingsScreen()),
+              tooltip: l10n.voiceSettings,
+              iconSize: 36,
+              constraints: const BoxConstraints(minWidth: 64, minHeight: 64),
+              icon: const Icon(Icons.settings),
+            ),
+          ),
+        ],
+      ),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
