@@ -42,7 +42,7 @@ class _DrawingThumbnailState extends ConsumerState<DrawingThumbnail> {
       child: FutureBuilder<Uint8List?>(
         future: _bytes,
         builder: (context, snapshot) {
-          final bytes = snapshot.data;
+          final bytes = snapshot.hasError ? null : snapshot.data;
           if (bytes == null) {
             return Center(
                 child: Icon(Icons.image_outlined,

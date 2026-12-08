@@ -47,7 +47,8 @@ class _MyDrawingsScreenState extends ConsumerState<MyDrawingsScreen> {
         child: FutureBuilder<List<Drawing>>(
           future: _drawings,
           builder: (context, snapshot) {
-            final drawings = snapshot.data;
+            final drawings =
+                snapshot.hasError ? const <Drawing>[] : snapshot.data;
             if (drawings == null) {
               return const Center(child: CircularProgressIndicator());
             }

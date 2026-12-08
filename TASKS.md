@@ -63,6 +63,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 ## M2 Capture & extract
 - [x] Camera/gallery + paper crop ([plan](docs/plans/drawing-capture.md))
 - [x] Several drawings per session: scan more than one drawing; the library keeps the elements of all of them ([plan](docs/plans/drawing-capture.md))
+- [ ] Move the scan-session rules (photo queue, discard after each step, skip/save/unreadable) from `ScanScreen` into a session controller in `drawings` with unit tests (code review of drawing-capture)
 - [ ] Paper finding on real photos: `animals-in-enclosures` (thin table strip) falls back to the inset; tune with the owner in the refinement session (found in drawing-capture)
 - [ ] CV segmentation (opencv_dart) → transparent sprites + bounding boxes
 - [ ] Split touching or overlapping figures automatically (distance transform + watershed); the review shows the split
