@@ -317,4 +317,5 @@ branch + PR delivery) recorded; self-reviewed; submitted for approval.
 - T5 done: ADR-0006, stories module page, architecture §5/§9, ADR and plan indexes, log, TASKS.md; okf validator conformant (only the pre-existing FIRST_DRAFT.md link warning).
 - T6: commits `9ddc12c` (build deps), `e9b157d` (feat), `c7ed114` (docs). All *Verification* gates passed on the final state (106 tests). Next: push `feat/story-storage-format` to `origin` (GitHub `AlSherif/kritzel-theater`), one PR to `main`.
 - Note: during T5 a temporary `git worktree` (baseline checkout in the session scratchpad) was created by mistake and removed right away; no refs were created.
+- Pushed `feat/story-storage-format`; PR https://github.com/AlSherif/kritzel-theater/pull/2 to `main` (CI pending).
 - Done: ready-for-review, 2026-12-08. Plan kept in `docs/plans/` per CLAUDE.md. Not to be resumed.
