@@ -78,3 +78,10 @@ plan's local branch for the close-out; **judgement** as in the CLAUDE.md batch p
 Approved by the owner: revision 1, 2026-12-08 (batch approval of the M2 plans demo-drawings, drawing-library,
 drawing-capture, figure-segmentation, figure-review, backdrops-and-preview, including publishing the six real test
 drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch pipeline").
+
+## Execution notes (nonbinding)
+- Start 2026-12-08 on `main` = `origin/main` = `7e5240e`. Pre-existing owner work (uncommitted): modified `CLAUDE.md`,
+  `TASKS.md`, `FIRST_DRAFT.md`; untracked M2 plans (`docs/plans/{demo-drawings,drawing-library,drawing-capture,
+  figure-segmentation,figure-review,backdrops-and-preview}.md`), `test/fixtures/drawings/real/` (6 JPEGs + README) and
+  `samples/` (owner's original screenshots, never staged). Branch `feat/demo-drawings` created; the owner work went
+  unchanged into the first commit `f0f716e` (T3) before these notes, so that commit holds only the owner's content.
