@@ -129,3 +129,33 @@ repo settings. Blocking questions: none.
 ## Review
 Approved by the owner: revision 1, 2026-12-08 (batch approval with platform-ci, timeline-runner, flame-player,
 player-scenery; executed under the CLAUDE.md "Batch pipeline").
+
+## Execution notes (nonbinding)
+- Start 2026-12-08 on `feat/player-scenery` = `main` 1ccec48 + 5 notes-only flame-player commits (kept). No
+  pre-existing uncommitted work. `main` CI 48005474120 green; Platform 48005474175 still running at start.
+- T1+T2 done (f8d62ab): `backdrop_component.dart`, `curtain_component.dart`, `stage_tween.dart`, `theater_game.dart`
+  (layers scenery / roles / curtain / veil; `views`, `curtainClosed`, `veilOpacity`, `activity`, `activityProgress`,
+  `sceneIndex`, `@visibleForTesting pauseWhen`), `FigureComponent.face`, `TheaterScreen` passes `scenes`. Decisions:
+  `TheaterGame` takes `scenes` so backdrop item sprites and drawings are decoded before the show (reason: scene changes
+  never wait for images; internal constructor, not the module interface); drawings decoded at most 2048 px on the
+  longer side (reason: phone photos would cost ~50 MB each); roles stay in the world and are shifted with their view
+  during a pan instead of being re-parented (reason: no remove/re-add of figures, simpler state); a carried role's size
+  factor returns to 1 during the glide (reason: scale is per scene, a new scene starts at base size); pan uses ease
+  in-out, travel is linear (constant speed per the model), fade linear, curtain halves ease in-out.
+- T3 done (f8d62ab tests, then test + docs commits): `test/features/theater/scenery_test.dart` (18 tests),
+  existing tests adapted: `theater_game_test` scenes use `Cut` (the default `Curtain` now takes 2 s of game time),
+  `theater_screen_test.openTheater` pumps past the opening curtain, `MapImages` gains drawings. Integration:
+  `scenery-{image,pan,travel,canvas,fade,curtain}-en` via `pauseWhen` (curtain taken on replay, so no rotation is in
+  the frame); the first screenshot waits for the route transition and a steady view size (fixes the distorted iPhone
+  `sample-caption-en`). Docs: theater "Scenes" section + state diagram, log, TASKS ticked. Local gates: format, analyze,
+  `flutter test` 213 passed, boundaries 0, SPDX 0, licences ok, okf conformant (1 known warning). Note: the meadow
+  image backdrop shows plain paper in the sample (DemoImages has no drawing; sample unchanged per non-goals).
+- Intent: push `feat/player-scenery` to origin and open one PR to `main` (main Platform 48005474175: 5/6 jobs green, ios-test (tablet) still running).
+- Pushed dd5cbc2; PR #6 https://github.com/AlSherif/kritzel-theater/pull/6 (draft body). Runs: CI 48008106988, Platform 48008106921.
+- `/code-review` medium (7 findings: 1 important, 6 nits). Fixed: decode race after removal (important), decoder
+  disposal on failure, `scenes` required, curtain paints cached, last frame reported to `pauseWhen` + replaced
+  `pauseWhen` fails, `sceneryAt` limit 2 min. Not fixed: (a) integration test imports `theater_game.dart` — reason: the
+  module-boundary rule governs modules, tests already use theater internals and `check_boundaries.py` skips test dirs;
+  (b) memory/rendering of all pre-decoded drawings and off-screen travel views — reason: a story has at most 3 scenes
+  (≤ 6 backdrops), off-screen views are clipped draws; follow-up in TASKS candidates. Local gates: 215 passed.
+- Intent: push the fix commit (supersedes Platform 48008106921, CI 48008106988 green on dd5cbc2).

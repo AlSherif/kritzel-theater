@@ -286,3 +286,25 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   16141051684 iOS tablet, 16140084073 Android phone, 16139917971 Android tablet; APK 16140521259): placeholder labels
   broke mid-word → fixed in a follow-up commit (label font shrinks to fit one line).
 - Intent: push the docs, review fixes and label fix (second platform run on the new head).
+- Push 2 result: head 167d996 pushed; CI 48001056399 and Platform 48001056402 started.
+- Checkpoint (session handed back while run 2 was in progress): next = wait for CI 48001056399 + Platform 48001056402
+  on 167d996; if green, write the final PR #5 body (pr-summary draft in the session scratchpad; rebuild it from these
+  notes if lost: delivered, decisions, deviations, no unfixed review findings, run links, screenshot artifact links,
+  pending manual acceptance on a real phone/tablet), then `gh pr merge 5 --merge --match-head-commit 167d996…`, then
+  the batch close-out (switch to main, pull, `feat/player-scenery`, cherry-pick unpushed notes commits, Done line,
+  verify diff, delete `feat/flame-player`, prune; don't push `feat/player-scenery`). If red: fix, push, rerun.
+  This commit stays local (no notes-only push while the run is in progress).
+- Resumed (fresh session, 2026-12-08): CI 48001056399 green; Platform 48001056402 still running on 167d996 — waiting.
+- Platform 48001056402 (head 167d996) green on all six jobs; CI 48001056399 green. No rerun needed.
+- Run 2 screenshots reviewed (iOS phone 16143245754, Android tablet 16141746311): together and end frames correct (letterbox,
+  placeholder labels on one line, replay button). The iPhone guard caught another `app_test` launch hang (reset, attempt 2
+  passed). The iPhone `sample-caption` frame is taken during the push and rotation transition and looks distorted, same as in
+  run 1: a capture-timing issue in the test, not an app defect (Android tablet caption frame correct) → follow-up.
+- Intent: set the final PR #5 body, then `gh pr merge 5 --merge --match-head-commit 167d996…` (notes-only commits stay local).
+- PR #5 body finalized (delivered, decisions, deviations, no unfixed review findings, run and artifact links, pending
+  manual acceptance) and merged with a merge commit at head 167d996: merge 1ccec48 on `main` (2026-12-08 06:49 UTC).
+  `main` pulled; `feat/player-scenery` created from it with the unmerged notes commits cherry-picked (tree identical to
+  the old branch). Local `feat/flame-player` deleted, `git fetch --prune` removed `origin/feat/flame-player` (GitHub
+  deleted it on merge). Follow-up for player-scenery: in `integration_test/sample_show_test.dart`, wait until the route
+  transition and rotation have settled before the first caption screenshot (the iPhone frame is distorted).
+- Done: merged as 1ccec48 (PR #5), 2026-12-08. Not to be resumed.
