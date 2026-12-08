@@ -5,12 +5,18 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../domain/voice_choice.dart';
 import '../domain/voice_source.dart';
+import 'voice_catalog.dart';
+import 'voice_preferences.dart';
 
 /// [VoiceSource] over the platform's on-device text-to-speech (`flutter_tts`).
 ///
-/// Per line it sets the language, pitch and rate, then speaks and completes when the line has
-/// been spoken. It throws [VoiceUnavailable] when the language isn't available, the engine
+/// Per line it sets the language, then the voice [chooseVoice] picks from the device's voices
+/// (read once and cached) and the family's preferred voice, then pitch and rate (the role's speed
+/// times the family's tempo, [applyTempo]); then it speaks and completes when the line has been
+/// spoken. Without a suitable local voice the platform's default voice for the language speaks;
+/// a network voice is never set. It throws [VoiceUnavailable] when the language isn't available, the engine
 /// doesn't answer within [setupTimeout], the engine reports an error or speaking fails.
 ///
 /// The adapter completes a line itself on [stop] and on the engine's error callback, because the
@@ -21,10 +27,16 @@ import '../domain/voice_source.dart';
 class FlutterTtsVoice implements VoiceSource {
   FlutterTtsVoice({
     FlutterTts? tts,
+    VoicePreferences? preferences,
     this.setupTimeout = const Duration(seconds: 10),
-  }) : _tts = tts ?? FlutterTts();
+  })  : _tts = tts ?? FlutterTts(),
+        _preferences = preferences ?? VoicePreferences();
 
   final FlutterTts _tts;
+  final VoicePreferences _preferences;
+
+  /// The device's voices, read on the first line.
+  Future<List<VoiceOption>>? _voices;
 
   /// Longest wait for the engine while preparing a line (engine start, language, pitch, rate).
   final Duration setupTimeout;
@@ -54,10 +66,13 @@ class FlutterTtsVoice implements VoiceSource {
     } on VoiceUnavailable {
       rethrow;
     } on TimeoutException {
-      _setUp = null; // A slow engine start is tried again with the next line.
+      // A slow engine start (or voice list) is tried again with the next line.
+      _setUp = null;
+      _voices = null;
       throw const VoiceUnavailable('text-to-speech engine did not answer');
     } on Object catch (error) {
       _setUp = null;
+      _voices = null;
       throw VoiceUnavailable('text-to-speech setup failed: $error');
     }
     if (stops != _stops) return;
@@ -97,9 +112,25 @@ class FlutterTtsVoice implements VoiceSource {
     if (await _tts.setLanguage(language) != 1) {
       throw VoiceUnavailable('language $language could not be set');
     }
+    final voice = chooseVoice(
+      await (_voices ??= VoiceCatalog(_tts).voices()),
+      language,
+      preferredId: await _preferences.voiceFor(language),
+    );
+    if (voice != null) {
+      // Set after the language (on iOS setLanguage clears the voice). If the engine refuses it,
+      // its default voice for the language speaks.
+      await _tts.setVoice({
+        'name': voice.name,
+        'locale': voice.locale,
+        // iOS finds the voice by its identifier first (Android ignores it).
+        'identifier': voice.id,
+      });
+    }
     // Plugin pitch range on both platforms: 0.5–2.0 (1.0 = normal), like `Voice.pitch`.
     await _tts.setPitch(pitch.clamp(0.5, 2.0));
-    await _tts.setSpeechRate(speechRate(speed));
+    await _tts.setSpeechRate(
+        speechRate(applyTempo(speed, await _preferences.tempo())));
   }
 
   Future<void> _setUpOnce() async {
