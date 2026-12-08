@@ -118,3 +118,4 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
   download `screenshots-*` by artifact id and check the sample show shows the crayon drawings; write the final PR body
   (pr-summary) for PR #9; `gh pr merge 9 --merge --match-head-commit dd66c1c7363000d1ff92a646e8847de868d9e1bb`; then
   the close-out onto `feat/drawing-library` (cherry-pick the unpushed notes commits after `dd66c1c`, Done line).
+- Resumed 2026-12-08 (fresh session): state as in the checkpoint confirmed (origin `dd66c1c`, CI 48073627168 green, Platform 48073627234 in progress, notes commits `49a6cde`, `6c7ce9a` unpushed). Intent: watch Platform 48073627234.
