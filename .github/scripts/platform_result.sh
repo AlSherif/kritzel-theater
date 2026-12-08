@@ -1,22 +1,39 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# The aggregate check `platform` (platform.yml, job `platform-result`): passes when the `changes` job succeeded
-# and either every platform job succeeded (code changed) or every one was skipped (docs-only); fails on any
-# failure, cancellation or mix. Prints one line for the job summary.
-# Usage: platform_result.sh <changes-result> <code: true|false> <platform job result>...
+# The aggregate check `platform` (platform.yml, job `platform-result`). Passes when the `changes` job succeeded and
+# - docs-only (code=false): every platform job was skipped;
+# - code changed: ios-test, android-test and android-build succeeded, and ios-build succeeded on a native change
+#   (native=true) or was skipped otherwise (it then runs nightly).
+# Fails on any failure, cancellation or other mix. Prints one line for the job summary.
+# Usage: platform_result.sh <changes-result> <code> <native> <ios-test> <android-test> <ios-build> <android-build>
 set -euo pipefail
-changes="$1" code="$2"
-shift 2
+changes="$1" code="$2" native="$3" ios_test="$4" android_test="$5" ios_build="$6" android_build="$7"
 if [ "$changes" != success ]; then
   echo "failed: the changes job ended with '$changes'"
   exit 1
 fi
-want=success line="tests ran"
-if [ "$code" = false ]; then want=skipped line="skipped: docs-only"; fi
-for result in "$@"; do
-  if [ "$result" != "$want" ]; then
-    echo "failed: a platform job ended with '$result' (expected '$want'; results: $*)"
+results="ios-test=$ios_test android-test=$android_test ios-build=$ios_build android-build=$android_build"
+expect() { # <name> <result> <wanted>
+  if [ "$2" != "$3" ]; then
+    echo "failed: $1 ended with '$2' (expected '$3'; $results)"
     exit 1
   fi
-done
-echo "$line"
+}
+if [ "$code" = false ]; then
+  for pair in "ios-test $ios_test" "android-test $android_test" "ios-build $ios_build" "android-build $android_build"; do
+    set -- $pair
+    expect "$1" "$2" skipped
+  done
+  echo "skipped: docs-only"
+  exit 0
+fi
+expect ios-test "$ios_test" success
+expect android-test "$android_test" success
+expect android-build "$android_build" success
+if [ "$native" = true ]; then
+  expect ios-build "$ios_build" success
+  echo "tests ran (full iOS matrix)"
+else
+  expect ios-build "$ios_build" skipped
+  echo "tests ran (iOS phone only; tablet and simulator build run nightly)"
+fi
