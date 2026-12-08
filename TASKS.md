@@ -47,7 +47,7 @@ the right milestone. Keep it short: one line per task.
 - [ ] CI format check also covers `integration_test/` and `test_driver/` (`ci.yml` and the `CLAUDE.md` command list check only `lib` and `test`)
 - [x] Hand-written sample script with placeholder sprites — [plan](docs/plans/flame-player.md)
 - [x] Flame player: enter/exit, move, bounce/wiggle/spin/flip/scale, parallel (`together`) groups, scene change, captions — [plan](docs/plans/flame-player.md)
-- [ ] Player: backdrops (image, canvas with items), scene transitions (cut, fade, curtain, pan with carry-over), scrolling travel
+- [x] Player: backdrops (image, canvas with items), scene transitions (cut, fade, curtain, pan with carry-over), scrolling travel — [plan](docs/plans/player-scenery.md)
 - [x] Timeline runner synced to `flutter_tts` (unit tests with a fake TTS) — [plan](docs/plans/timeline-runner.md)
 - [x] Stage scales to phone + tablet (fixed aspect, letterbox) — [plan](docs/plans/flame-player.md)
 
