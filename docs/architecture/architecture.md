@@ -151,7 +151,7 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 - **LLM output reliability** (invalid JSON, broken caps, unsafe text): schema-constrained output in the LLM format,
   validation in `story_script`, one repair round-trip, then a clear error (ADR-0003, ADR-0005).
 - **Voice and motion sync** depends on TTS completion events, which differ between Android and iOS: the timeline runner
-  waits on a `Voice` port and is tested with a fake.
+  waits on a `VoiceSource` port, is tested with a fake, and falls back to timed captions when the voice fails.
 - **`stories` is the busiest module** (depends on four others). Seam if it grows: split `.story` sharing into its own module.
 
 ## 12. Glossary
