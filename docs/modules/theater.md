@@ -4,16 +4,16 @@ title: theater
 description: Performs a story script as a paper-puppet show on a Flame stage, with captions and voices kept in sync.
 tags: [module, core, player]
 status: draft
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T23:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T17:00:00Z }
 ---
 
 # theater
 **Responsibility:** Performs a story script as a paper-puppet show on a Flame stage, with captions and voices kept in sync.
 **Owns data:** none (voice settings travel inside the script's cast).
-**Public interface:** `lib/features/theater/theater.dart`: `TheaterScreen(script: ValidScript, language: BCP 47 tag of the story text, images: TheaterImages, voice: VoiceSource?)` (null voice = device text-to-speech); `TheaterImages` (port: `figure(FigureRef)` sprite PNG bytes, `drawing(DrawingRef)` whole cropped drawing, null = not found); `VoiceSource` and `VoiceUnavailable`.
+**Public interface:** `lib/features/theater/theater.dart`: `TheaterScreen(script: ValidScript, language: BCP 47 tag of the story text, images: TheaterImages, voice: VoiceSource?)` (null voice = device text-to-speech), and for tests only `onProbe` / `TheaterScreen.probeOf(context)` giving a `TheaterProbe` (`@visibleForTesting`: `sceneIndex`, `activity` (`StageActivity`), `activityProgress`, `curtainClosed`, `veilOpacity`, `pauseWhen`, `resume`); `TheaterImages` (port: `figure(FigureRef)` sprite PNG bytes, `drawing(DrawingRef)` whole cropped drawing, null = not found); `VoiceSource` and `VoiceUnavailable`.
 **Depends on:** `story_script`; voices through its own `VoiceSource` port (device text-to-speech now, recorded lines as a later voice source).
-**Invariants:** a missing or undecodable sprite shows a placeholder instead of failing, a missing drawing plain paper; the next timeline step starts only when the current line has been spoken; a voice failure falls back to timed captions (the line's estimated length on the stage clock) for the rest of the show; the stage clock (Flame game clock) drives all timing; the stage is a fixed 16:9 box of 1600 × 900 units ([ADR-0007](../architecture/adr/0007-theater-stage.md)).
-**Internal layout:** `domain/` `TimelineRunner` (pure: plays a `ValidScript` through two ports), `StagePort` (all visuals and stage-clock waits, `Caption`), `VoiceSource` (speaking a line, `VoiceUnavailable`), `TheaterImages`; `data/` `FlutterTtsVoice`, the `flutter_tts` adapter of `VoiceSource`; `presentation/` `TheaterScreen`, `TheaterGame` (Flame, implements `StagePort`), `FigureComponent`, `PlaceholderSprite`, `BackdropComponent`, `CurtainComponent`, `StageTween` (a visual's progress on the game clock), `CaptionOverlay`, `StageGeometry`.
+**Invariants:** a missing or undecodable sprite shows a placeholder instead of failing, a missing drawing plain paper; at most two scenes' scenery images are decoded at a time, and a scene never waits more than 1.5 s (game time) for them; the next timeline step starts only when the current line has been spoken; a voice failure falls back to timed captions (the line's estimated length on the stage clock) for the rest of the show; the stage clock (Flame game clock) drives all timing; the stage is a fixed 16:9 box of 1600 × 900 units ([ADR-0007](../architecture/adr/0007-theater-stage.md)).
+**Internal layout:** `domain/` `TimelineRunner` (pure: plays a `ValidScript` through two ports), `StagePort` (all visuals and stage-clock waits, `Caption`), `VoiceSource` (speaking a line, `VoiceUnavailable`), `TheaterImages`; `data/` `FlutterTtsVoice`, the `flutter_tts` adapter of `VoiceSource`; `presentation/` `TheaterScreen` (with `TheaterProbe` in its part file `theater_probe.dart`), `TheaterGame` (Flame, implements `StagePort`), `SceneDrawings` (the per-scene image cache), `FigureComponent`, `PlaceholderSprite`, `BackdropComponent`, `CurtainComponent`, `StageTween` (a visual's progress on the game clock), `CaptionOverlay`, `StageGeometry`.
 
 ## Playing a script
 `TimelineRunner.play(validScript)` plays the scenes in order. Per scene: `StagePort.beginScene` performs the transition
@@ -67,11 +67,10 @@ preference). It creates a `TheaterGame` and a `TimelineRunner(stage: game, voice
 language)`, starts `play` once the game has loaded, shows a replay button when `play` completes (a new runner from
 scene 0) and cancels the runner on close and on dispose.
 
-`TheaterGame` is a `FlameGame` with a fixed-resolution camera (1600 × 900, origin top-left). On load it decodes every
-image of the show from `TheaterImages`: the cast sprites, the sprites of backdrop items and the backdrop drawings
-(scaled down to at most 2048 pixels on the longer side); a missing or broken sprite gets a `PlaceholderSprite` (a
-paper cut-out silhouette in a color hashed from the figure id, labelled with the role name; backdrop items unlabelled).
-Its `StagePort` behaviour:
+`TheaterGame` is a `FlameGame` with a fixed-resolution camera (1600 × 900, origin top-left). It decodes the images from
+`TheaterImages` as described under "Image lifecycle" (drawings scaled down to at most 2048 pixels on the longer side); a
+missing or broken sprite gets a `PlaceholderSprite` (a paper cut-out silhouette in a color hashed from the figure id,
+labelled with the role name; backdrop items unlabelled). Its `StagePort` behaviour:
 - `beginScene` performs the scene's transition and `scroll` the travel, as described under "Scenes" below.
 - `animate`: enter starts just outside the stage on `from` and walks to `to`; exit walks off toward `toward` and
   removes the figure; move walks to `to`, facing the direction of travel; walking bobs the figure. Bounce jumps `times`
@@ -120,8 +119,10 @@ the `story_script` documentation of `Backdrop`, `SceneTransition` and `Travel` (
 - **Travel (screens n, toward s, d):** `scroll` moves a strip of n tile repeats followed by the scene's backdrop at
   constant speed, so the roles appear to move toward s (the scenery moves the other way), and stops with the backdrop
   exactly in view. Roles keep their screen positions; the runner plays the `during` steps meanwhile.
+  Only the strip views in sight plus the next one are built and mounted; a view that has scrolled out is unmounted.
 - Every Future completes when its visual ends, on the game clock (`StageTween`). `activity`, `activityProgress` and
-  `sceneIndex` tell tests where the stage is; `pauseWhen` freezes the engine at a moment for screenshots.
+  `sceneIndex` tell tests where the stage is; `pauseWhen` freezes the engine at a moment for screenshots. Tests outside
+  the module reach them only through `TheaterProbe`; Flame unit tests in `test/features/theater/` use the game directly.
 
 ```mermaid
 stateDiagram-v2
@@ -136,6 +137,33 @@ stateDiagram-v2
   Transition --> Timeline: no travel, view shows backdrop
   Travel --> Timeline: scroll ends on backdrop, during steps ended
   Timeline --> [*]: next beginScene or end
+```
+
+## Image lifecycle
+Family drawings are up to 2048 px each, so the stage doesn't hold every drawing of a show (plan
+[theater-hardening](../plans/theater-hardening.md)):
+- **Cast sprites** (the roles' figures) are decoded in `onLoad` and kept until the stage is removed.
+- **Scenery images** of a scene are the drawing of an image backdrop and the sprites of canvas items whose figure is not
+  a cast figure, for the backdrop and the travel tile. `SceneDrawings` holds them for the current scene and the next
+  (after the last scene the next is the first, so a replay starts prefetched). `onLoad` decodes scene 1 and then starts
+  scene 2.
+- `beginScene(i)` plays at once when scene i's images are ready; otherwise it waits at most 1.5 s of game time and then
+  plays with paper (or a placeholder) for what is still missing, so the show never stalls. After the transition, every
+  image outside scenes i and i + 1 is released and scene i + 1 is requested.
+- A released image is disposed on the next frame, after the removed views have left the Flame tree, so no view draws a
+  disposed image; a decode that ends after its image was released is disposed at once. Removing the stage disposes all.
+
+```mermaid
+sequenceDiagram
+  participant R as TimelineRunner
+  participant G as TheaterGame
+  participant C as SceneDrawings
+  G->>C: onLoad: decode scene 1, prefetch scene 2
+  R->>G: beginScene(1)
+  G->>C: wait for scene 1 (≤ 1.5 s)
+  G->>C: prefetch scene 2, release unused
+  R->>G: beginScene(2)
+  G->>C: wait for scene 2, prefetch scene 3, release scene 1 drawings
 ```
 
 The start screen's sample show (`lib/app/demo/`) is a hand-written three-scene story in German and English that uses

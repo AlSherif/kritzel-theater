@@ -39,14 +39,14 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [x] README, CONTRIBUTING (CLA), SECURITY, CODE_OF_CONDUCT (Contributor Covenant 3.0), Dependabot, CLA workflow
 - [x] Update `BRAINSTORM.md` with the decisions from `FIRST_DRAFT.md`
 - [x] Owner: add the platform jobs as required status checks in the `main` ruleset (done 2026-12-08)
-- [ ] Skip the device tests for docs-only PRs (they now wait ~35 min for required checks): one aggregate required check that passes when the tests pass or are skipped; needs the owner to swap the six required checks for it
+- [x] Skip the device tests for docs-only PRs (they now wait ~35 min for required checks): one aggregate required check that passes when the tests pass or are skipped; needs the owner to swap the six required checks for it — job `platform` in `platform.yml` ([plan](docs/plans/theater-hardening.md), T7); the owner still replaces the six required checks with `platform` in the "Protect main" ruleset
 - [x] Owner: allow the CLA workflow's `pull_request_target` trigger (done 2026-12-08). GitHub blocks it in public repositories by default (Actions event policy), which caused the `startup_failure` on every PR: Settings → Actions → Policies → new policy, enforcement active, scoped to `.github/workflows/cla.yml`, Restrict events: allow `pull_request_target` (and `issue_comment`). Needed before the first outside PR
 
 ## M1 Script + player (no AI)
 - [x] Script model in `story_script` (cast, scenes, sealed timeline steps, media references) + validation (caps from Q8, role references) — [plan](docs/plans/script-model.md)
 - [x] `Story` + sealed `StoryContent` (`ScriptedStory`) in `stories`; storage format v1 codec + JSON Schema + good/bad fixtures — [plan](docs/plans/story-storage-format.md)
 - [x] Platform tests in GitHub Actions (iOS simulator + Android emulator, phone + tablet, screenshots, debug builds) — [plan](docs/plans/platform-ci.md)
-- [ ] Device toolchain on the owner's Mac (Xcode + CocoaPods; Android Studio later) and a first local simulator run
+- [x] Device toolchain on the owner's Mac (Xcode + CocoaPods; Android Studio later) and a first local simulator run — the owner ran the sample show in the iOS simulator on 2026-12-08 (Xcode 27 replaced the Simulator app with Device Hub); CocoaPods integration committed ([plan](docs/plans/theater-hardening.md), T6)
 - [ ] Owner: watch the sample show on a real Android phone (debug APK from a PR run) and an iPhone/iPad: voice in the app language, scenery, replay, close
 - [x] CI format check also covers `integration_test/` and `test_driver/` (`ci.yml` and the `CLAUDE.md` command list check only `lib` and `test`) → [plan](docs/plans/demo-drawings.md)
 - [x] Hand-written sample script with placeholder sprites — [plan](docs/plans/flame-player.md)
@@ -55,8 +55,8 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [x] Timeline runner synced to `flutter_tts` (unit tests with a fake TTS) — [plan](docs/plans/timeline-runner.md)
 - [x] Stage scales to phone + tablet (fixed aspect, letterbox) — [plan](docs/plans/flame-player.md)
 - [x] Demo drawings for the sample show (meadow backdrop, cast figures), so its image backdrop shows a drawing instead of plain paper → [plan](docs/plans/demo-drawings.md)
-- [ ] Theater memory: decode drawings per scene instead of all up front; skip drawing off-screen travel views
-- [ ] Theater test hook (`@visibleForTesting`) through the barrel, so integration tests stop importing `theater_game.dart`
+- [x] Theater memory: decode drawings per scene instead of all up front; skip drawing off-screen travel views ([plan](docs/plans/theater-hardening.md))
+- [x] Theater test hook (`@visibleForTesting`) through the barrel, so integration tests stop importing `theater_game.dart` ([plan](docs/plans/theater-hardening.md))
 - [ ] Root cause of the intermittent iOS simulator launch hang in CI (no VM Service URL; the runner's guard resets and retries)
 
 ## M2 Capture & extract
