@@ -343,3 +343,13 @@ Approved by the owner: revision 3, 2026-12-08.
 Revision 3 — first commit also carries the figure-animation planning notes; no change to the model or tasks.
 Revision 2 — owner's background requirement (backdrops, transitions, scrolling travel), ticket none and PR delivery
 added; self-reviewed; submitted for approval. Revision 1 was not approved.
+
+## Execution notes (nonbinding)
+- Pre-existing uncommitted planning changes (CLAUDE.md, FIRST_DRAFT.md, TASKS.md, docs/index.md, docs/plans/) committed first on `feat/script-model` as 7cf7147 (T5 commit 1), before any edit.
+- T1 done: story_script.dart rewritten, backdrop.dart and timeline_step.dart added; `flutter analyze` clean.
+- T2 done: script_limits.dart (+TimingDefaults), script_length.dart, script_validation.dart, barrel; old script_limits_test.dart removed (replaced in T3). Cast issues carry the cast index in `ScriptIssue.index` (scene/part null); `panWithoutPreviousScene` is located at `ScenePart.transition`; together-group issues `togetherTooSmall`/`togetherMultipleLines` carry no child index, `nestedTogether`/`togetherRoleConflict` the child's.
+- T3 done: script_validation_test.dart, script_length_test.dart, helper sample_script.dart; `flutter test test/features/story_script` → 40 passed.
+- T4 done: module pages (story_script, theater, drawings), architecture §5 row + glossary, FIRST_DRAFT decision, log, TASKS; okf_validate conformant (1 pre-existing warning).
+- Verification on the final state: format exit 0, analyze clean, `flutter test` 44 passed, boundaries 0 violations, SPDX 0 missing, okf_validate conformant.
+- T5: commits 7cf7147 (planning), 39af7ba (`feat(story_script)!`), 0db0650 (docs); then this notes commit, push of `feat/script-model` to `origin` and one PR to `main` (URL in the session report).
+- Done: ready-for-review, 2026-12-08. Not to be resumed.
