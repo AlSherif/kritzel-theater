@@ -160,3 +160,5 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
 - Run 4 (47f3b0f): checks, android-build, android-test phone+tablet pass; ios-build not acquired (capacity); iOS test warm builds ran cold (~37 min) because the repo's Actions cache was over the 10 GB limit (12.1 GB: Flutter SDK, AVD, Gradle caches of PR #15 and main) and evicted the native caches. Follow-up for TASKS.md on the close-out branch.
 - Run 4: ios-test phone+tablet pass (scan flow on both). Rerun of ios-build (+platform gate) requested.
 - ios-build rerun (attempt 2) again not acquired (macOS capacity); attempt 3 requested.
+- ios-build attempt 3 passed; all required checks green on 47f3b0f (Platform 48141663944). Merged by the orchestrator after the session ended.
+- Done: merged as 9f54c8eabe357ff8cc28ce266ef4c84f4557afe8 (PR #13), 2026-12-08. The Actions cache budget follow-up is handled by the CI change for leaner iOS runs. Not to be resumed.
