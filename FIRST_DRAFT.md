@@ -265,6 +265,30 @@ default (on iOS usually a "compact" voice). Decisions (2026-12-08):
   voice download. It is decided before the recorded-lines ADR in M4, since both shape how the theater plays audio.
 - Cloud voices are not pursued (cost per story, network, the story text would go to another provider).
 
+### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
+The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
+explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key
+screens; the owner picks one), then build the design system and apply it in M5, before the beta, so test families
+see the real look. Until then screens stay plain Material with big touch targets.
+Ideas for signature touches (to pick from in the exploration):
+- **Line boil:** outlines of buttons, frames and the title are redrawn with a new crayon seed a few times a second,
+  like hand-drawn animation; still when the system asks for reduced motion. The crayon painter already exists
+  (`lib/app/demo/crayon.dart`).
+- **Paper world:** paper-texture backgrounds, masking-tape corners and polaroid frames for drawings in the library,
+  sticky notes for hints, a cork board or a fridge door as the "My drawings" wall.
+- **Scissors moment:** after a scan, a dashed line runs along each found figure, then the figure lifts off the paper
+  with a shadow and a small wobble (the review screen's big moment).
+- **The child's own figures as decoration:** the latest cut-outs peek in from the screen edges on the home screen and
+  wave when tapped; empty states use them too.
+- **Theater dressing:** a fabric curtain that opens on start, footlights, a bow and applause at the end, story cards
+  as theater tickets with the source drawing as the poster.
+- **A small guide:** a paper puppet or a pencil character for empty states, loading and the first steps.
+- **Sounds:** paper rustle, scissors snip, curtain swoosh (own or CC0 recordings), off with the device's mute switch.
+- **Two zones:** the playful kid area and a calm, grown-up parent area behind the parent gate.
+Constraints: big touch targets and readable contrast stay first; German and English; phone and tablet. Fonts: most
+hand-lettered fonts use the SIL Open Font License, which is not on the licence allowlist (an owner decision when one is
+chosen; drawing our own lettering is the alternative).
+
 ### Recorded lines and audio snippets (requirement, 2026-12-08): **PLANNED**
 Owner requirement:
 - **Record a line in place (first, most important):** in a finished story script, the family taps a line, sees its text
