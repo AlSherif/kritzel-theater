@@ -37,3 +37,5 @@ export 'domain/scan_ports.dart'
     show PaperScanner, PhotoSource, PickedPhoto, maxPhotosPerSession;
 export 'presentation/drawings_providers.dart'
     show drawingLibraryProvider, paperScannerProvider, photoSourceProvider;
+export 'presentation/my_drawings_screen.dart' show MyDrawingsScreen;
+export 'presentation/scan_screen.dart' show ScanScreen;

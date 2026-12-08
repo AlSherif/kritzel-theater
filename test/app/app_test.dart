@@ -68,6 +68,24 @@ void main() {
     });
   }
 
+  for (final (size, label) in const [
+    (Size(390, 844), 'phone portrait'),
+    (Size(844, 390), 'phone landscape'),
+    (Size(1366, 1024), 'tablet landscape'),
+  ]) {
+    testWidgets('scan and My drawings buttons are big on a $label',
+        (tester) async {
+      await pumpApp(tester, size: size);
+      for (final key in ['scanDrawing', 'myDrawings']) {
+        final button = find.byKey(ValueKey(key));
+        await tester.ensureVisible(button);
+        expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+      }
+      expect(find.text('Scan a drawing'), findsOneWidget);
+      expect(find.text('My drawings'), findsOneWidget);
+    });
+  }
+
   testWidgets('the sample button is German for a German device',
       (tester) async {
     await pumpApp(tester,
