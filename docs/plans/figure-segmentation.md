@@ -118,3 +118,6 @@ to `main`, no repo settings. Blocking questions: none.
 Approved by the owner: revision 1, 2026-12-08 (batch approval of the M2 plans demo-drawings, drawing-library,
 drawing-capture, figure-segmentation, figure-review, backdrops-and-preview, including publishing the six real test
 drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch pipeline").
+
+## Execution notes (nonbinding)
+- Start 2026-12-09 in worktree `kritzel-theater-next` on `feat/figure-segmentation` (main e8cf3b7 + 4 voice-quality close-out docs commits, not yet pushed). No pre-existing changes. Baseline 7e5240e is older than main; what earlier plans delivered (OpenCvPaper, DrawingLibrary, demo painters, real photos) matches the plan's assumptions. OpenCV runs in `flutter test` on the host (as in drawing-capture), so the segmentation quality tests run there; the integration test adds device runs.
