@@ -46,13 +46,13 @@ the right milestone. Keep it short: one line per task.
 - [x] Platform tests in GitHub Actions (iOS simulator + Android emulator, phone + tablet, screenshots, debug builds) — [plan](docs/plans/platform-ci.md)
 - [ ] Device toolchain on the owner's Mac (Xcode + CocoaPods; Android Studio later) and a first local simulator run
 - [ ] Owner: watch the sample show on a real Android phone (debug APK from a PR run) and an iPhone/iPad: voice in the app language, scenery, replay, close
-- [ ] CI format check also covers `integration_test/` and `test_driver/` (`ci.yml` and the `CLAUDE.md` command list check only `lib` and `test`)
+- [x] CI format check also covers `integration_test/` and `test_driver/` (`ci.yml` and the `CLAUDE.md` command list check only `lib` and `test`) → [plan](docs/plans/demo-drawings.md)
 - [x] Hand-written sample script with placeholder sprites — [plan](docs/plans/flame-player.md)
 - [x] Flame player: enter/exit, move, bounce/wiggle/spin/flip/scale, parallel (`together`) groups, scene change, captions — [plan](docs/plans/flame-player.md)
 - [x] Player: backdrops (image, canvas with items), scene transitions (cut, fade, curtain, pan with carry-over), scrolling travel — [plan](docs/plans/player-scenery.md)
 - [x] Timeline runner synced to `flutter_tts` (unit tests with a fake TTS) — [plan](docs/plans/timeline-runner.md)
 - [x] Stage scales to phone + tablet (fixed aspect, letterbox) — [plan](docs/plans/flame-player.md)
-- [ ] Demo drawings for the sample show (meadow backdrop, cast figures), so its image backdrop shows a drawing instead of plain paper
+- [x] Demo drawings for the sample show (meadow backdrop, cast figures), so its image backdrop shows a drawing instead of plain paper → [plan](docs/plans/demo-drawings.md)
 - [ ] Theater memory: decode drawings per scene instead of all up front; skip drawing off-screen travel views
 - [ ] Theater test hook (`@visibleForTesting`) through the barrel, so integration tests stop importing `theater_game.dart`
 - [ ] Root cause of the intermittent iOS simulator launch hang in CI (no VM Service URL; the runner's guard resets and retries)
