@@ -69,6 +69,9 @@ jobs:
           SIM_UDID: ${{ steps.sim.outputs.udid }}
           DEVICE_RESET: 'xcrun simctl shutdown "$SIM_UDID" || true; xcrun simctl boot "$SIM_UDID" && xcrun simctl bootstatus "$SIM_UDID" -b'
           LOG_DIR: build/drive-logs/ios-${{ matrix.device }}
+          # Launch-hang evidence (plan theater-hardening, T3): is the app process there and in what state, what
+          # did it and the simulator log in the last 3 minutes.
+          HANG_EVIDENCE: .github/scripts/ios_hang_evidence.sh "$SIM_UDID"
         run: .github/scripts/run_integration_tests.sh "$SIM_UDID" build/screenshots/ios-${{ matrix.device }}
       - name: Upload screenshots
         if: always()
@@ -103,9 +106,6 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   android-test:
-          # Launch-hang evidence (plan theater-hardening, T3): is the app process there and in what state, what
-          # did it and the simulator log in the last 3 minutes.
-          HANG_EVIDENCE: .github/scripts/ios_hang_evidence.sh "$SIM_UDID"
     name: android-test (${{ matrix.device }})
     runs-on: ubuntu-latest
     timeout-minutes: 95
