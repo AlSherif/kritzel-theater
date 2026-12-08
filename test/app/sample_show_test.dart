@@ -155,6 +155,9 @@ void main() {
     var elapsed = Duration.zero;
     while (find.byKey(const ValueKey('replay')).evaluate().isEmpty) {
       expect(elapsed, lessThan(const Duration(seconds: 120)));
+      // The stage decodes each next scene's drawings while a scene plays: real time for that too.
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 2)));
       await tester.pump(frame);
       elapsed += frame;
     }
