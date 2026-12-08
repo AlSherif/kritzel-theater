@@ -26,6 +26,11 @@ jobs:
           cache: true
       - name: Install dependencies (also generates l10n)
         run: flutter pub get
+      - name: Generated code is current
+        run: |
+          dart run build_runner build
+          git diff --exit-code
+          test -z "$(git status --porcelain --untracked-files=all -- lib test)"
       - name: Format
         run: dart format --output=none --set-exit-if-changed $(git ls-files 'lib/*.dart' 'test/*.dart' 'integration_test/*.dart' 'test_driver/*.dart')
       - name: Analyze
