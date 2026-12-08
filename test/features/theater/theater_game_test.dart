@@ -15,17 +15,18 @@ import 'package:kritzel_theater/features/theater/presentation/placeholder_sprite
 import 'package:kritzel_theater/features/theater/presentation/stage_geometry.dart';
 import 'package:kritzel_theater/features/theater/presentation/theater_game.dart';
 
-/// Images from a map; unknown figures are missing (null).
+/// Images from maps; unknown figures and drawings are missing (null).
 class MapImages implements TheaterImages {
-  MapImages([this.figures = const {}]);
+  MapImages([this.figures = const {}, this.drawings = const {}]);
 
   final Map<FigureRef, Uint8List> figures;
+  final Map<DrawingRef, Uint8List> drawings;
 
   @override
   Future<Uint8List?> figure(FigureRef figure) async => figures[figure];
 
   @override
-  Future<Uint8List?> drawing(DrawingRef drawing) async => null;
+  Future<Uint8List?> drawing(DrawingRef drawing) async => drawings[drawing];
 }
 
 const fox = RoleId('fox');
@@ -68,7 +69,7 @@ Future<FigureComponent> foxOnStage(TheaterGame game,
     {Facing facing = Facing.right}) async {
   await game.beginScene(
     0,
-    Scene(id: 's', onStage: [
+    Scene(id: 's', transition: const Cut(), onStage: [
       Placement(role: fox, at: const StagePoint(0.5, 0.8), facing: facing),
     ]),
   );
@@ -95,7 +96,7 @@ void main() {
         newGame, (game) async {
       await game.beginScene(
         0,
-        Scene(id: 'a', onStage: const [
+        Scene(id: 'a', transition: const Cut(), onStage: const [
           Placement(role: fox, at: StagePoint(0.25, 0.9)),
           Placement(
               role: hedgehog, at: StagePoint(0.75, 0.8), facing: Facing.left),
@@ -111,7 +112,7 @@ void main() {
       final oldFox = game.figures[fox]!;
       await game.beginScene(
         1,
-        Scene(id: 'b', onStage: const [
+        Scene(id: 'b', transition: const Cut(), onStage: const [
           Placement(role: hedgehog, at: StagePoint(0.5, 0.8)),
         ]),
       );
@@ -128,8 +129,8 @@ void main() {
       expect(figure.sizeFactor, 1);
     });
 
-    testWithGame<TheaterGame>('scroll waits the travel duration', newGame,
-        (game) async {
+    testWithGame<TheaterGame>(
+        'scroll completes after the travel duration', newGame, (game) async {
       final scroll = Tracked(game.scroll(Travel(
           tile: CanvasBackdrop(),
           screens: 1,
@@ -145,7 +146,7 @@ void main() {
     testWithGame<TheaterGame>(
         'enter from the left starts outside the stage and ends at its point',
         newGame, (game) async {
-      await game.beginScene(0, Scene(id: 's'));
+      await game.beginScene(0, Scene(id: 's', transition: const Cut()));
       final enter = Tracked(game.animate(
           const EnterStep(fox, StagePoint(0.4, 0.85), from: StageSide.left)));
       game.update(0);
@@ -164,7 +165,7 @@ void main() {
     testWithGame<TheaterGame>(
         'enter from the right starts right of the stage', newGame,
         (game) async {
-      await game.beginScene(0, Scene(id: 's'));
+      await game.beginScene(0, Scene(id: 's', transition: const Cut()));
       game.animate(
           const EnterStep(fox, StagePoint(0.6, 0.85), from: StageSide.right));
       game.update(0);
@@ -332,7 +333,7 @@ void main() {
       await foxOnStage(game);
       final move =
           Tracked(game.animate(const MoveStep(fox, StagePoint(0.9, 0.8))));
-      await game.beginScene(1, Scene(id: 'next'));
+      await game.beginScene(1, Scene(id: 'next', transition: const Cut()));
       game.update(0);
       await Future<void>.delayed(Duration.zero);
       expect(move.done, isTrue);
