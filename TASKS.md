@@ -40,7 +40,7 @@ the right milestone. Keep it short: one line per task.
 
 ## M1 Script + player (no AI)
 - [x] Script model in `story_script` (cast, scenes, sealed timeline steps, media references) + validation (caps from Q8, role references) — [plan](docs/plans/script-model.md)
-- [ ] `Story` + sealed `StoryContent` (`ScriptedStory`) in `stories`; storage format v1 codec + JSON Schema + good/bad fixtures
+- [x] `Story` + sealed `StoryContent` (`ScriptedStory`) in `stories`; storage format v1 codec + JSON Schema + good/bad fixtures — [plan](docs/plans/story-storage-format.md)
 - [ ] Hand-written sample script with placeholder sprites
 - [ ] Flame player: enter/exit, move, bounce/wiggle/spin/flip/scale, parallel (`together`) groups, scene change, captions
 - [ ] Player: backdrops (image, canvas with items), scene transitions (cut, fade, curtain, pan with carry-over), scrolling travel
@@ -64,6 +64,7 @@ the right milestone. Keep it short: one line per task.
 - [ ] Prompt screen: text + mic (on-device speech-to-text, DE/EN) + simple script mode
 - [ ] `ScriptAuthor` port + LLM adapter (own LLM format and schema) → validated script, auto-repair / re-ask on errors
 - [ ] Regenerate story or one scene, edit line text, swap figure↔role
+- [ ] Story store: save/load stories in `stories.sqlite` (drift) through the storage codec, `validateScript` before save
 
 ## M5 Family polish + private beta
 - [ ] Parent gate, kid-safe prompt + output check

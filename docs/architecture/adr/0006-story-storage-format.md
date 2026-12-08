@@ -1,0 +1,55 @@
+---
+type: Decision
+title: "ADR-0006: Story storage format: explicit fields, structural decoding, rules at save and play"
+description: The versioned storage format of a story writes and requires every key, rejects unknown keys and fills in no defaults; decoding checks shape and types only, a ScriptedStory holds the raw script, and script rules are checked at save and at play.
+tags: [adr, contract, storage-format, story-model, stories]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T15:00:00Z }
+---
+
+# ADR-0006: Story storage format: explicit fields, structural decoding, rules at save and play
+Status: accepted (approved by the owner with the plan [story-storage-format](../../plans/story-storage-format.md),
+2026-12-08). Refines [ADR-0003](0003-story-model-first.md).
+
+## Context
+ADR-0003 makes the storage format a versioned serializer in `stories/data`, with a JSON Schema per version and a
+migration from every older version, and left the details open. Saved stories and `.story` files must keep loading
+for years, while the script rules (`ScriptLimits`, `TimingDefaults`) are still being tuned. Files may also be written
+or edited by hand, or come from another device.
+
+Forces: a stored story must not change meaning when code changes; a broken or foreign file must fail loudly and
+debuggably, never crash the app; a story saved under looser limits must stay repairable after the limits tighten;
+the schema must stay simple enough to keep in step with the codec.
+
+## Options
+1. **Explicit vs defaulted fields.** Omitting keys that hold a default (e.g. a step's duration) makes files shorter,
+   but a stored story then changes when the default in code is tuned, and a mistyped key silently falls back to the
+   default. Writing and requiring every key keeps the stored story fixed and makes typos fail.
+2. **Structural vs validating decode.** A decoder that also runs `validateScript` rejects any stored story that breaks
+   a rule, including rules tightened after it was saved. A structural decoder checks only JSON shape and types and
+   round-trips everything the model can hold.
+3. **`StoryScript` vs `ValidScript` in `ScriptedStory`.** Holding `ValidScript` makes "a story always has a valid
+   script" a type guarantee, but tightening a limit would make saved stories unloadable. Holding the raw `StoryScript`
+   lets them load and be repaired; the `ValidScript` gate stays in front of the theater.
+
+## Decision
+- **Explicit fields, no defaults:** every key is written and required on read, nullable ones as `null`; the decoder
+  never fills in a model default; unknown keys are rejected. Durations are integer milliseconds (`durationMs`), colors
+  `#AARRGGBB`, dates ISO 8601 UTC ending in `Z`, sealed types objects with a `"type"` discriminator.
+- **Envelope:** `{"format": "kritzel-theater.story", "version": <int>, "story": …}`. A foreign document, a newer
+  version and a malformed story are three distinct errors (`StoryFormatException` with problem kind and JSON path,
+  first error only; messages never contain story text).
+- **Structural decoding:** the codec checks shape and types only; `validateScript` owns every script rule.
+- **Raw script in the story:** `ScriptedStory` holds a `StoryScript`. Rules are checked **at save** (the story store
+  validates before it writes) and **at play** (the theater takes only a `ValidScript`). Where ADR-0003 says input is
+  validated "before the editor sees it", the editor receives the story together with its validation result.
+- **Schema:** a hand-written JSON Schema per version (`stories/data/schema/story.v<n>.schema.json`, draft 2020-12),
+  checked in tests with a schema validator (dev dependency) against good and bad fixtures and against the codec's
+  output.
+
+## Consequences
+- Files are verbose, but readable and stable: a stored story looks the same after code defaults change.
+- Any format change, even adding an optional field, is a version bump with a new schema, fixtures and a migration step.
+- Loading never rejects a story for rule reasons; such a story can be opened and repaired, but not played until it
+  validates.
+- The validation result travels with the story to the editor, which shows the issues instead of hiding the story.
+- Schema and codec are kept in step by the fixture tests, not by generation.

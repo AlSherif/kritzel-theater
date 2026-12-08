@@ -5,3 +5,4 @@
 * [ADR-0003: Story model first, serializers as adapters](0003-story-model-first.md) - Story with metadata and sealed content, script model in story_script, JSON formats at the edges.
 * [ADR-0004: One drift database and file folder per module](0004-data-ownership.md) - data ownership, references by id.
 * [ADR-0005: AI behind adapters, ai_access as the privacy gate](0005-ai-behind-adapters.md) - ports in the domains, one access module for providers, hand-written OpenRouter client.
+* [ADR-0006: Story storage format: explicit fields, structural decoding, rules at save and play](0006-story-storage-format.md) - every key required, no defaults, codec checks shape only, raw script in ScriptedStory, validation at save and play.
