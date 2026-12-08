@@ -26,7 +26,7 @@ jobs:
   ios-test:
     name: ios-test (${{ matrix.device }})
     runs-on: macos-latest
-    timeout-minutes: 90
+    timeout-minutes: 95
     strategy:
       fail-fast: false
       matrix:
@@ -56,10 +56,11 @@ jobs:
       # Hang guard (run 1 and 3: the iPad app sometimes never connected after the build): each attempt is bounded;
       # a hung attempt (no result at all) restarts the simulator and is retried once. A failing test is never
       # retried. Timeouts and retries are listed in the job summary; verbose drive logs are an artifact.
-      # Step limit: per test file up to two attempts of ATTEMPT_TIMEOUT (2 files: 48 min) plus a reset.
+      # Step limit: per test file up to two attempts of ATTEMPT_TIMEOUT plus a reset of at most 5 min
+      # (2 files: 58 min).
       - name: Integration tests
         id: tests
-        timeout-minutes: 55
+        timeout-minutes: 62
         env:
           ATTEMPT_TIMEOUT: 720
           SIM_UDID: ${{ steps.sim.outputs.udid }}
