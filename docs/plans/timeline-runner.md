@@ -218,3 +218,33 @@ No force push, no push to `main`, no change to repo settings. Blocking questions
 ## Review
 Approved by the owner: revision 1, 2026-12-08 (batch approval with platform-ci, timeline-runner, flame-player,
 player-scenery; executed under the CLAUDE.md "Batch pipeline").
+
+## Execution notes (nonbinding)
+- rev 1; baseline d031f1e → start HEAD 7f06b47 (main 47f2e82 + the platform-ci closing-notes commit, kept for this PR).
+  No pre-existing uncommitted work (`git status` clean). main CI run 47985256228 green; main Platform run 47985256254
+  still in progress at start (watched in the background).
+- T1 done — `theater/domain/{voice_source,stage_port,timeline_runner}.dart`, `.gitkeep` removed; `flutter analyze` clean.
+  Decisions: `cancel()` also wakes a pending `play` at once (each port future is raced against a cancel signal), so
+  `play` completes promptly even if the stage never finishes a visual after cancel (plan: "completes early after
+  cancel"); a second `play()` throws `StateError` (plan: "may be called once"); the voice fallback catches any thrown
+  object, not only `VoiceUnavailable` (plan: "any exception"); `Caption` got value equality for tests; `lineLength`
+  is a public top-level function of the domain file (not exported from the barrel) so tests can use it.
+- T2 done — `flutter_tts` 4.2.5 (MIT), no other version changed; `check_licenses.sh` exit 0; commit 589f1b3
+  `build(deps): add flutter_tts`. `flutter pub add` also generated `ios/Podfile` and the Pods `#include?` lines in
+  `ios/Flutter/{Debug,Release}.xcconfig` (first iOS plugin): committed with the dependency (standard Flutter files);
+  `Podfile.lock`/pbxproj Pods integration not generated locally (no `pod install` run, CI does it per build).
+  Manifest: `TTS_SERVICE` query added. No `ios/Runner/` change (plugin README requires none).
+  Adapter decisions (from the plugin sources): rate = 0.5 × speed capped 0–1 (0.5 = normal on both platforms);
+  the adapter completes a line itself on `stop()` and on the cancel/error callbacks, because iOS never answers a
+  stopped `speak`, Android answers 0 after stop and never answers a failed line; engine setup calls bounded by 10 s
+  → `VoiceUnavailable` (no engine on an emulator must not hang the show); iOS category `playback`, no options.
+- T3 done — `test/features/theater/{theater_fakes,timeline_runner_test,flutter_tts_voice_test}.dart` (15 runner + 13
+  adapter tests, pass; two runner mutations checked to fail them), `integration_test/voice_test.dart`; commit c6e1a8f.
+  Voice test decision: two cases (a line; stop during a long line), each passes when the line completes or throws
+  `VoiceUnavailable` and fails on any other exception or a hang (30 s / 5 s), because CI simulators/emulators may lack
+  an engine or voice. Outcome per device: the test reports `summary` lines, `test_driver/integration_test.dart` appends
+  them to `results.txt` (job summary). CI limits raised for the second test file (commit 45b4450): iOS test step
+  35 → 55 min, job 60 → 90; Android step 30 → 55, job 60 → 80 (ATTEMPT_TIMEOUT unchanged). The iOS audio category is
+  unit-tested through an injected `FlutterTts` subclass (the plugin sends it only on iOS, checked with `dart:io`).
+- Local gates on 45b4450: format, analyze, `flutter test` (134 pass), boundaries 0, SPDX 0, licences exit 0.
+- Intent: push `feat/timeline-runner` to origin and open one PR to `main` (draft body, final body after CI).
