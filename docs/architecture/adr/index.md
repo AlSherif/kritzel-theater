@@ -8,3 +8,4 @@
 * [ADR-0006: Story storage format: explicit fields, structural decoding, rules at save and play](0006-story-storage-format.md) - every key required, no defaults, codec checks shape only, raw script in ScriptedStory, validation at save and play.
 * [ADR-0007: Theater stage: fixed 16:9, 1600 × 900, letterbox, landscape while playing](0007-theater-stage.md) - stage geometry that gives stored StagePoints their meaning, figure base height, captions as overlay, runner/port split.
 * [ADR-0008: OpenCV built from source with a module subset](0008-opencv-from-source.md) - dartcv4 compiles OpenCV (core, imgproc, imgcodecs, photo) from source for every target, no prebuilt binaries (F-Droid); hook output cached in CI.
+* [ADR-0009: Only on-device text-to-speech voices](0009-on-device-voices-only.md) - the theater never chooses or lists a voice that needs the network or isn't installed; story text stays on the device.
