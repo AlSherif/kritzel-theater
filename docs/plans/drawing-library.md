@@ -176,3 +176,61 @@ pipeline. No force push, no push to `main`, no repo settings. Blocking questions
 Approved by the owner: revision 1, 2026-12-08 (batch approval of the M2 plans demo-drawings, drawing-library,
 drawing-capture, figure-segmentation, figure-review, backdrops-and-preview, including publishing the six real test
 drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch pipeline").
+
+## Execution notes (nonbinding)
+- Start 2026-12-08 on `feat/drawing-library` = `main` a0937f5 (PR #9 merge, newer than the baseline 7e5240e: it adds
+  only the demo drawings in `lib/app/demo/`, nothing this plan relies on) plus 5 notes-only commits for demo-drawings.
+  Pre-existing working-tree state: only the owner's untracked `samples/` (never staged). Next plan in the batch order on
+  `main` today: drawing-capture (PR #10 may change it to theater-hardening).
+- T1 done: `drift` 2.35.4, `path_provider` 2.1.6, `flutter_riverpod` 3.5.0 (with `riverpod` 3.5.0), dev `drift_dev`
+  2.35.3, `build_runner` 2.17.1; all MIT/BSD-3 (transitives: `sqlite3` 3.9.3 MIT, `jni`, `objective_c`, `hooks`,
+  `native_toolchain_c` BSD-3, `uuid` MIT via riverpod). **Deviation: `drift_flutter` not added.** Reason: drift_flutter
+  0.3.1 depends on the empty end-of-life stub `sqlcipher_flutter_libs 0.7.0+eol`, whose LICENSE (MIT + OpenSSL's
+  Apache-2.0 + SQLCipher's BSD-3) the licence checker reads as "Pixar" and "BSD-3-Clause-HP", so
+  `scripts/check_licenses.sh` fails; changing the checker would touch a hard-rule gate. drift_flutter is only a
+  convenience opener: the data layer opens the file with drift's own `NativeDatabase.createInBackground` (from
+  `package:drift/native.dart`) behind a `LazyDatabase` and sets `PRAGMA temp_store = MEMORY` (what drift_flutter's
+  temp-directory setup is for on Android). Licence check → exit 0. Note for F-Droid packaging (follow-up): `sqlite3` 3.x
+  downloads a hash-checked prebuilt SQLite in its build hook unless configured to compile from source. Domain types,
+  rules and the `DrawingLibrary` port in `lib/features/drawings/domain/`; 21 domain tests pass; boundaries 0 violations;
+  analyze clean. Decisions: names are cut (not rejected) at 40 code points (LLM names must still store); a figure made a
+  character from prop/scenery can speak by default like a new one; layout names use the same normalization; the port
+  takes layout fields in `saveLayout` (the library assigns id and creation time) and adds `layout(id)`.
+- T2 done: `lib/features/drawings/data/` (`drawings_database.dart` + committed `.g.dart`, `drawing_files.dart`,
+  `drawing_images.dart`, `row_codec.dart`, `drift_drawing_library.dart`), `presentation/drawings_providers.dart`,
+  barrel exports the provider, `lib/main.dart` wraps the app in `ProviderScope`; `build.yaml` (drift option
+  `store_date_time_values_as_text`); `ci.yml` step "Generated code is current" (`dart run build_runner build`, then
+  `git diff --exit-code` and no untracked files in lib/test); CLAUDE.md "Build & test" lists the build_runner command.
+  Decisions: build_runner 2.17 removed `--delete-conflicting-outputs` (ignored with a warning), so CI runs it without;
+  **thumbnails are PNG (`thumbs/<id>.png`) instead of JPEG**, reason: `dart:ui` encodes only PNG and no JPEG encoder is
+  among the approved dependencies (drawing-capture brings OpenCV `imgcodecs` and may switch them to JPEG; thumbnails
+  are derived and can be regenerated); stored kind/facing/origin strings are fixed names mapped in `row_codec.dart`,
+  not Dart enum names; figures list in save order (rowid; `saveFigures` deletes and re-inserts in draft order),
+  drawings and layouts newest first; `saveFigures` also drops layout items whose figure became a character. Tests:
+  20 library tests (in-memory db + temp folder, one file-db reopen, one with the real codec on a fixture JPEG);
+  verified the cascade test fails without `PRAGMA foreign_keys = ON`. Fresh `build_runner build` output equals the
+  committed `.g.dart` and is format-clean. Gates: `flutter test` 266 passed, analyze clean, boundaries 0, SPDX 0, format 0.
+- T3 done: `docs/modules/drawings.md` (owns data, public interface as built, invariants, internal layout, "The library"
+  section with the rules, the ER diagram unmarked and the file layout), architecture §8 "State" bullet, `docs/log.md`,
+  `TASKS.md` (plan linked on "Save sprites to library", not ticked; two follow-ups: JPEG thumbnails once OpenCV is in
+  (M2), F-Droid SQLite from source (M5)). okf validator conformant (1 known warning).
+- `/code-review` medium on `main...feat/drawing-library` (before the first push): 7 findings. Fixed: `saveFigures`
+  now stages every sprite/mask under a unique temp name and moves them in only after the rows commit (a failed save
+  left kept figures with new files and old boxes), and reads/validates the existing figures inside its transaction
+  (overlapping saves lost figures' files and layout items); `inspectDrawing` turns codec and frame errors into
+  `ArgumentError` too (a cut-off JPEG); `addDrawing` rejects bytes that don't start with the JPEG SOI marker (the file
+  is stored as `.jpg`); `_changed` skips a closed stream (a write finishing after `close`); unique temp names in
+  `DrawingFiles`, staged files deleted on failure. New tests: a failed save keeps the kept figure's files and leaves no
+  staged file; PNG bytes and a cut-off real JPEG are rejected. Not fixed: EXIF-rotated photos (unconfirmed; captured
+  drawings come from OpenCV without EXIF, and the engine's codec reports oriented sizes). Gates: `flutter test` 267
+  passed, analyze clean, format 0, boundaries 0, SPDX 0, build_runner output unchanged, okf conformant.
+- Intent: push `feat/drawing-library` to origin (first push; carries the 5 demo-drawings notes commits) and open one PR
+  to `main`.
+- Pushed `d7a049a` (with `http.postBuffer`). PR #11 https://github.com/AlSherif/kritzel-theater/pull/11 opened (body
+  from pr-summary); runs CI 48084264408, Platform 48084264370, CLA 48084264453 (success). Next: wait for CI and Platform
+  green (iOS launch-hang only → `gh run rerun <id> --failed`), then merge with `--merge --match-head-commit d7a049a…`.
+- CI 48084264408 green; Platform 48084264370: android-build, android-test phone+tablet green, iOS jobs still running
+  when PR #10 merged into `main` (`5a7f7ae`, adds theater-hardening, batch order now drawing-library →
+  theater-hardening → drawing-capture). Merged `origin/main` into the branch (no conflicts; merge commit, no rebase);
+  `flutter test` 267 passed, okf conformant, SPDX 0. PR body: added the known `cla` trailer note (orchestrator).
+  Intent: push the merge (restarts the platform run; the iOS jobs of 48084264370 get cancelled).

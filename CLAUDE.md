@@ -109,6 +109,7 @@ Flutter 3.50 (stable), Python 3 for the repository checks. All of these run in C
 
 ```bash
 flutter pub get                                              # also generates l10n (lib/core/l10n, gitignored)
+dart run build_runner build                                  # drift code (*.g.dart, committed; CI checks it is current)
 dart format --output=none --set-exit-if-changed lib test integration_test test_driver
 flutter analyze
 flutter test                                                 # includes the network guard (test/architecture)
