@@ -4,16 +4,16 @@ title: theater
 description: Performs a story script as a paper-puppet show on a Flame stage, with captions and voices kept in sync.
 tags: [module, core, player]
 status: draft
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T17:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T20:00:00Z }
 ---
 
 # theater
 **Responsibility:** Performs a story script as a paper-puppet show on a Flame stage, with captions and voices kept in sync.
-**Owns data:** none (voice settings travel inside the script's cast).
-**Public interface:** `lib/features/theater/theater.dart`: `TheaterScreen(script: ValidScript, language: BCP 47 tag of the story text, images: TheaterImages, voice: VoiceSource?)` (null voice = device text-to-speech), and for tests only `onProbe` / `TheaterScreen.probeOf(context)` giving a `TheaterProbe` (`@visibleForTesting`: `sceneIndex`, `activity` (`StageActivity`), `activityProgress`, `curtainClosed`, `veilOpacity`, `pauseWhen`, `resume`); `TheaterImages` (port: `figure(FigureRef)` sprite PNG bytes, `drawing(DrawingRef)` whole cropped drawing, null = not found); `VoiceSource` and `VoiceUnavailable`.
+**Owns data:** the family's voice settings in `shared_preferences` (keys prefixed `theater.`: preferred voice per language, tempo); the per-role voice settings travel inside the script's cast.
+**Public interface:** `lib/features/theater/theater.dart`: `TheaterScreen(script: ValidScript, language: BCP 47 tag of the story text, images: TheaterImages, voice: VoiceSource?)` (null voice = device text-to-speech), and for tests only `onProbe` / `TheaterScreen.probeOf(context)` giving a `TheaterProbe` (`@visibleForTesting`: `sceneIndex`, `activity` (`StageActivity`), `activityProgress`, `curtainClosed`, `veilOpacity`, `pauseWhen`, `resume`); `TheaterImages` (port: `figure(FigureRef)` sprite PNG bytes, `drawing(DrawingRef)` whole cropped drawing, null = not found); `VoiceSource` and `VoiceUnavailable`; `VoiceSettingsScreen()` (voice picker, preview and tempo; for tests only `catalog`, `preferences` and `preview`).
 **Depends on:** `story_script`; voices through its own `VoiceSource` port (device text-to-speech now, recorded lines as a later voice source).
-**Invariants:** a missing or undecodable sprite shows a placeholder instead of failing, a missing drawing plain paper; at most two scenes' scenery images are decoded at a time; the first scene's images are decoded before the show starts (as part of loading), every later scene waits at most 1.5 s (game time) for its images; the next timeline step starts only when the current line has been spoken; a voice failure falls back to timed captions (the line's estimated length on the stage clock) for the rest of the show; the stage clock (Flame game clock) drives all timing; the stage is a fixed 16:9 box of 1600 × 900 units ([ADR-0007](../architecture/adr/0007-theater-stage.md)).
-**Internal layout:** `domain/` `TimelineRunner` (pure: plays a `ValidScript` through two ports), `StagePort` (all visuals and stage-clock waits, `Caption`), `VoiceSource` (speaking a line, `VoiceUnavailable`), `TheaterImages`; `data/` `FlutterTtsVoice`, the `flutter_tts` adapter of `VoiceSource`; `presentation/` `TheaterScreen` (with `TheaterProbe` in its part file `theater_probe.dart`), `TheaterGame` (Flame, implements `StagePort`), `SceneDrawings` (the per-scene image cache), `FigureComponent`, `PlaceholderSprite`, `BackdropComponent`, `CurtainComponent`, `StageTween` (a visual's progress on the game clock), `CaptionOverlay`, `StageGeometry`.
+**Invariants:** a missing or undecodable sprite shows a placeholder instead of failing, a missing drawing plain paper; at most two scenes' scenery images are decoded at a time; the first scene's images are decoded before the show starts (as part of loading), every later scene waits at most 1.5 s (game time) for its images; the next timeline step starts only when the current line has been spoken; a voice failure falls back to timed captions (the line's estimated length on the stage clock) for the rest of the show; the stage clock (Flame game clock) drives all timing; the stage is a fixed 16:9 box of 1600 × 900 units ([ADR-0007](../architecture/adr/0007-theater-stage.md)); a voice that needs the network or isn't installed is never chosen or listed ([ADR-0009](../architecture/adr/0009-on-device-voices-only.md)).
+**Internal layout:** `domain/` `TimelineRunner` (pure: plays a `ValidScript` through two ports), `StagePort` (all visuals and stage-clock waits, `Caption`), `VoiceSource` (speaking a line, `VoiceUnavailable`), `TheaterImages`, `voice_choice.dart` (`VoiceOption`, `VoiceQuality`, `Tempo`, `applyTempo`, `localVoicesFor`, `chooseVoice`); `data/` `FlutterTtsVoice`, the `flutter_tts` adapter of `VoiceSource`, `VoiceCatalog` (the device's voices from `getVoices`), `VoicePreferences` (`shared_preferences`); `presentation/` `TheaterScreen`, `VoiceSettingsScreen` (with `TheaterProbe` in its part file `theater_probe.dart`), `TheaterGame` (Flame, implements `StagePort`), `SceneDrawings` (the per-scene image cache), `FigureComponent`, `PlaceholderSprite`, `BackdropComponent`, `CurtainComponent`, `StageTween` (a visual's progress on the game clock), `CaptionOverlay`, `StageGeometry`.
 
 ## Playing a script
 `TimelineRunner.play(validScript)` plays the scenes in order. Per scene: `StagePort.beginScene` performs the transition
@@ -31,8 +31,8 @@ every further line of the run. `cancel()` stops the voice; the runner then makes
 completes at once without error. A runner plays once; errors of the stage propagate out of `play`. `SayStep.recording`
 is ignored until recorded lines arrive as a voice source; there is no pause yet.
 
-`FlutterTtsVoice` sets language, pitch and rate per line (rate = 0.5 × speed, the plugin's normal rate on both
-platforms) and completes a line itself on stop and on engine errors, because the plugin doesn't on every platform (a stop
+`FlutterTtsVoice` sets language, voice, pitch and rate per line (rate = 0.5 × speed × tempo, the plugin's normal rate
+on both platforms; see "Voices" below) and completes a line itself on stop and on engine errors, because the plugin doesn't on every platform (a stop
 during the line's setup ends it at once); an unavailable language, a failed line or an engine that doesn't answer
 within 10 s throws `VoiceUnavailable`, and the next line tries the engine setup again. On iOS it
 sets the playback audio category (audible with the silent switch on); the Android manifest declares the `TTS_SERVICE`
@@ -57,6 +57,44 @@ sequenceDiagram
   V-->>R: spoken (or throws, then S.wait(estimate))
   R->>S: clearCaption()
   R->>S: animate(step) for enter, exit, move, gestures
+```
+
+## Voices
+Per line `FlutterTtsVoice` sets the language, then the voice `chooseVoice` picks for that language from the device's
+voices (`VoiceCatalog`, read once per adapter) and the family's preferred voice (`VoicePreferences`, read per line):
+1. the preferred voice for the line's language, if it is still installed and local;
+2. otherwise the best local voice for the exact locale (`de-DE`), then for the same language (`de-*`), by quality
+   premium > enhanced > normal > compact, ties by name; character voices (iOS novelty and Eloquence voices) are never
+   picked automatically;
+3. otherwise none: only the language is set and the platform's default voice speaks.
+
+The voice is set after the language (iOS `setLanguage` clears it), by name and locale plus the iOS identifier; if the
+engine refuses it, the default voice speaks. Network voices and voices whose data isn't installed are never chosen or
+listed ([ADR-0009](../architecture/adr/0009-on-device-voices-only.md)). The family tempo (slower 0.8, normal 1.0,
+faster 1.2) multiplies the role's speed, kept within `ScriptLimits.minVoice`..`maxVoice` (`applyTempo`).
+
+`VoiceCatalog` maps the plugin's string values: iOS quality `default` → normal, `enhanced`, `premium`; Android `very
+high` → premium, `high` → enhanced, `normal`/`unknown` → normal, `low`/`very low` → compact; Android `network_required`
+or the `networkTts` feature mark a network voice, the `notInstalled` feature a voice still to download.
+`VoicePreferences` stores `theater.voice.<language code>` (absent = automatic) and `theater.tempo`; reads fall back to
+the defaults when the store is unavailable.
+
+`VoiceSettingsScreen` (opened from the gear button on the start screen; behind the parent gate once it exists) shows
+the tempo choice and, per app language with the app's own first, the local voices: "Automatic: best voice" (with the
+voice it picks now) and every voice with its quality label and locale. A choice is saved at once; "Listen" speaks a
+sample sentence in that language with the saved choice. When the automatic pick is below "enhanced" or there is none,
+a hint card explains how to install better free voices (iOS: Spoken Content voices; Android: the engine's voice data).
+The screen builds one `FlutterTts` for the list and the preview, because each `FlutterTts` takes over the plugin's
+callbacks.
+
+```mermaid
+flowchart LR
+  app["lib/app start screen: settings button"] --> screen["VoiceSettingsScreen"]
+  screen --> prefs["VoicePreferences (shared_preferences)"]
+  screen --> catalog["VoiceCatalog (flutter_tts getVoices)"]
+  tts["FlutterTtsVoice"] --> choose["chooseVoice (domain)"]
+  tts --> prefs
+  tts --> catalog
 ```
 
 ## The stage
