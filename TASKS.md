@@ -81,7 +81,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Segmentation tests on `test/fixtures/drawings/`
 - [ ] Use the figure's recorded facing when placing sprites (theater assumes right-facing)
 - [ ] Drawing thumbnails as JPEG once OpenCV `imgcodecs` is in (the library stores PNG thumbnails: `dart:ui` has no JPEG encoder; found in drawing-library)
-- [ ] Voice quality, stage 1: the best installed on-device voice per language (never a network voice), voice picker with preview and tempo, how to install better free voices — [plan](docs/plans/voice-quality.md)
+- [x] Voice quality, stage 1: the best installed on-device voice per language (never a network voice), voice picker with preview and tempo, how to install better free voices — [plan](docs/plans/voice-quality.md)
 
 ## M3 OpenRouter + classify
 - [ ] Connect OpenRouter (OAuth PKCE, paste-a-key fallback, secure storage)

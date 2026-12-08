@@ -10,3 +10,4 @@ export 'domain/theater_images.dart' show TheaterImages;
 export 'domain/voice_source.dart' show VoiceSource, VoiceUnavailable;
 export 'presentation/theater_game.dart' show StageActivity;
 export 'presentation/theater_screen.dart' show TheaterProbe, TheaterScreen;
+export 'presentation/voice_settings_screen.dart' show VoiceSettingsScreen;

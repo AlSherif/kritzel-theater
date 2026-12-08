@@ -1,0 +1,171 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/theater/domain/voice_choice.dart';
+
+VoiceOption voice(String id, String locale, VoiceQuality quality,
+        {String? name,
+        bool network = false,
+        bool installed = true,
+        bool character = false}) =>
+    VoiceOption(
+      id: id,
+      name: name ?? id,
+      locale: locale,
+      quality: quality,
+      requiresNetwork: network,
+      installed: installed,
+      character: character,
+    );
+
+void main() {
+  group('chooseVoice', () {
+    test('takes the best quality for the exact locale', () {
+      final options = [
+        voice('Anna', 'de-DE', VoiceQuality.normal),
+        voice('Petra', 'de-DE', VoiceQuality.premium),
+        voice('Markus', 'de-DE', VoiceQuality.enhanced),
+        voice('Samantha', 'en-US', VoiceQuality.premium),
+      ];
+      expect(chooseVoice(options, 'de-DE')?.id, 'Petra');
+    });
+
+    test('orders premium > enhanced > normal > compact', () {
+      final options = [
+        voice('a', 'de-DE', VoiceQuality.compact),
+        voice('b', 'de-DE', VoiceQuality.normal),
+      ];
+      expect(chooseVoice(options, 'de-DE')?.id, 'b');
+      expect(
+          chooseVoice([...options, voice('c', 'de-DE', VoiceQuality.enhanced)],
+                  'de-DE')
+              ?.id,
+          'c');
+    });
+
+    test('prefers the exact locale over a better voice of another region', () {
+      final options = [
+        voice('Karen', 'en-AU', VoiceQuality.premium),
+        voice('Samantha', 'en-US', VoiceQuality.normal),
+      ];
+      expect(chooseVoice(options, 'en-US')?.id, 'Samantha');
+    });
+
+    test('falls back to the same language in another region', () {
+      final options = [
+        voice('Karen', 'en-AU', VoiceQuality.normal),
+        voice('Daniel', 'en-GB', VoiceQuality.enhanced),
+        voice('Anna', 'de-DE', VoiceQuality.premium),
+      ];
+      expect(chooseVoice(options, 'en-US')?.id, 'Daniel');
+    });
+
+    test('matches locales case-insensitively and with underscores', () {
+      expect(
+          chooseVoice([voice('x', 'de_de', VoiceQuality.normal)], 'de-DE')?.id,
+          'x');
+    });
+
+    test('breaks ties by name, stable', () {
+      final options = [
+        voice('id2', 'de-DE', VoiceQuality.enhanced, name: 'Yannick'),
+        voice('id1', 'de-DE', VoiceQuality.enhanced, name: 'Anna'),
+      ];
+      expect(chooseVoice(options, 'de-DE')?.id, 'id1');
+      expect(chooseVoice(options.reversed.toList(), 'de-DE')?.id, 'id1');
+    });
+
+    test('takes the preferred voice if it is still installed and local', () {
+      final options = [
+        voice('Petra', 'de-DE', VoiceQuality.premium),
+        voice('Anna', 'de-DE', VoiceQuality.normal),
+        voice('Eddy', 'de-DE', VoiceQuality.normal, character: true),
+      ];
+      expect(chooseVoice(options, 'de-DE', preferredId: 'Anna')?.id, 'Anna');
+      expect(chooseVoice(options, 'de-DE', preferredId: 'Eddy')?.id, 'Eddy');
+      // Uninstalled or unknown: automatic.
+      expect(chooseVoice(options, 'de-DE', preferredId: 'Gone')?.id, 'Petra');
+    });
+
+    test('ignores a preferred voice of another language', () {
+      final options = [
+        voice('Petra', 'de-DE', VoiceQuality.premium),
+        voice('Samantha', 'en-US', VoiceQuality.normal),
+      ];
+      expect(
+          chooseVoice(options, 'de-DE', preferredId: 'Samantha')?.id, 'Petra');
+    });
+
+    test('never takes a network voice, not even a preferred one', () {
+      final options = [
+        voice('de-de-x-deb-network', 'de-DE', VoiceQuality.premium,
+            network: true),
+        voice('de-de-x-deb-local', 'de-DE', VoiceQuality.enhanced),
+      ];
+      expect(chooseVoice(options, 'de-DE')?.id, 'de-de-x-deb-local');
+      expect(
+          chooseVoice(options, 'de-DE', preferredId: 'de-de-x-deb-network')?.id,
+          'de-de-x-deb-local');
+      expect(chooseVoice(options.take(1).toList(), 'de-DE'), isNull);
+    });
+
+    test('never takes a voice that is not installed', () {
+      expect(
+          chooseVoice([
+            voice('x', 'de-DE', VoiceQuality.premium, installed: false),
+          ], 'de-DE'),
+          isNull);
+    });
+
+    test('never chooses a character voice automatically', () {
+      final options = [
+        voice('Albert', 'en-US', VoiceQuality.normal, character: true),
+        voice('Samantha', 'en-US', VoiceQuality.normal),
+      ];
+      expect(chooseVoice(options, 'en-US')?.id, 'Samantha');
+      expect(chooseVoice(options.take(1).toList(), 'en-US'), isNull);
+    });
+
+    test('gives null without a voice for the language', () {
+      expect(chooseVoice(const [], 'de-DE'), isNull);
+      expect(
+          chooseVoice(
+              [voice('Samantha', 'en-US', VoiceQuality.premium)], 'de-DE'),
+          isNull);
+    });
+  });
+
+  test('localVoicesFor lists the local voices of the language, best first', () {
+    final options = [
+      voice('n', 'de-DE', VoiceQuality.premium, network: true),
+      voice('at', 'de-AT', VoiceQuality.premium),
+      voice('b', 'de-DE', VoiceQuality.normal),
+      voice('a', 'de-DE', VoiceQuality.enhanced),
+      voice('en', 'en-US', VoiceQuality.premium),
+    ];
+    expect([for (final v in localVoicesFor(options, 'de-DE')) v.id],
+        ['a', 'b', 'at']);
+  });
+
+  group('applyTempo', () {
+    test('multiplies the role speed with the tempo', () {
+      expect(applyTempo(1.0, Tempo.slower), 0.8);
+      expect(applyTempo(1.0, Tempo.normal), 1.0);
+      expect(applyTempo(1.5, Tempo.faster), closeTo(1.8, 1e-9));
+    });
+
+    test('stays within the script voice bounds', () {
+      expect(applyTempo(ScriptLimits.maxVoice, Tempo.faster),
+          ScriptLimits.maxVoice);
+      expect(applyTempo(ScriptLimits.minVoice, Tempo.slower),
+          ScriptLimits.minVoice);
+    });
+  });
+
+  test('languageOf takes the primary subtag', () {
+    expect(languageOf('de-DE'), 'de');
+    expect(languageOf('EN_us'), 'en');
+    expect(languageOf('fr'), 'fr');
+  });
+}

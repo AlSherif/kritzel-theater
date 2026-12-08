@@ -1,0 +1,112 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:kritzel_theater/features/story_script/story_script.dart';
+
+/// How natural an installed text-to-speech voice sounds, best last (platform values mapped by the
+/// voice catalog: iOS premium / enhanced / default, Android very high / high / normal / low).
+enum VoiceQuality { compact, normal, enhanced, premium }
+
+/// One text-to-speech voice the device offers.
+final class VoiceOption {
+  const VoiceOption({
+    required this.id,
+    required this.name,
+    required this.locale,
+    required this.quality,
+    this.requiresNetwork = false,
+    this.installed = true,
+    this.character = false,
+  });
+
+  /// Stable platform id (iOS identifier, Android voice name); stored as the family's choice.
+  final String id;
+
+  /// Display name (e.g. "Anna").
+  final String name;
+
+  /// BCP 47 tag of the voice (e.g. "de-DE").
+  final String locale;
+
+  final VoiceQuality quality;
+
+  /// The engine synthesizes this voice on a server: the text would leave the device.
+  final bool requiresNetwork;
+
+  /// The voice's data is on the device (Android lists voices that still need a download).
+  final bool installed;
+
+  /// A novelty or character voice (iOS "Bubbles", "Grandpa"): listed and selectable, but never
+  /// chosen automatically.
+  final bool character;
+
+  /// Usable without the network: never send story text off the device (ADR-0009).
+  bool get isLocal => installed && !requiresNetwork;
+
+  @override
+  String toString() => 'VoiceOption($id, $locale, ${quality.name})';
+}
+
+/// The family's speaking tempo, multiplied with every role's voice speed.
+enum Tempo {
+  slower(0.8),
+  normal(1.0),
+  faster(1.2);
+
+  const Tempo(this.factor);
+
+  final double factor;
+}
+
+/// The voice speed for a line: the role's [speed] times the family's [tempo], kept within the
+/// script's voice bounds.
+double applyTempo(double speed, Tempo tempo) =>
+    (speed * tempo.factor).clamp(ScriptLimits.minVoice, ScriptLimits.maxVoice);
+
+/// The primary language subtag of a BCP 47 tag ("de" for "de-DE" or "de_AT"), lower case.
+String languageOf(String tag) =>
+    tag.replaceAll('_', '-').split('-').first.toLowerCase();
+
+/// The local voices for the language of [tag], best first: the exact locale before other
+/// regions of the language, then by quality (best first), then by name.
+List<VoiceOption> localVoicesFor(List<VoiceOption> options, String tag) {
+  final language = languageOf(tag);
+  final voices = [
+    for (final option in options)
+      if (option.isLocal && languageOf(option.locale) == language) option
+  ];
+  voices.sort((a, b) {
+    final exact = (_sameLocale(b.locale, tag) ? 1 : 0) -
+        (_sameLocale(a.locale, tag) ? 1 : 0);
+    if (exact != 0) return exact;
+    final quality = b.quality.index - a.quality.index;
+    if (quality != 0) return quality;
+    final name = a.name.compareTo(b.name);
+    return name != 0 ? name : a.id.compareTo(b.id);
+  });
+  return voices;
+}
+
+/// The voice for a line in [language] (BCP 47):
+/// 1. the family's [preferredId], if that voice is still installed, local and of the language;
+/// 2. otherwise the best local voice for the exact locale, then for the same language (quality
+///    premium > enhanced > normal > compact, ties by name), never a character voice;
+/// 3. otherwise null: the platform picks its default voice for the language.
+///
+/// A voice that needs the network is never chosen.
+VoiceOption? chooseVoice(List<VoiceOption> options, String language,
+    {String? preferredId}) {
+  final candidates = localVoicesFor(options, language);
+  if (preferredId != null) {
+    for (final option in candidates) {
+      if (option.id == preferredId) return option;
+    }
+  }
+  for (final option in candidates) {
+    if (!option.character) return option;
+  }
+  return null;
+}
+
+bool _sameLocale(String a, String b) =>
+    a.replaceAll('_', '-').toLowerCase() ==
+    b.replaceAll('_', '-').toLowerCase();
