@@ -1,0 +1,234 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/theater/presentation/theater_game.dart';
+import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'stage_geometry_test.dart' show screens;
+import 'theater_fakes.dart';
+
+class NoImages implements TheaterImages {
+  const NoImages();
+
+  @override
+  Future<Uint8List?> figure(FigureRef figure) async => null;
+
+  @override
+  Future<Uint8List?> drawing(DrawingRef drawing) async => null;
+}
+
+const fox = RoleId('fox');
+const hedgehog = RoleId('hedgehog');
+
+ValidScript shortShow() {
+  final script = StoryScript(
+    cast: const [
+      CastMember(id: fox, name: 'Fox', figure: FigureRef('fig-fox')),
+      CastMember(id: hedgehog, name: 'Hedgehog', figure: FigureRef('fig-hh')),
+    ],
+    scenes: [
+      Scene(
+        id: 'one',
+        onStage: const [Placement(role: hedgehog, at: StagePoint(0.3, 0.85))],
+        timeline: [
+          const SayStep(Narrator(), 'Once upon a time.'),
+          const EnterStep(fox, StagePoint(0.7, 0.85), from: StageSide.right),
+          const SayStep(RoleSpeaker(fox), 'Hello!'),
+          TogetherStep(const [BounceStep(hedgehog), SpinStep(fox)]),
+        ],
+      ),
+      Scene(
+        id: 'two',
+        transition: const Cut(),
+        onStage: const [Placement(role: fox, at: StagePoint(0.5, 0.85))],
+        timeline: const [ExitStep(fox), WaitStep(Duration(milliseconds: 300))],
+      ),
+    ],
+  );
+  return switch (validateScript(script)) {
+    ValidScript() && final valid => valid,
+    InvalidScript(:final issues) => throw StateError('$issues'),
+  };
+}
+
+void main() {
+  late CallLog log;
+  late FakeVoice voice;
+  late List<MethodCall> platformCalls;
+
+  setUp(() {
+    log = CallLog();
+    voice = FakeVoice(log);
+    platformCalls = [];
+  });
+
+  Future<void> pumpHome(WidgetTester tester,
+      {Size size = const Size(844, 390),
+      Locale locale = const Locale('en')}) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      platformCalls.add(call);
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null));
+    await tester.pumpWidget(MaterialApp(
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () =>
+                  Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => TheaterScreen(
+                  script: shortShow(),
+                  language: 'en-US',
+                  images: const NoImages(),
+                  voice: voice,
+                ),
+              )),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    ));
+  }
+
+  Future<void> openTheater(WidgetTester tester) async {
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+
+  /// Pumps frames of the game clock until [finder] finds something (at most [limit]).
+  Future<void> pumpUntil(WidgetTester tester, Finder finder,
+      {Duration limit = const Duration(seconds: 60)}) async {
+    var elapsed = Duration.zero;
+    const frame = Duration(milliseconds: 50);
+    while (finder.evaluate().isEmpty) {
+      if (elapsed > limit) fail('not found within $limit: $finder');
+      await tester.pump(frame);
+      elapsed += frame;
+    }
+  }
+
+  List<Object?> argsOf(String method) => [
+        for (final call in platformCalls)
+          if (call.method == method) call.arguments
+      ];
+
+  for (final MapEntry(key: name, value: size) in screens.entries) {
+    testWidgets('on a $name the stage is a centered 16:9 box with letterbox',
+        (tester) async {
+      await pumpHome(tester, size: size);
+      await openTheater(tester);
+      final stage = tester.getRect(find.byKey(const ValueKey('stage')));
+      expect(stage.width / stage.height, closeTo(16 / 9, 0.01));
+      expect(stage.center.dx, closeTo(size.width / 2, 0.5));
+      expect(stage.center.dy, closeTo(size.height / 2, 0.5));
+      expect(
+        (stage.width - size.width).abs() < 0.5 ||
+            (stage.height - size.height).abs() < 0.5,
+        isTrue,
+      );
+      final close = tester.getRect(find.byKey(const ValueKey('close')));
+      expect(close.width, greaterThanOrEqualTo(48));
+      expect(close.height, greaterThanOrEqualTo(48));
+      expect(close.left, lessThan(size.width / 4));
+      expect(close.top, lessThan(size.height / 4));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('plays the show to the end, then offers a replay',
+      (tester) async {
+    await pumpHome(tester);
+    await openTheater(tester);
+    await pumpUntil(tester, find.byKey(const ValueKey('replay')));
+    expect(voice.lines.map((l) => l.text), ['Once upon a time.', 'Hello!']);
+    expect(voice.lines.every((l) => l.language == 'en-US'), isTrue);
+    expect(find.text('Play again'), findsOneWidget);
+    expect(find.byKey(const ValueKey('caption')), findsNothing);
+
+    // Replay starts again from scene 0.
+    await tester.tap(find.byKey(const ValueKey('replay')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('replay')), findsNothing);
+    await pumpUntil(tester, find.byKey(const ValueKey('replay')));
+    expect(voice.lines, hasLength(4));
+  });
+
+  testWidgets('without a voice the captions are timed and the show still ends',
+      (tester) async {
+    voice = FakeVoice(log, failing: true);
+    await pumpHome(tester);
+    await openTheater(tester);
+    expect(find.text('Once upon a time.', findRichText: true), findsOneWidget);
+    await pumpUntil(tester, find.byKey(const ValueKey('replay')));
+  });
+
+  testWidgets('close stops the show and returns', (tester) async {
+    voice = FakeVoice(log, manual: true);
+    await pumpHome(tester);
+    await openTheater(tester);
+    expect(voice.lines, hasLength(1));
+    await tester.tap(find.byKey(const ValueKey('close')));
+    await tester.pumpAndSettle();
+    expect(find.byType(TheaterScreen), findsNothing);
+    expect(find.text('open'), findsOneWidget);
+    expect(voice.stops, greaterThan(0));
+    expect(voice.lines, hasLength(1));
+  });
+
+  testWidgets('the close button is labelled in German', (tester) async {
+    await pumpHome(tester, locale: const Locale('de'));
+    await openTheater(tester);
+    expect(find.byTooltip('Theater schließen'), findsOneWidget);
+  });
+
+  testWidgets('locks landscape and immersive mode while open, restores both',
+      (tester) async {
+    await pumpHome(tester);
+    await openTheater(tester);
+    expect(argsOf('SystemChrome.setPreferredOrientations'), [
+      ['DeviceOrientation.landscapeLeft', 'DeviceOrientation.landscapeRight'],
+    ]);
+    expect(argsOf('SystemChrome.setEnabledSystemUIMode'),
+        ['SystemUiMode.immersiveSticky']);
+
+    await tester.tap(find.byKey(const ValueKey('close')));
+    await tester.pumpAndSettle();
+    expect(argsOf('SystemChrome.setPreferredOrientations').last, isEmpty);
+    expect(argsOf('SystemChrome.setEnabledSystemUIMode').last,
+        'SystemUiMode.edgeToEdge');
+  });
+
+  testWidgets('disposing the screen cancels the show', (tester) async {
+    voice = FakeVoice(log, manual: true);
+    await pumpHome(tester);
+    await openTheater(tester);
+    await tester.pumpWidget(const SizedBox());
+    expect(voice.stops, greaterThan(0));
+  });
+
+  testWidgets('the game is the stage of the show', (tester) async {
+    await pumpHome(tester);
+    await openTheater(tester);
+    final game = tester
+        .widgetList(find.byWidgetPredicate(
+            (w) => w.runtimeType.toString().startsWith('GameWidget')))
+        .map((w) => (w as dynamic).game)
+        .single as TheaterGame;
+    expect(game.figures.keys, contains(hedgehog));
+  });
+}

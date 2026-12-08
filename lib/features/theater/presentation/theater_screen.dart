@@ -133,6 +133,7 @@ class _TheaterScreenState extends State<TheaterScreen> {
           builder: (context, constraints) {
             final box = StageGeometry.stageBox(constraints.biggest);
             return Stack(
+              fit: StackFit.expand,
               children: [
                 Positioned.fromRect(
                   rect: box,
@@ -162,20 +163,23 @@ class _TheaterScreenState extends State<TheaterScreen> {
                   ),
                 ),
                 SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: IconButton.filled(
-                      key: const ValueKey('close'),
-                      onPressed: _close,
-                      tooltip: l10n.theaterClose,
-                      iconSize: 32,
-                      constraints:
-                          const BoxConstraints(minWidth: 56, minHeight: 56),
-                      style: IconButton.styleFrom(
-                        backgroundColor: const Color(0xCC000000),
-                        foregroundColor: Colors.white,
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: IconButton.filled(
+                        key: const ValueKey('close'),
+                        onPressed: _close,
+                        tooltip: l10n.theaterClose,
+                        iconSize: 32,
+                        constraints:
+                            const BoxConstraints(minWidth: 56, minHeight: 56),
+                        style: IconButton.styleFrom(
+                          backgroundColor: const Color(0xCC000000),
+                          foregroundColor: Colors.white,
+                        ),
+                        icon: const Icon(Icons.close),
                       ),
-                      icon: const Icon(Icons.close),
                     ),
                   ),
                 ),

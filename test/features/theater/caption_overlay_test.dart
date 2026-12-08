@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/theater/domain/stage_port.dart';
+import 'package:kritzel_theater/features/theater/presentation/caption_overlay.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  late ValueNotifier<Caption?> caption;
+
+  setUp(() => caption = ValueNotifier(null));
+  tearDown(() => caption.dispose());
+
+  Future<void> pump(WidgetTester tester, {double stageHeight = 360}) =>
+      tester.pumpWidget(MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: stageHeight * 16 / 9,
+            height: stageHeight,
+            child: CaptionOverlay(caption: caption, stageHeight: stageHeight),
+          ),
+        ),
+      ));
+
+  /// The spans of the caption text: (text, bold, italic).
+  List<(String, bool, bool)> spans(WidgetTester tester) {
+    final rich = tester.widget<RichText>(find.descendant(
+        of: find.byKey(const ValueKey('caption')),
+        matching: find.byType(RichText)));
+    final result = <(String, bool, bool)>[];
+    rich.text.visitChildren((span) {
+      if (span is TextSpan && span.text != null) {
+        result.add((
+          span.text!,
+          span.style?.fontWeight == FontWeight.bold,
+          span.style?.fontStyle == FontStyle.italic,
+        ));
+      }
+      return true;
+    });
+    return result;
+  }
+
+  testWidgets('a role caption shows the name in bold before the text',
+      (tester) async {
+    await pump(tester);
+    caption.value = const Caption(speakerName: 'Fox', text: 'Hello, Hedgehog!');
+    await tester.pump();
+    expect(spans(tester), [
+      ('Fox: ', true, false),
+      ('Hello, Hedgehog!', false, false),
+    ]);
+  });
+
+  testWidgets('a narrator caption has no name and is italic', (tester) async {
+    await pump(tester);
+    caption.value = const Caption(speakerName: null, text: 'Once upon a time');
+    await tester.pump();
+    expect(spans(tester), [('Once upon a time', false, true)]);
+  });
+
+  testWidgets('clearing the caption hides it', (tester) async {
+    await pump(tester);
+    caption.value = const Caption(speakerName: 'Fox', text: 'Hi');
+    await tester.pump();
+    expect(find.byKey(const ValueKey('caption')), findsOneWidget);
+    caption.value = null;
+    await tester.pump();
+    expect(find.byKey(const ValueKey('caption')), findsNothing);
+  });
+
+  testWidgets('the font is 5 % of the stage height, at most three lines',
+      (tester) async {
+    await pump(tester, stageHeight: 400);
+    caption.value = const Caption(speakerName: 'Fox', text: 'Hi');
+    await tester.pump();
+    final text = tester.widget<Text>(find.descendant(
+        of: find.byKey(const ValueKey('caption')),
+        matching: find.byType(Text)));
+    expect(text.style!.fontSize, 20);
+    expect(text.maxLines, 3);
+  });
+
+  testWidgets('a very long line stays inside the band', (tester) async {
+    await pump(tester, stageHeight: 300);
+    caption.value = Caption(speakerName: 'Fox', text: 'word ' * 200);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    final band = tester.getRect(find.byKey(const ValueKey('caption')));
+    expect(band.height, lessThan(300 * 0.5));
+  });
+}
