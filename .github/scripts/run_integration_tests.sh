@@ -9,7 +9,8 @@
 # - Launch hang ($LAUNCH_TIMEOUT seconds, off when unset): the app was launched ("Waiting for VM Service port")
 #   but no "VM Service URL" line followed in time, so no Dart runs (seen on the iPad simulator: the app starts
 #   paused and never connects). The attempt is killed at once and retried up to $LAUNCH_RETRIES times
-#   (default 2).
+#   (default 2). Before the kill, $HANG_EVIDENCE (a shell command, optional) is run for at most 90 s with its
+#   output in <log>.hang-evidence.txt (iOS: simulator log and app process state, for the root cause).
 # - Attempt timeout ($ATTEMPT_TIMEOUT seconds, default 900): no result at all. Retried once per file.
 # Retries happen only if $DEVICE_RESET is set (that command restarts the device first). With $TIME_BUDGET
 # (seconds since the script started; unset = no limit) a file's first attempt starts only if it fits, and a
@@ -73,6 +74,11 @@ run_bounded() {
           if grep -q -F "VM Service URL" "$log"; then exit 0; fi
           if [ $((SECONDS - launched)) -ge "$launch_timeout" ]; then
             touch "$launch_marker"
+            if [ -n "${HANG_EVIDENCE:-}" ]; then
+              # perl alarm: the evidence command is killed after 90 s, so it can't hang the guard.
+              perl -e 'alarm 90; exec @ARGV or die "exec $ARGV[0]: $!"' bash -c "$HANG_EVIDENCE" \
+                > "$log.hang-evidence.txt" 2>&1 || true
+            fi
             kill_group "app launched but no VM Service URL after ${launch_timeout}s (launch hang)"
             exit 0
           fi
