@@ -16,8 +16,10 @@ dependencies:
     sdk: flutter
   flutter_riverpod: ^3.5.0
   flutter_tts: ^4.2.5
+  image_picker: ^1.2.4
   intl: any
   material_ui: ^1.12.0
+  opencv_dart: ^2.3.3
   path_provider: ^2.1.6
 
 dev_dependencies:
@@ -34,3 +36,13 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+
+# Native build options of dartcv4 (opencv_dart): OpenCV is built from source (dartcv's default, needed for F-Droid)
+# with only the modules the app uses (ADR-0008). `core` is always included; `photo` brings inpaint for the backdrops.
+hooks:
+  user_defines:
+    dartcv4:
+      include_modules:
+        - imgproc
+        - imgcodecs
+        - photo
