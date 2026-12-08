@@ -80,6 +80,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Segmentation tests on `test/fixtures/drawings/`
 - [ ] Use the figure's recorded facing when placing sprites (theater assumes right-facing)
 - [ ] Drawing thumbnails as JPEG once OpenCV `imgcodecs` is in (the library stores PNG thumbnails: `dart:ui` has no JPEG encoder; found in drawing-library)
+- [ ] Voice quality, stage 1: the best installed on-device voice per language (never a network voice), voice picker with preview and tempo, how to install better free voices — [plan](docs/plans/voice-quality.md)
 
 ## M3 OpenRouter + classify
 - [ ] Connect OpenRouter (OAuth PKCE, paste-a-key fallback, secure storage)
@@ -97,6 +98,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] `ScriptAuthor` port + LLM adapter (own LLM format and schema) → validated script, auto-repair / re-ask on errors
 - [ ] Regenerate story or one scene, edit line text, swap figure↔role
 - [ ] Story store: save/load stories in `stories.sqlite` (drift) through the storage codec, `validateScript` before save
+- [ ] Record a line in place (first and most important part of recorded lines): in a saved story's script, tap a `say` line → its text is shown large → record, listen, re-record or delete; the recording plays instead of TTS at that point, every other line stays TTS. Recordings stay on the device. Needs: the script line gets an optional recording reference (`story_script` + storage format bump + migration), an ADR on who owns the audio files (proposal: `stories`) and how the theater plays them (a clip port next to `TheaterImages`), microphone permission, one internal format (AAC in `.m4a`, mono)
 - [ ] Story card shows its source drawing as thumbnail ("this is the picture, here is your story"): the story keeps its source drawing ids (storage format bump + migration)
 
 ## M5 Family polish + private beta
@@ -106,7 +108,9 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] AI-generated backdrops from theme + style text (no drawing upload): parent setting, off by default, cost shown — after the evaluation
 - [ ] Per-character voices
 - [ ] Player pause/resume (TTS pause support differs per platform)
-- [ ] Share/import `.story` bundle
+- [ ] Audio snippets: a story's (or family's) list of recorded snippets; use an existing snippet for a line or add a line that is only a snippet ("actor 1 plays snippet xyz, then actor 2 says …"); record a snippet with or without a text
+- [ ] Import audio files (e.g. m4a, mp3, wav, ogg/opus) as snippets, converted to the internal format with the platform's own decoders (AVFoundation, MediaCodec); no ffmpeg (LGPL/GPL builds conflict with the licence rules)
+- [ ] Share/import `.story` bundle (including recorded lines, behind the parent gate: they are the child's voice)
 - [ ] About screen with AGPL source link
 - [ ] F-Droid build: compile SQLite from source in the `sqlite3` package's build hook instead of its hash-checked prebuilt download (found in drawing-library)
 - [ ] F-Droid build: pre-fetch the OpenCV and KleidiCV sources that the `dartcv4` build hook downloads during the build (ADR-0008, found in drawing-capture)
@@ -125,5 +129,6 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Animated Drawings spike (limb animation)
 - [ ] Research figure animation & transformation: raster mesh deformation vs vectorization (VTracer) vs hybrid, licences, on-device performance on real drawings (FIRST_DRAFT brainstorm, 2026-12-08)
 - [ ] Video generation (parked)
+- [ ] Own neural voice on device (voice quality, stage 2): Piper voices via `sherpa_onnx` (Apache-2.0; German voice "Thorsten" CC0, English voices' dataset licences to check): sound, size (~60 MB per voice, bundled or downloaded; a download is a new network access outside `ai_access`), speed on older devices, sync with the stage, F-Droid build (prebuilt native libraries). **When:** right after the M2 batch, before M3 planning; it must be done before the ADR for recorded lines in M4, because both decide how the theater plays audio
 - [ ] AI-generated backdrops: OpenRouter image models, cost per image, style match with kids' drawings, kid safety
 - [ ] Tap-to-segment on device: MobileSAM / EfficientSAM / SAM 2 tiny (Apache-2.0 weights) via ONNX Runtime: size, speed, quality on kids' drawings, F-Droid build; Apple Vision instance masks (iOS 17+)

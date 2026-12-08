@@ -1,0 +1,131 @@
+---
+type: Plan
+title: "Voice quality: the best on-device voice, a voice picker and tempo"
+description: The theater speaks with the best installed on-device voice per language instead of the platform's default, the family can pick a voice and a tempo with a preview, and the app explains how to install better free voices; network voices are never used.
+tags: [plan, theater, voice, tts, settings, m2]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T19:00:00Z }
+contract_version: 3
+plan_id: voice-quality
+revision: 1
+mode: detailed
+baseline: f8c0e1e0c04914b93f85637f8926d9773e232f17
+---
+# Voice quality: the best on-device voice, a voice picker and tempo
+
+Ticket: none. TASKS.md, M2: "Voice quality, stage 1 …". Owner request 2026-12-08: the voice is correct but sounds
+like a poor computer voice; option A ("best voice on the device") goes straight into the M2 batch, option B (own
+neural voice, Piper via sherpa_onnx) is an evaluation (TASKS.md, Evaluations). Executed under the CLAUDE.md "Batch
+pipeline"; its place in the order is in CLAUDE.md "Current batch". Mode **detailed**: a new user-facing settings
+screen, a new dependency and a privacy rule (no network voices).
+
+## Outcome and scope
+- **Outcome:** the sample show (and every later show) speaks with the best installed voice for its language; a parent
+  can pick another voice and a tempo, hear a preview, and learns how to install better free voices.
+- **Acceptance:** tests below; `platform` green; on the owner's iPhone with a German "Premium" voice installed, the
+  sample show uses it without any setting (manual, pending).
+- **Non-goals:** no own TTS engine or model (option B), no per-character voices (M5), no recorded lines (M4), no
+  change to the script model (`Voice(pitch, speed)` stays the per-role multiplier).
+
+## Repository and architecture
+- `lib/features/theater/data/flutter_tts_voice.dart`: `FlutterTtsVoice implements VoiceSource`; per line it calls
+  `isLanguageAvailable`, `setLanguage`, `setPitch`, `setSpeechRate(speechRate(speed))`; it never calls `setVoice`, so
+  the platform picks its default (on iOS usually a "compact" voice). `TheaterScreen` builds `FlutterTtsVoice()` when no
+  voice is passed (`theater_screen.dart`).
+- `lib/app/app.dart`: start screen with "Play the sample show"; no settings screen exists yet. The parent gate arrives
+  later in this batch (`backdrops-and-preview`, `lib/core`).
+- flutter_tts 4.2.5 `getVoices`: each voice is a map with `name`, `locale`; iOS adds `quality`, `gender`,
+  `identifier`; Android adds `quality`, `latency`, `network_required`, `features` (pub.dev API docs). The executor
+  checks the exact value types in the plugin sources before mapping them.
+
+### Behavior (binding)
+- **Voice choice per line language** (pure Dart rule in `theater/domain`, e.g. `chooseVoice(options, language,
+  preferredId)`):
+  1. the family's preferred voice for that language, if still installed and local;
+  2. otherwise the best local voice for the exact locale (`de-DE`), then for the same language (`de-*`);
+     quality order premium > enhanced > default/normal > compact/low; ties by name (stable);
+  3. otherwise none: the adapter keeps today's behaviour (`setLanguage` only).
+- **Never a network voice:** a voice that needs the network (Android `network_required`, or an engine that streams)
+  is never chosen or listed: the story text would leave the device (CLAUDE.md privacy rule; record as an ADR).
+- **Tempo:** one family setting, slower 0.8 / normal 1.0 / faster 1.2, multiplied with the script's per-role speed
+  before `speechRate`; the result stays within `ScriptLimits` voice bounds.
+- **Voice settings screen** (theater presentation, exported through the barrel, opened from a settings button on the
+  start screen in `lib/app`): per app language (German, English) the list of local voices with quality labels, the
+  current choice marked ("Automatic: best voice" first); a preview button speaks one short sample sentence in that
+  language; the tempo choice; a hint card when the best installed voice is below "enhanced" (iOS) or the engine has
+  no high-quality local voice (Android), with the steps to install free better voices (iOS: Settings → Accessibility
+  → Spoken Content → Voices → language → a "(Premium)" or "(Enhanced)" voice; Android: the TTS engine's settings →
+  install voice data). Big touch targets; phone and tablet, portrait and landscape; German and English strings.
+- **Persistence:** preferred voice id per language and tempo in `shared_preferences` under keys prefixed `theater.`
+  (owned by `theater`, ADR-0004). A missing or uninstalled preferred voice falls back to "Automatic".
+- **Parent gate:** the settings button opens the screen directly until the gate exists; when
+  `backdrops-and-preview` adds the gate it puts this screen behind it (note that in its plan's execution notes).
+
+### Diagram
+```mermaid
+flowchart LR
+  app["lib/app start screen (changed: settings button)"] --> screen["VoiceSettingsScreen (new, theater/presentation)"]
+  screen --> prefs["VoicePreferences (new, theater/data, shared_preferences)"]
+  screen --> catalog["VoiceCatalog (new, theater/data, flutter_tts getVoices)"]
+  tts["FlutterTtsVoice (changed)"] --> choose["chooseVoice (new, theater/domain)"]
+  tts --> prefs
+  tts --> catalog
+```
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| Approach | best installed voice + picker + tempo | free, offline, no model; own neural voice is evaluated separately (option B) | owner 2026-12-08 |
+| Network voices | never | the story text would leave the device | CLAUDE.md privacy rule |
+| Storage | `shared_preferences` (BSD-3) | small key-value settings; drift is too heavy for two values; secure storage is for secrets | planner |
+| Owner of voice settings | `theater` | it owns the voice adapter; the screen is exported through its barrel | ADR-0004 |
+| Download better voices | instructions only | apps can't install system voices | Apple forum thread on voice quality |
+
+## Tasks
+### T1: Voice choice and adapter
+- Paths: `lib/features/theater/domain/` (voice option type, `chooseVoice`), `lib/features/theater/data/`
+  (`VoiceCatalog` over `getVoices`, `VoicePreferences`, `flutter_tts_voice.dart` sets the chosen voice and applies the
+  tempo), `pubspec.yaml`/`pubspec.lock` (`shared_preferences`).
+- Tests: `chooseVoice` (preferred, quality order, exact vs language match, network voices excluded, none → null);
+  the adapter with a fake `FlutterTts` calls `setVoice` with the chosen voice, falls back to `setLanguage` only, caches
+  the voice list, applies the tempo within bounds; preferences round-trip (`SharedPreferences.setMockInitialValues`).
+- Check: `flutter test test/features/theater` passes; `scripts/check_licenses.sh` passes.
+
+### T2: Voice settings screen
+- Paths: `lib/features/theater/presentation/` (screen, providers), barrel, `lib/app/app.dart` (settings button),
+  `lib/core/l10n/app_en.arb`, `app_de.arb`.
+- Tests: widget tests at phone and tablet sizes, portrait and landscape: lists voices from a fake catalog with quality
+  labels, "Automatic" first, choosing a voice and a tempo persists them, the preview speaks the sample sentence through
+  a fake voice, the hint card appears only for low-quality catalogs.
+- Integration test `integration_test/voice_settings_test.dart`: open the settings from the start screen, the voice
+  list shows at least "Automatic", pick the slower tempo, go back, play the sample show to its end (the CI simulators
+  and emulators have default voices). Screenshot of the settings screen.
+- Check: `flutter test` passes; the new integration test passes in `platform`.
+
+### T3: Docs
+- ADR (next free number) "Only on-device text-to-speech voices": network voices are excluded; option B
+  (own neural voice) would keep this rule.
+- `docs/modules/theater.md` (voice choice, settings, the diagram without new/changed marks), architecture §8 or §11 if
+  affected, `docs/log.md`, `TASKS.md` (tick the line, link this plan).
+
+### T4: Delivery (batch pipeline)
+Branch `feat/voice-quality` (prepared by the previous close-out, or from `main`). CLAUDE.md batch pipeline; close-out
+onto the next plan's branch in the batch order.
+
+## Verification
+Local gates (format, analyze, `flutter test`, boundaries, SPDX, licences, docs validator); `ci.yml` and the `platform`
+check green, including the new integration test and its screenshot. Manual (owner, pending): on the iPhone with a
+German Premium voice installed, the sample show uses it; the picker shows it and the preview sounds right; tempo
+"slower" is noticeably calmer.
+
+## Authority
+Edits to the paths in T1–T3 and adjacent tests and fixtures; the checks above. Agreed extensions (owner, 2026-12-08,
+added to the M2 batch): **dependency** `shared_preferences` (pub download, pubspec and lockfile change; stop if its
+licences fail the check); **external runs:** GitHub Actions runs on this branch and PR, `gh run download`;
+**VCS and remote:** branch `feat/voice-quality`, commits, push, one PR to `main`, CI status reads, merge with a merge
+commit after green required checks, local branch deletion, `main` pull, prune, creating the next plan's local branch
+for the close-out; **judgement** as in the CLAUDE.md batch pipeline. No force push, no push to `main`, no repo
+settings. Blocking questions: none.
+
+## Review
+Approved by the owner: revision 1, 2026-12-08 ("option A straight into the batch"; executed under the CLAUDE.md
+"Batch pipeline").

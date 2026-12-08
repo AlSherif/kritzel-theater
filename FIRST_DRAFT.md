@@ -75,9 +75,9 @@ LICENSE (AGPL-3.0), SPDX headers, BRAINSTORM.md (updated with decisions)
   placeholder sprites → Flame player with moves, scene change, captions, TTS sync.
 - **M2 Capture & extract**: photo/gallery → CV segmentation → review screen with mask editing → save sprites to library.
 - **M3 Connect OpenRouter + classify**: OAuth PKCE, vision classification, editable labels and names.
-- **M4 Story generation**: prompt/script screen → LLM → validated DSL → play, regenerate, small edits.
-- **M5 Family polish**: parent gate, consent, per-character voices, share/import `.story`, About/source link.
-- **Later**: user-recorded lines (record per `say` step, TTS fallback), figure animation and transformation (limbs,
+- **M4 Story generation**: prompt/script screen → LLM → validated DSL → play, regenerate, small edits, record a line in place.
+- **M5 Family polish**: parent gate, consent, per-character voices, audio snippets and import, share/import `.story`, About/source link.
+- **Later**: figure animation and transformation (limbs,
   deformation, morphing; see the brainstorm section, research first), AI-generated backdrops (see "Story from a single
   drawing"), video export,
   optional Cloudflare proxy/backend + sync, web build on Cloudflare Pages.
@@ -253,6 +253,30 @@ Owner decisions:
   iOS 17+) is evaluated first: app size (~40 MB model), speed, quality on kids' line drawings and the F-Droid build.
   Avoid models with non-commercial licences (e.g. EdgeSAM). Kids' drawings are mostly outlines, which classic CV handles
   well; the learned model mainly helps where lines cross.
+
+### Voice quality (owner feedback, 2026-12-08): **PLANNED, in two stages**
+The voice is correct but sounds like a poor computer voice: the app only sets the language, so the platform uses its
+default (on iOS usually a "compact" voice). Decisions (2026-12-08):
+- **Stage 1 (M2 batch, plan `voice-quality`):** use the best installed on-device voice per language, a voice picker with
+  preview and a tempo setting, and explain how to install better free voices (iOS Premium/Enhanced voices). Never a
+  network voice: the story text stays on the device.
+- **Stage 2 (evaluation right after the M2 batch):** an own neural voice in the app (Piper via `sherpa_onnx`): same
+  sound on every device, offline, helps per-character voices; costs app size, a native build for F-Droid, and maybe a
+  voice download. It is decided before the recorded-lines ADR in M4, since both shape how the theater plays audio.
+- Cloud voices are not pursued (cost per story, network, the story text would go to another provider).
+
+### Recorded lines and audio snippets (requirement, 2026-12-08): **PLANNED**
+Owner requirement:
+- **Record a line in place (first, most important):** in a finished story script, the family taps a line, sees its text
+  and speaks it right there; the recording plays at that point instead of TTS. Other lines stay TTS or get replaced the
+  same way, one by one. Planned for M4, right after stories can be saved (it needs a stored story to attach to).
+- **Audio snippets (later, M5):** existing snippets can be put into a story ("actor 1 first plays snippet xyz, then
+  actor 2 says 'blablabla'"), or chosen for a line instead of recording it anew; a snippet can be recorded with or
+  without a text.
+- **Import (nice to have, M5):** audio files in common formats are converted to one efficient internal format.
+Decisions (2026-12-08): recordings are the child's voice, so they stay on the device, are never sent to OpenRouter and
+leave the device only in a shared `.story` bundle behind the parent gate. One internal format: AAC in `.m4a`, mono
+(both platforms record and play it natively). Conversion uses the platform decoders; ffmpeg is out (LGPL/GPL).
 
 ### Domains (registry check via WHOIS/RDAP, 2026-12-04)
 Free at check time (not reserved; a registry lookup can't see reserved or premium domains, so the registrar's search decides):
