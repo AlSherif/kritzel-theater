@@ -278,3 +278,11 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   launch-hang retries, timeouts, no leftovers); close relies on the pop handler, restore = `SystemUiMode.manual` with
   both bars (Flutter's default, not edge-to-edge), sprite images disposed in `TheaterGame.onRemove`, bounce/bob heights
   divided by the size factor (9dff90e). `flutter test` 195 passed, analyze/format/boundaries/SPDX clean.
+- Platform 47998053780 (head 8ecfe6f) green on all six jobs. `sample_show_test` passed on iPhone, iPad, Android
+  phone and tablet: voice spoken everywhere, show end ~36–42 s after the together moment, replay and close fine;
+  orientation landscape on both phones and the Android tablet, portrait on the iPad (lock ignored, as expected;
+  letterboxed stage fits). Hang guard proven: the iPhone job hit a launch hang on `app_test` (no VM Service URL
+  120 s after launch), reset and passed on attempt 2. Screenshots reviewed (artifacts 16140632310 iOS phone,
+  16141051684 iOS tablet, 16140084073 Android phone, 16139917971 Android tablet; APK 16140521259): placeholder labels
+  broke mid-word → fixed in a follow-up commit (label font shrinks to fit one line).
+- Intent: push the docs, review fixes and label fix (second platform run on the new head).
