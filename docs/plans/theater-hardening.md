@@ -159,3 +159,4 @@ Approved by the owner: revision 1, 2026-12-08; revision 2 (T6, T7), 2026-12-08. 
 - T6 done (8c0f092): the three CocoaPods files committed as they were in the working tree.
 - T7 done (0a72db4): `changes` job (plain git diff `base.sha...HEAD`, `.github/scripts/classify_changes.sh`), the six jobs `needs: changes` + `if: code == 'true'`, `platform-result` (name `platform`, `if: always()`, `.github/scripts/platform_result.sh`, summary line). Local checks: classifier on 10 fixture lists and result script on 8 cases → all as expected; YAML parses; actionlint not installed (not run). CLAUDE.md platform paragraph: one sentence.
 - Intent: first push of `feat/theater-hardening` to `origin` (carries the 3 drawing-library close-out commits) and one PR to `main`.
+- Pushed `feat/theater-hardening` (head 966c440); PR #12 https://github.com/AlSherif/kritzel-theater/pull/12 opened.
