@@ -62,7 +62,10 @@ class DriftDrawingLibrary implements DrawingLibrary {
 
   DateTime _now() => _clock().toUtc();
 
-  void _changed() => _changes.add(null);
+  void _changed() {
+    // A write that finishes after [close] has nobody left to tell.
+    if (!_changes.isClosed) _changes.add(null);
+  }
 
   /// Closes the database and the [changes] stream.
   Future<void> close() async {
@@ -75,6 +78,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
   @override
   Future<Drawing> addDrawing(Uint8List jpeg,
       {DrawingOrigin origin = const Scanned()}) async {
+    if (!_isJpeg(jpeg)) throw ArgumentError('Not a JPEG image');
     if (origin case WithoutActors(:final source)) {
       if (await this.drawing(source) == null) {
         throw ArgumentError('Unknown source drawing: ${source.value}');
@@ -170,71 +174,81 @@ class DriftDrawingLibrary implements DrawingLibrary {
   @override
   Future<List<Figure>> saveFigures(
       DrawingId drawing, List<FigureDraft> drafts) async {
-    final owner = await this.drawing(drawing);
-    if (owner == null) {
-      throw ArgumentError('Unknown drawing: ${drawing.value}');
-    }
-    final existing = {
-      for (final figure in await figures(drawing: drawing)) figure.id: figure,
-    };
-    final keptIds = <FigureId>{};
-    for (final draft in drafts) {
-      if (!draft.box.fitsIn(owner.widthPx, owner.heightPx)) {
-        throw ArgumentError(
-            '${draft.box} lies outside the ${owner.widthPx} × ${owner.heightPx} drawing');
-      }
-      if (draft.id case final id?) {
-        if (!existing.containsKey(id)) {
-          throw ArgumentError('Not a figure of this drawing: ${id.value}');
-        }
-        if (!keptIds.add(id)) {
-          throw ArgumentError('Figure listed twice: ${id.value}');
-        }
-      }
-    }
-
-    final now = _now();
-    final saved = [
-      for (final draft in drafts)
-        Figure(
-          id: draft.id ?? FigureId(newRandomId(_random)),
-          drawing: drawing,
-          kind: draft.kind,
-          name: draft.name,
-          canSpeak: draft.canSpeak,
-          facing: draft.facing,
-          box: draft.box,
-          createdAt: existing[draft.id]?.createdAt ?? now,
-        ),
+    // Every file is staged first and only moved into place after the rows are committed, so a
+    // failed save changes no file of a kept figure.
+    final ids = [
+      for (final draft in drafts) draft.id ?? FigureId(newRandomId(_random)),
     ];
-    final newFiles = <File>[];
-    for (var i = 0; i < drafts.length; i++) {
-      final draft = drafts[i];
-      final files = await _files.figureFiles(saved[i].id);
-      if (draft.id == null) newFiles.addAll(files);
-      await _files.write(files[0], draft.spritePng);
-      await _files.write(files[1], draft.maskPng);
-    }
-
-    final removed = existing.keys.where((id) => !keptIds.contains(id)).toSet();
-    final notScenery = {
-      for (final figure in saved)
-        if (!figure.kind.canBeScenery) figure.id,
-    };
+    final staged = <(File, File)>[];
+    final List<Figure> saved;
+    final Set<FigureId> removed;
     try {
-      await _db.transaction(() async {
+      for (var i = 0; i < drafts.length; i++) {
+        final [sprite, mask] = await _files.figureFiles(ids[i]);
+        staged.add((await _files.stage(sprite, drafts[i].spritePng), sprite));
+        staged.add((await _files.stage(mask, drafts[i].maskPng), mask));
+      }
+      (saved, removed) = await _db.transaction(() async {
+        // Read and check inside the transaction, so overlapping saves of one drawing see each
+        // other's figures.
+        final owner = await this.drawing(drawing);
+        if (owner == null) {
+          throw ArgumentError('Unknown drawing: ${drawing.value}');
+        }
+        final existing = {
+          for (final figure in await figures(drawing: drawing))
+            figure.id: figure,
+        };
+        final keptIds = <FigureId>{};
+        for (final draft in drafts) {
+          if (!draft.box.fitsIn(owner.widthPx, owner.heightPx)) {
+            throw ArgumentError(
+                '${draft.box} lies outside the ${owner.widthPx} × ${owner.heightPx} drawing');
+          }
+          if (draft.id case final id?) {
+            if (!existing.containsKey(id)) {
+              throw ArgumentError('Not a figure of this drawing: ${id.value}');
+            }
+            if (!keptIds.add(id)) {
+              throw ArgumentError('Figure listed twice: ${id.value}');
+            }
+          }
+        }
+        final now = _now();
+        final saved = [
+          for (var i = 0; i < drafts.length; i++)
+            Figure(
+              id: ids[i],
+              drawing: drawing,
+              kind: drafts[i].kind,
+              name: drafts[i].name,
+              canSpeak: drafts[i].canSpeak,
+              facing: drafts[i].facing,
+              box: drafts[i].box,
+              createdAt: existing[ids[i]]?.createdAt ?? now,
+            ),
+        ];
+        final removed =
+            existing.keys.where((id) => !keptIds.contains(id)).toSet();
         // Delete and re-insert, so row order follows the drafts.
         await (_db.delete(_db.figures)
               ..where((t) => t.drawingId.equals(drawing.value)))
             .go();
         await _db.batch((batch) =>
             batch.insertAll(_db.figures, saved.map(figureToRow).toList()));
-        await _removeFromLayouts(
-            {for (final id in removed.followedBy(notScenery)) id.value});
+        await _removeFromLayouts({
+          for (final id in removed) id.value,
+          for (final figure in saved)
+            if (!figure.kind.canBeScenery) figure.id.value,
+        });
+        return (saved, removed);
       });
     } catch (_) {
-      await _files.delete(newFiles);
+      await _files.discard([for (final (temp, _) in staged) temp]);
       rethrow;
+    }
+    for (final (temp, file) in staged) {
+      await _files.commit(temp, file);
     }
     for (final id in removed) {
       await _files.delete(await _files.figureFiles(id));
@@ -398,3 +412,10 @@ class DriftDrawingLibrary implements DrawingLibrary {
     }
   }
 }
+
+/// Whether [bytes] start like a JPEG file (SOI marker).
+bool _isJpeg(Uint8List bytes) =>
+    bytes.length > 3 &&
+    bytes[0] == 0xFF &&
+    bytes[1] == 0xD8 &&
+    bytes[2] == 0xFF;

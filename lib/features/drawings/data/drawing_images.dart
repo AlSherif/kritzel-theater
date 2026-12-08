@@ -29,12 +29,23 @@ Future<InspectedDrawing> inspectDrawing(Uint8List encoded) async {
     final width = descriptor.width;
     final height = descriptor.height;
     final scale = min(1.0, thumbnailLongSide / max(width, height));
-    final codec = await descriptor.instantiateCodec(
-      targetWidth: max(1, (width * scale).round()),
-      targetHeight: max(1, (height * scale).round()),
-    );
+    final ui.Codec codec;
+    final ui.FrameInfo frame;
     try {
-      final frame = await codec.getNextFrame();
+      codec = await descriptor.instantiateCodec(
+        targetWidth: max(1, (width * scale).round()),
+        targetHeight: max(1, (height * scale).round()),
+      );
+    } catch (error) {
+      throw ArgumentError('Not a readable image: $error');
+    }
+    try {
+      try {
+        frame = await codec.getNextFrame();
+      } catch (error) {
+        // A header that parses but a body that doesn't (a cut-off file).
+        throw ArgumentError('Not a readable image: $error');
+      }
       try {
         final png =
             await frame.image.toByteData(format: ui.ImageByteFormat.png);
