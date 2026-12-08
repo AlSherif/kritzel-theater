@@ -111,3 +111,5 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
   `test/app/sample_show_test.dart` no longer imports theater internals (counts `SpriteComponent`s on a `FlameGame`);
   load wait is a 60 s real-time cap instead of 200 × 50 ms. Not fixed: the CLAUDE.md "no notes-only pushes after green"
   vs "stays resumable" wording (owner's text, the close-out procedure handles it; listed in the PR). Intent: push the fixes.
+- Pushed `dd66c1c`; runs CI 48073627168, Platform 48073627234 (the earlier Platform run 48072884874 on `14b5260`:
+  builds green, its test jobs cancelled by the workflow's own concurrency group).
