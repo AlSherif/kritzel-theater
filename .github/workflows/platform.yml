@@ -1,9 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Platform tests (plan docs/plans/platform-ci.md): integration tests on an iOS simulator and an Android emulator,
 # phone and tablet each, with screenshots as artifacts; plus an iOS simulator app and an Android debug APK.
-# Job names are stable so they can be required status checks. The job `platform` (id platform-result) sums them up
-# as one check: on a pull request that changes only docs (job `changes`), the device and build jobs are skipped and
-# `platform` still passes.
+# The job `platform` (id platform-result) sums them up as the one required check. Which jobs run (job `changes`,
+# owner decision 2026-12-08, to spare the scarce macOS runners):
+# - pull request, docs only: nothing; `platform` still passes;
+# - pull request, code: Android phone + tablet, Android APK, iOS phone; a native change (ios/, pubspec, workflows,
+#   CI scripts) also runs the iOS tablet and the iOS simulator build;
+# - push to main: like a code pull request (iOS phone only);
+# - nightly (schedule) and workflow_dispatch: everything; a failed nightly run opens or updates an issue.
 name: Platform
 
 on:
@@ -11,6 +15,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * *' # 03:00 in Berlin (winter time): full matrix on main
 
 permissions:
   contents: read
@@ -25,14 +31,17 @@ env:
   ANDROID_API_LEVEL: 34
 
 jobs:
-  # code=false only for a pull request whose changed files are all docs-only (.github/scripts/classify_changes.sh);
-  # push and workflow_dispatch always test.
+  # code=false only for a pull request whose changed files are all docs-only; native=true for a pull request with a
+  # native change (.github/scripts/classify_changes.sh) and for the nightly and manual runs. push always tests code,
+  # with the lean iOS set.
   changes:
     name: changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       code: ${{ steps.classify.outputs.code }}
+      native: ${{ steps.classify.outputs.native }}
+      ios_devices: ${{ steps.classify.outputs.native == 'true' && '["phone","tablet"]' || '["phone"]' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,13 +52,14 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [ "$EVENT" != pull_request ]; then
-            echo "code=true" | tee -a "$GITHUB_OUTPUT"
-            exit 0
-          fi
+          case "$EVENT" in
+            pull_request) ;;
+            push) printf 'code=true\nnative=false\n' | tee -a "$GITHUB_OUTPUT"; exit 0 ;;
+            *) printf 'code=true\nnative=true\n' | tee -a "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
           if ! files="$(git diff --name-only --no-renames "$BASE...HEAD")"; then
-            echo "::warning::could not diff $BASE...HEAD; running the platform tests"
-            echo "code=true" | tee -a "$GITHUB_OUTPUT"
+            echo "::warning::could not diff $BASE...HEAD; running all platform tests"
+            printf 'code=true\nnative=true\n' | tee -a "$GITHUB_OUTPUT"
             exit 0
           fi
           printf '%s\n' "$files"
@@ -64,7 +74,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [phone, tablet]
+        device: ${{ fromJSON(needs.changes.outputs.ios_devices) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -304,7 +314,9 @@ jobs:
   ios-build:
     name: ios-build
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    # The iOS tests build the app anyway; this separate simulator build (and its artifact) runs for native changes,
+    # nightly and on demand.
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.native == 'true'
     runs-on: macos-latest
     timeout-minutes: 75
     steps:
@@ -404,8 +416,7 @@ jobs:
             echo "Artifact \`kritzel-theater-android-debug\`: unzip, then install \`app-debug.apk\` on a phone (allow unknown sources) or \`adb install app-debug.apk\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # The one required check of this workflow: passes when every platform job passed, or when all were skipped for a
-  # docs-only pull request; fails on any failure, cancellation or mix.
+  # The one required check of this workflow (rules in .github/scripts/platform_result.sh).
   platform-result:
     name: platform
     needs: [changes, ios-test, android-test, ios-build, android-build]
@@ -418,13 +429,40 @@ jobs:
         env:
           CHANGES: ${{ needs.changes.result }}
           CODE: ${{ needs.changes.outputs.code }}
+          NATIVE: ${{ needs.changes.outputs.native }}
           IOS_TEST: ${{ needs.ios-test.result }}
           ANDROID_TEST: ${{ needs.android-test.result }}
           IOS_BUILD: ${{ needs.ios-build.result }}
           ANDROID_BUILD: ${{ needs.android-build.result }}
         run: |
           rc=0
-          line="$(.github/scripts/platform_result.sh "$CHANGES" "$CODE" "$IOS_TEST" "$ANDROID_TEST" "$IOS_BUILD" "$ANDROID_BUILD")" || rc=$?
+          line="$(.github/scripts/platform_result.sh "$CHANGES" "$CODE" "$NATIVE" "$IOS_TEST" "$ANDROID_TEST" "$IOS_BUILD" "$ANDROID_BUILD")" || rc=$?
           echo "$line"
           echo "### platform: $line" >> "$GITHUB_STEP_SUMMARY"
           exit "$rc"
+
+  # A failed nightly run opens an issue (or comments on the open one), so the next session or the owner fixes it first.
+  nightly-report:
+    name: nightly-report
+    needs: platform-result
+    if: always() && github.event_name == 'schedule' && needs.platform-result.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the nightly failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+        run: |
+          title="Nightly platform run failed"
+          body="The nightly platform run on main failed at ${SHA:0:7}: $RUN_URL"
+          number="$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
