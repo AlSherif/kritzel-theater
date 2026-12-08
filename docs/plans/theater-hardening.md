@@ -124,4 +124,4 @@ commits, push, one PR to `main`, CI status reads, merge with a merge commit afte
 pipeline. No force push, no push to `main`, no repo settings. Blocking questions: none.
 
 ## Review
-Not yet approved.
+Approved by the owner: revision 1, 2026-12-08 (added to the M2 batch; executed under the CLAUDE.md "Batch pipeline").
