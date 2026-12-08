@@ -120,8 +120,8 @@ same decoded pixels, so corners and preview always agree.
 **Straightening** (`straighten`): a perspective warp to a rectangle whose width follows the longer of the top and
 bottom sides and whose height the longer of the left and right sides, capped at a long side of 2048 px; turning
 changes only the corner order. The lighting is flattened by dividing every channel by the sheet's paper colour
-(a small copy with the strokes closed away, blurred and scaled back up), so the paper becomes near-white and shadows
-fade. The result is encoded as JPEG q90, which drops all metadata (EXIF, location), and stored with `addDrawing`.
+(on a small copy: a local maximum over a third of the sheet, which removes strokes and even large painted areas, then
+a strong blur, scaled back up), so the paper becomes near-white and shadows fade while paint keeps its colour. The result is encoded as JPEG q90, which drops all metadata (EXIF, location), and stored with `addDrawing`.
 
 **Privacy:** nothing leaves the device; the uncropped photo is only held in memory during its crop step and the
 picker's temporary file is deleted when the step ends (saved, skipped, unreadable or the screen closed); no image is

@@ -104,6 +104,33 @@ void main() {
       expect((turned.cols, turned.rows), (upright.rows, upright.cols));
     });
 
+    test('a large painted area keeps its colour; uneven light is evened out',
+        () {
+      // A white sheet lit from the left (darker to the right) with a large red patch.
+      final sheet = cv.Mat.fromScalar(
+          600, 800, cv.MatType.CV_8UC3, cv.Scalar(235, 235, 235));
+      for (var x = 0; x < 800; x += 8) {
+        final shade = (235 - x * 0.12).round().toDouble();
+        cv.rectangle(
+            sheet, cv.Rect(x, 0, 8, 600), cv.Scalar(shade, shade, shade),
+            thickness: -1);
+      }
+      cv.rectangle(sheet, cv.Rect(250, 150, 300, 300), cv.Scalar(40, 40, 170),
+          thickness: -1);
+      final (_, jpeg) = cv.imencode('.png', sheet);
+      final out = cv.imdecode(
+          straightenSync(jpeg, PaperCorners.inset(800, 600, inset: 0)),
+          cv.IMREAD_COLOR);
+      final patch = cv.mean(out.region(cv.Rect(350, 250, 100, 100)));
+      expect(patch.val1, lessThan(120),
+          reason: 'blue channel of the red patch');
+      expect(patch.val3, greaterThan(140), reason: 'red channel stays red');
+      final left = cv.mean(out.region(cv.Rect(20, 20, 60, 60))).val1;
+      final right = cv.mean(out.region(cv.Rect(720, 20, 60, 60))).val1;
+      expect((left - right).abs(), lessThan(25),
+          reason: 'paper brightness evened out ($left vs $right)');
+    });
+
     test('a non-convex quad is refused', () {
       final (_, jpeg) = cv.imencode('.jpg',
           cv.Mat.fromScalar(100, 100, cv.MatType.CV_8UC3, cv.Scalar(255)));
