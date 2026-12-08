@@ -23,7 +23,8 @@ const _palette = [
 Uint8List candidateOutlines(Uint8List drawing, List<Candidate> candidates,
     {int maxLongSide = 1400}) {
   final image = cv.imdecode(drawing, cv.IMREAD_COLOR);
-  final thickness = (image.cols > image.rows ? image.cols : image.rows) ~/ 300 + 2;
+  final thickness =
+      (image.cols > image.rows ? image.cols : image.rows) ~/ 300 + 2;
   for (var i = 0; i < candidates.length; i++) {
     final c = candidates[i];
     final mask = cv.Mat.zeros(c.box.height, c.box.width, cv.MatType.CV_8UC1);
@@ -31,7 +32,8 @@ Uint8List candidateOutlines(Uint8List drawing, List<Candidate> candidates,
     final (contours, _) =
         cv.findContours(mask, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_NONE);
     final (r, g, b) = _palette[i % _palette.length];
-    cv.drawContours(image, contours, -1, cv.Scalar(b.toDouble(), g.toDouble(), r.toDouble()),
+    cv.drawContours(image, contours, -1,
+        cv.Scalar(b.toDouble(), g.toDouble(), r.toDouble()),
         thickness: c.fromSplit ? thickness * 2 : thickness,
         offset: cv.Point(c.box.x, c.box.y));
   }
