@@ -75,9 +75,11 @@ run_bounded() {
           if [ $((SECONDS - launched)) -ge "$launch_timeout" ]; then
             touch "$launch_marker"
             if [ -n "${HANG_EVIDENCE:-}" ]; then
-              # perl alarm: the evidence command is killed after 90 s, so it can't hang the guard.
-              perl -e 'alarm 90; exec @ARGV or die "exec $ARGV[0]: $!"' bash -c "$HANG_EVIDENCE" \
-                > "$log.hang-evidence.txt" 2>&1 || true
+              # In its own process group; after 90 s the whole group is killed, so it can't hang the guard or
+              # leave commands running into the device reset.
+              perl -e 'setpgrp(0, 0); my $c = fork; if (!$c) { exec @ARGV or die "exec $ARGV[0]: $!" }
+                $SIG{ALRM} = sub { $SIG{TERM} = "IGNORE"; kill "TERM", -$$; sleep 2; kill "KILL", -$$; exit 124 };
+                alarm 90; waitpid($c, 0); exit($? >> 8)' bash -c "$HANG_EVIDENCE" > "$log.hang-evidence.txt" 2>&1 || true
             fi
             kill_group "app launched but no VM Service URL after ${launch_timeout}s (launch hang)"
             exit 0
