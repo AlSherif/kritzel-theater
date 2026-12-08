@@ -27,8 +27,6 @@ void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   Future<void> takeScreenshot(WidgetTester tester, String name) async {
-    // Android can only capture the Flutter surface after converting it to an image (per test).
-    await binding.convertFlutterSurfaceToImage();
     await tester.pumpAndSettle();
     await binding.takeScreenshot(name);
   }
@@ -59,6 +57,9 @@ void main() {
       final synthetic = await syntheticPhoto();
       final photos = [_Photo(synthetic.jpeg), _Photo(owlPhotoJpeg)];
 
+      // Android can only capture the Flutter surface after converting it to an image; once per
+      // test (a no-op on iOS).
+      await binding.convertFlutterSurfaceToImage();
       await tester.pumpWidget(ProviderScope(
         overrides: [
           drawingLibraryProvider.overrideWithValue(library),
