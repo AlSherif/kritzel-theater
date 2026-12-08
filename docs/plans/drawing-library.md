@@ -214,3 +214,15 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
   section with the rules, the ER diagram unmarked and the file layout), architecture §8 "State" bullet, `docs/log.md`,
   `TASKS.md` (plan linked on "Save sprites to library", not ticked; two follow-ups: JPEG thumbnails once OpenCV is in
   (M2), F-Droid SQLite from source (M5)). okf validator conformant (1 known warning).
+- `/code-review` medium on `main...feat/drawing-library` (before the first push): 7 findings. Fixed: `saveFigures`
+  now stages every sprite/mask under a unique temp name and moves them in only after the rows commit (a failed save
+  left kept figures with new files and old boxes), and reads/validates the existing figures inside its transaction
+  (overlapping saves lost figures' files and layout items); `inspectDrawing` turns codec and frame errors into
+  `ArgumentError` too (a cut-off JPEG); `addDrawing` rejects bytes that don't start with the JPEG SOI marker (the file
+  is stored as `.jpg`); `_changed` skips a closed stream (a write finishing after `close`); unique temp names in
+  `DrawingFiles`, staged files deleted on failure. New tests: a failed save keeps the kept figure's files and leaves no
+  staged file; PNG bytes and a cut-off real JPEG are rejected. Not fixed: EXIF-rotated photos (unconfirmed; captured
+  drawings come from OpenCV without EXIF, and the engine's codec reports oriented sizes). Gates: `flutter test` 267
+  passed, analyze clean, format 0, boundaries 0, SPDX 0, build_runner output unchanged, okf conformant.
+- Intent: push `feat/drawing-library` to origin (first push; carries the 5 demo-drawings notes commits) and open one PR
+  to `main`.
