@@ -260,3 +260,9 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   (4) "Android speak returns 0 right after stop" — not confirmed: the plugin's private `stop()` resets `speaking`
   synchronously (FlutterTtsPlugin.kt:689); (5) fallback waits the full estimate after a slow voice failure — kept,
   the plan specifies waiting the estimated length (nit, listed in the PR). Gates rerun: 135 tests pass, all clean.
+- CI on head 6375f1c: CI run 47987441571 green; Platform run 47987441566: android-build, ios-build, android-test
+  (phone, tablet) green — voice outcome on both emulators: "voice line (en-US): spoken", "voice stop: line ended";
+  ios-test (phone, tablet) still running at checkpoint. main Platform run 47985256254 (47f2e82) green.
+- Checkpoint (session handed back early): next = wait for run 47987441566 iOS jobs; if green, push this notes commit
+  (it re-runs CI: wait for green on the new head), write the final PR body (pr-summary), merge with
+  `gh pr merge 4 --merge --match-head-commit <head>`, clean up, then the Done line on `feat/flame-player`.
