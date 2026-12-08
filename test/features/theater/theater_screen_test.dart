@@ -104,10 +104,14 @@ void main() {
     ));
   }
 
+  /// Opens the theater and pumps game frames past the opening curtain (2 s).
   Future<void> openTheater(WidgetTester tester) async {
     await tester.tap(find.text('open'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
+    for (var i = 0; i < 45; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
   }
 
   /// Pumps frames of the game clock until [finder] finds something (at most [limit]).

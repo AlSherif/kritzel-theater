@@ -51,6 +51,7 @@ const _letterbox = Color(0xFF2A0E14);
 class _TheaterScreenState extends State<TheaterScreen> {
   late final TheaterGame _game = TheaterGame(
     cast: widget.script.script.cast,
+    scenes: widget.script.script.scenes,
     images: widget.images,
   );
   late final VoiceSource _voice = widget.voice ?? FlutterTtsVoice();

@@ -190,6 +190,9 @@ class FigureComponent extends PositionComponent {
     super.onRemove();
   }
 
+  /// Turns to [facing] at once (a carried-over role at the start of a pan).
+  void face(Facing facing) => _setFacing(facing);
+
   void _setFacing(Facing facing) {
     _facing = facing;
     _turn.scale.x = _facingSign(facing);
