@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
-import 'package:kritzel_theater/features/theater/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// image backdrop), `scenery-pan-en` (mid-pan, the fox carried over between the views),
 /// `scenery-travel-en` (mid-travel), `scenery-canvas-en` (the composed forest canvas),
 /// `scenery-fade-en` (mid-fade) and `scenery-curtain-en` (mid-curtain, on replay). Moments inside
-/// a transition are frozen with `TheaterGame.pauseWhen` while the screenshot is taken. Timings
+/// a transition are frozen with `TheaterProbe.pauseWhen` while the screenshot is taken. Timings
 /// and the orientation go into the job summary.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -67,22 +66,23 @@ void main() {
     await tester.tap(start);
     await waitFor('theater', () => shows(find.byType(TheaterScreen)),
         limit: const Duration(seconds: 10));
-    final game = tester
-        .widgetList(find.byWidgetPredicate(
-            (w) => w.runtimeType.toString().startsWith('GameWidget')))
-        .map((w) => (w as dynamic).game)
-        .single as TheaterGame;
+    TheaterProbe? probe;
+    await waitFor('stage loaded', () {
+      probe = TheaterScreen.probeOf(tester.element(find.byType(TheaterScreen)));
+      return probe != null;
+    }, limit: const Duration(seconds: 30));
+    final game = probe!;
 
     /// Freezes the stage at [moment] (inside a transition), takes the scenery screenshot [name]
     /// and lets the show go on.
     Future<void> sceneryAt(String name, bool Function() moment) async {
       var paused = false;
-      game.pauseWhen(moment).then((_) => paused = true);
+      game.pauseWhen((_) => moment()).then((_) => paused = true);
       await waitFor('scenery $name', () => paused,
           limit: const Duration(minutes: 2),
           step: const Duration(milliseconds: 50));
       await screenshot(name, flow: 'scenery');
-      game.resumeEngine();
+      game.resume();
       report('scenery $name: scene ${game.sceneIndex}, '
           '${game.activity.name} ${game.activityProgress.toStringAsFixed(2)}');
     }

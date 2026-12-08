@@ -6,7 +6,7 @@ tags: [plan, theater, ci, performance, m2]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T15:30:00Z }
 contract_version: 3
 plan_id: theater-hardening
-revision: 1
+revision: 2
 mode: detailed
 baseline: 7e5240ef0f160863b9920721ce1540038281b53c
 ---
@@ -82,6 +82,8 @@ Copied (unmarked) into `docs/modules/theater.md` in T4.
 | Missing drawing at scene start | wait ≤ 1.5 s, then paper | The show must not stall; paper is the existing fallback | planner |
 | Test access | `TheaterProbe` via `onProbe`, `@visibleForTesting` | Keeps `presentation/` private to the module; no production caller | owner follow-up, planner |
 | Hang work | three experiments, cause documented | Each experiment costs a ~35-minute run; the guard already keeps CI green | planner |
+| CocoaPods files (T6) | commit `ios/Podfile.lock`, `project.pbxproj`, `contents.xcworkspacedata` as the owner's `flutter run` left them | flutter_tts needs CocoaPods next to the Swift package manager; Flutter recommends committing them | owner, revision 2 |
+| Docs-only PRs (T7) | `changes` job + aggregate required check `platform` in `platform.yml`; device jobs skipped when every changed file is docs-only | Workflow-level `paths-ignore` would never report the required check; one aggregate check keeps the ruleset simple | owner, revision 2 |
 
 ## Tasks
 ### T1 — Per-scene drawings and travel views
@@ -107,6 +109,28 @@ Copied (unmarked) into `docs/modules/theater.md` in T4.
 - `docs/modules/theater.md` (image lifecycle with the diagram, the probe), `docs/log.md` (hang findings),
   architecture §11 (the voice-and-sync and CI notes if affected), `TASKS.md` (tick the three lines, link this plan).
 
+### T6 — Commit the CocoaPods integration (revision 2)
+- Paths: `ios/Podfile.lock`, `ios/Runner.xcodeproj/project.pbxproj`, `ios/Runner.xcworkspace/contents.xcworkspacedata`,
+  exactly as in the working tree, staged by path, one separate commit
+  `build(app): commit the CocoaPods integration of the iOS project`.
+- Check: `ios-build` and the iOS test jobs stay green. If CI's `pod install` changes them again, note it; don't fight it.
+
+### T7 — One aggregate required check for `platform.yml` (revision 2)
+- A `changes` job (plain git, no new third-party action): on `pull_request` it diffs
+  `github.event.pull_request.base.sha...HEAD` and sets `code=false` only when every changed file is docs-only
+  (`docs/**`, root `*.md` files, `.github/ISSUE_TEMPLATE/**`, `.github/pull_request_template.md`, `cla/**`, `LICENSE`);
+  anything else or any doubt sets `code=true`; `push` and `workflow_dispatch` always `code=true`.
+- The six existing jobs get `needs: changes` and `if: needs.changes.outputs.code == 'true'`, names unchanged.
+- A final job id `platform-result`, name `platform`: needs all six plus `changes`, `if: always()`; fails when any
+  needed job is `failure` or `cancelled` or `changes` didn't succeed; passes when all six succeeded or all were skipped
+  by the docs-only rule; one job-summary line (`tests ran` / `skipped: docs-only`). No workflow-level `paths-ignore`.
+- Checks: local script tests of the classifier on fixture file lists; on this PR `platform` green with the tests run;
+  `actionlint` only if already available locally.
+- Docs: CLAUDE.md "Build & test" platform paragraph (one sentence); `TASKS.md` M0 line "Skip the device tests for
+  docs-only PRs …" ticked, noting the owner still swaps the required checks; `docs/log.md`.
+- Owner step (pending, in the PR body): after the merge, replace the six platform required checks in the "Protect main"
+  ruleset with the single check `platform`, keeping `checks`.
+
 ### T5 — Delivery (batch pipeline)
 Branch `feat/theater-hardening` (prepared by the previous close-out, or from `main`). CLAUDE.md batch pipeline;
 close-out onto the next plan's branch in the batch order.
@@ -119,9 +143,26 @@ PR. Manual (owner, pending): the sample show on a real device still plays smooth
 Edits to the paths in T1–T4 and adjacent tests; the checks above. Agreed extensions (owner, 2026-12-08, added to the
 M2 batch): **no dependency changes**; **external runs:** GitHub Actions runs on this branch and PR (including the up
 to three experiment runs), `gh run download` and job-log reads; **VCS and remote:** branch `feat/theater-hardening`,
-commits, push, one PR to `main`, CI status reads, merge with a merge commit after green CI, local branch deletion,
+commits, push, one PR to `main`, CI status reads, committing the owner's CocoaPods integration files (T6), merge with a merge commit after green CI, local branch deletion,
 `main` pull, prune, creating the next plan's local branch for the close-out; **judgement** as in the CLAUDE.md batch
 pipeline. No force push, no push to `main`, no repo settings. Blocking questions: none.
 
 ## Review
-Approved by the owner: revision 1, 2026-12-08 (added to the M2 batch; executed under the CLAUDE.md "Batch pipeline").
+Approved by the owner: revision 1, 2026-12-08; revision 2 (T6, T7), 2026-12-08. (Added to the M2 batch; executed under the CLAUDE.md "Batch pipeline".)
+
+## Execution notes (nonbinding)
+- Start 2026-12-08 on local `feat/theater-hardening` (= `main` 83885eb + 3 unpushed drawing-library close-out commits). Baseline 7e5240e is older than `main`; the commits since touch none of the theater code, only `integration_test/sample_show_test.dart` (4 lines) and `test/app` (demo images), so the plan holds. Pre-existing uncommitted changes, not mine, never staged: `ios/Runner.xcodeproj/project.pbxproj`, `ios/Runner.xcworkspace/contents.xcworkspacedata` (modified), `ios/Podfile.lock`, `samples/` (untracked).
+- Revision 2 (T6, T7) relayed by the orchestrator from the owner, 2026-12-08; plan file updated accordingly. The pre-existing `ios/` files now belong to T6.
+- T1 done (1b6a4d9): `presentation/scene_drawings.dart` (new `SceneDrawings`: request/ready/retain, released images disposed on the next frame after removed views left the tree, late decodes of released images disposed at once), `theater_game.dart` (cast sprites for the whole show; scenery images = image-backdrop drawings + canvas item figures outside the cast, for backdrop and travel tile; window = current + next scene, released after the transition; `beginScene` synchronous when ready, else waits ≤ 1.5 s game time then paper; travel strip views built and mounted only in sight plus the next). Tests: new `test/features/theater/scene_images_test.dart` (6), travel tests in `scenery_test.dart` adapted to the mounted-views rule, `test/app/sample_show_test.dart` gives real time per frame (prefetch decodes need it). Decisions: after the last scene the "next" is the first (prefetch for a replay; keeps the two-scene window) — reason: "Replay starts the cycle again" without a stall; release happens after the transition rather than at its start — reason: the outgoing views still draw the old images, and it keeps the window at two scenes. `flutter test test/features/theater` → all pass.
+- T2 done (6e2a242): `TheaterProbe` (`@visibleForTesting`) lives in `presentation/theater_probe.dart` as a `part of 'theater_screen.dart'` with a private adapter `_GameProbe` — reason: `@visibleForTesting` on the interface makes any non-test library that implements or names it a lint warning, so the game can't implement it; `StageActivity` stays in `theater_game.dart`, barrel exports `StageActivity, TheaterProbe, TheaterScreen`. `TheaterScreen.onProbe` as planned; added `resume()` to the probe (the test must continue the show after a paused screenshot) and `@visibleForTesting static TheaterScreen.probeOf(context)` — reason: the integration test opens the screen through `KritzelTheaterApp`, which can't pass `onProbe` without naming the test-only type in `lib/app`. `grep -rn "theater/presentation" integration_test test/app` → none; `flutter test` → 274 pass; analyze, format, boundaries, SPDX clean.
+- T3 experiment 1 (05c4711, e7192f7, placement fix 70017a5): `run_integration_tests.sh` runs `$HANG_EVIDENCE` (≤ 90 s, perl alarm) before killing a launch-hung attempt, output `<log>.hang-evidence.txt` in the drive-logs artifact; new `.github/scripts/ios_hang_evidence.sh` (host `ps` of `Runner.app/Runner`, simulator `launchctl list` for UIKitApplication jobs, `sample` of the app process 2 s, simulator `log show --last 3m` for Runner/Flutter/Dart VM/debugserver). Fake-`flutter` cases rerun: launch hang→pass (evidence written), 3 launch hangs (evidence ×3, no 4th try), fail (not retried), timeout→pass, no evidence var, evidence that hangs (killed by the alarm, run goes on). Pre-existing, not changed: the `sleep 300` of a finished reset's watchdog stays orphaned until it ends (harmless). Slip: commit e7192f7 also carries `classify_changes.sh`/`platform_result.sh` (T7, staged early) and put the env line in the wrong job; the next commit fixes the placement (no history rewrite).
+- T6 done (8c0f092): the three CocoaPods files committed as they were in the working tree.
+- T7 done (0a72db4): `changes` job (plain git diff `base.sha...HEAD`, `.github/scripts/classify_changes.sh`), the six jobs `needs: changes` + `if: code == 'true'`, `platform-result` (name `platform`, `if: always()`, `.github/scripts/platform_result.sh`, summary line). Local checks: classifier on 10 fixture lists and result script on 8 cases → all as expected; YAML parses; actionlint not installed (not run). CLAUDE.md platform paragraph: one sentence.
+- Intent: first push of `feat/theater-hardening` to `origin` (carries the 3 drawing-library close-out commits) and one PR to `main`.
+- Pushed `feat/theater-hardening` (head 966c440); PR #12 https://github.com/AlSherif/kritzel-theater/pull/12 opened.
+- T4 partly done: theater module page (image lifecycle with the diagram, probe, travel views), architecture §8 Testing (platform check, probe), TASKS.md (M0 docs-only line, M1 toolchain line, the two theater follow-ups). Open: docs/log.md and §11 with the hang findings, the hang line in TASKS.md. Code review (/code-review medium) started in the background on main...feat/theater-hardening.
+- T3 evidence extended (a5d6bb5): the hang evidence also lists the app's listening TCP ports (is the Dart VM service up?) and the host's log reader processes (`simctl spawn … log stream`). Experiment 2 (9418ecc), chosen from the earlier evidence ("The log reader failed unexpectedly" right after "Waiting for VM Service port"): `.github/scripts/ios_settle.sh` after every simulator boot and in DEVICE_RESET waits until the simulator's `log show` answers (≤ 120 s), then 20 s settle. Tested locally with a fake `xcrun` (fails twice, then answers). Shares the platform run with T1–T7 (the first run, 48097291825, was superseded by this push after ~8 min; its Android/changes jobs had started, no iOS job had).
+- Intent: second push (evidence + experiment 2 + T4 docs + notes).
+- Pushed head 3abf31e (correction: run 48097291825 was superseded after ~2 min, not ~8). Platform run 2 = 48097749186 (T1–T7 + evidence + experiment 2). RESUME POINT: wait for run 48097749186 and the CI run on 3abf31e; download `drive-logs-ios-*` artifacts (by artifact id via the API) and read any `*.hang-evidence.txt` and the results.txt hang lines; apply confirmed `/code-review` findings (review was started on main...feat/theater-hardening at ~16:45; rerun it if its result is lost); then write the hang findings into `docs/log.md`, architecture §11, TASKS.md hang line and the PR body; experiment 3 only if the evidence calls for it; then merge per the batch pipeline.
+- CI run 48097748658 (ci.yml, 3abf31e): success. `/code-review` medium on main...HEAD: 7 findings. Fixed: (important) docs-only classifier fed by `git diff` with rename detection would let a move of code into docs/ skip the tests → `--no-renames` (1308ab6); evidence command's 90 s alarm killed only bash → own process group, whole group killed (fake-`flutter` rerun: evidence with a hanging child, no strays) and `ios_settle.sh` no longer claims an answer after its timeout (c22fa10); `onProbe` ran before `_play()` → show starts first (6508b7b); pre-existing unbounded first-scene wait in `onLoad` and the late-image-stays-paper behaviour documented on the module page (f6f3067; both match the plan's binding behaviour, no code change). Not fixed (not confirmed): real-time cost of `runAsync` per frame in `test/app/sample_show_test.dart` — measured: the whole test/app suite runs in ~5 s locally (100 ms frames, not 16 ms). Local: format, analyze, `flutter test test/features/theater` (101) pass.
+- Intent: third push (review fixes); supersedes platform run 48097749186.
