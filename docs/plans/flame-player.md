@@ -266,3 +266,15 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   Local: `flutter test` 193 passed, analyze clean, format clean, boundaries 0, SPDX 0. Local device run: not possible
   (no simulator runtime / Android SDK); CI is the evidence.
 - Intent: push `feat/flame-player` (first push, carries the 5 timeline-runner notes commits) and open the PR to `main`.
+- Push 1 result: `feat/flame-player` pushed (head 8ecfe6f), PR #5 https://github.com/AlSherif/kritzel-theater/pull/5;
+  CI 47998053662 green, Platform 47998053780 running (both builds and both Android test jobs green incl.
+  `sample_show_test`).
+- T5 done (3208d5f): ADR-0007 `docs/architecture/adr/0007-theater-stage.md`, ADR index, architecture §9 and §8.
+- T6 done (7416879): theater module page (interface, layout, "The stage" section with the unmarked diagram,
+  invariants), architecture §5 row, log entry, TASKS.md (three M1 lines ticked with the plan link; M2 follow-up on the
+  recorded facing). `docs/plans/index.md` already listed the plan. Validator conformant (known warning only).
+- `/code-review medium` on PR #5: 1 important + 4 nits, all confirmed and fixed: time budget also before a file's first
+  attempt (2ddfaf8, plus a shorter kill grace when the group is gone; fake-`flutter` tests rerun: skip, budget,
+  launch-hang retries, timeouts, no leftovers); close relies on the pop handler, restore = `SystemUiMode.manual` with
+  both bars (Flutter's default, not edge-to-edge), sprite images disposed in `TheaterGame.onRemove`, bounce/bob heights
+  divided by the size factor (9dff90e). `flutter test` 195 passed, analyze/format/boundaries/SPDX clean.
