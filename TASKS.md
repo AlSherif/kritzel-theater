@@ -57,7 +57,8 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [x] Demo drawings for the sample show (meadow backdrop, cast figures), so its image backdrop shows a drawing instead of plain paper → [plan](docs/plans/demo-drawings.md)
 - [x] Theater memory: decode drawings per scene instead of all up front; skip drawing off-screen travel views ([plan](docs/plans/theater-hardening.md))
 - [x] Theater test hook (`@visibleForTesting`) through the barrel, so integration tests stop importing `theater_game.dart` ([plan](docs/plans/theater-hardening.md))
-- [ ] Root cause of the intermittent iOS simulator launch hang in CI (no VM Service URL; the runner's guard resets and retries)
+- [x] Root cause of the intermittent iOS simulator launch hang in CI (no VM Service URL; the runner's guard resets and retries) — a race in the Flutter tool: its simulator `log stream` starts after the app's one-time VM service line ([plan](docs/plans/theater-hardening.md), [log](docs/log.md)); the guard stays
+- [ ] CI: remove `.github/scripts/ios_settle.sh` (theater-hardening experiment 2 did not prevent the launch hang) or replace it with something that addresses the log-stream race
 
 ## M2 Capture & extract
 - [ ] Camera/gallery + paper crop

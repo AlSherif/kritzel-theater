@@ -156,6 +156,10 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   validation in `story_script`, one repair round-trip, then a clear error (ADR-0003, ADR-0005).
 - **Voice and motion sync** depends on TTS completion events, which differ between Android and iOS: the timeline runner
   waits on a `VoiceSource` port, is tested with a fake, and falls back to timed captions when the voice fails.
+- **iOS simulator launch hang in CI:** the Flutter tool's simulator log reader can start after the app's one-time VM
+  service line, so `flutter drive` waits forever (a tool race, not app code; plan
+  [theater-hardening](../plans/theater-hardening.md)). The platform runner's guard kills such an attempt, resets the
+  simulator and retries (a failing test is never retried), and saves evidence in the drive logs.
 - **`stories` is the busiest module** (depends on four others). Seam if it grows: split `.story` sharing into its own module.
 
 ## 12. Glossary
