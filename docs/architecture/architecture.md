@@ -147,11 +147,14 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 - [ADR-0005](adr/0005-ai-behind-adapters.md): AI behind adapters, `ai_access` as the privacy gate; hand-written OpenRouter client.
 - [ADR-0006](adr/0006-story-storage-format.md): story storage format: explicit fields, structural decoding, raw script in `ScriptedStory`, rules checked at save and play.
 - [ADR-0007](adr/0007-theater-stage.md): theater stage fixed at 16:9 (1600 × 900) with letterbox, landscape while playing; figure base height 35 %; captions as overlay.
+- [ADR-0008](adr/0008-opencv-from-source.md): OpenCV built from source by the dartcv4 hook with only core, imgproc, imgcodecs and photo; no prebuilt binaries; hook output cached in CI.
 
 ## 11. Risks and technical debt
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask
   editing; the `Segmenter` port keeps a better segmenter (Apple Vision, MobileSAM) a drop-in for `drawings/data`.
-- **opencv_dart app size and build complexity** on both platforms: measure in M2; fall back to a smaller CV subset if needed.
+- **opencv_dart app size and build complexity** on both platforms: OpenCV is built from source with a module subset
+  ([ADR-0008](adr/0008-opencv-from-source.md)). Measured with drawing-capture (2026-12-08): MEASUREMENTS. Mitigation:
+  the CI cache of the hook output; drop modules that a plan no longer needs.
 - **LLM output reliability** (invalid JSON, broken caps, unsafe text): schema-constrained output in the LLM format,
   validation in `story_script`, one repair round-trip, then a clear error (ADR-0003, ADR-0005).
 - **Voice and motion sync** depends on TTS completion events, which differ between Android and iOS: the timeline runner
