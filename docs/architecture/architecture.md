@@ -3,7 +3,7 @@ type: Architecture
 title: Kritzel-Theater architecture
 description: Lean arc42 description of Kritzel-Theater, covering goals, constraints, context, solution strategy, building blocks, crosscutting rules, decisions, risks and glossary.
 tags: [architecture, arc42]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T15:00:00Z }
 sources:
   - id: first-draft
     resource: repository root, FIRST_DRAFT.md
@@ -112,7 +112,7 @@ it uses no module.
 | [`story_script`](../modules/story_script.md) | Defines the story script model and validates scripts (no wire format). | none | `story_script.dart`: script model (cast, scenes with backdrops, transitions and travel, sealed steps), `validateScript` → `ValidScript` |
 | [`theater`](../modules/theater.md) | Performs a story script as a paper-puppet show with captions and voices. | none | `theater.dart`: theater screen taking a script and a sprite loader |
 | [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and keeps them. | drawings, figure sprites and masks, names, kinds | `drawings.dart`: scan/review screens, figure lookup, sprite bytes, figure import |
-| [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories; owns `Story` and the story formats. | stories with metadata, scripts in the storage format, attachments | `stories.dart`: story screens, story list |
+| [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories; owns `Story` and the story formats. | stories with metadata, scripts in the storage format, attachments | `stories.dart`: Story model (`Story`, sealed `StoryContent`, `ScriptedStory`); story screens, story list (M4) |
 | [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per task | `ai_access.dart`: structured completion per task, connect and consent screens |
 | `app shell` (`lib/app`, `lib/main.dart`) | Composition root: router, home, settings hub, about, wiring. | app settings (language) | none |
 | `core` (`lib/core`) | Technical helpers without business rules: storage paths, theme, l10n, parent gate. | none | imported directly |
@@ -138,6 +138,7 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 - [ADR-0003](adr/0003-story-model-first.md): story model first (sealed `StoryContent`, script model in `story_script`), serializers as adapters.
 - [ADR-0004](adr/0004-data-ownership.md): one drift database and file folder per module, references by id.
 - [ADR-0005](adr/0005-ai-behind-adapters.md): AI behind adapters, `ai_access` as the privacy gate; hand-written OpenRouter client.
+- [ADR-0006](adr/0006-story-storage-format.md): story storage format: explicit fields, structural decoding, raw script in `ScriptedStory`, rules checked at save and play.
 
 ## 11. Risks and technical debt
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask
