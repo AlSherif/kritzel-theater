@@ -209,8 +209,35 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('close')));
     await tester.pumpAndSettle();
     expect(argsOf('SystemChrome.setPreferredOrientations').last, isEmpty);
-    expect(argsOf('SystemChrome.setEnabledSystemUIMode').last,
-        'SystemUiMode.edgeToEdge');
+    // Manual mode with both bars goes out as the overlay list.
+    expect(argsOf('SystemChrome.setEnabledSystemUIOverlays').last,
+        ['SystemUiOverlay.top', 'SystemUiOverlay.bottom']);
+  });
+
+  testWidgets('close on the only route keeps the show running', (tester) async {
+    tester.view.physicalSize = const Size(844, 390);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (_) async => null);
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null));
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: TheaterScreen(
+        script: shortShow(),
+        language: 'en-US',
+        images: const NoImages(),
+        voice: voice,
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.byKey(const ValueKey('close')));
+    await tester.pump();
+    expect(find.byType(TheaterScreen), findsOneWidget);
+    expect(voice.stops, 0);
+    await pumpUntil(tester, find.byKey(const ValueKey('replay')));
   });
 
   testWidgets('disposing the screen cancels the show', (tester) async {
