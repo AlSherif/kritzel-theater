@@ -48,7 +48,7 @@ the right milestone. Keep it short: one line per task.
 - [ ] Hand-written sample script with placeholder sprites
 - [ ] Flame player: enter/exit, move, bounce/wiggle/spin/flip/scale, parallel (`together`) groups, scene change, captions
 - [ ] Player: backdrops (image, canvas with items), scene transitions (cut, fade, curtain, pan with carry-over), scrolling travel
-- [ ] Timeline runner synced to `flutter_tts` (unit tests with a fake TTS)
+- [x] Timeline runner synced to `flutter_tts` (unit tests with a fake TTS) — [plan](docs/plans/timeline-runner.md)
 - [ ] Stage scales to phone + tablet (fixed aspect, letterbox)
 
 ## M2 Capture & extract
@@ -73,6 +73,7 @@ the right milestone. Keep it short: one line per task.
 ## M5 Family polish + private beta
 - [ ] Parent gate, kid-safe prompt + output check
 - [ ] Per-character voices
+- [ ] Player pause/resume (TTS pause support differs per platform)
 - [ ] Share/import `.story` bundle
 - [ ] About screen with AGPL source link
 - [ ] TestFlight + Play internal testing for a few families
