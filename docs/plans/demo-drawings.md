@@ -101,3 +101,6 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
   (1 known warning).
 - Local gates on 60e6536: format (lib test integration_test test_driver) 0, analyze clean, `flutter test` 225 passed,
   boundaries 0 violations, SPDX 0 missing, licences OK, okf conformant. Intent: push `feat/demo-drawings` and open the PR.
+- Pushed `14b5260` (needed `git -c http.postBuffer=157286400 push`: the default buffer failed with HTTP 400 on the
+  2 MB of fixture JPEGs). PR #9 https://github.com/AlSherif/kritzel-theater/pull/9 opened; runs CI 48072885058,
+  Platform 48072884874 (CLA `startup_failure` pre-existing, ignored).
