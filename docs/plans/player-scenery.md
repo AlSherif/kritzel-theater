@@ -159,3 +159,4 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   (b) memory/rendering of all pre-decoded drawings and off-screen travel views — reason: a story has at most 3 scenes
   (≤ 6 backdrops), off-screen views are clipped draws; follow-up in TASKS candidates. Local gates: 215 passed.
 - Intent: push the fix commit (supersedes Platform 48008106921, CI 48008106988 green on dd5cbc2).
+- Pushed d2cc05f (old Platform run cancelled by concurrency). Runs: CI 48008786229, Platform 48008786252.
