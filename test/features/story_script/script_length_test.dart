@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/story_script/story_script.dart';
+
+import 'sample_script.dart';
+
+Duration ms(int milliseconds) => Duration(milliseconds: milliseconds);
+
+/// One scene entered with a cut, so only the given steps count.
+Duration lengthOf(List<TimelineStep> timeline, {Travel? travel}) =>
+    estimateLength(
+        oneScene(transition: const Cut(), timeline: timeline, travel: travel));
+
+void main() {
+  test('the sample adds up transitions, travel and steps', () {
+    expect(estimateLength(sampleScript()), ms(45800));
+  });
+
+  test('an empty script has no length', () {
+    expect(estimateLength(StoryScript(cast: const [], scenes: const [])),
+        Duration.zero);
+  });
+
+  test('a line counts its words at 150 per minute', () {
+    expect(
+        lengthOf([SayStep(const Narrator(), '  one  two\nthree ')]), ms(1200));
+    expect(lengthOf([SayStep(const Narrator(), '   ')]), Duration.zero);
+  });
+
+  test('the speaker\'s voice speed scales a line; unknown roles speak at 1.0',
+      () {
+    const fast = CastMember(
+        id: fox, name: 'Fox', figure: FigureRef('f'), voice: Voice(speed: 2.0));
+    Duration line(RoleId role) => estimateLength(oneScene(
+          cast: const [fast],
+          transition: const Cut(),
+          timeline: [SayStep(RoleSpeaker(role), words(10))],
+        ));
+    expect(line(fox), ms(2000));
+    expect(line(ghost), ms(4000));
+  });
+
+  test('a recording does not change the estimate', () {
+    expect(
+      lengthOf([
+        SayStep(const Narrator(), words(10), recording: const MediaRef('m1'))
+      ]),
+      ms(4000),
+    );
+  });
+
+  test('steps take their duration; a together group its longest child', () {
+    expect(
+      lengthOf([
+        const EnterStep(hedgehog, right),
+        const WaitStep(Duration(seconds: 2)),
+        const FlipStep(fox),
+        TogetherStep([
+          const MoveStep(fox, middle),
+          const SpinStep(hedgehog, duration: Duration(seconds: 3)),
+          SayStep(const Narrator(), words(5)),
+        ]),
+      ]),
+      ms(1500 + 2000 + 300 + 3000),
+    );
+  });
+
+  test('transitions add their duration; a cut adds none', () {
+    Duration withTransition(SceneTransition transition) =>
+        estimateLength(oneScene(
+            transition: transition, timeline: const [WaitStep(Duration.zero)]));
+    expect(withTransition(const Cut()), Duration.zero);
+    expect(withTransition(const Fade()), ms(1000));
+    expect(withTransition(const Curtain()), ms(2000));
+    expect(withTransition(const Pan()), ms(2000));
+    expect(
+        withTransition(const Fade(duration: Duration(seconds: 4))), ms(4000));
+  });
+
+  group('travel', () {
+    test('defaults to three seconds per screen', () {
+      expect(Travel(tile: Backdrop.paper, screens: 3).duration, ms(9000));
+    });
+
+    test('counts the scroll when it is longer than the during steps', () {
+      final travel = Travel(
+        tile: Backdrop.paper,
+        screens: 2,
+        during: [SayStep(const Narrator(), words(5))],
+      );
+      expect(lengthOf(const [WaitStep(Duration(seconds: 1))], travel: travel),
+          ms(6000 + 1000));
+    });
+
+    test('counts the during steps when they are longer than the scroll', () {
+      final travel = Travel(
+        tile: Backdrop.paper,
+        screens: 1,
+        duration: const Duration(seconds: 2),
+        during: [
+          SayStep(const Narrator(), words(10)),
+          const BounceStep(fox),
+        ],
+      );
+      expect(lengthOf(const [WaitStep(Duration(seconds: 1))], travel: travel),
+          ms(4000 + 1000 + 1000));
+    });
+  });
+}

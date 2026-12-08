@@ -1,0 +1,564 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/story_script/story_script.dart';
+
+import 'sample_script.dart';
+
+typedef K = ScriptIssueKind;
+typedef P = ScenePart;
+
+const short = {K.tooShort};
+const second = Duration(seconds: 1);
+
+void main() {
+  group('valid scripts', () {
+    test('the sample is valid, without warnings, with its estimated length',
+        () {
+      final script = sampleScript();
+      final result = validateScript(script);
+      expect(result, isA<ValidScript>());
+      final valid = result as ValidScript;
+      expect(valid.script, same(script));
+      expect(valid.warnings, isEmpty);
+      expect(valid.estimatedLength, const Duration(milliseconds: 45800));
+    });
+
+    test('a too short script is valid with a tooShort warning', () {
+      final result = validateScript(oneScene());
+      expect(result, isA<ValidScript>());
+      expect(issuesOf(oneScene()), [issue(K.tooShort)]);
+    });
+
+    test('a role speaking from offstage is valid with a warning', () {
+      final script = oneScene(timeline: [
+        SayStep(const RoleSpeaker(hedgehog), words(100)),
+      ]);
+      final result = validateScript(script);
+      expect(result, isA<ValidScript>());
+      expect((result as ValidScript).warnings.map((i) => i.kind),
+          [K.speakerNotOnStage]);
+      expect(issuesOf(script), [
+        issue(K.speakerNotOnStage,
+            scene: 0, part: P.timeline, index: 0, role: hedgehog),
+      ]);
+    });
+
+    test('warnings and lists of a result cannot be modified', () {
+      final valid = validateScript(oneScene()) as ValidScript;
+      expect(() => valid.warnings.add(valid.warnings.first),
+          throwsUnsupportedError);
+      final invalid =
+          validateScript(StoryScript(cast: const [], scenes: const []))
+              as InvalidScript;
+      expect(() => invalid.issues.clear(), throwsUnsupportedError);
+    });
+  });
+
+  group('script-level issues', () {
+    test('a script needs at least one scene', () {
+      final result =
+          validateScript(StoryScript(cast: const [], scenes: const []));
+      expect(result, isA<InvalidScript>());
+      expect(issuesOf(StoryScript(cast: const [], scenes: const [])),
+          [issue(K.noScenes), issue(K.tooShort)]);
+    });
+
+    test('more than three scenes or four characters break the caps', () {
+      final script = StoryScript(
+        cast: [
+          for (var i = 0; i < 5; i++)
+            CastMember(id: RoleId('r$i'), name: 'R$i', figure: FigureRef('f$i'))
+        ],
+        scenes: [
+          for (var i = 0; i < 4; i++)
+            Scene(id: 's$i', timeline: [SayStep(const Narrator(), words(20))])
+        ],
+      );
+      expect(issuesOf(script),
+          [issue(K.tooManyScenes), issue(K.tooManyCharacters)]);
+    });
+
+    test('an estimate above 90 s is too long', () {
+      final script = oneScene(timeline: [
+        for (var i = 0; i < 10; i++) const WaitStep(Duration(seconds: 10)),
+      ]);
+      expect(validateScript(script), isA<InvalidScript>());
+      expect(issuesOf(script), [issue(K.tooLong)]);
+    });
+
+    test('cast issues come in kind order with cast index and role', () {
+      final script = oneScene(
+        cast: const [
+          CastMember(id: RoleId(' '), name: 'Blank', figure: FigureRef('f')),
+          CastMember(id: fox, name: 'Fox', figure: FigureRef('f')),
+          CastMember(
+              id: RoleId('fox '),
+              name: '',
+              figure: FigureRef('f'),
+              voice: Voice(speed: 2.5)),
+          CastMember(
+              id: hedgehog,
+              name: 'Hedgehog',
+              figure: FigureRef('f'),
+              voice: Voice(pitch: 0.4)),
+        ],
+      );
+      expect(issuesOf(script, except: short), [
+        issue(K.emptyRoleId, index: 0, role: const RoleId(' ')),
+        issue(K.duplicateRoleId, index: 2, role: const RoleId('fox ')),
+        issue(K.emptyRoleName, index: 2, role: const RoleId('fox ')),
+        issue(K.voiceOutOfRange, index: 2, role: const RoleId('fox ')),
+        issue(K.voiceOutOfRange, index: 3, role: hedgehog),
+      ]);
+    });
+
+    test('voice limits are inclusive', () {
+      final script = oneScene(cast: const [
+        CastMember(
+            id: fox,
+            name: 'Fox',
+            figure: FigureRef('f'),
+            voice: Voice(pitch: 0.5, speed: 2.0)),
+      ]);
+      expect(issuesOf(script, except: short), isEmpty);
+    });
+  });
+
+  group('scene-level issues', () {
+    test('blank and duplicate scene ids, empty scenes', () {
+      final script = StoryScript(cast: const [
+        foxMember
+      ], scenes: [
+        Scene(id: '  ', timeline: const [WaitStep(second)]),
+        Scene(id: 'a', timeline: const [WaitStep(second)]),
+        Scene(id: ' a', timeline: const [WaitStep(second)]),
+        Scene(id: 'b'),
+      ]);
+      expect(issuesOf(script, except: {K.tooManyScenes, ...short}), [
+        issue(K.emptySceneId, scene: 0),
+        issue(K.duplicateSceneId, scene: 2),
+        issue(K.emptyScene, scene: 3),
+      ]);
+    });
+
+    test('a scene with a travel and no timeline is not empty', () {
+      final script = oneScene(
+        timeline: const [],
+        travel: Travel(tile: Backdrop.paper, screens: 1),
+      );
+      expect(issuesOf(script, except: short), isEmpty);
+    });
+
+    test('the first scene cannot be entered with a pan', () {
+      final script = StoryScript(cast: const [
+        foxMember
+      ], scenes: [
+        Scene(
+            id: 'a',
+            transition: const Pan(),
+            timeline: const [WaitStep(second)]),
+        Scene(
+            id: 'b',
+            transition: const Pan(),
+            timeline: const [WaitStep(second)]),
+      ]);
+      expect(issuesOf(script, except: short), [
+        issue(K.panWithoutPreviousScene, scene: 0, part: P.transition),
+      ]);
+    });
+
+    test('transition durations must be within limits; a cut has none', () {
+      Scene scene(String id, SceneTransition transition) => Scene(
+          id: id, transition: transition, timeline: const [WaitStep(second)]);
+      final script = StoryScript(cast: const [
+        foxMember
+      ], scenes: [
+        scene('a', const Cut()),
+        scene('b', const Fade(duration: Duration.zero)),
+        scene('c', const Curtain(duration: Duration(seconds: 11))),
+      ]);
+      expect(issuesOf(script, except: short), [
+        issue(K.durationOutOfRange, scene: 1, part: P.transition),
+        issue(K.durationOutOfRange, scene: 2, part: P.transition),
+      ]);
+    });
+  });
+
+  group('backdrops and travel', () {
+    BackdropItem item({double x = 0.5, double scale = 1.0}) => BackdropItem(
+        figure: const FigureRef('f'), at: StagePoint(x, 0.5), scale: scale);
+
+    test('canvas items: count, position and scale, in backdrop and tile', () {
+      final script = oneScene(
+        backdrop: CanvasBackdrop(items: [for (var i = 0; i < 13; i++) item()]),
+        travel: Travel(
+          tile: CanvasBackdrop(items: [
+            item(),
+            item(x: -0.1, scale: 0.2),
+            item(scale: 4.5),
+          ]),
+          screens: 1,
+        ),
+      );
+      expect(issuesOf(script, except: short), [
+        issue(K.tooManyBackdropItems, scene: 0, part: P.backdrop),
+        issue(K.positionOutOfRange, scene: 0, part: P.travelTile, index: 1),
+        issue(K.parameterOutOfRange, scene: 0, part: P.travelTile, index: 1),
+        issue(K.parameterOutOfRange, scene: 0, part: P.travelTile, index: 2),
+      ]);
+    });
+
+    test('twelve items and an image backdrop are fine', () {
+      final script = oneScene(
+        backdrop: CanvasBackdrop(items: [for (var i = 0; i < 12; i++) item()]),
+        travel: Travel(tile: const ImageBackdrop(DrawingRef('d')), screens: 8),
+      );
+      expect(issuesOf(script, except: short), isEmpty);
+    });
+
+    test('travel screens and duration must be within limits', () {
+      StoryScript withTravel(int screens, Duration? duration) => oneScene(
+          travel: Travel(
+              tile: Backdrop.paper, screens: screens, duration: duration));
+      expect(
+          issuesOf(withTravel(9, const Duration(seconds: 20)), except: short),
+          [issue(K.parameterOutOfRange, scene: 0, part: P.travel)]);
+      // Zero screens also give a zero default duration.
+      expect(issuesOf(withTravel(0, null), except: short), [
+        issue(K.parameterOutOfRange, scene: 0, part: P.travel),
+        issue(K.durationOutOfRange, scene: 0, part: P.travel),
+      ]);
+      expect(
+          issuesOf(withTravel(2, const Duration(seconds: 31)), except: short),
+          [issue(K.durationOutOfRange, scene: 0, part: P.travel)]);
+      expect(
+          issuesOf(withTravel(2, const Duration(seconds: 30)), except: short),
+          isEmpty);
+    });
+  });
+
+  group('placements and steps', () {
+    test('placements: unknown role, duplicate, position', () {
+      final script = oneScene(onStage: const [
+        Placement(role: fox, at: left),
+        Placement(role: ghost, at: StagePoint(0.5, 1.2)),
+        Placement(role: fox, at: right),
+      ]);
+      expect(issuesOf(script, except: short), [
+        issue(K.unknownRole, scene: 0, part: P.onStage, index: 1, role: ghost),
+        issue(K.positionOutOfRange, scene: 0, part: P.onStage, index: 1),
+        issue(K.duplicatePlacement,
+            scene: 0, part: P.onStage, index: 2, role: fox),
+      ]);
+    });
+
+    test('stage-state errors for enter, exit, move and gestures', () {
+      final script = oneScene(timeline: const [
+        EnterStep(fox, middle),
+        ExitStep(hedgehog),
+        MoveStep(hedgehog, middle),
+        BounceStep(hedgehog),
+        WiggleStep(hedgehog),
+        SpinStep(hedgehog),
+        FlipStep(hedgehog),
+        ScaleStep(hedgehog, 1.2),
+      ]);
+      final t = P.timeline;
+      expect(issuesOf(script, except: short), [
+        issue(K.roleAlreadyOnStage, scene: 0, part: t, index: 0, role: fox),
+        for (var i = 1; i <= 7; i++)
+          issue(K.roleNotOnStage, scene: 0, part: t, index: i, role: hedgehog),
+      ]);
+    });
+
+    test('an unknown role reports only unknownRole', () {
+      final script = oneScene(timeline: [
+        const EnterStep(ghost, middle),
+        const MoveStep(ghost, middle),
+        SayStep(const RoleSpeaker(ghost), 'Boo'),
+        const ExitStep(ghost),
+        const EnterStep(ghost, middle),
+      ]);
+      expect(issuesOf(script, except: short), [
+        for (var i = 0; i < 5; i++)
+          issue(K.unknownRole,
+              scene: 0, part: P.timeline, index: i, role: ghost),
+      ]);
+    });
+
+    test('blank lines, positions, durations and parameters', () {
+      final script = oneScene(timeline: [
+        SayStep(const Narrator(), ' \n '),
+        const EnterStep(hedgehog, StagePoint(1.01, 0.5)),
+        const MoveStep(fox, StagePoint(0.5, double.nan)),
+        const WaitStep(Duration.zero),
+        const WaitStep(Duration(milliseconds: 10001)),
+        const ScaleStep(fox, 2.5),
+        const ScaleStep(fox, 0.4),
+        const BounceStep(fox, times: 0),
+        const BounceStep(fox, times: 6),
+        const SpinStep(fox, turns: 4),
+        const WiggleStep(fox, duration: Duration(seconds: -1)),
+        const ExitStep(fox, duration: Duration(seconds: 10)),
+      ]);
+      final t = P.timeline;
+      expect(issuesOf(script, except: short), [
+        issue(K.emptyLine, scene: 0, part: t, index: 0),
+        issue(K.positionOutOfRange, scene: 0, part: t, index: 1),
+        issue(K.positionOutOfRange, scene: 0, part: t, index: 2),
+        issue(K.durationOutOfRange, scene: 0, part: t, index: 3),
+        issue(K.durationOutOfRange, scene: 0, part: t, index: 4),
+        for (final i in [5, 6, 7, 8, 9])
+          issue(K.parameterOutOfRange, scene: 0, part: t, index: i),
+        issue(K.durationOutOfRange, scene: 0, part: t, index: 10),
+      ]);
+    });
+
+    test('parameter limits are inclusive', () {
+      final script = oneScene(timeline: const [
+        ScaleStep(fox, 2.0),
+        ScaleStep(fox, 0.5),
+        BounceStep(fox, times: 1),
+        BounceStep(fox, times: 5),
+        SpinStep(fox, turns: 3),
+      ]);
+      expect(issuesOf(script, except: short), isEmpty);
+    });
+  });
+
+  group('stage state', () {
+    test('flows from the travel during steps into the timeline', () {
+      final script = oneScene(
+        onStage: const [],
+        travel: Travel(
+          tile: Backdrop.paper,
+          screens: 1,
+          during: const [EnterStep(fox, left), EnterStep(hedgehog, right)],
+        ),
+        timeline: const [
+          ExitStep(hedgehog),
+          WiggleStep(fox),
+          EnterStep(fox, middle),
+          MoveStep(hedgehog, middle),
+        ],
+      );
+      expect(issuesOf(script, except: short), [
+        issue(K.roleAlreadyOnStage,
+            scene: 0, part: P.timeline, index: 2, role: fox),
+        issue(K.roleNotOnStage,
+            scene: 0, part: P.timeline, index: 3, role: hedgehog),
+      ]);
+    });
+
+    test('is reset to the placements in each scene', () {
+      final script = StoryScript(cast: const [
+        foxMember,
+        hedgehogMember
+      ], scenes: [
+        Scene(
+            id: 'a',
+            timeline: const [EnterStep(hedgehog, right), ExitStep(fox)]),
+        Scene(
+          id: 'b',
+          onStage: const [Placement(role: fox, at: left)],
+          timeline: const [WiggleStep(fox), WiggleStep(hedgehog)],
+        ),
+      ]);
+      expect(issuesOf(script, except: short), [
+        issue(K.roleNotOnStage,
+            scene: 0, part: P.timeline, index: 1, role: fox),
+        issue(K.roleNotOnStage,
+            scene: 1, part: P.timeline, index: 1, role: hedgehog),
+      ]);
+    });
+
+    test(
+        'together children see the state before the group; effects apply after',
+        () {
+      final script = oneScene(timeline: [
+        // Valid against the state before: fox on stage, hedgehog off.
+        TogetherStep(const [ExitStep(fox), EnterStep(hedgehog, right)]),
+        // After the group: hedgehog on stage, fox off.
+        TogetherStep(const [MoveStep(hedgehog, middle), EnterStep(fox, left)]),
+        TogetherStep(const [EnterStep(owl, middle), WaitStep(second)]),
+        TogetherStep(const [ExitStep(hedgehog), WiggleStep(hedgehog)]),
+      ], cast: const [
+        foxMember,
+        hedgehogMember,
+        owlMember
+      ]);
+      expect(issuesOf(script, except: short), [
+        issue(K.togetherRoleConflict,
+            scene: 0, part: P.timeline, index: 3, child: 1, role: hedgehog),
+      ]);
+
+      // The wiggle is checked against the state before the group, not after the enter.
+      final enterAndWiggle = oneScene(timeline: [
+        TogetherStep(const [EnterStep(hedgehog, right), WiggleStep(hedgehog)]),
+      ]);
+      expect(issuesOf(enterAndWiggle, except: short), [
+        issue(K.roleNotOnStage,
+            scene: 0, part: P.timeline, index: 0, child: 1, role: hedgehog),
+        issue(K.togetherRoleConflict,
+            scene: 0, part: P.timeline, index: 0, child: 1, role: hedgehog),
+      ]);
+    });
+  });
+
+  group('together groups', () {
+    test('size, nesting, lines and role conflicts', () {
+      final script = oneScene(
+        onStage: const [
+          Placement(role: fox, at: left),
+          Placement(role: hedgehog, at: right),
+        ],
+        timeline: [
+          TogetherStep(const [WiggleStep(fox)]),
+          TogetherStep([
+            const WiggleStep(fox),
+            TogetherStep(const [WaitStep(second), WaitStep(second)]),
+          ]),
+          TogetherStep([
+            SayStep(const Narrator(), 'One'),
+            SayStep(const RoleSpeaker(hedgehog), 'Two'),
+          ]),
+          TogetherStep([
+            SayStep(const RoleSpeaker(fox), 'Hi'),
+            const BounceStep(fox),
+            const MoveStep(ghost, middle),
+          ]),
+        ],
+      );
+      final t = P.timeline;
+      expect(issuesOf(script, except: short), [
+        issue(K.togetherTooSmall, scene: 0, part: t, index: 0),
+        issue(K.nestedTogether, scene: 0, part: t, index: 1, child: 1),
+        issue(K.togetherMultipleLines, scene: 0, part: t, index: 2),
+        issue(K.togetherRoleConflict,
+            scene: 0, part: t, index: 3, child: 1, role: fox),
+        issue(K.unknownRole,
+            scene: 0, part: t, index: 3, child: 2, role: ghost),
+      ]);
+    });
+
+    test('children in the travel are located in the travel part', () {
+      final script = oneScene(
+        travel: Travel(tile: Backdrop.paper, screens: 1, during: [
+          const WaitStep(second),
+          TogetherStep(const [WiggleStep(fox), WiggleStep(hedgehog)]),
+        ]),
+      );
+      expect(issuesOf(script, except: short), [
+        issue(K.roleNotOnStage,
+            scene: 0, part: P.travel, index: 1, child: 1, role: hedgehog),
+      ]);
+    });
+  });
+
+  test('issues come in a deterministic order', () {
+    final script = StoryScript(
+      cast: const [
+        foxMember,
+        CastMember(id: fox, name: 'Fox 2', figure: FigureRef('f')),
+      ],
+      scenes: [
+        Scene(
+          id: '',
+          transition: const Pan(),
+          onStage: const [Placement(role: ghost, at: StagePoint(2, 0.5))],
+          timeline: [SayStep(const Narrator(), '')],
+        ),
+        Scene(
+          id: 's',
+          transition: const Fade(duration: Duration.zero),
+          backdrop: CanvasBackdrop(items: const [
+            BackdropItem(figure: FigureRef('f'), at: middle, scale: 9),
+          ]),
+          timeline: const [MoveStep(fox, middle)],
+        ),
+      ],
+    );
+    expect(issuesOf(script), [
+      issue(K.tooShort),
+      issue(K.duplicateRoleId, index: 1, role: fox),
+      issue(K.emptySceneId, scene: 0),
+      issue(K.panWithoutPreviousScene, scene: 0, part: P.transition),
+      issue(K.unknownRole, scene: 0, part: P.onStage, index: 0, role: ghost),
+      issue(K.positionOutOfRange, scene: 0, part: P.onStage, index: 0),
+      issue(K.emptyLine, scene: 0, part: P.timeline, index: 0),
+      issue(K.durationOutOfRange, scene: 1, part: P.transition),
+      issue(K.parameterOutOfRange, scene: 1, part: P.backdrop, index: 0),
+      issue(K.roleNotOnStage, scene: 1, part: P.timeline, index: 0, role: fox),
+    ]);
+  });
+
+  test('every issue kind is blocking except tooShort and speakerNotOnStage',
+      () {
+    expect(
+      [
+        for (final kind in K.values)
+          if (!kind.blocking) kind
+      ],
+      [K.tooShort, K.speakerNotOnStage],
+    );
+  });
+
+  group('immutability', () {
+    test('changing the caller\'s lists does not change the script', () {
+      final cast = [foxMember];
+      final placements = [const Placement(role: fox, at: left)];
+      final timeline = <TimelineStep>[const WaitStep(second)];
+      final children = <TimelineStep>[
+        const WaitStep(second),
+        const WiggleStep(fox)
+      ];
+      final items = [const BackdropItem(figure: FigureRef('f'), at: middle)];
+      final during = <TimelineStep>[const WaitStep(second)];
+      final together = TogetherStep(children);
+      final canvas = CanvasBackdrop(items: items);
+      final travel = Travel(tile: Backdrop.paper, screens: 1, during: during);
+      final scene = Scene(
+          id: 's',
+          backdrop: canvas,
+          onStage: placements,
+          travel: travel,
+          timeline: timeline);
+      final scenes = [scene];
+      final script = StoryScript(cast: cast, scenes: scenes);
+
+      cast.add(hedgehogMember);
+      scenes.add(scene);
+      placements.clear();
+      timeline.add(together);
+      children.clear();
+      items.clear();
+      during.clear();
+
+      expect(script.cast, hasLength(1));
+      expect(script.scenes, hasLength(1));
+      expect(scene.onStage, hasLength(1));
+      expect(scene.timeline, hasLength(1));
+      expect(together.steps, hasLength(2));
+      expect(canvas.items, hasLength(1));
+      expect(travel.during, hasLength(1));
+    });
+
+    test('the script\'s lists throw on modification', () {
+      final script = sampleScript();
+      final scene = script.scenes[1];
+      final canvas = scene.backdrop as CanvasBackdrop;
+      final together = script.scenes[0].timeline.last as TogetherStep;
+      final travel = script.scenes[2].travel!;
+      expect(() => script.cast.add(foxMember), throwsUnsupportedError);
+      expect(() => script.scenes.removeLast(), throwsUnsupportedError);
+      expect(() => scene.onStage.clear(), throwsUnsupportedError);
+      expect(() => scene.timeline.add(const WaitStep(second)),
+          throwsUnsupportedError);
+      expect(() => canvas.items.clear(), throwsUnsupportedError);
+      expect(() => together.steps.clear(), throwsUnsupportedError);
+      expect(() => travel.during.clear(), throwsUnsupportedError);
+      expect(() => Backdrop.paper.items.clear(), throwsUnsupportedError);
+    });
+  });
+}
