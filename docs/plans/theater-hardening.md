@@ -6,7 +6,7 @@ tags: [plan, theater, ci, performance, m2]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T15:30:00Z }
 contract_version: 3
 plan_id: theater-hardening
-revision: 1
+revision: 2
 mode: detailed
 baseline: 7e5240ef0f160863b9920721ce1540038281b53c
 ---
@@ -82,6 +82,8 @@ Copied (unmarked) into `docs/modules/theater.md` in T4.
 | Missing drawing at scene start | wait ≤ 1.5 s, then paper | The show must not stall; paper is the existing fallback | planner |
 | Test access | `TheaterProbe` via `onProbe`, `@visibleForTesting` | Keeps `presentation/` private to the module; no production caller | owner follow-up, planner |
 | Hang work | three experiments, cause documented | Each experiment costs a ~35-minute run; the guard already keeps CI green | planner |
+| CocoaPods files (T6) | commit `ios/Podfile.lock`, `project.pbxproj`, `contents.xcworkspacedata` as the owner's `flutter run` left them | flutter_tts needs CocoaPods next to the Swift package manager; Flutter recommends committing them | owner, revision 2 |
+| Docs-only PRs (T7) | `changes` job + aggregate required check `platform` in `platform.yml`; device jobs skipped when every changed file is docs-only | Workflow-level `paths-ignore` would never report the required check; one aggregate check keeps the ruleset simple | owner, revision 2 |
 
 ## Tasks
 ### T1 — Per-scene drawings and travel views
@@ -107,6 +109,28 @@ Copied (unmarked) into `docs/modules/theater.md` in T4.
 - `docs/modules/theater.md` (image lifecycle with the diagram, the probe), `docs/log.md` (hang findings),
   architecture §11 (the voice-and-sync and CI notes if affected), `TASKS.md` (tick the three lines, link this plan).
 
+### T6 — Commit the CocoaPods integration (revision 2)
+- Paths: `ios/Podfile.lock`, `ios/Runner.xcodeproj/project.pbxproj`, `ios/Runner.xcworkspace/contents.xcworkspacedata`,
+  exactly as in the working tree, staged by path, one separate commit
+  `build(app): commit the CocoaPods integration of the iOS project`.
+- Check: `ios-build` and the iOS test jobs stay green. If CI's `pod install` changes them again, note it; don't fight it.
+
+### T7 — One aggregate required check for `platform.yml` (revision 2)
+- A `changes` job (plain git, no new third-party action): on `pull_request` it diffs
+  `github.event.pull_request.base.sha...HEAD` and sets `code=false` only when every changed file is docs-only
+  (`docs/**`, root `*.md` files, `.github/ISSUE_TEMPLATE/**`, `.github/pull_request_template.md`, `cla/**`, `LICENSE`);
+  anything else or any doubt sets `code=true`; `push` and `workflow_dispatch` always `code=true`.
+- The six existing jobs get `needs: changes` and `if: needs.changes.outputs.code == 'true'`, names unchanged.
+- A final job id `platform-result`, name `platform`: needs all six plus `changes`, `if: always()`; fails when any
+  needed job is `failure` or `cancelled` or `changes` didn't succeed; passes when all six succeeded or all were skipped
+  by the docs-only rule; one job-summary line (`tests ran` / `skipped: docs-only`). No workflow-level `paths-ignore`.
+- Checks: local script tests of the classifier on fixture file lists; on this PR `platform` green with the tests run;
+  `actionlint` only if already available locally.
+- Docs: CLAUDE.md "Build & test" platform paragraph (one sentence); `TASKS.md` M0 line "Skip the device tests for
+  docs-only PRs …" ticked, noting the owner still swaps the required checks; `docs/log.md`.
+- Owner step (pending, in the PR body): after the merge, replace the six platform required checks in the "Protect main"
+  ruleset with the single check `platform`, keeping `checks`.
+
 ### T5 — Delivery (batch pipeline)
 Branch `feat/theater-hardening` (prepared by the previous close-out, or from `main`). CLAUDE.md batch pipeline;
 close-out onto the next plan's branch in the batch order.
@@ -119,12 +143,13 @@ PR. Manual (owner, pending): the sample show on a real device still plays smooth
 Edits to the paths in T1–T4 and adjacent tests; the checks above. Agreed extensions (owner, 2026-12-08, added to the
 M2 batch): **no dependency changes**; **external runs:** GitHub Actions runs on this branch and PR (including the up
 to three experiment runs), `gh run download` and job-log reads; **VCS and remote:** branch `feat/theater-hardening`,
-commits, push, one PR to `main`, CI status reads, merge with a merge commit after green CI, local branch deletion,
+commits, push, one PR to `main`, CI status reads, committing the owner's CocoaPods integration files (T6), merge with a merge commit after green CI, local branch deletion,
 `main` pull, prune, creating the next plan's local branch for the close-out; **judgement** as in the CLAUDE.md batch
 pipeline. No force push, no push to `main`, no repo settings. Blocking questions: none.
 
 ## Review
-Approved by the owner: revision 1, 2026-12-08 (added to the M2 batch; executed under the CLAUDE.md "Batch pipeline").
+Approved by the owner: revision 1, 2026-12-08; revision 2 (T6, T7), 2026-12-08. (Added to the M2 batch; executed under the CLAUDE.md "Batch pipeline".)
 
 ## Execution notes (nonbinding)
 - Start 2026-12-08 on local `feat/theater-hardening` (= `main` 83885eb + 3 unpushed drawing-library close-out commits). Baseline 7e5240e is older than `main`; the commits since touch none of the theater code, only `integration_test/sample_show_test.dart` (4 lines) and `test/app` (demo images), so the plan holds. Pre-existing uncommitted changes, not mine, never staged: `ios/Runner.xcodeproj/project.pbxproj`, `ios/Runner.xcworkspace/contents.xcworkspacedata` (modified), `ios/Podfile.lock`, `samples/` (untracked).
+- Revision 2 (T6, T7) relayed by the orchestrator from the owner, 2026-12-08; plan file updated accordingly. The pre-existing `ios/` files now belong to T6.
