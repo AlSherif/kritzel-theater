@@ -1,0 +1,741 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kritzel-theater:story-format:v1",
+  "title": "Kritzel-Theater story, storage format v1",
+  "description": "A saved story (ADR-0006). Every key is required, nullable ones are written as null; unknown keys are not allowed. Structural only: script rules are checked by validateScript.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "story"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "kritzel-theater.story"
+    },
+    "version": {
+      "const": 1
+    },
+    "story": {
+      "$ref": "#/$defs/story"
+    }
+  },
+  "$defs": {
+    "story": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "language",
+        "createdAt",
+        "updatedAt",
+        "tags",
+        "content"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/date"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/date"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "content": {
+          "$ref": "#/$defs/content"
+        }
+      }
+    },
+    "content": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "script"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "scripted"
+            },
+            "script": {
+              "$ref": "#/$defs/script"
+            }
+          }
+        }
+      ]
+    },
+    "script": {
+      "type": "object",
+      "required": [
+        "cast",
+        "scenes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "cast": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/castMember"
+          }
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/scene"
+          }
+        }
+      }
+    },
+    "castMember": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "figure",
+        "voice"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "figure": {
+          "type": "string"
+        },
+        "voice": {
+          "$ref": "#/$defs/voice"
+        }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "required": [
+        "pitch",
+        "speed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "pitch": {
+          "type": "number"
+        },
+        "speed": {
+          "type": "number"
+        }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "required": [
+        "id",
+        "transition",
+        "backdrop",
+        "onStage",
+        "travel",
+        "timeline"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "transition": {
+          "$ref": "#/$defs/transition"
+        },
+        "backdrop": {
+          "$ref": "#/$defs/backdrop"
+        },
+        "onStage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/placement"
+          }
+        },
+        "travel": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/travel"
+            }
+          ]
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        }
+      }
+    },
+    "transition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "cut"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "durationMs"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "fade"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "durationMs"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "curtain"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "toward",
+            "durationMs"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "pan"
+            },
+            "toward": {
+              "$ref": "#/$defs/side"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        }
+      ]
+    },
+    "backdrop": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "drawing"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "image"
+            },
+            "drawing": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "fill",
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "canvas"
+            },
+            "fill": {
+              "$ref": "#/$defs/fill"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/backdropItem"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "fill": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "color"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "solid"
+            },
+            "color": {
+              "$ref": "#/$defs/color"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "top",
+            "bottom"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "gradient"
+            },
+            "top": {
+              "$ref": "#/$defs/color"
+            },
+            "bottom": {
+              "$ref": "#/$defs/color"
+            }
+          }
+        }
+      ]
+    },
+    "backdropItem": {
+      "type": "object",
+      "required": [
+        "figure",
+        "at",
+        "scale",
+        "facing"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "figure": {
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/stagePoint"
+        },
+        "scale": {
+          "type": "number"
+        },
+        "facing": {
+          "$ref": "#/$defs/side"
+        }
+      }
+    },
+    "placement": {
+      "type": "object",
+      "required": [
+        "role",
+        "at",
+        "facing"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/stagePoint"
+        },
+        "facing": {
+          "$ref": "#/$defs/side"
+        }
+      }
+    },
+    "stagePoint": {
+      "type": "object",
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      }
+    },
+    "travel": {
+      "type": "object",
+      "required": [
+        "tile",
+        "screens",
+        "toward",
+        "durationMs",
+        "during"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "tile": {
+          "$ref": "#/$defs/backdrop"
+        },
+        "screens": {
+          "type": "integer"
+        },
+        "toward": {
+          "$ref": "#/$defs/side"
+        },
+        "durationMs": {
+          "$ref": "#/$defs/durationMs"
+        },
+        "during": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        }
+      }
+    },
+    "step": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "speaker",
+            "text",
+            "recording"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "say"
+            },
+            "speaker": {
+              "$ref": "#/$defs/speaker"
+            },
+            "text": {
+              "type": "string"
+            },
+            "recording": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "to",
+            "from",
+            "durationMs"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "enter"
+            },
+            "role": {
+              "type": "string"
+            },
+            "to": {
+              "$ref": "#/$defs/stagePoint"
+            },
+            "from": {
+              "$ref": "#/$defs/side"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "toward",
+            "durationMs"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "exit"
+            },
+            "role": {
+              "type": "string"
+            },
+            "toward": {
+              "$ref": "#/$defs/side"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "to",
+            "durationMs"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "move"
+            },
+            "role": {
+              "type": "string"
+            },
+            "to": {
+              "$ref": "#/$defs/stagePoint"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "durationMs"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "wait"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "times",
+            "durationMs"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "bounce"
+            },
+            "role": {
+              "type": "string"
+            },
+            "times": {
+              "type": "integer"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "durationMs"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "wiggle"
+            },
+            "role": {
+              "type": "string"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "turns",
+            "durationMs"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "spin"
+            },
+            "role": {
+              "type": "string"
+            },
+            "turns": {
+              "type": "integer"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "durationMs"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "flip"
+            },
+            "role": {
+              "type": "string"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "factor",
+            "durationMs"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "scale"
+            },
+            "role": {
+              "type": "string"
+            },
+            "factor": {
+              "type": "number"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "steps"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "together"
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/step"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "speaker": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "narrator"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "role"
+            },
+            "role": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "durationMs": {
+      "description": "Milliseconds; may be negative (rules belong to validateScript).",
+      "type": "integer"
+    },
+    "side": {
+      "description": "Facing or stage side.",
+      "enum": [
+        "left",
+        "right"
+      ]
+    },
+    "color": {
+      "description": "ARGB color #AARRGGBB.",
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{8}$"
+    },
+    "date": {
+      "description": "ISO 8601 UTC date, ending in Z.",
+      "type": "string",
+      "pattern": "^[+-]?[0-9]{4,6}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+    }
+  }
+}

@@ -3,6 +3,10 @@
 /// stories: writes, edits, keeps, shares and plays stories (the Story model, story formats, AI writing with repair, `.story` bundles).
 ///
 /// Public entry point of the module: other modules import only this file.
-/// Public API arrives with M1/M4.
+/// Today it exports the Story model: a [Story] with metadata and sealed [StoryContent]
+/// ([ScriptedStory], holding a raw script). The storage format is private to the module.
+/// Screens and the story library arrive with M4.
 /// See docs/modules/stories.md.
 library;
+
+export 'domain/story.dart' show ScriptedStory, Story, StoryContent, StoryId;
