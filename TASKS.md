@@ -58,11 +58,14 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [x] Demo drawings for the sample show (meadow backdrop, cast figures), so its image backdrop shows a drawing instead of plain paper → [plan](docs/plans/demo-drawings.md)
 - [x] Theater memory: decode drawings per scene instead of all up front; skip drawing off-screen travel views ([plan](docs/plans/theater-hardening.md))
 - [x] Theater test hook (`@visibleForTesting`) through the barrel, so integration tests stop importing `theater_game.dart` ([plan](docs/plans/theater-hardening.md))
-- [ ] Root cause of the intermittent iOS simulator launch hang in CI (no VM Service URL; the runner's guard resets and retries)
+- [x] Root cause of the intermittent iOS simulator launch hang in CI (no VM Service URL; the runner's guard resets and retries) — a race in the Flutter tool: its simulator `log stream` starts after the app's one-time VM service line ([plan](docs/plans/theater-hardening.md), [log](docs/log.md)); the guard stays
+- [ ] CI: remove `.github/scripts/ios_settle.sh` (theater-hardening experiment 2 did not prevent the launch hang) or replace it with something that addresses the log-stream race
 
 ## M2 Capture & extract
-- [ ] Camera/gallery + paper crop
-- [ ] Several drawings per session: scan more than one drawing; the library keeps the elements of all of them
+- [x] Camera/gallery + paper crop ([plan](docs/plans/drawing-capture.md))
+- [x] Several drawings per session: scan more than one drawing; the library keeps the elements of all of them ([plan](docs/plans/drawing-capture.md))
+- [ ] Move the scan-session rules (photo queue, discard after each step, skip/save/unreadable) from `ScanScreen` into a session controller in `drawings` with unit tests (code review of drawing-capture)
+- [ ] Paper finding on real photos: `animals-in-enclosures` (thin table strip) falls back to the inset; tune with the owner in the refinement session (found in drawing-capture)
 - [ ] CV segmentation (opencv_dart) → transparent sprites + bounding boxes
 - [ ] Split touching or overlapping figures automatically (distance transform + watershed); the review shows the split
 - [ ] Review screen: merge/split candidates, brush/lasso mask fixes
@@ -111,6 +114,8 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Share/import `.story` bundle (including recorded lines, behind the parent gate: they are the child's voice)
 - [ ] About screen with AGPL source link
 - [ ] F-Droid build: compile SQLite from source in the `sqlite3` package's build hook instead of its hash-checked prebuilt download (found in drawing-library)
+- [ ] F-Droid build: pre-fetch the OpenCV and KleidiCV sources that the `dartcv4` build hook downloads during the build (ADR-0008, found in drawing-capture)
+- [ ] Live camera preview with the paper outline (`camera` plugin) instead of the system camera (drawing-capture non-goal)
 - [ ] TestFlight + Play internal testing for a few families
 
 ## M6 Figure animation & transformation (after the research)

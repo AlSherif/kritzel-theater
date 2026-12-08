@@ -147,15 +147,28 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 - [ADR-0005](adr/0005-ai-behind-adapters.md): AI behind adapters, `ai_access` as the privacy gate; hand-written OpenRouter client.
 - [ADR-0006](adr/0006-story-storage-format.md): story storage format: explicit fields, structural decoding, raw script in `ScriptedStory`, rules checked at save and play.
 - [ADR-0007](adr/0007-theater-stage.md): theater stage fixed at 16:9 (1600 × 900) with letterbox, landscape while playing; figure base height 35 %; captions as overlay.
+- [ADR-0008](adr/0008-opencv-from-source.md): OpenCV built from source by the dartcv4 hook with only core, imgproc, imgcodecs and photo; no prebuilt binaries; hook output cached in CI.
 
 ## 11. Risks and technical debt
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask
   editing; the `Segmenter` port keeps a better segmenter (Apple Vision, MobileSAM) a drop-in for `drawings/data`.
-- **opencv_dart app size and build complexity** on both platforms: measure in M2; fall back to a smaller CV subset if needed.
+- **opencv_dart app size and build complexity** on both platforms: OpenCV is built from source with a module subset
+  ([ADR-0008](adr/0008-opencv-from-source.md)). Measured with drawing-capture (2026-12-08, first
+  cold builds): `libdartcv.so` adds 10.9 MB (arm64-v8a), 6.8 MB (armeabi-v7a) and 14.4 MB (x86_64) to the debug APK
+  (zipped artifact 82.0 → 106.3 MB); the iOS simulator app size is in PR #13. Cold build times on the GitHub runners:
+  `flutter test` step 0.5 → 6.4 min (Linux), Android x86_64 debug build 6.3 min, debug APK for three ABIs 1.6 →
+  15.0 min, iOS simulator debug build 35.9 min (CMake's Xcode generator); locally (Apple silicon, 10 cores) the
+  macOS host build for `flutter test` takes 5.2 min. Mitigation: the CI cache of the hook output (only the first run
+  after a dependency or toolchain change builds OpenCV); drop modules that a plan no longer needs; a faster CMake
+  generator (Ninja) for iOS if cold builds become frequent.
 - **LLM output reliability** (invalid JSON, broken caps, unsafe text): schema-constrained output in the LLM format,
   validation in `story_script`, one repair round-trip, then a clear error (ADR-0003, ADR-0005).
 - **Voice and motion sync** depends on TTS completion events, which differ between Android and iOS: the timeline runner
   waits on a `VoiceSource` port, is tested with a fake, and falls back to timed captions when the voice fails.
+- **iOS simulator launch hang in CI:** the Flutter tool's simulator log reader can start after the app's one-time VM
+  service line, so `flutter drive` waits forever (a tool race, not app code; plan
+  [theater-hardening](../plans/theater-hardening.md)). The platform runner's guard kills such an attempt, resets the
+  simulator and retries (a failing test is never retried), and saves evidence in the drive logs.
 - **`stories` is the busiest module** (depends on four others). Seam if it grows: split `.story` sharing into its own module.
 
 ## 12. Glossary

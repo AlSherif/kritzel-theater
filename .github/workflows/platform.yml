@@ -60,7 +60,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: macos-latest
-    timeout-minutes: 100
+    timeout-minutes: 130
     strategy:
       fail-fast: false
       matrix:
@@ -74,6 +74,17 @@ jobs:
           cache: true
       - name: Install dependencies (also generates l10n)
         run: flutter pub get
+      # OpenCV is built from source by the dartcv4 build hook (ADR-0008); its output under .dart_tool/hooks_runner
+      # is cached per platform and dependency set, so only the first run after a dependency change builds it.
+      - name: Restore the native build cache
+        id: native-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: native-ios-sim-${{ runner.os }}-${{ runner.arch }}-flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
+          # Older keys of the same platform are a safe fallback: the hook runner rebuilds whatever its own
+          # input hash (target, toolchain, sources) no longer matches.
+          restore-keys: native-ios-sim-
       - name: Pick a simulator
         id: sim
         shell: bash # -o pipefail: a failing picker fails the step despite tee
@@ -86,8 +97,15 @@ jobs:
       # Builds once outside the bounded test attempts (CocoaPods, native Xcode build), so `flutter drive` only
       # rebuilds incrementally and an attempt's time goes to install, launch and the test.
       - name: Warm the iOS build
-        timeout-minutes: 20
+        id: warm
+        timeout-minutes: 60
         run: flutter build ios --simulator --debug
+      - name: Save the native build cache
+        if: steps.native-cache.outputs.cache-hit != 'true' && steps.warm.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: ${{ steps.native-cache.outputs.cache-primary-key }}
       # Hang guards (the iPad app intermittently starts paused and never publishes its VM Service URL, so no Dart
       # runs): a launch without a "VM Service URL" line within LAUNCH_TIMEOUT is killed and retried up to twice
       # after a simulator reset; an attempt without any result after ATTEMPT_TIMEOUT is retried once. A failing
@@ -145,7 +163,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 95
+    timeout-minutes: 140
     strategy:
       fail-fast: false
       matrix:
@@ -173,6 +191,28 @@ jobs:
           cache: true
       - name: Install dependencies (also generates l10n)
         run: flutter pub get
+      # OpenCV is built from source by the dartcv4 build hook (ADR-0008); its output under .dart_tool/hooks_runner
+      # is cached per platform and dependency set, so only the first run after a dependency change builds it.
+      - name: Restore the native build cache
+        id: native-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: native-android-x64-${{ runner.os }}-${{ runner.arch }}-flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
+          # Older keys of the same platform are a safe fallback: the hook runner rebuilds whatever its own
+          # input hash (target, toolchain, sources) no longer matches.
+          restore-keys: native-android-x64-
+      # Builds the app (and OpenCV for the emulator's x86_64) once outside the bounded test attempts.
+      - name: Warm the Android build
+        id: warm
+        timeout-minutes: 45
+        run: flutter build apk --debug --target-platform android-x64
+      - name: Save the native build cache
+        if: steps.native-cache.outputs.cache-hit != 'true' && steps.warm.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: ${{ steps.native-cache.outputs.cache-primary-key }}
       # AVD snapshot cache. The warm-up is optional: it can hang while the emulator saves its snapshot, so it is
       # bounded, may fail, and the cache is only saved after a successful warm-up (never a half-written AVD).
       - name: Restore AVD cache
@@ -266,7 +306,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -276,8 +316,26 @@ jobs:
           cache: true
       - name: Install dependencies (also generates l10n)
         run: flutter pub get
+      # OpenCV is built from source by the dartcv4 build hook (ADR-0008); its output under .dart_tool/hooks_runner
+      # is cached per platform and dependency set, so only the first run after a dependency change builds it.
+      - name: Restore the native build cache
+        id: native-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: native-ios-sim-${{ runner.os }}-${{ runner.arch }}-flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
+          # Older keys of the same platform are a safe fallback: the hook runner rebuilds whatever its own
+          # input hash (target, toolchain, sources) no longer matches.
+          restore-keys: native-ios-sim-
       - name: Build the simulator app
+        id: build
         run: flutter build ios --simulator --debug
+      - name: Save the native build cache
+        if: steps.native-cache.outputs.cache-hit != 'true' && steps.build.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: ${{ steps.native-cache.outputs.cache-primary-key }}
       - name: Zip Runner.app
         run: ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app build/kritzel-theater-ios-simulator.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -298,7 +356,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -313,8 +371,26 @@ jobs:
           cache: true
       - name: Install dependencies (also generates l10n)
         run: flutter pub get
+      # OpenCV is built from source by the dartcv4 build hook (ADR-0008); its output under .dart_tool/hooks_runner
+      # is cached per platform and dependency set, so only the first run after a dependency change builds it.
+      - name: Restore the native build cache
+        id: native-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: native-android-all-${{ runner.os }}-${{ runner.arch }}-flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
+          # Older keys of the same platform are a safe fallback: the hook runner rebuilds whatever its own
+          # input hash (target, toolchain, sources) no longer matches.
+          restore-keys: native-android-all-
       - name: Build the debug APK
+        id: build
         run: flutter build apk --debug
+      - name: Save the native build cache
+        if: steps.native-cache.outputs.cache-hit != 'true' && steps.build.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: ${{ steps.native-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: kritzel-theater-android-debug

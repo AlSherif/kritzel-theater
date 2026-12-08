@@ -1,0 +1,3 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+"NSCameraUsageDescription" = "To photograph your child's drawing. The photo stays on this device.";
+"NSPhotoLibraryUsageDescription" = "To pick photos of your child's drawings. They stay on this device.";
