@@ -253,3 +253,10 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   `docs/architecture/architecture.md` §11 risk note now names `VoiceSource` (was `Voice` port; reason: the plan's
   port name), `docs/log.md`, `TASKS.md` (runner ticked + plan link, M5 "Player pause/resume"); `docs/plans/index.md`
   already listed the plan. Validator: conformant, only the known `../FIRST_DRAFT.md` warning.
+- /code-review medium on main...feat/timeline-runner: 7 candidates. Fixed: (1) late engine cancel ending the next
+  line → cancel callback dropped (cancels only follow our own stop); (2) failed/timed-out setup cached forever →
+  retried next line; (3) stop during setup waited up to 10 s / could throw → raced against a stop signal; (6) iOS step
+  limit ignored one reset per file → 62 min (job 95); (7) `ios/Podfile` lacked the SPDX header → added. Not fixed:
+  (4) "Android speak returns 0 right after stop" — not confirmed: the plugin's private `stop()` resets `speaking`
+  synchronously (FlutterTtsPlugin.kt:689); (5) fallback waits the full estimate after a slow voice failure — kept,
+  the plan specifies waiting the estimated length (nit, listed in the PR). Gates rerun: 135 tests pass, all clean.
