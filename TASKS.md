@@ -94,6 +94,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] `ScriptAuthor` port + LLM adapter (own LLM format and schema) → validated script, auto-repair / re-ask on errors
 - [ ] Regenerate story or one scene, edit line text, swap figure↔role
 - [ ] Story store: save/load stories in `stories.sqlite` (drift) through the storage codec, `validateScript` before save
+- [ ] Record a line in place (first and most important part of recorded lines): in a saved story's script, tap a `say` line → its text is shown large → record, listen, re-record or delete; the recording plays instead of TTS at that point, every other line stays TTS. Recordings stay on the device. Needs: the script line gets an optional recording reference (`story_script` + storage format bump + migration), an ADR on who owns the audio files (proposal: `stories`) and how the theater plays them (a clip port next to `TheaterImages`), microphone permission, one internal format (AAC in `.m4a`, mono)
 - [ ] Story card shows its source drawing as thumbnail ("this is the picture, here is your story"): the story keeps its source drawing ids (storage format bump + migration)
 
 ## M5 Family polish + private beta
@@ -103,7 +104,9 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] AI-generated backdrops from theme + style text (no drawing upload): parent setting, off by default, cost shown — after the evaluation
 - [ ] Per-character voices
 - [ ] Player pause/resume (TTS pause support differs per platform)
-- [ ] Share/import `.story` bundle
+- [ ] Audio snippets: a story's (or family's) list of recorded snippets; use an existing snippet for a line or add a line that is only a snippet ("actor 1 plays snippet xyz, then actor 2 says …"); record a snippet with or without a text
+- [ ] Import audio files (e.g. m4a, mp3, wav, ogg/opus) as snippets, converted to the internal format with the platform's own decoders (AVFoundation, MediaCodec); no ffmpeg (LGPL/GPL builds conflict with the licence rules)
+- [ ] Share/import `.story` bundle (including recorded lines, behind the parent gate: they are the child's voice)
 - [ ] About screen with AGPL source link
 - [ ] F-Droid build: compile SQLite from source in the `sqlite3` package's build hook instead of its hash-checked prebuilt download (found in drawing-library)
 - [ ] TestFlight + Play internal testing for a few families
