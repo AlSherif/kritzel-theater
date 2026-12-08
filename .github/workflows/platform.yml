@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Platform tests (plan docs/plans/platform-ci.md): integration tests on an iOS simulator and an Android emulator,
 # phone and tablet each, with screenshots as artifacts; plus an iOS simulator app and an Android debug APK.
-# Job names are stable so they can be required status checks.
+# Job names are stable so they can be required status checks. The job `platform` (id platform-result) sums them up
+# as one check: on a pull request that changes only docs (job `changes`), the device and build jobs are skipped and
+# `platform` still passes.
 name: Platform
 
 on:
@@ -23,8 +25,40 @@ env:
   ANDROID_API_LEVEL: 34
 
 jobs:
+  # code=false only for a pull request whose changed files are all docs-only (.github/scripts/classify_changes.sh);
+  # push and workflow_dispatch always test.
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.classify.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Classify the changed files
+        id: classify
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then
+            echo "code=true" | tee -a "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! files="$(git diff --name-only "$BASE...HEAD")"; then
+            echo "::warning::could not diff $BASE...HEAD; running the platform tests"
+            echo "code=true" | tee -a "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          printf '%s\n' "$files"
+          printf '%s\n' "$files" | .github/scripts/classify_changes.sh | tee -a "$GITHUB_OUTPUT"
+
   ios-test:
     name: ios-test (${{ matrix.device }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: macos-latest
     timeout-minutes: 100
     strategy:
@@ -107,6 +141,8 @@ jobs:
 
   android-test:
     name: android-test (${{ matrix.device }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 95
     strategy:
@@ -226,6 +262,8 @@ jobs:
 
   ios-build:
     name: ios-build
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
@@ -256,6 +294,8 @@ jobs:
 
   android-build:
     name: android-build
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -286,3 +326,28 @@ jobs:
             echo "### Android debug APK"
             echo "Artifact \`kritzel-theater-android-debug\`: unzip, then install \`app-debug.apk\` on a phone (allow unknown sources) or \`adb install app-debug.apk\`."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # The one required check of this workflow: passes when every platform job passed, or when all were skipped for a
+  # docs-only pull request; fails on any failure, cancellation or mix.
+  platform-result:
+    name: platform
+    needs: [changes, ios-test, android-test, ios-build, android-build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Sum up the platform jobs
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          IOS_TEST: ${{ needs.ios-test.result }}
+          ANDROID_TEST: ${{ needs.android-test.result }}
+          IOS_BUILD: ${{ needs.ios-build.result }}
+          ANDROID_BUILD: ${{ needs.android-build.result }}
+        run: |
+          rc=0
+          line="$(.github/scripts/platform_result.sh "$CHANGES" "$CODE" "$IOS_TEST" "$ANDROID_TEST" "$IOS_BUILD" "$ANDROID_BUILD")" || rc=$?
+          echo "$line"
+          echo "### platform: $line" >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
