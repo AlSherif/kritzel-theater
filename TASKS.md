@@ -116,6 +116,8 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] F-Droid build: compile SQLite from source in the `sqlite3` package's build hook instead of its hash-checked prebuilt download (found in drawing-library)
 - [ ] F-Droid build: pre-fetch the OpenCV and KleidiCV sources that the `dartcv4` build hook downloads during the build (ADR-0008, found in drawing-capture)
 - [ ] Live camera preview with the paper outline (`camera` plugin) instead of the system camera (drawing-capture non-goal)
+- [ ] UI design system from the chosen direction (before the beta): theme tokens (paper colours, crayon palette), crayon-drawn components (wobbly outlines from the shared crayon painter, moved from `lib/app/demo` to `lib/core`), hand-lettered headings, motion and sound rules, reduced-motion support; golden tests at phone and tablet sizes
+- [ ] Apply the design to every screen, with the signature touches the owner picks (ideas in FIRST_DRAFT.md, "UI design")
 - [ ] TestFlight + Play internal testing for a few families
 
 ## M6 Figure animation & transformation (after the research)
@@ -126,6 +128,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] New timeline steps (poses, transform) in `story_script` + storage format version bump with migration + LLM format
 
 ## Evaluations (alongside, not blocking)
+- [ ] UI design exploration with Claude Design (alongside M3/M4, after the M2 batch): mood board and two or three directions for the hand-made look (paper, crayon, cut-outs, theater), clickable prototypes of the key screens (home, scan, review, library, voice settings, theater); the owner picks a direction, which becomes the plan for the M5 design work
 - [ ] Cost-effectiveness of local / own-server models
 - [ ] Animated Drawings spike (limb animation)
 - [ ] Research figure animation & transformation: raster mesh deformation vs vectorization (VTracer) vs hybrid, licences, on-device performance on real drawings (FIRST_DRAFT brainstorm, 2026-12-08)
