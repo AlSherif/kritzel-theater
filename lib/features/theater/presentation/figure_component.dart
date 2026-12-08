@@ -56,7 +56,7 @@ class FigureComponent extends PositionComponent {
   double get sizeFactor => scale.y;
 
   /// The figure's lift above its foot line (stage units, ≥ 0 while in the air).
-  double get lift => -_hop.position.y;
+  double get lift => -_hop.position.y * sizeFactor;
 
   /// The figure's rotation about its center (radians).
   double get turnAngle => _turn.angle;
@@ -99,8 +99,9 @@ class FigureComponent extends PositionComponent {
     final half = _seconds(duration) / (2 * jumps);
     return _run(
       duration,
+      // The hop layer sits inside the scaled figure: divide, so the jump height is in stage units.
       () => MoveEffect.by(
-        Vector2(0, -StageGeometry.bounceHeight),
+        Vector2(0, -StageGeometry.bounceHeight / sizeFactor),
         EffectController(
           duration: half,
           reverseDuration: half,
@@ -173,7 +174,9 @@ class FigureComponent extends PositionComponent {
       final next = clock + dt;
       _walkClock = next;
       _hop.position.y =
-          -(math.sin(next * math.pi * _walkStepsPerSecond)).abs() * _walkBob;
+          -(math.sin(next * math.pi * _walkStepsPerSecond)).abs() *
+              _walkBob /
+              sizeFactor;
     }
   }
 

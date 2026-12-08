@@ -136,6 +136,16 @@ class TheaterGame extends FlameGame implements StagePort {
   }
 
   @override
+  void onRemove() {
+    // Release the decoded sprites (native memory) when the stage goes away.
+    for (final sprite in _sprites.values) {
+      sprite?.image.dispose();
+    }
+    _sprites.clear();
+    super.onRemove();
+  }
+
+  @override
   void showCaption(Caption caption) => this.caption.value = caption;
 
   @override

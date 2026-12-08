@@ -100,20 +100,20 @@ class _TheaterScreenState extends State<TheaterScreen> {
     setState(() => _finished = true);
   }
 
-  void _close() {
-    _closed = true;
-    _runner?.cancel();
-    Navigator.of(context).maybePop();
-  }
+  /// Leaves the theater; the pop handler stops the show (nothing happens if there is no route to
+  /// go back to, so the show never freezes behind a screen that stays).
+  void _close() => Navigator.of(context).maybePop();
 
   @override
   void dispose() {
     _closed = true;
     _runner?.cancel();
     _game.caption.dispose();
-    // Flutter can't read the previous preferences; the app sets none, so restore the defaults.
+    // Flutter can't read the previous preferences; the app sets none, so restore Flutter's
+    // defaults (all orientations, both system bars).
     unawaited(SystemChrome.setPreferredOrientations(const []));
-    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual,
+        overlays: SystemUiOverlay.values));
     super.dispose();
   }
 

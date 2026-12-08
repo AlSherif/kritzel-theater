@@ -293,6 +293,17 @@ void main() {
     });
   });
 
+  testWithGame<TheaterGame>(
+      'a scaled figure still jumps 10 % of the stage height', newGame,
+      (game) async {
+    final figure = await foxOnStage(game);
+    await game.animate(const ScaleStep(fox, 2, duration: Duration.zero));
+    game.animate(
+        const BounceStep(fox, times: 1, duration: Duration(seconds: 1)));
+    await advance(game, const Duration(milliseconds: 500));
+    expect(figure.lift, closeTo(StageGeometry.bounceHeight, 1));
+  });
+
   group('clock', () {
     testWithGame<TheaterGame>('wait completes after its duration', newGame,
         (game) async {
