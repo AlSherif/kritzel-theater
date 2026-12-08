@@ -55,11 +55,10 @@ const _minPartShare = 0.1;
 
 /// Neighbouring split parts whose mean colours (8-bit Lab, outlines left out) are closer than
 /// this are one figure.
-const _sameColour = 25.0;
+const _sameColour = 20.0;
 
-/// Neighbouring split parts are one figure if their shared boundary is at least this share of
-/// the smaller one's boundary.
-const _enclosedShare = 10.0;
+/// A split part counts as painted from this mean chroma (8-bit Lab) on.
+const _minPaintChroma = 10.0;
 
 /// Watershed relief: weight of the ink's darkness (outlines separate figures) against the
 /// inverted distance to the silhouette's edge.
@@ -488,22 +487,9 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
     }
     if (sizes.length < 2) break;
     final contact = <(int, int), int>{};
-    final edge = <int, int>{};
     for (var p = 0; p < part.length; p++) {
       if (part[p] < 0) continue;
       final a = find(part[p]);
-      final x = p % w;
-      for (final q in [p - 1, p + 1, p - w, p + w]) {
-        if (q < 0 ||
-            q >= part.length ||
-            (q == p - 1 && x == 0) ||
-            (q == p + 1 && x + 1 == w) ||
-            part[q] < 0 ||
-            find(part[q]) != a) {
-          edge[a] = (edge[a] ?? 0) + 1;
-          break;
-        }
-      }
       for (final q in [
         if (p % w + 1 < w) p + 1,
         if (p + w < part.length) p + w
@@ -515,9 +501,18 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
               (contact[a < b ? (a, b) : (b, a)] ?? 0) + 1;
       }
     }
+    // Infinite unless both parts are painted: unpainted paper inside pencil outlines looks
+    // the same in every figure.
     double colourDistance(int a, int b) {
       final ca = colour[a], cb = colour[b];
-      if (ca == null || cb == null || ca[3] == 0 || cb[3] == 0) return 0;
+      if (ca == null || cb == null || ca[3] == 0 || cb[3] == 0) {
+        return double.infinity;
+      }
+      double chroma(List<double> c) => math.sqrt(
+          math.pow(c[1] / c[3] - 128, 2) + math.pow(c[2] / c[3] - 128, 2));
+      if (chroma(ca) < _minPaintChroma || chroma(cb) < _minPaintChroma) {
+        return double.infinity;
+      }
       var sum = 0.0;
       for (var k = 0; k < 3; k++) {
         final d = ca[k] / ca[3] - cb[k] / cb[3];
@@ -543,16 +538,20 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
         if (a != smallest && b != smallest) continue;
         if (join == null || n > contact[join]!) join = (a, b);
       }
-      if (join != null && join.$1 == smallest) join = (join.$2, join.$1);
+      if (join == null) {
+        // Cut off from every other part: drop its pixels.
+        for (var p = 0; p < part.length; p++) {
+          if (part[p] >= 0 && find(part[p]) == smallest) part[p] = -1;
+        }
+        continue;
+      }
+      if (join.$1 == smallest) join = (join.$2, join.$1);
     } else {
-      // Same colour, or one part mostly bordering the other (a belly inside its body).
-      var best = 0.0;
-      for (final MapEntry(key: (a, b), value: n) in contact.entries) {
-        final share = n / math.max(1, math.min(edge[a] ?? 0, edge[b] ?? 0));
-        final score = math.max(1 - colourDistance(a, b) / _sameColour,
-            share >= _enclosedShare ? share : 0.0);
-        if (score > best) {
-          best = score;
+      var best = _sameColour;
+      for (final (a, b) in contact.keys) {
+        final d = colourDistance(a, b);
+        if (d < best) {
+          best = d;
           join = (a, b);
         }
       }
@@ -581,9 +580,9 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
 }
 
 /// Corrects the watershed where its flood order decided: the silhouette falls into regions
-/// bounded by outlines; a region without a peak goes to the part whose regions it shares the
-/// most outline with (a hedgehog's belly belongs to its spiky back, not to the owl touching
-/// it at one end). Outline pixels then follow their nearest region.
+/// bounded by outlines; a region without a peak goes to the peak it is bound to most strongly
+/// through shared outlines (a hedgehog's belly belongs to its spiky back, not to the owl
+/// touching it at one end). Outline pixels then follow their nearest region.
 void _regroupRegions(Int32List part, Uint8List outline, Int32List markers,
     int w, int h, int partCount) {
   final regionMask = Uint8List(w * h);
@@ -598,11 +597,18 @@ void _regroupRegions(Int32List part, Uint8List outline, Int32List markers,
   // Votes per region for its part (majority), and anchors (regions holding a peak's marker).
   final votes = List.generate(count, (_) => List.filled(partCount, 0));
   final anchored = List<int?>.filled(count, null);
+  // A region holding several peaks leaks through gaps in its outline: it keeps the
+  // watershed's assignment and takes no part in the regrouping.
+  final mixed = List.filled(count, false);
   for (var p = 0; p < part.length; p++) {
     final r = region[p];
     if (r == 0) continue;
     votes[r][part[p]]++;
-    if (markers[p] >= 2) anchored[r] = markers[p] - 2;
+    if (markers[p] >= 2) {
+      final peak = markers[p] - 2;
+      if (anchored[r] != null && anchored[r] != peak) mixed[r] = true;
+      anchored[r] = peak;
+    }
   }
   final owner = [
     for (var r = 0; r < count; r++)
@@ -637,33 +643,37 @@ void _regroupRegions(Int32List part, Uint8List outline, Int32List markers,
       }
     }
   }
-  for (var round = 0; round < 6; round++) {
-    var changed = false;
-    for (var r = 1; r < count; r++) {
-      if (anchored[r] != null) continue;
-      final neighbours = contact[r];
-      if (neighbours == null) continue;
-      final score = List.filled(partCount, 0);
-      for (final MapEntry(key: other, value: n) in neighbours.entries) {
-        if (owner[other] >= 0) score[owner[other]] += n;
-      }
-      var best = owner[r];
-      for (var i = 0; i < partCount; i++) {
-        if (score[i] > score[best]) best = i;
-      }
-      if (best != owner[r]) {
-        owner[r] = best;
-        changed = true;
+  // Each region joins the peak it is bound to most strongly: the cheapest path through
+  // neighbouring regions, where a long shared outline is cheap and a short one dear.
+  final cost = List.filled(count, double.infinity);
+  final done = List.filled(count, false);
+  for (var r = 1; r < count; r++) {
+    if (anchored[r] != null && !mixed[r]) cost[r] = 0;
+  }
+  while (true) {
+    var r = -1;
+    for (var k = 1; k < count; k++) {
+      if (!done[k] && cost[k].isFinite && (r < 0 || cost[k] < cost[r])) r = k;
+    }
+    if (r < 0) break;
+    done[r] = true;
+    if (mixed[r]) continue;
+    for (final MapEntry(key: other, value: n)
+        in (contact[r] ?? const {}).entries) {
+      if (done[other] || anchored[other] != null || mixed[other]) continue;
+      final through = cost[r] + 1000 / n;
+      if (through < cost[other]) {
+        cost[other] = through;
+        owner[other] = owner[r];
       }
     }
-    if (!changed) break;
   }
   // Apply: region pixels take their region's part; outline pixels the nearest region's.
   final queue = <int>[];
   for (var p = 0; p < part.length; p++) {
     if (part[p] < 0) continue;
     if (region[p] != 0) {
-      part[p] = owner[region[p]];
+      if (!mixed[region[p]]) part[p] = owner[region[p]];
       queue.add(p);
     } else {
       part[p] = -2;
