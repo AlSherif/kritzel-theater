@@ -22,43 +22,50 @@ class CurtainComponent extends PositionComponent {
   static const Color _dark = Color(0xFF6E0E18);
   static const Color _shadow = Color(0x66000000);
 
+  static final List<double> _stops = [
+    for (var i = 0; i <= _folds * 2; i++) i / (_folds * 2)
+  ];
+  static final List<Color> _colors = [
+    for (var i = 0; i <= _folds * 2; i++) i.isEven ? _dark : _light
+  ];
+  static const double _shadowWidth = 40;
+  static const double _halfWidth = StageGeometry.width / 2;
+
+  /// Paints of one half in its own coordinates (x 0.._halfWidth), built once and reused every
+  /// frame: the cloth, and the shadow along the leading edge for the left and the right half.
+  static final Paint _cloth = Paint()
+    ..shader = ui.Gradient.linear(
+        Offset.zero, const Offset(_halfWidth, 0), _colors, _stops);
+  static final Paint _leftEdge = Paint()
+    ..shader = ui.Gradient.linear(const Offset(_halfWidth - _shadowWidth, 0),
+        const Offset(_halfWidth, 0), const [Color(0x00000000), _shadow]);
+  static final Paint _rightEdge = Paint()
+    ..shader = ui.Gradient.linear(const Offset(_shadowWidth, 0), Offset.zero,
+        const [Color(0x00000000), _shadow]);
+
   @override
   void render(Canvas canvas) {
     final amount = closed.clamp(0.0, 1.0);
     if (amount <= 0) return;
-    const half = StageGeometry.width / 2;
-    final reach = half * amount;
-    _half(canvas, Rect.fromLTWH(reach - half, 0, half, size.y),
-        innerRight: true);
-    _half(canvas, Rect.fromLTWH(StageGeometry.width - reach, 0, half, size.y),
-        innerRight: false);
+    final reach = _halfWidth * amount;
+    _half(
+        canvas,
+        reach - _halfWidth,
+        _leftEdge,
+        const Rect.fromLTWH(
+            _halfWidth - _shadowWidth, 0, _shadowWidth, StageGeometry.height));
+    _half(canvas, StageGeometry.width - reach, _rightEdge,
+        const Rect.fromLTWH(0, 0, _shadowWidth, StageGeometry.height));
   }
 
-  /// One half in [rect]; its inner (leading) edge is on the right for the left half.
-  void _half(Canvas canvas, Rect rect, {required bool innerRight}) {
-    final stops = <double>[];
-    final colors = <Color>[];
-    for (var i = 0; i <= _folds * 2; i++) {
-      stops.add(i / (_folds * 2));
-      colors.add(i.isEven ? _dark : _light);
-    }
-    canvas.drawRect(
-        rect,
-        Paint()
-          ..shader =
-              ui.Gradient.linear(rect.topLeft, rect.topRight, colors, stops));
-    // A soft shadow along the leading edge, so the two halves read as cloth meeting.
-    const shadowWidth = 40.0;
-    final edge = innerRight
-        ? Rect.fromLTWH(rect.right - shadowWidth, 0, shadowWidth, rect.height)
-        : Rect.fromLTWH(rect.left, 0, shadowWidth, rect.height);
-    canvas.drawRect(
-        edge,
-        Paint()
-          ..shader = ui.Gradient.linear(
-            innerRight ? edge.topLeft : edge.topRight,
-            innerRight ? edge.topRight : edge.topLeft,
-            const [Color(0x00000000), _shadow],
-          ));
+  /// One half with its left edge at [left]; [edge] shades its leading edge in [edgeRect].
+  void _half(Canvas canvas, double left, Paint edge, Rect edgeRect) {
+    canvas
+      ..save()
+      ..translate(left, 0)
+      ..drawRect(
+          const Rect.fromLTWH(0, 0, _halfWidth, StageGeometry.height), _cloth)
+      ..drawRect(edgeRect, edge)
+      ..restore();
   }
 }

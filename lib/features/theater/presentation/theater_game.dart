@@ -35,7 +35,7 @@ class TheaterGame extends FlameGame implements StagePort {
   /// [scenes] tells the stage which backdrop images to decode before the show starts.
   TheaterGame({
     required List<CastMember> cast,
-    List<Scene> scenes = const [],
+    required List<Scene> scenes,
     required TheaterImages images,
   })  : _cast = {for (final member in cast) member.id: member},
         _backdrops = [
@@ -78,6 +78,7 @@ class TheaterGame extends FlameGame implements StagePort {
   StageActivity _activity = StageActivity.idle;
   double _progress = 0;
   bool Function()? _pauseTest;
+  var _removed = false;
   Completer<void>? _paused;
 
   /// The figures on stage, by role.
@@ -117,36 +118,51 @@ class TheaterGame extends FlameGame implements StagePort {
     await Future.wait([
       for (final figure in figures)
         _loadSprite(() => _images.figure(figure))
-            .then((sprite) => _sprites[figure] = sprite),
+            .then((sprite) => _keep(sprite, () => _sprites[figure] = sprite)),
       for (final drawing in drawings)
         _loadSprite(() => _images.drawing(drawing), maxSide: maxDrawingSide)
-            .then((sprite) => _drawings[drawing] = sprite),
+            .then((sprite) => _keep(sprite, () => _drawings[drawing] = sprite)),
     ]);
     _setViews([_view(Backdrop.paper)]);
+  }
+
+  /// Stores a decoded [sprite] through [store], unless the stage was removed meanwhile: then its
+  /// image is released at once (a close during loading must not leak decoded images).
+  void _keep(Sprite? sprite, void Function() store) {
+    if (_removed) {
+      sprite?.image.dispose();
+    } else {
+      store();
+    }
   }
 
   /// Decodes the image [bytes] gives, at most [maxSide] pixels on its longer side.
   Future<Sprite?> _loadSprite(Future<Uint8List?> Function() bytes,
       {int? maxSide}) async {
+    ui.ImageDescriptor? descriptor;
+    ui.Codec? codec;
     try {
       final data = await bytes();
       if (data == null) return null;
       if (maxSide == null) return Sprite(await decodeImageFromList(data));
       final buffer = await ui.ImmutableBuffer.fromUint8List(data);
-      final descriptor = await ui.ImageDescriptor.encoded(buffer);
-      buffer.dispose();
+      try {
+        descriptor = await ui.ImageDescriptor.encoded(buffer);
+      } finally {
+        buffer.dispose();
+      }
       final factor = math.min(
           1.0, maxSide / math.max(descriptor.width, descriptor.height));
-      final codec = await descriptor.instantiateCodec(
+      codec = await descriptor.instantiateCodec(
         targetWidth: math.max(1, (descriptor.width * factor).round()),
         targetHeight: math.max(1, (descriptor.height * factor).round()),
       );
-      final frame = await codec.getNextFrame();
-      codec.dispose();
-      descriptor.dispose();
-      return Sprite(frame.image);
+      return Sprite((await codec.getNextFrame()).image);
     } on Object {
       return null; // A missing or broken image shows the placeholder (or plain paper).
+    } finally {
+      codec?.dispose();
+      descriptor?.dispose();
     }
   }
 
@@ -312,7 +328,9 @@ class TheaterGame extends FlameGame implements StagePort {
       seconds: duration.inMicroseconds / Duration.microsecondsPerSecond,
       onProgress: (t) {
         onProgress(t);
-        _setActivity(t >= 1 ? StageActivity.idle : activity, t >= 1 ? 0 : t);
+        // Report the last frame too, so a pause test on the progress can't miss a short visual.
+        _setActivity(activity, t);
+        if (t >= 1) _setActivity(StageActivity.idle, 0);
       },
     );
     add(tween);
@@ -331,9 +349,14 @@ class TheaterGame extends FlameGame implements StagePort {
   }
 
   /// Pauses the engine as soon as [test] holds after an activity update (for screenshots of a
-  /// moment mid-transition); the Future completes then. The caller resumes the engine.
+  /// moment mid-transition); the Future completes then. The caller resumes the engine. A new call
+  /// replaces a pending one, whose Future then fails with a [StateError].
   @visibleForTesting
   Future<void> pauseWhen(bool Function() test) {
+    final pending = _paused;
+    if (_pauseTest != null && pending != null && !pending.isCompleted) {
+      pending.completeError(StateError('pauseWhen replaced'));
+    }
     _pauseTest = test;
     final paused = _paused = Completer<void>();
     return paused.future;
@@ -408,6 +431,7 @@ class TheaterGame extends FlameGame implements StagePort {
 
   @override
   void onRemove() {
+    _removed = true;
     // Release the decoded sprites (native memory) when the stage goes away.
     for (final sprite in [..._sprites.values, ..._drawings.values]) {
       sprite?.image.dispose();

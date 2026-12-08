@@ -423,6 +423,32 @@ void main() {
     expect(game.paused, isTrue);
     game.resumeEngine();
   });
+
+  testWithGame<TheaterGame>(
+      'a replaced pauseWhen fails, the new one pauses', sceneryGame,
+      (game) async {
+    Object? error;
+    game.pauseWhen(() => false).catchError((Object e) => error = e);
+    final paused = Tracked(game.pauseWhen(() => true));
+    await Future<void>.delayed(Duration.zero);
+    expect(error, isA<StateError>());
+    await game.beginScene(0, sceneWith('a'));
+    await Future<void>.delayed(Duration.zero);
+    expect(paused.done, isTrue);
+    game.resumeEngine();
+  });
+
+  test('images decoded after the stage was removed are released', () async {
+    final scene = sceneWith('m', backdrop: const ImageBackdrop(meadow));
+    final bytes = await pngBytes(40, 20);
+    final game = sceneryGame(MapImages({}, {meadow: bytes}), [scene]);
+    // Not loaded: removing it marks it removed before the decode would finish.
+    game.onRemove();
+    await game.onLoad();
+    await game.beginScene(0, scene);
+    game.update(0);
+    expect(game.views.single.drawingRect, isNull);
+  });
 }
 
 final Map<(int, int), Uint8List> _bytes = {};

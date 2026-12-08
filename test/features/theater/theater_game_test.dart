@@ -39,7 +39,7 @@ final cast = [
 ];
 
 TheaterGame newGame([TheaterImages? images]) =>
-    TheaterGame(cast: cast, images: images ?? MapImages());
+    TheaterGame(cast: cast, scenes: const [], images: images ?? MapImages());
 
 /// Advances the game clock by [duration] in 60 fps frames, letting completions run between them.
 Future<void> advance(TheaterGame game, Duration duration) async {
