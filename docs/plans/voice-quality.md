@@ -141,3 +141,5 @@ Approved by the owner: revision 1, 2026-12-08 ("option A straight into the batch
 - Pushed 0459b23; runs: CI 48176422858, Platform 48176422488; superseded runs on 21cea12 cancelled (CI 48175884643 by concurrency, Platform 48175884671 by hand).
 - CI 48176422858 green (checks). Waiting on Platform 48176422488.
 - Platform 48176422488 green (all six device jobs, voice_settings_test passed on iOS and Android phone and tablet; no reruns needed). Intent: merge PR #18 with a merge commit.
+- Merged PR #18 as e8cf3b7 (merge commit); remote branch deleted by GitHub; close-out on local `feat/figure-segmentation` from `main` e8cf3b7 with these notes cherry-picked; local `feat/voice-quality` deleted after checking only this plan file differed.
+- Done: merged 2026-12-09 (PR #18, e8cf3b7); pending manual acceptance on the owner's iPhone (German Premium voice used without a setting, picker and preview, slower tempo). Not to be resumed.
