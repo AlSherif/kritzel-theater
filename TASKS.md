@@ -26,6 +26,7 @@ the right milestone. Keep it short: one line per task.
 ## M0 Setup
 - [x] Public repo https://github.com/AlSherif/kritzel-theater: secret scanning + push protection, Dependabot, private vulnerability reporting, rulesets for `main` (required CI, admin bypass) and `cla-signatures`
 - [ ] Optional: issue and pull request templates (GitHub community profile)
+- [ ] Explore: direct commits of working states to `main` instead of PRs (today: ruleset requires CI, admin bypass)
 - [x] `flutter create --platforms android,ios .` in the existing scaffold (app id `app.kritzeltheater.kritzel_theater`)
 - [x] AGPL-3.0 `LICENSE` + SPDX headers (`scripts/check_spdx.py`)
 - [x] Lints (`analysis_options.yaml`, flutter_lints)
@@ -38,7 +39,7 @@ the right milestone. Keep it short: one line per task.
 - [ ] Update `BRAINSTORM.md` with the decisions from `FIRST_DRAFT.md`
 
 ## M1 Script + player (no AI)
-- [ ] Script model in `story_script` (cast, scenes, sealed timeline steps, media references) + validation (caps from Q8, role references)
+- [ ] Script model in `story_script` (cast, scenes, sealed timeline steps, media references) + validation (caps from Q8, role references) — [plan](docs/plans/script-model.md)
 - [ ] `Story` + sealed `StoryContent` (`ScriptedStory`) in `stories`; storage format v1 codec + JSON Schema + good/bad fixtures
 - [ ] Hand-written sample script with placeholder sprites
 - [ ] Flame player: enter/exit, move, bounce/wiggle/spin/flip/scale, scene change, captions
@@ -69,7 +70,15 @@ the right milestone. Keep it short: one line per task.
 - [ ] About screen with AGPL source link
 - [ ] TestFlight + Play internal testing for a few families
 
+## M6 Figure animation & transformation (after the research)
+- [ ] ADR: figure representation for animation (raster mesh, vector or hybrid), owner `drawings`
+- [ ] Find figure parts and joints (CV split, family marks joints, or LLM suggests parts with CV masks)
+- [ ] Mesh deformation in the player (`drawVertices`): squash/stretch, bend, limb swing
+- [ ] Transformation: "turns into" (cross-fade/puff effect first, morphing if the research supports it)
+- [ ] New timeline steps (poses, transform) in `story_script` + storage format version bump with migration + LLM format
+
 ## Evaluations (alongside, not blocking)
 - [ ] Cost-effectiveness of local / own-server models
 - [ ] Animated Drawings spike (limb animation)
+- [ ] Research figure animation & transformation: raster mesh deformation vs vectorization (VTracer) vs hybrid, licences, on-device performance on real drawings (FIRST_DRAFT brainstorm, 2026-12-08)
 - [ ] Video generation (parked)
