@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Bug report
+description: Something in the app doesn't work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Please don't attach photos of children, real names, or drawings you don't want to be public**: this repository is public.
+        Security problems go to [private vulnerability reporting](https://github.com/AlSherif/kritzel-theater/security/advisories/new), not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Tap …
+        3. See …
+  - type: input
+    id: device
+    attributes:
+      label: Device and system
+      placeholder: e.g. iPad (10th gen), iPadOS 26.1 / Pixel 7, Android 16
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version or commit
+  - type: dropdown
+    id: language
+    attributes:
+      label: App language
+      options: [German, English]
