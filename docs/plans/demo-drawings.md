@@ -94,3 +94,8 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
   fake time, and asserts the roles on stage use sprites, not placeholders (reason: keeps the test meaningful with real
   images); the obsolete "demo images are all missing" test was removed; stale comments in `sample_show.dart` and
   `integration_test/sample_show_test.dart` updated (comments only, the script is unchanged).
+- T2 done: `ci.yml` format step adds `integration_test/*.dart` and `test_driver/*.dart` (kept the `git ls-files` form so
+  the gitignored generated l10n stays out); `CLAUDE.md` format command; `TASKS.md` two M1 follow-ups ticked with plan
+  links; `docs/log.md`, `docs/plans/index.md` (M2 plans listed), `docs/modules/theater.md` (one sentence on the demo
+  drawings, reason: the module page names `DemoImages` in its diagram). Format check → exit 0; okf validator conformant
+  (1 known warning).
