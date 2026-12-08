@@ -270,3 +270,11 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   Platform run 47987441566 still running, ios-test (phone) green. Plan: watch it; if the run is green, do NOT push the
   notes commits (would restart the platform run), replace PR #4's body, merge with `--match-head-commit 6375f1c`, then
   carry the notes commits onto `feat/flame-player` (cherry-pick) and add the Done line there.
+- Platform run 47987441566 (6375f1c) finished: all jobs green except `ios-test (tablet)` (job 147211539901, iPad Pro
+  13-inch (M5), iOS 26.5): app_test passed (attempt 1); voice_test timed out on both attempts (720 s each, simulator
+  reset between). Drive logs: build ok, `simctl launch` ok (pid shown), then "Waiting for VM Service port" with no URL
+  until the kill ("The log reader failed unexpectedly") — the app starts paused, so no Dart (voice) code ran; same
+  signature as platform-ci's intermittent iPad launch hang (2 of 3 runs there). Voice outcome so far: iPhone, Android
+  phone and tablet: "voice line (en-US): spoken", "voice stop: line ended"; iPad: no result (launch hang).
+- Repair attempt 1 (diagnostic, no code change): intent `gh run rerun 47987441566 --failed` to test the intermittent
+  hypothesis on the same head.
