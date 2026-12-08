@@ -45,11 +45,11 @@ the right milestone. Keep it short: one line per task.
 - [x] Platform tests in GitHub Actions (iOS simulator + Android emulator, phone + tablet, screenshots, debug builds) — [plan](docs/plans/platform-ci.md)
 - [ ] Device toolchain on the owner's Mac (Xcode + CocoaPods; Android Studio later) and a first local simulator run
 - [ ] CI format check also covers `integration_test/` and `test_driver/` (`ci.yml` and the `CLAUDE.md` command list check only `lib` and `test`)
-- [ ] Hand-written sample script with placeholder sprites
-- [ ] Flame player: enter/exit, move, bounce/wiggle/spin/flip/scale, parallel (`together`) groups, scene change, captions
+- [x] Hand-written sample script with placeholder sprites — [plan](docs/plans/flame-player.md)
+- [x] Flame player: enter/exit, move, bounce/wiggle/spin/flip/scale, parallel (`together`) groups, scene change, captions — [plan](docs/plans/flame-player.md)
 - [ ] Player: backdrops (image, canvas with items), scene transitions (cut, fade, curtain, pan with carry-over), scrolling travel
 - [x] Timeline runner synced to `flutter_tts` (unit tests with a fake TTS) — [plan](docs/plans/timeline-runner.md)
-- [ ] Stage scales to phone + tablet (fixed aspect, letterbox)
+- [x] Stage scales to phone + tablet (fixed aspect, letterbox) — [plan](docs/plans/flame-player.md)
 
 ## M2 Capture & extract
 - [ ] Camera/gallery + paper crop
@@ -58,6 +58,7 @@ the right milestone. Keep it short: one line per task.
 - [ ] Save sprites to library (drift)
 - [ ] Backdrop from a whole scanned drawing (`DrawingRef` lookup in `drawings`)
 - [ ] Segmentation tests on `test/fixtures/drawings/`
+- [ ] Use the figure's recorded facing when placing sprites (theater assumes right-facing)
 
 ## M3 OpenRouter + classify
 - [ ] Connect OpenRouter (OAuth PKCE, paste-a-key fallback, secure storage)
