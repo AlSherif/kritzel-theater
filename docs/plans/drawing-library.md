@@ -176,3 +176,23 @@ pipeline. No force push, no push to `main`, no repo settings. Blocking questions
 Approved by the owner: revision 1, 2026-12-08 (batch approval of the M2 plans demo-drawings, drawing-library,
 drawing-capture, figure-segmentation, figure-review, backdrops-and-preview, including publishing the six real test
 drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch pipeline").
+
+## Execution notes (nonbinding)
+- Start 2026-12-08 on `feat/drawing-library` = `main` a0937f5 (PR #9 merge, newer than the baseline 7e5240e: it adds
+  only the demo drawings in `lib/app/demo/`, nothing this plan relies on) plus 5 notes-only commits for demo-drawings.
+  Pre-existing working-tree state: only the owner's untracked `samples/` (never staged). Next plan in the batch order on
+  `main` today: drawing-capture (PR #10 may change it to theater-hardening).
+- T1 done: `drift` 2.35.4, `path_provider` 2.1.6, `flutter_riverpod` 3.5.0 (with `riverpod` 3.5.0), dev `drift_dev`
+  2.35.3, `build_runner` 2.17.1; all MIT/BSD-3 (transitives: `sqlite3` 3.9.3 MIT, `jni`, `objective_c`, `hooks`,
+  `native_toolchain_c` BSD-3, `uuid` MIT via riverpod). **Deviation: `drift_flutter` not added.** Reason: drift_flutter
+  0.3.1 depends on the empty end-of-life stub `sqlcipher_flutter_libs 0.7.0+eol`, whose LICENSE (MIT + OpenSSL's
+  Apache-2.0 + SQLCipher's BSD-3) the licence checker reads as "Pixar" and "BSD-3-Clause-HP", so
+  `scripts/check_licenses.sh` fails; changing the checker would touch a hard-rule gate. drift_flutter is only a
+  convenience opener: the data layer opens the file with drift's own `NativeDatabase.createInBackground` (from
+  `package:drift/native.dart`) behind a `LazyDatabase` and sets `PRAGMA temp_store = MEMORY` (what drift_flutter's
+  temp-directory setup is for on Android). Licence check → exit 0. Note for F-Droid packaging (follow-up): `sqlite3` 3.x
+  downloads a hash-checked prebuilt SQLite in its build hook unless configured to compile from source. Domain types,
+  rules and the `DrawingLibrary` port in `lib/features/drawings/domain/`; 21 domain tests pass; boundaries 0 violations;
+  analyze clean. Decisions: names are cut (not rejected) at 40 code points (LLM names must still store); a figure made a
+  character from prop/scenery can speak by default like a new one; layout names use the same normalization; the port
+  takes layout fields in `saveLayout` (the library assigns id and creation time) and adds `layout(id)`.
