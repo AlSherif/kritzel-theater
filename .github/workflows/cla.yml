@@ -1,6 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Contributor License Agreement check (CLA Assistant Lite). Signatures are stored in this
 # repository on the `cla-signatures` branch. See CONTRIBUTING.md.
+#
+# Security: `pull_request_target` runs with write permissions and secrets, even for pull requests from forks.
+# This workflow is safe because it never checks out, builds or runs code from the pull request: it only reads
+# comments and writes signatures through the pinned CLA action. Keep it that way (no actions/checkout of the PR head,
+# no scripts from the PR). The trigger is allowed by an Actions policy scoped to this file (repository settings).
 name: CLA
 
 on:
