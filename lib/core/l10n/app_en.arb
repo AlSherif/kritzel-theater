@@ -3,5 +3,11 @@
   "appTitle": "Kritzel-Theater",
   "@appTitle": { "description": "App name, shown as window title and on the start screen." },
   "homeTagline": "Turn drawings into stories.",
-  "@homeTagline": { "description": "Short line under the app name on the start screen." }
+  "@homeTagline": { "description": "Short line under the app name on the start screen." },
+  "playSampleShow": "Play the sample show",
+  "@playSampleShow": { "description": "Big button on the start screen that plays the built-in sample show." },
+  "theaterReplay": "Play again",
+  "@theaterReplay": { "description": "Button at the end of a show that plays it again from the start." },
+  "theaterClose": "Close the theater",
+  "@theaterClose": { "description": "Tooltip and screen-reader label of the close button in the theater." }
 }
