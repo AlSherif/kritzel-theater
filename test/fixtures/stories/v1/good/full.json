@@ -1,0 +1,287 @@
+{
+  "format": "kritzel-theater.story",
+  "version": 1,
+  "story": {
+    "id": "s-full",
+    "title": "Der Fuchs und der Igel",
+    "language": "de",
+    "createdAt": "2026-12-08T10:00:00.000Z",
+    "updatedAt": "2026-12-08T10:05:30.250Z",
+    "tags": [
+      "fox",
+      "hedgehog"
+    ],
+    "content": {
+      "type": "scripted",
+      "script": {
+        "cast": [
+          {
+            "id": "fox",
+            "name": "Fuchs",
+            "figure": "f-fox",
+            "voice": {
+              "pitch": 1.0,
+              "speed": 1.0
+            }
+          },
+          {
+            "id": "hedgehog",
+            "name": "Igel",
+            "figure": "f-hedgehog",
+            "voice": {
+              "pitch": 0.8,
+              "speed": 0.5
+            }
+          }
+        ],
+        "scenes": [
+          {
+            "id": "meadow",
+            "transition": {
+              "type": "curtain",
+              "durationMs": 2000
+            },
+            "backdrop": {
+              "type": "image",
+              "drawing": "d-meadow"
+            },
+            "onStage": [
+              {
+                "role": "fox",
+                "at": {
+                  "x": 0.3,
+                  "y": 0.9
+                },
+                "facing": "right"
+              }
+            ],
+            "travel": null,
+            "timeline": [
+              {
+                "type": "say",
+                "speaker": {
+                  "type": "narrator"
+                },
+                "text": "Es war einmal ein Fuchs.",
+                "recording": null
+              },
+              {
+                "type": "enter",
+                "role": "hedgehog",
+                "to": {
+                  "x": 0.7,
+                  "y": 0.9
+                },
+                "from": "right",
+                "durationMs": 1500
+              },
+              {
+                "type": "say",
+                "speaker": {
+                  "type": "role",
+                  "role": "fox"
+                },
+                "text": "Hallo, Igel!",
+                "recording": "m-hello"
+              },
+              {
+                "type": "together",
+                "steps": [
+                  {
+                    "type": "move",
+                    "role": "fox",
+                    "to": {
+                      "x": 0.5,
+                      "y": 0.9
+                    },
+                    "durationMs": 1500
+                  },
+                  {
+                    "type": "bounce",
+                    "role": "hedgehog",
+                    "times": 2,
+                    "durationMs": 1000
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "village",
+            "transition": {
+              "type": "pan",
+              "toward": "left",
+              "durationMs": 2000
+            },
+            "backdrop": {
+              "type": "canvas",
+              "fill": {
+                "type": "gradient",
+                "top": "#FF87CEEB",
+                "bottom": "#FFFFFFFF"
+              },
+              "items": [
+                {
+                  "figure": "f-tree",
+                  "at": {
+                    "x": 0.2,
+                    "y": 0.8
+                  },
+                  "scale": 1.5,
+                  "facing": "right"
+                },
+                {
+                  "figure": "f-house",
+                  "at": {
+                    "x": 0.8,
+                    "y": 0.8
+                  },
+                  "scale": 1.0,
+                  "facing": "left"
+                }
+              ]
+            },
+            "onStage": [
+              {
+                "role": "fox",
+                "at": {
+                  "x": 0.3,
+                  "y": 0.9
+                },
+                "facing": "right"
+              },
+              {
+                "role": "hedgehog",
+                "at": {
+                  "x": 0.7,
+                  "y": 0.9
+                },
+                "facing": "left"
+              }
+            ],
+            "travel": null,
+            "timeline": [
+              {
+                "type": "spin",
+                "role": "hedgehog",
+                "turns": 1,
+                "durationMs": 1000
+              },
+              {
+                "type": "scale",
+                "role": "fox",
+                "factor": 1.5,
+                "durationMs": 500
+              },
+              {
+                "type": "wiggle",
+                "role": "fox",
+                "durationMs": 1000
+              },
+              {
+                "type": "flip",
+                "role": "hedgehog",
+                "durationMs": 300
+              },
+              {
+                "type": "wait",
+                "durationMs": 1000
+              },
+              {
+                "type": "exit",
+                "role": "hedgehog",
+                "toward": "right",
+                "durationMs": 1500
+              }
+            ]
+          },
+          {
+            "id": "woods",
+            "transition": {
+              "type": "fade",
+              "durationMs": 1000
+            },
+            "backdrop": {
+              "type": "canvas",
+              "fill": {
+                "type": "solid",
+                "color": "#FFFFF8E7"
+              },
+              "items": []
+            },
+            "onStage": [
+              {
+                "role": "fox",
+                "at": {
+                  "x": 0.3,
+                  "y": 0.9
+                },
+                "facing": "right"
+              }
+            ],
+            "travel": {
+              "tile": {
+                "type": "canvas",
+                "fill": {
+                  "type": "solid",
+                  "color": "#FF228B22"
+                },
+                "items": [
+                  {
+                    "figure": "f-bush",
+                    "at": {
+                      "x": 0.5,
+                      "y": 0.9
+                    },
+                    "scale": 1.0,
+                    "facing": "right"
+                  }
+                ]
+              },
+              "screens": 2,
+              "toward": "right",
+              "durationMs": 6000,
+              "during": [
+                {
+                  "type": "say",
+                  "speaker": {
+                    "type": "narrator"
+                  },
+                  "text": "Der Fuchs läuft in den Wald.",
+                  "recording": null
+                },
+                {
+                  "type": "bounce",
+                  "role": "fox",
+                  "times": 3,
+                  "durationMs": 1200
+                }
+              ]
+            },
+            "timeline": [
+              {
+                "type": "enter",
+                "role": "hedgehog",
+                "to": {
+                  "x": 0.7,
+                  "y": 0.9
+                },
+                "from": "left",
+                "durationMs": 1500
+              },
+              {
+                "type": "say",
+                "speaker": {
+                  "type": "role",
+                  "role": "hedgehog"
+                },
+                "text": "Warte auf mich!",
+                "recording": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "format": "kritzel-theater.story",
+  "version": 1,
+  "story": {
+    "id": "s-minimal",
+    "title": "Minimal",
+    "language": "en",
+    "createdAt": "2026-12-08T10:00:00.000Z",
+    "updatedAt": "2026-12-08T10:00:00.000Z",
+    "tags": [],
+    "content": {
+      "type": "scripted",
+      "script": {
+        "cast": [],
+        "scenes": [
+          {
+            "id": "only",
+            "transition": {
+              "type": "cut"
+            },
+            "backdrop": {
+              "type": "canvas",
+              "fill": {
+                "type": "solid",
+                "color": "#FFF"
+              },
+              "items": []
+            },
+            "onStage": [],
+            "travel": null,
+            "timeline": [
+              {
+                "type": "wait",
+                "durationMs": 1000
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
