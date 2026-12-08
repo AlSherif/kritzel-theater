@@ -37,10 +37,14 @@ the right milestone. Keep it short: one line per task.
 - [x] Fill in "Build & test" in `CLAUDE.md`
 - [x] README, CONTRIBUTING (CLA), SECURITY, CODE_OF_CONDUCT (Contributor Covenant 3.0), Dependabot, CLA workflow
 - [ ] Update `BRAINSTORM.md` with the decisions from `FIRST_DRAFT.md`
+- [ ] Owner: add the platform jobs as required status checks in the `main` ruleset
 
 ## M1 Script + player (no AI)
 - [x] Script model in `story_script` (cast, scenes, sealed timeline steps, media references) + validation (caps from Q8, role references) — [plan](docs/plans/script-model.md)
 - [x] `Story` + sealed `StoryContent` (`ScriptedStory`) in `stories`; storage format v1 codec + JSON Schema + good/bad fixtures — [plan](docs/plans/story-storage-format.md)
+- [x] Platform tests in GitHub Actions (iOS simulator + Android emulator, phone + tablet, screenshots, debug builds) — [plan](docs/plans/platform-ci.md)
+- [ ] Device toolchain on the owner's Mac (Xcode + CocoaPods; Android Studio later) and a first local simulator run
+- [ ] CI format check also covers `integration_test/` and `test_driver/` (`ci.yml` and the `CLAUDE.md` command list check only `lib` and `test`)
 - [ ] Hand-written sample script with placeholder sprites
 - [ ] Flame player: enter/exit, move, bounce/wiggle/spin/flip/scale, parallel (`together`) groups, scene change, captions
 - [ ] Player: backdrops (image, canvas with items), scene transitions (cut, fade, curtain, pan with carry-over), scrolling travel
