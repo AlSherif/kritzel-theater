@@ -150,3 +150,4 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   `sample-caption-en`). Docs: theater "Scenes" section + state diagram, log, TASKS ticked. Local gates: format, analyze,
   `flutter test` 213 passed, boundaries 0, SPDX 0, licences ok, okf conformant (1 known warning). Note: the meadow
   image backdrop shows plain paper in the sample (DemoImages has no drawing; sample unchanged per non-goals).
+- Intent: push `feat/player-scenery` to origin and open one PR to `main` (main Platform 48005474175: 5/6 jobs green, ios-test (tablet) still running).
