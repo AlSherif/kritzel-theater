@@ -152,3 +152,10 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   image backdrop shows plain paper in the sample (DemoImages has no drawing; sample unchanged per non-goals).
 - Intent: push `feat/player-scenery` to origin and open one PR to `main` (main Platform 48005474175: 5/6 jobs green, ios-test (tablet) still running).
 - Pushed dd5cbc2; PR #6 https://github.com/AlSherif/kritzel-theater/pull/6 (draft body). Runs: CI 48008106988, Platform 48008106921.
+- `/code-review` medium (7 findings: 1 important, 6 nits). Fixed: decode race after removal (important), decoder
+  disposal on failure, `scenes` required, curtain paints cached, last frame reported to `pauseWhen` + replaced
+  `pauseWhen` fails, `sceneryAt` limit 2 min. Not fixed: (a) integration test imports `theater_game.dart` — reason: the
+  module-boundary rule governs modules, tests already use theater internals and `check_boundaries.py` skips test dirs;
+  (b) memory/rendering of all pre-decoded drawings and off-screen travel views — reason: a story has at most 3 scenes
+  (≤ 6 backdrops), off-screen views are clipped draws; follow-up in TASKS candidates. Local gates: 215 passed.
+- Intent: push the fix commit (supersedes Platform 48008106921, CI 48008106988 green on dd5cbc2).
