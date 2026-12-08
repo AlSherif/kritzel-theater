@@ -17,6 +17,7 @@ import 'backdrop_component.dart';
 import 'curtain_component.dart';
 import 'figure_component.dart';
 import 'placeholder_sprite.dart';
+import 'scene_drawings.dart';
 import 'stage_geometry.dart';
 import 'stage_tween.dart';
 
@@ -31,19 +32,19 @@ enum StageActivity { idle, fade, curtain, pan, travel }
 /// travel moves them), the roles, the curtain, the paper veil of a fade. Scene transitions and the
 /// travel scroll behave as `story_script` documents them (see docs/modules/theater.md, "Scenes").
 /// Captions are not drawn here: [caption] feeds the Flutter caption overlay.
+///
+/// Images (see docs/modules/theater.md, "Image lifecycle"): the cast sprites are decoded before
+/// the show and kept until the stage goes away. The scenery images (backdrop drawings, canvas item
+/// figures outside the cast) are held per scene in [SceneDrawings]: the current scene's and the
+/// next one's (after the last scene: the first, for a replay).
 class TheaterGame extends FlameGame implements StagePort {
-  /// [scenes] tells the stage which backdrop images to decode before the show starts.
+  /// [scenes] tells the stage which scenery images to decode ahead of each scene.
   TheaterGame({
     required List<CastMember> cast,
     required List<Scene> scenes,
     required TheaterImages images,
   })  : _cast = {for (final member in cast) member.id: member},
-        _backdrops = [
-          for (final scene in scenes) ...[
-            scene.backdrop,
-            if (scene.travel case final travel?) travel.tile,
-          ],
-        ],
+        _scenes = List.unmodifiable(scenes),
         _images = images,
         super(
           camera: CameraComponent.withFixedResolution(
@@ -53,17 +54,21 @@ class TheaterGame extends FlameGame implements StagePort {
         );
 
   final Map<RoleId, CastMember> _cast;
-  final List<Backdrop> _backdrops;
+  final List<Scene> _scenes;
   final TheaterImages _images;
 
   /// Longest side a backdrop drawing is decoded at (pixels); larger drawings are scaled down.
   static const int maxDrawingSide = 2048;
 
+  /// How long (game time) a scene waits for its scenery images before it plays with paper for the
+  /// missing ones.
+  static const Duration sceneImageWait = Duration(milliseconds: 1500);
+
   /// The caption on screen; null = none. Disposed by the screen that owns the game.
   final ValueNotifier<Caption?> caption = ValueNotifier(null);
 
   final Map<FigureRef, Sprite?> _sprites = {};
-  final Map<DrawingRef, Sprite?> _drawings = {};
+  late final SceneDrawings _drawings = SceneDrawings(_decodeScenery);
   final Map<RoleId, FigureComponent> _onStage = {};
   final PositionComponent _scenery = PositionComponent(priority: -1);
   final List<BackdropComponent> _views = [];
@@ -84,8 +89,12 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The figures on stage, by role.
   Map<RoleId, FigureComponent> get figures => Map.unmodifiable(_onStage);
 
-  /// The backdrop views, back to front (one when no pan or travel moves the scenery).
+  /// The mounted backdrop views, back to front (one when no pan or travel moves the scenery).
   List<BackdropComponent> get views => List.unmodifiable(_views);
+
+  /// The scenery images held now (decoded or decoding).
+  @visibleForTesting
+  Set<SceneryImage> get heldSceneryImages => _drawings.held;
 
   /// How far the curtain is closed, 0..1.
   double get curtainClosed => _curtain.closed;
@@ -104,26 +113,68 @@ class TheaterGame extends FlameGame implements StagePort {
   Future<void> onLoad() async {
     camera.viewfinder.anchor = Anchor.topLeft;
     world.addAll([_scenery, _curtain, _veil]);
-    // Decode every image of the show before it starts, so scene changes never wait for images.
-    final figures = {
-      for (final member in _cast.values) member.figure,
-      for (final backdrop in _backdrops)
-        if (backdrop is CanvasBackdrop)
-          for (final item in backdrop.items) item.figure,
-    };
-    final drawings = {
-      for (final backdrop in _backdrops)
-        if (backdrop is ImageBackdrop) backdrop.drawing,
-    };
+    // The cast sprites and the first scene's images before the show starts; the second scene's
+    // images are decoded while the first one plays.
+    final first = _sceneryOf(_scenes.firstOrNull);
+    _drawings.request(first);
     await Future.wait([
-      for (final figure in figures)
+      for (final figure in {for (final member in _cast.values) member.figure})
         _loadSprite(() => _images.figure(figure))
             .then((sprite) => _keep(sprite, () => _sprites[figure] = sprite)),
-      for (final drawing in drawings)
-        _loadSprite(() => _images.drawing(drawing), maxSide: maxDrawingSide)
-            .then((sprite) => _keep(sprite, () => _drawings[drawing] = sprite)),
+      _drawings.ready(first),
     ]);
+    if (_scenes.isNotEmpty) _drawings.request(_sceneryOf(_sceneAfter(0)));
     _setViews([_view(Backdrop.paper)]);
+  }
+
+  /// The scenery images [scene] shows: its backdrop's and its travel tile's (drawings, and canvas
+  /// item figures that are not cast sprites).
+  Set<SceneryImage> _sceneryOf(Scene? scene) {
+    if (scene == null) return const {};
+    final cast = {for (final member in _cast.values) member.figure};
+    return {
+      for (final backdrop in [
+        scene.backdrop,
+        if (scene.travel case final travel?) travel.tile,
+      ])
+        ...switch (backdrop) {
+          ImageBackdrop(:final drawing) => [drawingImage(drawing)],
+          CanvasBackdrop(:final items) => [
+              for (final item in items)
+                if (!cast.contains(item.figure)) figureImage(item.figure),
+            ],
+        },
+    };
+  }
+
+  /// The scene after [index]; after the last one the first (a replay starts there).
+  Scene? _sceneAfter(int index) =>
+      _scenes.isEmpty ? null : _scenes[(index + 1) % _scenes.length];
+
+  Future<Sprite?> _decodeScenery(SceneryImage image) => image.drawing
+      ? _loadSprite(() => _images.drawing(DrawingRef(image.id)),
+          maxSide: maxDrawingSide)
+      : _loadSprite(() => _images.figure(FigureRef(image.id)));
+
+  /// Completes when [images] are decoded, or after [sceneImageWait] of game time.
+  Future<void> _awaitScenery(Set<SceneryImage> images) {
+    final timeout = Completer<void>();
+    final timer = TimerComponent(
+      period: sceneImageWait.inMicroseconds / Duration.microsecondsPerSecond,
+      removeOnFinish: true,
+      onTick: timeout.complete,
+    );
+    add(timer);
+    return Future.any([_drawings.ready(images), timeout.future])
+        .whenComplete(timer.removeFromParent);
+  }
+
+  @override
+  void updateTree(double dt) {
+    // Views removed in the last frame have left the tree now: their released images can go.
+    processLifecycleEvents();
+    _drawings.flushReleased();
+    super.updateTree(dt);
   }
 
   /// Stores a decoded [sprite] through [store], unless the stage was removed meanwhile: then its
@@ -167,9 +218,27 @@ class TheaterGame extends FlameGame implements StagePort {
   }
 
   @override
-  Future<void> beginScene(int index, Scene scene) async {
+  Future<void> beginScene(int index, Scene scene) {
+    final images = _sceneryOf(scene);
+    _drawings.request(images);
+    // Synchronous when the images are ready: the transition starts in this call.
+    if (_drawings.isReady(images)) return _playScene(index, scene, images);
+    return _awaitScenery(images).then((_) => _playScene(index, scene, images));
+  }
+
+  Future<void> _playScene(
+      int index, Scene scene, Set<SceneryImage> images) async {
     _scene = scene;
     _sceneIndex = index;
+    await _transition(scene);
+    // The old scene's views are gone: keep this scene's images and decode the next one's.
+    final next = _sceneryOf(index < _scenes.length ? _sceneAfter(index) : null);
+    _drawings
+      ..retain({...images, ...next})
+      ..request(next);
+  }
+
+  Future<void> _transition(Scene scene) async {
     switch (scene.transition) {
       case Cut():
         _switchTo(scene);
@@ -293,21 +362,41 @@ class TheaterGame extends FlameGame implements StagePort {
     final dir = travel.toward == StageSide.right ? 1.0 : -1.0;
     const width = StageGeometry.width;
     final screens = math.max(0, travel.screens);
-    final strip = [
-      for (var i = 0; i < screens; i++)
-        _view(travel.tile)..position.x = dir * i * width,
-      _view(_scene?.backdrop ?? Backdrop.paper)
-        ..position.x = dir * screens * width,
-    ];
-    _setViews(strip);
-    return _run(StageActivity.travel, travel.duration, (t) {
-      _scenery.position.x = -dir * screens * width * t;
-      if (t >= 1) {
-        for (final view in strip.take(screens)) {
+    // The strip: `screens` tiles, then the backdrop. A view is built and mounted only when it comes
+    // into sight (or is next to come), and unmounted once it has scrolled out.
+    final strip = List<BackdropComponent?>.filled(screens + 1, null);
+    BackdropComponent viewAt(int i) => strip[i] ??=
+        _view(i < screens ? travel.tile : _scene?.backdrop ?? Backdrop.paper)
+          ..position.x = dir * i * width;
+    void show(double scrolled) {
+      final inSight = [
+        for (var i = 0; i <= screens; i++)
+          if ((i * width - scrolled).abs() < width - 1e-6) i,
+      ];
+      final shown = {
+        ...inSight,
+        if (inSight.isNotEmpty && inSight.last < screens) inSight.last + 1,
+      };
+      for (final view in _views) {
+        if (!shown.any((i) => identical(strip[i], view))) {
           view.removeFromParent();
-          _views.remove(view);
         }
-        strip.last.position.x = 0;
+      }
+      _views
+        ..clear()
+        ..addAll([for (final i in shown.toList()..sort()) viewAt(i)]);
+      for (final view in _views) {
+        if (view.parent == null) _scenery.add(view);
+      }
+    }
+
+    _setViews(const []);
+    return _run(StageActivity.travel, travel.duration, (t) {
+      final scrolled = screens * width * t;
+      show(scrolled);
+      _scenery.position.x = -dir * scrolled;
+      if (t >= 1) {
+        _views.single.position.x = 0;
         _scenery.position.x = 0;
       }
     });
@@ -350,8 +439,8 @@ class TheaterGame extends FlameGame implements StagePort {
 
   /// Pauses the engine as soon as [test] holds after an activity update (for screenshots of a
   /// moment mid-transition); the Future completes then. The caller resumes the engine. A new call
-  /// replaces a pending one, whose Future then fails with a [StateError].
-  @visibleForTesting
+  /// replaces a pending one, whose Future then fails with a [StateError]. For tests (through
+  /// `TheaterProbe`).
   Future<void> pauseWhen(bool Function() test) {
     final pending = _paused;
     if (_pauseTest != null && pending != null && !pending.isCompleted) {
@@ -376,8 +465,9 @@ class TheaterGame extends FlameGame implements StagePort {
 
   BackdropComponent _view(Backdrop backdrop) => BackdropComponent(
         backdrop: backdrop,
-        figureSprite: (figure) => _sprites[figure],
-        drawingSprite: (drawing) => _drawings[drawing],
+        figureSprite: (figure) =>
+            _sprites[figure] ?? _drawings.sprite(figureImage(figure)),
+        drawingSprite: (drawing) => _drawings.sprite(drawingImage(drawing)),
       );
 
   @override
@@ -433,11 +523,11 @@ class TheaterGame extends FlameGame implements StagePort {
   void onRemove() {
     _removed = true;
     // Release the decoded sprites (native memory) when the stage goes away.
-    for (final sprite in [..._sprites.values, ..._drawings.values]) {
+    for (final sprite in _sprites.values) {
       sprite?.image.dispose();
     }
     _sprites.clear();
-    _drawings.clear();
+    _drawings.close();
     super.onRemove();
   }
 
