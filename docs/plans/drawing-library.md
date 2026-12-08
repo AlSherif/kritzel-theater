@@ -226,3 +226,6 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
   passed, analyze clean, format 0, boundaries 0, SPDX 0, build_runner output unchanged, okf conformant.
 - Intent: push `feat/drawing-library` to origin (first push; carries the 5 demo-drawings notes commits) and open one PR
   to `main`.
+- Pushed `d7a049a` (with `http.postBuffer`). PR #11 https://github.com/AlSherif/kritzel-theater/pull/11 opened (body
+  from pr-summary); runs CI 48084264408, Platform 48084264370, CLA 48084264453 (success). Next: wait for CI and Platform
+  green (iOS launch-hang only → `gh run rerun <id> --failed`), then merge with `--merge --match-head-commit d7a049a…`.
