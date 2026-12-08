@@ -1,0 +1,127 @@
+---
+type: Plan
+title: "Theater hardening: per-scene image memory, a public test probe, the iOS launch hang"
+description: The stage decodes backdrop drawings per scene instead of all up front and skips off-screen travel views; integration tests observe the stage through a small test probe exported by the theater barrel; the intermittent iOS simulator launch hang in CI is investigated to a documented root cause.
+tags: [plan, theater, ci, performance, m2]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T15:30:00Z }
+contract_version: 3
+plan_id: theater-hardening
+revision: 1
+mode: detailed
+baseline: 7e5240ef0f160863b9920721ce1540038281b53c
+---
+# Theater hardening: per-scene image memory, a public test probe, the iOS launch hang
+
+Ticket: none. TASKS.md, M1 follow-ups: "Theater memory: decode drawings per scene …", "Theater test hook
+(`@visibleForTesting`) through the barrel …", "Root cause of the intermittent iOS simulator launch hang in CI". Added
+to the M2 batch by the owner on 2026-12-08 ("as soon as possible"); its place in the order is in CLAUDE.md "Current
+batch". Executed under the CLAUDE.md "Batch pipeline". Mode **detailed**: it changes the stage's image lifecycle, adds
+a (test-only) public interface to `theater`, and touches the shared CI runner. The baseline is `main` when this starts.
+
+## Outcome and scope
+- **Outcome:** a show with several large family drawings keeps at most two scenes' drawings decoded; travel strips
+  render only the views in sight; integration tests no longer import `theater/presentation/theater_game.dart`; the
+  iOS launch hang has a documented cause (and a fix if one is within the runner or workflow).
+- **Acceptance:** tests below; `platform.yml` green; the hang findings in `docs/log.md` and the PR.
+- **Non-goals:** no change to the script model, the runner semantics, the stage geometry or the visuals.
+
+## Repository and architecture
+- `lib/features/theater/presentation/theater_game.dart`: `onLoad` decodes every cast sprite (`_sprites`) and every
+  backdrop drawing of all scenes (`_drawings`, long side capped) before the show; sprites are released on removal;
+  test getters (`views`, `curtainClosed`, `veilOpacity`, `activity`, `activityProgress`, `sceneIndex`) and
+  `@visibleForTesting pauseWhen` are used by `integration_test/sample_show_test.dart` through a direct import.
+- `TheaterScreen({script, language, images, voice})` in `theater_screen.dart`; barrel `lib/features/theater/theater.dart`.
+- CI runner `.github/scripts/run_integration_tests.sh` (launch-hang guard: no "VM Service URL" within 120 s → kill,
+  simulator reset, retry up to 2); drive logs in the `drive-logs-*` artifacts. Earlier evidence: after "Waiting for VM
+  Service port" the log ends with "The log reader failed unexpectedly"; the app starts paused, so no Dart code runs.
+
+### Behavior (binding)
+- **Per-scene drawings:** cast sprites stay decoded for the whole show (small). Backdrop drawings (image backdrops,
+  canvas item figures, travel tiles) are decoded for the current scene and prefetched for the next one while the
+  current one plays; drawings no scene from the current one onward needs are released (`Image.dispose`). Before the
+  first scene, `onLoad` decodes scene 1 and starts scene 2. `beginScene(i)` waits for scene i's drawings at most
+  1.5 s, then plays with paper for any still missing (it never stalls the show). Replay starts the cycle again.
+- **Off-screen travel views:** during a travel only the strip views that intersect the stage (plus one ahead) are
+  rendered; the others are not mounted (or not rendered) until they come into view.
+- **Test probe:** `abstract interface class TheaterProbe` (exported from the barrel, annotated
+  `@visibleForTesting`) with read-only `sceneIndex`, `activity`, `activityProgress`, `curtainClosed`, `veilOpacity`,
+  plus `pauseWhen(bool Function(TheaterProbe) condition)`. `TheaterScreen` gets an optional
+  `@visibleForTesting void Function(TheaterProbe probe)? onProbe`, called once the stage is loaded. Widget and
+  integration tests use the probe instead of importing presentation files of `theater`; Flame unit tests inside
+  `test/features/theater/` may keep using the game directly.
+- **iOS hang investigation (time-boxed):** at most **three** CI experiments, each a commit to this branch:
+  1. capture evidence on every launch hang: simulator logs for the app around the hang (`xcrun simctl spawn <udid>
+     log show --last 3m` filtered to the Runner process and to `flutter`), whether the app process is running
+     (`xcrun simctl spawn <udid> launchctl list` or equivalent), into the `drive-logs-*` artifact;
+  2. and 3. test the most likely cause the evidence points to (for example the log reader dying while the VM service
+     is up; launching with an explicit VM service port; waiting for the simulator to settle after boot) and keep what
+     lowers the hang rate across the platform runs of this branch.
+
+  Success is a documented cause with evidence. A fix is kept only if it stays in the runner script or the workflow and
+  doesn't weaken the "a failing test is never retried" rule; otherwise the guard stays as it is.
+
+### Diagram
+```mermaid
+sequenceDiagram
+  participant R as TimelineRunner
+  participant G as TheaterGame (changed)
+  participant C as drawing cache (new)
+  G->>C: onLoad: decode scene 1, prefetch scene 2
+  R->>G: beginScene(1)
+  G->>C: wait for scene 1 (≤ 1.5 s)
+  G->>C: prefetch scene 2, release unused
+  R->>G: beginScene(2)
+  G->>C: wait for scene 2, prefetch scene 3, release scene 1 drawings
+```
+Copied (unmarked) into `docs/modules/theater.md` in T4.
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| Memory window | current + next scene | Prefetch hides decode time; a story has at most 3 scenes, but family drawings are up to 2048 px each | planner |
+| Missing drawing at scene start | wait ≤ 1.5 s, then paper | The show must not stall; paper is the existing fallback | planner |
+| Test access | `TheaterProbe` via `onProbe`, `@visibleForTesting` | Keeps `presentation/` private to the module; no production caller | owner follow-up, planner |
+| Hang work | three experiments, cause documented | Each experiment costs a ~35-minute run; the guard already keeps CI green | planner |
+
+## Tasks
+### T1 — Per-scene drawings and travel views
+- Paths: `lib/features/theater/presentation/` (new drawing cache, `theater_game.dart`, travel/backdrop components).
+- Tests in `test/features/theater/`: with a 3-scene script and counting fake images, at most two scenes' drawings are
+  decoded at any time and released ones are disposed; scene 2 is ready when it begins (prefetch); a slow image (never
+  completes) gives paper after 1.5 s of game time and the show continues; replay decodes again; during a travel only
+  views in sight (plus one) are rendered.
+- Check: `flutter test test/features/theater` → all pass.
+
+### T2 — Test probe
+- Paths: `lib/features/theater/presentation/theater_probe.dart` (or inside `theater_game.dart`), `theater_screen.dart`,
+  barrel; `integration_test/sample_show_test.dart` and any widget tests outside `test/features/theater/` switch to the
+  probe.
+- Check: `grep -rn "theater/presentation" integration_test test/app` → no matches; `flutter test` → all pass.
+
+### T3 — iOS launch hang
+- Paths: `.github/scripts/run_integration_tests.sh`, `.github/workflows/platform.yml` (only what the experiments need).
+- Record each experiment (what changed, runs, hang count, evidence) in the execution notes as it finishes.
+- Check: the runner's local fake-`flutter` test cases (as earlier plans did) still pass; `platform.yml` green.
+
+### T4 — Docs
+- `docs/modules/theater.md` (image lifecycle with the diagram, the probe), `docs/log.md` (hang findings),
+  architecture §11 (the voice-and-sync and CI notes if affected), `TASKS.md` (tick the three lines, link this plan).
+
+### T5 — Delivery (batch pipeline)
+Branch `feat/theater-hardening` (prepared by the previous close-out, or from `main`). CLAUDE.md batch pipeline;
+close-out onto the next plan's branch in the batch order.
+
+## Verification
+Local gates; `ci.yml` and `platform.yml` green; the sample show screenshots unchanged in content; hang findings in the
+PR. Manual (owner, pending): the sample show on a real device still plays smoothly through all scenes.
+
+## Authority
+Edits to the paths in T1–T4 and adjacent tests; the checks above. Agreed extensions (owner, 2026-12-08, added to the
+M2 batch): **no dependency changes**; **external runs:** GitHub Actions runs on this branch and PR (including the up
+to three experiment runs), `gh run download` and job-log reads; **VCS and remote:** branch `feat/theater-hardening`,
+commits, push, one PR to `main`, CI status reads, merge with a merge commit after green CI, local branch deletion,
+`main` pull, prune, creating the next plan's local branch for the close-out; **judgement** as in the CLAUDE.md batch
+pipeline. No force push, no push to `main`, no repo settings. Blocking questions: none.
+
+## Review
+Approved by the owner: revision 1, 2026-12-08 (added to the M2 batch; executed under the CLAUDE.md "Batch pipeline").
