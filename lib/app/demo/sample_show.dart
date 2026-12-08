@@ -13,7 +13,8 @@ StoryScript sampleShow(String languageCode) {
   const fox = RoleId('fox');
   const hedgehog = RoleId('hedgehog');
   const owl = RoleId('owl');
-  const ground = 0.85;
+  // Foot line above the caption band.
+  const ground = 0.78;
   final forest = CanvasBackdrop(
     fill: const GradientFill(topArgb: 0xFF24452F, bottomArgb: 0xFF5C8A4E),
     items: const [
