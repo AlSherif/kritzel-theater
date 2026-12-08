@@ -11,9 +11,10 @@
 #   paused and never connects). The attempt is killed at once and retried up to $LAUNCH_RETRIES times
 #   (default 2).
 # - Attempt timeout ($ATTEMPT_TIMEOUT seconds, default 900): no result at all. Retried once per file.
-# Retries happen only if $DEVICE_RESET is set (that command restarts the device first), and only while the
-# attempt plus a reset still fit into $TIME_BUDGET seconds since the script started (unset = no limit), so the
-# step limit never cuts a run off before the summary. Every hang, retry and skipped retry is written to
+# Retries happen only if $DEVICE_RESET is set (that command restarts the device first). With $TIME_BUDGET
+# (seconds since the script started; unset = no limit) a file's first attempt starts only if it fits, and a
+# retry only if it fits together with a reset (a file that doesn't fit is reported as skipped and fails), so a
+# step limit above the budget never cuts a run off before the summary. Every hang, retry and skipped retry is written to
 # results.txt (shown in the job summary) and as a workflow warning or error.
 # Usage: run_integration_tests.sh <device-id> <screenshot-dir>
 set -euo pipefail
@@ -49,7 +50,11 @@ run_bounded() {
       ps -A -o pid,pgid,etime,command | awk -v g="$pid" 'NR == 1 || $2 == g'
     } >> "$log" 2>&1
     kill -TERM -- "-$pid" 2>/dev/null || true
-    sleep 15
+    # Up to 15 s for a clean exit, then force.
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+      kill -0 -- "-$pid" 2>/dev/null || return 0
+      sleep 1
+    done
     kill -KILL -- "-$pid" 2>/dev/null || true
   }
   (
@@ -109,6 +114,12 @@ for file in "${files[@]}"; do
   attempt=1
   launch_hangs=0
   timeouts=0
+  if [ -n "$time_budget" ] && [ $((SECONDS + attempt_timeout)) -gt "$time_budget" ]; then
+    echo "skipped $file: an attempt would not fit into the time budget (${SECONDS}s of ${time_budget}s used)" >> "$results"
+    echo "::error file=$file::integration test skipped on $device: an attempt would not fit into the time budget (${SECONDS}s of ${time_budget}s used)"
+    status=1
+    continue
+  fi
   while :; do
     log="$log_dir/$name-attempt$attempt.log"
     echo "::group::flutter drive $file (attempt $attempt, log $log)"

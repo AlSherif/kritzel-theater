@@ -56,8 +56,8 @@ jobs:
       # Hang guards (the iPad app intermittently starts paused and never publishes its VM Service URL, so no Dart
       # runs): a launch without a "VM Service URL" line within LAUNCH_TIMEOUT is killed and retried up to twice
       # after a simulator reset; an attempt without any result after ATTEMPT_TIMEOUT is retried once. A failing
-      # test is never retried. Retries only start while they still fit into TIME_BUDGET (a few minutes under
-      # the step limit), so the summary is always written. Hangs and retries are listed in the job summary;
+      # test is never retried. An attempt (first or retry) only starts while it still fits into TIME_BUDGET (a few
+      # minutes under the step limit; a file that doesn't fit fails as skipped), so the summary is always written. Hangs and retries are listed in the job summary;
       # verbose drive logs are an artifact. Normal run: about 3 to 5 min per test file.
       - name: Integration tests
         id: tests
