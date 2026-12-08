@@ -1,0 +1,162 @@
+---
+type: Plan
+title: "Platform tests in GitHub Actions: iOS simulator and Android emulator"
+description: Integration tests with screenshots on an iOS simulator and an Android emulator (phone and tablet each) plus iOS-simulator and Android debug builds as artifacts, in a GitHub Actions workflow next to ci.yml.
+tags: [plan, ci, integration-test, ios, android, m1]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T17:00:00Z }
+contract_version: 3
+plan_id: platform-ci
+revision: 1
+mode: detailed
+baseline: d031f1eb43c75aca689cad48609377511d67b181
+---
+# Platform tests in GitHub Actions: iOS simulator and Android emulator
+
+Ticket: none. New M1 task (owner, 2026-12-08: "everything is tested, the UI too, on Android and iOS; use GitHub for
+platform tests and everything it offers"; see the CLAUDE.md "Targets" and "Build & test" rules). Batch plan 1 of 4
+(then [timeline-runner](timeline-runner.md), [flame-player](flame-player.md), [player-scenery](player-scenery.md)).
+Executed under the CLAUDE.md "Batch pipeline" rule. Mode **detailed**: new CI workflow on external runners, a new
+dev dependency, and every later plan relies on it. It is also the fastest path to the app running on a simulator: the
+owner's local Xcode is not installed yet, the GitHub macOS runner has it.
+
+## Outcome and scope
+- **Outcome:** every PR and every push to `main` runs `.github/workflows/platform.yml`: integration tests of the app on
+  an iOS simulator and an Android emulator, each as phone and tablet, with screenshots uploaded as artifacts and a job
+  summary; plus an Android debug APK (installable on a phone) and an iOS simulator app as artifacts. Today's flow is the
+  start screen in English and German; later plans add their flows to `integration_test/`.
+- **Acceptance:** the workflow is green on the PR with 4 test jobs (iOS phone, iOS tablet, Android phone, Android
+  tablet) and 2 build jobs; artifacts are downloadable; all project gates pass.
+- **Non-goals:** no signing, no TestFlight or Play upload (M5); no paid runners; no ruleset change (owner step, see
+  *Authority*); no golden-image comparisons (fonts differ per platform; screenshots are for people).
+
+## Repository and architecture
+- Existing CI: `.github/workflows/ci.yml` (ubuntu, Flutter 3.50.2 via `subosito/flutter-action` pinned by SHA,
+  `cache: true`, `permissions: contents: read`, concurrency per ref); keep it unchanged. Dependabot already updates
+  `github-actions` weekly (`.github/dependabot.yml`), so new actions get updates.
+- App entry `lib/main.dart` → `KritzelTheaterApp` (`lib/app/app.dart`): start screen with `appTitle` and `homeTagline`
+  (l10n, `lib/core/l10n/app_*.arb`). Platforms: `android/`, `ios/` (app id `app.kritzeltheater.kritzel_theater`).
+- The repo is public (Q13): standard GitHub-hosted runners, macOS included, are free; no cost.
+- `scripts/check_spdx.py` decides which files need SPDX headers; new Dart and YAML files get the header like `ci.yml`.
+
+### Tests and driver (binding)
+- Dev dependency `integration_test: {sdk: flutter}` (part of the Flutter SDK, BSD-3-Clause).
+- `integration_test/app_test.dart`: starts the real app (`app.main()` or `KritzelTheaterApp`) with the locale forced to
+  `en`, then `de`; checks title and tagline text from l10n; takes a screenshot per locale named
+  `<flow>-<locale>` (Android needs `convertFlutterSurfaceToImage()` before the first screenshot).
+- `test_driver/integration_test.dart`: `integrationDriver(onScreenshot: …)` writes PNGs to
+  `build/screenshots/<device>/<name>.png` so CI can upload them.
+- Run command per device: `flutter drive --driver=test_driver/integration_test.dart
+  --target=integration_test/app_test.dart -d <device-id>` (one target file per flow later; the workflow runs every
+  file in `integration_test/`).
+
+### Workflow `.github/workflows/platform.yml` (binding shape)
+- Triggers: `pull_request`, `push` to `main`, `workflow_dispatch`. `permissions: contents: read`. Concurrency per ref
+  with cancel-in-progress. Flutter 3.50.2 with cache, as in `ci.yml`. Every third-party action pinned by commit SHA with
+  a version comment; licences of actions used must be permissive (record them in the PR).
+- **ios-test** (`macos-latest`), matrix `device: [phone, tablet]`: pick an available iPhone and iPad simulator from
+  `xcrun simctl list devices available -j` (newest runtime; don't hard-code names that change per Xcode), boot it, run
+  every integration test file with `flutter drive`, upload `build/screenshots/` as artifact
+  `screenshots-ios-<device>`, write a job summary (device, runtime, test files, result).
+- **android-test** (`ubuntu-latest`, KVM enabled via the udev rule GitHub documents), matrix
+  `device: [phone, tablet]` with emulator profiles (e.g. `pixel_7`, `pixel_tablet`), one API level (34 or newer
+  available `google_apis` x86_64 image), using `reactivecircus/android-emulator-runner` (Apache-2.0) with AVD caching;
+  run every integration test file; upload `screenshots-android-<device>`; job summary.
+- **ios-build** (`macos-latest`): `flutter build ios --simulator --debug`; upload `Runner.app` (zipped) as
+  `kritzel-theater-ios-simulator`. **android-build** (`ubuntu-latest`, Java 17 via `actions/setup-java`):
+  `flutter build apk --debug`; upload `app-debug.apk` as `kritzel-theater-android-debug`. Artifact retention 14 days.
+- Job names stable (`ios-test (phone)` …) so the owner can mark them as required checks.
+
+### Diagram
+```mermaid
+flowchart LR
+  pr["pull_request / push main"] --> ci["ci.yml (unchanged)"]
+  pr --> plat["platform.yml"]:::new
+  plat --> iost["ios-test: phone, tablet (macOS, simulator)"]:::new
+  plat --> andt["android-test: phone, tablet (Linux, emulator, KVM)"]:::new
+  plat --> iosb["ios-build: simulator app"]:::new
+  plat --> andb["android-build: debug APK"]:::new
+  iost --> art[("artifacts: screenshots, APK, simulator app, job summaries")]
+  andt --> art
+  iosb --> art
+  andb --> art
+  classDef new fill:#d4f8d4,stroke:#2e7d32
+```
+Green = new. No module or app-architecture change; level-1 diagram unchanged. The CI/test setup is documented in the
+architecture §8 (crosscutting) in T4.
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| Platform tests first in the batch | This plan before the player plans | Every later UI change is then tested on both platforms in CI; the simulator run doesn't wait for local Xcode | owner rule, planner order |
+| Test tool | `integration_test` + `flutter drive` (SDK) | Official, free, no extra service; Patrol/Firebase Test Lab rejected (extra dependency or Google service, F-Droid rule) | planner |
+| Devices | phone + tablet per platform, one OS version each | Matches the phone + tablet target; more OS versions later if needed (cost: minutes only) | planner |
+| Screenshots | Uploaded artifacts, no golden comparison | Human review in the PR; goldens across platforms are flaky | planner |
+| Builds as artifacts | Debug APK + simulator app on every run | The owner can install the APK on an Android phone at once; the simulator app runs on any Mac with Xcode | planner |
+| Ruleset | Owner adds the new jobs as required checks after the first green run | Repo settings are the owner's step (hard-stop list) | CLAUDE.md |
+
+## Tasks
+### T1 — Integration test and driver
+- `flutter pub add --dev "integration_test:{sdk: flutter}"` (or the equivalent pubspec edit + `flutter pub get`); no
+  existing version may change.
+- Paths: `pubspec.yaml`, `pubspec.lock`, `integration_test/app_test.dart`, `test_driver/integration_test.dart` (new,
+  SPDX header). If the analyzer or boundary/SPDX scripts need to know about the new folders, adjust
+  `analysis_options.yaml` or the scripts minimally and record it.
+- Check: `flutter analyze` → no issues; `dart format` clean. (Local device run only if a simulator is available.)
+
+### T2 — Workflow
+- Paths: `.github/workflows/platform.yml` (new), helper scripts under `.github/scripts/` if needed (e.g. simulator
+  picker), SPDX headers.
+- Check: `actionlint` is not installed: validate YAML by parsing it (`python3 -c "import yaml…"` with `.venv`) and by
+  the real run on the PR.
+
+### T3 — Tasks and docs
+- `TASKS.md` under M1, above the player tasks: a ticked line "Platform tests in GitHub Actions (iOS simulator +
+  Android emulator, phone + tablet, screenshots, debug builds)" linking this plan, and "- [ ] Device toolchain
+  on the owner's Mac (Xcode + CocoaPods; Android Studio later) and a first local simulator run". Under M0 add "- [ ]
+  Owner: add the platform jobs as required status checks in the `main` ruleset".
+- `docs/architecture/architecture.md` §8: one bullet "Testing" (unit, widget at phone/tablet sizes, integration tests
+  on iOS simulator and Android emulator in `platform.yml`; screenshots and debug builds as artifacts); `generated`.
+- `docs/plans/index.md`: add the four batch plans. `docs/log.md`: dated entry.
+- `README.md`: if it has a development or CI section, one line on where to download the debug APK and screenshots
+  (the PR's or run's artifacts).
+- Check: okf validator conformant, no new warnings.
+
+### T4 — Delivery (batch pipeline)
+- Branch `ci/platform-tests` from current `main`. **First commit**, staged by path, before anything else:
+  `docs: add M1 plans and testing and batch pipeline rules` with `CLAUDE.md` (owner-approved working-tree edits) and
+  the four plan files `docs/plans/platform-ci.md`, `timeline-runner.md`, `flame-player.md`, `player-scenery.md`.
+- Commits: `build(deps): add integration_test`, `test: add app integration test with screenshots`,
+  `ci: add iOS and Android platform tests and debug builds`, `docs: …`, final execution-notes commit.
+- Push early: the workflow can only be verified on GitHub. Repair failing CI runs with further commits on the branch
+  (up to three materially different attempts per failure, then stop and report).
+- Then the CLAUDE.md batch pipeline: local gates, `/code-review` at medium effort, PR to `main`
+  (`GH_CONFIG_DIR="$HOME/.config/gh-private"`; `gh api user --jq .login` = `AlSherif`; description via `pr-summary` plus
+  "Decisions and answered questions", links to the run's artifacts, and the owner step "add required checks"), wait
+  for **both** workflows green (`gh pr checks <n> --watch`), merge with a merge commit
+  (`gh pr merge <n> --merge --match-head-commit <sha>`), `git switch main`, `git pull --ff-only`,
+  `git branch -d ci/platform-tests`, `git fetch --prune`.
+
+## Verification
+Local, repository root (CLAUDE.local.md PATH): `dart format --output=none --set-exit-if-changed lib test integration_test test_driver`,
+`flutter analyze`, `flutter test`, `python3 scripts/check_boundaries.py`, `python3 scripts/check_spdx.py`,
+`scripts/check_licenses.sh`, okf validator. On GitHub: `ci.yml` and `platform.yml` green on the PR, 4 test jobs and 2
+build jobs, artifacts present (download one screenshot and the APK with `gh run download` to confirm they're real).
+Deferred (owner): install the debug APK on an Android phone; run the simulator app locally once Xcode is installed;
+add required checks.
+
+## Authority
+Edits to the paths in T1–T3; the checks above. Agreed extensions (owner, 2026-12-08, CLAUDE.md "Batch pipeline" and
+"Build & test"):
+- **Dependency:** `integration_test` (Flutter SDK) as dev dependency, with the pubspec/lockfile change.
+- **External runs:** GitHub Actions runs on standard (free) runners triggered by this branch and PR; downloading the
+  run's artifacts with `gh run download` for verification. No paid runners.
+- **VCS and remote:** branch `ci/platform-tests`, commits, pushes of that branch, one PR to `main`, CI status reads,
+  merge with a merge commit after green CI, local branch deletion, `main` pull, prune.
+- **Judgement:** adapt and resolve open questions, record them in the execution notes and the PR; stop only for the
+  CLAUDE.md hard-stop list (ruleset changes stay with the owner).
+
+No force push, no push to `main`, no change to repo settings or secrets. Blocking questions: none.
+
+## Review
+Approved by the owner: revision 1, 2026-12-08 (batch approval with platform-ci, timeline-runner, flame-player,
+player-scenery; executed under the CLAUDE.md "Batch pipeline").
