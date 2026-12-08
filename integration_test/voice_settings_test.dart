@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:kritzel_theater/app/app.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/theater/data/voice_catalog.dart';
+import 'package:kritzel_theater/features/theater/data/voice_preferences.dart';
+import 'package:kritzel_theater/features/theater/domain/voice_choice.dart';
+import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The voice settings on a real device (iOS simulator, Android emulator), in English: open them
+/// from the start screen, see the voice lists, pick the slower tempo, go back and play the sample
+/// show to its end with that tempo (with the device voice, or timed captions when the device has
+/// none). Screenshot `voice-settings-en`. The device's local voices per language and the
+/// automatic choice go into the job summary.
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // The Flame stage animates continuously: show every frame, not only pumped ones.
+  binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+
+  final summary = <String>[];
+  void report(String line) {
+    summary.add(line);
+    binding.reportData = {...?binding.reportData, 'summary': summary};
+  }
+
+  testWidgets('picks the slower tempo and plays the sample show with it',
+      (tester) async {
+    const locale = Locale('en');
+    tester.platformDispatcher.localesTestValue = [locale];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final l10n = lookupAppLocalizations(locale);
+    // Leave the device as other tests expect it: automatic voices, normal tempo.
+    addTearDown(() => VoicePreferences().setTempo(Tempo.normal));
+
+    // What the device offers (read before the screen, which brings its own engine).
+    final voices = await VoiceCatalog(FlutterTts()).voices();
+    for (final tag in const ['de-DE', 'en-US']) {
+      final local = localVoicesFor(voices, tag);
+      report('voices $tag: ${local.length} local, '
+          'automatic: ${chooseVoice(voices, tag) ?? 'platform default'}');
+    }
+    report('network voices hidden: ${voices.where((v) => !v.isLocal).length}');
+
+    // Android can only capture the Flutter surface after converting it to an image; once per
+    // test (a no-op on iOS). Never pumpAndSettle while the stage runs: it never settles.
+    await binding.convertFlutterSurfaceToImage();
+
+    /// Pumps live frames until [found] is true; fails after [limit].
+    Future<Duration> waitFor(String what, bool Function() found,
+        {Duration limit = const Duration(minutes: 4)}) async {
+      final clock = Stopwatch()..start();
+      while (!found()) {
+        if (clock.elapsed > limit) fail('$what: not within $limit');
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      return clock.elapsed;
+    }
+
+    bool shows(Finder finder) => finder.evaluate().isNotEmpty;
+
+    await tester.pumpWidget(const KritzelTheaterApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('settings')));
+    await waitFor('voice settings',
+        () => shows(find.byKey(const ValueKey('voiceSettingsList'))),
+        limit: const Duration(seconds: 30));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.voiceAutomatic), findsNWidgets(2));
+
+    await tester.tap(find.byKey(const ValueKey('tempo-slower')));
+    await tester.pumpAndSettle();
+    expect(await VoicePreferences().tempo(), Tempo.slower);
+    await tester.pump();
+    await binding.takeScreenshot('voice-settings-${locale.languageCode}');
+    report('tempo set to slower');
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.playSampleShow));
+    await waitFor('theater', () => shows(find.byType(TheaterScreen)),
+        limit: const Duration(seconds: 10));
+    final toEnd = await waitFor(
+        'replay button', () => shows(find.byKey(const ValueKey('replay'))));
+    report(
+        'sample show with the slower tempo ended after ${toEnd.inSeconds} s');
+
+    await tester.tap(find.byKey(const ValueKey('close')));
+    await waitFor('start screen', () => !shows(find.byType(TheaterScreen)),
+        limit: const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.playSampleShow), findsOneWidget);
+  });
+}
