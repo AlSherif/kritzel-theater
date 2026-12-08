@@ -233,6 +233,23 @@ may also come from a bundled library or be AI-generated, each allowed or disallo
     kid-safety check. Generate from a text description (theme + style) only, so no drawing is uploaded for it; off by
     default, parent-gated, cost shown. Evaluate first (was "AI backgrounds" under Later).
 
+### Several drawings, backdrop sets and touching figures (requirement, 2026-12-08)
+Owner decisions:
+- **A story can use several drawings.** Figures and background elements from all scanned drawings live in the library;
+  a story picks from any of them (M2 scans and stores several drawings; M4 generates from a selection).
+- **Background elements and backdrop sets.** The user marks which elements belong to the background. Several backdrops
+  can be built from different subsets (e.g. 9 background elements → 2 scenes). M2: by hand (pick a subset, auto layout,
+  drag to adjust; stored as canvas backdrops, which the script model already supports). M4: the prompt or the AI's best
+  guess picks the subsets per scene.
+- **Touching or overlapping figures** are separated automatically where possible, and the user can adjust a figure's
+  edges in detail in the review. Recommendation (2026-12-08): in M2 stay with OpenCV, which is already planned and needs
+  no new dependency: distance transform + watershed to split touching shapes, GrabCut to snap a roughly drawn edge to the
+  real one, plus zoom, brush, lasso and a cut line by hand. A learned, promptable segmenter (tap a figure → mask:
+  MobileSAM, EfficientSAM or SAM 2 tiny, Apache-2.0 weights, on device via ONNX Runtime; Apple Vision instance masks on
+  iOS 17+) is evaluated first: app size (~40 MB model), speed, quality on kids' line drawings and the F-Droid build.
+  Avoid models with non-commercial licences (e.g. EdgeSAM). Kids' drawings are mostly outlines, which classic CV handles
+  well; the learned model mainly helps where lines cross.
+
 ### Domains (registry check via WHOIS/RDAP, 2026-12-04)
 Free at check time (not reserved; a registry lookup can't see reserved or premium domains, so the registrar's search decides):
 - **Kritzel-Theater:** `kritzeltheater.app` (**main pick**), `kritzeltheater.de` (redirect), `kritzeltheater.com` (redirect),

@@ -59,11 +59,16 @@ the right milestone. Keep it short: one line per task.
 
 ## M2 Capture & extract
 - [ ] Camera/gallery + paper crop
+- [ ] Several drawings per session: scan more than one drawing; the library keeps the elements of all of them
 - [ ] CV segmentation (opencv_dart) → transparent sprites + bounding boxes
+- [ ] Split touching or overlapping figures automatically (distance transform + watershed); the review shows the split
 - [ ] Review screen: merge/split candidates, brush/lasso mask fixes
+- [ ] Detailed edge editing in the review: zoom, brush add/erase, cut line to split, "refine edge" snapping (OpenCV GrabCut)
+- [ ] Role assignment UI: actor / prop / background element, can speak; offline pre-sort by size and position, user decides
 - [ ] Save sprites to library (drift)
 - [ ] Backdrop from a whole scanned drawing (`DrawingRef` lookup in `drawings`)
 - [ ] Backdrop with the actors removed: fill cut-out areas (paper colour or OpenCV inpaint), stored as a derived drawing
+- [ ] Backdrop composer: several backdrops from different subsets of background elements (e.g. 9 elements → 2 scenes), auto layout + drag
 - [ ] Owner: 6–10 photos of real paper drawings for `test/fixtures/drawings/` (public repo: no names, faces or home details; no location metadata)
 - [ ] Segmentation tests on `test/fixtures/drawings/`
 - [ ] Use the figure's recorded facing when placing sprites (theater assumes right-facing)
@@ -73,12 +78,14 @@ the right milestone. Keep it short: one line per task.
 - [ ] Parent consent before first upload; `data_collection: deny`
 - [ ] Vision classification with structured JSON; editable labels and names
 - [ ] Same call also suggests theme(s) and drawing style (extra JSON fields, no extra upload)
-- [ ] Role assignment UI: actor / prop / background, can speak; offline pre-sort by size and position, user decides
+- [ ] AI pre-fills the role assignment from M2 (actor / prop / background element, can speak); the user corrects
 
 ## M4 Story generation
 - [ ] Prompt screen: text + mic (on-device speech-to-text, DE/EN) + simple script mode
 - [ ] Roles from the prompt ("the castle is background, the bush can speak") → shown as editable role choices before writing
 - [ ] Story model builds backdrops from the drawing's non-actor parts (actor-free drawing or canvas with scenery cut-outs)
+- [ ] Story from several drawings: the user picks drawings or elements; the story uses actors and background elements from all of them
+- [ ] Backdrop subsets per scene from the prompt ("castle and tree in scene 1, the lake in scene 2") or the AI's best guess
 - [ ] `ScriptAuthor` port + LLM adapter (own LLM format and schema) → validated script, auto-repair / re-ask on errors
 - [ ] Regenerate story or one scene, edit line text, swap figure↔role
 - [ ] Story store: save/load stories in `stories.sqlite` (drift) through the storage codec, `validateScript` before save
@@ -107,3 +114,4 @@ the right milestone. Keep it short: one line per task.
 - [ ] Research figure animation & transformation: raster mesh deformation vs vectorization (VTracer) vs hybrid, licences, on-device performance on real drawings (FIRST_DRAFT brainstorm, 2026-12-08)
 - [ ] Video generation (parked)
 - [ ] AI-generated backdrops: OpenRouter image models, cost per image, style match with kids' drawings, kid safety
+- [ ] Tap-to-segment on device: MobileSAM / EfficientSAM / SAM 2 tiny (Apache-2.0 weights) via ONNX Runtime: size, speed, quality on kids' drawings, F-Droid build; Apple Vision instance masks (iOS 17+)
