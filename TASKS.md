@@ -47,7 +47,8 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [x] `Story` + sealed `StoryContent` (`ScriptedStory`) in `stories`; storage format v1 codec + JSON Schema + good/bad fixtures — [plan](docs/plans/story-storage-format.md)
 - [x] Platform tests in GitHub Actions (iOS simulator + Android emulator, phone + tablet, screenshots, debug builds) — [plan](docs/plans/platform-ci.md)
 - [x] Device toolchain on the owner's Mac (Xcode + CocoaPods; Android Studio later) and a first local simulator run — the owner ran the sample show in the iOS simulator on 2026-12-08 (Xcode 27 replaced the Simulator app with Device Hub); CocoaPods integration committed ([plan](docs/plans/theater-hardening.md), T6)
-- [ ] Owner: watch the sample show on a real Android phone (debug APK from a PR run) and an iPhone/iPad: voice in the app language, scenery, replay, close
+- [x] Owner: watch the sample show on a real iPhone (done 2026-12-08, crayon drawings, voice, scenery, replay, close)
+- [ ] Owner: watch the sample show on a real Android phone (debug APK from a Platform run on `main`): voice in the app language, scenery, replay, close
 - [x] CI format check also covers `integration_test/` and `test_driver/` (`ci.yml` and the `CLAUDE.md` command list check only `lib` and `test`) → [plan](docs/plans/demo-drawings.md)
 - [x] Hand-written sample script with placeholder sprites — [plan](docs/plans/flame-player.md)
 - [x] Flame player: enter/exit, move, bounce/wiggle/spin/flip/scale, parallel (`together`) groups, scene change, captions — [plan](docs/plans/flame-player.md)
