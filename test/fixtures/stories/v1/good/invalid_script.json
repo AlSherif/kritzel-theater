@@ -1,0 +1,69 @@
+{
+  "format": "kritzel-theater.story",
+  "version": 1,
+  "story": {
+    "id": "s-invalid",
+    "title": "Kaputt",
+    "language": "de",
+    "createdAt": "2026-12-08T10:00:00.000Z",
+    "updatedAt": "2026-12-08T10:00:00.000Z",
+    "tags": [],
+    "content": {
+      "type": "scripted",
+      "script": {
+        "cast": [
+          {
+            "id": "fox",
+            "name": "Fuchs",
+            "figure": "f-fox",
+            "voice": {
+              "pitch": 1.0,
+              "speed": 1.0
+            }
+          }
+        ],
+        "scenes": [
+          {
+            "id": "first",
+            "transition": {
+              "type": "pan",
+              "toward": "right",
+              "durationMs": 2000
+            },
+            "backdrop": {
+              "type": "canvas",
+              "fill": {
+                "type": "solid",
+                "color": "#FFFFF8E7"
+              },
+              "items": []
+            },
+            "onStage": [
+              {
+                "role": "fox",
+                "at": {
+                  "x": 0.3,
+                  "y": 0.9
+                },
+                "facing": "right"
+              }
+            ],
+            "travel": null,
+            "timeline": [
+              {
+                "type": "enter",
+                "role": "wolf",
+                "to": {
+                  "x": 0.7,
+                  "y": 0.9
+                },
+                "from": "left",
+                "durationMs": 1500
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
