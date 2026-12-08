@@ -68,7 +68,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     await _load();
   }
 
-  /// Reads the current photo and finds its paper, or ends the session after the last one.
+  /// Reads the current photo and finds its paper, or ends the session after the last one. A
+  /// photo that can't be read or analysed is discarded and noted; the next one follows.
   Future<void> _load() async {
     if (!mounted) return;
     if (_index >= _queue.length) {
@@ -92,10 +93,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         _photo = bytes;
         _detection = detection;
         _corners = detection.corners;
-        _unreadable = false;
         _phase = _Phase.adjust;
       });
-    } on ArgumentError {
+    } on Object {
+      // Unreadable or undecodable (also when the screen closed and the file is gone). No
+      // details are logged: they could describe the family's photo.
       await photo.discard();
       _unreadable = true;
       _index++;
@@ -103,15 +105,24 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     }
   }
 
-  Future<void> _skip() async {
-    await _queue[_index].discard();
+  /// Leaves the crop step at once (so a second tap does nothing), discards the photo and goes on.
+  Future<void> _next() async {
+    final photo = _queue[_index];
+    _unreadable = false;
     _index++;
+    await photo.discard();
     await _load();
+  }
+
+  Future<void> _skip() async {
+    if (_phase != _Phase.adjust) return;
+    setState(() => _phase = _Phase.working);
+    await _next();
   }
 
   Future<void> _save() async {
     final photo = _photo, corners = _corners;
-    if (photo == null || corners == null) return;
+    if (_phase != _Phase.adjust || photo == null || corners == null) return;
     setState(() {
       _phase = _Phase.working;
       _working = AppLocalizations.of(context).scanSaving;
@@ -119,6 +130,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     try {
       final jpeg =
           await ref.read(paperScannerProvider).straighten(photo, corners);
+      // Closed meanwhile: the family left the flow, so nothing is saved.
+      if (!mounted) return;
       final drawing = await ref.read(drawingLibraryProvider).addDrawing(jpeg);
       _saved.add(drawing);
     } on Object {
@@ -126,9 +139,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       if (mounted) setState(() => _phase = _Phase.adjust);
       return;
     }
-    await _queue[_index].discard();
-    _index++;
-    await _load();
+    await _next();
   }
 
   @override

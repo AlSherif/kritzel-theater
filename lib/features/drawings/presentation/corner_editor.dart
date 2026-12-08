@@ -45,16 +45,30 @@ class _CornerEditorState extends State<CornerEditor>
   int? _dragging;
   bool _refusedThisDrag = false;
 
+  /// Where the finger has taken the dragged corner, in shown pixels, unclamped. Accumulated
+  /// here (not from `widget.corners`, which only updates after the parent rebuilds), so the
+  /// handle stays under the finger even with several moves per frame or refused moves.
+  Offset _dragTarget = Offset.zero;
+
   @override
   void dispose() {
     _shake.dispose();
     super.dispose();
   }
 
+  void _startDrag(int index, double scale) {
+    final corner = widget.corners.asList[index];
+    setState(() {
+      _dragging = index;
+      _refusedThisDrag = false;
+      _dragTarget = Offset(corner.x * scale, corner.y * scale);
+    });
+  }
+
   void _drag(int index, Offset delta, double scale, Size shown) {
-    final current = widget.corners.asList[index];
-    final x = (current.x * scale + delta.dx).clamp(0.0, shown.width) / scale;
-    final y = (current.y * scale + delta.dy).clamp(0.0, shown.height) / scale;
+    _dragTarget += delta;
+    final x = _dragTarget.dx.clamp(0.0, shown.width) / scale;
+    final y = _dragTarget.dy.clamp(0.0, shown.height) / scale;
     final moved = widget.corners.withCorner(index, PaperPoint(x, y));
     if (moved.isConvex) {
       _refusedThisDrag = false;
@@ -110,10 +124,7 @@ class _CornerEditorState extends State<CornerEditor>
                       key: ValueKey('scanCorner$i'),
                       behavior: HitTestBehavior.opaque,
                       dragStartBehavior: DragStartBehavior.down,
-                      onPanStart: (_) => setState(() {
-                        _dragging = i;
-                        _refusedThisDrag = false;
-                      }),
+                      onPanStart: (_) => _startDrag(i, scale),
                       onPanUpdate: (details) =>
                           _drag(i, details.delta, scale, shown),
                       onPanEnd: (_) => setState(() => _dragging = null),
@@ -124,12 +135,15 @@ class _CornerEditorState extends State<CornerEditor>
                 if (dragging != null)
                   Positioned(
                     left: points[dragging].dx - 55,
-                    top: points[dragging].dy - 55 - 100,
+                    top: points[dragging].dy -
+                        55 +
+                        _magnifierShift(points[dragging]),
                     child: IgnorePointer(
                       child: RawMagnifier(
                         size: const Size(110, 110),
                         magnificationScale: 2,
-                        focalPointOffset: const Offset(0, 100),
+                        focalPointOffset:
+                            Offset(0, -_magnifierShift(points[dragging])),
                         decoration: MagnifierDecoration(
                           shape: CircleBorder(
                               side:
@@ -146,6 +160,10 @@ class _CornerEditorState extends State<CornerEditor>
     });
   }
 }
+
+/// The magnifier sits 100 px above the finger, or below it near the top, where above would be
+/// off screen.
+double _magnifierShift(Offset finger) => finger.dy < 170 ? 100 : -100;
 
 class _Handle extends StatelessWidget {
   const _Handle({required this.active});

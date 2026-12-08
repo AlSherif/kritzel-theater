@@ -81,7 +81,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .dart_tool/hooks_runner
-          key: native-ios-sim-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
+          key: native-ios-sim-${{ runner.os }}-${{ runner.arch }}-flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
       - name: Pick a simulator
         id: sim
         shell: bash # -o pipefail: a failing picker fails the step despite tee
@@ -195,7 +195,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .dart_tool/hooks_runner
-          key: native-android-x64-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
+          key: native-android-x64-${{ runner.os }}-${{ runner.arch }}-flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
       # Builds the app (and OpenCV for the emulator's x86_64) once outside the bounded test attempts.
       - name: Warm the Android build
         id: warm
@@ -317,7 +317,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .dart_tool/hooks_runner
-          key: native-ios-sim-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
+          key: native-ios-sim-${{ runner.os }}-${{ runner.arch }}-flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
       - name: Build the simulator app
         id: build
         run: flutter build ios --simulator --debug
@@ -369,7 +369,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .dart_tool/hooks_runner
-          key: native-android-all-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
+          key: native-android-all-${{ runner.os }}-${{ runner.arch }}-flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
       - name: Build the debug APK
         id: build
         run: flutter build apk --debug

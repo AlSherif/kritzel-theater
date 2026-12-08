@@ -28,13 +28,19 @@ final _jpeg =
     Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, ...List.filled(16, 0)]);
 
 class _FakePhoto implements PickedPhoto {
-  _FakePhoto(this.bytes);
+  _FakePhoto(this.bytes, {this.slow = false});
 
   final Uint8List bytes;
+
+  /// Reading waits for a (fake) timer, so the UI stays busy until the test pumps.
+  final bool slow;
   int discarded = 0;
 
   @override
-  Future<Uint8List> readBytes() async => bytes;
+  Future<Uint8List> readBytes() async {
+    if (slow) await Future<void>.delayed(const Duration(milliseconds: 100));
+    return bytes;
+  }
 
   @override
   Future<void> discard() async => discarded++;
@@ -60,6 +66,7 @@ class _FakeScanner implements PaperScanner {
   @override
   Future<PaperDetection> findPaper(Uint8List photo) async {
     if (photo.isEmpty) throw ArgumentError('Not a readable image');
+    if (photo.length == 1) throw StateError('decoder crashed');
     return PaperDetection(
       width: 400,
       height: 300,
@@ -251,6 +258,34 @@ void main() {
     expect(find.text('No drawing saved'), findsOneWidget);
     expect(find.textContaining("can't be read"), findsOneWidget);
     expect(unreadable.discarded, 1);
+  });
+
+  testWidgets('a photo that fails is skipped and the next crop step says so',
+      (tester) async {
+    final broken = _FakePhoto(Uint8List(1)), good = _FakePhoto(_jpeg);
+    await pump(tester, const ScanScreen(),
+        size: const Size(390, 844), photos: [broken, good]);
+    await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+    await settle(tester);
+    expect(find.text('Drawing 2 of 2'), findsOneWidget);
+    expect(find.textContaining("can't be read"), findsOneWidget);
+    expect(broken.discarded, 1);
+  });
+
+  testWidgets('a double tap on skip skips one photo only', (tester) async {
+    final photos = [for (var i = 0; i < 3; i++) _FakePhoto(_jpeg, slow: true)];
+    await pump(tester, const ScanScreen(),
+        size: const Size(390, 844), photos: photos);
+    await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+    await tester.pump(const Duration(milliseconds: 200));
+    await settle(tester);
+    final skip = find.byKey(const ValueKey('scanSkip'));
+    await tester.tap(skip);
+    await tester.tap(skip, warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 200));
+    await settle(tester);
+    expect(find.text('Drawing 2 of 3'), findsOneWidget);
+    expect([for (final p in photos) p.discarded], [1, 0, 0]);
   });
 
   for (final (size, label) in _sizes) {
