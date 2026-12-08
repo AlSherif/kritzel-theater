@@ -16,7 +16,7 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -26,6 +26,14 @@ jobs:
           cache: true
       - name: Install dependencies (also generates l10n)
         run: flutter pub get
+      # OpenCV is built from source by the dartcv4 build hook (ADR-0008); its output under .dart_tool/hooks_runner
+      # is cached per platform and dependency set, so only the first run after a dependency change builds it.
+      - name: Restore the native build cache
+        id: native-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: native-linux-test-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
       - name: Generated code is current
         run: |
           dart run build_runner build
@@ -36,7 +44,14 @@ jobs:
       - name: Analyze
         run: flutter analyze
       - name: Test
+        id: test
         run: flutter test
+      - name: Save the native build cache
+        if: steps.native-cache.outputs.cache-hit != 'true' && steps.test.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: ${{ steps.native-cache.outputs.cache-primary-key }}
       - name: Architecture boundaries
         run: python3 scripts/check_boundaries.py
       - name: SPDX headers
