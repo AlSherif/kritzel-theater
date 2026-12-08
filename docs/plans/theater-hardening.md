@@ -125,3 +125,6 @@ pipeline. No force push, no push to `main`, no repo settings. Blocking questions
 
 ## Review
 Approved by the owner: revision 1, 2026-12-08 (added to the M2 batch; executed under the CLAUDE.md "Batch pipeline").
+
+## Execution notes (nonbinding)
+- Start 2026-12-08 on local `feat/theater-hardening` (= `main` 83885eb + 3 unpushed drawing-library close-out commits). Baseline 7e5240e is older than `main`; the commits since touch none of the theater code, only `integration_test/sample_show_test.dart` (4 lines) and `test/app` (demo images), so the plan holds. Pre-existing uncommitted changes, not mine, never staged: `ios/Runner.xcodeproj/project.pbxproj`, `ios/Runner.xcworkspace/contents.xcworkspacedata` (modified), `ios/Podfile.lock`, `samples/` (untracked).
