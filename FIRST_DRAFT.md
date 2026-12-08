@@ -254,6 +254,17 @@ Owner decisions:
   Avoid models with non-commercial licences (e.g. EdgeSAM). Kids' drawings are mostly outlines, which classic CV handles
   well; the learned model mainly helps where lines cross.
 
+### Voice quality (owner feedback, 2026-12-08): **PLANNED, in two stages**
+The voice is correct but sounds like a poor computer voice: the app only sets the language, so the platform uses its
+default (on iOS usually a "compact" voice). Decisions (2026-12-08):
+- **Stage 1 (M2 batch, plan `voice-quality`):** use the best installed on-device voice per language, a voice picker with
+  preview and a tempo setting, and explain how to install better free voices (iOS Premium/Enhanced voices). Never a
+  network voice: the story text stays on the device.
+- **Stage 2 (evaluation right after the M2 batch):** an own neural voice in the app (Piper via `sherpa_onnx`): same
+  sound on every device, offline, helps per-character voices; costs app size, a native build for F-Droid, and maybe a
+  voice download. It is decided before the recorded-lines ADR in M4, since both shape how the theater plays audio.
+- Cloud voices are not pursued (cost per story, network, the story text would go to another provider).
+
 ### Recorded lines and audio snippets (requirement, 2026-12-08): **PLANNED**
 Owner requirement:
 - **Record a line in place (first, most important):** in a finished story script, the family taps a line, sees its text

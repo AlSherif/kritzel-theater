@@ -77,6 +77,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Segmentation tests on `test/fixtures/drawings/`
 - [ ] Use the figure's recorded facing when placing sprites (theater assumes right-facing)
 - [ ] Drawing thumbnails as JPEG once OpenCV `imgcodecs` is in (the library stores PNG thumbnails: `dart:ui` has no JPEG encoder; found in drawing-library)
+- [ ] Voice quality, stage 1: the best installed on-device voice per language (never a network voice), voice picker with preview and tempo, how to install better free voices — [plan](docs/plans/voice-quality.md)
 
 ## M3 OpenRouter + classify
 - [ ] Connect OpenRouter (OAuth PKCE, paste-a-key fallback, secure storage)
@@ -123,5 +124,6 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Animated Drawings spike (limb animation)
 - [ ] Research figure animation & transformation: raster mesh deformation vs vectorization (VTracer) vs hybrid, licences, on-device performance on real drawings (FIRST_DRAFT brainstorm, 2026-12-08)
 - [ ] Video generation (parked)
+- [ ] Own neural voice on device (voice quality, stage 2): Piper voices via `sherpa_onnx` (Apache-2.0; German voice "Thorsten" CC0, English voices' dataset licences to check): sound, size (~60 MB per voice, bundled or downloaded; a download is a new network access outside `ai_access`), speed on older devices, sync with the stage, F-Droid build (prebuilt native libraries). **When:** right after the M2 batch, before M3 planning; it must be done before the ADR for recorded lines in M4, because both decide how the theater plays audio
 - [ ] AI-generated backdrops: OpenRouter image models, cost per image, style match with kids' drawings, kid safety
 - [ ] Tap-to-segment on device: MobileSAM / EfficientSAM / SAM 2 tiny (Apache-2.0 weights) via ONNX Runtime: size, speed, quality on kids' drawings, F-Droid build; Apple Vision instance masks (iOS 17+)
