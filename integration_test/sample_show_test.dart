@@ -4,14 +4,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/theater/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The sample show on a real device (iOS simulator, Android emulator), in English: open it from
 /// the start screen, watch it to the end with the device voice (or timed captions when the
 /// device has none), replay, close. Screenshots `sample-start-en`, `sample-caption-en`,
-/// `sample-together-en` and `sample-end-en`; timings and the orientation go into the job
-/// summary.
+/// `sample-together-en` and `sample-end-en`, and of the scenery: `scenery-image-en` (meadow,
+/// image backdrop), `scenery-pan-en` (mid-pan, the fox carried over between the views),
+/// `scenery-travel-en` (mid-travel), `scenery-canvas-en` (the composed forest canvas),
+/// `scenery-fade-en` (mid-fade) and `scenery-curtain-en` (mid-curtain, on replay). Moments inside
+/// a transition are frozen with `TheaterGame.pauseWhen` while the screenshot is taken. Timings
+/// and the orientation go into the job summary.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   // The Flame stage animates continuously: show every frame, not only pumped ones.
@@ -32,18 +37,19 @@ void main() {
     // Android can only capture the Flutter surface after converting it to an image; once per
     // test (a no-op on iOS). Never pumpAndSettle while the stage runs: it never settles.
     await binding.convertFlutterSurfaceToImage();
-    Future<void> screenshot(String name) async {
+    Future<void> screenshot(String name, {String flow = 'sample'}) async {
       await tester.pump();
-      await binding.takeScreenshot('sample-$name-${locale.languageCode}');
+      await binding.takeScreenshot('$flow-$name-${locale.languageCode}');
     }
 
     /// Pumps live frames until [found] is true; fails after [limit].
     Future<Duration> waitFor(String what, bool Function() found,
-        {Duration limit = const Duration(minutes: 3)}) async {
+        {Duration limit = const Duration(minutes: 3),
+        Duration step = const Duration(milliseconds: 200)}) async {
       final clock = Stopwatch()..start();
       while (!found()) {
         if (clock.elapsed > limit) fail('$what: not within $limit');
-        await tester.pump(const Duration(milliseconds: 200));
+        await tester.pump(step);
       }
       return clock.elapsed;
     }
@@ -61,6 +67,24 @@ void main() {
     await tester.tap(start);
     await waitFor('theater', () => shows(find.byType(TheaterScreen)),
         limit: const Duration(seconds: 10));
+    final game = tester
+        .widgetList(find.byWidgetPredicate(
+            (w) => w.runtimeType.toString().startsWith('GameWidget')))
+        .map((w) => (w as dynamic).game)
+        .single as TheaterGame;
+
+    /// Freezes the stage at [moment] (inside a transition), takes the scenery screenshot [name]
+    /// and lets the show go on.
+    Future<void> sceneryAt(String name, bool Function() moment) async {
+      var paused = false;
+      game.pauseWhen(moment).then((_) => paused = true);
+      await waitFor('scenery $name', () => paused,
+          step: const Duration(milliseconds: 50));
+      await screenshot(name, flow: 'scenery');
+      game.resumeEngine();
+      report('scenery $name: scene ${game.sceneIndex}, '
+          '${game.activity.name} ${game.activityProgress.toStringAsFixed(2)}');
+    }
 
     // Landscape: phones rotate. Tablets may keep portrait (iPadOS ignores orientation locks of
     // apps that support multitasking), and the letterboxed stage still fits.
@@ -77,10 +101,32 @@ void main() {
       report('orientation (phone): landscape');
     }
 
+    // Let the route transition and the rotation settle before the first screenshot of the show.
+    final route = ModalRoute.of(tester.element(find.byType(TheaterScreen)))!;
+    await waitFor(
+        'route transition', () => route.animation?.isCompleted ?? true,
+        limit: const Duration(seconds: 10));
+    var size = view.physicalSize;
+    final steady = Stopwatch()..start();
+    await waitFor('steady view size', () {
+      if (view.physicalSize != size) {
+        size = view.physicalSize;
+        steady.reset();
+      }
+      return steady.elapsed > const Duration(milliseconds: 800);
+    }, limit: const Duration(seconds: 15));
+
     final firstCaption = await waitFor('first caption', () => shows(caption),
         limit: const Duration(seconds: 30));
     report('first caption after ${firstCaption.inMilliseconds} ms');
     await screenshot('caption');
+
+    // The meadow (an image backdrop; the demo has no drawing, so it is plain paper) with both
+    // roles, while the fox speaks.
+    await waitFor('fox on the meadow',
+        () => shows(find.textContaining('Will you come', findRichText: true)),
+        limit: const Duration(seconds: 60));
+    await screenshot('image', flow: 'scenery');
 
     // The first `together` group (fox spins, hedgehog wiggles) follows the hedgehog's line.
     await waitFor('together moment',
@@ -91,6 +137,25 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await screenshot('together');
 
+    await sceneryAt(
+        'pan',
+        () =>
+            game.activity == StageActivity.pan && game.activityProgress >= 0.5);
+    await sceneryAt(
+        'travel',
+        () =>
+            game.activity == StageActivity.travel &&
+            game.activityProgress >= 0.5);
+    await waitFor('forest canvas',
+        () => shows(find.textContaining('dark forest', findRichText: true)),
+        limit: const Duration(seconds: 30));
+    await screenshot('canvas', flow: 'scenery');
+    await sceneryAt(
+        'fade',
+        () =>
+            game.activity == StageActivity.fade &&
+            game.activityProgress >= 0.3);
+
     final toEnd = await waitFor('replay button', () => shows(replay));
     report('show ended ${toEnd.inSeconds} s after the together moment');
     expect(find.text(l10n.theaterReplay), findsOneWidget);
@@ -99,6 +164,11 @@ void main() {
     await tester.tap(replay);
     await tester.pump();
     expect(shows(replay), isFalse);
+    await sceneryAt(
+        'curtain',
+        () =>
+            game.activity == StageActivity.curtain &&
+            game.activityProgress >= 0.35);
     await waitFor('caption after replay', () => shows(caption),
         limit: const Duration(seconds: 30));
     report('replay started');
