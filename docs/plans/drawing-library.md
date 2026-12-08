@@ -243,3 +243,8 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
   it). Pushed commits keep their trailers; the `cla` check on PR #11 may stay red (known, not required). Not mine, left
   untouched: `ios/Runner.xcodeproj/project.pbxproj`, `ios/Runner.xcworkspace/contents.xcworkspacedata` (CocoaPods
   integration) and untracked `ios/Podfile.lock`, all changed at 15:15 UTC by something outside this session.
+- CI 48086555040 and Platform 48086555050 on `a62b82b`: green, all seven required checks, no rerun (CLA 48086544052
+  passed). PR #11 merged with a merge commit as `83885eb` (`--match-head-commit a62b82b`). Close-out: `main` pulled to
+  `83885eb`, pruned; `feat/theater-hardening` created from it (next in the batch order on `main`), the unpushed notes
+  commits and the CLAUDE.md trailer rule re-committed onto it without the trailer (not pushed).
+- Done: merged as 83885eb95ae5780a49e19d0a2829e05ed8f9761f (PR #11), 2026-12-08. Not to be resumed.
