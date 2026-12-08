@@ -223,45 +223,8 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: ${{ steps.native-cache.outputs.cache-primary-key }}
-      # AVD snapshot cache. The warm-up is optional: it can hang while the emulator saves its snapshot, so it is
-      # bounded, may fail, and the cache is only saved after a successful warm-up (never a half-written AVD).
-      - name: Restore AVD cache
-        id: avd-cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.android/avd/*
-            ~/.android/adb*
-          key: avd-${{ env.ANDROID_API_LEVEL }}-google_apis-x86_64-${{ matrix.profile }}-v1
-      - name: Create the AVD and a snapshot for the cache
-        id: avd-warmup
-        if: steps.avd-cache.outputs.cache-hit != 'true'
-        timeout-minutes: 10
-        continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          api-level: ${{ env.ANDROID_API_LEVEL }}
-          target: google_apis
-          arch: x86_64
-          profile: ${{ matrix.profile }}
-          force-avd-creation: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          disable-animations: false
-          script: echo "AVD snapshot created for the cache."
-      - name: Save AVD cache
-        if: steps.avd-warmup.outcome == 'success'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.android/avd/*
-            ~/.android/adb*
-          key: ${{ steps.avd-cache.outputs.cache-primary-key }}
-      - name: Discard a failed warm-up
-        if: steps.avd-warmup.outcome == 'failure' || steps.avd-warmup.outcome == 'cancelled'
-        run: |
-          adb -s emulator-5554 emu kill || true
-          pkill -9 -f qemu-system || true
-          rm -rf ~/.android/avd/*
+      # No AVD snapshot cache: the two AVD snapshots took 4 GB of the 10 GB cache budget and evicted the native
+      # OpenCV caches, which save far more time (a cold iOS build takes ~36 min); the emulator boots cold instead.
       # Same runner script as iOS: one bounded attempt (no device reset, so no retry), verbose log as artifact.
       # Step limit: a normal run takes about 2 min per test file; one hung file (ATTEMPT_TIMEOUT) still leaves
       # room for the others (3 files).
