@@ -127,6 +127,8 @@ Android debug builds. Use what GitHub Actions offers: matrix runs, caching, buil
 phone, simulator app), screenshots as artifacts, test results in the job summary, Dependabot for actions, and the
 platform jobs as required status checks. Actions are pinned by commit SHA (as in `ci.yml`). Changing repository
 settings or rulesets (e.g. required checks) is the owner's step; paid (larger) runners need the owner's go-ahead.
+The job `platform` sums the platform jobs up as one required check; a pull request that changes only docs (`docs/`,
+root `*.md`, issue/PR templates, `cla/`, `LICENSE`) skips the device and build jobs and still passes it.
 Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulator>`.
 
 ## Project specifics
