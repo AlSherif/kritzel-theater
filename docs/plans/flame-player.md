@@ -296,3 +296,8 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   This commit stays local (no notes-only push while the run is in progress).
 - Resumed (fresh session, 2026-12-08): CI 48001056399 green; Platform 48001056402 still running on 167d996 — waiting.
 - Platform 48001056402 (head 167d996) green on all six jobs; CI 48001056399 green. No rerun needed.
+- Run 2 screenshots reviewed (iOS phone 16143245754, Android tablet 16141746311): together and end frames correct (letterbox,
+  placeholder labels on one line, replay button). The iPhone guard caught another `app_test` launch hang (reset, attempt 2
+  passed). The iPhone `sample-caption` frame is taken during the push and rotation transition and looks distorted, same as in
+  run 1: a capture-timing issue in the test, not an app defect (Android tablet caption frame correct) → follow-up.
+- Intent: set the final PR #5 body, then `gh pr merge 5 --merge --match-head-commit 167d996…` (notes-only commits stay local).
