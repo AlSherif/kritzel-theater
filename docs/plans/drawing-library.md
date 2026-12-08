@@ -229,3 +229,8 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
 - Pushed `d7a049a` (with `http.postBuffer`). PR #11 https://github.com/AlSherif/kritzel-theater/pull/11 opened (body
   from pr-summary); runs CI 48084264408, Platform 48084264370, CLA 48084264453 (success). Next: wait for CI and Platform
   green (iOS launch-hang only → `gh run rerun <id> --failed`), then merge with `--merge --match-head-commit d7a049a…`.
+- CI 48084264408 green; Platform 48084264370: android-build, android-test phone+tablet green, iOS jobs still running
+  when PR #10 merged into `main` (`5a7f7ae`, adds theater-hardening, batch order now drawing-library →
+  theater-hardening → drawing-capture). Merged `origin/main` into the branch (no conflicts; merge commit, no rebase);
+  `flutter test` 267 passed, okf conformant, SPDX 0. PR body: added the known `cla` trailer note (orchestrator).
+  Intent: push the merge (restarts the platform run; the iOS jobs of 48084264370 get cancelled).
