@@ -111,3 +111,14 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
   `test/app/sample_show_test.dart` no longer imports theater internals (counts `SpriteComponent`s on a `FlameGame`);
   load wait is a 60 s real-time cap instead of 200 × 50 ms. Not fixed: the CLAUDE.md "no notes-only pushes after green"
   vs "stays resumable" wording (owner's text, the close-out procedure handles it; listed in the PR). Intent: push the fixes.
+- Pushed `dd66c1c`; runs CI 48073627168, Platform 48073627234 (the earlier Platform run 48072884874 on `14b5260`:
+  builds green, its test jobs cancelled by the workflow's own concurrency group).
+- Checkpoint (session handed back early): head on origin `dd66c1c`, CI 48073627168 green, Platform 48073627234 in
+  progress. Next: wait for Platform green (rerun only a launch-hang iOS job with `gh run rerun <id> --failed`);
+  download `screenshots-*` by artifact id and check the sample show shows the crayon drawings; write the final PR body
+  (pr-summary) for PR #9; `gh pr merge 9 --merge --match-head-commit dd66c1c7363000d1ff92a646e8847de868d9e1bb`; then
+  the close-out onto `feat/drawing-library` (cherry-pick the unpushed notes commits after `dd66c1c`, Done line).
+- Resumed 2026-12-08 (fresh session): state as in the checkpoint confirmed (origin `dd66c1c`, CI 48073627168 green, Platform 48073627234 in progress, notes commits `49a6cde`, `6c7ce9a` unpushed). Intent: watch Platform 48073627234.
+- Platform 48073627234 on `dd66c1c`: green, all six jobs, no rerun. Screenshots (artifacts 16176571242 ios-tablet, 16175775827 ios-phone, 16173717637 android-tablet, 16172409650 android-phone) checked: the image backdrop shows the crayon meadow (sun, cloud, grass, flowers) with fox and hedgehog, the canvas shot shows the trees, the end shot shows the oak with the owl; no labelled placeholders. Intent: write the PR #9 body (`gh pr edit 9 --body-file`), then merge with `--match-head-commit dd66c1c`.
+- PR #9 body written (pr-summary) and applied; merged with a merge commit as `a0937f5` (head `dd66c1c`, all checks green). Close-out: `main` pulled to `a0937f5`, branch `feat/drawing-library` created from it, the four unpushed notes commits cherry-picked onto it (not pushed).
+- Done: merged as a0937f55e05019492b00bc4f708b1b5850a7f455 (PR #9), 2026-12-08. Not to be resumed.

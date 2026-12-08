@@ -130,6 +130,7 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   aspect ratio (16:9) with letterboxing ([ADR-0007](adr/0007-theater-stage.md)); touch targets are large enough for kids.
 - **Parent gate:** settings, OpenRouter connection, costs, sharing and deleting sit behind the parent gate from `lib/core`;
   the router in the app shell marks which routes need it.
+- **State:** Riverpod providers in each module's `presentation/`, overridden in tests; `ProviderScope` in `lib/main.dart`.
 - **Licensing:** SPDX header `AGPL-3.0-or-later` in every source file; new dependencies are licence-checked before they are added.
 - **Testing:** unit tests for domain and data code, widget tests at phone and tablet sizes (`ci.yml`), and integration
   tests in `integration_test/` that run on an iOS simulator and an Android emulator, each as phone and tablet, in

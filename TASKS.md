@@ -67,7 +67,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Review screen: merge/split candidates, brush/lasso mask fixes
 - [ ] Detailed edge editing in the review: zoom, brush add/erase, cut line to split, "refine edge" snapping (OpenCV GrabCut)
 - [ ] Role assignment UI: actor / prop / background element, can speak; offline pre-sort by size and position, user decides
-- [ ] Save sprites to library (drift)
+- [ ] Save sprites to library (drift) — store: plan [drawing-library](docs/plans/drawing-library.md); ticked with figure-review
 - [ ] Backdrop from a whole scanned drawing (`DrawingRef` lookup in `drawings`)
 - [ ] Backdrop with the actors removed: fill cut-out areas (paper colour or OpenCV inpaint), stored as a derived drawing
 - [ ] Backdrop composer: several backdrops from different subsets of background elements (e.g. 9 elements → 2 scenes), auto layout + drag
@@ -76,6 +76,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Segmentation refinement with the owner on the real photos: add approximate actor boxes or masks, tune thresholds, make the README's "ideal"/"acceptable" lines pass criteria, manual test on a phone and a tablet (after the M2 batch)
 - [ ] Segmentation tests on `test/fixtures/drawings/`
 - [ ] Use the figure's recorded facing when placing sprites (theater assumes right-facing)
+- [ ] Drawing thumbnails as JPEG once OpenCV `imgcodecs` is in (the library stores PNG thumbnails: `dart:ui` has no JPEG encoder; found in drawing-library)
 
 ## M3 OpenRouter + classify
 - [ ] Connect OpenRouter (OAuth PKCE, paste-a-key fallback, secure storage)
@@ -104,6 +105,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Player pause/resume (TTS pause support differs per platform)
 - [ ] Share/import `.story` bundle
 - [ ] About screen with AGPL source link
+- [ ] F-Droid build: compile SQLite from source in the `sqlite3` package's build hook instead of its hash-checked prebuilt download (found in drawing-library)
 - [ ] TestFlight + Play internal testing for a few families
 
 ## M6 Figure animation & transformation (after the research)

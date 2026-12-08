@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Code generation (drift). Generated *.g.dart files are committed; CI checks they are current.
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # ISO-8601 text keeps sub-second precision and sorts correctly.
+          store_date_time_values_as_text: true
