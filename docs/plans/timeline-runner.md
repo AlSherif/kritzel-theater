@@ -266,3 +266,7 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
 - Checkpoint (session handed back early): next = wait for run 47987441566 iOS jobs; if green, push this notes commit
   (it re-runs CI: wait for green on the new head), write the final PR body (pr-summary), merge with
   `gh pr merge 4 --merge --match-head-commit <head>`, clean up, then the Done line on `feat/flame-player`.
+- Resumed 2026-12-08 04:48 UTC (fresh session): local head 65f2788 (notes only, not pushed); ios-test (tablet) of
+  Platform run 47987441566 still running, ios-test (phone) green. Plan: watch it; if the run is green, do NOT push the
+  notes commits (would restart the platform run), replace PR #4's body, merge with `--match-head-commit 6375f1c`, then
+  carry the notes commits onto `feat/flame-player` (cherry-pick) and add the Done line there.
