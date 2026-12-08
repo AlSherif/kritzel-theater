@@ -104,3 +104,10 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
 - Pushed `14b5260` (needed `git -c http.postBuffer=157286400 push`: the default buffer failed with HTTP 400 on the
   2 MB of fixture JPEGs). PR #9 https://github.com/AlSherif/kritzel-theater/pull/9 opened; runs CI 48072885058,
   Platform 48072884874 (CLA `startup_failure` pre-existing, ignored).
+- `/code-review` medium on `main...feat/demo-drawings`: 6 findings. Fixed: hedgehog spikes cut at the left edge
+  (centre 66, radius 48; figure test now checks the whole border ring, verified to fail on the old geometry); static
+  cache of pending futures (now only finished PNGs are cached, reason: a future from a dead fake-time zone never
+  completes); scribble hatch reach halved to the bounds' half-diagonal (host render of all six images: 241 ms);
+  `test/app/sample_show_test.dart` no longer imports theater internals (counts `SpriteComponent`s on a `FlameGame`);
+  load wait is a 60 s real-time cap instead of 200 × 50 ms. Not fixed: the CLAUDE.md "no notes-only pushes after green"
+  vs "stays resumable" wording (owner's text, the close-out procedure handles it; listed in the PR). Intent: push the fixes.
