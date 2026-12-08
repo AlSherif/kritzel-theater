@@ -39,10 +39,11 @@ the right milestone. Keep it short: one line per task.
 - [ ] Update `BRAINSTORM.md` with the decisions from `FIRST_DRAFT.md`
 
 ## M1 Script + player (no AI)
-- [ ] Script model in `story_script` (cast, scenes, sealed timeline steps, media references) + validation (caps from Q8, role references) — [plan](docs/plans/script-model.md)
+- [x] Script model in `story_script` (cast, scenes, sealed timeline steps, media references) + validation (caps from Q8, role references) — [plan](docs/plans/script-model.md)
 - [ ] `Story` + sealed `StoryContent` (`ScriptedStory`) in `stories`; storage format v1 codec + JSON Schema + good/bad fixtures
 - [ ] Hand-written sample script with placeholder sprites
-- [ ] Flame player: enter/exit, move, bounce/wiggle/spin/flip/scale, scene change, captions
+- [ ] Flame player: enter/exit, move, bounce/wiggle/spin/flip/scale, parallel (`together`) groups, scene change, captions
+- [ ] Player: backdrops (image, canvas with items), scene transitions (cut, fade, curtain, pan with carry-over), scrolling travel
 - [ ] Timeline runner synced to `flutter_tts` (unit tests with a fake TTS)
 - [ ] Stage scales to phone + tablet (fixed aspect, letterbox)
 
@@ -51,6 +52,7 @@ the right milestone. Keep it short: one line per task.
 - [ ] CV segmentation (opencv_dart) → transparent sprites + bounding boxes
 - [ ] Review screen: merge/split candidates, brush/lasso mask fixes
 - [ ] Save sprites to library (drift)
+- [ ] Backdrop from a whole scanned drawing (`DrawingRef` lookup in `drawings`)
 - [ ] Segmentation tests on `test/fixtures/drawings/`
 
 ## M3 OpenRouter + classify

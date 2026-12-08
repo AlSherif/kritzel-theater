@@ -197,6 +197,14 @@ Hardware and license claims below are from memory and **must be checked in the e
   on .de/.com/.app (probably free). Similar names: "Kritzel Klub" (kids' drawing website), Theater LaKritz (Berlin).
   **Still to do:** trademark search (DPMAregister, EUIPO/TMview, classes 9/41/42), search both stores directly, register domains.
 
+### Backgrounds, scene transitions and travel (requirement, 2026-12-08)
+Owner decision: each scene has a static backdrop: a whole scanned drawing, or a canvas (empty paper, a color or
+gradient, optionally composed of placed figures). Scenes are joined by a transition: cut, fade, curtain (default), or a
+pan in which figures that are in both scenes glide fluidly into the next scene. A scene may open with a *travel*: a
+repeating tile (e.g. woods, tundra) scrolls for a number of screens and stops on the scene's own backdrop, where the
+interaction takes place; narration and steps can play while it scrolls. Modelled in `story_script`
+(docs/plans/script-model.md).
+
 ### Domains (registry check via WHOIS/RDAP, 2026-12-04)
 Free at check time (not reserved; a registry lookup can't see reserved or premium domains, so the registrar's search decides):
 - **Kritzel-Theater:** `kritzeltheater.app` (**main pick**), `kritzeltheater.de` (redirect), `kritzeltheater.com` (redirect),

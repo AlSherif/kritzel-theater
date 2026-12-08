@@ -3,7 +3,7 @@ type: Architecture
 title: Kritzel-Theater architecture
 description: Lean arc42 description of Kritzel-Theater, covering goals, constraints, context, solution strategy, building blocks, crosscutting rules, decisions, risks and glossary.
 tags: [architecture, arc42]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T19:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T12:00:00Z }
 sources:
   - id: first-draft
     resource: repository root, FIRST_DRAFT.md
@@ -109,7 +109,7 @@ it uses no module.
 
 | Block | Responsibility (one sentence) | Owns data | Public interface |
 |---|---|---|---|
-| [`story_script`](../modules/story_script.md) | Defines the story script model and validates scripts (no wire format). | none | `story_script.dart`: script model, `checkLimits`, later sealed steps and full validation |
+| [`story_script`](../modules/story_script.md) | Defines the story script model and validates scripts (no wire format). | none | `story_script.dart`: script model (cast, scenes with backdrops, transitions and travel, sealed steps), `validateScript` → `ValidScript` |
 | [`theater`](../modules/theater.md) | Performs a story script as a paper-puppet show with captions and voices. | none | `theater.dart`: theater screen taking a script and a sprite loader |
 | [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and keeps them. | drawings, figure sprites and masks, names, kinds | `drawings.dart`: scan/review screens, figure lookup, sprite bytes, figure import |
 | [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories; owns `Story` and the story formats. | stories with metadata, scripts in the storage format, attachments | `stories.dart`: story screens, story list |
@@ -156,6 +156,9 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 | Candidate | A cut-out the segmenter found but the family hasn't confirmed yet (`drawings`). |
 | Figure | A confirmed cut-out with a sprite (transparent PNG), mask, kind and name, kept in the library (`drawings`). |
 | Cast member / role | A part in one story, played by a figure; refers to it by id (`story_script`). |
+| Backdrop | The static background of a scene: a whole scanned drawing or a canvas (paper, color or gradient, optionally with placed figures) (`story_script`). |
+| Scene transition | How a scene is entered: cut, fade, curtain or pan; in a pan, roles in both scenes glide to their new places (`story_script`). |
+| Travel | Optional opening of a scene: a repeating tile scrolls for a number of screens and stops on the scene's backdrop (`story_script`). |
 | Narrator | The voice telling the story; not a cast member. |
 | Script | Cast, scenes and timeline of a scripted story, as a Dart model (`story_script`). |
 | Story | What the family keeps, plays and shares: metadata (title, dates, figures, tags) plus content (`stories`). |

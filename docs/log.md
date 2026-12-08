@@ -1,4 +1,7 @@
 # Update Log
 
+## 2026-12-08
+* **Update**: full script model in `story_script` (backdrops, scene transitions, scrolling travel, sealed timeline steps, media references) and `validateScript` with the `ValidScript` gate; theater and drawings interfaces take `DrawingRef` — [story_script](/modules/story_script.md), plan [script-model](/plans/script-model.md).
+
 ## 2026-12-07
 * **Creation**: documentation bundle with the architecture description, ADR-0001 to ADR-0005 and module pages — [Kritzel-Theater architecture](/architecture/architecture.md).
