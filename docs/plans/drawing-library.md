@@ -210,3 +210,7 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
   20 library tests (in-memory db + temp folder, one file-db reopen, one with the real codec on a fixture JPEG);
   verified the cascade test fails without `PRAGMA foreign_keys = ON`. Fresh `build_runner build` output equals the
   committed `.g.dart` and is format-clean. Gates: `flutter test` 266 passed, analyze clean, boundaries 0, SPDX 0, format 0.
+- T3 done: `docs/modules/drawings.md` (owns data, public interface as built, invariants, internal layout, "The library"
+  section with the rules, the ER diagram unmarked and the file layout), architecture §8 "State" bullet, `docs/log.md`,
+  `TASKS.md` (plan linked on "Save sprites to library", not ticked; two follow-ups: JPEG thumbnails once OpenCV is in
+  (M2), F-Droid SQLite from source (M5)). okf validator conformant (1 known warning).
