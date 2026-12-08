@@ -26,7 +26,7 @@ jobs:
   ios-test:
     name: ios-test (${{ matrix.device }})
     runs-on: macos-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -56,9 +56,10 @@ jobs:
       # Hang guard (run 1 and 3: the iPad app sometimes never connected after the build): each attempt is bounded;
       # a hung attempt (no result at all) restarts the simulator and is retried once. A failing test is never
       # retried. Timeouts and retries are listed in the job summary; verbose drive logs are an artifact.
+      # Step limit: per test file up to two attempts of ATTEMPT_TIMEOUT (2 files: 48 min) plus a reset.
       - name: Integration tests
         id: tests
-        timeout-minutes: 35
+        timeout-minutes: 55
         env:
           ATTEMPT_TIMEOUT: 720
           SIM_UDID: ${{ steps.sim.outputs.udid }}
@@ -100,7 +101,7 @@ jobs:
   android-test:
     name: android-test (${{ matrix.device }})
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
@@ -168,9 +169,10 @@ jobs:
           pkill -9 -f qemu-system || true
           rm -rf ~/.android/avd/*
       # Same runner script as iOS: one bounded attempt (no device reset, so no retry), verbose log as artifact.
+      # Step limit: one ATTEMPT_TIMEOUT per test file (2 files: 50 min) plus margin.
       - name: Integration tests
         id: tests
-        timeout-minutes: 30
+        timeout-minutes: 55
         env:
           ATTEMPT_TIMEOUT: 1500
           LOG_DIR: build/drive-logs/android-${{ matrix.device }}
