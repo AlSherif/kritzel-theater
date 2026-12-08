@@ -82,6 +82,7 @@ jobs:
         run: |
           xcrun simctl boot "${{ steps.sim.outputs.udid }}"
           xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+          .github/scripts/ios_settle.sh "${{ steps.sim.outputs.udid }}"
       # Builds once outside the bounded test attempts (CocoaPods, native Xcode build), so `flutter drive` only
       # rebuilds incrementally and an attempt's time goes to install, launch and the test.
       - name: Warm the iOS build
@@ -101,7 +102,7 @@ jobs:
           LAUNCH_TIMEOUT: 120
           TIME_BUDGET: 3900
           SIM_UDID: ${{ steps.sim.outputs.udid }}
-          DEVICE_RESET: 'xcrun simctl shutdown "$SIM_UDID" || true; xcrun simctl boot "$SIM_UDID" && xcrun simctl bootstatus "$SIM_UDID" -b'
+          DEVICE_RESET: 'xcrun simctl shutdown "$SIM_UDID" || true; xcrun simctl boot "$SIM_UDID" && xcrun simctl bootstatus "$SIM_UDID" -b && .github/scripts/ios_settle.sh "$SIM_UDID"'
           LOG_DIR: build/drive-logs/ios-${{ matrix.device }}
           # Launch-hang evidence (plan theater-hardening, T3): is the app process there and in what state, what
           # did it and the simulator log in the last 3 minutes.
