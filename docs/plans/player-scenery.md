@@ -162,3 +162,5 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
 - Pushed d2cc05f (old Platform run cancelled by concurrency). Runs: CI 48008786229, Platform 48008786252.
 - Platform 48008786252: android-test phone+tablet, ios-test tablet, both builds green; CI 48008786229 green. Screenshots checked (Android phone/tablet, iPad portrait): pan shows paper meadow sliding out and the forest sliding in with the fox between; travel mid-strip with hedgehog entering; canvas forest with trees, both roles and caption; fade veil over the forest; curtain halves nearly closed on replay over the oak scene; image backdrop = paper with both roles. Waiting for ios-test (phone).
 - ios-test (phone) green too (Platform 48008786252 success, no launch-hang retry); iPhone sample-caption-en no longer distorted. PR body set from pr-summary. Intent: merge PR #6 with a merge commit at head d2cc05f.
+- Merged PR #6 as b4dbaced1a08d997f508bbc8f9dea9ced115fcf0 (merge commit, head d2cc05f). Closing notes on local branch `docs/close-m1-batch` (not pushed; the owner decides how to land them).
+- Done: merged as b4dbaced1a08d997f508bbc8f9dea9ced115fcf0 (PR #6), 2026-12-08. Not to be resumed.
