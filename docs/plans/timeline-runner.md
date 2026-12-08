@@ -260,3 +260,36 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   (4) "Android speak returns 0 right after stop" — not confirmed: the plugin's private `stop()` resets `speaking`
   synchronously (FlutterTtsPlugin.kt:689); (5) fallback waits the full estimate after a slow voice failure — kept,
   the plan specifies waiting the estimated length (nit, listed in the PR). Gates rerun: 135 tests pass, all clean.
+- CI on head 6375f1c: CI run 47987441571 green; Platform run 47987441566: android-build, ios-build, android-test
+  (phone, tablet) green — voice outcome on both emulators: "voice line (en-US): spoken", "voice stop: line ended";
+  ios-test (phone, tablet) still running at checkpoint. main Platform run 47985256254 (47f2e82) green.
+- Checkpoint (session handed back early): next = wait for run 47987441566 iOS jobs; if green, push this notes commit
+  (it re-runs CI: wait for green on the new head), write the final PR body (pr-summary), merge with
+  `gh pr merge 4 --merge --match-head-commit <head>`, clean up, then the Done line on `feat/flame-player`.
+- Resumed 2026-12-08 04:48 UTC (fresh session): local head 65f2788 (notes only, not pushed); ios-test (tablet) of
+  Platform run 47987441566 still running, ios-test (phone) green. Plan: watch it; if the run is green, do NOT push the
+  notes commits (would restart the platform run), replace PR #4's body, merge with `--match-head-commit 6375f1c`, then
+  carry the notes commits onto `feat/flame-player` (cherry-pick) and add the Done line there.
+- Platform run 47987441566 (6375f1c) finished: all jobs green except `ios-test (tablet)` (job 147211539901, iPad Pro
+  13-inch (M5), iOS 26.5): app_test passed (attempt 1); voice_test timed out on both attempts (720 s each, simulator
+  reset between). Drive logs: build ok, `simctl launch` ok (pid shown), then "Waiting for VM Service port" with no URL
+  until the kill ("The log reader failed unexpectedly") — the app starts paused, so no Dart (voice) code ran; same
+  signature as platform-ci's intermittent iPad launch hang (2 of 3 runs there). Voice outcome so far: iPhone, Android
+  phone and tablet: "voice line (en-US): spoken", "voice stop: line ended"; iPad: no result (launch hang).
+- Repair attempt 1 (diagnostic, no code change): intent `gh run rerun 47987441566 --failed` to test the intermittent
+  hypothesis on the same head.
+- Repair attempt 1 result: rerun (run 47987441566 attempt 2, job 147229452226) green; iPad passed app_test and
+  voice_test on attempt 1 ("voice line (en-US): spoken", "voice stop: line ended", from artifact 16137289466). So the
+  launch hang was intermittent; no code change. Whole Platform run (attempt 2) + CI run 47987441571 green on 6375f1c.
+  Voice outcome: all four devices "spoken" / "line ended". Follow-up (for TASKS.md, not done here): make the hang
+  guard detect a missing VM Service connection early and retry more often (two test files now hit the iPad hang).
+- Intent: replace PR #4's body (pr-summary + decisions, deviations, unfixed review findings, checks, voice table,
+  pending acceptance), then `gh pr merge 4 --merge --match-head-commit 6375f1c`; notes commits stay unpushed and
+  move to `feat/flame-player`.
+- PR #4 body replaced (pr-summary + decisions, deviations, unfixed review findings #4/#5, accepted iPad-hang CI risk,
+  checks with run links, voice table, pending manual acceptance). Merged with
+  `gh pr merge 4 --merge --match-head-commit 6375f1c` → 93584659c8c9a6b71610d42a4ae5fad9b49b8d27 (2026-12-08 05:33 UTC).
+  `main` pulled; the four unpushed notes commits (65f2788, 3ab8bca, 389bc94, ba94198) cherry-picked onto the new
+  branch `feat/flame-player` (from main 9358465), followed by this closing commit; local `feat/timeline-runner`
+  deleted with `-D` (its unmerged commits touch only this file and are carried over), `git fetch --prune` run.
+- Done: merged as 93584659c8c9a6b71610d42a4ae5fad9b49b8d27 (PR #4), 2026-12-08. Not to be resumed.

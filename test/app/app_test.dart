@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app.dart';
+import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   Future<void> pumpApp(WidgetTester tester,
@@ -14,6 +16,11 @@ void main() {
       tester.platformDispatcher.localesTestValue = [locale];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     }
+    // The theater locks the orientation and the system UI through this channel.
+    tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (_) async => null);
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null));
     await tester.pumpWidget(const KritzelTheaterApp());
     await tester.pumpAndSettle();
   }
@@ -33,5 +40,38 @@ void main() {
     await pumpApp(tester,
         size: const Size(390, 844), locale: const Locale('de'));
     expect(find.text('Aus Bildern werden Geschichten.'), findsOneWidget);
+  });
+
+  for (final (size, label) in const [
+    (Size(390, 844), 'phone'),
+    (Size(1366, 1024), 'tablet'),
+  ]) {
+    testWidgets('the sample button opens the theater on a $label',
+        (tester) async {
+      await pumpApp(tester, size: size);
+      final button = find.text('Play the sample show');
+      expect(button, findsOneWidget);
+      expect(
+          tester.getSize(find.byKey(const ValueKey('playSampleShow'))).height,
+          greaterThanOrEqualTo(48));
+      await tester.tap(button);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(TheaterScreen), findsOneWidget);
+
+      // The device voice isn't available in widget tests; close at once.
+      await tester.tap(find.byKey(const ValueKey('close')));
+      await tester.pumpAndSettle();
+      expect(find.byType(TheaterScreen), findsNothing);
+      // Let the voice's setup timeout (no engine in widget tests) run out.
+      await tester.pump(const Duration(seconds: 11));
+    });
+  }
+
+  testWidgets('the sample button is German for a German device',
+      (tester) async {
+    await pumpApp(tester,
+        size: const Size(390, 844), locale: const Locale('de'));
+    expect(find.text('Beispiel-Theater abspielen'), findsOneWidget);
   });
 }

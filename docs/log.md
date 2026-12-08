@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-08
+* **Update**: Flame player: `TheaterScreen` with a letterboxed 16:9 stage, `TheaterGame` implementing `StagePort`, figures with every move and gesture, placeholders, caption overlay, `TheaterImages` port; sample show on the start screen; ADR-0007 on the stage geometry — [theater](/modules/theater.md), [ADR-0007](/architecture/adr/0007-theater-stage.md), plan [flame-player](/plans/flame-player.md).
 * **Update**: timeline runner in `theater/domain` with the `StagePort` and `VoiceSource` ports, the `flutter_tts` adapter `FlutterTtsVoice` and the "Playing a script" section — [theater](/modules/theater.md), plan [timeline-runner](/plans/timeline-runner.md).
 * **Update**: platform tests in GitHub Actions (`platform.yml`): integration tests on iOS simulator and Android emulator, phone and tablet, with screenshots and debug builds as artifacts; Testing bullet in the architecture §8; the four M1 batch plans — [architecture](/architecture/architecture.md), plan [platform-ci](/plans/platform-ci.md).
 * **Update**: `Story` model with sealed `StoryContent` (`ScriptedStory`) and the storage format v1 (codec, JSON Schema, fixtures) in `stories`; ADR-0006 on the format rules — [stories](/modules/stories.md), [ADR-0006](/architecture/adr/0006-story-storage-format.md), plan [story-storage-format](/plans/story-storage-format.md).

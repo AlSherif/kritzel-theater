@@ -222,3 +222,67 @@ No force push, no push to `main`, no change to repo settings. Blocking questions
 ## Review
 Approved by the owner: revision 1, 2026-12-08 (batch approval with platform-ci, timeline-runner, flame-player,
 player-scenery; executed under the CLAUDE.md "Batch pipeline").
+
+## Execution notes (nonbinding)
+- Start 2026-12-08: branch `feat/flame-player` = `main` 9358465 + 5 notes-only commits for timeline-runner (kept);
+  no pre-existing uncommitted work. `main` CI 47995252069 green; Platform 47995252095 still running at start.
+- Deviation (outside the plan's paths; reason: the intermittent iPad launch hang blocks every PR of the batch):
+  `ci:` commit 1c4e4de. `run_integration_tests.sh` kills an attempt whose log shows the launch ("Waiting for VM
+  Service port") without "VM Service URL" within `LAUNCH_TIMEOUT` (iOS 120 s) and retries it up to twice
+  (`LAUNCH_RETRIES`) after a simulator reset; a full `ATTEMPT_TIMEOUT` is still retried once, a failing test never;
+  retries start only while attempt + reset fit into `TIME_BUDGET` (iOS 3900 s). Every hang/retry/skip goes to
+  results.txt and as a warning/error. Tested locally with a fake `flutter` (pass, 2 launch hangs then pass, fail,
+  3 launch hangs → error, 2 timeouts → error, budget exhausted, no reset configured; no leftover processes).
+  Limits for the third test file: iOS step 62 → 70 min, job 95 → 100; Android step 55 → 70, job 80 → 95
+  (Android attempt timeout 1500 s unchanged, no launch guard there: no reset, no observed hang).
+- `main` Platform 47995252095 finished green (all jobs) — building on it.
+- T1 done (8b872bc): `flame` 1.38.2 (MIT), dev `flame_test` 2.3.1 (MIT); lockfile only additions, no version changed;
+  `check_licenses.sh` exit 0, `direct-dev` licence check ok (MIT 2, BSD-3-Clause 1).
+- T2 done (58d9b5c): `TheaterImages` (domain), presentation `stage_geometry.dart`, `figure_component.dart`,
+  `placeholder_sprite.dart`, `theater_game.dart`, `caption_overlay.dart`, `theater_screen.dart`; barrel exports
+  `TheaterScreen`, `TheaterImages`, `VoiceSource`, `VoiceUnavailable`. Decisions: figure = foot-point component
+  (scale = size factor, so scaling keeps the feet on the line) with a hop layer (walk bob, bounce) and a turn layer at
+  the figure's center (wiggle, spin, mirror) — reason: each gesture pivots where the plan says; Flame effects with
+  `onComplete` setting the exact end state — reason: Flame idiom, no drift from incremental effects; a figure removed
+  mid-motion completes its pending futures — reason: no stuck runner after a scene change; sprites are decoded in
+  `onLoad` before the show starts — reason: scene changes never wait for images; restore on close = empty preferred
+  orientations and `SystemUiMode.edgeToEdge` — reason: Flutter can't read the previous preference and the app sets
+  none; captions honour the system text size capped at 1.3× — reason: accessibility without overflowing three lines;
+  play errors are reported via `FlutterError.reportError` and the replay button still appears — reason: no silent
+  hang, no logging of story text; walk/move/exit use ease-in-out, bob 2 % stage height at 2.5 steps/s, wiggle about
+  3 swings/s (tunable constants).
+- T3 done (aeb1bf5, e543381): `lib/app/demo/sample_show.dart` (3 scenes: meadow with image backdrop + curtain;
+  forest via pan carrying the fox, gradient canvas with tree items, a 2-screen travel during which the hedgehog
+  enters; oak via fade, canvas with an oak item, owl on a branch), `demo_images.dart`, start-screen button
+  (`playSampleShow`), l10n `theaterReplay`, `theaterClose`. Deviation: the screen gets `sampleShowVoiceLanguage`
+  (`de-DE` / `en-US`) instead of the bare language code — reason: a language-only tag may not resolve to a voice on
+  iOS. Foot line 0.78 instead of 0.85 — reason: a local render showed the caption band covering the feet.
+- T4 done (4e42e4a, 16fa850): `test/features/theater/{stage_geometry,theater_game,caption_overlay,theater_screen}_test.dart`,
+  `test/app/sample_show_test.dart`, `test/app/app_test.dart` (start button, phone + tablet, DE label),
+  `integration_test/sample_show_test.dart`. The screen tests found a real bug (outer `Stack` sized to the close
+  button, clipping the stage; fixed with `StackFit.expand`, committed with the tests). Decision: the integration test
+  requires landscape on phones only and reports the tablet orientation — reason: iPadOS ignores orientation locks of
+  apps that support multitasking (and Android 16 does on large screens); the letterboxed stage still fits portrait.
+  Local: `flutter test` 193 passed, analyze clean, format clean, boundaries 0, SPDX 0. Local device run: not possible
+  (no simulator runtime / Android SDK); CI is the evidence.
+- Intent: push `feat/flame-player` (first push, carries the 5 timeline-runner notes commits) and open the PR to `main`.
+- Push 1 result: `feat/flame-player` pushed (head 8ecfe6f), PR #5 https://github.com/AlSherif/kritzel-theater/pull/5;
+  CI 47998053662 green, Platform 47998053780 running (both builds and both Android test jobs green incl.
+  `sample_show_test`).
+- T5 done (3208d5f): ADR-0007 `docs/architecture/adr/0007-theater-stage.md`, ADR index, architecture §9 and §8.
+- T6 done (7416879): theater module page (interface, layout, "The stage" section with the unmarked diagram,
+  invariants), architecture §5 row, log entry, TASKS.md (three M1 lines ticked with the plan link; M2 follow-up on the
+  recorded facing). `docs/plans/index.md` already listed the plan. Validator conformant (known warning only).
+- `/code-review medium` on PR #5: 1 important + 4 nits, all confirmed and fixed: time budget also before a file's first
+  attempt (2ddfaf8, plus a shorter kill grace when the group is gone; fake-`flutter` tests rerun: skip, budget,
+  launch-hang retries, timeouts, no leftovers); close relies on the pop handler, restore = `SystemUiMode.manual` with
+  both bars (Flutter's default, not edge-to-edge), sprite images disposed in `TheaterGame.onRemove`, bounce/bob heights
+  divided by the size factor (9dff90e). `flutter test` 195 passed, analyze/format/boundaries/SPDX clean.
+- Platform 47998053780 (head 8ecfe6f) green on all six jobs. `sample_show_test` passed on iPhone, iPad, Android
+  phone and tablet: voice spoken everywhere, show end ~36–42 s after the together moment, replay and close fine;
+  orientation landscape on both phones and the Android tablet, portrait on the iPad (lock ignored, as expected;
+  letterboxed stage fits). Hang guard proven: the iPhone job hit a launch hang on `app_test` (no VM Service URL
+  120 s after launch), reset and passed on attempt 2. Screenshots reviewed (artifacts 16140632310 iOS phone,
+  16141051684 iOS tablet, 16140084073 Android phone, 16139917971 Android tablet; APK 16140521259): placeholder labels
+  broke mid-word → fixed in a follow-up commit (label font shrinks to fit one line).
+- Intent: push the docs, review fixes and label fix (second platform run on the new head).

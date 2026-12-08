@@ -26,7 +26,7 @@ jobs:
   ios-test:
     name: ios-test (${{ matrix.device }})
     runs-on: macos-latest
-    timeout-minutes: 95
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
@@ -53,16 +53,19 @@ jobs:
       - name: Warm the iOS build
         timeout-minutes: 20
         run: flutter build ios --simulator --debug
-      # Hang guard (run 1 and 3: the iPad app sometimes never connected after the build): each attempt is bounded;
-      # a hung attempt (no result at all) restarts the simulator and is retried once. A failing test is never
-      # retried. Timeouts and retries are listed in the job summary; verbose drive logs are an artifact.
-      # Step limit: per test file up to two attempts of ATTEMPT_TIMEOUT plus a reset of at most 5 min
-      # (2 files: 58 min).
+      # Hang guards (the iPad app intermittently starts paused and never publishes its VM Service URL, so no Dart
+      # runs): a launch without a "VM Service URL" line within LAUNCH_TIMEOUT is killed and retried up to twice
+      # after a simulator reset; an attempt without any result after ATTEMPT_TIMEOUT is retried once. A failing
+      # test is never retried. An attempt (first or retry) only starts while it still fits into TIME_BUDGET (a few
+      # minutes under the step limit; a file that doesn't fit fails as skipped), so the summary is always written. Hangs and retries are listed in the job summary;
+      # verbose drive logs are an artifact. Normal run: about 3 to 5 min per test file.
       - name: Integration tests
         id: tests
-        timeout-minutes: 62
+        timeout-minutes: 70
         env:
           ATTEMPT_TIMEOUT: 720
+          LAUNCH_TIMEOUT: 120
+          TIME_BUDGET: 3900
           SIM_UDID: ${{ steps.sim.outputs.udid }}
           DEVICE_RESET: 'xcrun simctl shutdown "$SIM_UDID" || true; xcrun simctl boot "$SIM_UDID" && xcrun simctl bootstatus "$SIM_UDID" -b'
           LOG_DIR: build/drive-logs/ios-${{ matrix.device }}
@@ -102,7 +105,7 @@ jobs:
   android-test:
     name: android-test (${{ matrix.device }})
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 95
     strategy:
       fail-fast: false
       matrix:
@@ -170,10 +173,11 @@ jobs:
           pkill -9 -f qemu-system || true
           rm -rf ~/.android/avd/*
       # Same runner script as iOS: one bounded attempt (no device reset, so no retry), verbose log as artifact.
-      # Step limit: one ATTEMPT_TIMEOUT per test file (2 files: 50 min) plus margin.
+      # Step limit: a normal run takes about 2 min per test file; one hung file (ATTEMPT_TIMEOUT) still leaves
+      # room for the others (3 files).
       - name: Integration tests
         id: tests
-        timeout-minutes: 55
+        timeout-minutes: 70
         env:
           ATTEMPT_TIMEOUT: 1500
           LOG_DIR: build/drive-logs/android-${{ matrix.device }}
