@@ -78,7 +78,8 @@ LICENSE (AGPL-3.0), SPDX headers, BRAINSTORM.md (updated with decisions)
 - **M4 Story generation**: prompt/script screen → LLM → validated DSL → play, regenerate, small edits.
 - **M5 Family polish**: parent gate, consent, per-character voices, share/import `.story`, About/source link.
 - **Later**: user-recorded lines (record per `say` step, TTS fallback), figure animation and transformation (limbs,
-  deformation, morphing; see the brainstorm section, research first), AI backgrounds, video export,
+  deformation, morphing; see the brainstorm section, research first), AI-generated backdrops (see "Story from a single
+  drawing"), video export,
   optional Cloudflare proxy/backend + sync, web build on Cloudflare Pages.
 
 ## Verification
@@ -204,6 +205,50 @@ pan in which figures that are in both scenes glide fluidly into the next scene. 
 repeating tile (e.g. woods, tundra) scrolls for a number of screens and stops on the scene's own backdrop, where the
 interaction takes place; narration and steps can play while it scrolls. Modelled in `story_script`
 (docs/plans/script-model.md).
+
+### Story from a single drawing (idea, 2026-12-08): **PLANNED, in two stages**
+Owner idea: one drawing is enough for a story. The app finds the figures, decides what is an **actor** (moves, may
+speak), a **prop** or part of the **background**, guesses a **theme** from the objects and the drawing style, and writes a
+script in which the actors play in front of a backdrop made from the non-actor parts of the same drawing. Backdrops
+may also come from a bundled library or be AI-generated, each allowed or disallowed in the settings.
+- **Stage 1 (with the prompt, M4):** drawing + prompt, where the prompt may assign roles in plain language, e.g. "The
+  castle and the tree are the background, the bush is an actor and can speak. The knight and the dragon too. Write a
+  funny script." The roles from the prompt are shown as editable choices before the script is written.
+- **Stage 2 (no prompt, M5):** "Surprise me": drawing only. Roles come from classification (user can correct), the theme
+  from the elements and style.
+- **Evaluation:**
+  - Most of it reuses planned parts: classification already returns `kind: character|prop|scenery|background`
+    (decision 2), the script model already has canvas backdrops built from placed figures, and image backdrops from a whole
+    drawing. Theme and style can come from the **same** vision call (extra JSON fields), so no extra upload and no extra cost.
+  - Stage 2 is mostly prompt work on top of stage 1, which is why stage 1 comes first.
+  - **New piece, on device:** a backdrop from the drawing with the actors removed, otherwise actors appear twice
+    (painted on the backdrop and as cut-outs). Fill the cut-out areas with the paper colour or OpenCV inpainting
+    (`opencv_dart`, already planned) and store the result as a derived drawing, so the script refers to it by `DrawingRef`.
+  - **Identification without AI:** code can pre-sort by size and position (large or edge-touching areas → background), but
+    can't reliably tell actor from prop; offline, the user assigns roles (big, kid-friendly toggles: actor / prop /
+    background, can speak).
+  - **Library backdrops:** own or CC0 artwork in a crayon look (also needed for travel tiles), tagged by theme, installed as
+    regular drawings so the script model needs no change; the story model picks from the tag list. Offline and free.
+  - **AI-generated backdrops:** costs money per image, can clash with the child's style and outshine the drawing, needs a
+    kid-safety check. Generate from a text description (theme + style) only, so no drawing is uploaded for it; off by
+    default, parent-gated, cost shown. Evaluate first (was "AI backgrounds" under Later).
+
+### Several drawings, backdrop sets and touching figures (requirement, 2026-12-08)
+Owner decisions:
+- **A story can use several drawings.** Figures and background elements from all scanned drawings live in the library;
+  a story picks from any of them (M2 scans and stores several drawings; M4 generates from a selection).
+- **Background elements and backdrop sets.** The user marks which elements belong to the background. Several backdrops
+  can be built from different subsets (e.g. 9 background elements → 2 scenes). M2: by hand (pick a subset, auto layout,
+  drag to adjust; stored as canvas backdrops, which the script model already supports). M4: the prompt or the AI's best
+  guess picks the subsets per scene.
+- **Touching or overlapping figures** are separated automatically where possible, and the user can adjust a figure's
+  edges in detail in the review. Recommendation (2026-12-08): in M2 stay with OpenCV, which is already planned and needs
+  no new dependency: distance transform + watershed to split touching shapes, GrabCut to snap a roughly drawn edge to the
+  real one, plus zoom, brush, lasso and a cut line by hand. A learned, promptable segmenter (tap a figure → mask:
+  MobileSAM, EfficientSAM or SAM 2 tiny, Apache-2.0 weights, on device via ONNX Runtime; Apple Vision instance masks on
+  iOS 17+) is evaluated first: app size (~40 MB model), speed, quality on kids' line drawings and the F-Droid build.
+  Avoid models with non-commercial licences (e.g. EdgeSAM). Kids' drawings are mostly outlines, which classic CV handles
+  well; the learned model mainly helps where lines cross.
 
 ### Domains (registry check via WHOIS/RDAP, 2026-12-04)
 Free at check time (not reserved; a registry lookup can't see reserved or premium domains, so the registrar's search decides):
