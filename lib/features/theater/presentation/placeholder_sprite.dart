@@ -60,21 +60,7 @@ class PlaceholderSprite extends PositionComponent {
 
     final text = label;
     if (text == null || text.isEmpty) return;
-    final painter = _labelPainter ??= TextPainter(
-      text: TextSpan(
-        text: text,
-        style: TextStyle(
-          color: const Color(0xFFFFFFFF),
-          fontSize: w * 0.17,
-          fontWeight: FontWeight.bold,
-          shadows: const [Shadow(blurRadius: 3, color: Color(0xAA000000))],
-        ),
-      ),
-      textAlign: TextAlign.center,
-      textDirection: TextDirection.ltr,
-      maxLines: 2,
-      ellipsis: '…',
-    )..layout(maxWidth: w * 0.8);
+    final painter = _labelPainter ??= _layoutLabel(text, w);
     canvas.save();
     if (absoluteScale.x < 0) {
       // Keep the label readable on a mirrored figure.
@@ -86,6 +72,34 @@ class PlaceholderSprite extends PositionComponent {
         Offset((w - painter.width) / 2,
             body.top + (body.height - painter.height) / 2));
     canvas.restore();
+  }
+
+  /// Lays out [text] for a figure [width] wide: one line if it fits at a font down to 60 % of the
+  /// base size, else up to two lines (words aren't broken unless a single word is too long).
+  static TextPainter _layoutLabel(String text, double width) {
+    final maxWidth = width * 0.8;
+    final baseSize = width * 0.17;
+    TextPainter painter(double fontSize) => TextPainter(
+          text: TextSpan(
+            text: text,
+            style: TextStyle(
+              color: const Color(0xFFFFFFFF),
+              fontSize: fontSize,
+              fontWeight: FontWeight.bold,
+              shadows: const [Shadow(blurRadius: 3, color: Color(0xAA000000))],
+            ),
+          ),
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.ltr,
+          maxLines: 2,
+          ellipsis: '…',
+        );
+    final probe = painter(baseSize)..layout();
+    final oneLine = probe.width <= maxWidth
+        ? baseSize
+        : (baseSize * maxWidth / probe.width).clamp(baseSize * 0.6, baseSize);
+    probe.dispose();
+    return painter(oneLine)..layout(maxWidth: maxWidth);
   }
 
   @override
