@@ -99,3 +99,5 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
   links; `docs/log.md`, `docs/plans/index.md` (M2 plans listed), `docs/modules/theater.md` (one sentence on the demo
   drawings, reason: the module page names `DemoImages` in its diagram). Format check → exit 0; okf validator conformant
   (1 known warning).
+- Local gates on 60e6536: format (lib test integration_test test_driver) 0, analyze clean, `flutter test` 225 passed,
+  boundaries 0 violations, SPDX 0 missing, licences OK, okf conformant. Intent: push `feat/demo-drawings` and open the PR.
