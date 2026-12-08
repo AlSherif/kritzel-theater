@@ -110,7 +110,7 @@ it uses no module.
 | Block | Responsibility (one sentence) | Owns data | Public interface |
 |---|---|---|---|
 | [`story_script`](../modules/story_script.md) | Defines the story script model and validates scripts (no wire format). | none | `story_script.dart`: script model (cast, scenes with backdrops, transitions and travel, sealed steps), `validateScript` → `ValidScript` |
-| [`theater`](../modules/theater.md) | Performs a story script as a paper-puppet show with captions and voices. | none | `theater.dart`: `TheaterScreen` (a `ValidScript`, the story language, `TheaterImages` for sprites and drawings, optional `VoiceSource`) |
+| [`theater`](../modules/theater.md) | Performs a story script as a paper-puppet show with captions and voices. | voice settings (preferred voice per language, tempo) | `theater.dart`: `TheaterScreen` (a `ValidScript`, the story language, `TheaterImages` for sprites and drawings, optional `VoiceSource`), `VoiceSettingsScreen` |
 | [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and keeps them. | drawings, figure sprites and masks, names, kinds | `drawings.dart`: scan/review screens, figure lookup, sprite bytes, figure import |
 | [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories; owns `Story` and the story formats. | stories with metadata, scripts in the storage format, attachments | `stories.dart`: Story model (`Story`, sealed `StoryContent`, `ScriptedStory`); story screens, story list (M4) |
 | [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per task | `ai_access.dart`: structured completion per task, connect and consent screens |
@@ -124,7 +124,8 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 
 ## 8. Crosscutting concepts
 - **Privacy and logging:** no logging, crash reporting or analytics of images, prompts, names or story text in any module.
-  Network access to AI providers exists only in `ai_access/data` (ADR-0005).
+  Network access to AI providers exists only in `ai_access/data` (ADR-0005). Text-to-speech uses only on-device voices,
+  so story text never leaves the device through the voice ([ADR-0009](adr/0009-on-device-voices-only.md)).
 - **Language:** every user-facing string comes from l10n (German + English, `lib/core`); the story language follows the app language.
 - **Phone and tablet:** layouts adapt by width (one column on phones, side by side on tablets); the stage keeps a fixed
   aspect ratio (16:9) with letterboxing ([ADR-0007](adr/0007-theater-stage.md)); touch targets are large enough for kids.
@@ -148,6 +149,7 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 - [ADR-0006](adr/0006-story-storage-format.md): story storage format: explicit fields, structural decoding, raw script in `ScriptedStory`, rules checked at save and play.
 - [ADR-0007](adr/0007-theater-stage.md): theater stage fixed at 16:9 (1600 × 900) with letterbox, landscape while playing; figure base height 35 %; captions as overlay.
 - [ADR-0008](adr/0008-opencv-from-source.md): OpenCV built from source by the dartcv4 hook with only core, imgproc, imgcodecs and photo; no prebuilt binaries; hook output cached in CI.
+- [ADR-0009](adr/0009-on-device-voices-only.md): only on-device text-to-speech voices; network voices are never chosen or listed.
 
 ## 11. Risks and technical debt
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask

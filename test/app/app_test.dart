@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   Future<void> pumpApp(WidgetTester tester,
@@ -92,4 +93,46 @@ void main() {
         size: const Size(390, 844), locale: const Locale('de'));
     expect(find.text('Beispiel-Theater abspielen'), findsOneWidget);
   });
+
+  for (final (size, label) in const [
+    (Size(390, 844), 'phone portrait'),
+    (Size(844, 390), 'phone landscape'),
+    (Size(820, 1180), 'tablet portrait'),
+    (Size(1366, 1024), 'tablet landscape'),
+  ]) {
+    testWidgets('the settings button opens the voice settings on a $label',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      // A text-to-speech engine without voices (unanswered platform calls never complete in
+      // fake time).
+      const tts = MethodChannel('flutter_tts');
+      tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(tts, (_) async => null);
+      addTearDown(() => tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(tts, null));
+      await pumpApp(tester, size: size);
+      final button = find.byKey(const ValueKey('settings'));
+      expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+      expect(find.byTooltip('Voice and tempo'), findsOneWidget);
+      // It doesn't cover the start buttons.
+      for (final key in ['playSampleShow', 'scanDrawing', 'myDrawings']) {
+        expect(
+            tester
+                .getRect(button)
+                .overlaps(tester.getRect(find.byKey(ValueKey(key)))),
+            isFalse);
+      }
+
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.byType(VoiceSettingsScreen), findsOneWidget);
+      // No voices: only "Automatic" per language.
+      expect(find.text('Automatic: best voice'), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(VoiceSettingsScreen), findsNothing);
+    });
+  }
 }

@@ -141,3 +141,6 @@ batch pipeline. No force push, no push to `main`, no repo settings. Blocking que
 Approved by the owner: revision 1, 2026-12-08 (batch approval of the M2 plans demo-drawings, drawing-library,
 drawing-capture, figure-segmentation, figure-review, backdrops-and-preview, including publishing the six real test
 drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch pipeline").
+
+## Execution notes (nonbinding)
+- Note from plan [voice-quality](voice-quality.md) (2026-12-08; not a start of this plan): the start screen's gear button (`ValueKey('settings')` in `lib/app/app.dart`) opens `VoiceSettingsScreen` directly. When T2 adds the parent gate, put that button's route behind it (CLAUDE.md: settings are gated) and update the app tests and `integration_test/voice_settings_test.dart`, which open the settings without a gate.
