@@ -47,7 +47,7 @@ const _peakShare = 0.45;
 const _peakSeparationShare = 0.15;
 
 /// ...and only components less solid than this are split.
-const _maxSolidityToSplit = 0.85;
+const _maxSolidityToSplit = 0.9;
 
 /// Split parts below this share of their component are merged into a neighbour (a fox's head is
 /// not a figure of its own).
@@ -55,7 +55,11 @@ const _minPartShare = 0.1;
 
 /// Neighbouring split parts whose mean colours (8-bit Lab, outlines left out) are closer than
 /// this are one figure.
-const _sameColour = 20.0;
+const _sameColour = 25.0;
+
+/// Neighbouring split parts are one figure if their shared boundary is at least this share of
+/// the smaller one's boundary.
+const _enclosedShare = 10.0;
 
 /// Watershed relief: weight of the ink's darkness (outlines separate figures) against the
 /// inverted distance to the silhouette's edge.
@@ -217,11 +221,8 @@ cv.Mat _inkMap(
   final saturation = cv.split(cv.cvtColor(small, cv.COLOR_BGR2HSV))[1];
   final (_, coloured) =
       cv.threshold(saturation, _minSaturation, 255, cv.THRESH_BINARY);
-  final (_, dark) = cv.threshold(
-      gray,
-      (paperLevel - _darkBelowPaper).toDouble(),
-      255,
-      cv.THRESH_BINARY_INV);
+  final (_, dark) = cv.threshold(gray,
+      (paperLevel - _darkBelowPaper).toDouble(), 255, cv.THRESH_BINARY_INV);
   final ink = cv.bitwiseOR(cv.bitwiseOR(strokes, coloured), dark);
 
   final labelMat = cv.Mat.empty(), stats = cv.Mat.empty();
@@ -377,7 +378,9 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
     hullArea += cv.contourArea(cv.VecPoint.fromMat(cv.convexHull(contour)));
   }
   // ignore: avoid_print
-  if (debugSegmenter) print('region ${region.x0},${region.y0} ${region.width}x${region.height} solidity ${(region.area / hullArea).toStringAsFixed(2)}');
+  if (debugSegmenter)
+    print(
+        'region ${region.x0},${region.y0} ${region.width}x${region.height} solidity ${(region.area / hullArea).toStringAsFixed(2)}');
   if (hullArea <= 0 || region.area / hullArea >= _maxSolidityToSplit) {
     return [whole()];
   }
@@ -391,7 +394,9 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
   final separation = _peakSeparationShare * diagonal;
   final peaks = _peaks(distMat, dist, w, h, maxDist * _peakShare, separation);
   // ignore: avoid_print
-  if (debugSegmenter) print('  maxDist ${maxDist.toStringAsFixed(1)} sep ${separation.toStringAsFixed(1)} peaks ${peaks.map((p) => '(${p.$1.round()},${p.$2.round()},${p.$3.toStringAsFixed(1)})').join(' ')}');
+  if (debugSegmenter)
+    print(
+        '  maxDist ${maxDist.toStringAsFixed(1)} sep ${separation.toStringAsFixed(1)} peaks ${peaks.map((p) => '(${p.$1.round()},${p.$2.round()},${p.$3.toStringAsFixed(1)})').join(' ')}');
   if (peaks.length < 2) return [whole()];
 
   // Watershed on the inverted distance, seeded with a disc per peak; outside is background.
@@ -427,6 +432,8 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
     final inward = 255 - (dist[p] / maxDist * 255).round().clamp(0, 255);
     relief[p] = (_reliefInk * ridges[p] + (1 - _reliefInk) * inward).round();
   }
+  final seeds =
+      Int32List.fromList(markerPixels); // watershed overwrites the markers
   cv.watershed(cv.cvtColor(_matOf(relief, w, h), cv.COLOR_GRAY2BGR), markers);
 
   // Part per peak; silhouette pixels left without a peak (watershed lines, edge pixels the
@@ -452,6 +459,8 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
       queue.add(q);
     }
   }
+
+  _regroupRegions(part, outline, seeds, w, h, peaks.length);
 
   // Merge parts: small ones into the neighbour they share most boundary with, then
   // neighbours painted in the same colour (one figure's head and body, not two figures).
@@ -479,16 +488,31 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
     }
     if (sizes.length < 2) break;
     final contact = <(int, int), int>{};
+    final edge = <int, int>{};
     for (var p = 0; p < part.length; p++) {
       if (part[p] < 0) continue;
       final a = find(part[p]);
+      final x = p % w;
+      for (final q in [p - 1, p + 1, p - w, p + w]) {
+        if (q < 0 ||
+            q >= part.length ||
+            (q == p - 1 && x == 0) ||
+            (q == p + 1 && x + 1 == w) ||
+            part[q] < 0 ||
+            find(part[q]) != a) {
+          edge[a] = (edge[a] ?? 0) + 1;
+          break;
+        }
+      }
       for (final q in [
         if (p % w + 1 < w) p + 1,
         if (p + w < part.length) p + w
       ]) {
         if (part[q] < 0) continue;
         final b = find(part[q]);
-        if (a != b) contact[a < b ? (a, b) : (b, a)] = (contact[a < b ? (a, b) : (b, a)] ?? 0) + 1;
+        if (a != b)
+          contact[a < b ? (a, b) : (b, a)] =
+              (contact[a < b ? (a, b) : (b, a)] ?? 0) + 1;
       }
     }
     double colourDistance(int a, int b) {
@@ -503,7 +527,11 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
     }
 
     // ignore: avoid_print
-    if (debugSegmenter) print('  sizes $sizes contact $contact colours ${{for (final k in contact.keys) k: colourDistance(k.$1, k.$2).toStringAsFixed(1)}}');
+    if (debugSegmenter)
+      print('  sizes $sizes contact $contact colours ${{
+        for (final k in contact.keys)
+          k: colourDistance(k.$1, k.$2).toStringAsFixed(1)
+      }}');
     int? smallest;
     for (final g in sizes.keys) {
       if (sizes[g]! >= minSize) continue;
@@ -517,11 +545,14 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
       }
       if (join != null && join.$1 == smallest) join = (join.$2, join.$1);
     } else {
-      var best = _sameColour;
-      for (final (a, b) in contact.keys) {
-        final d = colourDistance(a, b);
-        if (d < best) {
-          best = d;
+      // Same colour, or one part mostly bordering the other (a belly inside its body).
+      var best = 0.0;
+      for (final MapEntry(key: (a, b), value: n) in contact.entries) {
+        final share = n / math.max(1, math.min(edge[a] ?? 0, edge[b] ?? 0));
+        final score = math.max(1 - colourDistance(a, b) / _sameColour,
+            share >= _enclosedShare ? share : 0.0);
+        if (score > best) {
+          best = score;
           join = (a, b);
         }
       }
@@ -529,7 +560,10 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
     if (join == null) break;
     group[find(join.$2)] = find(join.$1);
   }
-  final groups = {for (var i = 0; i < peaks.length; i++) find(i)};
+  final groups = {
+    for (final p in part)
+      if (p >= 0) find(p)
+  };
   if (groups.length < 2) return [whole()];
   return [
     for (final g in groups)
@@ -544,6 +578,109 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
           region.y0 - pad,
           split: true),
   ];
+}
+
+/// Corrects the watershed where its flood order decided: the silhouette falls into regions
+/// bounded by outlines; a region without a peak goes to the part whose regions it shares the
+/// most outline with (a hedgehog's belly belongs to its spiky back, not to the owl touching
+/// it at one end). Outline pixels then follow their nearest region.
+void _regroupRegions(Int32List part, Uint8List outline, Int32List markers,
+    int w, int h, int partCount) {
+  final regionMask = Uint8List(w * h);
+  for (var p = 0; p < part.length; p++) {
+    if (part[p] >= 0 && outline[p] == 0) regionMask[p] = 255;
+  }
+  final labelMat = cv.Mat.empty();
+  final count = cv.connectedComponents(
+      _matOf(regionMask, w, h), labelMat, 4, cv.MatType.CV_32S, cv.CCL_DEFAULT);
+  if (count < 3) return;
+  final region = _int32s(labelMat);
+  // Votes per region for its part (majority), and anchors (regions holding a peak's marker).
+  final votes = List.generate(count, (_) => List.filled(partCount, 0));
+  final anchored = List<int?>.filled(count, null);
+  for (var p = 0; p < part.length; p++) {
+    final r = region[p];
+    if (r == 0) continue;
+    votes[r][part[p]]++;
+    if (markers[p] >= 2) anchored[r] = markers[p] - 2;
+  }
+  final owner = [
+    for (var r = 0; r < count; r++)
+      anchored[r] ??
+          (r == 0
+              ? -1
+              : List.generate(partCount, (i) => i)
+                  .reduce((a, b) => votes[r][a] >= votes[r][b] ? a : b))
+  ];
+  // Contact between regions across an outline: pairs of regions within a few pixels of the
+  // same outline pixel.
+  const reach = 3;
+  final contact = <int, Map<int, int>>{};
+  for (var p = 0; p < part.length; p++) {
+    if (outline[p] == 0 || part[p] < 0) continue;
+    final x = p % w, y = p ~/ w;
+    final near = <int>{};
+    for (var dy = -reach; dy <= reach; dy++) {
+      for (var dx = -reach; dx <= reach; dx++) {
+        final nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        final r = region[ny * w + nx];
+        if (r != 0) near.add(r);
+      }
+    }
+    if (near.length < 2) continue;
+    for (final a in near) {
+      for (final b in near) {
+        if (a == b) continue;
+        final m = contact.putIfAbsent(a, () => {});
+        m[b] = (m[b] ?? 0) + 1;
+      }
+    }
+  }
+  for (var round = 0; round < 6; round++) {
+    var changed = false;
+    for (var r = 1; r < count; r++) {
+      if (anchored[r] != null) continue;
+      final neighbours = contact[r];
+      if (neighbours == null) continue;
+      final score = List.filled(partCount, 0);
+      for (final MapEntry(key: other, value: n) in neighbours.entries) {
+        if (owner[other] >= 0) score[owner[other]] += n;
+      }
+      var best = owner[r];
+      for (var i = 0; i < partCount; i++) {
+        if (score[i] > score[best]) best = i;
+      }
+      if (best != owner[r]) {
+        owner[r] = best;
+        changed = true;
+      }
+    }
+    if (!changed) break;
+  }
+  // Apply: region pixels take their region's part; outline pixels the nearest region's.
+  final queue = <int>[];
+  for (var p = 0; p < part.length; p++) {
+    if (part[p] < 0) continue;
+    if (region[p] != 0) {
+      part[p] = owner[region[p]];
+      queue.add(p);
+    } else {
+      part[p] = -2;
+    }
+  }
+  for (var i = 0; i < queue.length; i++) {
+    final p = queue[i];
+    final x = p % w;
+    for (final q in [if (x > 0) p - 1, if (x + 1 < w) p + 1, p - w, p + w]) {
+      if (q < 0 || q >= part.length || part[q] != -2) continue;
+      part[q] = part[p];
+      queue.add(q);
+    }
+  }
+  for (var p = 0; p < part.length; p++) {
+    if (part[p] == -2) part[p] = 0;
+  }
 }
 
 /// Distance-transform peaks: local maxima above [minDist], at least [separation] apart
