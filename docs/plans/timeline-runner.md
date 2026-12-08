@@ -248,3 +248,8 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   unit-tested through an injected `FlutterTts` subclass (the plugin sends it only on iOS, checked with `dart:io`).
 - Local gates on 45b4450: format, analyze, `flutter test` (134 pass), boundaries 0, SPDX 0, licences exit 0.
 - Intent: push `feat/timeline-runner` to origin and open one PR to `main` (draft body, final body after CI).
+- Pushed `feat/timeline-runner` (4664a8a) to origin; opened PR #4 https://github.com/AlSherif/kritzel-theater/pull/4.
+- T4 done — `docs/modules/theater.md` (layout, "Playing a script" + sequence diagram, voice-fallback invariant),
+  `docs/architecture/architecture.md` §11 risk note now names `VoiceSource` (was `Voice` port; reason: the plan's
+  port name), `docs/log.md`, `TASKS.md` (runner ticked + plan link, M5 "Player pause/resume"); `docs/plans/index.md`
+  already listed the plan. Validator: conformant, only the known `../FIRST_DRAFT.md` warning.
