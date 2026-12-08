@@ -10,6 +10,7 @@
 * [Drawing library](drawing-library.md) - domain model, drift store, files and public API of the drawings module (M2).
 * [Theater hardening](theater-hardening.md) - per-scene image memory, a public test probe for the stage, and the iOS simulator launch hang in CI (M2).
 * [Drawing capture](drawing-capture.md) - camera or gallery, paper crop with OpenCV, several drawings per session (M2).
+* [Voice quality](voice-quality.md) - the best installed on-device voice per language, a voice picker with preview and tempo, no network voices (M2).
 * [Figure segmentation](figure-segmentation.md) - cut-out candidates with OpenCV, splitting touching figures, tested on synthetic drawings (M2).
 * [Figure review](figure-review.md) - merge, split, edge editing and role assignment after a scan (M2).
 * [Backdrops and stage preview](backdrops-and-preview.md) - drawing backdrops, actors removed, backdrop composer, try on stage (M2).
