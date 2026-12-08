@@ -1,0 +1,209 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:kritzel_theater/features/theater/data/flutter_tts_voice.dart';
+import 'package:kritzel_theater/features/theater/domain/voice_source.dart';
+
+const channel = MethodChannel('flutter_tts');
+
+/// The flutter_tts method channel, answered by the test.
+class FakeTtsChannel {
+  FakeTtsChannel() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, _handle);
+  }
+
+  final List<MethodCall> calls = [];
+  bool languageAvailable = true;
+  Object? setLanguageResult = 1;
+
+  /// Answer of `speak`; null keeps the call pending until [speakResult] completes.
+  Object? speakAnswer = 1;
+  Completer<Object?> speakResult = Completer<Object?>();
+
+  /// Never answers `isLanguageAvailable` (an engine that doesn't start).
+  bool hang = false;
+
+  List<String> get methods => [for (final c in calls) c.method];
+
+  Object? argumentOf(String method) =>
+      calls.lastWhere((c) => c.method == method).arguments;
+
+  Future<Object?> _handle(MethodCall call) async {
+    calls.add(call);
+    switch (call.method) {
+      case 'isLanguageAvailable':
+        if (hang) return Completer<Object?>().future;
+        return languageAvailable;
+      case 'setLanguage':
+        return setLanguageResult;
+      case 'speak':
+        return speakAnswer ?? speakResult.future;
+      case 'stop':
+        // Like iOS: a stopped line is never answered.
+        return 1;
+      default:
+        return 1;
+    }
+  }
+
+  /// Sends a callback from the platform to the plugin (e.g. `speak.onError`).
+  Future<void> callBack(String method, [Object? arguments]) =>
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .handlePlatformMessage(
+        channel.name,
+        const StandardMethodCodec()
+            .encodeMethodCall(MethodCall(method, arguments)),
+        (_) {},
+      );
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late FakeTtsChannel tts;
+
+  setUp(() => tts = FakeTtsChannel());
+  tearDown(() => TestDefaultBinaryMessengerBinding
+      .instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(channel, null));
+
+  Future<void> speak(FlutterTtsVoice voice,
+          {String text = 'Hello', double pitch = 1.0, double speed = 1.0}) =>
+      voice.speak(text, language: 'en-US', pitch: pitch, speed: speed);
+
+  test('sets language, pitch and rate before speaking, and awaits completion',
+      () async {
+    await speak(FlutterTtsVoice(), pitch: 0.8, speed: 1.5);
+
+    expect(tts.methods, [
+      'awaitSpeakCompletion',
+      'isLanguageAvailable',
+      'setLanguage',
+      'setPitch',
+      'setSpeechRate',
+      'speak',
+    ]);
+    expect(tts.argumentOf('awaitSpeakCompletion'), true);
+    expect(tts.argumentOf('isLanguageAvailable'), 'en-US');
+    expect(tts.argumentOf('setLanguage'), 'en-US');
+    expect(tts.argumentOf('setPitch'), 0.8);
+    expect(tts.argumentOf('setSpeechRate'), 0.75);
+    expect(tts.argumentOf('speak'), 'Hello');
+  });
+
+  test('sets up the engine once', () async {
+    final voice = FlutterTtsVoice();
+    await speak(voice);
+    await speak(voice);
+    expect(tts.methods.where((m) => m == 'awaitSpeakCompletion'), hasLength(1));
+    expect(tts.methods.where((m) => m == 'speak'), hasLength(2));
+  });
+
+  test('sets the iOS audio category to playback', () async {
+    final recording = _CategoryRecordingTts();
+    await speak(FlutterTtsVoice(tts: recording));
+    expect(recording.categories, [IosTextToSpeechAudioCategory.playback]);
+  });
+
+  test('maps voice speed to the plugin rate (0.5 = normal)', () {
+    expect(speechRate(1.0), 0.5);
+    expect(speechRate(0.5), 0.25);
+    expect(speechRate(2.0), 1.0);
+    expect(speechRate(3.0), 1.0);
+  });
+
+  group('throws VoiceUnavailable', () {
+    test('when the language is not available', () async {
+      tts.languageAvailable = false;
+      await expectLater(
+          speak(FlutterTtsVoice()), throwsA(isA<VoiceUnavailable>()));
+      expect(tts.methods, isNot(contains('speak')));
+    });
+
+    test('when the language cannot be set', () async {
+      tts.setLanguageResult = 0;
+      await expectLater(
+          speak(FlutterTtsVoice()), throwsA(isA<VoiceUnavailable>()));
+    });
+
+    test('when speaking does not succeed', () async {
+      tts.speakAnswer = 0;
+      await expectLater(
+          speak(FlutterTtsVoice()), throwsA(isA<VoiceUnavailable>()));
+    });
+
+    test('when the engine reports an error during the line', () async {
+      tts.speakAnswer = null;
+      final line = expectLater(
+          speak(FlutterTtsVoice()), throwsA(isA<VoiceUnavailable>()));
+      await pumpEventQueue();
+      await tts.callBack('speak.onError', 'synthesis failed');
+      await line;
+    });
+
+    test('when the engine does not answer', () async {
+      tts.hang = true;
+      await expectLater(
+        speak(FlutterTtsVoice(setupTimeout: const Duration(milliseconds: 50))),
+        throwsA(isA<VoiceUnavailable>()),
+      );
+    });
+
+    test('when the plugin is missing', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+      await expectLater(
+          speak(FlutterTtsVoice()), throwsA(isA<VoiceUnavailable>()));
+    });
+  });
+
+  group('stop', () {
+    test('completes a pending line normally', () async {
+      tts.speakAnswer = null;
+      final voice = FlutterTtsVoice();
+      final line = speak(voice);
+      await pumpEventQueue();
+      expect(tts.methods.last, 'speak');
+
+      await voice.stop();
+      await line;
+      expect(tts.methods.last, 'stop');
+      // A late answer of the stopped line (Android answers 0) changes nothing.
+      tts.speakResult.complete(0);
+      await pumpEventQueue();
+    });
+
+    test('while a line is being prepared means it is not spoken', () async {
+      final voice = FlutterTtsVoice();
+      final line = speak(voice);
+      await voice.stop();
+      await line;
+      expect(tts.methods, isNot(contains('speak')));
+    });
+
+    test('completes a line the engine cancelled', () async {
+      tts.speakAnswer = null;
+      final line = speak(FlutterTtsVoice());
+      await pumpEventQueue();
+      await tts.callBack('speak.onCancel');
+      await line;
+    });
+  });
+}
+
+/// Records the iOS audio category (the plugin itself only sends it on iOS).
+class _CategoryRecordingTts extends FlutterTts {
+  final List<IosTextToSpeechAudioCategory> categories = [];
+
+  @override
+  Future<dynamic> setIosAudioCategory(IosTextToSpeechAudioCategory category,
+      List<IosTextToSpeechAudioCategoryOptions> options,
+      [IosTextToSpeechAudioMode mode =
+          IosTextToSpeechAudioMode.defaultMode]) async {
+    categories.add(category);
+  }
+}

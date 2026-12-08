@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:kritzel_theater/features/story_script/story_script.dart';
+
+/// The visual stage the timeline runner plays on (port; the Flame stage implements it).
+///
+/// Every Future completes when the visual has ended, measured on the stage clock. All waiting goes
+/// through the stage, so the runner needs no timers of its own.
+abstract interface class StagePort {
+  /// Performs [scene]'s transition into the scene with the given [index]: shows its backdrop (or
+  /// its travel's tile) and the roles in its `onStage` placements.
+  Future<void> beginScene(int index, Scene scene);
+
+  /// Scrolls the [travel] (the scroll only; the runner plays its `during` steps).
+  Future<void> scroll(Travel travel);
+
+  /// Animates [step]: an [EnterStep], [ExitStep], [MoveStep] or [GestureStep], never another step.
+  Future<void> animate(TimelineStep step);
+
+  /// Waits [duration] on the stage clock (a [WaitStep], or a line's length when there is no voice).
+  Future<void> wait(Duration duration);
+
+  /// Shows [caption], replacing any caption on screen.
+  void showCaption(Caption caption);
+
+  /// Removes the caption on screen, if any.
+  void clearCaption();
+}
+
+/// A spoken line on screen.
+final class Caption {
+  const Caption({required this.speakerName, required this.text});
+
+  /// Cast name of the speaking role; null for the narrator.
+  final String? speakerName;
+
+  final String text;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Caption &&
+      other.speakerName == speakerName &&
+      other.text == text;
+
+  @override
+  int get hashCode => Object.hash(speakerName, text);
+
+  @override
+  String toString() => 'Caption(${speakerName ?? 'narrator'}: $text)';
+}
