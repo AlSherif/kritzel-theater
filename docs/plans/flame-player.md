@@ -222,3 +222,16 @@ No force push, no push to `main`, no change to repo settings. Blocking questions
 ## Review
 Approved by the owner: revision 1, 2026-12-08 (batch approval with platform-ci, timeline-runner, flame-player,
 player-scenery; executed under the CLAUDE.md "Batch pipeline").
+
+## Execution notes (nonbinding)
+- Start 2026-12-08: branch `feat/flame-player` = `main` 9358465 + 5 notes-only commits for timeline-runner (kept);
+  no pre-existing uncommitted work. `main` CI 47995252069 green; Platform 47995252095 still running at start.
+- Deviation (outside the plan's paths; reason: the intermittent iPad launch hang blocks every PR of the batch):
+  `ci:` commit 1c4e4de. `run_integration_tests.sh` kills an attempt whose log shows the launch ("Waiting for VM
+  Service port") without "VM Service URL" within `LAUNCH_TIMEOUT` (iOS 120 s) and retries it up to twice
+  (`LAUNCH_RETRIES`) after a simulator reset; a full `ATTEMPT_TIMEOUT` is still retried once, a failing test never;
+  retries start only while attempt + reset fit into `TIME_BUDGET` (iOS 3900 s). Every hang/retry/skip goes to
+  results.txt and as a warning/error. Tested locally with a fake `flutter` (pass, 2 launch hangs then pass, fail,
+  3 launch hangs → error, 2 timeouts → error, budget exhausted, no reset configured; no leftover processes).
+  Limits for the third test file: iOS step 62 → 70 min, job 95 → 100; Android step 55 → 70, job 80 → 95
+  (Android attempt timeout 1500 s unchanged, no launch guard there: no reset, no observed hang).
