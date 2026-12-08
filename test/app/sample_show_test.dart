@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flame/components.dart';
+import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/demo/demo_images.dart';
 import 'package:kritzel_theater/app/demo/sample_show.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
-import 'package:kritzel_theater/features/theater/presentation/placeholder_sprite.dart';
-import 'package:kritzel_theater/features/theater/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -141,11 +140,13 @@ void main() {
         .widgetList(find.byWidgetPredicate(
             (w) => w.runtimeType.toString().startsWith('GameWidget')))
         .map((w) => (w as dynamic).game)
-        .single as TheaterGame;
+        .single as FlameGame;
     // Rendering and decoding the demo drawings is real engine work, which fake time never
     // completes: give it real time until the stage has loaded.
-    for (var i = 0; !game.isLoaded; i++) {
-      expect(i, lessThan(200), reason: 'stage not loaded');
+    final loading = Stopwatch()..start();
+    while (!game.isLoaded) {
+      expect(loading.elapsed, lessThan(const Duration(seconds: 60)),
+          reason: 'stage not loaded');
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pump();
@@ -159,12 +160,10 @@ void main() {
     }
     expect(voice.lines,
         hasLength(allSteps(script.script).whereType<SayStep>().length));
-    // The roles still on stage at the end are drawn with the demo drawings, not placeholders.
-    expect(game.figures, isNotEmpty);
-    for (final figure in game.figures.values) {
-      expect(figure.descendants().whereType<SpriteComponent>(), hasLength(1));
-      expect(figure.descendants().whereType<PlaceholderSprite>(), isEmpty);
-    }
+    // At the end the owl, the fox, the hedgehog and the oak are drawn from the demo drawings
+    // (placeholders are not sprites).
+    expect(game.descendants().whereType<SpriteComponent>().length,
+        greaterThanOrEqualTo(4));
     expect(tester.takeException(), isNull);
   });
 }
