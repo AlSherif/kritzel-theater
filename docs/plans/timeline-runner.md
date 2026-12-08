@@ -278,3 +278,11 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   phone and tablet: "voice line (en-US): spoken", "voice stop: line ended"; iPad: no result (launch hang).
 - Repair attempt 1 (diagnostic, no code change): intent `gh run rerun 47987441566 --failed` to test the intermittent
   hypothesis on the same head.
+- Repair attempt 1 result: rerun (run 47987441566 attempt 2, job 147229452226) green; iPad passed app_test and
+  voice_test on attempt 1 ("voice line (en-US): spoken", "voice stop: line ended", from artifact 16137289466). So the
+  launch hang was intermittent; no code change. Whole Platform run (attempt 2) + CI run 47987441571 green on 6375f1c.
+  Voice outcome: all four devices "spoken" / "line ended". Follow-up (for TASKS.md, not done here): make the hang
+  guard detect a missing VM Service connection early and retry more often (two test files now hit the iPad hang).
+- Intent: replace PR #4's body (pr-summary + decisions, deviations, unfixed review findings, checks, voice table,
+  pending acceptance), then `gh pr merge 4 --merge --match-head-commit 6375f1c`; notes commits stay unpushed and
+  move to `feat/flame-player`.
