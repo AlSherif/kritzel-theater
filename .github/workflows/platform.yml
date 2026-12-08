@@ -1,0 +1,278 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Platform tests (plan docs/plans/platform-ci.md): integration tests on an iOS simulator and an Android emulator,
+# phone and tablet each, with screenshots as artifacts; plus an iOS simulator app and an Android debug APK.
+# Job names are stable so they can be required status checks.
+name: Platform
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platform-${{ github.ref }}
+  # Cancel superseded PR runs only; every commit on main keeps its full result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FLUTTER_VERSION: 3.50.2
+  ANDROID_API_LEVEL: 34
+
+jobs:
+  ios-test:
+    name: ios-test (${{ matrix.device }})
+    runs-on: macos-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [phone, tablet]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Install dependencies (also generates l10n)
+        run: flutter pub get
+      - name: Pick a simulator
+        id: sim
+        shell: bash # -o pipefail: a failing picker fails the step despite tee
+        run: python3 .github/scripts/pick_simulator.py ${{ matrix.device }} | tee -a "$GITHUB_OUTPUT"
+      - name: Boot the simulator
+        run: |
+          xcrun simctl boot "${{ steps.sim.outputs.udid }}"
+          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+      # Builds once outside the bounded test attempts (CocoaPods, native Xcode build), so `flutter drive` only
+      # rebuilds incrementally and an attempt's time goes to install, launch and the test.
+      - name: Warm the iOS build
+        timeout-minutes: 20
+        run: flutter build ios --simulator --debug
+      # Hang guard (run 1 and 3: the iPad app sometimes never connected after the build): each attempt is bounded;
+      # a hung attempt (no result at all) restarts the simulator and is retried once. A failing test is never
+      # retried. Timeouts and retries are listed in the job summary; verbose drive logs are an artifact.
+      - name: Integration tests
+        id: tests
+        timeout-minutes: 35
+        env:
+          ATTEMPT_TIMEOUT: 720
+          SIM_UDID: ${{ steps.sim.outputs.udid }}
+          DEVICE_RESET: 'xcrun simctl shutdown "$SIM_UDID" || true; xcrun simctl boot "$SIM_UDID" && xcrun simctl bootstatus "$SIM_UDID" -b'
+          LOG_DIR: build/drive-logs/ios-${{ matrix.device }}
+        run: .github/scripts/run_integration_tests.sh "$SIM_UDID" build/screenshots/ios-${{ matrix.device }}
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots-ios-${{ matrix.device }}
+          path: build/screenshots/ios-${{ matrix.device }}/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload drive logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: drive-logs-ios-${{ matrix.device }}
+          path: build/drive-logs/ios-${{ matrix.device }}/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Job summary
+        if: always()
+        env:
+          DEVICE: ${{ steps.sim.outputs.name }}
+          RUNTIME: ${{ steps.sim.outputs.runtime }}
+          OUTCOME: ${{ steps.tests.outcome }}
+          RESULTS: build/screenshots/ios-${{ matrix.device }}/results.txt
+        run: |
+          {
+            echo "### iOS ${{ matrix.device }}: $OUTCOME"
+            echo "- Simulator: $DEVICE ($RUNTIME)"
+            echo "- Screenshots: artifact \`screenshots-ios-${{ matrix.device }}\`; verbose drive logs: \`drive-logs-ios-${{ matrix.device }}\`"
+            echo
+            if [ -f "$RESULTS" ]; then sed 's/^/    /' "$RESULTS"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  android-test:
+    name: android-test (${{ matrix.device }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: phone
+            profile: pixel_7
+          - device: tablet
+            profile: pixel_tablet
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Install dependencies (also generates l10n)
+        run: flutter pub get
+      # AVD snapshot cache. The warm-up is optional: it can hang while the emulator saves its snapshot, so it is
+      # bounded, may fail, and the cache is only saved after a successful warm-up (never a half-written AVD).
+      - name: Restore AVD cache
+        id: avd-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ env.ANDROID_API_LEVEL }}-google_apis-x86_64-${{ matrix.profile }}-v1
+      - name: Create the AVD and a snapshot for the cache
+        id: avd-warmup
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 10
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.ANDROID_API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "AVD snapshot created for the cache."
+      - name: Save AVD cache
+        if: steps.avd-warmup.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: ${{ steps.avd-cache.outputs.cache-primary-key }}
+      - name: Discard a failed warm-up
+        if: steps.avd-warmup.outcome == 'failure' || steps.avd-warmup.outcome == 'cancelled'
+        run: |
+          adb -s emulator-5554 emu kill || true
+          pkill -9 -f qemu-system || true
+          rm -rf ~/.android/avd/*
+      # Same runner script as iOS: one bounded attempt (no device reset, so no retry), verbose log as artifact.
+      - name: Integration tests
+        id: tests
+        timeout-minutes: 30
+        env:
+          ATTEMPT_TIMEOUT: 1500
+          LOG_DIR: build/drive-logs/android-${{ matrix.device }}
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.ANDROID_API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: .github/scripts/run_integration_tests.sh emulator-5554 build/screenshots/android-${{ matrix.device }}
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots-android-${{ matrix.device }}
+          path: build/screenshots/android-${{ matrix.device }}/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload drive logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: drive-logs-android-${{ matrix.device }}
+          path: build/drive-logs/android-${{ matrix.device }}/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Job summary
+        if: always()
+        env:
+          OUTCOME: ${{ steps.tests.outcome }}
+          RESULTS: build/screenshots/android-${{ matrix.device }}/results.txt
+        run: |
+          {
+            echo "### Android ${{ matrix.device }}: $OUTCOME"
+            echo "- Emulator: profile \`${{ matrix.profile }}\`, API $ANDROID_API_LEVEL, google_apis x86_64"
+            echo "- Screenshots: artifact \`screenshots-android-${{ matrix.device }}\`; verbose drive logs: \`drive-logs-android-${{ matrix.device }}\`"
+            echo
+            if [ -f "$RESULTS" ]; then sed 's/^/    /' "$RESULTS"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  ios-build:
+    name: ios-build
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Install dependencies (also generates l10n)
+        run: flutter pub get
+      - name: Build the simulator app
+        run: flutter build ios --simulator --debug
+      - name: Zip Runner.app
+        run: ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app build/kritzel-theater-ios-simulator.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kritzel-theater-ios-simulator
+          path: build/kritzel-theater-ios-simulator.zip
+          if-no-files-found: error
+          retention-days: 14
+      - name: Job summary
+        run: |
+          {
+            echo "### iOS simulator app (debug)"
+            echo "Artifact \`kritzel-theater-ios-simulator\`: unzip, then \`xcrun simctl install booted Runner.app\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  android-build:
+    name: android-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Install dependencies (also generates l10n)
+        run: flutter pub get
+      - name: Build the debug APK
+        run: flutter build apk --debug
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kritzel-theater-android-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Job summary
+        run: |
+          {
+            echo "### Android debug APK"
+            echo "Artifact \`kritzel-theater-android-debug\`: unzip, then install \`app-debug.apk\` on a phone (allow unknown sources) or \`adb install app-debug.apk\`."
+          } >> "$GITHUB_STEP_SUMMARY"

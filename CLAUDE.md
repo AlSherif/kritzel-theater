@@ -21,6 +21,33 @@ vision LLM → generate a short story script from a prompt or the user's own lin
   - Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build`; breaking change with `!` / `BREAKING CHANGE:`.
   - Scopes: one per top-level module as named in "Project specifics", plus `docs`, `ci`, `deps`; no scope for repo-wide changes.
   - One concern per commit. Not enforced yet; with outside PRs: squash merge + PR title check in CI.
+- **Batch pipeline (owner, 2026-12-08):** the owner may approve a batch of plans at once; each approved plan is then
+  executed in its own fresh session, strictly one after another, and the next starts only after the previous PR is
+  merged and `main` is pulled. Within a batch the executing session:
+  - adapts its plan to what earlier plans actually delivered and resolves open questions with its best judgement,
+    recording every adjustment and decision (with a one-line reason) in the plan's execution notes and in the PR;
+  - **stops and waits for the owner only for:** a dependency licence outside the allowlist or any change to the hard
+    rules (privacy, AGPL, F-Droid, CLA); anything that costs money or touches accounts, secrets, repo settings or app
+    stores; a new top-level module or moved data ownership. Everything else (allowlisted dependencies, interfaces,
+    format version bumps with migration, ADRs) it decides and documents;
+  - before merging: all local gates pass, `/code-review` at medium effort on the branch with confirmed findings fixed
+    (unfixed ones listed in the PR), CI green; then merges with a merge commit, deletes the branch locally and pulls `main`;
+  - lists in the PR: what was delivered, every decision and answered question, deviations from the plan, the checks run,
+    and pending manual acceptance (e.g. real phone/tablet runs).
+  - **stays resumable:** after every finished task it appends a line to the plan's `## Execution notes (nonbinding)`
+    and commits its work on the branch (and pushes the branch once it exists remotely), so a session that ends early
+    (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
+    intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
+    `- Done: … Not to be resumed.`
+- **Current batch (approved 2026-12-08), in order:** `docs/plans/platform-ci.md` → `timeline-runner.md` →
+  `flame-player.md` → `player-scenery.md`. **To resume after an interruption:** the first plan in this list whose
+  execution notes lack a `Done` line is the one in progress; check `git status`, the branch named in its delivery task
+  (local and `origin`) and any PR for it (`gh pr list --head <branch> --state all`), then continue it with
+  `execute-approved-plan` ("resume `<plan path>`"): confirm done tasks by their checks, finish partial ones from the
+  file state, never repeat a remote write whose result is unclear without checking. A plan whose PR is merged but whose
+  `Done` line is missing only needs its cleanup (pull `main`, delete the local branch, prune) and that line.
+- **Branches after merge:** GitHub deletes a merged PR's head branch on the remote (`delete_branch_on_merge`); also
+  delete it locally (`git branch -d <branch>`) and prune stale remote-tracking refs (`git fetch --prune`).
 
 ## How we work
 - **System-level design** (a new system or module, module boundaries, technology, API contracts, restructuring): use `isaqb-software-architect`. It owns the architecture documentation and the "Project specifics" block below.
@@ -46,6 +73,11 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 
 ## Targets
 - Android + iOS, **phones and tablets**. Check every UI change on a phone size *and* a tablet size (portrait + landscape).
+- **Everything is tested, the UI included, on Android and iOS (owner, 2026-12-08).** Domain and data code with unit
+  tests; every widget with widget tests at phone and tablet sizes (portrait + landscape); every user-facing flow with an
+  integration test in `integration_test/` that runs in GitHub Actions on an iOS simulator and an Android emulator, each
+  as phone and tablet. A change is done only when these pass in CI; a check that can't run is reported as pending,
+  never as passed.
 - Big, playful touch targets (parent and kid use it together). Parent gate only on settings, OpenRouter, costs, sharing, deleting.
 - UI in **German + English** from day one (i18n, no hard-coded user-facing strings). Code, comments and docs in English.
 
@@ -81,6 +113,14 @@ flutter run                                                  # device, emulator 
 ```
 Material comes from `package:material_ui` (not `package:flutter/material.dart`, deprecated since Flutter 3.47).
 UI strings: add them to `lib/core/l10n/app_en.arb` and `app_de.arb`.
+
+**Platform tests run on GitHub** (`.github/workflows/platform.yml`, from plan `platform-ci`): integration tests on an
+iOS simulator (macOS runner) and an Android emulator (Linux runner with KVM), phone and tablet, plus iOS-simulator and
+Android debug builds. Use what GitHub Actions offers: matrix runs, caching, build artifacts (debug APK to install on a
+phone, simulator app), screenshots as artifacts, test results in the job summary, Dependabot for actions, and the
+platform jobs as required status checks. Actions are pinned by commit SHA (as in `ci.yml`). Changing repository
+settings or rulesets (e.g. required checks) is the owner's step; paid (larger) runners need the owner's go-ahead.
+Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulator>`.
 
 ## Project specifics
 <!-- arch:project-specifics: maintained by isaqb-software-architect. Keep each entry to one line. -->

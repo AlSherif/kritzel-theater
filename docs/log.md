@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-08
+* **Update**: platform tests in GitHub Actions (`platform.yml`): integration tests on iOS simulator and Android emulator, phone and tablet, with screenshots and debug builds as artifacts; Testing bullet in the architecture §8; the four M1 batch plans — [architecture](/architecture/architecture.md), plan [platform-ci](/plans/platform-ci.md).
 * **Update**: `Story` model with sealed `StoryContent` (`ScriptedStory`) and the storage format v1 (codec, JSON Schema, fixtures) in `stories`; ADR-0006 on the format rules — [stories](/modules/stories.md), [ADR-0006](/architecture/adr/0006-story-storage-format.md), plan [story-storage-format](/plans/story-storage-format.md).
 * **Update**: full script model in `story_script` (backdrops, scene transitions, scrolling travel, sealed timeline steps, media references) and `validateScript` with the `ValidScript` gate; theater and drawings interfaces take `DrawingRef` — [story_script](/modules/story_script.md), plan [script-model](/plans/script-model.md).
 
