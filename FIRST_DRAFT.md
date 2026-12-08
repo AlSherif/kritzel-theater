@@ -75,9 +75,9 @@ LICENSE (AGPL-3.0), SPDX headers, BRAINSTORM.md (updated with decisions)
   placeholder sprites → Flame player with moves, scene change, captions, TTS sync.
 - **M2 Capture & extract**: photo/gallery → CV segmentation → review screen with mask editing → save sprites to library.
 - **M3 Connect OpenRouter + classify**: OAuth PKCE, vision classification, editable labels and names.
-- **M4 Story generation**: prompt/script screen → LLM → validated DSL → play, regenerate, small edits.
-- **M5 Family polish**: parent gate, consent, per-character voices, share/import `.story`, About/source link.
-- **Later**: user-recorded lines (record per `say` step, TTS fallback), figure animation and transformation (limbs,
+- **M4 Story generation**: prompt/script screen → LLM → validated DSL → play, regenerate, small edits, record a line in place.
+- **M5 Family polish**: parent gate, consent, per-character voices, audio snippets and import, share/import `.story`, About/source link.
+- **Later**: figure animation and transformation (limbs,
   deformation, morphing; see the brainstorm section, research first), AI-generated backdrops (see "Story from a single
   drawing"), video export,
   optional Cloudflare proxy/backend + sync, web build on Cloudflare Pages.
@@ -253,6 +253,19 @@ Owner decisions:
   iOS 17+) is evaluated first: app size (~40 MB model), speed, quality on kids' line drawings and the F-Droid build.
   Avoid models with non-commercial licences (e.g. EdgeSAM). Kids' drawings are mostly outlines, which classic CV handles
   well; the learned model mainly helps where lines cross.
+
+### Recorded lines and audio snippets (requirement, 2026-12-08): **PLANNED**
+Owner requirement:
+- **Record a line in place (first, most important):** in a finished story script, the family taps a line, sees its text
+  and speaks it right there; the recording plays at that point instead of TTS. Other lines stay TTS or get replaced the
+  same way, one by one. Planned for M4, right after stories can be saved (it needs a stored story to attach to).
+- **Audio snippets (later, M5):** existing snippets can be put into a story ("actor 1 first plays snippet xyz, then
+  actor 2 says 'blablabla'"), or chosen for a line instead of recording it anew; a snippet can be recorded with or
+  without a text.
+- **Import (nice to have, M5):** audio files in common formats are converted to one efficient internal format.
+Decisions (2026-12-08): recordings are the child's voice, so they stay on the device, are never sent to OpenRouter and
+leave the device only in a shared `.story` bundle behind the parent gate. One internal format: AAC in `.m4a`, mono
+(both platforms record and play it natively). Conversion uses the platform decoders; ffmpeg is out (LGPL/GPL).
 
 ### Domains (registry check via WHOIS/RDAP, 2026-12-04)
 Free at check time (not reserved; a registry lookup can't see reserved or premium domains, so the registrar's search decides):
