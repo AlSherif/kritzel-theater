@@ -3,7 +3,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/drift_drawing_library.dart';
+import '../data/opencv_paper.dart';
+import '../data/picker_photo_source.dart';
 import '../domain/drawing_library.dart';
+import '../domain/scan_ports.dart';
 
 /// The family's drawing library on this device. Tests override it (e.g. with a library on an
 /// in-memory database and a temporary folder).
@@ -12,3 +15,11 @@ final drawingLibraryProvider = Provider<DrawingLibrary>((ref) {
   ref.onDispose(library.close);
   return library;
 });
+
+/// Where the scan flow gets its photos: the system camera and photo picker. Tests override it
+/// with a fake source.
+final photoSourceProvider = Provider<PhotoSource>((ref) => PickerPhotoSource());
+
+/// Finds and straightens the paper in a photo (OpenCV, off the UI isolate).
+final paperScannerProvider =
+    Provider<PaperScanner>((ref) => const OpenCvPaper());
