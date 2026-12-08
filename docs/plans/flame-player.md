@@ -294,3 +294,4 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   the batch close-out (switch to main, pull, `feat/player-scenery`, cherry-pick unpushed notes commits, Done line,
   verify diff, delete `feat/flame-player`, prune; don't push `feat/player-scenery`). If red: fix, push, rerun.
   This commit stays local (no notes-only push while the run is in progress).
+- Resumed (fresh session, 2026-12-08): CI 48001056399 green; Platform 48001056402 still running on 167d996 — waiting.
