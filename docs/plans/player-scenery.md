@@ -129,3 +129,7 @@ repo settings. Blocking questions: none.
 ## Review
 Approved by the owner: revision 1, 2026-12-08 (batch approval with platform-ci, timeline-runner, flame-player,
 player-scenery; executed under the CLAUDE.md "Batch pipeline").
+
+## Execution notes (nonbinding)
+- Start 2026-12-08 on `feat/player-scenery` = `main` 1ccec48 + 5 notes-only flame-player commits (kept). No
+  pre-existing uncommitted work. `main` CI 48005474120 green; Platform 48005474175 still running at start.
