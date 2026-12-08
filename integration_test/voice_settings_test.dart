@@ -13,8 +13,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// The voice settings on a real device (iOS simulator, Android emulator), in English: open them
 /// from the start screen, see the voice lists, pick the slower tempo, go back and play the sample
-/// show to its end with that tempo (with the device voice, or timed captions when the device has
-/// none). Screenshot `voice-settings-en`. The device's local voices per language and the
+/// show to its end (spoken with that tempo by the device voice, or as timed captions at the normal
+/// pace when the device has no voice: the tempo applies to speech only). Screenshot `voice-settings-en`. The device's local voices per language and the
 /// automatic choice go into the job summary.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();

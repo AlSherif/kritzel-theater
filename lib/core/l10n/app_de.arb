@@ -35,7 +35,7 @@
   "voiceAutomaticPick": "Gerade: {name}",
   "voiceAutomaticDefault": "Die Standardstimme des Geräts",
   "voiceQualityPremium": "Premium",
-  "voiceQualityEnhanced": "Verbessert",
+  "voiceQualityEnhanced": "Erweitert",
   "voiceQualityNormal": "Standard",
   "voiceQualityCompact": "Einfach",
   "voiceCharacter": "{quality} · lustige Stimme",
