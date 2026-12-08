@@ -34,6 +34,9 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: native-linux-test-${{ runner.os }}-${{ runner.arch }}-flutter-3.50.2-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
+          # Older keys of the same platform are a safe fallback: the hook runner rebuilds whatever its own
+          # input hash (target, toolchain, sources) no longer matches.
+          restore-keys: native-linux-test-
       - name: Generated code is current
         run: |
           dart run build_runner build

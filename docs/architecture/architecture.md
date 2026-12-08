@@ -153,8 +153,14 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask
   editing; the `Segmenter` port keeps a better segmenter (Apple Vision, MobileSAM) a drop-in for `drawings/data`.
 - **opencv_dart app size and build complexity** on both platforms: OpenCV is built from source with a module subset
-  ([ADR-0008](adr/0008-opencv-from-source.md)). Measured with drawing-capture (2026-12-08): MEASUREMENTS. Mitigation:
-  the CI cache of the hook output; drop modules that a plan no longer needs.
+  ([ADR-0008](adr/0008-opencv-from-source.md)). Measured with drawing-capture (2026-12-08, first
+  cold builds): `libdartcv.so` adds 10.9 MB (arm64-v8a), 6.8 MB (armeabi-v7a) and 14.4 MB (x86_64) to the debug APK
+  (zipped artifact 82.0 → 106.3 MB); the iOS simulator app size is in PR #13. Cold build times on the GitHub runners:
+  `flutter test` step 0.5 → 6.4 min (Linux), Android x86_64 debug build 6.3 min, debug APK for three ABIs 1.6 →
+  15.0 min, iOS simulator debug build 35.9 min (CMake's Xcode generator); locally (Apple silicon, 10 cores) the
+  macOS host build for `flutter test` takes 5.2 min. Mitigation: the CI cache of the hook output (only the first run
+  after a dependency or toolchain change builds OpenCV); drop modules that a plan no longer needs; a faster CMake
+  generator (Ninja) for iOS if cold builds become frequent.
 - **LLM output reliability** (invalid JSON, broken caps, unsafe text): schema-constrained output in the LLM format,
   validation in `story_script`, one repair round-trip, then a clear error (ADR-0003, ADR-0005).
 - **Voice and motion sync** depends on TTS completion events, which differ between Android and iOS: the timeline runner

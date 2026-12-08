@@ -82,6 +82,9 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: native-ios-sim-${{ runner.os }}-${{ runner.arch }}-flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
+          # Older keys of the same platform are a safe fallback: the hook runner rebuilds whatever its own
+          # input hash (target, toolchain, sources) no longer matches.
+          restore-keys: native-ios-sim-
       - name: Pick a simulator
         id: sim
         shell: bash # -o pipefail: a failing picker fails the step despite tee
@@ -95,7 +98,7 @@ jobs:
       # rebuilds incrementally and an attempt's time goes to install, launch and the test.
       - name: Warm the iOS build
         id: warm
-        timeout-minutes: 50
+        timeout-minutes: 60
         run: flutter build ios --simulator --debug
       - name: Save the native build cache
         if: steps.native-cache.outputs.cache-hit != 'true' && steps.warm.outcome == 'success'
@@ -196,6 +199,9 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: native-android-x64-${{ runner.os }}-${{ runner.arch }}-flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
+          # Older keys of the same platform are a safe fallback: the hook runner rebuilds whatever its own
+          # input hash (target, toolchain, sources) no longer matches.
+          restore-keys: native-android-x64-
       # Builds the app (and OpenCV for the emulator's x86_64) once outside the bounded test attempts.
       - name: Warm the Android build
         id: warm
@@ -318,6 +324,9 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: native-ios-sim-${{ runner.os }}-${{ runner.arch }}-flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
+          # Older keys of the same platform are a safe fallback: the hook runner rebuilds whatever its own
+          # input hash (target, toolchain, sources) no longer matches.
+          restore-keys: native-ios-sim-
       - name: Build the simulator app
         id: build
         run: flutter build ios --simulator --debug
@@ -370,6 +379,9 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: native-android-all-${{ runner.os }}-${{ runner.arch }}-flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
+          # Older keys of the same platform are a safe fallback: the hook runner rebuilds whatever its own
+          # input hash (target, toolchain, sources) no longer matches.
+          restore-keys: native-android-all-
       - name: Build the debug APK
         id: build
         run: flutter build apk --debug
