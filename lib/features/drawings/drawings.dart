@@ -31,3 +31,4 @@ export 'domain/scenery_layout.dart'
         LayoutLimits,
         SceneryLayout,
         SolidLayoutFill;
+export 'presentation/drawings_providers.dart' show drawingLibraryProvider;

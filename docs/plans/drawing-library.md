@@ -196,3 +196,17 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
   analyze clean. Decisions: names are cut (not rejected) at 40 code points (LLM names must still store); a figure made a
   character from prop/scenery can speak by default like a new one; layout names use the same normalization; the port
   takes layout fields in `saveLayout` (the library assigns id and creation time) and adds `layout(id)`.
+- T2 done: `lib/features/drawings/data/` (`drawings_database.dart` + committed `.g.dart`, `drawing_files.dart`,
+  `drawing_images.dart`, `row_codec.dart`, `drift_drawing_library.dart`), `presentation/drawings_providers.dart`,
+  barrel exports the provider, `lib/main.dart` wraps the app in `ProviderScope`; `build.yaml` (drift option
+  `store_date_time_values_as_text`); `ci.yml` step "Generated code is current" (`dart run build_runner build`, then
+  `git diff --exit-code` and no untracked files in lib/test); CLAUDE.md "Build & test" lists the build_runner command.
+  Decisions: build_runner 2.17 removed `--delete-conflicting-outputs` (ignored with a warning), so CI runs it without;
+  **thumbnails are PNG (`thumbs/<id>.png`) instead of JPEG**, reason: `dart:ui` encodes only PNG and no JPEG encoder is
+  among the approved dependencies (drawing-capture brings OpenCV `imgcodecs` and may switch them to JPEG; thumbnails
+  are derived and can be regenerated); stored kind/facing/origin strings are fixed names mapped in `row_codec.dart`,
+  not Dart enum names; figures list in save order (rowid; `saveFigures` deletes and re-inserts in draft order),
+  drawings and layouts newest first; `saveFigures` also drops layout items whose figure became a character. Tests:
+  20 library tests (in-memory db + temp folder, one file-db reopen, one with the real codec on a fixture JPEG);
+  verified the cascade test fails without `PRAGMA foreign_keys = ON`. Fresh `build_runner build` output equals the
+  committed `.g.dart` and is format-clean. Gates: `flutter test` 266 passed, analyze clean, boundaries 0, SPDX 0, format 0.

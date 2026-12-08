@@ -1,0 +1,454 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/data/drawing_images.dart';
+import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+
+/// A stand-in for the image codec: every "JPEG" is a 400 × 300 image.
+Future<InspectedDrawing> fakeInspect(Uint8List encoded) async {
+  if (encoded.isEmpty) throw ArgumentError('Not a readable image');
+  return (width: 400, height: 300, thumbnailPng: Uint8List.fromList([7, 7]));
+}
+
+Uint8List bytes(List<int> values) => Uint8List.fromList(values);
+
+void main() {
+  late Directory temp;
+  late Directory root;
+  late DriftDrawingLibrary library;
+  var tick = 0;
+
+  DriftDrawingLibrary open(DrawingsDatabase db,
+          {DrawingInspector inspect = fakeInspect}) =>
+      DriftDrawingLibrary(
+        db,
+        DrawingFiles(() async => root),
+        inspect: inspect,
+        // One second per call, so creation order is unambiguous.
+        clock: () => DateTime.utc(2026, 12, 8).add(Duration(seconds: tick++)),
+      );
+
+  // Some tests open a second database on purpose (reopening, the real codec).
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  setUp(() async {
+    temp = await Directory.systemTemp.createTemp('drawings_test');
+    root = Directory('${temp.path}/drawings');
+    library = open(DrawingsDatabase(NativeDatabase.memory()));
+  });
+
+  tearDown(() async {
+    await library.close();
+    await temp.delete(recursive: true);
+  });
+
+  FigureDraft draft({
+    FigureId? id,
+    FigureKind kind = FigureKind.character,
+    String? name,
+    int sprite = 1,
+    PixelBox? box,
+  }) =>
+      FigureDraft(
+        id: id,
+        spritePng: bytes([sprite, sprite]),
+        maskPng: bytes([sprite, 0]),
+        box: box ?? PixelBox(x: 10, y: 20, width: 30, height: 40),
+        kind: kind,
+        name: name,
+      );
+
+  Future<int> fileCount() async => await root.exists()
+      ? await root.list(recursive: true).where((e) => e is File).length
+      : 0;
+
+  group('drawings', () {
+    test('are added, listed newest first and read back', () async {
+      final first = await library.addDrawing(bytes([1, 2, 3]));
+      final second = await library.addDrawing(bytes([4, 5]));
+
+      expect(first.widthPx, 400);
+      expect(first.heightPx, 300);
+      expect(first.origin, const Scanned());
+      expect(first.id.value, matches(RegExp(r'^[0-9a-f]{32}$')));
+      expect([for (final d in await library.drawings()) d.id],
+          [second.id, first.id]);
+      expect((await library.drawing(first.id))!.createdAt, first.createdAt);
+      expect(await library.drawingBytes(first.id), [1, 2, 3]);
+      expect(await library.thumbnailBytes(first.id), [7, 7]);
+      expect(await library.drawing(const DrawingId('nope')), isNull);
+    });
+
+    test('are files next to the database', () async {
+      final drawing = await library.addDrawing(bytes([1]));
+      expect(File('${root.path}/drawings/${drawing.id.value}.jpg').existsSync(),
+          isTrue);
+      expect(File('${root.path}/thumbs/${drawing.id.value}.png').existsSync(),
+          isTrue);
+      expect(await fileCount(), 2, reason: 'no temporary files left');
+    });
+
+    test('derived without actors refer to their source', () async {
+      final source = await library.addDrawing(bytes([1]));
+      final derived = await library.addDrawing(bytes([2]),
+          origin: WithoutActors(source.id));
+      expect((await library.drawing(derived.id))!.origin,
+          WithoutActors(source.id));
+    });
+
+    test('need a known source and readable bytes', () async {
+      await expectLater(
+          library.addDrawing(bytes([1]),
+              origin: const WithoutActors(DrawingId('nope'))),
+          throwsArgumentError);
+      await expectLater(library.addDrawing(bytes([])), throwsArgumentError);
+      expect(await library.drawings(), isEmpty);
+      expect(await fileCount(), 0);
+    });
+
+    test('with a missing file read as null bytes', () async {
+      final drawing = await library.addDrawing(bytes([1]));
+      await File('${root.path}/drawings/${drawing.id.value}.jpg').delete();
+      expect(await library.drawingBytes(drawing.id), isNull);
+      expect(await library.thumbnailBytes(drawing.id), [7, 7]);
+      expect(await library.drawingBytes(const DrawingId('nope')), isNull);
+    });
+  });
+
+  group('figures', () {
+    late Drawing drawing;
+    setUp(() async => drawing = await library.addDrawing(bytes([1])));
+
+    test('are saved with their files and read back in order', () async {
+      final saved = await library.saveFigures(drawing.id, [
+        draft(name: ' Fox ', sprite: 1),
+        draft(kind: FigureKind.scenery, name: 'Tree', sprite: 2),
+      ]);
+
+      expect(saved, hasLength(2));
+      final figures = await library.figures();
+      expect([for (final f in figures) f.name], ['Fox', 'Tree']);
+      expect(figures.first.canSpeak, isTrue);
+      expect(figures.first.drawing, drawing.id);
+      expect(figures.first.box, PixelBox(x: 10, y: 20, width: 30, height: 40));
+      expect(await library.spriteBytes(saved[1].id), [2, 2]);
+      expect(await library.maskBytes(saved[1].id), [2, 0]);
+      expect((await library.figure(saved[0].id))!.name, 'Fox');
+    });
+
+    test('are filtered by drawing and kind', () async {
+      final other = await library.addDrawing(bytes([2]));
+      await library.saveFigures(drawing.id,
+          [draft(name: 'Fox'), draft(kind: FigureKind.prop, name: 'Ball')]);
+      await library
+          .saveFigures(other.id, [draft(kind: FigureKind.prop, name: 'Kite')]);
+
+      Future<List<String?>> names(
+              {DrawingId? drawing, FigureKind? kind}) async =>
+          [
+            for (final f in await library.figures(drawing: drawing, kind: kind))
+              f.name
+          ];
+      expect(await names(drawing: drawing.id), ['Fox', 'Ball']);
+      expect(await names(kind: FigureKind.prop), ['Ball', 'Kite']);
+      expect(
+          await names(drawing: other.id, kind: FigureKind.character), isEmpty);
+    });
+
+    test('saving again replaces them and keeps the ids of kept figures',
+        () async {
+      final first = await library.saveFigures(drawing.id, [
+        draft(name: 'Fox', sprite: 1),
+        draft(name: 'Owl', sprite: 2),
+      ]);
+      final fox = first[0];
+      final owl = first[1];
+
+      final second = await library.saveFigures(drawing.id, [
+        draft(name: 'Hedgehog', sprite: 3),
+        draft(id: fox.id, name: 'Fred', sprite: 4),
+      ]);
+
+      expect(second[1].id, fox.id);
+      expect(second[1].createdAt, fox.createdAt);
+      expect(second[0].id, isNot(anyOf(fox.id, owl.id)));
+      expect([for (final f in await library.figures()) f.name],
+          ['Hedgehog', 'Fred']);
+      expect(await library.figure(owl.id), isNull);
+      expect(await library.spriteBytes(fox.id), [4, 4]);
+      expect(await library.spriteBytes(owl.id), isNull);
+      expect(await fileCount(), 2 + 4, reason: 'the owl files are deleted');
+    });
+
+    test('need boxes inside the drawing and ids of this drawing', () async {
+      final other = await library.addDrawing(bytes([2]));
+      final [foreign] = await library.saveFigures(other.id, [draft()]);
+      final [own] = await library.saveFigures(drawing.id, [draft()]);
+
+      await expectLater(
+          library.saveFigures(drawing.id,
+              [draft(box: PixelBox(x: 390, y: 0, width: 11, height: 10))]),
+          throwsArgumentError);
+      await expectLater(
+          library.saveFigures(drawing.id, [draft(id: foreign.id)]),
+          throwsArgumentError);
+      await expectLater(
+          library
+              .saveFigures(drawing.id, [draft(id: own.id), draft(id: own.id)]),
+          throwsArgumentError);
+      await expectLater(library.saveFigures(const DrawingId('nope'), [draft()]),
+          throwsArgumentError);
+      expect([for (final f in await library.figures()) f.id],
+          [foreign.id, own.id]);
+    });
+
+    test('are updated by the domain rules', () async {
+      final [fox] = await library.saveFigures(drawing.id, [draft(name: 'Fox')]);
+
+      final prop = await library.updateFigure(fox.id,
+          kind: FigureKind.prop, facing: FigureFacing.left);
+      expect(prop.canSpeak, isFalse);
+      expect(prop.facing, FigureFacing.left);
+      expect(prop.name, 'Fox');
+
+      final renamed = await library.updateFigure(fox.id, name: '  ');
+      expect(renamed.name, isNull);
+
+      final stored = (await library.figure(fox.id))!;
+      expect(stored.kind, FigureKind.prop);
+      expect(stored.canSpeak, isFalse);
+      expect(stored.name, isNull);
+      expect(stored.facing, FigureFacing.left);
+
+      await expectLater(library.updateFigure(const FigureId('nope'), name: 'x'),
+          throwsArgumentError);
+    });
+  });
+
+  group('layouts', () {
+    late Figure tree;
+    late Figure ball;
+    late Figure fox;
+    late Drawing drawing;
+
+    setUp(() async {
+      drawing = await library.addDrawing(bytes([1]));
+      [tree, ball, fox] = await library.saveFigures(drawing.id, [
+        draft(kind: FigureKind.scenery, name: 'Tree'),
+        draft(kind: FigureKind.prop, name: 'Ball'),
+        draft(name: 'Fox'),
+      ]);
+    });
+
+    LayoutItem at(Figure figure, {double x = 0.5}) =>
+        LayoutItem(figure: figure.id, x: x, y: 0.9, scale: 1.5);
+
+    test('are saved, listed newest first and replaced by id', () async {
+      final forest = await library.saveLayout(
+        name: 'Forest',
+        fill: const GradientLayoutFill(
+            topArgb: 0xFF87CEEB, bottomArgb: 0xFF228B22),
+        items: [at(tree, x: 0.2), at(ball)],
+      );
+      final empty = await library
+          .saveLayout(fill: const SolidLayoutFill(0xFFFFF8E7), items: const []);
+
+      expect([for (final l in await library.layouts()) l.id],
+          [empty.id, forest.id]);
+      final stored = (await library.layout(forest.id))!;
+      expect(stored.name, 'Forest');
+      expect(
+          stored.fill,
+          const GradientLayoutFill(
+              topArgb: 0xFF87CEEB, bottomArgb: 0xFF228B22));
+      expect([
+        for (final i in stored.items) (i.figure, i.x, i.y, i.scale)
+      ], [
+        (tree.id, 0.2, 0.9, 1.5),
+        (ball.id, 0.5, 0.9, 1.5),
+      ]);
+
+      final replaced = await library.saveLayout(
+          id: forest.id,
+          name: 'Dark forest',
+          fill: const SolidLayoutFill(0xFF000000),
+          items: [at(tree)]);
+      expect(replaced.createdAt, forest.createdAt);
+      final reread = (await library.layout(forest.id))!;
+      expect(reread.name, 'Dark forest');
+      expect(reread.fill, const SolidLayoutFill(0xFF000000));
+      expect(reread.items, hasLength(1));
+      expect(await library.layouts(), hasLength(2));
+
+      await library.deleteLayout(empty.id);
+      expect([for (final l in await library.layouts()) l.id], [forest.id]);
+    });
+
+    test('take only existing props and scenery', () async {
+      await expectLater(
+          library.saveLayout(
+              fill: const SolidLayoutFill(0), items: [at(tree), at(fox)]),
+          throwsArgumentError);
+      await expectLater(
+          library.saveLayout(fill: const SolidLayoutFill(0), items: [
+            LayoutItem(figure: const FigureId('nope'), x: 0.5, y: 0.5)
+          ]),
+          throwsArgumentError);
+      expect(await library.layouts(), isEmpty);
+    });
+
+    test('lose the items of deleted figures and of new characters', () async {
+      final layout = await library.saveLayout(
+          fill: const SolidLayoutFill(0),
+          items: [at(tree), at(ball), at(tree)]);
+
+      await library.updateFigure(ball.id, kind: FigureKind.character);
+      expect(
+          [for (final i in (await library.layout(layout.id))!.items) i.figure],
+          [tree.id, tree.id]);
+
+      await library.saveFigures(drawing.id, [draft(id: fox.id)]);
+      expect((await library.layout(layout.id))!.items, isEmpty);
+    });
+
+    test('lose a figure that a re-save turns into a character', () async {
+      final layout = await library
+          .saveLayout(fill: const SolidLayoutFill(0), items: [at(tree)]);
+      await library.saveFigures(drawing.id, [
+        draft(id: tree.id, kind: FigureKind.character),
+        draft(id: ball.id, kind: FigureKind.prop),
+      ]);
+      expect((await library.layout(layout.id))!.items, isEmpty);
+    });
+  });
+
+  group('deleting', () {
+    test('a drawing deletes its figures, derived drawings and layout items',
+        () async {
+      final source = await library.addDrawing(bytes([1]));
+      final derived = await library.addDrawing(bytes([2]),
+          origin: WithoutActors(source.id));
+      final other = await library.addDrawing(bytes([3]));
+      final [tree] = await library
+          .saveFigures(source.id, [draft(kind: FigureKind.scenery)]);
+      final [bush] = await library
+          .saveFigures(derived.id, [draft(kind: FigureKind.scenery)]);
+      final [house] = await library
+          .saveFigures(other.id, [draft(kind: FigureKind.scenery)]);
+      final layout =
+          await library.saveLayout(fill: const SolidLayoutFill(0), items: [
+        for (final f in [tree, bush, house])
+          LayoutItem(figure: f.id, x: 0.5, y: 1)
+      ]);
+
+      await library.deleteDrawing(source.id);
+
+      expect([for (final d in await library.drawings()) d.id], [other.id]);
+      expect([for (final f in await library.figures()) f.id], [house.id]);
+      expect(
+          [for (final i in (await library.layout(layout.id))!.items) i.figure],
+          [house.id]);
+      expect(await library.drawingBytes(derived.id), isNull);
+      expect(await library.spriteBytes(tree.id), isNull);
+      expect(await library.maskBytes(bush.id), isNull);
+      expect(await fileCount(), 2 + 2,
+          reason: 'only the other drawing is left');
+
+      await library.deleteDrawing(const DrawingId('nope'));
+    });
+
+    test('everything empties the database and the folder', () async {
+      final drawing = await library.addDrawing(bytes([1]));
+      final [tree] = await library
+          .saveFigures(drawing.id, [draft(kind: FigureKind.scenery)]);
+      await library.saveLayout(
+          fill: const SolidLayoutFill(0),
+          items: [LayoutItem(figure: tree.id, x: 0.5, y: 1)]);
+
+      await library.deleteAll();
+
+      expect(await library.drawings(), isEmpty);
+      expect(await library.figures(), isEmpty);
+      expect(await library.layouts(), isEmpty);
+      expect(await fileCount(), 0);
+
+      // The library keeps working afterwards.
+      await library.addDrawing(bytes([2]));
+      expect(await library.drawings(), hasLength(1));
+    });
+  });
+
+  test('changes emits after every write', () async {
+    var count = 0;
+    final subscription = library.changes.listen((_) => count++);
+    addTearDown(subscription.cancel);
+
+    final drawing = await library.addDrawing(bytes([1]));
+    final [tree] = await library
+        .saveFigures(drawing.id, [draft(kind: FigureKind.scenery)]);
+    await library.updateFigure(tree.id, name: 'Tree');
+    final layout = await library.saveLayout(
+        fill: const SolidLayoutFill(0),
+        items: [LayoutItem(figure: tree.id, x: 0.5, y: 1)]);
+    await library.deleteLayout(layout.id);
+    await library.deleteDrawing(drawing.id);
+    await library.deleteAll();
+    await library.drawings(); // reads don't emit
+    await pumpEventQueue();
+
+    expect(count, 7);
+  });
+
+  test('a file database keeps its data when reopened', () async {
+    final file = File('${temp.path}/drawings.sqlite');
+    var reopened = open(DrawingsDatabase(NativeDatabase(file)));
+    final drawing = await reopened.addDrawing(bytes([1]));
+    final [fox] = await reopened.saveFigures(drawing.id, [draft(name: 'Fox')]);
+    await reopened.close();
+
+    reopened = open(DrawingsDatabase(NativeDatabase(file)));
+    addTearDown(reopened.close);
+    expect([for (final d in await reopened.drawings()) d.id], [drawing.id]);
+    expect((await reopened.figure(fox.id))!.name, 'Fox');
+    expect(await reopened.spriteBytes(fox.id), [1, 1]);
+  });
+
+  test('the real codec reads the size and makes a 512 px thumbnail', () async {
+    final real = open(DrawingsDatabase(NativeDatabase.memory()),
+        inspect: inspectDrawing);
+    addTearDown(real.close);
+    final jpeg =
+        await File('test/fixtures/drawings/real/painted-owl-on-branch.jpg')
+            .readAsBytes();
+
+    final drawing = await real.addDrawing(jpeg);
+
+    final inspected = await inspectDrawing(jpeg);
+    expect(drawing.widthPx, inspected.width);
+    expect(drawing.heightPx, inspected.height);
+    final thumbnail =
+        await inspectDrawing((await real.thumbnailBytes(drawing.id))!);
+    expect(
+        thumbnail.width > thumbnail.height ? thumbnail.width : thumbnail.height,
+        512);
+    expect(thumbnail.width / thumbnail.height,
+        closeTo(drawing.widthPx / drawing.heightPx, 0.01));
+    await expectLater(real.addDrawing(bytes([1, 2, 3])), throwsArgumentError);
+  });
+
+  test('the provider can be overridden in tests', () async {
+    final container = ProviderContainer(
+        overrides: [drawingLibraryProvider.overrideWithValue(library)]);
+    addTearDown(container.dispose);
+    expect(container.read(drawingLibraryProvider), same(library));
+  });
+}
