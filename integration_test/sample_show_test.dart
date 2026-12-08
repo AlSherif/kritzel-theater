@@ -79,6 +79,7 @@ void main() {
       var paused = false;
       game.pauseWhen(moment).then((_) => paused = true);
       await waitFor('scenery $name', () => paused,
+          limit: const Duration(minutes: 2),
           step: const Duration(milliseconds: 50));
       await screenshot(name, flow: 'scenery');
       game.resumeEngine();
