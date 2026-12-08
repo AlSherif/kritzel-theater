@@ -235,3 +235,34 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   3 launch hangs → error, 2 timeouts → error, budget exhausted, no reset configured; no leftover processes).
   Limits for the third test file: iOS step 62 → 70 min, job 95 → 100; Android step 55 → 70, job 80 → 95
   (Android attempt timeout 1500 s unchanged, no launch guard there: no reset, no observed hang).
+- `main` Platform 47995252095 finished green (all jobs) — building on it.
+- T1 done (8b872bc): `flame` 1.38.2 (MIT), dev `flame_test` 2.3.1 (MIT); lockfile only additions, no version changed;
+  `check_licenses.sh` exit 0, `direct-dev` licence check ok (MIT 2, BSD-3-Clause 1).
+- T2 done (58d9b5c): `TheaterImages` (domain), presentation `stage_geometry.dart`, `figure_component.dart`,
+  `placeholder_sprite.dart`, `theater_game.dart`, `caption_overlay.dart`, `theater_screen.dart`; barrel exports
+  `TheaterScreen`, `TheaterImages`, `VoiceSource`, `VoiceUnavailable`. Decisions: figure = foot-point component
+  (scale = size factor, so scaling keeps the feet on the line) with a hop layer (walk bob, bounce) and a turn layer at
+  the figure's center (wiggle, spin, mirror) — reason: each gesture pivots where the plan says; Flame effects with
+  `onComplete` setting the exact end state — reason: Flame idiom, no drift from incremental effects; a figure removed
+  mid-motion completes its pending futures — reason: no stuck runner after a scene change; sprites are decoded in
+  `onLoad` before the show starts — reason: scene changes never wait for images; restore on close = empty preferred
+  orientations and `SystemUiMode.edgeToEdge` — reason: Flutter can't read the previous preference and the app sets
+  none; captions honour the system text size capped at 1.3× — reason: accessibility without overflowing three lines;
+  play errors are reported via `FlutterError.reportError` and the replay button still appears — reason: no silent
+  hang, no logging of story text; walk/move/exit use ease-in-out, bob 2 % stage height at 2.5 steps/s, wiggle about
+  3 swings/s (tunable constants).
+- T3 done (aeb1bf5, e543381): `lib/app/demo/sample_show.dart` (3 scenes: meadow with image backdrop + curtain;
+  forest via pan carrying the fox, gradient canvas with tree items, a 2-screen travel during which the hedgehog
+  enters; oak via fade, canvas with an oak item, owl on a branch), `demo_images.dart`, start-screen button
+  (`playSampleShow`), l10n `theaterReplay`, `theaterClose`. Deviation: the screen gets `sampleShowVoiceLanguage`
+  (`de-DE` / `en-US`) instead of the bare language code — reason: a language-only tag may not resolve to a voice on
+  iOS. Foot line 0.78 instead of 0.85 — reason: a local render showed the caption band covering the feet.
+- T4 done (4e42e4a, 16fa850): `test/features/theater/{stage_geometry,theater_game,caption_overlay,theater_screen}_test.dart`,
+  `test/app/sample_show_test.dart`, `test/app/app_test.dart` (start button, phone + tablet, DE label),
+  `integration_test/sample_show_test.dart`. The screen tests found a real bug (outer `Stack` sized to the close
+  button, clipping the stage; fixed with `StackFit.expand`, committed with the tests). Decision: the integration test
+  requires landscape on phones only and reports the tablet orientation — reason: iPadOS ignores orientation locks of
+  apps that support multitasking (and Android 16 does on large screens); the letterboxed stage still fits portrait.
+  Local: `flutter test` 193 passed, analyze clean, format clean, boundaries 0, SPDX 0. Local device run: not possible
+  (no simulator runtime / Android SDK); CI is the evidence.
+- Intent: push `feat/flame-player` (first push, carries the 5 timeline-runner notes commits) and open the PR to `main`.
