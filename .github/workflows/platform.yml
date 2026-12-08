@@ -48,16 +48,37 @@ jobs:
         run: |
           xcrun simctl boot "${{ steps.sim.outputs.udid }}"
           xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+      # Builds once outside the bounded test attempts (CocoaPods, native Xcode build), so `flutter drive` only
+      # rebuilds incrementally and an attempt's time goes to install, launch and the test.
+      - name: Warm the iOS build
+        timeout-minutes: 20
+        run: flutter build ios --simulator --debug
+      # Hang guard (run 1 and 3: the iPad app sometimes never connected after the build): each attempt is bounded;
+      # a hung attempt (no result at all) restarts the simulator and is retried once. A failing test is never
+      # retried. Timeouts and retries are listed in the job summary; verbose drive logs are an artifact.
       - name: Integration tests
         id: tests
-        timeout-minutes: 30
-        run: .github/scripts/run_integration_tests.sh "${{ steps.sim.outputs.udid }}" build/screenshots/ios-${{ matrix.device }}
+        timeout-minutes: 35
+        env:
+          ATTEMPT_TIMEOUT: 720
+          SIM_UDID: ${{ steps.sim.outputs.udid }}
+          DEVICE_RESET: 'xcrun simctl shutdown "$SIM_UDID" || true; xcrun simctl boot "$SIM_UDID" && xcrun simctl bootstatus "$SIM_UDID" -b'
+          LOG_DIR: build/drive-logs/ios-${{ matrix.device }}
+        run: .github/scripts/run_integration_tests.sh "$SIM_UDID" build/screenshots/ios-${{ matrix.device }}
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: screenshots-ios-${{ matrix.device }}
           path: build/screenshots/ios-${{ matrix.device }}/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload drive logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: drive-logs-ios-${{ matrix.device }}
+          path: build/drive-logs/ios-${{ matrix.device }}/
           if-no-files-found: warn
           retention-days: 14
       - name: Job summary
@@ -71,7 +92,7 @@ jobs:
           {
             echo "### iOS ${{ matrix.device }}: $OUTCOME"
             echo "- Simulator: $DEVICE ($RUNTIME)"
-            echo "- Screenshots: artifact \`screenshots-ios-${{ matrix.device }}\`"
+            echo "- Screenshots: artifact \`screenshots-ios-${{ matrix.device }}\`; verbose drive logs: \`drive-logs-ios-${{ matrix.device }}\`"
             echo
             if [ -f "$RESULTS" ]; then sed 's/^/    /' "$RESULTS"; fi
           } >> "$GITHUB_STEP_SUMMARY"
@@ -146,9 +167,13 @@ jobs:
           adb -s emulator-5554 emu kill || true
           pkill -9 -f qemu-system || true
           rm -rf ~/.android/avd/*
+      # Same runner script as iOS: one bounded attempt (no device reset, so no retry), verbose log as artifact.
       - name: Integration tests
         id: tests
         timeout-minutes: 30
+        env:
+          ATTEMPT_TIMEOUT: 1500
+          LOG_DIR: build/drive-logs/android-${{ matrix.device }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ env.ANDROID_API_LEVEL }}
@@ -167,6 +192,14 @@ jobs:
           path: build/screenshots/android-${{ matrix.device }}/
           if-no-files-found: warn
           retention-days: 14
+      - name: Upload drive logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: drive-logs-android-${{ matrix.device }}
+          path: build/drive-logs/android-${{ matrix.device }}/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Job summary
         if: always()
         env:
@@ -176,7 +209,7 @@ jobs:
           {
             echo "### Android ${{ matrix.device }}: $OUTCOME"
             echo "- Emulator: profile \`${{ matrix.profile }}\`, API $ANDROID_API_LEVEL, google_apis x86_64"
-            echo "- Screenshots: artifact \`screenshots-android-${{ matrix.device }}\`"
+            echo "- Screenshots: artifact \`screenshots-android-${{ matrix.device }}\`; verbose drive logs: \`drive-logs-android-${{ matrix.device }}\`"
             echo
             if [ -f "$RESULTS" ]; then sed 's/^/    /' "$RESULTS"; fi
           } >> "$GITHUB_STEP_SUMMARY"
