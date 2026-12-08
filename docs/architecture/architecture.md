@@ -3,7 +3,7 @@ type: Architecture
 title: Kritzel-Theater architecture
 description: Lean arc42 description of Kritzel-Theater, covering goals, constraints, context, solution strategy, building blocks, crosscutting rules, decisions, risks and glossary.
 tags: [architecture, arc42]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T15:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T18:00:00Z }
 sources:
   - id: first-draft
     resource: repository root, FIRST_DRAFT.md
@@ -131,6 +131,10 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 - **Parent gate:** settings, OpenRouter connection, costs, sharing and deleting sit behind the parent gate from `lib/core`;
   the router in the app shell marks which routes need it.
 - **Licensing:** SPDX header `AGPL-3.0-or-later` in every source file; new dependencies are licence-checked before they are added.
+- **Testing:** unit tests for domain and data code, widget tests at phone and tablet sizes (`ci.yml`), and integration
+  tests in `integration_test/` that run on an iOS simulator and an Android emulator, each as phone and tablet, in
+  `.github/workflows/platform.yml` ([plan](../plans/platform-ci.md)); screenshots, an Android debug APK and an iOS
+  simulator app are uploaded as run artifacts.
 
 ## 9. Architecture decisions
 - [ADR-0001](adr/0001-flutter-app-without-backend.md): one Flutter app without own backend; given stack.
