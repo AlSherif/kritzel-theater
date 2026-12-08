@@ -4,16 +4,16 @@ title: theater
 description: Performs a story script as a paper-puppet show on a Flame stage, with captions and voices kept in sync.
 tags: [module, core, player]
 status: draft
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T18:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T20:00:00Z }
 ---
 
 # theater
 **Responsibility:** Performs a story script as a paper-puppet show on a Flame stage, with captions and voices kept in sync.
 **Owns data:** none (voice settings travel inside the script's cast).
-**Public interface:** `lib/features/theater/theater.dart`: theater screen that takes a `ValidScript` and an image loader for `FigureRef` (sprite PNG bytes) and `DrawingRef` (whole cropped drawings, for image backdrops), from M1.
+**Public interface:** `lib/features/theater/theater.dart`: `TheaterScreen(script: ValidScript, language: BCP 47 tag of the story text, images: TheaterImages, voice: VoiceSource?)` (null voice = device text-to-speech); `TheaterImages` (port: `figure(FigureRef)` sprite PNG bytes, `drawing(DrawingRef)` whole cropped drawing, null = not found); `VoiceSource` and `VoiceUnavailable`.
 **Depends on:** `story_script`; voices through its own `VoiceSource` port (device text-to-speech now, recorded lines as a later voice source).
-**Invariants:** a missing sprite shows a placeholder instead of failing; the next timeline step starts only when the current line has been spoken; a voice failure falls back to timed captions (the line's estimated length on the stage clock) for the rest of the show.
-**Internal layout:** `domain/` `TimelineRunner` (pure: plays a `ValidScript` through two ports), `StagePort` (all visuals and stage-clock waits, `Caption`), `VoiceSource` (speaking a line, `VoiceUnavailable`); `data/` `FlutterTtsVoice`, the `flutter_tts` adapter of `VoiceSource`; `presentation/` Flame game, stage scaling with letterbox, captions (from the Flame player).
+**Invariants:** a missing or undecodable sprite shows a placeholder instead of failing; the next timeline step starts only when the current line has been spoken; a voice failure falls back to timed captions (the line's estimated length on the stage clock) for the rest of the show; the stage clock (Flame game clock) drives all timing; the stage is a fixed 16:9 box of 1600 × 900 units ([ADR-0007](../architecture/adr/0007-theater-stage.md)).
+**Internal layout:** `domain/` `TimelineRunner` (pure: plays a `ValidScript` through two ports), `StagePort` (all visuals and stage-clock waits, `Caption`), `VoiceSource` (speaking a line, `VoiceUnavailable`), `TheaterImages`; `data/` `FlutterTtsVoice`, the `flutter_tts` adapter of `VoiceSource`; `presentation/` `TheaterScreen`, `TheaterGame` (Flame, implements `StagePort`), `FigureComponent`, `PlaceholderSprite`, `CaptionOverlay`, `StageGeometry`.
 
 ## Playing a script
 `TimelineRunner.play(validScript)` plays the scenes in order. Per scene: `StagePort.beginScene` performs the transition
@@ -58,5 +58,48 @@ sequenceDiagram
   R->>S: clearCaption()
   R->>S: animate(step) for enter, exit, move, gestures
 ```
+
+## The stage
+`TheaterScreen` lays out the largest 16:9 box that fits the screen, centered on a dark letterbox, with the
+`GameWidget` and the caption overlay inside and a close button (top-left, at least 48 dp) on top. While it is open the
+app is landscape-only and immersive; on close both return to the app defaults (Flutter can't read the previous
+preference). It creates a `TheaterGame` and a `TimelineRunner(stage: game, voice: voice ?? FlutterTtsVoice(),
+language)`, starts `play` once the game has loaded, shows a replay button when `play` completes (a new runner from
+scene 0) and cancels the runner on close and on dispose.
+
+`TheaterGame` is a `FlameGame` with a fixed-resolution camera (1600 × 900, origin top-left). On load it decodes every
+cast sprite from `TheaterImages`; a missing or broken image gets a `PlaceholderSprite` (a paper cut-out silhouette in
+a color hashed from the figure id, labelled with the role name). Its `StagePort` behaviour in this version:
+- `beginScene` removes the previous scene's figures, fills the stage with paper and places `scene.onStage`; every
+  transition is a cut and every backdrop plain paper (scenery and transitions: plan
+  [player-scenery](../plans/player-scenery.md)). `scroll` waits the travel's duration.
+- `animate`: enter starts just outside the stage on `from` and walks to `to`; exit walks off toward `toward` and
+  removes the figure; move walks to `to`, facing the direction of travel; walking bobs the figure. Bounce jumps `times`
+  times 10 % of the stage height; wiggle swings ±8°; spin turns about the figure's center; flip runs the mirror
+  through 0; scale changes the size factor and keeps it until the next scale step of the role in the scene. Each
+  Future completes when its effect ends (Flame effects; the exact end state is set on completion).
+- `wait` is a `TimerComponent` on the game clock; `showCaption` / `clearCaption` set a `ValueNotifier` the overlay
+  listens to.
+
+`FigureComponent` sits at the foot point; its scale is the size factor (base height 315 units, 35 % of the stage), so
+scaling keeps the feet on the line. Inside, a hop layer lifts the figure (bob, bounce) and a turn layer at the figure's
+center rotates and mirrors it. `CaptionOverlay` draws the bottom band in paper color with a font of 5 % of the stage
+box height, at most three lines: a role's name in bold before its line, the narrator in italics without a name.
+
+```mermaid
+flowchart LR
+  start["_StartScreen (lib/app)"] -->|"Navigator.push"| screen["TheaterScreen"]
+  demo["sampleShow + DemoImages (lib/app/demo)"] --> start
+  screen --> box["16:9 stage box + letterbox"]
+  box --> game["TheaterGame implements StagePort"]
+  box --> captions["caption overlay"]
+  screen --> runner["TimelineRunner"]
+  runner --> game
+  runner --> voice["VoiceSource: FlutterTtsVoice"]
+  game --> figures["FigureComponent + placeholder"]
+```
+
+The start screen's sample show (`lib/app/demo/`) is a hand-written three-scene story in German and English that uses
+every step kind and every kind of scenery; it is content of the composition root, not of the theater.
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).
