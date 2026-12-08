@@ -307,3 +307,14 @@ Approved by the owner: revision 1, 2026-12-08.
 
 Revision 1 — owner's answers (raw script in `ScriptedStory`, schema checked with a dev dependency, persistence later,
 branch + PR delivery) recorded; self-reviewed; submitted for approval.
+
+## Execution notes (nonbinding)
+- Pre-existing changes at start: none (only this plan file, untracked). Branch `feat/story-storage-format` created; plan committed as `b0cf46a`.
+- T1 done: `stories/domain/story.dart`, barrel export; analyze clean.
+- T2 done: `json_schema ^5.2.2` (dev); adds http, http_parser, logging, quiver, rfc_6901, typed_data, uri, web (all transitive of the dev dep); no existing version changed; direct-dev and transitive licence checks and `scripts/check_licenses.sh` pass.
+- T3 done: codec, schema (draft 2020-12), 3 good + 14 bad fixtures; removed the now-unneeded `.gitkeep` in `stories/domain` and `stories/data`.
+- T4 done: `flutter test test/features/stories` → 55 passed.
+- T5 done: ADR-0006, stories module page, architecture §5/§9, ADR and plan indexes, log, TASKS.md; okf validator conformant (only the pre-existing FIRST_DRAFT.md link warning).
+- T6: commits `9ddc12c` (build deps), `e9b157d` (feat), `c7ed114` (docs). All *Verification* gates passed on the final state (106 tests). Next: push `feat/story-storage-format` to `origin` (GitHub `AlSherif/kritzel-theater`), one PR to `main`.
+- Note: during T5 a temporary `git worktree` (baseline checkout in the session scratchpad) was created by mistake and removed right away; no refs were created.
+- Done: ready-for-review, 2026-12-08. Plan kept in `docs/plans/` per CLAUDE.md. Not to be resumed.
