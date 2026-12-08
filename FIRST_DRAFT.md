@@ -241,6 +241,10 @@ Owner decisions:
   can be built from different subsets (e.g. 9 background elements → 2 scenes). M2: by hand (pick a subset, auto layout,
   drag to adjust; stored as canvas backdrops, which the script model already supports). M4: the prompt or the AI's best
   guess picks the subsets per scene.
+- **The scan is kept** (owner, 2026-12-08): the cropped, straightened drawing is the permanent original of a scan and is
+  never overwritten; with each figure's box and mask it rebuilds the original setup, so a drawing can be reopened as a
+  scene, other figures dropped in, and a story made from it (M2 without AI, M4 with). It also serves as the story's
+  thumbnail: "this is the picture, here is your story" (M4). Only the uncropped camera photo is discarded (privacy).
 - **Touching or overlapping figures** are separated automatically where possible, and the user can adjust a figure's
   edges in detail in the review. Recommendation (2026-12-08): in M2 stay with OpenCV, which is already planned and needs
   no new dependency: distance transform + watershed to split touching shapes, GrabCut to snap a roughly drawn edge to the

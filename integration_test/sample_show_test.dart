@@ -122,8 +122,8 @@ void main() {
     report('first caption after ${firstCaption.inMilliseconds} ms');
     await screenshot('caption');
 
-    // The meadow (an image backdrop; the demo has no drawing, so it is plain paper) with both
-    // roles, while the fox speaks.
+    // The meadow (an image backdrop with the demo meadow drawing) with both roles, while the fox
+    // speaks.
     await waitFor('fox on the meadow',
         () => shows(find.textContaining('Will you come', findRichText: true)),
         limit: const Duration(seconds: 60));

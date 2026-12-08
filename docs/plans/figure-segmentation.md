@@ -1,0 +1,120 @@
+---
+type: Plan
+title: "Figure segmentation: cut-out candidates with OpenCV, splitting touching figures"
+description: A Segmenter port in drawings with an on-device OpenCV implementation that finds figure candidates in a cropped drawing, splits touching or overlapping figures with distance transform and watershed, and produces sprites and masks; tested against synthetic drawings with known masks.
+tags: [plan, drawings, opencv, segmentation, m2]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T09:30:00Z }
+contract_version: 3
+plan_id: figure-segmentation
+revision: 1
+mode: detailed
+baseline: 7e5240ef0f160863b9920721ce1540038281b53c
+---
+# Figure segmentation: cut-out candidates with OpenCV, splitting touching figures
+
+Ticket: none. TASKS.md, M2: "CV segmentation (opencv_dart) → transparent sprites + bounding boxes", "Split touching or
+overlapping figures automatically (distance transform + watershed)", "Segmentation tests on `test/fixtures/drawings/`".
+Batch plan 4 of 6 (after [drawing-capture](drawing-capture.md)). Mode **detailed**: the core image pipeline, its
+quality bar and its test method; the review (next plan) builds on its output.
+
+## Outcome and scope
+- **Outcome:** for a saved drawing, `segment` returns figure candidates (mask, box, sprite) quickly and on device;
+  touching figures come back as separate candidates where their shapes allow it.
+- **Acceptance:** quality thresholds below met on the synthetic set; runs on all four CI devices within the time bound.
+- **Non-goals:** no UI beyond a debug-free result list (the review screen is figure-review); no learned model (MobileSAM
+  & co. are an evaluation in TASKS.md); no AI naming.
+
+## Repository and architecture
+- OpenCV adapter and module subset from drawing-capture (ADR-0008); store and `FigureDraft` from drawing-library;
+  painters from demo-drawings; module page `docs/modules/drawings.md` (port `Segmenter` named there).
+- Invariant (module page): masks always come from on-device CV, never from an LLM.
+
+### Behavior (binding)
+- **Port (domain):** `abstract interface class Segmenter { Future<List<Candidate>> segment(Uint8List drawingJpeg); }`
+  with `Candidate { PixelBox box; Mask mask; bool fromSplit; }` and a pure-Dart `Mask` (width, height, `Uint8List`
+  0/255, box-relative) that the review's mask tools reuse. Sprite PNG bytes are made from drawing + mask by a data
+  helper (`spriteFor(drawing, candidate)`), so edited masks produce sprites the same way.
+- **Pipeline (data, OpenCV, off the UI isolate):** work at long side ≤ 1024 px, scale masks back up at the end.
+  1. Ink map: gray → adaptive threshold (inverted) plus a saturation threshold, so coloured fill counts as figure even
+     without outline; remove specks below 0.02 % of the area.
+  2. Bridge small gaps: morphological close with a kernel of ~0.8 % of the long side.
+  3. Silhouettes: fill holes (flood-fill the background from the border; everything not reached is figure), so an
+     outlined figure with an unpainted inside becomes solid.
+  4. Components: connected components; drop those below 0.2 % of the area, merge a small one (< 1 %) into the nearest
+     larger one within 2 % distance (detached eyes, whiskers); ignore components touching three or more image borders
+     as paper/table remains.
+  5. **Split touching figures:** per component, distance transform; local maxima above 0.45 × the component's max
+     distance and at least 0.15 × its box diagonal apart become markers; with two or more markers and solidity < 0.85,
+     watershed on the silhouette splits it; parts below 1 % area are merged back. Candidates from a split get
+     `fromSplit: true` (the review highlights them).
+  6. Output at most 24 candidates, largest first; an empty drawing gives an empty list.
+- **Time bound:** a 2048 px drawing segments in under 3 s on the CI simulators/emulators (measured in the integration
+  test and recorded; fail the test above 10 s to catch regressions without flakiness).
+
+### Diagram
+```mermaid
+flowchart LR
+  J[cropped drawing JPEG] --> I[ink map: adaptive threshold + saturation]
+  I --> C[close gaps] --> F[fill holes: silhouettes]
+  F --> K[components: drop specks, merge small, drop border junk]
+  K --> S{touching? distance transform peaks + solidity}
+  S -- one peak --> O[candidates]
+  S -- two or more --> W[watershed split] --> O
+  O --> P[sprites + masks]
+```
+All new. Copied (unmarked) into `docs/modules/drawings.md` in T3.
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| Approach | classic OpenCV pipeline + watershed split | Already planned, offline, no new dependency, deterministic; kids' drawings are mostly outlines. A promptable learned segmenter (MobileSAM-class) is evaluated separately and would plug in behind `Segmenter` | owner 2026-12-08, FIRST_DRAFT |
+| Test data | synthetic drawings with known masks, generated at test time from the demo painters | Measurable quality (IoU) without hand-labelled photos; the owner's real photos come later as an extra regression set | planner |
+| Quality bar | separate figures: IoU ≥ 0.85 each, no figure missing; touching pairs: split into 2 with IoU ≥ 0.7 in ≥ 80 % of cases; count within ±1 on noisy sheets | Strict where CV is reliable, realistic where shapes merge; the review fixes the rest | planner |
+| Mask type | own pure-Dart `Mask` in domain | Shared with the review's editing rules, testable without native code | planner |
+
+## Tasks
+### T1 — Synthetic drawing set
+- `test/fixtures/drawings/synthetic.dart` (generator, uses `lib/app/demo/demo_art.dart`): renders sheets with known
+  per-figure masks: separate figures; touching pairs (overlap 5–25 %); a figure with holes (owl eyes); coloured fill
+  without outline; thin pencil-like lines; paper texture, mild noise and a lighting gradient. Seeded, so cases are
+  stable. `test/fixtures/drawings/README.md`: how the synthetic set is built and how the real set is used.
+- **Real set:** `test/fixtures/drawings/real/` (six photos of real drawings from the owner, with expected results per photo in its `README.md`). Tests here are the README's automatic part: every photo (turned upright first, cropped by
+  drawing-capture's code) segments without error within the time bound, with at least as many candidates as the
+  README lists actors and at most 24; the outline image per photo is written as a test artifact. The README's
+  "ideal" and "acceptable" lines are **not** pass criteria in this batch (they become criteria in the later
+  refinement session with the owner); the executor reports in the PR, per photo, how close the result comes.
+- Check: generator unit test (masks match painted pixels).
+
+### T2 — Segmenter
+- Domain `Segmenter`, `Candidate`, `Mask` (with tests for its operations used here: area, box, union, scale);
+  data `OpenCvSegmenter`, `spriteFor`; provider in `drawings/presentation/`.
+- Tests on the synthetic set with the quality bar; empty sheet → empty list; 24-candidate cap; determinism.
+  Same host-or-integration rule for native OpenCV as in drawing-capture (record which).
+- Check: `flutter test test/features/drawings` → pass.
+
+### T3 — Integration test and docs
+- `integration_test/segmentation_test.dart`: segments two synthetic sheets and all six real photos on device, asserts candidate counts and the
+  time bound, writes a summary line (count, ms) for `results.txt`; screenshot of the candidate outlines drawn over the
+  sheet per photo (`segmentation-<photo name>`), to judge quality by eye in the PR.
+- Docs: `docs/modules/drawings.md` (pipeline, flowchart, quality bar), `docs/log.md`, `TASKS.md` (tick the three lines;
+  the owner's photo task stays open).
+
+### T4 — Delivery (batch pipeline)
+Branch `feat/figure-segmentation` (prepared by the previous close-out). CLAUDE.md batch pipeline; close-out onto
+`feat/figure-review`.
+
+## Verification
+Local gates; `ci.yml` and `platform.yml` green with `segmentation_test.dart` on all four devices; outline screenshots
+linked in the PR. Manual (owner, pending, together with figure-review): segment real drawings.
+
+## Authority
+Edits to the paths in T1–T3 and adjacent tests; the checks above. Agreed extensions (owner batch approval): **no
+dependency changes**; **external runs** and **VCS and remote** as in demo-drawings for branch
+`feat/figure-segmentation`; **judgement** as in the CLAUDE.md batch pipeline (thresholds and kernel sizes above are
+starting values the executor may tune against the synthetic set; the quality bar is binding). No force push, no push
+to `main`, no repo settings. Blocking questions: none.
+
+## Review
+Approved by the owner: revision 1, 2026-12-08 (batch approval of the M2 plans demo-drawings, drawing-library,
+drawing-capture, figure-segmentation, figure-review, backdrops-and-preview, including publishing the six real test
+drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch pipeline").

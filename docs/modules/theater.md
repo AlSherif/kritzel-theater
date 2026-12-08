@@ -139,6 +139,8 @@ stateDiagram-v2
 ```
 
 The start screen's sample show (`lib/app/demo/`) is a hand-written three-scene story in German and English that uses
-every step kind and every kind of scenery; it is content of the composition root, not of the theater.
+every step kind and every kind of scenery; it is content of the composition root, not of the theater. Its figures and
+the meadow are crayon-style drawings painted in code (`demo_art.dart`, `crayon.dart`), which `DemoImages` renders to
+PNG once per ref.
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).

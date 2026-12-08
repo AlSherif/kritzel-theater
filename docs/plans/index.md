@@ -6,3 +6,9 @@
 * [Timeline runner](timeline-runner.md) - pure timeline runner in theater/domain synced to text-to-speech, with the flutter_tts adapter (M1).
 * [Flame player](flame-player.md) - letterboxed 16:9 Flame stage with puppet figures, moves, captions and a hand-written sample show (M1).
 * [Player scenery](player-scenery.md) - image and canvas backdrops, scene transitions and scrolling travel on the stage (M1).
+* [Demo drawings](demo-drawings.md) - crayon-style drawings painted in code for the sample show, reusable as synthetic test drawings, plus the CI format check for integration_test/ and test_driver/ (M2).
+* [Drawing library](drawing-library.md) - domain model, drift store, files and public API of the drawings module (M2).
+* [Drawing capture](drawing-capture.md) - camera or gallery, paper crop with OpenCV, several drawings per session (M2).
+* [Figure segmentation](figure-segmentation.md) - cut-out candidates with OpenCV, splitting touching figures, tested on synthetic drawings (M2).
+* [Figure review](figure-review.md) - merge, split, edge editing and role assignment after a scan (M2).
+* [Backdrops and stage preview](backdrops-and-preview.md) - drawing backdrops, actors removed, backdrop composer, try on stage (M2).
