@@ -301,3 +301,10 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   passed). The iPhone `sample-caption` frame is taken during the push and rotation transition and looks distorted, same as in
   run 1: a capture-timing issue in the test, not an app defect (Android tablet caption frame correct) → follow-up.
 - Intent: set the final PR #5 body, then `gh pr merge 5 --merge --match-head-commit 167d996…` (notes-only commits stay local).
+- PR #5 body finalized (delivered, decisions, deviations, no unfixed review findings, run and artifact links, pending
+  manual acceptance) and merged with a merge commit at head 167d996: merge 1ccec48 on `main` (2026-12-08 06:49 UTC).
+  `main` pulled; `feat/player-scenery` created from it with the unmerged notes commits cherry-picked (tree identical to
+  the old branch). Local `feat/flame-player` deleted, `git fetch --prune` removed `origin/feat/flame-player` (GitHub
+  deleted it on merge). Follow-up for player-scenery: in `integration_test/sample_show_test.dart`, wait until the route
+  transition and rotation have settled before the first caption screenshot (the iPhone frame is distorted).
+- Done: merged as 1ccec48 (PR #5), 2026-12-08. Not to be resumed.
