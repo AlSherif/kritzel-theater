@@ -160,3 +160,4 @@ player-scenery; executed under the CLAUDE.md "Batch pipeline").
   (≤ 6 backdrops), off-screen views are clipped draws; follow-up in TASKS candidates. Local gates: 215 passed.
 - Intent: push the fix commit (supersedes Platform 48008106921, CI 48008106988 green on dd5cbc2).
 - Pushed d2cc05f (old Platform run cancelled by concurrency). Runs: CI 48008786229, Platform 48008786252.
+- Platform 48008786252: android-test phone+tablet, ios-test tablet, both builds green; CI 48008786229 green. Screenshots checked (Android phone/tablet, iPad portrait): pan shows paper meadow sliding out and the forest sliding in with the fox between; travel mid-strip with hedgehog entering; canvas forest with trees, both roles and caption; fade veil over the forest; curtain halves nearly closed on replay over the oak scene; image backdrop = paper with both roles. Waiting for ios-test (phone).
