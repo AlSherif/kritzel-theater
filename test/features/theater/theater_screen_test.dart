@@ -59,11 +59,13 @@ void main() {
   late CallLog log;
   late FakeVoice voice;
   late List<MethodCall> platformCalls;
+  late List<TheaterProbe> probes;
 
   setUp(() {
     log = CallLog();
     voice = FakeVoice(log);
     platformCalls = [];
+    probes = [];
   });
 
   Future<void> pumpHome(WidgetTester tester,
@@ -94,6 +96,7 @@ void main() {
                   language: 'en-US',
                   images: const NoImages(),
                   voice: voice,
+                  onProbe: probes.add,
                 ),
               )),
               child: const Text('open'),
@@ -261,5 +264,39 @@ void main() {
         .map((w) => (w as dynamic).game)
         .single as TheaterGame;
     expect(game.figures.keys, contains(hedgehog));
+  });
+
+  testWidgets('hands out one probe once the stage has loaded', (tester) async {
+    await pumpHome(tester);
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(TheaterScreen.probeOf(tester.element(find.byType(TheaterScreen))),
+        isNotNull);
+    expect(probes, hasLength(1));
+    final probe = probes.single;
+    // The opening curtain runs on the stage the probe observes.
+    expect(probe.sceneIndex, 0);
+    expect(probe.activity, StageActivity.curtain);
+
+    var paused = false;
+    probe
+        .pauseWhen((p) =>
+            p.activity == StageActivity.curtain && p.activityProgress >= 0.5)
+        .then((_) => paused = true);
+    for (var i = 0; i < 60 && !paused; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(paused, isTrue);
+    expect(probe.curtainClosed, greaterThan(0.9));
+    final progress = probe.activityProgress;
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(probe.activityProgress, progress);
+    probe.resume();
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(probe.activityProgress, greaterThan(progress));
+    expect(probes, hasLength(1));
   });
 }
