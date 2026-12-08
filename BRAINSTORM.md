@@ -2,6 +2,25 @@
 
 _Started 2026-12-03. Working name: `agpl-mobile-app` (placeholder, rename freely)._
 
+> **Status (updated 2026-12-08):** this file is the early brainstorm and is kept as a record. The decisions made since
+> live in `FIRST_DRAFT.md` (product) and in the ADRs under `docs/architecture/adr/` (architecture). Where this file
+> disagrees with them, they win. Summary of what was decided:
+> - **Name and repo:** Kritzel-Theater, public on GitHub from day one (`kritzel-theater`); domain `kritzeltheater.app`.
+> - **What the app does:** photograph a child's drawing, cut out the figures on the device, name them with a vision
+>   LLM, generate a short story script, and play it as a live paper-puppet theater (Flame) with captions and
+>   on-device text-to-speech. For parent and child together.
+> - **No own backend** (ADR-0001): one Flutter app; AI calls go straight to OpenRouter with the parent's own key
+>   (OAuth PKCE, kept in secure storage, ADR-0005). A Cloudflare proxy or hosted tier may come later, so the backend
+>   and hosting sections below are not pursued for now.
+> - **Licence and contributions:** AGPL-3.0 with SPDX headers and a licence check in CI; **CLA** (Harmony CLA, CLA
+>   Assistant Lite) before the first outside PR, to keep App Store builds and dual licensing possible.
+> - **F-Droid-friendly:** no Firebase, Google Play Services or ML Kit in the default build.
+> - **Privacy:** drawings stay on the device; only the cropped paper area goes to OpenRouter, after parent consent, with
+>   `data_collection: deny`; no accounts, no analytics.
+> - **Platforms:** Android and iOS, phones and tablets; German and English from day one.
+> - **Business model:** free first, a paid hosted tier later, then maybe dual licensing.
+> - **Structure:** a modular monolith in one Flutter app (ADR-0002), not the monorepo with a backend sketched below.
+
 ## Decided so far
 - License: **AGPL-3.0**
 - Parts: **mobile app** + **backend**
