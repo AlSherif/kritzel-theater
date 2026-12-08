@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Idea or feature request
+description: Suggest something new for Kritzel-Theater.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check [TASKS.md](https://github.com/AlSherif/kritzel-theater/blob/main/TASKS.md) first: it may already be planned.
+        Kritzel-Theater keeps drawings on the device and sends nothing in the background; ideas that need accounts, analytics or tracking won't fit.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: Describe it from the family's point of view (parent and child using the app together).
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does it matter?

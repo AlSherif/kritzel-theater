@@ -44,7 +44,7 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
 - **Current batch (M2, approved 2026-12-08), in order:** `docs/plans/demo-drawings.md` →
-  `drawing-library.md` → `drawing-capture.md` → `figure-segmentation.md` → `figure-review.md` →
+  `drawing-library.md` → `theater-hardening.md` (added 2026-12-08) → `drawing-capture.md` → `figure-segmentation.md` → `figure-review.md` →
   `backdrops-and-preview.md`. The batch before (M1: platform-ci → timeline-runner → flame-player → player-scenery) is
   done, merged as PRs #3–#6. **To resume after an interruption:** the first plan in the current batch whose
   execution notes lack a `Done` line is the one in progress; check `git status`, the branch named in its delivery task
