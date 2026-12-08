@@ -6,8 +6,8 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 /// scenery, so the theater can be watched before there are drawings or AI stories.
 ///
 /// German for [languageCode] `de`, English otherwise. The text is story content in two language
-/// versions, not UI strings. Figures and drawings are demo ids without images, so the stage shows
-/// placeholders.
+/// versions, not UI strings. Figures and drawings are demo ids; `DemoImages` paints crayon
+/// drawings for them.
 StoryScript sampleShow(String languageCode) {
   final t = languageCode == 'de' ? _german : _english;
   const fox = RoleId('fox');

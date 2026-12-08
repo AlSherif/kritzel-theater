@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flame/components.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/demo/demo_images.dart';
 import 'package:kritzel_theater/app/demo/sample_show.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/theater/presentation/placeholder_sprite.dart';
+import 'package:kritzel_theater/features/theater/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -114,12 +117,6 @@ void main() {
     expect(sampleShowVoiceLanguage('en'), 'en-US');
   });
 
-  test('the demo images are all missing', () async {
-    const images = DemoImages();
-    expect(await images.figure(const FigureRef('demo-fox')), isNull);
-    expect(await images.drawing(const DrawingRef('demo-meadow')), isNull);
-  });
-
   testWidgets('the sample show plays to the end on the stage', (tester) async {
     tester.view.physicalSize = const Size(1180, 820);
     tester.view.devicePixelRatio = 1;
@@ -140,6 +137,19 @@ void main() {
         voice: voice,
       ),
     ));
+    final game = tester
+        .widgetList(find.byWidgetPredicate(
+            (w) => w.runtimeType.toString().startsWith('GameWidget')))
+        .map((w) => (w as dynamic).game)
+        .single as TheaterGame;
+    // Rendering and decoding the demo drawings is real engine work, which fake time never
+    // completes: give it real time until the stage has loaded.
+    for (var i = 0; !game.isLoaded; i++) {
+      expect(i, lessThan(200), reason: 'stage not loaded');
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump();
+    }
     const frame = Duration(milliseconds: 100);
     var elapsed = Duration.zero;
     while (find.byKey(const ValueKey('replay')).evaluate().isEmpty) {
@@ -149,6 +159,12 @@ void main() {
     }
     expect(voice.lines,
         hasLength(allSteps(script.script).whereType<SayStep>().length));
+    // The roles still on stage at the end are drawn with the demo drawings, not placeholders.
+    expect(game.figures, isNotEmpty);
+    for (final figure in game.figures.values) {
+      expect(figure.descendants().whereType<SpriteComponent>(), hasLength(1));
+      expect(figure.descendants().whereType<PlaceholderSprite>(), isEmpty);
+    }
     expect(tester.takeException(), isNull);
   });
 }

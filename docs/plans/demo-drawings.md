@@ -85,3 +85,12 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
   figure-segmentation,figure-review,backdrops-and-preview}.md`), `test/fixtures/drawings/real/` (6 JPEGs + README) and
   `samples/` (owner's original screenshots, never staged). Branch `feat/demo-drawings` created; the owner work went
   unchanged into the first commit `f0f716e` (T3) before these notes, so that commit holds only the owner's content.
+- T1 done: `crayon.dart` (seeded `Crayon`: wobbly 3-pass strokes, opaque tinted fill + clipped zigzag scribble, spots;
+  `paintPaper`), `demo_art.dart` (painters on a 100-unit-high design box, `DemoPainter` typedef, natural aspect
+  constants), `DemoImages` (static per-ref `Future` cache, failed renders dropped; public `renderPng`). Tests in
+  `test/app/demo_images_test.dart`; `flutter test test/app` → 28 passed. Decisions: the cache is static so the existing
+  `const DemoImages()` call sites stay unchanged (reason: no API churn in `app.dart`); the widget test "plays to the end"
+  now gives the stage real time (`runAsync` loop until `game.isLoaded`) because PNG render/decode never completes in
+  fake time, and asserts the roles on stage use sprites, not placeholders (reason: keeps the test meaningful with real
+  images); the obsolete "demo images are all missing" test was removed; stale comments in `sample_show.dart` and
+  `integration_test/sample_show_test.dart` updated (comments only, the script is unchanged).
