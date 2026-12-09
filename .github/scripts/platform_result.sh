@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # The aggregate check `platform` (platform.yml, job `platform-result`). Passes when the `changes` job succeeded and
 # - docs-only (code=false): every platform job was skipped;
-# - code changed: ios-test, android-test and android-build succeeded, and ios-build succeeded on a native change
-#   (native=true) or was skipped otherwise (it then runs nightly).
+# - code changed: android-test and android-build succeeded, and ios-test and ios-build succeeded on a native change
+#   (native=true) or were skipped otherwise (they then run nightly).
 # Fails on any failure, cancellation or other mix. Prints one line for the job summary.
 # Usage: platform_result.sh <changes-result> <code> <native> <ios-test> <android-test> <ios-build> <android-build>
 set -euo pipefail
@@ -27,13 +27,14 @@ if [ "$code" = false ]; then
   echo "skipped: docs-only"
   exit 0
 fi
-expect ios-test "$ios_test" success
 expect android-test "$android_test" success
 expect android-build "$android_build" success
 if [ "$native" = true ]; then
+  expect ios-test "$ios_test" success
   expect ios-build "$ios_build" success
-  echo "tests ran (full iOS matrix)"
+  echo "tests ran (Android and iOS)"
 else
+  expect ios-test "$ios_test" skipped
   expect ios-build "$ios_build" skipped
-  echo "tests ran (iOS phone only; tablet and simulator build run nightly)"
+  echo "tests ran (Android; iOS runs nightly and for native changes)"
 fi
