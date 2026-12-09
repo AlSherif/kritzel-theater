@@ -314,6 +314,25 @@ class DriftDrawingLibrary implements DrawingLibrary {
     return updated;
   }
 
+  @override
+  Future<void> deleteFigure(FigureId id) async {
+    var derived = <String>[];
+    final deleted = await _db.transaction(() async {
+      final current = await figure(id);
+      if (current == null) return false;
+      await (_db.delete(_db.figures)..where((t) => t.id.equals(id.value))).go();
+      await _removeFromLayouts({id.value});
+      if (current.kind.isActor) {
+        derived = await _deleteActorFreeRows(current.drawing);
+      }
+      return true;
+    });
+    if (!deleted) return;
+    await _files.delete(await _files.figureFiles(id));
+    await _deleteDrawingFiles(derived);
+    _changed();
+  }
+
   // Scenery layouts.
 
   @override

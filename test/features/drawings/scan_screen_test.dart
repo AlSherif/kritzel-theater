@@ -336,7 +336,7 @@ void main() {
         await library.addDrawing(_jpeg);
         await library.addDrawing(_jpeg);
       });
-      await pump(tester, const MyDrawingsScreen(), size: size);
+      await pump(tester, const LibraryScreen(), size: size);
       expect(find.text('My drawings'), findsOneWidget);
       expect(
           find.byWidgetPredicate((w) =>
@@ -350,7 +350,7 @@ void main() {
       (tester) async {
     tester.platformDispatcher.localesTestValue = [const Locale('de')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    await pump(tester, const MyDrawingsScreen(), size: const Size(390, 844));
+    await pump(tester, const LibraryScreen(), size: const Size(390, 844));
     expect(find.text('Noch keine Bilder. Scanne eins!'), findsOneWidget);
   });
 }
