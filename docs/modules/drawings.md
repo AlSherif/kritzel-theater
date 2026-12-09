@@ -10,10 +10,10 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T18:00:00Z }
 # drawings
 **Responsibility:** Turns a photo of a drawing into named, cut-out figures and keeps them as the family's figure library.
 **Owns data:** `drawings.sqlite` (drift, schema v1: drawings, figures with kind, name, can-speak, facing and box, scenery layouts) and `<app documents>/drawings/` (cropped drawings, thumbnails, sprite PNGs, masks) ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
-**Public interface:** `lib/features/drawings/drawings.dart`: the `DrawingLibrary` port (drawings, figures, scenery layouts, bytes, deletes, a `changes` stream) reached through `drawingLibraryProvider` (Riverpod); the domain types `Drawing` (`DrawingOrigin`: `Scanned`, `WithoutActors`), `Figure`, `FigureDraft`, `FigureKind` (character, prop, scenery), `FigureFacing`, `PixelBox`, `SceneryLayout`, `LayoutItem`, `LayoutFill`; the ids `DrawingId`, `FigureId`, `LayoutId` (`stories` maps them to `DrawingRef`/`FigureRef` with the same string, as `drawings` must not import `story_script`); the scan flow: `ScanScreen` and `MyDrawingsScreen` (opened by the app shell), the ports `PhotoSource`/`PickedPhoto` and `PaperScanner` with `photoSourceProvider` and `paperScannerProvider` (tests override them), `PaperCorners`, `PaperPoint`, `PaperDetection`. Review screens and the `.story` figure import come with later M2/M5 plans.
+**Public interface:** `lib/features/drawings/drawings.dart`: the `DrawingLibrary` port (drawings, figures, scenery layouts, bytes, deletes, a `changes` stream) reached through `drawingLibraryProvider` (Riverpod); the domain types `Drawing` (`DrawingOrigin`: `Scanned`, `WithoutActors`), `Figure`, `FigureDraft`, `FigureKind` (character, prop, scenery), `FigureFacing`, `PixelBox`, `SceneryLayout`, `LayoutItem`, `LayoutFill`; the ids `DrawingId`, `FigureId`, `LayoutId` (`stories` maps them to `DrawingRef`/`FigureRef` with the same string, as `drawings` must not import `story_script`); the scan flow: `ScanScreen` and `MyDrawingsScreen` (opened by the app shell), the ports `PhotoSource`/`PickedPhoto` and `PaperScanner` with `photoSourceProvider` and `paperScannerProvider` (tests override them), `PaperCorners`, `PaperPoint`, `PaperDetection`; segmentation: the `Segmenter` port with `segmenterProvider`, `Candidate`, `Mask` and `maxCandidates`. Review screens and the `.story` figure import come with later M2/M5 plans.
 **Depends on:** `ai_access` (naming figures, through its own `FigureNamer` port); device camera and photo picker (`image_picker`); OpenCV (`opencv_dart`, built from source, [ADR-0008](../architecture/adr/0008-opencv-from-source.md)).
 **Invariants:** masks always come from on-device CV, never from the LLM; only the cropped paper area is sent for naming, never the raw photo (Q7); the uncropped photo is never stored: it is read once and its temporary file deleted when its crop step ends; the family can edit every name and kind; a scanned drawing is never overwritten, and each figure keeps its box in the drawing's pixels plus its mask, so the original setup can always be rebuilt; only characters can speak; layouts hold only props and scenery.
-**Internal layout:** `domain/` ids, `Drawing`, `Figure` with the name and can-speak rules, `SceneryLayout` with its limits, the `DrawingLibrary` port, `PaperCorners` (ordering, convexity, inset fallback, quarter turns, straightened size) and the scan ports in `scan_ports.dart` (later: candidates, merge/split and mask rules, ports `Segmenter` and `FigureNamer`); `data/` `DrawingsDatabase` (drift tables, generated `drawings_database.g.dart`, committed), `DrawingFiles`, `inspectDrawing` (size and thumbnail with the engine's codecs), `row_codec.dart` (rows ↔ domain, layout JSON), `DriftDrawingLibrary`, `PickerPhotoSource` (`image_picker`), `OpenCvPaper` (paper finding and straightening in `Isolate.run`) (later: opencv_dart segmenter, AI namer on top of `ai_access`); `presentation/` the providers, `ScanScreen`, `CornerEditor`, `MyDrawingsScreen`, `DrawingThumbnail` (later: review and mask editor).
+**Internal layout:** `domain/` ids, `Drawing`, `Figure` with the name and can-speak rules, `SceneryLayout` with its limits, the `DrawingLibrary` port, `PaperCorners` (ordering, convexity, inset fallback, quarter turns, straightened size) the scan ports in `scan_ports.dart`, `Mask` and `Candidate` (`mask.dart`) and the `Segmenter` port (later: merge/split and mask-editing rules, port `FigureNamer`); `data/` `DrawingsDatabase` (drift tables, generated `drawings_database.g.dart`, committed), `DrawingFiles`, `inspectDrawing` (size and thumbnail with the engine's codecs), `row_codec.dart` (rows ↔ domain, layout JSON), `DriftDrawingLibrary`, `PickerPhotoSource` (`image_picker`), `OpenCvPaper` (paper finding and straightening in `Isolate.run`), `OpenCvSegmenter` and `spriteFor` (segmentation and sprites in `Isolate.run`) (later: AI namer on top of `ai_access`); `presentation/` the providers, `ScanScreen`, `CornerEditor`, `MyDrawingsScreen`, `DrawingThumbnail` (later: review and mask editor).
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).
 
@@ -128,3 +128,52 @@ picker's temporary file is deleted when the step ends (saved, skipped, unreadabl
 logged. iOS asks for the camera and the photo library with localized purpose strings (`InfoPlist.strings`, de and en);
 Android uses the system photo picker and the camera intent.
 
+## Finding figures (segmentation)
+`Segmenter.segment(drawingJpeg)` returns the figure candidates of a saved drawing, largest first, at most 24; an empty
+sheet gives none. A `Candidate` is a `PixelBox` in the drawing's pixels, a `Mask` of the box's size (pure Dart, 0/255
+per pixel, with area, bounds, union, crop and scale; the review's mask tools build on it) and `fromSplit` when it came
+from splitting touching figures (the review points these out). `spriteFor(drawing, candidate)` cuts the RGBA sprite
+PNG (alpha = mask) the same way for found and edited masks. `OpenCvSegmenter` runs on the device in a background
+isolate; masks never come from an LLM.
+
+```mermaid
+flowchart LR
+  J[cropped drawing JPEG] --> I[ink map: adaptive threshold + saturation]
+  I --> C[close gaps] --> F[fill holes: silhouettes]
+  F --> K[components: drop specks, merge small, drop border junk]
+  K --> S{touching? distance transform peaks + solidity}
+  S -- one peak --> O[candidates]
+  S -- two or more --> W[watershed split] --> O
+  O --> P[sprites + masks]
+```
+
+**Pipeline** (data, at a long side of at most 1024 px; masks are scaled back up and their boxes fitted):
+1. *Ink map:* darker than the neighbourhood (adaptive mean threshold, block 1/30 of the long side, offset 12), or
+   coloured (HSV saturation ≥ 55, so paint without an outline counts), or clearly darker than the paper (90 grey levels
+   below its 90th-percentile brightness); specks below 0.02 % of the area removed.
+2. *Bridge gaps:* morphological close with an ellipse of 0.8 % of the long side.
+3. *Silhouettes:* every hole is filled, so an outlined figure with an unpainted inside becomes solid, except a hole
+   around an island of at least 1 % of the area (an enclosure or a frame drawn around other figures stays a ring).
+4. *Components:* those below 0.2 % of the area are dropped; one below 1 % joins the larger component it is nearest to
+   within 2 % of the long side (detached eyes, whiskers); components touching three or more image borders are paper or
+   table remains and dropped.
+5. *Split touching figures:* a component less solid than 0.9 (area / convex hull) with two or more distance-transform
+   peaks (above 0.45 × its largest distance, at least 0.15 × its box diagonal apart) is split by a watershed seeded at
+   the peaks. Its relief is the blurred outline map (grey below 0.35 × the paper's brightness; weight 0.8) plus the
+   inverted distance (0.2), so each figure floods up to its own outline. The silhouette then falls into regions bounded
+   by outlines, and each region without a peak joins the peak it is bound to most strongly (cheapest path through
+   neighbouring regions, cost 1000 / shared outline pixels): a hedgehog's belly stays with its spiky back even where it
+   touches the owl beside it. A region holding several peaks (a pencil outline with gaps) keeps the watershed's
+   assignment. Parts below 10 % of the component (or 1 % of the area) join the neighbour they share most boundary with;
+   neighbouring parts that are both painted (mean Lab chroma ≥ 10) in nearly the same colour (Lab distance < 20) are
+   one figure (a fox's head and body). With two or more parts left, they are candidates with `fromSplit`.
+6. *Output:* sorted by mask area, capped at 24.
+
+**Quality bar** (plan [figure-segmentation](../plans/figure-segmentation.md)), checked on the host against a synthetic
+set with exact masks (`test/fixtures/drawings/`): separate figures are each found with IoU ≥ 0.85 and none is
+missing; touching pairs are split in two with IoU ≥ 0.7 in at least 80 % of cases; noisy sheets give the right count
+±1. At the time of writing: separate 0.97–0.99, touching 20 of 20 (IoU mostly ≥ 0.9), noisy counts exact. The six
+real photos (`test/fixtures/drawings/real/`) run as smoke tests (no error, at least the listed actors, at most 24,
+within the time bound); their "ideal" and "acceptable" lines become criteria in the refinement session with the owner.
+**Time bound:** a 2048 px drawing should segment in under 3 s on the CI simulators and emulators; the integration
+test fails above 10 s and reports the measured time.

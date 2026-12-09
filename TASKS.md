@@ -68,8 +68,8 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [x] Several drawings per session: scan more than one drawing; the library keeps the elements of all of them ([plan](docs/plans/drawing-capture.md))
 - [ ] Move the scan-session rules (photo queue, discard after each step, skip/save/unreadable) from `ScanScreen` into a session controller in `drawings` with unit tests (code review of drawing-capture)
 - [ ] Paper finding on real photos: `animals-in-enclosures` (thin table strip) falls back to the inset; tune with the owner in the refinement session (found in drawing-capture)
-- [ ] CV segmentation (opencv_dart) → transparent sprites + bounding boxes
-- [ ] Split touching or overlapping figures automatically (distance transform + watershed); the review shows the split
+- [x] CV segmentation (opencv_dart) → transparent sprites + bounding boxes ([plan](docs/plans/figure-segmentation.md))
+- [x] Split touching or overlapping figures automatically (distance transform + watershed); the review shows the split ([plan](docs/plans/figure-segmentation.md); the badge comes with figure-review)
 - [ ] Review screen: merge/split candidates, brush/lasso mask fixes
 - [ ] Detailed edge editing in the review: zoom, brush add/erase, cut line to split, "refine edge" snapping (OpenCV GrabCut)
 - [ ] Role assignment UI: actor / prop / background element, can speak; offline pre-sort by size and position, user decides
@@ -80,7 +80,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Keep the cropped scan as the original (never overwritten) and rebuild its setup: reopen a drawing as a scene (actor-free backdrop + figures at their original places), drop in figures from other drawings
 - [x] Owner: photos of real paper drawings for `test/fixtures/drawings/` (6 provided 2026-12-08, in `test/fixtures/drawings/real/` with expected results)
 - [ ] Segmentation refinement with the owner on the real photos: add approximate actor boxes or masks, tune thresholds, make the README's "ideal"/"acceptable" lines pass criteria, manual test on a phone and a tablet (after the M2 batch)
-- [ ] Segmentation tests on `test/fixtures/drawings/`
+- [x] Segmentation tests on `test/fixtures/drawings/` ([plan](docs/plans/figure-segmentation.md): synthetic set with the quality bar; real photos as smoke tests)
 - [ ] Use the figure's recorded facing when placing sprites (theater assumes right-facing)
 - [ ] Drawing thumbnails as JPEG once OpenCV `imgcodecs` is in (the library stores PNG thumbnails: `dart:ui` has no JPEG encoder; found in drawing-library)
 - [x] Voice quality, stage 1: the best installed on-device voice per language (never a network voice), voice picker with preview and tempo, how to install better free voices — [plan](docs/plans/voice-quality.md)
