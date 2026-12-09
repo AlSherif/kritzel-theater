@@ -150,6 +150,16 @@ void main() {
           (cuts.single!.box.width, cuts.single!.box.height));
     });
 
+    test('readMask takes a sprite\'s alpha channel', () {
+      final sheet = sheets.first;
+      final image = prepareSync(sheet.jpeg);
+      final cut = cutOutSync(
+              sheet.jpeg, [rect(image.width, image.height, 100, 100, 160, 200)])
+          .single!;
+      expect(readMaskSync(cut.spritePng).samePixels(readMaskSync(cut.maskPng)),
+          isTrue);
+    });
+
     test('readMask refuses unreadable bytes', () {
       expect(() => readMaskSync(Uint8List(0)), throwsArgumentError);
     });

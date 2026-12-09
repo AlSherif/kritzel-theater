@@ -41,8 +41,7 @@ final class OpenCvFigureCutter implements FigureCutter {
       Isolate.run(() => cutOutSync(drawing, workMasks));
 
   @override
-  Future<Mask> readMask(Uint8List maskPng) =>
-      Isolate.run(() => readMaskSync(maskPng));
+  Future<Mask> readMask(Uint8List png) => Isolate.run(() => readMaskSync(png));
 }
 
 cv.Mat _decode(Uint8List bytes, [int flags = cv.IMREAD_COLOR]) {
@@ -290,10 +289,16 @@ Uint8List _maskPng(Mask mask) {
   return png;
 }
 
-/// [OpenCvFigureCutter.readMask] on the calling isolate: grey levels from 128 on are inside.
-Mask readMaskSync(Uint8List maskPng) {
-  final mat = _decode(maskPng, cv.IMREAD_GRAYSCALE);
-  final pixels = Uint8List.fromList(mat.data);
+/// [OpenCvFigureCutter.readMask] on the calling isolate: grey levels (or a sprite's alpha) from
+/// 128 on are inside.
+Mask readMaskSync(Uint8List png) {
+  final mat = _decode(png, cv.IMREAD_UNCHANGED);
+  final channel = switch (mat.channels) {
+    1 => mat,
+    4 => cv.split(mat)[3],
+    _ => cv.cvtColor(mat, cv.COLOR_BGR2GRAY),
+  };
+  final pixels = Uint8List.fromList(channel.data);
   for (var i = 0; i < pixels.length; i++) {
     pixels[i] = pixels[i] >= 128 ? 255 : 0;
   }

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -98,13 +99,37 @@ class _FakeCutter implements FigureCutter {
         for (final work in workMasks)
           if (maskToDrawing(work, _drawingW, _drawingH) case final cut?)
             FigureCut(
-                box: cut.box, spritePng: _png, maskPng: _encodeMask(cut.mask))
+                box: cut.box,
+                // The fake sprite carries the mask too (as a real sprite's alpha does).
+                spritePng: _encodeMask(cut.mask),
+                maskPng: _encodeMask(cut.mask))
           else
             null,
       ];
 
   @override
   Future<Mask> readMask(Uint8List maskPng) async => _decodeMask(maskPng);
+}
+
+class _FailingSegmenter implements Segmenter {
+  int calls = 0;
+
+  @override
+  Future<List<Candidate>> segment(Uint8List drawingJpeg) async {
+    calls++;
+    throw StateError('segmentation failed');
+  }
+}
+
+/// Refining waits until [release] completes.
+class _SlowCutter extends _FakeCutter {
+  final release = Completer<void>();
+
+  @override
+  Future<Mask> refineEdge(ReviewImage image, Mask mask) async {
+    await release.future;
+    return mask;
+  }
 }
 
 const _sizes = [
@@ -119,7 +144,7 @@ void main() {
 
   late Directory root;
   late DrawingLibrary library;
-  late _FakeSegmenter segmenter;
+  late Segmenter segmenter;
   late _FakeCutter cutter;
   late Drawing drawing;
 
@@ -238,7 +263,7 @@ void main() {
       final controller = controllerOf(tester);
       expect(controller.phase, ReviewPhase.editing);
       expect(controller.session!.figures, hasLength(3));
-      expect(segmenter.calls, 1);
+      expect((segmenter as _FakeSegmenter).calls, 1);
       final split = controller.session!.figures.firstWhere((f) => f.fromSplit);
       expect(find.byKey(ValueKey('splitBadge-${split.key}')), findsOneWidget);
       expect(find.text('Figures'), findsOneWidget);
@@ -456,12 +481,13 @@ void main() {
     expect(saved.where((f) => f.kind == FigureKind.prop), hasLength(2));
     final mask = (await tester.runAsync(() => library.maskBytes(ball.id)))!;
     expect(_decodeMask(mask).area, 120 * 180);
-    expect(await tester.runAsync(() => library.spriteBytes(ball.id)), _png);
+    final sprite = (await tester.runAsync(() => library.spriteBytes(ball.id)))!;
+    expect(_decodeMask(sprite).area, 120 * 180);
 
     // Re-open: the saved figures come back, no new segmentation.
     await tester.tap(find.text('open'));
     await settle(tester);
-    expect(segmenter.calls, 1);
+    expect((segmenter as _FakeSegmenter).calls, 1);
     final reopened = controllerOf(tester).session!.figures;
     expect(reopened, hasLength(3));
     expect(
@@ -493,7 +519,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Find figures again'));
     await settle(tester);
-    expect(segmenter.calls, 2);
+    expect((segmenter as _FakeSegmenter).calls, 2);
     expect(controller.session!.figures, hasLength(3));
     final keys = controller.session!.figures.map((f) => f.key).toSet();
     expect(keys, hasLength(3));
@@ -555,6 +581,130 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.textContaining('No figures found'), findsOneWidget);
+  });
+
+  Future<List<Figure>> saveOnce(WidgetTester tester) async {
+    await pump(tester, FigureReviewScreen(drawings: [drawing]));
+    await tester.tap(find.byKey(const ValueKey('reviewSave')));
+    await settle(tester);
+    return (await tester.runAsync(() => library.figures()))!;
+  }
+
+  Future<void> deleteFiles(WidgetTester tester, String folder) async {
+    await tester.runAsync(() async {
+      for (final file in Directory('${root.path}/$folder').listSync()) {
+        file.deleteSync();
+      }
+    });
+  }
+
+  testWidgets('a missing mask file is rebuilt from the sprite', (tester) async {
+    final saved = await saveOnce(tester);
+    await deleteFiles(tester, 'masks');
+    await tester.tap(find.text('open'));
+    await settle(tester);
+    final figures = controllerOf(tester).session!.figures;
+    expect(
+        figures.map((f) => f.savedId).toSet(), saved.map((f) => f.id).toSet());
+    expect((segmenter as _FakeSegmenter).calls, 1);
+  });
+
+  testWidgets(
+      'a saved figure that can\'t be read fails the load instead of being dropped',
+      (tester) async {
+    await saveOnce(tester);
+    await deleteFiles(tester, 'masks');
+    await deleteFiles(tester, 'sprites');
+    await tester.tap(find.text('open'));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('reviewLoadFailed')), findsOneWidget);
+    expect(find.byKey(const ValueKey('reviewSave')), findsOneWidget);
+    expect(
+        tester
+            .widget<ButtonStyleButton>(find.byKey(const ValueKey('reviewSave')))
+            .onPressed,
+        isNull);
+    expect(await tester.runAsync(() => library.figures()), hasLength(3));
+  });
+
+  testWidgets('a drawing that fails to load can be retried or skipped',
+      (tester) async {
+    final second = (await tester.runAsync(() => library.addDrawing(_jpeg)))!;
+    final failing = _FailingSegmenter();
+    segmenter = failing;
+    await pump(tester, FigureReviewScreen(drawings: [drawing, second]));
+    expect(find.byKey(const ValueKey('reviewLoadFailed')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('reviewRetry')));
+    await settle(tester);
+    expect(failing.calls, 2);
+    expect(find.byKey(const ValueKey('reviewLoadFailed')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('reviewSkip')));
+    await settle(tester);
+    expect(find.text('Figures: drawing 2 of 2'), findsOneWidget);
+    expect(controllerOf(tester).drawing.id, second.id);
+    await tester.tap(find.byKey(const ValueKey('reviewSkip')));
+    await settle(tester);
+    expect(find.byType(FigureReviewScreen), findsNothing);
+  });
+
+  testWidgets('find figures again keeps the saved figures and their roles',
+      (tester) async {
+    final saved = await saveOnce(tester);
+    await tester.tap(find.text('open'));
+    await settle(tester);
+    final controller = controllerOf(tester);
+    final key = controller.session!.figureAt(50, 75)!.key;
+    controller.setName(key, 'Mimi');
+    await controller.findAgain();
+    await settle(tester);
+    expect((segmenter as _FakeSegmenter).calls, 2);
+    final figures = controller.session!.figures;
+    expect(
+        figures.map((f) => f.savedId).toSet(), saved.map((f) => f.id).toSet());
+    expect(figures.where((f) => f.name == 'Mimi'), hasLength(1));
+  });
+
+  testWidgets('switching tools mid-stroke leaves drawing working',
+      (tester) async {
+    await pump(tester, FigureReviewScreen(drawings: [drawing]));
+    final controller = controllerOf(tester);
+    await tapTool(tester, 'tool-cut');
+    final finger = await tester.startGesture(at(tester, 80, 20));
+    await finger.moveTo(at(tester, 80, 130));
+    controller.setTool(ReviewTool.select);
+    await tester.pump();
+    controller.setTool(ReviewTool.cut);
+    await tester.pump();
+    await finger.up();
+    await tester.pumpAndSettle();
+    // The interrupted stroke did nothing; a new one cuts.
+    expect(controller.session!.figures, hasLength(3));
+    await strokeImage(tester, [(50, 20), (50, 75), (50, 130)]);
+    expect(controller.session!.figures, hasLength(4));
+  });
+
+  testWidgets('the roles panel is inert while the review is busy',
+      (tester) async {
+    final slow = _SlowCutter();
+    cutter = slow;
+    await pump(tester, FigureReviewScreen(drawings: [drawing]),
+        size: const Size(1366, 1024));
+    final controller = controllerOf(tester);
+    await tapImage(tester, 50, 75);
+    final key = controller.session!.selectedFigure!.key;
+    await tester.tap(find.byKey(const ValueKey('reviewRefine')));
+    await tester.pump();
+    expect(controller.phase, ReviewPhase.busy);
+    await tester.tap(find.byKey(const ValueKey('kind-prop')),
+        warnIfMissed: false);
+    await tester.pump();
+    expect(controller.session!.figure(key)!.kind, FigureKind.character);
+    slow.release.complete();
+    await settle(tester);
+    expect(controller.phase, ReviewPhase.editing);
+    await tester.tap(find.byKey(const ValueKey('kind-prop')));
+    await tester.pumpAndSettle();
+    expect(controller.session!.figure(key)!.kind, FigureKind.prop);
   });
 
   testWidgets('"My drawings" opens a drawing review', (tester) async {

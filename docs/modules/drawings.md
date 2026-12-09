@@ -182,7 +182,10 @@ test fails above 10 s and reports the measured time.
 After a scan session, "Find figures" on the summary opens the review of the session's drawings, one after another
 ("Next" saves and goes on, the last "Save" closes it); "My drawings" opens one drawing's review. A drawing with saved
 figures loads them for editing (masks from their PNGs) instead of segmenting again; "find figures again" in the menu
-replaces them with fresh candidates (one undo step). Plan [figure-review](../plans/figure-review.md).
+replaces them with fresh candidates (one undo step); a fresh figure that overlaps one already there by half or more
+(IoU) keeps its library id and role. A saved figure whose mask file is missing is rebuilt from its sprite's alpha; if
+neither can be read, the drawing doesn't open (rather than dropping that figure on save) and offers "Try again" and
+"Skip" (on to the next drawing). Plan [figure-review](../plans/figure-review.md).
 
 ```mermaid
 stateDiagram-v2
@@ -222,13 +225,16 @@ divides nothing changes nothing and says so), *Paint* / *Erase* (brush in three 
 finer when zoomed; erasing a figure away removes it), *Lasso +* / *Lasso −* (a closed freehand area added to or taken
 from the selected figure), *New figure* (a lasso area becomes a new figure), *Refine edge* (GrabCut on the selected
 figure: eroded mask = sure foreground, outside the dilated mask = sure background, the band of 1 % of the long side
-between = probable; 3 iterations, on the mask's box plus a margin, off the UI isolate), *Remove* (only from the review;
+between = probable; 3 iterations, on the mask's box plus a margin, off the UI isolate; then paper-coloured pixels (Lab
+distance < 20 to the sure background's median) outside the sure foreground are peeled from the result's edge as far as
+they connect through paper, and specks below 0.5 % are dropped, because GrabCut keeps a paper margin around figures
+with paper-light parts), *Remove* (only from the review;
 the library changes on save), *Undo* / *Redo* (every change, 50 steps; a run of typing in a name is one step; the
 selection is not part of the history).
 
 **Roles** (side panel in landscape and on tablets, bottom sheet on phones in portrait): kind as three big toggles
 (actor, prop, background element), "can speak" for actors, an optional name (40 characters, normalized on save) and the
-facing. **Offline pre-sort**, marked "suggested" until the family chooses: taller than 60 % of the drawing, wider than
+facing; the panel is inert while the review is busy. **Offline pre-sort**, marked "suggested" until the family chooses: taller than 60 % of the drawing, wider than
 70 %, or touching the bottom edge and at least a third as wide (ground) → background element; smaller than 2 % of the
 area → prop; else actor (can speak). AI suggestions replace it in M3.
 

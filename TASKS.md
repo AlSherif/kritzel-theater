@@ -76,6 +76,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [x] Save sprites to library (drift) — store: plan [drawing-library](docs/plans/drawing-library.md); review: plan [figure-review](docs/plans/figure-review.md)
 - [ ] Review: leaving with unsaved changes asks first (back and system back close the review without a prompt today; found in figure-review)
 - [ ] Review: masks are edited at ≤ 1024 px and scaled up nearest-neighbour on save, so sprite edges of a 2048 px drawing step in 2 px; smooth the edge (or refine at full size) on save (found in figure-review)
+- [ ] Review: cut, brush and lasso run on the UI isolate over working-size masks (up to 1024 × 1024); move them off the UI isolate or onto the figure's box if mid-range phones stutter (code review of figure-review)
 - [ ] Real photos README: once `cat-by-tree-sideways` is turned upright, the grey pencil "trunk" lies under the cat like ground and is what the cat merges with; check the description with the owner in the refinement session (found in figure-review)
 - [ ] Backdrop from a whole scanned drawing (`DrawingRef` lookup in `drawings`)
 - [ ] Backdrop with the actors removed: fill cut-out areas (paper colour or OpenCV inpaint), stored as a derived drawing

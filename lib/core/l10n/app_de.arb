@@ -29,6 +29,8 @@
   "reviewLoading": "Suche Figuren…",
   "reviewWorking": "Einen Moment…",
   "reviewLoadFailed": "Dieses Bild lässt sich nicht öffnen.",
+  "reviewRetry": "Nochmal versuchen",
+  "reviewSkip": "Überspringen",
   "reviewSave": "Speichern",
   "reviewSaveNext": "Weiter",
   "reviewSaveFailed": "Speichern hat nicht geklappt. Versuch es noch einmal.",

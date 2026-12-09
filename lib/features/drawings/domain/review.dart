@@ -55,7 +55,7 @@ FigureKind suggestKind({
 /// One figure in the review: its mask over the whole drawing at working resolution and its
 /// role. Immutable; every edit makes a new one.
 final class ReviewFigure {
-  const ReviewFigure({
+  ReviewFigure({
     required this.key,
     this.savedId,
     required this.mask,
@@ -92,6 +92,10 @@ final class ReviewFigure {
   final FigureId? savedId;
 
   final Mask mask;
+
+  /// [mask]'s area, computed once (taps and sorting use it often).
+  late final int area = mask.area;
+
   final FigureKind kind;
 
   /// Whether [kind] is still the offline guess (the family hasn't chosen yet).
@@ -240,7 +244,7 @@ final class ReviewSession {
     var bestArea = 0;
     for (final f in figures) {
       if (!f.mask.isSet(x, y)) continue;
-      final area = f.mask.area;
+      final area = f.area;
       if (best == null || area < bestArea) {
         best = f;
         bestArea = area;
@@ -468,9 +472,52 @@ final class ReviewSession {
   }
 }
 
-List<ReviewFigure> _largestFirst(List<ReviewFigure> figures) {
-  final areas = {for (final f in figures) f.key: f.mask.area};
-  return [...figures]..sort((a, b) => areas[b.key]!.compareTo(areas[a.key]!));
+List<ReviewFigure> _largestFirst(List<ReviewFigure> figures) =>
+    [...figures]..sort((a, b) => b.area.compareTo(a.area));
+
+/// Two masks count as the same figure from this overlap (intersection over union) on.
+const sameFigureOverlap = 0.5;
+
+/// [fresh] figures (e.g. found again) with the library id and role of the [previous] figure
+/// each one matches (overlap ≥ [sameFigureOverlap], best matches first, each used once), so
+/// finding figures again doesn't lose saved figures or chosen roles. Unmatched fresh figures
+/// stay as they are.
+List<ReviewFigure> carryOver(
+    List<ReviewFigure> fresh, List<ReviewFigure> previous) {
+  final pairs = <(double, int, int)>[];
+  for (var i = 0; i < fresh.length; i++) {
+    for (var j = 0; j < previous.length; j++) {
+      final both = fresh[i].mask.overlap(previous[j].mask);
+      if (both == 0) continue;
+      final iou = both / (fresh[i].area + previous[j].area - both);
+      if (iou >= sameFigureOverlap) pairs.add((iou, i, j));
+    }
+  }
+  pairs.sort((a, b) => b.$1.compareTo(a.$1));
+  final match = <int, ReviewFigure>{};
+  final used = <int>{};
+  for (final (_, i, j) in pairs) {
+    if (match.containsKey(i) || used.contains(j)) continue;
+    match[i] = previous[j];
+    used.add(j);
+  }
+  return [
+    for (var i = 0; i < fresh.length; i++)
+      if (match[i] case final old?)
+        ReviewFigure(
+          key: fresh[i].key,
+          savedId: old.savedId,
+          mask: fresh[i].mask,
+          kind: old.kind,
+          kindSuggested: old.kindSuggested,
+          canSpeak: old.canSpeak,
+          name: old.name,
+          facing: old.facing,
+          fromSplit: fresh[i].fromSplit,
+        )
+      else
+        fresh[i],
+  ];
 }
 
 /// Review figures from the segmenter's [candidates] (in a [drawingWidth] × [drawingHeight]
