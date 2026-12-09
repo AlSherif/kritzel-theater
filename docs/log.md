@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-09
+* **Update**: figure segmentation: the `Segmenter` port with `Candidate` and `Mask` and its on-device OpenCV pipeline (ink map, silhouettes, components, watershed split of touching figures along their outlines), `spriteFor`, a synthetic drawing set with exact masks and the quality bar, the real photos as smoke tests on the host and on the CI devices — [drawings](/modules/drawings.md), plan [figure-segmentation](/plans/figure-segmentation.md)
+
 ## 2026-12-08
 * **Update**: voice quality: the theater speaks with the best installed on-device voice per language (or the family's choice), never a network voice; voice settings screen with picker, preview, tempo and how to install better free voices, opened from the start screen; voice settings stored in `shared_preferences`; ADR-0009 — [theater](/modules/theater.md), [ADR-0009](/architecture/adr/0009-on-device-voices-only.md), [architecture](/architecture/architecture.md), plan [voice-quality](/plans/voice-quality.md).
 * **Update**: drawing capture: scan flow (camera or several gallery photos, paper found with OpenCV, corner editor, turn, straighten and flatten lighting, 2048 px JPEG without metadata, uncropped photo discarded), "My drawings" grid, start-screen buttons, localized iOS permission strings; ADR-0008 (OpenCV built from source with a module subset, hook output cached in CI); measured sizes and build times in architecture §11 — [drawings](/modules/drawings.md), [ADR-0008](/architecture/adr/0008-opencv-from-source.md), [architecture](/architecture/architecture.md), plan [drawing-capture](/plans/drawing-capture.md).
