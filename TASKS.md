@@ -78,12 +78,14 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Review: masks are edited at ≤ 1024 px and scaled up nearest-neighbour on save, so sprite edges of a 2048 px drawing step in 2 px; smooth the edge (or refine at full size) on save (found in figure-review)
 - [ ] Review: cut, brush and lasso run on the UI isolate over working-size masks (up to 1024 × 1024); move them off the UI isolate or onto the figure's box if mid-range phones stutter (code review of figure-review)
 - [ ] Real photos README: once `cat-by-tree-sideways` is turned upright, the grey pencil "trunk" lies under the cat like ground and is what the cat merges with; check the description with the owner in the refinement session (found in figure-review)
-- [ ] Backdrop from a whole scanned drawing (`DrawingRef` lookup in `drawings`)
-- [ ] Backdrop with the actors removed: fill cut-out areas (paper colour or OpenCV inpaint), stored as a derived drawing
-- [ ] Backdrop composer: several backdrops from different subsets of background elements (e.g. 9 elements → 2 scenes), auto layout + drag
-- [ ] Keep the cropped scan as the original (never overwritten) and rebuild its setup: reopen a drawing as a scene (actor-free backdrop + figures at their original places), drop in figures from other drawings
+- [x] Backdrop from a whole scanned drawing (`DrawingRef` lookup in `drawings`) — [plan](docs/plans/backdrops-and-preview.md)
+- [x] Backdrop with the actors removed: fill cut-out areas (paper colour or OpenCV inpaint), stored as a derived drawing — [plan](docs/plans/backdrops-and-preview.md)
+- [x] Backdrop composer: several backdrops from different subsets of background elements (e.g. 9 elements → 2 scenes), auto layout + drag — [plan](docs/plans/backdrops-and-preview.md)
+- [x] Keep the cropped scan as the original (never overwritten) and rebuild its setup: reopen a drawing as a scene (actor-free backdrop + figures at their original places), drop in figures from other drawings — [plan](docs/plans/backdrops-and-preview.md)
 - [x] Owner: photos of real paper drawings for `test/fixtures/drawings/` (6 provided 2026-12-08, in `test/fixtures/drawings/real/` with expected results)
 - [ ] Segmentation refinement with the owner on the real photos: add approximate actor boxes or masks, tune thresholds, make the README's "ideal"/"acceptable" lines pass criteria, manual test on a phone and a tablet (after the M2 batch)
+- [ ] Theater: a cast member's starting size (`Placement` has no scale, so the original setup grows/shrinks figures with a `ScaleStep` at the start, limited to 0.5–2.0) and figures drawn facing left (the theater assumes sprites face right when it turns them on moves) — found in [backdrops-and-preview](docs/plans/backdrops-and-preview.md)
+- [ ] Composer: a layout may hold 24 items but a script canvas only 12 (the front 12 are played); align the limits or warn in the composer — found in [backdrops-and-preview](docs/plans/backdrops-and-preview.md)
 - [ ] Segmentation: a figure that touches three or more sheet borders (e.g. a big figure filling the page) is dropped as border junk; keep it when it is large and not edge-shaped (code review of figure-segmentation, kept as the plan's rule)
 - [ ] Android integration screenshots show images blank (converted surface; `scan-library` thumbnails and `segmentation-*`): find a capture that includes images, or document the gap (found in figure-segmentation)
 - [x] Segmentation tests on `test/fixtures/drawings/` ([plan](docs/plans/figure-segmentation.md): synthetic set with the quality bar; real photos as smoke tests)
