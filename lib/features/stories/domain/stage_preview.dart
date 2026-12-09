@@ -1,0 +1,152 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:kritzel_theater/features/story_script/story_script.dart';
+
+/// Foot line of the figures that enter in the stage preview (share of the stage height).
+const previewGround = 0.8;
+
+/// How long a figure of an original setup takes to grow or shrink to its size.
+const previewScaleDuration = Duration(milliseconds: 400);
+
+/// A figure in the "try on stage" show.
+final class ShowFigure {
+  const ShowFigure({
+    required this.figure,
+    this.name,
+    this.speaks = false,
+    this.acts = true,
+    this.at,
+    this.scale = 1.0,
+    this.facing = Facing.right,
+  });
+
+  final FigureRef figure;
+
+  /// The family's name for it; null = unnamed.
+  final String? name;
+
+  /// Says hello (a speaking character); otherwise it wiggles.
+  final bool speaks;
+
+  /// Takes part (a character): says hello or wiggles. A prop of an original setup only stands
+  /// and bounces along.
+  final bool acts;
+
+  /// In place from the start (a figure of an original setup); null = it enters.
+  final StagePoint? at;
+
+  /// Size of a figure in place, relative to the base figure height (clamped to the script's
+  /// scale range when played).
+  final double scale;
+
+  /// The side it looks to on the stage, as the theater shows it (right = the sprite as is).
+  final Facing facing;
+}
+
+/// The lines of the show, in the story language.
+typedef ShowTexts = ({
+  String opening,
+  String Function(String name) hello,
+  String helloUnnamed,
+  String ending,
+  String unnamed,
+});
+
+/// The short automatic show of "try on stage": the curtain opens on [backdrop]; figures in
+/// place ([ShowFigure.at]) start there (grown or shrunk to their size), the others enter from
+/// alternating sides; each acting figure says hello with its name (speaking) or wiggles
+/// (silent); all bounce together, the narrator ends and everyone exits.
+///
+/// Throws an [ArgumentError] for more than [ScriptLimits.maxCharacters] figures.
+StoryScript buildPreviewScript({
+  required Backdrop backdrop,
+  required List<ShowFigure> figures,
+  required ShowTexts texts,
+}) {
+  if (figures.length > ScriptLimits.maxCharacters) {
+    throw ArgumentError('At most ${ScriptLimits.maxCharacters} figures, '
+        'got ${figures.length}');
+  }
+  RoleId role(int i) => RoleId('figure-${i + 1}');
+  final cast = [
+    for (var i = 0; i < figures.length; i++)
+      CastMember(
+        id: role(i),
+        name: figures[i].name ?? texts.unnamed,
+        figure: figures[i].figure,
+      ),
+  ];
+  final placed = [
+    for (var i = 0; i < figures.length; i++)
+      if (figures[i].at != null) i
+  ];
+  final entering = [
+    for (var i = 0; i < figures.length; i++)
+      if (figures[i].at == null) i
+  ];
+
+  TimelineStep together(List<TimelineStep> steps) =>
+      steps.length == 1 ? steps.single : TogetherStep(steps);
+
+  List<TimelineStep> greet(int i) => [
+        if (figures[i].acts)
+          figures[i].speaks
+              ? SayStep(
+                  RoleSpeaker(role(i)),
+                  switch (figures[i].name) {
+                    final name? => texts.hello(name),
+                    null => texts.helloUnnamed,
+                  })
+              : WiggleStep(role(i)),
+      ];
+
+  final resize = [
+    for (final i in placed)
+      if ((figures[i].scale - 1).abs() > 0.05)
+        ScaleStep(
+            role(i),
+            figures[i]
+                .scale
+                .clamp(ScriptLimits.minScale, ScriptLimits.maxScale),
+            duration: previewScaleDuration),
+  ];
+
+  final timeline = <TimelineStep>[
+    if (resize.isNotEmpty) together(resize),
+    SayStep(const Narrator(), texts.opening),
+    for (final i in placed) ...greet(i),
+    for (var j = 0; j < entering.length; j++) ...[
+      EnterStep(
+        role(entering[j]),
+        StagePoint(0.15 + 0.7 * (j + 0.5) / entering.length, previewGround),
+        from: j.isEven ? StageSide.left : StageSide.right,
+      ),
+      ...greet(entering[j]),
+    ],
+    if (figures.isNotEmpty)
+      together([
+        for (var i = 0; i < figures.length; i++) BounceStep(role(i)),
+      ]),
+    SayStep(const Narrator(), texts.ending),
+    if (figures.isNotEmpty)
+      together([
+        for (var i = 0; i < figures.length; i++)
+          ExitStep(role(i),
+              toward: i.isEven ? StageSide.left : StageSide.right),
+      ]),
+  ];
+
+  return StoryScript(cast: cast, scenes: [
+    Scene(
+      id: 'stage-preview',
+      transition: const Curtain(),
+      backdrop: backdrop,
+      onStage: [
+        for (final i in placed)
+          Placement(
+              role: role(i), at: figures[i].at!, facing: figures[i].facing),
+      ],
+      timeline: timeline,
+    ),
+  ]);
+}
