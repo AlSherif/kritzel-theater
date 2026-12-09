@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:kritzel_theater/features/drawings/data/opencv_paper.dart';
+import 'package:kritzel_theater/features/drawings/data/opencv_segmenter.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../test/fixtures/drawings/synthetic.dart';
+import '../test/support/candidate_outlines.dart';
+import 'fixtures/real_photos.dart';
+
+/// Segmentation on the device with the real OpenCV: two synthetic 2048 px sheets (counts and the
+/// time bound: under 3 s expected, above 10 s fails) and the owner's six real photos (turned
+/// upright and cropped like in the scan flow; README's automatic part). Count and time per
+/// drawing go into the job summary; screenshots `segmentation-<name>` show the candidate outlines.
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  final summary = <String>[];
+  void report(String line) {
+    summary.add(line);
+    binding.reportData = {...?binding.reportData, 'summary': summary};
+  }
+
+  /// Segments [drawing] with the app's segmenter, checks the time bound, reports and shows the
+  /// outlines for a screenshot.
+  Future<List<Candidate>> segmentAndShow(
+      WidgetTester tester, String name, Uint8List drawing) async {
+    final (candidates, elapsed) = (await tester.runAsync(() async {
+      final watch = Stopwatch()..start();
+      final candidates = await const OpenCvSegmenter().segment(drawing);
+      return (candidates, watch.elapsed);
+    }))!;
+    report('segmentation $name: ${candidates.length} candidates '
+        '(${candidates.where((c) => c.fromSplit).length} from splits) in '
+        '${elapsed.inMilliseconds} ms');
+    expect(elapsed, lessThan(const Duration(seconds: 10)), reason: name);
+
+    final outlines = candidateOutlines(drawing, candidates);
+    await binding.convertFlutterSurfaceToImage();
+    await tester.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        backgroundColor: Colors.black,
+        body: Center(child: Image.memory(outlines, fit: BoxFit.contain)),
+      ),
+    ));
+    await tester.runAsync(() => precacheImage(
+        MemoryImage(outlines), tester.element(find.byType(Image))));
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('segmentation-$name');
+    return candidates;
+  }
+
+  testWidgets('synthetic sheets at 2048 px: all figures, touching pair split',
+      (tester) async {
+    final sheets = (await tester.runAsync(() async => [
+          (await separateSheets(width: 2048, height: 1463)).first,
+          (await touchingSheets(count: 1, width: 2048, height: 1463)).first,
+        ]))!;
+    for (final sheet in sheets) {
+      final candidates = await segmentAndShow(tester, sheet.name, sheet.jpeg);
+      expect(candidates, hasLength(sheet.figures.length), reason: sheet.name);
+    }
+  });
+
+  // Actors per photo (test/fixtures/drawings/real/README.md).
+  const actors = {
+    'family-on-meadow-sideways': 5,
+    'cat-by-tree-sideways': 1,
+    'painted-owl-on-branch': 1,
+    'pencil-princesses-sideways': 5,
+    'animals-in-enclosures': 5,
+    'girl-in-her-room': 1,
+  };
+  for (final MapEntry(key: name, value: actorCount) in actors.entries) {
+    testWidgets('$name: at least $actorCount candidates, at most 24',
+        (tester) async {
+      const scanner = OpenCvPaper();
+      final drawing = (await tester.runAsync(() async {
+        final photo = realPhotos[name]!;
+        final detection = await scanner.findPaper(photo);
+        // Sideways photos: "up" is the photo's right side, one tap on "Turn".
+        final corners = name.endsWith('-sideways')
+            ? detection.corners.rotatedCounterClockwise()
+            : detection.corners;
+        return scanner.straighten(photo, corners);
+      }))!;
+      final candidates = await segmentAndShow(tester, name, drawing);
+      expect(candidates.length, inInclusiveRange(actorCount, maxCandidates));
+    });
+  }
+}
