@@ -43,11 +43,10 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Current batch (M2, approved 2026-12-08), in order:** `docs/plans/demo-drawings.md` →
-  `drawing-library.md` → `theater-hardening.md` (added 2026-12-08) → `drawing-capture.md` →
-  `voice-quality.md` (added 2026-12-08) → `figure-segmentation.md` → `figure-review.md` →
-  `backdrops-and-preview.md`. The batch before (M1: platform-ci → timeline-runner → flame-player → player-scenery) is
-  done, merged as PRs #3–#6. **To resume after an interruption:** the first plan in the current batch whose
+- **Batches:** no batch is in progress. The M2 batch (approved 2026-12-08: demo-drawings → drawing-library →
+  theater-hardening → drawing-capture → voice-quality → figure-segmentation → figure-review → backdrops-and-preview)
+  is done, merged as PRs #9, #11, #12, #13, #18, #21, #22 and #23; the M1 batch (platform-ci → timeline-runner →
+  flame-player → player-scenery) is done, merged as PRs #3–#6. **To resume after an interruption:** the first plan in the current batch whose
   execution notes lack a `Done` line is the one in progress; check `git status`, the branch named in its delivery task
   (local and `origin`) and any PR for it (`gh pr list --head <branch> --state all`), then continue it with
   `execute-approved-plan` ("resume `<plan path>`"): confirm done tasks by their checks, finish partial ones from the
