@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:ffi' as ffi;
 import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -101,8 +102,11 @@ Mask refineEdgeSync(ReviewImage image, Mask mask) {
   final regionMat = _maskMat(region, w, h);
   final kernel =
       cv.getStructuringElement(cv.MORPH_ELLIPSE, (2 * band + 1, 2 * band + 1));
-  final eroded = cv.erode(regionMat, kernel).data;
-  final dilated = cv.dilate(regionMat, kernel).data;
+  // Copies: a view of a Mat's buffer dangles once the Mat is collected.
+  final erodedMat = cv.erode(regionMat, kernel);
+  final eroded = Uint8List.fromList(erodedMat.data);
+  final dilatedMat = cv.dilate(regionMat, kernel);
+  final dilated = Uint8List.fromList(dilatedMat.data);
   final seeds = Uint8List(w * h);
   var background = 0;
   for (var i = 0; i < seeds.length; i++) {
@@ -127,16 +131,140 @@ Mask refineEdgeSync(ReviewImage image, Mask mask) {
     return mask;
   }
   final labels = Uint8List.fromList(gcMask.data);
+  final foreground = Uint8List(w * h);
+  for (var i = 0; i < foreground.length; i++) {
+    final label = labels[i];
+    if (label == cv.GC_FGD || label == cv.GC_PR_FGD) foreground[i] = 1;
+  }
+  _peelPaper(crop, foreground, eroded, seeds, w, h);
+  _dropLooseBits(foreground, eroded, w, h);
   final result = Mask.empty(mask.width, mask.height);
   for (var y = 0; y < h; y++) {
     for (var x = 0; x < w; x++) {
-      final label = labels[y * w + x];
-      if (label == cv.GC_FGD || label == cv.GC_PR_FGD) {
+      if (foreground[y * w + x] != 0) {
         result.pixels[(y0 + y) * mask.width + x0 + x] = 255;
       }
     }
   }
   return result.isEmpty ? mask : result;
+}
+
+/// Paper-coloured pixels (Lab distance to the paper below this) at the edge of a figure are
+/// paper, not figure.
+const _paperDistance = 20.0;
+
+/// Takes paper back off [foreground] (GrabCut's result, [w] × [h]): from the result's edge,
+/// paper-coloured pixels outside the sure foreground ([eroded]) are removed, as far as they
+/// connect through paper. GrabCut keeps such a margin when a figure has paper-light parts (a
+/// light belly, an unpainted inside); the figure's edge is where its ink starts, and the
+/// paper inside an outline stays because the outline blocks the way in. The paper colour is
+/// the median of the sure background ([seeds] == `GC_BGD`).
+void _peelPaper(cv.Mat crop, Uint8List foreground, Uint8List eroded,
+    Uint8List seeds, int w, int h) {
+  final lab = Uint8List.fromList(cv.cvtColor(crop, cv.COLOR_BGR2Lab).data);
+  final histograms = List.generate(3, (_) => List.filled(256, 0));
+  var count = 0;
+  for (var i = 0; i < seeds.length; i++) {
+    if (seeds[i] != cv.GC_BGD) continue;
+    for (var c = 0; c < 3; c++) {
+      histograms[c][lab[i * 3 + c]]++;
+    }
+    count++;
+  }
+  if (count == 0) return;
+  final paper = [
+    for (final histogram in histograms) _median(histogram, count),
+  ];
+  bool paperLike(int i) {
+    final dl = lab[i * 3] - paper[0],
+        da = lab[i * 3 + 1] - paper[1],
+        db = lab[i * 3 + 2] - paper[2];
+    return dl * dl + da * da + db * db < _paperDistance * _paperDistance;
+  }
+
+  bool peelable(int i) => foreground[i] != 0 && eroded[i] == 0 && paperLike(i);
+  final queue = Int32List(w * h);
+  final queued = Uint8List(w * h);
+  var head = 0, tail = 0;
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      final i = y * w + x;
+      if (!peelable(i)) continue;
+      var edge = x == 0 || y == 0 || x == w - 1 || y == h - 1;
+      for (var dy = -1; dy <= 1 && !edge; dy++) {
+        for (var dx = -1; dx <= 1 && !edge; dx++) {
+          edge = foreground[(y + dy) * w + x + dx] == 0;
+        }
+      }
+      if (edge) {
+        queue[tail++] = i;
+        queued[i] = 1;
+      }
+    }
+  }
+  while (head < tail) {
+    final i = queue[head++];
+    foreground[i] = 0;
+    final x = i % w, y = i ~/ w;
+    for (var dy = -1; dy <= 1; dy++) {
+      final ny = y + dy;
+      if (ny < 0 || ny >= h) continue;
+      for (var dx = -1; dx <= 1; dx++) {
+        final nx = x + dx;
+        if (nx < 0 || nx >= w) continue;
+        final n = ny * w + nx;
+        if (queued[n] != 0 || !peelable(n)) continue;
+        queued[n] = 1;
+        queue[tail++] = n;
+      }
+    }
+  }
+}
+
+/// Loose bits below this share of the result are specks.
+const _speckShare = 0.005;
+
+/// Removes small pieces of [foreground] that don't reach the sure foreground ([eroded]):
+/// specks GrabCut left in the band. Larger loose pieces (a balloon's string) stay. Nothing is
+/// removed if there is no sure foreground (a thin figure).
+void _dropLooseBits(Uint8List foreground, Uint8List eroded, int w, int h) {
+  if (!eroded.any((v) => v != 0)) return;
+  final labelMat = cv.Mat.empty(),
+      stats = cv.Mat.empty(),
+      centroids = cv.Mat.empty();
+  final binary = _maskMat(
+      Uint8List.fromList([for (final v in foreground) v != 0 ? 255 : 0]), w, h);
+  final count = cv.connectedComponentsWithStats(
+      binary, labelMat, stats, centroids, 8, cv.MatType.CV_32S, cv.CCL_DEFAULT);
+  final labels = Int32List.fromList(
+      labelMat.dataPtr.cast<ffi.Int32>().asTypedList(labelMat.total));
+  final areas = List.filled(count, 0);
+  var total = 0;
+  for (final label in labels) {
+    if (label > 0) {
+      areas[label]++;
+      total++;
+    }
+  }
+  final keep = Uint8List(count);
+  for (var label = 1; label < count; label++) {
+    if (areas[label] >= total * _speckShare) keep[label] = 1;
+  }
+  for (var i = 0; i < labels.length; i++) {
+    if (eroded[i] != 0 && labels[i] > 0) keep[labels[i]] = 1;
+  }
+  for (var i = 0; i < labels.length; i++) {
+    if (labels[i] > 0 && keep[labels[i]] == 0) foreground[i] = 0;
+  }
+}
+
+int _median(List<int> histogram, int count) {
+  var seen = 0;
+  for (var v = 0; v < histogram.length; v++) {
+    seen += histogram[v];
+    if (seen * 2 >= count) return v;
+  }
+  return histogram.length - 1;
 }
 
 /// [OpenCvFigureCutter.cutOut] on the calling isolate.
