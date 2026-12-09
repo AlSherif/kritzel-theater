@@ -80,6 +80,8 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Keep the cropped scan as the original (never overwritten) and rebuild its setup: reopen a drawing as a scene (actor-free backdrop + figures at their original places), drop in figures from other drawings
 - [x] Owner: photos of real paper drawings for `test/fixtures/drawings/` (6 provided 2026-12-08, in `test/fixtures/drawings/real/` with expected results)
 - [ ] Segmentation refinement with the owner on the real photos: add approximate actor boxes or masks, tune thresholds, make the README's "ideal"/"acceptable" lines pass criteria, manual test on a phone and a tablet (after the M2 batch)
+- [ ] Segmentation: a figure that touches three or more sheet borders (e.g. a big figure filling the page) is dropped as border junk; keep it when it is large and not edge-shaped (code review of figure-segmentation, kept as the plan's rule)
+- [ ] Android integration screenshots show images blank (converted surface; `scan-library` thumbnails and `segmentation-*`): find a capture that includes images, or document the gap (found in figure-segmentation)
 - [x] Segmentation tests on `test/fixtures/drawings/` ([plan](docs/plans/figure-segmentation.md): synthetic set with the quality bar; real photos as smoke tests)
 - [ ] Use the figure's recorded facing when placing sprites (theater assumes right-facing)
 - [ ] Drawing thumbnails as JPEG once OpenCV `imgcodecs` is in (the library stores PNG thumbnails: `dart:ui` has no JPEG encoder; found in drawing-library)
