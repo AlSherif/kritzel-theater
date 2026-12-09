@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-09
+* **Update**: figure review: after a scan (or from "My drawings") the family fixes the found figures (merge, cut line, brush, lasso, new figure, refine edge with GrabCut, remove, undo/redo with 50 steps, zoom to 8×), sets each one's role (actor, prop or background element with an offline pre-sort, can speak, name, facing) and saves sprites and masks to the library; pure-Dart mask rules and `ReviewSession` in the domain, `FigureCutter` port with an OpenCV adapter — [drawings](/modules/drawings.md), plan [figure-review](/plans/figure-review.md)
 * **Update**: figure segmentation: the `Segmenter` port with `Candidate` and `Mask` and its on-device OpenCV pipeline (ink map, silhouettes, components, watershed split of touching figures along their outlines), `spriteFor`, a synthetic drawing set with exact masks and the quality bar, the real photos as smoke tests on the host and on the CI devices — [drawings](/modules/drawings.md), plan [figure-segmentation](/plans/figure-segmentation.md)
 
 ## 2026-12-08

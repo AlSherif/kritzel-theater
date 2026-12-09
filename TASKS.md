@@ -70,10 +70,13 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Paper finding on real photos: `animals-in-enclosures` (thin table strip) falls back to the inset; tune with the owner in the refinement session (found in drawing-capture)
 - [x] CV segmentation (opencv_dart) → transparent sprites + bounding boxes ([plan](docs/plans/figure-segmentation.md))
 - [x] Split touching or overlapping figures automatically (distance transform + watershed); the review shows the split ([plan](docs/plans/figure-segmentation.md); the badge comes with figure-review)
-- [ ] Review screen: merge/split candidates, brush/lasso mask fixes
-- [ ] Detailed edge editing in the review: zoom, brush add/erase, cut line to split, "refine edge" snapping (OpenCV GrabCut)
-- [ ] Role assignment UI: actor / prop / background element, can speak; offline pre-sort by size and position, user decides
-- [ ] Save sprites to library (drift) — store: plan [drawing-library](docs/plans/drawing-library.md); ticked with figure-review
+- [x] Review screen: merge/split candidates, brush/lasso mask fixes ([plan](docs/plans/figure-review.md))
+- [x] Detailed edge editing in the review: zoom, brush add/erase, cut line to split, "refine edge" snapping (OpenCV GrabCut) ([plan](docs/plans/figure-review.md))
+- [x] Role assignment UI: actor / prop / background element, can speak; offline pre-sort by size and position, user decides ([plan](docs/plans/figure-review.md))
+- [x] Save sprites to library (drift) — store: plan [drawing-library](docs/plans/drawing-library.md); review: plan [figure-review](docs/plans/figure-review.md)
+- [ ] Review: leaving with unsaved changes asks first (back and system back close the review without a prompt today; found in figure-review)
+- [ ] Review: masks are edited at ≤ 1024 px and scaled up nearest-neighbour on save, so sprite edges of a 2048 px drawing step in 2 px; smooth the edge (or refine at full size) on save (found in figure-review)
+- [ ] Real photos README: once `cat-by-tree-sideways` is turned upright, the grey pencil "trunk" lies under the cat like ground and is what the cat merges with; check the description with the owner in the refinement session (found in figure-review)
 - [ ] Backdrop from a whole scanned drawing (`DrawingRef` lookup in `drawings`)
 - [ ] Backdrop with the actors removed: fill cut-out areas (paper colour or OpenCV inpaint), stored as a derived drawing
 - [ ] Backdrop composer: several backdrops from different subsets of background elements (e.g. 9 elements → 2 scenes), auto layout + drag

@@ -10,10 +10,10 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T18:00:00Z }
 # drawings
 **Responsibility:** Turns a photo of a drawing into named, cut-out figures and keeps them as the family's figure library.
 **Owns data:** `drawings.sqlite` (drift, schema v1: drawings, figures with kind, name, can-speak, facing and box, scenery layouts) and `<app documents>/drawings/` (cropped drawings, thumbnails, sprite PNGs, masks) ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
-**Public interface:** `lib/features/drawings/drawings.dart`: the `DrawingLibrary` port (drawings, figures, scenery layouts, bytes, deletes, a `changes` stream) reached through `drawingLibraryProvider` (Riverpod); the domain types `Drawing` (`DrawingOrigin`: `Scanned`, `WithoutActors`), `Figure`, `FigureDraft`, `FigureKind` (character, prop, scenery), `FigureFacing`, `PixelBox`, `SceneryLayout`, `LayoutItem`, `LayoutFill`; the ids `DrawingId`, `FigureId`, `LayoutId` (`stories` maps them to `DrawingRef`/`FigureRef` with the same string, as `drawings` must not import `story_script`); the scan flow: `ScanScreen` and `MyDrawingsScreen` (opened by the app shell), the ports `PhotoSource`/`PickedPhoto` and `PaperScanner` with `photoSourceProvider` and `paperScannerProvider` (tests override them), `PaperCorners`, `PaperPoint`, `PaperDetection`; segmentation: the `Segmenter` port with `segmenterProvider`, `Candidate`, `Mask` and `maxCandidates`. Review screens and the `.story` figure import come with later M2/M5 plans.
+**Public interface:** `lib/features/drawings/drawings.dart`: the `DrawingLibrary` port (drawings, figures, scenery layouts, bytes, deletes, a `changes` stream) reached through `drawingLibraryProvider` (Riverpod); the domain types `Drawing` (`DrawingOrigin`: `Scanned`, `WithoutActors`), `Figure`, `FigureDraft`, `FigureKind` (character, prop, scenery), `FigureFacing`, `PixelBox`, `SceneryLayout`, `LayoutItem`, `LayoutFill`; the ids `DrawingId`, `FigureId`, `LayoutId` (`stories` maps them to `DrawingRef`/`FigureRef` with the same string, as `drawings` must not import `story_script`); the scan flow: `ScanScreen` and `MyDrawingsScreen` (opened by the app shell), the ports `PhotoSource`/`PickedPhoto` and `PaperScanner` with `photoSourceProvider` and `paperScannerProvider` (tests override them), `PaperCorners`, `PaperPoint`, `PaperDetection`; segmentation: the `Segmenter` port with `segmenterProvider`, `Candidate`, `Mask` and `maxCandidates`. The figure review (`FigureReviewScreen`) is internal: the scan summary and "My drawings" open it. The `.story` figure import comes with M5.
 **Depends on:** `ai_access` (naming figures, through its own `FigureNamer` port); device camera and photo picker (`image_picker`); OpenCV (`opencv_dart`, built from source, [ADR-0008](../architecture/adr/0008-opencv-from-source.md)).
 **Invariants:** masks always come from on-device CV, never from the LLM; only the cropped paper area is sent for naming, never the raw photo (Q7); the uncropped photo is never stored: it is read once and its temporary file deleted when its crop step ends; the family can edit every name and kind; a scanned drawing is never overwritten, and each figure keeps its box in the drawing's pixels plus its mask, so the original setup can always be rebuilt; only characters can speak; layouts hold only props and scenery.
-**Internal layout:** `domain/` ids, `Drawing`, `Figure` with the name and can-speak rules, `SceneryLayout` with its limits, the `DrawingLibrary` port, `PaperCorners` (ordering, convexity, inset fallback, quarter turns, straightened size) the scan ports in `scan_ports.dart`, `Mask` and `Candidate` (`mask.dart`) and the `Segmenter` port (later: merge/split and mask-editing rules, port `FigureNamer`); `data/` `DrawingsDatabase` (drift tables, generated `drawings_database.g.dart`, committed), `DrawingFiles`, `inspectDrawing` (size and thumbnail with the engine's codecs), `row_codec.dart` (rows ↔ domain, layout JSON), `DriftDrawingLibrary`, `PickerPhotoSource` (`image_picker`), `OpenCvPaper` (paper finding and straightening in `Isolate.run`), `OpenCvSegmenter` and `spriteFor` (segmentation and sprites in `Isolate.run`) (later: AI namer on top of `ai_access`); `presentation/` the providers, `ScanScreen`, `CornerEditor`, `MyDrawingsScreen`, `DrawingThumbnail` (later: review and mask editor).
+**Internal layout:** `domain/` ids, `Drawing`, `Figure` with the name and can-speak rules, `SceneryLayout` with its limits, the `DrawingLibrary` port, `PaperCorners` (ordering, convexity, inset fallback, quarter turns, straightened size) the scan ports in `scan_ports.dart`, `Mask` and `Candidate` (`mask.dart`), the `Segmenter` port, the review's mask rules (`mask_ops.dart`), pre-sort, `ReviewSession` with undo/redo (`review.dart`) and the `FigureCutter` port (`review_ports.dart`) (later: port `FigureNamer`); `data/` `DrawingsDatabase` (drift tables, generated `drawings_database.g.dart`, committed), `DrawingFiles`, `inspectDrawing` (size and thumbnail with the engine's codecs), `row_codec.dart` (rows ↔ domain, layout JSON), `DriftDrawingLibrary`, `PickerPhotoSource` (`image_picker`), `OpenCvPaper` (paper finding and straightening in `Isolate.run`), `OpenCvSegmenter` and `spriteFor` (segmentation and sprites in `Isolate.run`), `OpenCvFigureCutter` (working image, GrabCut, sprites and mask PNGs for the review, in `Isolate.run`) (later: AI namer on top of `ai_access`); `presentation/` the providers (also `figureCutterProvider`), `ScanScreen`, `CornerEditor`, `MyDrawingsScreen`, `DrawingThumbnail`, the review: `FigureReviewScreen`, `ReviewController`, `ReviewCanvas`, `RolesPanel`.
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).
 
@@ -177,3 +177,61 @@ real photos (`test/fixtures/drawings/real/`) run as smoke tests (no error, at le
 within the time bound); their "ideal" and "acceptable" lines become criteria in the refinement session with the owner.
 **Time bound:** a 2048 px drawing should segment in under 3 s on the CI simulators and emulators; the integration
 test fails above 10 s and reports the measured time.
+
+## Reviewing figures
+After a scan session, "Find figures" on the summary opens the review of the session's drawings, one after another
+("Next" saves and goes on, the last "Save" closes it); "My drawings" opens one drawing's review. A drawing with saved
+figures loads them for editing (masks from their PNGs) instead of segmenting again; "find figures again" in the menu
+replaces them with fresh candidates (one undo step). Plan [figure-review](../plans/figure-review.md).
+
+```mermaid
+stateDiagram-v2
+  [*] --> Loading: open drawing
+  Loading --> Editing: segment (new) or load saved figures
+  state Editing {
+    [*] --> Select
+    Select --> Merge
+    Select --> CutLine
+    Select --> Brush
+    Select --> Lasso
+    Select --> Refine: GrabCut
+    Merge --> Select
+    CutLine --> Select
+    Brush --> Select
+    Lasso --> Select
+    Refine --> Select
+  }
+  Editing --> Roles: tap figure info
+  Roles --> Editing
+  Editing --> Saving: save
+  Saving --> [*]: next drawing or library
+```
+
+**Canvas:** the drawing with each figure's outline in its own colour (a ten-colour kid-friendly palette), selected
+figures filled half-transparent, a scissors badge on figures from an automatic split ("check the cut" in the hint line
+while one is selected). Zoom to 8× and pan with two fingers (`InteractiveViewer`); every tool works in image
+coordinates, so zooming gives detail. Masks are edited over the whole drawing at a working size (long side ≤ 1024 px)
+and scaled up to the drawing's pixels on save.
+
+**Tools** (one active at a time; big icon buttons with labels, a vertical rail in landscape, a scrolling row in
+portrait): *Select* (tap to select or deselect, several at once; a tap on paper clears), *Merge* (two or more selected →
+one figure; the largest keeps its role and library id), *Cut* (a line across a figure: the line widened by 2 px to each
+side is removed, the rest falls into connected parts, the removed pixels go back to the part they touch, parts under
+1 % of the figure merge back; it acts on the selected figure or else on the one the line covers most, and a line that
+divides nothing changes nothing and says so), *Paint* / *Erase* (brush in three sizes, 6, 14 or 28 screen points, so
+finer when zoomed; erasing a figure away removes it), *Lasso +* / *Lasso −* (a closed freehand area added to or taken
+from the selected figure), *New figure* (a lasso area becomes a new figure), *Refine edge* (GrabCut on the selected
+figure: eroded mask = sure foreground, outside the dilated mask = sure background, the band of 1 % of the long side
+between = probable; 3 iterations, on the mask's box plus a margin, off the UI isolate), *Remove* (only from the review;
+the library changes on save), *Undo* / *Redo* (every change, 50 steps; a run of typing in a name is one step; the
+selection is not part of the history).
+
+**Roles** (side panel in landscape and on tablets, bottom sheet on phones in portrait): kind as three big toggles
+(actor, prop, background element), "can speak" for actors, an optional name (40 characters, normalized on save) and the
+facing. **Offline pre-sort**, marked "suggested" until the family chooses: taller than 60 % of the drawing, wider than
+70 %, or touching the bottom edge and at least a third as wide (ground) → background element; smaller than 2 % of the
+area → prop; else actor (can speak). AI suggestions replace it in M3.
+
+**Save** cuts every figure out at the drawing's size in one background isolate (`FigureCutter.cutOut`: box, RGBA sprite
+with the mask as alpha, 8-bit mask PNG) and replaces the drawing's figures through `DrawingLibrary.saveFigures`;
+figures loaded from the library keep their ids, removed ones are deleted. No image is logged.
