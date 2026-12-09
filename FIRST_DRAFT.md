@@ -280,8 +280,8 @@ can't draw pixel masks, so masks stay on the device. Local steps, cheapest first
 - *Tap-to-segment model on the device* (MobileSAM / EfficientSAM / SAM 2 tiny via ONNX Runtime; licences and size to
   check): one tap gives a mask; the strongest local option, costs app size (tens of MB).
 - *AI scan as a hint (M3):* the vision call returns one rough box per figure, which seeds the local cut.
-- Also reported: the cut-out options seemed to differ between iOS and Android; to be checked (layout difference by
-  screen size, or a bug).
+- Also reported: the cut-out options seemed to differ between iOS and Android; it is only the layout by screen size
+  (owner confirmed).
 
 **1. Orientation in every direction, not just left/right.** A boat seen from above, a spaceship in space, a figure
 seen from the front. Proposal: a figure stores its *view* (side, top, front) and its *heading* (the direction it is
@@ -320,8 +320,10 @@ masks from CV or the family. Belongs to M6 (figure animation), together with the
 **7. AI cost, hosting and monetisation (evaluations, after the first AI story type works, repeated for each new story
 type or major feature).**
 - *7.1 Fixed-cost AI hosting:* own or rented model hosting (rented GPU by the month, serverless GPU, flat-rate APIs)
-  with fixed cost and a quota instead of pay per call; measured against real calls per story from M4. Consequences:
-  a backend (ADR-0001 says none), drawings of children on our server (privacy, data processing agreements, kids'
+  with fixed cost and a quota instead of pay per call; measured against real calls per story from M4. "Backend" here
+  means AI only: the server runs the models and stores nothing (owner, 2026-12-09); further backend features (sync,
+  accounts, storage) are evaluated later, only when needed. Consequences: ADR-0001 (no backend) gets an AI-only
+  exception, children's drawings pass through our server for processing (privacy, data processing agreements, kids'
   data law), operations.
 - *7.2 Monetisation:* pass AI cost plus margin on, or low fixed costs that scale little. Options: credits bought in
   the app (cost + margin per story; store fees 15–30 %, digital goods need in-app purchase), subscriptions with a
@@ -337,6 +339,58 @@ Files. Needs: an own file extension and MIME type registered on iOS (exported ty
 (intent filters for the MIME type and extension), import that validates and migrates (schema, size limits, no path
 traversal in the ZIP), sharing behind the parent gate (drawings and the child's voice). Moved from M5 to M4, right
 after the story store, so beta families can swap stories.
+
+### Owner feedback, part 2 (2026-12-09): **PLANNED, see TASKS.md**
+**Cut tools: removed parts become figures.** Erasing or cutting a part away from a figure in the review should not
+throw the pixels away: the removed part becomes a figure of its own (above a minimum size), so it can be joined with
+other cut-out parts, e.g. into a new background element (joining already works). Small specks are still dropped.
+
+**9. AI story generation (essential, builds on the AI scan).** Already planned in M4 (`ScriptAuthor` port + LLM
+adapter); widened to three input types, built in this order:
+- *Type a, the family's material:* one or more drawings, with or without a story prompt (plot, mood, style, maybe
+  exact lines), with or without extra figures and backdrops, with or without roles for figures and how elements are
+  used (also stated inside the prompt), with or without audio to use (for roles, scenes, effects, or without a stated
+  purpose), with or without recording lines afterwards.
+- *Type b, a plus the library:* the AI may add elements (figures, backdrops, drawings, audio) from the library based on
+  their metadata and the prompt ("a dark story in pencil style with knights" → pencil-drawn knights and dragons whose
+  metadata note dark colours or a dark mood). The app pre-selects candidates locally by metadata and sends only their
+  text metadata (no images), the AI chooses.
+- *Type c, prompt only:* the AI builds the story from all resources by their metadata (same local pre-selection).
+- *After generation, a story editor:* navigate the story's main elements and change them without regenerating:
+  lines (edit text, record, move timing), sound effects and music (swap, record anew, move timing), figures, props
+  and backdrops (swap where possible). Regenerating the story or one scene stays possible.
+- The quality of the AI scan (names, metadata, orientation, style) decides the quality of the scripts, so M3 comes
+  first and its metadata is what types b and c search.
+
+**10. Audio as library items, like figures.** Recordings and imported files are audio items without a fixed role but
+with metadata, usable in many ways:
+- *Spoken lines* of actors (first and most important; for the first versions, recording lines is enough).
+- *Background music:* belongs to a scene or backdrop by default but can be used anywhere in a script; a first version
+  assigns music to fixed points: whole story, start, end, a scene, a scene transition (easy to set by hand and to
+  change after generation).
+- *Sound effects:* like lines, a timeline step.
+- *Every sound has an actor:* lines, effects and possibly music each belong to an actor; the backdrop (or the scene)
+  can be an actor too. This goes into the script model early, so the speaker cues (11) work for every sound.
+- Recorded in the app or imported (upload), with metadata set by hand or automatically (e.g. a transcript from
+  on-device speech-to-text). One efficient internal format (AAC in `.m4a`, mono; see "Recorded lines").
+- Who owns the audio items (a new module next to `drawings`, or `stories`) is an ADR before the first recording feature;
+  a new top-level module is the owner's decision.
+
+**11. Speaker cues: show who is speaking or making a sound.** While a line or sound plays, its actor gets a visual
+cue. Start simple and neutral so it fits drawings and stories of every style, chosen per story, and looks natural:
+- *Outline glow:* a soft, pulsing halo along the figure's outline (from its mask), in a light neutral colour or the
+  figure's own main colour; for a backdrop as actor, a gentle brightness pulse or a soft vignette of the whole stage.
+- *Wiggle:* a small left/right rock (a few degrees) or a little bob; for recordings it can follow the audio's loudness,
+  for TTS a steady speech rhythm.
+- *Spotlight:* the other figures dim slightly while the actor stays bright (a soft light cone as a variant); very
+  neutral, works with any style.
+- More proposals: a "breathing" scale pulse, a small hop when a line starts, the caption as a speech bubble pointing at
+  the speaker.
+- Later, for AI-written scripts, a wider range chosen from the metadata of the sound and the actor: tints, colour
+  shifts, shape changes, e.g. thunder on a landscape → the backdrop or the whole scene flashes.
+- First version as soon as possible: it needs no AI. `say` steps already name their speaker, so the cues can come as
+  theater code with a story-wide style; a per-story field (and per-step effects for AI scripts) comes with the next
+  script format change.
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
