@@ -65,6 +65,14 @@ void main() {
     await tester.pumpWidget(const KritzelTheaterApp());
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('settings')));
+    await tester.pumpAndSettle();
+    // The parent gate: hold the button for 2 seconds.
+    final hold = await tester.startGesture(
+        tester.getCenter(find.byKey(const ValueKey('parentGateHold'))));
+    for (var i = 0; i < 22; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await hold.up();
     await waitFor('voice settings',
         () => shows(find.byKey(const ValueKey('voiceSettingsList'))),
         limit: const Duration(seconds: 30));
