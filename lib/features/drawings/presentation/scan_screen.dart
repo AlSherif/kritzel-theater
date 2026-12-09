@@ -12,6 +12,7 @@ import '../domain/scan_ports.dart';
 import 'corner_editor.dart';
 import 'drawings_providers.dart';
 import 'drawing_thumbnail.dart';
+import 'review_screen.dart';
 
 enum _Phase { choose, working, adjust, summary }
 
@@ -348,13 +349,34 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                   label: Text(l10n.scanMore),
                   style: _buttonStyle,
                 ),
-                FilledButton.icon(
-                  key: const ValueKey('scanDone'),
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.check),
-                  label: Text(l10n.scanDone),
-                  style: _buttonStyle,
-                ),
+                if (_saved.isEmpty)
+                  FilledButton.icon(
+                    key: const ValueKey('scanDone'),
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.check),
+                    label: Text(l10n.scanDone),
+                    style: _buttonStyle,
+                  )
+                else ...[
+                  OutlinedButton.icon(
+                    key: const ValueKey('scanDone'),
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.check),
+                    label: Text(l10n.scanDone),
+                    style: _buttonStyle,
+                  ),
+                  // The scan session goes on into the figure review, one drawing after another.
+                  FilledButton.icon(
+                    key: const ValueKey('scanReviewFigures'),
+                    onPressed: () => Navigator.of(context).pushReplacement(
+                        MaterialPageRoute<void>(
+                            builder: (_) =>
+                                FigureReviewScreen(drawings: List.of(_saved)))),
+                    icon: const Icon(Icons.auto_fix_high),
+                    label: Text(l10n.scanReviewFigures),
+                    style: _buttonStyle,
+                  ),
+                ],
               ],
             ),
           ],
