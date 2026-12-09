@@ -102,6 +102,8 @@ class _HoldToConfirmButtonState extends State<HoldToConfirmButton>
     return Semantics(
       button: true,
       label: widget.label,
+      // Screen readers send no pointer events; their long-press action confirms.
+      onLongPress: widget.onConfirmed,
       child: Listener(
         onPointerDown: (_) => _progress.forward(from: 0),
         onPointerUp: (_) => _release(),

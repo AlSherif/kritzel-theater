@@ -301,5 +301,9 @@
   "showHelloUnnamed": "Hi, here I am!",
   "@showHelloUnnamed": { "description": "A speaking figure without a name says hello." },
   "showEnding": "The end. Thank you for watching!",
-  "@showEnding": { "description": "Narrator's last line of the try-on-stage show." }
+  "@showEnding": { "description": "Narrator's last line of the try-on-stage show." },
+  "actionFailed": "That didn't work. Please try again.",
+  "@actionFailed": { "description": "Shown when an action (making a backdrop, saving) failed." },
+  "composerEdit": "Edit backdrop",
+  "@composerEdit": { "description": "Title of the composer when it edits a saved backdrop." }
 }

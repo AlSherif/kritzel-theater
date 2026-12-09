@@ -68,9 +68,20 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
       _chosen.clear();
     });
     if (backdrop == null) return;
-    final resolved = await resolveBackdrop(
-        backdrop, _library, ref.read(actorFreeBackdropsProvider));
+    ResolvedBackdrop? resolved;
+    var failed = false;
+    try {
+      resolved = await resolveBackdrop(
+          backdrop, _library, ref.read(actorFreeBackdropsProvider));
+    } catch (_) {
+      // Making the actor-free drawing failed (an unreadable file): tell, stay usable.
+      failed = true;
+    }
     if (!mounted || _backdrop != backdrop) return;
+    if (failed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
+    }
     setState(() {
       _resolved = resolved;
       _resolving = false;

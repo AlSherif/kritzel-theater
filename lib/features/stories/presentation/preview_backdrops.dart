@@ -81,9 +81,12 @@ Future<ResolvedBackdrop?> resolveBackdrop(StageBackdrop choice,
       if (source == null) return null;
       final free = await actorFree.forDrawing(drawing);
       final figures = await library.figures(drawing: drawing);
+      // Placed only if it was painted out (mask) and can be shown (sprite).
       final withSprite = <FigureId>{
         for (final f in figures)
-          if (await library.spriteBytes(f.id) != null) f.id
+          if (await library.spriteBytes(f.id) != null &&
+              await library.maskBytes(f.id) != null)
+            f.id
       };
       final byId = {for (final f in figures) f.id: f};
       final setup = originalSetup(source, figures,

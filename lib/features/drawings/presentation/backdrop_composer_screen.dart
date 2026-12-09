@@ -277,8 +277,17 @@ class _BackdropComposerScreenState
 
   Future<void> _save() async {
     setState(() => _saving = true);
-    await _library.saveLayout(
-        id: widget.layout?.id, name: _name.text, fill: _fill, items: _items);
+    try {
+      await _library.saveLayout(
+          id: widget.layout?.id, name: _name.text, fill: _fill, items: _items);
+    } catch (_) {
+      // An element was deleted meanwhile (the library rejects unknown figures).
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
+      return;
+    }
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -288,7 +297,8 @@ class _BackdropComposerScreenState
     final data = _data;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.composerNew),
+        title:
+            Text(widget.layout == null ? l10n.composerNew : l10n.composerEdit),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 8),

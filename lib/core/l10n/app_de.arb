@@ -150,5 +150,7 @@
   "showOpening": "Willkommen in unserem Theater! Hier kommen unsere Schauspieler.",
   "showHello": "Hallo, ich bin {name}!",
   "showHelloUnnamed": "Hallo, hier bin ich!",
-  "showEnding": "Ende. Danke fürs Zuschauen!"
+  "showEnding": "Ende. Danke fürs Zuschauen!",
+  "actionFailed": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+  "composerEdit": "Kulisse bearbeiten"
 }
