@@ -1,0 +1,306 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:ffi' as ffi;
+import 'dart:isolate';
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:opencv_dart/opencv_dart.dart' as cv;
+
+import '../domain/mask.dart';
+import '../domain/mask_ops.dart';
+import '../domain/review.dart';
+import '../domain/review_ports.dart';
+import 'opencv_segmenter.dart';
+
+/// "Refine edge": width of the uncertain band on each side of the mask's edge, as a share of
+/// the working image's long side (at least [_minBand] px). Inside the eroded mask is sure
+/// foreground, outside the dilated mask sure background.
+const _bandShare = 0.01;
+const _minBand = 4;
+
+/// GrabCut iterations.
+const _grabCutIterations = 3;
+
+/// [FigureCutter] with OpenCV. Every call runs in a short-lived background isolate; images are
+/// never logged.
+final class OpenCvFigureCutter implements FigureCutter {
+  const OpenCvFigureCutter();
+
+  @override
+  Future<ReviewImage> prepare(Uint8List drawing,
+          {int maxLongSide = reviewLongSide}) =>
+      Isolate.run(() => prepareSync(drawing, maxLongSide: maxLongSide));
+
+  @override
+  Future<Mask> refineEdge(ReviewImage image, Mask mask) =>
+      Isolate.run(() => refineEdgeSync(image, mask));
+
+  @override
+  Future<List<FigureCut?>> cutOut(Uint8List drawing, List<Mask> workMasks) =>
+      Isolate.run(() => cutOutSync(drawing, workMasks));
+
+  @override
+  Future<Mask> readMask(Uint8List png) => Isolate.run(() => readMaskSync(png));
+}
+
+cv.Mat _decode(Uint8List bytes, [int flags = cv.IMREAD_COLOR]) {
+  if (bytes.isEmpty) throw ArgumentError('Not a readable image');
+  final mat = cv.imdecode(bytes, flags);
+  if (mat.isEmpty) throw ArgumentError('Not a readable image');
+  return mat;
+}
+
+cv.Mat _maskMat(Uint8List pixels, int width, int height) {
+  final mat = cv.Mat.zeros(height, width, cv.MatType.CV_8UC1);
+  mat.data.setAll(0, pixels);
+  return mat;
+}
+
+/// [OpenCvFigureCutter.prepare] on the calling isolate: the drawing scaled down (area
+/// interpolation) to a long side of at most [maxLongSide], as PNG.
+ReviewImage prepareSync(Uint8List drawing, {int maxLongSide = reviewLongSide}) {
+  final image = _decode(drawing);
+  final scale = math.min(1.0, maxLongSide / math.max(image.cols, image.rows));
+  final width = math.max(1, (image.cols * scale).round());
+  final height = math.max(1, (image.rows * scale).round());
+  final small = scale < 1
+      ? cv.resize(image, (width, height), interpolation: cv.INTER_AREA)
+      : image;
+  final (ok, png) = cv.imencode('.png', small);
+  if (!ok) throw StateError('PNG encoding failed');
+  return ReviewImage(width: width, height: height, bytes: png);
+}
+
+/// [OpenCvFigureCutter.refineEdge] on the calling isolate. GrabCut runs on the mask's box plus
+/// a margin, initialised from the mask: eroded mask = sure foreground, outside the dilated mask
+/// = sure background, the band between = probable foreground (inside the mask) or probable
+/// background (outside).
+Mask refineEdgeSync(ReviewImage image, Mask mask) {
+  final picture = _decode(image.bytes);
+  if (picture.cols != mask.width || picture.rows != mask.height) {
+    throw ArgumentError('The mask (${mask.width} × ${mask.height}) must have '
+        'the image\'s size (${picture.cols} × ${picture.rows})');
+  }
+  final bounds = mask.bounds;
+  if (bounds == null) return mask;
+  final band = math.max(
+      _minBand, (math.max(mask.width, mask.height) * _bandShare).round());
+  final margin = band * 3;
+  final x0 = math.max(0, bounds.x - margin);
+  final y0 = math.max(0, bounds.y - margin);
+  final x1 = math.min(mask.width, bounds.x + bounds.width + margin);
+  final y1 = math.min(mask.height, bounds.y + bounds.height + margin);
+  final w = x1 - x0, h = y1 - y0;
+
+  final region = Uint8List(w * h);
+  for (var y = 0; y < h; y++) {
+    region.setRange(
+        y * w, (y + 1) * w, mask.pixels, (y0 + y) * mask.width + x0);
+  }
+  final regionMat = _maskMat(region, w, h);
+  final kernel =
+      cv.getStructuringElement(cv.MORPH_ELLIPSE, (2 * band + 1, 2 * band + 1));
+  // Copies: a view of a Mat's buffer dangles once the Mat is collected.
+  final erodedMat = cv.erode(regionMat, kernel);
+  final eroded = Uint8List.fromList(erodedMat.data);
+  final dilatedMat = cv.dilate(regionMat, kernel);
+  final dilated = Uint8List.fromList(dilatedMat.data);
+  final seeds = Uint8List(w * h);
+  var background = 0;
+  for (var i = 0; i < seeds.length; i++) {
+    if (eroded[i] != 0) {
+      seeds[i] = cv.GC_FGD;
+    } else if (dilated[i] == 0) {
+      seeds[i] = cv.GC_BGD;
+      background++;
+    } else {
+      seeds[i] = region[i] != 0 ? cv.GC_PR_FGD : cv.GC_PR_BGD;
+    }
+  }
+  // GrabCut needs background samples; a mask covering the whole image has none.
+  if (background == 0) return mask;
+  final crop = picture.region(cv.Rect(x0, y0, w, h)).clone();
+  final gcMask = _maskMat(seeds, w, h);
+  try {
+    cv.grabCut(crop, gcMask, cv.Rect(0, 0, w, h), cv.Mat.empty(),
+        cv.Mat.empty(), _grabCutIterations,
+        mode: cv.GC_INIT_WITH_MASK);
+  } on cv.CvException {
+    return mask;
+  }
+  final labels = Uint8List.fromList(gcMask.data);
+  final foreground = Uint8List(w * h);
+  for (var i = 0; i < foreground.length; i++) {
+    final label = labels[i];
+    if (label == cv.GC_FGD || label == cv.GC_PR_FGD) foreground[i] = 1;
+  }
+  _peelPaper(crop, foreground, eroded, seeds, w, h);
+  _dropLooseBits(foreground, eroded, w, h);
+  final result = Mask.empty(mask.width, mask.height);
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      if (foreground[y * w + x] != 0) {
+        result.pixels[(y0 + y) * mask.width + x0 + x] = 255;
+      }
+    }
+  }
+  return result.isEmpty ? mask : result;
+}
+
+/// Paper-coloured pixels (Lab distance to the paper below this) at the edge of a figure are
+/// paper, not figure.
+const _paperDistance = 20.0;
+
+/// Takes paper back off [foreground] (GrabCut's result, [w] × [h]): from the result's edge,
+/// paper-coloured pixels outside the sure foreground ([eroded]) are removed, as far as they
+/// connect through paper. GrabCut keeps such a margin when a figure has paper-light parts (a
+/// light belly, an unpainted inside); the figure's edge is where its ink starts, and the
+/// paper inside an outline stays because the outline blocks the way in. The paper colour is
+/// the median of the sure background ([seeds] == `GC_BGD`).
+void _peelPaper(cv.Mat crop, Uint8List foreground, Uint8List eroded,
+    Uint8List seeds, int w, int h) {
+  final lab = Uint8List.fromList(cv.cvtColor(crop, cv.COLOR_BGR2Lab).data);
+  final histograms = List.generate(3, (_) => List.filled(256, 0));
+  var count = 0;
+  for (var i = 0; i < seeds.length; i++) {
+    if (seeds[i] != cv.GC_BGD) continue;
+    for (var c = 0; c < 3; c++) {
+      histograms[c][lab[i * 3 + c]]++;
+    }
+    count++;
+  }
+  if (count == 0) return;
+  final paper = [
+    for (final histogram in histograms) _median(histogram, count),
+  ];
+  bool paperLike(int i) {
+    final dl = lab[i * 3] - paper[0],
+        da = lab[i * 3 + 1] - paper[1],
+        db = lab[i * 3 + 2] - paper[2];
+    return dl * dl + da * da + db * db < _paperDistance * _paperDistance;
+  }
+
+  bool peelable(int i) => foreground[i] != 0 && eroded[i] == 0 && paperLike(i);
+  final queue = Int32List(w * h);
+  final queued = Uint8List(w * h);
+  var head = 0, tail = 0;
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      final i = y * w + x;
+      if (!peelable(i)) continue;
+      var edge = x == 0 || y == 0 || x == w - 1 || y == h - 1;
+      for (var dy = -1; dy <= 1 && !edge; dy++) {
+        for (var dx = -1; dx <= 1 && !edge; dx++) {
+          edge = foreground[(y + dy) * w + x + dx] == 0;
+        }
+      }
+      if (edge) {
+        queue[tail++] = i;
+        queued[i] = 1;
+      }
+    }
+  }
+  while (head < tail) {
+    final i = queue[head++];
+    foreground[i] = 0;
+    final x = i % w, y = i ~/ w;
+    for (var dy = -1; dy <= 1; dy++) {
+      final ny = y + dy;
+      if (ny < 0 || ny >= h) continue;
+      for (var dx = -1; dx <= 1; dx++) {
+        final nx = x + dx;
+        if (nx < 0 || nx >= w) continue;
+        final n = ny * w + nx;
+        if (queued[n] != 0 || !peelable(n)) continue;
+        queued[n] = 1;
+        queue[tail++] = n;
+      }
+    }
+  }
+}
+
+/// Loose bits below this share of the result are specks.
+const _speckShare = 0.005;
+
+/// Removes small pieces of [foreground] that don't reach the sure foreground ([eroded]):
+/// specks GrabCut left in the band. Larger loose pieces (a balloon's string) stay. Nothing is
+/// removed if there is no sure foreground (a thin figure).
+void _dropLooseBits(Uint8List foreground, Uint8List eroded, int w, int h) {
+  if (!eroded.any((v) => v != 0)) return;
+  final labelMat = cv.Mat.empty(),
+      stats = cv.Mat.empty(),
+      centroids = cv.Mat.empty();
+  final binary = _maskMat(
+      Uint8List.fromList([for (final v in foreground) v != 0 ? 255 : 0]), w, h);
+  final count = cv.connectedComponentsWithStats(
+      binary, labelMat, stats, centroids, 8, cv.MatType.CV_32S, cv.CCL_DEFAULT);
+  final labels = Int32List.fromList(
+      labelMat.dataPtr.cast<ffi.Int32>().asTypedList(labelMat.total));
+  final areas = List.filled(count, 0);
+  var total = 0;
+  for (final label in labels) {
+    if (label > 0) {
+      areas[label]++;
+      total++;
+    }
+  }
+  final keep = Uint8List(count);
+  for (var label = 1; label < count; label++) {
+    if (areas[label] >= total * _speckShare) keep[label] = 1;
+  }
+  for (var i = 0; i < labels.length; i++) {
+    if (eroded[i] != 0 && labels[i] > 0) keep[labels[i]] = 1;
+  }
+  for (var i = 0; i < labels.length; i++) {
+    if (labels[i] > 0 && keep[labels[i]] == 0) foreground[i] = 0;
+  }
+}
+
+int _median(List<int> histogram, int count) {
+  var seen = 0;
+  for (var v = 0; v < histogram.length; v++) {
+    seen += histogram[v];
+    if (seen * 2 >= count) return v;
+  }
+  return histogram.length - 1;
+}
+
+/// [OpenCvFigureCutter.cutOut] on the calling isolate.
+List<FigureCut?> cutOutSync(Uint8List drawing, List<Mask> workMasks) {
+  final image = _decode(drawing);
+  return [
+    for (final work in workMasks)
+      if (maskToDrawing(work, image.cols, image.rows) case final cut?)
+        FigureCut(
+          box: cut.box,
+          spritePng: spritePngOf(image, cut.box, cut.mask),
+          maskPng: _maskPng(cut.mask),
+        )
+      else
+        null,
+  ];
+}
+
+Uint8List _maskPng(Mask mask) {
+  final (ok, png) =
+      cv.imencode('.png', _maskMat(mask.pixels, mask.width, mask.height));
+  if (!ok) throw StateError('PNG encoding failed');
+  return png;
+}
+
+/// [OpenCvFigureCutter.readMask] on the calling isolate: grey levels (or a sprite's alpha) from
+/// 128 on are inside.
+Mask readMaskSync(Uint8List png) {
+  final mat = _decode(png, cv.IMREAD_UNCHANGED);
+  final channel = switch (mat.channels) {
+    1 => mat,
+    4 => cv.split(mat)[3],
+    _ => cv.cvtColor(mat, cv.COLOR_BGR2GRAY),
+  };
+  final pixels = Uint8List.fromList(channel.data);
+  for (var i = 0; i < pixels.length; i++) {
+    pixels[i] = pixels[i] >= 128 ? 255 : 0;
+  }
+  return Mask(mat.cols, mat.rows, pixels);
+}

@@ -21,18 +21,21 @@ const tiltedSheet = [
   PaperPoint(250, 990),
 ];
 
-/// Renders the photo ([width] × [height]) with the sheet at [corners]. Uses `dart:ui`, so call
-/// it inside `tester.runAsync` in widget tests.
+/// Renders the photo ([width] × [height]) with the sheet at [corners]: the demo owl, or
+/// [sheet] (an encoded image of a whole sheet) if given. Uses `dart:ui`, so call it inside
+/// `tester.runAsync` in widget tests.
 Future<SyntheticPhoto> syntheticPhoto({
   List<PaperPoint> corners = tiltedSheet,
   int width = 1600,
   int height = 1200,
+  Uint8List? sheet,
 }) async {
-  final sheetPng = await renderPng((canvas, size, {seed = 1}) {
-    paintPaper(canvas, size, seed: seed);
-    paintOwl(canvas, size, seed: seed);
-  }, const ui.Size(1000, 800));
-  final sheet = cv.imdecode(sheetPng, cv.IMREAD_COLOR);
+  final sheetPng = sheet ??
+      await renderPng((canvas, size, {seed = 1}) {
+        paintPaper(canvas, size, seed: seed);
+        paintOwl(canvas, size, seed: seed);
+      }, const ui.Size(1000, 800));
+  final sheetMat = cv.imdecode(sheetPng, cv.IMREAD_COLOR);
 
   // A brown table with a few darker grain lines (BGR).
   final table = cv.Mat.fromScalar(
@@ -54,17 +57,17 @@ Future<SyntheticPhoto> syntheticPhoto({
 
   final src = cv.VecPoint2f.fromList([
     cv.Point2f(0, 0),
-    cv.Point2f(sheet.cols.toDouble(), 0),
-    cv.Point2f(sheet.cols.toDouble(), sheet.rows.toDouble()),
-    cv.Point2f(0, sheet.rows.toDouble()),
+    cv.Point2f(sheetMat.cols.toDouble(), 0),
+    cv.Point2f(sheetMat.cols.toDouble(), sheetMat.rows.toDouble()),
+    cv.Point2f(0, sheetMat.rows.toDouble()),
   ]);
   final dst =
       cv.VecPoint2f.fromList([for (final p in corners) cv.Point2f(p.x, p.y)]);
   final transform = cv.getPerspectiveTransform2f(src, dst);
-  final warped = cv.warpPerspective(sheet, transform, (width, height));
+  final warped = cv.warpPerspective(sheetMat, transform, (width, height));
   final mask = cv.warpPerspective(
       cv.Mat.fromScalar(
-          sheet.rows, sheet.cols, cv.MatType.CV_8UC1, cv.Scalar(255)),
+          sheetMat.rows, sheetMat.cols, cv.MatType.CV_8UC1, cv.Scalar(255)),
       transform,
       (width, height));
   warped.copyTo(shadowed, mask: mask);

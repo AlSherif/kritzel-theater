@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:typed_data';
+
+import 'figure.dart';
+import 'mask.dart';
+import 'review.dart';
+
+/// A drawing at the review's working resolution, for edge refinement.
+final class ReviewImage {
+  ReviewImage({required this.width, required this.height, required this.bytes});
+
+  final int width;
+  final int height;
+
+  /// The scaled drawing, encoded (opaque to the domain).
+  final Uint8List bytes;
+}
+
+/// A figure cut out of a drawing for the library: its box in the drawing, sprite and mask.
+final class FigureCut {
+  FigureCut(
+      {required this.box, required this.spritePng, required this.maskPng});
+
+  final PixelBox box;
+
+  /// RGBA PNG of [box]'s size whose alpha is the mask.
+  final Uint8List spritePng;
+
+  /// 8-bit PNG of [box]'s size (255 inside, 0 outside).
+  final Uint8List maskPng;
+}
+
+/// The image work of the review, implemented in `data/` with OpenCV, off the UI isolate.
+abstract interface class FigureCutter {
+  /// [drawing] (as stored) scaled so its long side is at most [maxLongSide].
+  Future<ReviewImage> prepare(Uint8List drawing,
+      {int maxLongSide = reviewLongSide});
+
+  /// "Refine edge": snaps [mask] (of [image]'s size) to the drawing's real edge with GrabCut.
+  /// Returns [mask] unchanged if it can't be refined (empty, or the whole image).
+  Future<Mask> refineEdge(ReviewImage image, Mask mask);
+
+  /// Each of [workMasks] (the whole drawing at working resolution) scaled up to [drawing]'s
+  /// size: box, sprite and mask, in the same order; null for an empty mask.
+  Future<List<FigureCut?>> cutOut(Uint8List drawing, List<Mask> workMasks);
+
+  /// A stored mask PNG (`DrawingLibrary.maskBytes`) as a [Mask]; given a sprite PNG
+  /// (`DrawingLibrary.spriteBytes`, RGBA), its alpha channel.
+  Future<Mask> readMask(Uint8List png);
+}

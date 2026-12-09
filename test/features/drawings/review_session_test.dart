@@ -1,0 +1,396 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/drawings/domain/figure.dart';
+import 'package:kritzel_theater/features/drawings/domain/ids.dart';
+import 'package:kritzel_theater/features/drawings/domain/mask.dart';
+import 'package:kritzel_theater/features/drawings/domain/mask_ops.dart';
+import 'package:kritzel_theater/features/drawings/domain/review.dart';
+
+import '../../support/masks.dart';
+
+const w = 100, h = 80;
+
+ReviewFigure fig(int key, Mask mask,
+        {FigureKind kind = FigureKind.character, bool fromSplit = false}) =>
+    ReviewFigure(key: key, mask: mask, kind: kind, fromSplit: fromSplit);
+
+void main() {
+  group('suggestKind', () {
+    FigureKind kindOf(int x, int y, int bw, int bh, {int? area}) => suggestKind(
+        box: PixelBox(x: x, y: y, width: bw, height: bh),
+        area: area ?? bw * bh,
+        drawingWidth: 1000,
+        drawingHeight: 1000);
+
+    test('tall, wide or ground-like → background element', () {
+      expect(kindOf(100, 100, 200, 650), FigureKind.scenery);
+      expect(kindOf(100, 100, 750, 100), FigureKind.scenery);
+      expect(kindOf(100, 800, 400, 195), FigureKind.scenery);
+    });
+
+    test('at the bottom but narrow is not ground', () {
+      expect(kindOf(100, 700, 200, 300), FigureKind.character);
+    });
+
+    test('small → prop, else actor', () {
+      expect(kindOf(100, 100, 100, 100, area: 9000), FigureKind.prop);
+      expect(kindOf(100, 100, 200, 300), FigureKind.character);
+    });
+
+    test('exact thresholds stay on the smaller side', () {
+      expect(kindOf(0, 0, 200, 600), FigureKind.character);
+      expect(kindOf(0, 0, 700, 100), FigureKind.character);
+      expect(kindOf(0, 0, 200, 100, area: 20000), FigureKind.character);
+    });
+
+    test('a new suggested figure is marked and can speak if an actor', () {
+      final figure = ReviewFigure.suggested(3, rect(w, h, 10, 10, 40, 50));
+      expect(figure.kind, FigureKind.character);
+      expect(figure.kindSuggested, isTrue);
+      expect(figure.speaks, isTrue);
+      final small = ReviewFigure.suggested(4, rect(w, h, 0, 0, 5, 5));
+      expect(small.kind, FigureKind.prop);
+      expect(small.speaks, isFalse);
+    });
+  });
+
+  group('ReviewHistory', () {
+    test('undo, redo and a new step dropping redo', () {
+      final history = ReviewHistory(0);
+      expect(history.canUndo, isFalse);
+      history
+        ..push(1)
+        ..push(2);
+      history.undo();
+      expect(history.current, 1);
+      expect(history.canRedo, isTrue);
+      history.redo();
+      expect(history.current, 2);
+      history
+        ..undo()
+        ..push(3);
+      expect(history.canRedo, isFalse);
+      history.undo();
+      expect(history.current, 1);
+    });
+
+    test('keeps the newest steps up to the limit (at least 30)', () {
+      expect(reviewUndoSteps, greaterThanOrEqualTo(30));
+      final history = ReviewHistory(0, limit: 30);
+      for (var i = 1; i <= 40; i++) {
+        history.push(i);
+      }
+      var undos = 0;
+      while (history.canUndo) {
+        history.undo();
+        undos++;
+      }
+      expect(undos, 30);
+      expect(history.current, 10);
+    });
+
+    test('replace changes the current step only', () {
+      final history = ReviewHistory(0)..push(1);
+      history.replace(5);
+      expect(history.current, 5);
+      history.undo();
+      expect(history.current, 0);
+    });
+  });
+
+  group('ReviewSession', () {
+    late Mask left, right;
+    late ReviewSession session;
+
+    setUp(() {
+      left = rect(w, h, 10, 10, 40, 60);
+      right = rect(w, h, 50, 10, 90, 60);
+      session = ReviewSession([fig(1, left), fig(2, right, fromSplit: true)]);
+    });
+
+    test('figures are kept largest first; taps pick the smallest one', () {
+      expect(session.figures.map((f) => f.key), [2, 1]);
+      final big = ReviewSession([fig(1, rect(w, h, 0, 0, w, h)), fig(2, left)]);
+      expect(big.figureAt(20, 20)!.key, 2);
+      expect(big.figureAt(80, 70)!.key, 1);
+      expect(session.figureAt(45, 30), isNull);
+    });
+
+    test('toggle selects and deselects; selectOnly replaces', () {
+      session.toggle(1);
+      session.toggle(2);
+      expect(session.selected, {1, 2});
+      session.toggle(1);
+      expect(session.selected, {2});
+      expect(session.selectedFigure!.key, 2);
+      session.selectOnly(1);
+      expect(session.selected, {1});
+      session.selectOnly(null);
+      expect(session.selected, isEmpty);
+      session.toggle(99);
+      expect(session.selected, isEmpty);
+    });
+
+    test('merge needs two, unites the masks and keeps the largest\'s role', () {
+      session.selectOnly(1);
+      expect(session.merge(), ReviewMiss.selectTwo);
+      session.setKind(2, FigureKind.prop);
+      session
+        ..selectOnly(null)
+        ..toggle(1)
+        ..toggle(2);
+      expect(session.merge(), isNull);
+      expect(session.figures, hasLength(1));
+      final merged = session.figures.single;
+      expect(merged.key, 2);
+      expect(merged.kind, FigureKind.prop);
+      expect(merged.fromSplit, isFalse);
+      expect(merged.mask.area, left.area + right.area);
+      expect(session.selected, {2});
+      session.undo();
+      expect(session.figures, hasLength(2));
+      expect(session.selected, {2});
+    });
+
+    test('a cut line splits the figure it crosses; parts keep the role', () {
+      final wide = rect(w, h, 10, 10, 90, 60);
+      final s = ReviewSession([fig(7, wide, kind: FigureKind.scenery)]);
+      expect(s.cut([p(50, 0), p(50, 80)]), isNull);
+      expect(s.figures, hasLength(2));
+      expect(s.figures.every((f) => f.kind == FigureKind.scenery), isTrue);
+      expect(s.figures.map((f) => f.key), contains(7));
+      expect(s.selected, hasLength(2));
+      expect(s.figures[0].mask.area + s.figures[1].mask.area, wide.area);
+      s.undo();
+      expect(s.figures.single.mask.samePixels(wide), isTrue);
+      expect(s.selected, {7});
+      s.redo();
+      expect(s.figures, hasLength(2));
+    });
+
+    test('a cut line that divides nothing is a miss and no step', () {
+      expect(session.cut([p(45, 0), p(45, 80)]), ReviewMiss.cutMissed);
+      expect(session.cut([p(20, 0), p(20, 30)]), ReviewMiss.cutMissed);
+      expect(session.canUndo, isFalse);
+    });
+
+    test('with one figure selected, the cut acts on it only', () {
+      session.selectOnly(1);
+      // Crosses only the right figure: no cut of the selected left one.
+      expect(session.cut([p(70, 0), p(70, 80)]), ReviewMiss.cutMissed);
+      expect(session.cut([p(25, 0), p(25, 80)]), isNull);
+      expect(session.figures, hasLength(3));
+    });
+
+    test('brush adds and erases on the selected figure', () {
+      expect(session.brush([p(45, 30)], 3, add: true), ReviewMiss.selectOne);
+      session.selectOnly(1);
+      expect(session.brush([p(40, 30), p(46, 30)], 3, add: true), isNull);
+      final grown = session.figure(1)!.mask;
+      expect(grown.area, greaterThan(left.area));
+      expect(grown.isSet(44, 30), isTrue);
+      expect(session.brush([p(20, 10), p(20, 60)], 2, add: false), isNull);
+      expect(session.figure(1)!.mask.isSet(20, 30), isFalse);
+      // Painting inside the figure changes nothing.
+      expect(session.brush([p(30, 30)], 2, add: true), ReviewMiss.noChange);
+      session
+        ..undo()
+        ..undo();
+      expect(session.figure(1)!.mask.samePixels(left), isTrue);
+    });
+
+    test('erasing a figure away deletes it', () {
+      session.selectOnly(1);
+      expect(session.brush([p(25, 35)], 60, add: false), isNull);
+      expect(session.figure(1), isNull);
+      expect(session.selected, isEmpty);
+      session.undo();
+      expect(session.figure(1), isNotNull);
+    });
+
+    test('lasso adds, subtracts and makes new figures', () {
+      session.selectOnly(2);
+      expect(
+          session
+              .lasso([p(50, 60), p(90, 60), p(90, 75), p(50, 75)], add: true),
+          isNull);
+      expect(session.figure(2)!.mask.isSet(70, 70), isTrue);
+      expect(session.figure(2)!.fromSplit, isFalse);
+      expect(
+          session
+              .lasso([p(50, 10), p(90, 10), p(90, 20), p(50, 20)], add: false),
+          isNull);
+      expect(session.figure(2)!.mask.isSet(70, 15), isFalse);
+      session.selectOnly(null);
+      expect(
+          session.lassoNew([p(0, 70), p(10, 70), p(10, 80), p(0, 80)],
+              width: w, height: h),
+          isNull);
+      final added = session.selectedFigure!;
+      expect(added.kindSuggested, isTrue);
+      expect(added.mask.area, 100);
+      expect(session.lassoNew([p(0, 0), p(1, 1)], width: w, height: h),
+          ReviewMiss.noChange);
+    });
+
+    test('delete removes the selected figures', () {
+      expect(session.delete(), ReviewMiss.selectOne);
+      session
+        ..toggle(1)
+        ..toggle(2);
+      expect(session.delete(), isNull);
+      expect(session.figures, isEmpty);
+      session.undo();
+      expect(session.figures, hasLength(2));
+    });
+
+    test('replaceMask (refine edge) is one step; empty masks are refused', () {
+      expect(session.replaceMask(1, rect(w, h, 12, 12, 38, 58)), isNull);
+      expect(session.figure(1)!.mask.area, 26 * 46);
+      expect(session.replaceMask(1, Mask.empty(w, h)), ReviewMiss.noChange);
+      expect(session.replaceMask(99, left), ReviewMiss.selectOne);
+      session.undo();
+      expect(session.figure(1)!.mask.samePixels(left), isTrue);
+    });
+
+    test('roles follow the domain rules and are undoable', () {
+      final s = ReviewSession([ReviewFigure.suggested(1, left)]);
+      expect(s.figure(1)!.kindSuggested, isTrue);
+      s.setKind(1, FigureKind.prop);
+      expect(s.figure(1)!.kindSuggested, isFalse);
+      expect(s.figure(1)!.speaks, isFalse);
+      s.setKind(1, FigureKind.character);
+      expect(s.figure(1)!.speaks, isTrue);
+      s.setCanSpeak(1, false);
+      expect(s.figure(1)!.speaks, isFalse);
+      s.setFacing(1, FigureFacing.left);
+      expect(s.figure(1)!.facing, FigureFacing.left);
+      s.undo();
+      expect(s.figure(1)!.facing, FigureFacing.right);
+    });
+
+    test('typing a name is one undo step per figure', () {
+      session.setName(1, 'C');
+      session.setName(1, 'Ca');
+      session.setName(1, 'Cat');
+      session.setName(2, 'Tree');
+      expect(session.figure(1)!.name, 'Cat');
+      session.undo();
+      expect(session.figure(2)!.name, '');
+      expect(session.figure(1)!.name, 'Cat');
+      session.undo();
+      expect(session.figure(1)!.name, '');
+      expect(session.canUndo, isFalse);
+    });
+
+    test('replaceAll is one step and keeps keys unique', () {
+      session.replaceAll([fig(1, right)]);
+      expect(session.figures.single.mask.samePixels(right), isTrue);
+      final key = session.takeKey();
+      expect(key, greaterThan(2));
+      session.undo();
+      expect(session.figures, hasLength(2));
+    });
+
+    test('at least 30 steps can be undone', () {
+      session.selectOnly(1);
+      for (var i = 0; i < 35; i++) {
+        session.brush([p(41.5 + i, 70.5)], 0.6, add: true);
+      }
+      var undos = 0;
+      while (session.canUndo) {
+        session.undo();
+        undos++;
+      }
+      expect(undos, greaterThanOrEqualTo(30));
+    });
+  });
+
+  group('carryOver', () {
+    test('fresh figures take the id and role of the figure they match', () {
+      final saved = ReviewFigure(
+        key: 1,
+        savedId: const FigureId('f1'),
+        mask: rect(w, h, 10, 10, 40, 60),
+        kind: FigureKind.prop,
+        name: 'Ball',
+        facing: FigureFacing.left,
+      );
+      final other = ReviewFigure(
+          key: 2, mask: rect(w, h, 60, 10, 90, 60), kind: FigureKind.scenery);
+      final fresh = [
+        ReviewFigure.suggested(10, rect(w, h, 11, 11, 41, 61), fromSplit: true),
+        ReviewFigure.suggested(11, rect(w, h, 60, 60, 70, 70)),
+      ];
+      final result = carryOver(fresh, [saved, other]);
+      expect(result[0].key, 10);
+      expect(result[0].savedId, const FigureId('f1'));
+      expect(result[0].kind, FigureKind.prop);
+      expect(result[0].name, 'Ball');
+      expect(result[0].facing, FigureFacing.left);
+      expect(result[0].kindSuggested, isFalse);
+      expect(result[0].fromSplit, isTrue);
+      expect(result[0].mask.samePixels(fresh[0].mask), isTrue);
+      expect(result[1], same(fresh[1]));
+    });
+
+    test('each previous figure is used once, best overlap first', () {
+      final old = ReviewFigure(
+          key: 1,
+          savedId: const FigureId('f1'),
+          mask: rect(w, h, 10, 10, 50, 50),
+          kind: FigureKind.prop);
+      final fresh = [
+        ReviewFigure.suggested(10, rect(w, h, 10, 10, 45, 50)),
+        ReviewFigure.suggested(11, rect(w, h, 10, 10, 50, 50)),
+      ];
+      final result = carryOver(fresh, [old]);
+      expect(result[0].savedId, isNull);
+      expect(result[1].savedId, const FigureId('f1'));
+    });
+  });
+
+  group('conversions', () {
+    test('figures from candidates are scaled, pre-sorted and marked split', () {
+      final candidates = [
+        Candidate(
+            box: PixelBox(x: 20, y: 20, width: 60, height: 80),
+            mask: rect(60, 80, 0, 0, 60, 80),
+            fromSplit: true),
+        Candidate(
+            box: PixelBox(x: 0, y: 0, width: 200, height: 160),
+            mask: rect(200, 160, 0, 0, 200, 160)),
+      ];
+      final figures = figuresFromCandidates(candidates,
+          drawingWidth: 200, drawingHeight: 160, width: 100, height: 80);
+      expect(figures, hasLength(2));
+      expect(figures[0].mask.bounds,
+          PixelBox(x: 10, y: 10, width: 30, height: 40));
+      expect(figures[0].fromSplit, isTrue);
+      expect(figures[0].kind, FigureKind.character);
+      expect(figures[1].kind, FigureKind.scenery);
+      expect(figures.map((f) => f.key), [0, 1]);
+    });
+
+    test('a saved figure keeps its id and role', () {
+      final saved = Figure(
+        id: const FigureId('f1'),
+        drawing: const DrawingId('d1'),
+        kind: FigureKind.prop,
+        name: 'Ball',
+        facing: FigureFacing.left,
+        box: PixelBox(x: 40, y: 40, width: 20, height: 20),
+        createdAt: DateTime(2026),
+      );
+      final figure = reviewFigureFromSaved(5, saved, rect(20, 20, 0, 0, 20, 20),
+          drawingWidth: 200, drawingHeight: 160, width: 100, height: 80);
+      expect(figure.savedId, const FigureId('f1'));
+      expect(figure.kind, FigureKind.prop);
+      expect(figure.kindSuggested, isFalse);
+      expect(figure.name, 'Ball');
+      expect(figure.facing, FigureFacing.left);
+      expect(figure.mask.bounds, PixelBox(x: 20, y: 20, width: 10, height: 10));
+    });
+  });
+}
