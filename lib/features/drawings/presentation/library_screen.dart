@@ -425,31 +425,52 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     }
   }
 
-  Future<String?> _askName(BuildContext context, String current) {
+  Future<String?> _askName(BuildContext context, String current) =>
+      showDialog<String>(
+          context: context, builder: (_) => _NameDialog(current: current));
+}
+
+/// Asks for a new layout name (owns its text controller, so it outlives the closing animation).
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({required this.current});
+
+  final String current;
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  late final _controller = TextEditingController(text: widget.current);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController(text: current);
-    return showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.layoutRename),
-        content: TextField(
-          key: const ValueKey('layoutNameField'),
-          controller: controller,
-          autofocus: true,
-          maxLength: FigureLimits.maxNameLength,
-          decoration: InputDecoration(labelText: l10n.composerName),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.cancel)),
-          FilledButton(
-              key: const ValueKey('layoutNameOk'),
-              onPressed: () => Navigator.of(context).pop(controller.text),
-              child: Text(l10n.ok)),
-        ],
+    return AlertDialog(
+      title: Text(l10n.layoutRename),
+      content: TextField(
+        key: const ValueKey('layoutNameField'),
+        controller: _controller,
+        autofocus: true,
+        maxLength: FigureLimits.maxNameLength,
+        decoration: InputDecoration(labelText: l10n.composerName),
       ),
-    ).whenComplete(controller.dispose);
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.cancel)),
+        FilledButton(
+            key: const ValueKey('layoutNameOk'),
+            onPressed: () => Navigator.of(context).pop(_controller.text),
+            child: Text(l10n.ok)),
+      ],
+    );
   }
 }
 
