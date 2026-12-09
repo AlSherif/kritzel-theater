@@ -17,6 +17,10 @@ enum FigureKind {
 
   /// Whether a figure of this kind may be placed in a scenery layout.
   bool get canBeScenery => this != character;
+
+  /// Whether a figure of this kind is painted out of its drawing for the actor-free backdrop
+  /// (characters and props; scenery stays part of the backdrop).
+  bool get isActor => this != scenery;
 }
 
 /// The side a figure looks to, as drawn.

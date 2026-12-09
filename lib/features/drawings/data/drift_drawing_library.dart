@@ -180,6 +180,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
       for (final draft in drafts) draft.id ?? FigureId(newRandomId(_random)),
     ];
     final staged = <(File, File)>[];
+    var derived = <String>[];
     final List<Figure> saved;
     final Set<FigureId> removed;
     try {
@@ -241,6 +242,8 @@ class DriftDrawingLibrary implements DrawingLibrary {
           for (final figure in saved)
             if (!figure.kind.canBeScenery) figure.id.value,
         });
+        // Every save rewrites the masks, so the actor-free versions are out of date.
+        derived = await _deleteActorFreeRows(drawing);
         return (saved, removed);
       });
     } catch (_) {
@@ -253,6 +256,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
     for (final id in removed) {
       await _files.delete(await _files.figureFiles(id));
     }
+    await _deleteDrawingFiles(derived);
     _changed();
     return saved;
   }
@@ -291,6 +295,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
       String? name,
       bool? canSpeak,
       FigureFacing? facing}) async {
+    var derived = <String>[];
     final updated = await _db.transaction(() async {
       final current = await figure(id);
       if (current == null) throw ArgumentError('Unknown figure: ${id.value}');
@@ -299,8 +304,12 @@ class DriftDrawingLibrary implements DrawingLibrary {
       await (_db.update(_db.figures)..where((t) => t.id.equals(id.value)))
           .write(figureToRow(updated));
       if (!updated.kind.canBeScenery) await _removeFromLayouts({id.value});
+      if (updated.kind.isActor != current.kind.isActor) {
+        derived = await _deleteActorFreeRows(current.drawing);
+      }
       return updated;
     });
+    await _deleteDrawingFiles(derived);
     _changed();
     return updated;
   }
@@ -388,6 +397,25 @@ class DriftDrawingLibrary implements DrawingLibrary {
     });
     await _files.deleteAll();
     _changed();
+  }
+
+  /// Deletes the rows of [source]'s actor-free drawings (they have no figures); returns their
+  /// ids, whose files the caller deletes after the transaction.
+  Future<List<String>> _deleteActorFreeRows(DrawingId source) async {
+    final ids = await (_db.select(_db.drawings)
+          ..where((t) => t.sourceId.equals(source.value)))
+        .map((row) => row.id)
+        .get();
+    if (ids.isNotEmpty) {
+      await (_db.delete(_db.drawings)..where((t) => t.id.isIn(ids))).go();
+    }
+    return ids;
+  }
+
+  Future<void> _deleteDrawingFiles(List<String> drawingIds) async {
+    for (final drawing in drawingIds) {
+      await _files.delete(await _files.drawingFiles(DrawingId(drawing)));
+    }
   }
 
   /// Removes the items showing [figureIds] from every layout.
