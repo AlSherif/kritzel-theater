@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Deletes a pull request's Actions caches when it is closed. They can only be used by that pull request, and the
+# repository's cache budget (10 GB) is otherwise filled by them, which evicts the caches main needs (native OpenCV
+# builds, Flutter SDK, AVD snapshots).
+name: Cache cleanup
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Delete the pull request's caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REF: refs/pull/${{ github.event.pull_request.number }}/merge
+        run: |
+          ids="$(gh cache list --ref "$REF" --limit 100 --json id --jq '.[].id')"
+          for id in $ids; do
+            gh cache delete "$id" || echo "::warning::could not delete cache $id"
+          done
+          echo "Deleted $(printf '%s\n' $ids | grep -c . || true) cache(s) of $REF."
