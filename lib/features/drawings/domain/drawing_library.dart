@@ -65,6 +65,11 @@ abstract interface class DrawingLibrary {
   Future<Figure> updateFigure(FigureId id,
       {FigureKind? kind, String? name, bool? canSpeak, FigureFacing? facing});
 
+  /// Deletes the figure and its files and removes it from every layout; deleting an actor
+  /// ([FigureKind.isActor]) also deletes its drawing's actor-free versions. Unknown ids are
+  /// ignored.
+  Future<void> deleteFigure(FigureId id);
+
   // Scenery layouts.
 
   /// Stores a layout: a new one without [id], or replaces the layout with [id] (keeping its
