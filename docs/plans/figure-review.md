@@ -134,3 +134,6 @@ questions: none.
 Approved by the owner: revision 1, 2026-12-08 (batch approval of the M2 plans demo-drawings, drawing-library,
 drawing-capture, figure-segmentation, figure-review, backdrops-and-preview, including publishing the six real test
 drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch pipeline").
+
+## Execution notes (nonbinding)
+- Start 2026-12-09 in worktree `kritzel-theater-next` on `feat/figure-review` (main 950e245 + 3 figure-segmentation close-out docs commits, not yet pushed). No pre-existing changes; no open "Nightly platform run failed" issue. Baseline 7e5240e is older than main; what earlier plans delivered (`Segmenter`/`Candidate`/`Mask`, `spriteFor` in data, `DrawingLibrary.saveFigures`, scan flow with summary) matches the plan's assumptions.
