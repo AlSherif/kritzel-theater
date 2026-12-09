@@ -41,7 +41,6 @@ void main() {
     expect(elapsed, lessThan(const Duration(seconds: 10)), reason: name);
 
     final outlines = candidateOutlines(drawing, candidates);
-    await binding.convertFlutterSurfaceToImage();
     await tester.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
@@ -58,6 +57,9 @@ void main() {
 
   testWidgets('synthetic sheets at 2048 px: all figures, touching pair split',
       (tester) async {
+    // Android can only capture the Flutter surface after converting it to an image; once per
+    // test (a no-op on iOS).
+    await binding.convertFlutterSurfaceToImage();
     final sheets = (await tester.runAsync(() async => [
           (await separateSheets(width: 2048, height: 1463)).first,
           (await touchingSheets(count: 1, width: 2048, height: 1463)).first,
@@ -80,6 +82,7 @@ void main() {
   for (final MapEntry(key: name, value: actorCount) in actors.entries) {
     testWidgets('$name: at least $actorCount candidates, at most 24',
         (tester) async {
+      await binding.convertFlutterSurfaceToImage();
       const scanner = OpenCvPaper();
       final drawing = (await tester.runAsync(() async {
         final photo = realPhotos[name]!;
