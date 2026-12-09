@@ -50,7 +50,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [x] Platform tests in GitHub Actions (iOS simulator + Android emulator, phone + tablet, screenshots, debug builds) — [plan](docs/plans/platform-ci.md)
 - [x] Device toolchain on the owner's Mac (Xcode + CocoaPods; Android Studio later) and a first local simulator run — the owner ran the sample show in the iOS simulator on 2026-12-08 (Xcode 27 replaced the Simulator app with Device Hub); CocoaPods integration committed ([plan](docs/plans/theater-hardening.md), T6)
 - [x] Owner: watch the sample show on a real iPhone (done 2026-12-08, crayon drawings, voice, scenery, replay, close)
-- [ ] Owner: watch the sample show on a real Android phone (debug APK from a Platform run on `main`): voice in the app language, scenery, replay, close
+- [x] Owner: watch the sample show on Android (done 2026-12-09 in the emulator; a real phone is optional): voice in the app language, scenery, replay, close
 - [x] CI format check also covers `integration_test/` and `test_driver/` (`ci.yml` and the `CLAUDE.md` command list check only `lib` and `test`) → [plan](docs/plans/demo-drawings.md)
 - [x] Hand-written sample script with placeholder sprites — [plan](docs/plans/flame-player.md)
 - [x] Flame player: enter/exit, move, bounce/wiggle/spin/flip/scale, parallel (`together`) groups, scene change, captions — [plan](docs/plans/flame-player.md)
@@ -83,6 +83,8 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [x] Backdrop composer: several backdrops from different subsets of background elements (e.g. 9 elements → 2 scenes), auto layout + drag — [plan](docs/plans/backdrops-and-preview.md)
 - [x] Keep the cropped scan as the original (never overwritten) and rebuild its setup: reopen a drawing as a scene (actor-free backdrop + figures at their original places), drop in figures from other drawings — [plan](docs/plans/backdrops-and-preview.md)
 - [x] Owner: photos of real paper drawings for `test/fixtures/drawings/` (6 provided 2026-12-08, in `test/fixtures/drawings/real/` with expected results)
+- [x] Owner: M2 acceptance on an iPhone and the Android emulator (2026-12-09): scan, review, backdrops, try on stage and voices work; cutting out is weak where lines run into each other (see FIRST_DRAFT.md, "Owner feedback after the M2 batch")
+- [ ] Check the reported difference in the cut-out options between iOS and Android (layout by screen size or a bug; owner to say which options differed)
 - [ ] Segmentation refinement with the owner on the real photos: add approximate actor boxes or masks, tune thresholds, make the README's "ideal"/"acceptable" lines pass criteria, manual test on a phone and a tablet (after the M2 batch)
 - [ ] Theater: a cast member's starting size (`Placement` has no scale, so the original setup grows/shrinks figures with a `ScaleStep` at the start, limited to 0.5–2.0) and figures drawn facing left (the theater assumes sprites face right when it turns them on moves) — found in [backdrops-and-preview](docs/plans/backdrops-and-preview.md)
 - [ ] Review canvas repaints every outline on every rebuild (`shouldRepaint` compares a fresh `Set` from `ReviewSession.selected`; use `setEquals`) — code review of [backdrops-and-preview](docs/plans/backdrops-and-preview.md), code from figure-review
@@ -90,16 +92,27 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Segmentation: a figure that touches three or more sheet borders (e.g. a big figure filling the page) is dropped as border junk; keep it when it is large and not edge-shaped (code review of figure-segmentation, kept as the plan's rule)
 - [ ] Android integration screenshots show images blank (converted surface; `scan-library` thumbnails and `segmentation-*`): find a capture that includes images, or document the gap (found in figure-segmentation)
 - [x] Segmentation tests on `test/fixtures/drawings/` ([plan](docs/plans/figure-segmentation.md): synthetic set with the quality bar; real photos as smoke tests)
-- [ ] Use the figure's recorded facing when placing sprites (theater assumes right-facing)
 - [ ] Drawing thumbnails as JPEG once OpenCV `imgcodecs` is in (the library stores PNG thumbnails: `dart:ui` has no JPEG encoder; found in drawing-library)
 - [x] Voice quality, stage 1: the best installed on-device voice per language (never a network voice), voice picker with preview and tempo, how to install better free voices — [plan](docs/plans/voice-quality.md)
 
-## M3 OpenRouter + classify
+## M2.5 Figure model & library (owner feedback 2026-12-09, before M3)
+Details and reasons: FIRST_DRAFT.md, "Owner feedback after the M2 batch". Comes before M3 so the AI scan fills a model that is ready for it.
+- [ ] Cutting out joined figures, local: seed taps (tap each figure → marker watershed / GrabCut between the seeds), colour and stroke-width cues; measured on the real photos (with the refinement session)
+- [ ] Tap-to-segment model on the device: run the evaluation below and decide (app size vs quality on the real photos)
+- [ ] ADR + plan: everything cut out is a figure; character/prop/scenery becomes a suggested role, the story's script decides who acts (role ownership moves from `drawings` to the story; drift migration, `.story`/LLM format impact)
+- [ ] ADR + plan: orientation model: view (side / top / front / none) + heading in degrees replaces `FigureFacing.left/right` (migration: side 0°/180°); the theater turns figures towards their motion by view (mirror, rotate, none); covers figures drawn facing left (replaces the M2 follow-ups on facing)
+- [ ] Backdrops as saved items: from a drawing with per-figure keep/remove; from an existing backdrop plus more figures → a new backdrop; saved and marked as backdrops, recipe kept for editing plus a flattened image
+- [ ] User tags on figures and backdrops; library views by drawing, by story and by tag (story use read from `stories` by id)
+- [ ] Local metadata: colours, brightness, size per figure and drawing (OpenCV), stored next to the descriptive metadata the AI scan adds in M3
+
+## M3 OpenRouter + AI scan
 - [ ] Connect OpenRouter (OAuth PKCE, paste-a-key fallback, secure storage)
 - [ ] Parent consent before first upload; `data_collection: deny`
-- [ ] Vision classification with structured JSON; editable labels and names
-- [ ] Same call also suggests theme(s) and drawing style (extra JSON fields, no extra upload)
-- [ ] AI pre-fills the role assignment from M2 (actor / prop / background element, can speak); the user corrects
+- [ ] AI scan: one vision call per drawing with structured JSON: per figure a name, descriptive tags (what, category, attributes, colours), orientation (view + heading) and a suggested role; per drawing a title, theme(s), style, mood; all editable, stored as metadata
+- [ ] AI scan returns a rough box per figure as a seed for the local cut (masks stay local)
+- [ ] Own AI endpoint: an OpenAI-compatible base URL (local or self-hosted model) next to OpenRouter in `ai_access`, same consent rules; whether it is a paid feature is decided in the monetisation evaluation
+- [ ] AI pre-fills the suggested roles (actor / prop / background element, can speak); the user corrects
+- [ ] The story model receives all metadata (figures, backdrops, drawings: names, descriptive tags, orientation, style, colours, mood) for script writing
 
 ## M4 Story generation
 - [ ] Prompt screen: text + mic (on-device speech-to-text, DE/EN) + simple script mode
@@ -111,6 +124,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Regenerate story or one scene, edit line text, swap figure↔role
 - [ ] Story store: save/load stories in `stories.sqlite` (drift) through the storage codec, `validateScript` before save
 - [ ] Record a line in place (first and most important part of recorded lines): in a saved story's script, tap a `say` line → its text is shown large → record, listen, re-record or delete; the recording plays instead of TTS at that point, every other line stays TTS. Recordings stay on the device. Needs: the script line gets an optional recording reference (`story_script` + storage format bump + migration), an ADR on who owns the audio files (proposal: `stories`) and how the theater plays them (a clip port next to `TheaterImages`), microphone permission, one internal format (AAC in `.m4a`, mono)
+- [ ] Export and share a story: one ZIP file (versioned story JSON + folders for figures, backdrops, recordings) with an own extension and MIME type, opened in the app from Telegram, WhatsApp, Mail or Files (iOS exported type + document types, Android intent filters); import validates and migrates (schema, size limits, no path traversal); sharing behind the parent gate (moved from M5, owner 2026-12-09)
 - [ ] Story card shows its source drawing as thumbnail ("this is the picture, here is your story"): the story keeps its source drawing ids (storage format bump + migration)
 
 ## M5 Family polish + private beta
@@ -122,7 +136,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Player pause/resume (TTS pause support differs per platform)
 - [ ] Audio snippets: a story's (or family's) list of recorded snippets; use an existing snippet for a line or add a line that is only a snippet ("actor 1 plays snippet xyz, then actor 2 says …"); record a snippet with or without a text
 - [ ] Import audio files (e.g. m4a, mp3, wav, ogg/opus) as snippets, converted to the internal format with the platform's own decoders (AVFoundation, MediaCodec); no ffmpeg (LGPL/GPL builds conflict with the licence rules)
-- [ ] Share/import `.story` bundle (including recorded lines, behind the parent gate: they are the child's voice)
+- [ ] Shared stories include audio snippets once they exist (the bundle from M4 gains a folder; recorded lines are in from M4)
 - [ ] About screen with AGPL source link
 - [ ] F-Droid build: compile SQLite from source in the `sqlite3` package's build hook instead of its hash-checked prebuilt download (found in drawing-library)
 - [ ] F-Droid build: pre-fetch the OpenCV and KleidiCV sources that the `dartcv4` build hook downloads during the build (ADR-0008, found in drawing-capture)
@@ -135,6 +149,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 
 ## M6 Figure animation & transformation (after the research)
 - [ ] ADR: figure representation for animation (raster mesh, vector or hybrid), owner `drawings`
+- [ ] Movable parts as figure metadata: head, arms, legs as masks with class-based actions (head: turn/mirror; arm: raise, lower, reach; legs: walk, kick), suggested optionally by the AI scan, masks from CV or the family; scripts apply the action patterns to the marked parts (owner goal 2026-12-09)
 - [ ] Find figure parts and joints (CV split, family marks joints, or LLM suggests parts with CV masks)
 - [ ] Mesh deformation in the player (`drawVertices`): squash/stretch, bend, limb swing
 - [ ] Transformation: "turns into" (cross-fade/puff effect first, morphing if the research supports it)
@@ -142,7 +157,9 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 
 ## Evaluations (alongside, not blocking)
 - [ ] UI design exploration with Claude Design (alongside M3/M4, after the M2 batch): mood board and two or three directions for the hand-made look (paper, crayon, cut-outs, theater), clickable prototypes of the key screens (home, scan, review, library, voice settings, theater); the owner picks a direction, which becomes the plan for the M5 design work
-- [ ] Cost-effectiveness of local / own-server models
+- [ ] AI hosting at fixed cost (7.1): own or rented model hosting (monthly GPU, serverless GPU, flat-rate APIs) with a quota vs pay per call; based on real calls per story from M4; includes the backend and privacy consequences (ADR-0001, children's drawings on a server). **When:** after the first AI story type works (end of M4), then again for each new story type or major feature
+- [ ] Monetisation (7.2): credits (cost + margin per story, in-app purchase and store fees), subscription with quota, one-time Pro purchase for own keys or a local AI endpoint; F-Droid/AGPL build stays free with own key; ties in with Q3 (free + paid hosted tier, dual licence). **When:** together with 7.1
+- [ ] On-device classifier for descriptive tags (small vision models: licences, size, quality on kids' drawings), as an offline alternative to the AI scan
 - [ ] Animated Drawings spike (limb animation)
 - [ ] Research figure animation & transformation: raster mesh deformation vs vectorization (VTracer) vs hybrid, licences, on-device performance on real drawings (FIRST_DRAFT brainstorm, 2026-12-08)
 - [ ] Video generation (parked)
