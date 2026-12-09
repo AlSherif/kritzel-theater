@@ -1,0 +1,431 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n/app_localizations.dart';
+import '../domain/drawing.dart';
+import 'drawings_providers.dart';
+import 'review_canvas.dart';
+import 'review_controller.dart';
+import 'roles_panel.dart';
+
+/// The figure review: the found figures over each drawing, one drawing after another. The
+/// family fixes them (merge, cut, brush, lasso, refine edge, remove, undo/redo), says what each
+/// one is and saves them to the library; "Save, next" goes on to the next drawing, the last
+/// save closes the screen.
+class FigureReviewScreen extends ConsumerStatefulWidget {
+  const FigureReviewScreen({super.key, required this.drawings});
+
+  /// The drawings to review, in order (at least one).
+  final List<Drawing> drawings;
+
+  @override
+  ConsumerState<FigureReviewScreen> createState() => FigureReviewScreenState();
+}
+
+class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
+  int _index = 0;
+  late ReviewController _controller = _open(0);
+
+  /// The current drawing's controller (tests drive and inspect the review through it).
+  @visibleForTesting
+  ReviewController get controller => _controller;
+
+  ReviewController _open(int index) => ReviewController(
+        drawing: widget.drawings[index],
+        library: ref.read(drawingLibraryProvider),
+        segmenter: ref.read(segmenterProvider),
+        cutter: ref.read(figureCutterProvider),
+      )..load();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  bool get _hasNext => _index + 1 < widget.drawings.length;
+
+  Future<void> _save() async {
+    final controller = _controller;
+    if (!await controller.save() || !mounted || controller != _controller) {
+      return;
+    }
+    if (_hasNext) {
+      setState(() {
+        _index++;
+        _controller = _open(_index);
+      });
+      controller.dispose();
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
+
+  void _openRoles() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => Padding(
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: RolesPanel(controller: _controller),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        final controller = _controller;
+        final session = controller.session;
+        final editing = controller.phase == ReviewPhase.editing;
+        final title = widget.drawings.length > 1
+            ? l10n.reviewStep(_index + 1, widget.drawings.length)
+            : l10n.reviewTitle;
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(title),
+            actions: [
+              IconButton(
+                key: const ValueKey('reviewUndo'),
+                tooltip: l10n.reviewUndo,
+                icon: const Icon(Icons.undo),
+                onPressed: editing && (session?.canUndo ?? false)
+                    ? controller.undo
+                    : null,
+              ),
+              IconButton(
+                key: const ValueKey('reviewRedo'),
+                tooltip: l10n.reviewRedo,
+                icon: const Icon(Icons.redo),
+                onPressed: editing && (session?.canRedo ?? false)
+                    ? controller.redo
+                    : null,
+              ),
+              PopupMenuButton<void>(
+                key: const ValueKey('reviewMenu'),
+                enabled: editing,
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    key: const ValueKey('reviewFindAgain'),
+                    onTap: controller.findAgain,
+                    child: ListTile(
+                      leading: const Icon(Icons.auto_fix_high),
+                      title: Text(l10n.reviewFindAgain),
+                    ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: FilledButton.icon(
+                  key: const ValueKey('reviewSave'),
+                  onPressed: editing ? _save : null,
+                  icon: Icon(_hasNext ? Icons.arrow_forward : Icons.check),
+                  label: Text(_hasNext ? l10n.reviewSaveNext : l10n.reviewSave),
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                ),
+              ),
+            ],
+          ),
+          body: SafeArea(child: _body(context, l10n, controller)),
+        );
+      },
+    );
+  }
+
+  Widget _body(BuildContext context, AppLocalizations l10n,
+      ReviewController controller) {
+    switch (controller.phase) {
+      case ReviewPhase.loading:
+        return _progress(l10n.reviewLoading);
+      case ReviewPhase.failed:
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(l10n.reviewLoadFailed,
+                key: const ValueKey('reviewLoadFailed'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium),
+          ),
+        );
+      case ReviewPhase.editing:
+      case ReviewPhase.busy:
+        break;
+    }
+    final canvas = Stack(
+      children: [
+        Positioned.fill(child: ReviewCanvas(controller: controller)),
+        if (controller.phase == ReviewPhase.busy)
+          Positioned.fill(
+            child: ColoredBox(
+              color: Colors.white54,
+              child: _progress(l10n.reviewWorking),
+            ),
+          ),
+      ],
+    );
+    final hint = _HintLine(controller: controller);
+    return LayoutBuilder(builder: (context, constraints) {
+      final landscape = constraints.maxWidth > constraints.maxHeight * 1.2;
+      final tablet = MediaQuery.sizeOf(context).shortestSide >= 600;
+      if (landscape) {
+        return Row(
+          children: [
+            SizedBox(
+              width: 112,
+              child: _ToolBar(
+                  controller: controller, axis: Axis.vertical, onRoles: null),
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(child: Column(children: [Expanded(child: canvas), hint])),
+            const VerticalDivider(width: 1),
+            SizedBox(
+              width: tablet ? 340 : 280,
+              child: RolesPanel(controller: controller),
+            ),
+          ],
+        );
+      }
+      return Column(
+        children: [
+          Expanded(
+            child: tablet
+                ? Row(
+                    children: [
+                      Expanded(child: canvas),
+                      const VerticalDivider(width: 1),
+                      SizedBox(
+                          width: 340,
+                          child: RolesPanel(controller: controller)),
+                    ],
+                  )
+                : canvas,
+          ),
+          hint,
+          const Divider(height: 1),
+          SizedBox(
+            height: 92,
+            child: _ToolBar(
+              controller: controller,
+              axis: Axis.horizontal,
+              onRoles: tablet ? null : _openRoles,
+            ),
+          ),
+        ],
+      );
+    });
+  }
+
+  Widget _progress(String text) => Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: 16),
+            Text(text),
+          ],
+        ),
+      );
+}
+
+/// The hint under the canvas: the last action's note, a "check the cut" note for a figure from
+/// an automatic split, or the active tool's hint.
+class _HintLine extends StatelessWidget {
+  const _HintLine({required this.controller});
+
+  final ReviewController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final session = controller.session;
+    final selected = session?.selectedFigure;
+    final text = switch (controller.note) {
+      ReviewNote.selectOne => l10n.reviewHintSelectOne,
+      ReviewNote.selectTwo => l10n.reviewHintSelectTwo,
+      ReviewNote.cutMissed => l10n.reviewHintCutMissed,
+      ReviewNote.noChange => l10n.reviewHintNoChange,
+      ReviewNote.saveFailed => l10n.reviewSaveFailed,
+      null when session != null && session.figures.isEmpty =>
+        l10n.reviewHintNoFigures,
+      null when selected != null && selected.fromSplit =>
+        l10n.reviewHintCheckSplit,
+      null => switch (controller.tool) {
+          ReviewTool.select => l10n.reviewHintSelect,
+          ReviewTool.cut => l10n.reviewHintCut,
+          ReviewTool.brushAdd || ReviewTool.brushErase => l10n.reviewHintBrush,
+          ReviewTool.lassoAdd ||
+          ReviewTool.lassoSubtract =>
+            l10n.reviewHintLasso,
+          ReviewTool.lassoNew => l10n.reviewHintLassoNew,
+        },
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Text(text,
+          key: const ValueKey('reviewHint'),
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis),
+    );
+  }
+}
+
+/// The tools and actions as big icon buttons with labels, scrolling along [axis].
+class _ToolBar extends StatelessWidget {
+  const _ToolBar(
+      {required this.controller, required this.axis, required this.onRoles});
+
+  final ReviewController controller;
+  final Axis axis;
+
+  /// Opens the roles sheet (phones in portrait); null where the panel is always shown.
+  final VoidCallback? onRoles;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tool = controller.tool;
+    final session = controller.session;
+    final selectedCount = session?.selected.length ?? 0;
+    Widget toolButton(ReviewTool value, IconData icon, String label) =>
+        _ToolButton(
+          key: ValueKey('tool-${value.name}'),
+          icon: icon,
+          label: label,
+          selected: tool == value,
+          onPressed: () => controller.setTool(value),
+        );
+    final buttons = <Widget>[
+      toolButton(ReviewTool.select, Icons.touch_app, l10n.reviewToolSelect),
+      if (onRoles != null)
+        _ToolButton(
+          key: const ValueKey('reviewRoles'),
+          icon: Icons.badge,
+          label: l10n.reviewRoles,
+          onPressed: selectedCount == 1 ? onRoles : null,
+        ),
+      _ToolButton(
+        key: const ValueKey('reviewMerge'),
+        icon: Icons.join_full,
+        label: l10n.reviewMerge,
+        onPressed: selectedCount >= 2 ? controller.merge : null,
+      ),
+      toolButton(ReviewTool.cut, Icons.content_cut, l10n.reviewToolCut),
+      toolButton(ReviewTool.brushAdd, Icons.brush, l10n.reviewToolBrushAdd),
+      toolButton(ReviewTool.brushErase, Icons.auto_fix_normal,
+          l10n.reviewToolBrushErase),
+      if (tool.isBrush)
+        for (final (size, label) in [
+          (BrushSize.small, l10n.reviewBrushSmall),
+          (BrushSize.medium, l10n.reviewBrushMedium),
+          (BrushSize.large, l10n.reviewBrushLarge),
+        ])
+          _ToolButton(
+            key: ValueKey('brush-${size.name}'),
+            icon: Icons.circle,
+            iconSize: 8 + size.screenRadius * 0.7,
+            label: label,
+            selected: controller.brushSize == size,
+            onPressed: () => controller.setBrushSize(size),
+          ),
+      toolButton(ReviewTool.lassoAdd, Icons.add_circle_outline,
+          l10n.reviewToolLassoAdd),
+      toolButton(ReviewTool.lassoSubtract, Icons.remove_circle_outline,
+          l10n.reviewToolLassoSubtract),
+      toolButton(ReviewTool.lassoNew, Icons.gesture, l10n.reviewToolLassoNew),
+      _ToolButton(
+        key: const ValueKey('reviewRefine'),
+        icon: Icons.auto_awesome,
+        label: l10n.reviewRefine,
+        onPressed: selectedCount == 1 ? controller.refine : null,
+      ),
+      _ToolButton(
+        key: const ValueKey('reviewDelete'),
+        icon: Icons.delete_outline,
+        label: l10n.reviewDelete,
+        onPressed: selectedCount >= 1 ? controller.delete : null,
+      ),
+    ];
+    return ListView(
+      key: const ValueKey('reviewTools'),
+      scrollDirection: axis,
+      padding: const EdgeInsets.all(6),
+      children: [
+        for (final button in buttons)
+          Padding(padding: const EdgeInsets.all(2), child: button),
+      ],
+    );
+  }
+}
+
+class _ToolButton extends StatelessWidget {
+  const _ToolButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.selected = false,
+    this.iconSize = 30,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+  final bool selected;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final enabled = onPressed != null;
+    final foreground = !enabled
+        ? colors.onSurface.withValues(alpha: 0.38)
+        : selected
+            ? colors.onPrimaryContainer
+            : colors.onSurface;
+    return Semantics(
+      selected: selected,
+      button: true,
+      enabled: enabled,
+      child: Material(
+        color: selected ? colors.primaryContainer : Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: SizedBox(
+            width: 92,
+            height: 76,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox(
+                  height: 32,
+                  child: Center(
+                      child: Icon(icon, size: iconSize, color: foreground)),
+                ),
+                const SizedBox(height: 4),
+                Text(label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context)
+                        .textTheme
+                        .labelMedium
+                        ?.copyWith(color: foreground)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

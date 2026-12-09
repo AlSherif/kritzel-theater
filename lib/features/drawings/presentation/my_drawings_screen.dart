@@ -9,9 +9,10 @@ import '../../../core/l10n/app_localizations.dart';
 import '../domain/drawing.dart';
 import 'drawing_thumbnail.dart';
 import 'drawings_providers.dart';
+import 'review_screen.dart';
 
-/// "My drawings": every saved drawing, newest first, as a grid of thumbnails. Reloads after
-/// every library change.
+/// "My drawings": every saved drawing, newest first, as a grid of thumbnails; a tap opens the
+/// drawing's figures in the review. Reloads after every library change.
 class MyDrawingsScreen extends ConsumerStatefulWidget {
   const MyDrawingsScreen({super.key});
 
@@ -72,8 +73,14 @@ class _MyDrawingsScreenState extends ConsumerState<MyDrawingsScreen> {
                 crossAxisSpacing: 12,
               ),
               itemCount: drawings.length,
-              itemBuilder: (context, index) =>
-                  DrawingThumbnail(drawing: drawings[index]),
+              itemBuilder: (context, index) => InkWell(
+                key: ValueKey('openDrawing-${drawings[index].id.value}'),
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) =>
+                        FigureReviewScreen(drawings: [drawings[index]]))),
+                child: DrawingThumbnail(drawing: drawings[index]),
+              ),
             );
           },
         ),
