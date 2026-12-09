@@ -118,6 +118,8 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Live camera preview with the paper outline (`camera` plugin) instead of the system camera (drawing-capture non-goal)
 - [ ] UI design system from the chosen direction (before the beta): theme tokens (paper colours, crayon palette), crayon-drawn components (wobbly outlines from the shared crayon painter, moved from `lib/app/demo` to `lib/core`), hand-lettered headings, motion and sound rules, reduced-motion support; golden tests at phone and tablet sizes
 - [ ] Apply the design to every screen, with the signature touches the owner picks (ideas in FIRST_DRAFT.md, "UI design")
+- [ ] Website, stage 2 (after the UI design): the page in the app's look (paper, crayon outlines, the child's figures as decoration), screenshots or a short clip of a show, store badges once the app is listed
+- [ ] Website, stage 1 (before the beta): a minimal static page at `kritzeltheater.app` in German and English with what the app does, the privacy policy, the imprint (Impressum) and a support contact (the store listings need a privacy policy and support URL; Play asks for one because of the camera permission); built from the repo with GitHub Actions and served by GitHub Pages (free, no new account); no trackers, no cookies, no external fonts or scripts. Owner steps: enable Pages, set the DNS records at the registrar, have the privacy policy and imprint checked
 - [ ] TestFlight + Play internal testing for a few families
 
 ## M6 Figure animation & transformation (after the research)

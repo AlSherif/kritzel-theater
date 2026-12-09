@@ -289,6 +289,20 @@ Constraints: big touch targets and readable contrast stay first; German and Engl
 hand-lettered fonts use the SIL Open Font License, which is not on the licence allowlist (an owner decision when one is
 chosen; drawing our own lettering is the alternative).
 
+### Website (requirement, 2026-12-09): **PLANNED, in two stages**
+A minimal website at the bought domain `kritzeltheater.app`, on free hosting, in the app's style.
+- **Hosting (recommendation):** GitHub Pages, built from this repository with GitHub Actions: free for public
+  repositories, custom domain with automatic HTTPS (which `.app` requires), no extra account, and the site's source sits
+  next to the app's (AGPL). Cloudflare Pages is the alternative if the domain's DNS stays at Cloudflare anyway; Apple
+  offers no free web hosting, and Google's Firebase Hosting would add a Google account the project otherwise avoids.
+- **Stage 1 (M5, before the beta):** plain static page, German and English: what the app does in three steps, the
+  privacy promise (drawings stay on the device), the privacy policy, the imprint (Impressum), a support contact and the
+  source link. The store listings need a privacy policy and a support URL, so this can't wait for the design.
+- **Stage 2 (after the UI design):** the page in the app's look, with screenshots or a short clip of a show and store
+  badges once listed.
+- **Privacy:** no analytics, no cookies, no external fonts or scripts (no cookie banner needed, no IP addresses passed
+  to third parties). The redirect domains (`.de`, `.com`) point here once registered.
+
 ### Recorded lines and audio snippets (requirement, 2026-12-08): **PLANNED**
 Owner requirement:
 - **Record a line in place (first, most important):** in a finished story script, the family taps a line, sees its text
