@@ -134,3 +134,4 @@ drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch 
 - Pushed 93bf83f (review fixes): CI 48193242893, Platform 48193242929. Platform 48192430312 (a3cac56) was cancelled by the new push (android-build passed).
 - Merged origin/main d2bdf3a (PR #17 lean iOS runs, #20 docs; clean) per the orchestrator. Platform 48193242929 on 93bf83f still running (android-build passed); intent: push the merge (a code PR now runs Android phone+tablet and iOS phone).
 - Pushed b702f0f: CI 48195107513, Platform 48195107485; PR body refreshed (pr-summary, head links).
+- Platform 48195107485 (b702f0f): android-test (phone) failed only in segmentation_test's synthetic case ('Surface already converted to an image': two screenshots called convertFlutterSurfaceToImage twice); all six real-photo tests passed on the Android phone. Fix: convert once per test. Intent: push (run 4).
