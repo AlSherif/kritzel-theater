@@ -39,7 +39,9 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [x] README, CONTRIBUTING (CLA), SECURITY, CODE_OF_CONDUCT (Contributor Covenant 3.0), Dependabot, CLA workflow
 - [x] Update `BRAINSTORM.md` with the decisions from `FIRST_DRAFT.md`
 - [x] Owner: add the platform jobs as required status checks in the `main` ruleset (done 2026-12-08)
-- [x] Skip the device tests for docs-only PRs (they now wait ~35 min for required checks): one aggregate required check that passes when the tests pass or are skipped; needs the owner to swap the six required checks for it — job `platform` in `platform.yml` ([plan](docs/plans/theater-hardening.md), T7); the owner still replaces the six required checks with `platform` in the "Protect main" ruleset
+- [x] Skip the device tests for docs-only PRs (they now wait ~35 min for required checks): one aggregate required check that passes when the tests pass or are skipped; needs the owner to swap the six required checks for it — job `platform` in `platform.yml` ([plan](docs/plans/theater-hardening.md), T7); the owner replaced the six required checks with `platform` (2026-12-08)
+- [x] Spare the macOS runners (capacity): iOS per pull request = phone only; iOS tablet and simulator build for native changes, nightly on `main` (failure opens an issue) and on demand; delete pull-request caches on close, since the 10 GB cache budget evicted main's native caches (owner, 2026-12-08)
+- [ ] If macOS queues still block merges: iOS tests only for native changes and nightly (owner, 2026-12-08: scale back further if needed)
 - [x] Owner: allow the CLA workflow's `pull_request_target` trigger (done 2026-12-08). GitHub blocks it in public repositories by default (Actions event policy), which caused the `startup_failure` on every PR: Settings → Actions → Policies → new policy, enforcement active, scoped to `.github/workflows/cla.yml`, Restrict events: allow `pull_request_target` (and `issue_comment`). Needed before the first outside PR
 
 ## M1 Script + player (no AI)
@@ -118,6 +120,8 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [ ] Live camera preview with the paper outline (`camera` plugin) instead of the system camera (drawing-capture non-goal)
 - [ ] UI design system from the chosen direction (before the beta): theme tokens (paper colours, crayon palette), crayon-drawn components (wobbly outlines from the shared crayon painter, moved from `lib/app/demo` to `lib/core`), hand-lettered headings, motion and sound rules, reduced-motion support; golden tests at phone and tablet sizes
 - [ ] Apply the design to every screen, with the signature touches the owner picks (ideas in FIRST_DRAFT.md, "UI design")
+- [ ] Website, stage 2 (after the UI design): the page in the app's look (paper, crayon outlines, the child's figures as decoration), screenshots or a short clip of a show, store badges once the app is listed
+- [ ] Website, stage 1 (before the beta): a minimal static page at `kritzeltheater.app` in German and English with what the app does, the privacy policy, the imprint (Impressum) and a support contact (the store listings need a privacy policy and support URL; Play asks for one because of the camera permission); built from the repo with GitHub Actions and served by GitHub Pages (free, no new account); no trackers, no cookies, no external fonts or scripts. Owner steps: enable Pages, set the DNS records at the registrar, have the privacy policy and imprint checked
 - [ ] TestFlight + Play internal testing for a few families
 
 ## M6 Figure animation & transformation (after the research)

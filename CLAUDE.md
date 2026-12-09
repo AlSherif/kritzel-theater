@@ -83,8 +83,11 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 - **Everything is tested, the UI included, on Android and iOS (owner, 2026-12-08).** Domain and data code with unit
   tests; every widget with widget tests at phone and tablet sizes (portrait + landscape); every user-facing flow with an
   integration test in `integration_test/` that runs in GitHub Actions on an iOS simulator and an Android emulator, each
-  as phone and tablet. A change is done only when these pass in CI; a check that can't run is reported as pending,
-  never as passed.
+  as phone and tablet. To spare the scarce macOS runners (owner, 2026-12-08), a pull request runs Android phone and
+  tablet and the iOS phone; the iOS tablet and the iOS simulator build run on a pull request only for native changes
+  (`ios/`, `pubspec.*`, workflows, CI scripts) and otherwise every night on `main`, where a failure opens an issue that
+  the next session fixes first. A change is done only when its pull request's checks pass in CI; a check that can't run
+  is reported as pending, never as passed.
 - Big, playful touch targets (parent and kid use it together). Parent gate only on settings, OpenRouter, costs, sharing, deleting.
 - UI in **German + English** from day one (i18n, no hard-coded user-facing strings). Code, comments and docs in English.
 
@@ -119,6 +122,9 @@ python3 scripts/check_spdx.py
 scripts/check_licenses.sh                                    # needs very_good_cli (dart pub global activate)
 flutter run                                                  # device, emulator or simulator
 ```
+Native builds compile OpenCV from source (ADR-0008) and need `cmake` and `ninja` on the `PATH` (e.g.
+`brew install cmake ninja`); the first build per platform takes a while, later ones reuse `.dart_tool/hooks_runner`. If a native build fails once (e.g. "Check size of size_t - failed", then `jsimd.c: expected
+expression`), CMake keeps the failed check: delete `.dart_tool/hooks_runner` and build again.
 Material comes from `package:material_ui` (not `package:flutter/material.dart`, deprecated since Flutter 3.47).
 UI strings: add them to `lib/core/l10n/app_en.arb` and `app_de.arb`.
 
@@ -128,8 +134,11 @@ Android debug builds. Use what GitHub Actions offers: matrix runs, caching, buil
 phone, simulator app), screenshots as artifacts, test results in the job summary, Dependabot for actions, and the
 platform jobs as required status checks. Actions are pinned by commit SHA (as in `ci.yml`). Changing repository
 settings or rulesets (e.g. required checks) is the owner's step; paid (larger) runners need the owner's go-ahead.
-The job `platform` sums the platform jobs up as one required check; a pull request that changes only docs (`docs/`,
-root `*.md`, issue/PR templates, `cla/`, `LICENSE`) skips the device and build jobs and still passes it.
+The job `platform` sums the platform jobs up as the one required check (with `checks` from `ci.yml`); a pull request
+that changes only docs (`docs/`, root `*.md`, issue/PR templates, `cla/`, `LICENSE`) skips the device and build jobs
+and still passes it. Code pull requests and pushes to `main` run the lean iOS set (phone only); native changes, the
+nightly run (03:00 Berlin) and `workflow_dispatch` run the full matrix; a failed nightly run opens or updates the issue
+"Nightly platform run failed". `cache-cleanup.yml` deletes a pull request's caches when it closes (10 GB budget).
 Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulator>`.
 
 ## Project specifics
