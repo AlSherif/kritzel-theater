@@ -61,16 +61,27 @@ class _ReviewCanvasState extends State<ReviewCanvas> {
 
   MaskPoint _toImage(Offset local) => (x: local.dx / _fit, y: local.dy / _fit);
 
+  // The Listener stays mounted for every tool, so the set of fingers on the canvas is always
+  // right; a stroke counts only for the drawing tool it started with.
+  ReviewTool? _strokeTool;
+
   void _down(PointerDownEvent event) {
     _pointers.add(event.pointer);
-    if (_pointers.length == 1) {
+    final tool = widget.controller.tool;
+    if (_pointers.length == 1 && tool != ReviewTool.select) {
       _drawingPointer = event.pointer;
+      _strokeTool = tool;
       _stroke.value = [_toImage(event.localPosition)];
     } else {
       // A second finger: zooming, not drawing.
-      _drawingPointer = null;
-      _stroke.value = const [];
+      _endStroke();
     }
+  }
+
+  void _endStroke() {
+    _drawingPointer = null;
+    _strokeTool = null;
+    _stroke.value = const [];
   }
 
   void _move(PointerMoveEvent event) {
@@ -81,18 +92,16 @@ class _ReviewCanvasState extends State<ReviewCanvas> {
   void _up(PointerUpEvent event) {
     _pointers.remove(event.pointer);
     if (event.pointer != _drawingPointer) return;
-    _drawingPointer = null;
     final points = _stroke.value;
-    _stroke.value = const [];
+    final sameTool = _strokeTool == widget.controller.tool;
+    _endStroke();
+    if (!sameTool) return;
     widget.controller.stroke(points, pixelsPerScreenPoint: 1 / (_fit * _zoom));
   }
 
   void _cancel(PointerCancelEvent event) {
     _pointers.remove(event.pointer);
-    if (event.pointer == _drawingPointer) {
-      _drawingPointer = null;
-      _stroke.value = const [];
-    }
+    if (event.pointer == _drawingPointer) _endStroke();
   }
 
   @override
@@ -152,23 +161,23 @@ class _ReviewCanvasState extends State<ReviewCanvas> {
                 ),
         ],
       );
-      final Widget input = tool == ReviewTool.select
-          ? GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapUp: (details) {
-                final p = _toImage(details.localPosition);
-                controller.tapAt(p.x, p.y);
-              },
-              child: drawing,
-            )
-          : Listener(
-              behavior: HitTestBehavior.opaque,
-              onPointerDown: _down,
-              onPointerMove: _move,
-              onPointerUp: _up,
-              onPointerCancel: _cancel,
-              child: drawing,
-            );
+      final Widget input = Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: _down,
+        onPointerMove: _move,
+        onPointerUp: _up,
+        onPointerCancel: _cancel,
+        child: tool == ReviewTool.select
+            ? GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapUp: (details) {
+                  final p = _toImage(details.localPosition);
+                  controller.tapAt(p.x, p.y);
+                },
+                child: drawing,
+              )
+            : drawing,
+      );
       return ClipRect(
         child: InteractiveViewer(
           transformationController: _transform,

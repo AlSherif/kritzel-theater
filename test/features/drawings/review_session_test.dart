@@ -307,6 +307,50 @@ void main() {
     });
   });
 
+  group('carryOver', () {
+    test('fresh figures take the id and role of the figure they match', () {
+      final saved = ReviewFigure(
+        key: 1,
+        savedId: const FigureId('f1'),
+        mask: rect(w, h, 10, 10, 40, 60),
+        kind: FigureKind.prop,
+        name: 'Ball',
+        facing: FigureFacing.left,
+      );
+      final other = ReviewFigure(
+          key: 2, mask: rect(w, h, 60, 10, 90, 60), kind: FigureKind.scenery);
+      final fresh = [
+        ReviewFigure.suggested(10, rect(w, h, 11, 11, 41, 61), fromSplit: true),
+        ReviewFigure.suggested(11, rect(w, h, 60, 60, 70, 70)),
+      ];
+      final result = carryOver(fresh, [saved, other]);
+      expect(result[0].key, 10);
+      expect(result[0].savedId, const FigureId('f1'));
+      expect(result[0].kind, FigureKind.prop);
+      expect(result[0].name, 'Ball');
+      expect(result[0].facing, FigureFacing.left);
+      expect(result[0].kindSuggested, isFalse);
+      expect(result[0].fromSplit, isTrue);
+      expect(result[0].mask.samePixels(fresh[0].mask), isTrue);
+      expect(result[1], same(fresh[1]));
+    });
+
+    test('each previous figure is used once, best overlap first', () {
+      final old = ReviewFigure(
+          key: 1,
+          savedId: const FigureId('f1'),
+          mask: rect(w, h, 10, 10, 50, 50),
+          kind: FigureKind.prop);
+      final fresh = [
+        ReviewFigure.suggested(10, rect(w, h, 10, 10, 45, 50)),
+        ReviewFigure.suggested(11, rect(w, h, 10, 10, 50, 50)),
+      ];
+      final result = carryOver(fresh, [old]);
+      expect(result[0].savedId, isNull);
+      expect(result[1].savedId, const FigureId('f1'));
+    });
+  });
+
   group('conversions', () {
     test('figures from candidates are scaled, pre-sorted and marked split', () {
       final candidates = [

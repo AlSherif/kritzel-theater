@@ -32,9 +32,14 @@ class _RolesPanelState extends State<RolesPanel> {
 
   @override
   Widget build(BuildContext context) {
+    // Edits only count while editing: during refine, find again or save the panel is inert,
+    // so nothing typed or tapped is lost.
     return ListenableBuilder(
       listenable: widget.controller,
-      builder: (context, _) => _build(context),
+      builder: (context, _) => IgnorePointer(
+        ignoring: widget.controller.phase != ReviewPhase.editing,
+        child: _build(context),
+      ),
     );
   }
 

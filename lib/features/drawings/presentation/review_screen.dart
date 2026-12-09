@@ -52,12 +52,18 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
     if (!await controller.save() || !mounted || controller != _controller) {
       return;
     }
+    _skip();
+  }
+
+  /// Leaves the current drawing unsaved: on to the next one, or closes after the last.
+  void _skip() {
     if (_hasNext) {
+      final old = _controller;
       setState(() {
         _index++;
         _controller = _open(_index);
       });
-      controller.dispose();
+      old.dispose();
     } else {
       Navigator.of(context).pop();
     }
@@ -146,13 +152,44 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
       case ReviewPhase.loading:
         return _progress(l10n.reviewLoading);
       case ReviewPhase.failed:
+        // Try again, or skip to the next drawing (or close), so one unreadable drawing doesn't
+        // block the rest of the session.
         return Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
-            child: Text(l10n.reviewLoadFailed,
-                key: const ValueKey('reviewLoadFailed'),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.reviewLoadFailed,
+                    key: const ValueKey('reviewLoadFailed'),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 24),
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 16,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    OutlinedButton.icon(
+                      key: const ValueKey('reviewRetry'),
+                      onPressed: controller.load,
+                      icon: const Icon(Icons.refresh),
+                      label: Text(l10n.reviewRetry),
+                      style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(120, 56)),
+                    ),
+                    FilledButton.icon(
+                      key: const ValueKey('reviewSkip'),
+                      onPressed: _skip,
+                      icon: const Icon(Icons.skip_next),
+                      label: Text(l10n.reviewSkip),
+                      style: FilledButton.styleFrom(
+                          minimumSize: const Size(120, 56)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         );
       case ReviewPhase.editing:

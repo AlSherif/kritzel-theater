@@ -45,6 +45,7 @@ abstract interface class FigureCutter {
   /// size: box, sprite and mask, in the same order; null for an empty mask.
   Future<List<FigureCut?>> cutOut(Uint8List drawing, List<Mask> workMasks);
 
-  /// A stored mask PNG (`DrawingLibrary.maskBytes`) as a [Mask].
-  Future<Mask> readMask(Uint8List maskPng);
+  /// A stored mask PNG (`DrawingLibrary.maskBytes`) as a [Mask]; given a sprite PNG
+  /// (`DrawingLibrary.spriteBytes`, RGBA), its alpha channel.
+  Future<Mask> readMask(Uint8List png);
 }

@@ -116,13 +116,15 @@ class ReviewController extends ChangeNotifier {
       if (saved.isNotEmpty) {
         var key = 0;
         for (final figure in saved) {
-          final png = await _library.maskBytes(figure.id);
-          // A missing file: the figure is left out (and dropped on save).
-          if (png == null) continue;
+          // A missing mask file is rebuilt from the sprite's alpha. A figure that can't be
+          // read fails the load: leaving it out would delete it on save.
+          final png = await _library.maskBytes(figure.id) ??
+              await _library.spriteBytes(figure.id);
+          if (png == null) throw StateError('missing figure files');
           final mask = await _cutter.readMask(png);
           if (mask.width != figure.box.width ||
               mask.height != figure.box.height) {
-            continue;
+            throw StateError('figure mask of the wrong size');
           }
           figures.add(reviewFigureFromSaved(key++, figure, mask,
               drawingWidth: drawing.widthPx,
@@ -168,8 +170,10 @@ class ReviewController extends ChangeNotifier {
     _note = null;
     _changed();
     try {
-      // Keys from the next free one on; replaceAll moves past the last one used.
-      session.replaceAll(await _find(bytes, image, session.takeKey()));
+      // Keys from the next free one on; replaceAll moves past the last one used. Figures that
+      // match one already there keep its library id and role.
+      final fresh = await _find(bytes, image, session.takeKey());
+      session.replaceAll(carryOver(fresh, session.figures));
     } on Object {
       // Keep the figures as they were.
     }
