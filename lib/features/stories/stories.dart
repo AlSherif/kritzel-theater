@@ -10,3 +10,4 @@
 library;
 
 export 'domain/story.dart' show ScriptedStory, Story, StoryContent, StoryId;
+export 'presentation/try_on_stage_screen.dart' show TryOnStageScreen;

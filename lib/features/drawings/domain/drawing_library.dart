@@ -44,7 +44,8 @@ abstract interface class DrawingLibrary {
 
   /// Replaces the figures of [drawing] with [drafts], in this order. A draft with an id keeps
   /// that figure (it must belong to [drawing]); figures without a draft are deleted and removed
-  /// from every layout. Each box must lie inside the drawing.
+  /// from every layout. Each box must lie inside the drawing. Deletes the drawing's actor-free
+  /// versions ([WithoutActors]): its masks were rewritten.
   Future<List<Figure>> saveFigures(DrawingId drawing, List<FigureDraft> drafts);
 
   /// Figures, optionally only of one [drawing] and/or one [kind], in the order they were saved.
@@ -59,9 +60,15 @@ abstract interface class DrawingLibrary {
   Future<Uint8List?> maskBytes(FigureId id);
 
   /// Changes a figure's fields ([Figure.withChanges]). Making it a character removes it from
-  /// every layout. Throws an [ArgumentError] for an unknown id.
+  /// every layout. Changing whether it is an actor ([FigureKind.isActor]) deletes its drawing's
+  /// actor-free versions. Throws an [ArgumentError] for an unknown id.
   Future<Figure> updateFigure(FigureId id,
       {FigureKind? kind, String? name, bool? canSpeak, FigureFacing? facing});
+
+  /// Deletes the figure and its files and removes it from every layout; deleting an actor
+  /// ([FigureKind.isActor]) also deletes its drawing's actor-free versions. Unknown ids are
+  /// ignored.
+  Future<void> deleteFigure(FigureId id);
 
   // Scenery layouts.
 

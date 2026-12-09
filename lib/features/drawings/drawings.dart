@@ -9,6 +9,7 @@
 /// docs/modules/drawings.md.
 library;
 
+export 'domain/actor_free.dart' show ActorFreeBackdrops;
 export 'domain/drawing.dart'
     show Drawing, DrawingOrigin, Scanned, WithoutActors;
 export 'domain/drawing_library.dart' show DrawingLibrary;
@@ -24,6 +25,16 @@ export 'domain/figure.dart'
         normalizeName;
 export 'domain/ids.dart' show DrawingId, FigureId, LayoutId, newRandomId;
 export 'domain/mask.dart' show Candidate, Mask;
+export 'domain/stage_layout.dart'
+    show
+        DrawingStageBackdrop,
+        LayoutStageBackdrop,
+        OriginalSetupBackdrop,
+        SetupFigure,
+        StageBackdrop,
+        autoArrange,
+        StageFrame,
+        originalSetup;
 export 'domain/scenery_layout.dart'
     show
         GradientLayoutFill,
@@ -39,9 +50,12 @@ export 'domain/scan_ports.dart'
 export 'domain/segmenter.dart' show Segmenter, maxCandidates;
 export 'presentation/drawings_providers.dart'
     show
+        actorFreeBackdropsProvider,
         drawingLibraryProvider,
         paperScannerProvider,
         photoSourceProvider,
         segmenterProvider;
-export 'presentation/my_drawings_screen.dart' show MyDrawingsScreen;
+export 'presentation/drawing_thumbnail.dart' show DrawingThumbnail;
+export 'presentation/figure_sprite.dart' show FigureSprite;
+export 'presentation/library_screen.dart' show LibraryScreen, TryOnStage;
 export 'presentation/scan_screen.dart' show ScanScreen;

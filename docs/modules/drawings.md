@@ -10,10 +10,10 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T18:00:00Z }
 # drawings
 **Responsibility:** Turns a photo of a drawing into named, cut-out figures and keeps them as the family's figure library.
 **Owns data:** `drawings.sqlite` (drift, schema v1: drawings, figures with kind, name, can-speak, facing and box, scenery layouts) and `<app documents>/drawings/` (cropped drawings, thumbnails, sprite PNGs, masks) ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
-**Public interface:** `lib/features/drawings/drawings.dart`: the `DrawingLibrary` port (drawings, figures, scenery layouts, bytes, deletes, a `changes` stream) reached through `drawingLibraryProvider` (Riverpod); the domain types `Drawing` (`DrawingOrigin`: `Scanned`, `WithoutActors`), `Figure`, `FigureDraft`, `FigureKind` (character, prop, scenery), `FigureFacing`, `PixelBox`, `SceneryLayout`, `LayoutItem`, `LayoutFill`; the ids `DrawingId`, `FigureId`, `LayoutId` (`stories` maps them to `DrawingRef`/`FigureRef` with the same string, as `drawings` must not import `story_script`); the scan flow: `ScanScreen` and `MyDrawingsScreen` (opened by the app shell), the ports `PhotoSource`/`PickedPhoto` and `PaperScanner` with `photoSourceProvider` and `paperScannerProvider` (tests override them), `PaperCorners`, `PaperPoint`, `PaperDetection`; segmentation: the `Segmenter` port with `segmenterProvider`, `Candidate`, `Mask` and `maxCandidates`. The figure review (`FigureReviewScreen`) is internal: the scan summary and "My drawings" open it. The `.story` figure import comes with M5.
+**Public interface:** `lib/features/drawings/drawings.dart`: the `DrawingLibrary` port (drawings, figures, scenery layouts, bytes, deletes, a `changes` stream) reached through `drawingLibraryProvider` (Riverpod); the domain types `Drawing` (`DrawingOrigin`: `Scanned`, `WithoutActors`), `Figure`, `FigureDraft`, `FigureKind` (character, prop, scenery), `FigureFacing`, `PixelBox`, `SceneryLayout`, `LayoutItem`, `LayoutFill`; the ids `DrawingId`, `FigureId`, `LayoutId` (`stories` maps them to `DrawingRef`/`FigureRef` with the same string, as `drawings` must not import `story_script`); the scan flow: `ScanScreen` and `LibraryScreen` (opened by the app shell, which passes a `TryOnStage` callback so the library can open a show in `stories` without depending on it), the ports `PhotoSource`/`PickedPhoto` and `PaperScanner` with `photoSourceProvider` and `paperScannerProvider` (tests override them), `PaperCorners`, `PaperPoint`, `PaperDetection`; segmentation: the `Segmenter` port with `segmenterProvider`, `Candidate`, `Mask` and `maxCandidates`; backdrops: `ActorFreeBackdrops` (`actorFreeBackdropsProvider`), `StageBackdrop` (`DrawingStageBackdrop`, `LayoutStageBackdrop`, `OriginalSetupBackdrop`), `originalSetup` with `SetupFigure`, `autoArrange`, `StageFrame`; widgets `FigureSprite` and `DrawingThumbnail` for other modules' screens. The figure review (`FigureReviewScreen`) and the backdrop composer are internal: the scan summary and the library open them. The `.story` figure import comes with M5.
 **Depends on:** `ai_access` (naming figures, through its own `FigureNamer` port); device camera and photo picker (`image_picker`); OpenCV (`opencv_dart`, built from source, [ADR-0008](../architecture/adr/0008-opencv-from-source.md)).
 **Invariants:** masks always come from on-device CV, never from the LLM; only the cropped paper area is sent for naming, never the raw photo (Q7); the uncropped photo is never stored: it is read once and its temporary file deleted when its crop step ends; the family can edit every name and kind; a scanned drawing is never overwritten, and each figure keeps its box in the drawing's pixels plus its mask, so the original setup can always be rebuilt; only characters can speak; layouts hold only props and scenery.
-**Internal layout:** `domain/` ids, `Drawing`, `Figure` with the name and can-speak rules, `SceneryLayout` with its limits, the `DrawingLibrary` port, `PaperCorners` (ordering, convexity, inset fallback, quarter turns, straightened size) the scan ports in `scan_ports.dart`, `Mask` and `Candidate` (`mask.dart`), the `Segmenter` port, the review's mask rules (`mask_ops.dart`), pre-sort, `ReviewSession` with undo/redo (`review.dart`) and the `FigureCutter` port (`review_ports.dart`) (later: port `FigureNamer`); `data/` `DrawingsDatabase` (drift tables, generated `drawings_database.g.dart`, committed), `DrawingFiles`, `inspectDrawing` (size and thumbnail with the engine's codecs), `row_codec.dart` (rows ↔ domain, layout JSON), `DriftDrawingLibrary`, `PickerPhotoSource` (`image_picker`), `OpenCvPaper` (paper finding and straightening in `Isolate.run`), `OpenCvSegmenter` and `spriteFor` (segmentation and sprites in `Isolate.run`), `OpenCvFigureCutter` (working image, GrabCut, sprites and mask PNGs for the review, in `Isolate.run`) (later: AI namer on top of `ai_access`); `presentation/` the providers (also `figureCutterProvider`), `ScanScreen`, `CornerEditor`, `MyDrawingsScreen`, `DrawingThumbnail`, the review: `FigureReviewScreen`, `ReviewController`, `ReviewCanvas`, `RolesPanel`.
+**Internal layout:** `domain/` ids, `Drawing`, `Figure` with the name and can-speak rules, `SceneryLayout` with its limits, the `DrawingLibrary` port, `PaperCorners` (ordering, convexity, inset fallback, quarter turns, straightened size) the scan ports in `scan_ports.dart`, `Mask` and `Candidate` (`mask.dart`), the `Segmenter` port, the review's mask rules (`mask_ops.dart`), pre-sort, `ReviewSession` with undo/redo (`review.dart`), the `FigureCutter` port (`review_ports.dart`), the `ActorRemover` port and `ActorFreeBackdrops` (`actor_free.dart`), auto-arrange, original setup and `StageBackdrop` (`stage_layout.dart`) (later: port `FigureNamer`); `data/` `DrawingsDatabase` (drift tables, generated `drawings_database.g.dart`, committed), `DrawingFiles`, `inspectDrawing` (size and thumbnail with the engine's codecs), `row_codec.dart` (rows ↔ domain, layout JSON), `DriftDrawingLibrary`, `PickerPhotoSource` (`image_picker`), `OpenCvPaper` (paper finding and straightening in `Isolate.run`), `OpenCvSegmenter` and `spriteFor` (segmentation and sprites in `Isolate.run`), `OpenCvFigureCutter` (working image, GrabCut, sprites and mask PNGs for the review, in `Isolate.run`), `OpenCvActorRemover` (inpaint, in `Isolate.run`) (later: AI namer on top of `ai_access`); `presentation/` the providers (also `figureCutterProvider`, `actorRemoverProvider`), `ScanScreen`, `CornerEditor`, `LibraryScreen`, `BackdropComposerScreen` with `LayoutStage`, `DrawingThumbnail`, `FigureSprite`, the review: `FigureReviewScreen`, `ReviewController`, `ReviewCanvas`, `RolesPanel`.
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).
 
@@ -26,8 +26,9 @@ the flag (making one a character lets it speak again, like a new one); a layout 
 128-bit random hex strings from `Random.secure()`.
 
 `saveFigures(drawing, drafts)` replaces that drawing's figures in draft order; a draft with an id keeps that figure
-(and its creation time), the others are deleted with their files. Deleting a figure, or making it a character, removes
-it from every layout. Deleting a drawing deletes its figures and every `WithoutActors` drawing derived from it (with
+(and its creation time), the others are deleted with their files; `deleteFigure(id)` deletes one. Deleting a figure,
+or making it a character, removes it from every layout. Saving a drawing's figures, deleting one of its actors or
+changing whether a figure is an actor (character or prop) deletes the drawing's actor-free versions (see Backdrops). Deleting a drawing deletes its figures and every `WithoutActors` drawing derived from it (with
 their figures). `deleteAll()` empties the database and the folder. Every write emits on `changes`. Invalid input (an
 unknown id, a box outside its drawing, a character in a layout, bytes that are not a readable JPEG) throws an `ArgumentError`.
 
@@ -180,7 +181,7 @@ test fails above 10 s and reports the measured time.
 
 ## Reviewing figures
 After a scan session, "Find figures" on the summary opens the review of the session's drawings, one after another
-("Next" saves and goes on, the last "Save" closes it); "My drawings" opens one drawing's review. A drawing with saved
+("Next" saves and goes on, the last "Save" closes it); in the library, a drawing's "Cut out figures" opens its review. A drawing with saved
 figures loads them for editing (masks from their PNGs) instead of segmenting again; "find figures again" in the menu
 replaces them with fresh candidates (one undo step); a fresh figure that overlaps one already there by half or more
 (IoU) keeps its library id and role. A saved figure whose mask file is missing is rebuilt from its sprite's alpha; if
@@ -241,3 +242,39 @@ area → prop; else actor (can speak). AI suggestions replace it in M3.
 **Save** cuts every figure out at the drawing's size in one background isolate (`FigureCutter.cutOut`: box, RGBA sprite
 with the mask as alpha, 8-bit mask PNG) and replaces the drawing's figures through `DrawingLibrary.saveFigures`;
 figures loaded from the library keep their ids, removed ones are deleted. No image is logged.
+
+## Backdrops and the library screen
+The library screen (`LibraryScreen`, "My drawings" on the start screen) has three tabs: **Drawings** (scanned drawings;
+a tap offers "Cut out figures", "Backdrop without actors", "Try on stage", "Open as scene" and "Delete drawing"),
+**Figures** (every figure with a kind icon and its name) and **Backdrops** ("Compose a backdrop", the composed layouts,
+each drawing as a whole and its actor-free version). Deleting a drawing, a figure or a layout is behind the parent gate
+(`confirmByParent` in `lib/core`: hold a button for 2 s). Plan [backdrops-and-preview](../plans/backdrops-and-preview.md).
+
+- **Whole drawing:** any scanned drawing is a backdrop as it is.
+- **Actors removed:** `ActorFreeBackdrops.forDrawing(source)` paints the drawing's characters and props out
+  (`OpenCvActorRemover`: union of their masks dilated by 4 px, `inpaint` Telea with radius 5; holes above 3 % of the
+  sheet are blended toward the paper colour, the median of the pixels outside the mask, over a 12 px ramp from the
+  hole's edge) and stores the result as a `WithoutActors(source)` drawing. It is made on first request and reused;
+  the library deletes it whenever the source's actors may have changed (every `saveFigures`, deleting an actor, an
+  actor/non-actor kind change), so the next request makes a fresh one. It goes with its source.
+- **Composer:** pick background elements (scenery, optionally props: "Things too") from all drawings or one;
+  "Arrange" (`autoArrange`) sorts them by their height share of their sheet, tallest at the back, spreads them along a
+  ground line at y = 0.8 and scales them as tall on the stage as on their sheet, all shrunk together if the tallest
+  would exceed 80 % of the stage (at most 24 items, scales 0.1–3.0). Then drag to move, pinch to scale, tap to flip,
+  "To front"/"To back"/"Remove"; fill presets paper, sky, night, meadow, sand; preview in a 16:9 frame with the
+  theater's base figure height (35 %, ADR-0007). Saved as a `SceneryLayout`; layouts can use any subsets, and are
+  edited, renamed, duplicated and deleted from the Backdrops tab.
+- **Original setup:** `originalSetup(drawing, figures)` maps a drawing's characters and props to the stage: the drawing
+  is fitted like an image backdrop (contain, centred); a figure stands at the centre-bottom of its box through that fit,
+  its scale is its box height there relative to the base figure height, clamped to 0.1–3.0; scenery stays in the
+  backdrop and figures without a sprite file are skipped. Nothing new is stored: the setup is rebuilt each time.
+
+```mermaid
+flowchart LR
+  lib["LibraryScreen"] --> comp["BackdropComposerScreen"] --> layouts[("SceneryLayout")]
+  lib --> free["ActorFreeBackdrops"] --> remover["OpenCvActorRemover (inpaint)"]
+  free --> wa[("Drawing, WithoutActors")]
+  lib -- "TryOnStage(StageBackdrop), wired in lib/app" --> stories["stories: TryOnStageScreen"]
+  lib --> gate["lib/core: parent gate"]
+```
+

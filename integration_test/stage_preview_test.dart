@@ -1,0 +1,243 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:kritzel_theater/app/app.dart';
+import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/presentation/review_controller.dart';
+import 'package:kritzel_theater/features/drawings/presentation/review_screen.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../test/fixtures/drawings/synthetic.dart';
+import '../test/support/synthetic_photo.dart';
+import 'fixtures/real_photos.dart';
+
+/// The whole M2 loop on a real device with the real OpenCV, in English: the owner's real
+/// photo `girl-in-her-room.jpg` and a synthetic sheet (fox, owl, tree) are scanned; in the
+/// review the room's largest figure becomes the actor "Mia" and the next three background
+/// elements (the rest too), the sheet's fox and owl actors and its tree a background element.
+/// Two backdrops are composed from different subsets, the room gets an actor-free version, the
+/// room is opened as a scene with the fox added from the sheet, and each backdrop is tried on
+/// stage until the show ends. Screenshots `composer-en`, `actors-removed-en`,
+/// `original-setup-en`, `try-on-stage-en`.
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  bool shows(Finder finder) => finder.evaluate().isNotEmpty;
+
+  Future<void> takeScreenshot(WidgetTester tester, String name) async {
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot(name);
+  }
+
+  /// Waits for the background work (OpenCV in an isolate, database, files) to finish.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 600; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+      if (i >= 3 &&
+          !shows(find.byType(CircularProgressIndicator, skipOffstage: false))) {
+        break;
+      }
+    }
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapKey(WidgetTester tester, String key) async {
+    final finder = find.byKey(ValueKey(key));
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await settle(tester);
+  }
+
+  ReviewController controllerOf(WidgetTester tester) => tester
+      .state<FigureReviewScreenState>(find.byType(FigureReviewScreen))
+      .controller;
+
+  /// Plays the show on the theater screen to its end (never pumpAndSettle while it runs).
+  Future<void> playToEnd(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('tryPlay')));
+    final clock = Stopwatch()..start();
+    while (!shows(find.byKey(const ValueKey('replay')))) {
+      if (clock.elapsed > const Duration(minutes: 2)) fail('show not ended');
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.byType(TheaterScreen), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('close')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('scan, cut out, compose, remove actors, try on stage (en)',
+      (tester) async {
+    tester.platformDispatcher.localesTestValue = [const Locale('en')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final sheetPhoto = (await tester.runAsync(() async {
+      final sheet = (await separateSheets(width: 1000, height: 714)).first;
+      return (await syntheticPhoto(sheet: sheet.png)).jpeg;
+    }))!;
+    final root = await Directory.systemTemp.createTemp('stage_preview_test');
+    addTearDown(() => root.delete(recursive: true));
+    final library = DriftDrawingLibrary(
+        DrawingsDatabase(NativeDatabase.memory()),
+        DrawingFiles(() async => root));
+    addTearDown(library.close);
+    await binding.convertFlutterSurfaceToImage();
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        drawingLibraryProvider.overrideWithValue(library),
+        photoSourceProvider.overrideWithValue(_Source([
+          _Photo(realPhotos['girl-in-her-room']!),
+          _Photo(sheetPhoto),
+        ])),
+      ],
+      child: const KritzelTheaterApp(),
+    ));
+    await tester.pumpAndSettle();
+
+    // Scan both photos, then review the figures of each drawing.
+    await tapKey(tester, 'scanDrawing');
+    await tapKey(tester, 'scanPickPhotos');
+    await tapKey(tester, 'scanSave');
+    await tapKey(tester, 'scanSave');
+    await tapKey(tester, 'scanReviewFigures');
+    expect(find.byType(FigureReviewScreen), findsOneWidget);
+
+    // The room: the largest figure is the actor, the others background elements.
+    var controller = controllerOf(tester);
+    expect(controller.phase, ReviewPhase.editing);
+    final room = controller.drawing;
+    final byArea = [...controller.session!.figures]
+      ..sort((a, b) => b.mask.area.compareTo(a.mask.area));
+    expect(byArea.length, greaterThanOrEqualTo(4));
+    controller.setKind(byArea.first.key, FigureKind.character);
+    controller.setName(byArea.first.key, 'Mia');
+    for (final figure in byArea.skip(1)) {
+      controller.setKind(figure.key, FigureKind.scenery);
+    }
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'reviewSave');
+
+    // The sheet: fox and owl act, the tree is a background element (by position: the tree
+    // is the rightmost).
+    controller = controllerOf(tester);
+    final sheet = controller.drawing;
+    expect(sheet.id, isNot(room.id));
+    final byX = [...controller.session!.figures]
+      ..sort((a, b) => a.mask.bounds!.x.compareTo(b.mask.bounds!.x));
+    expect(byX, hasLength(3));
+    controller.setKind(byX[0].key, FigureKind.character);
+    controller.setName(byX[0].key, 'Fox');
+    controller.setKind(byX[1].key, FigureKind.character);
+    controller.setName(byX[1].key, 'Owl');
+    controller.setKind(byX[2].key, FigureKind.scenery);
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'reviewSave');
+    expect(find.byType(FigureReviewScreen), findsNothing);
+
+    final roomScenery =
+        await library.figures(drawing: room.id, kind: FigureKind.scenery);
+    final tree =
+        (await library.figures(drawing: sheet.id, kind: FigureKind.scenery))
+            .single;
+    final fox = (await library.figures(drawing: sheet.id))
+        .firstWhere((f) => f.name == 'Fox');
+    expect(roomScenery.length, greaterThanOrEqualTo(3));
+
+    // Back to the start screen, into the library.
+    while (!shows(find.byKey(const ValueKey('myDrawings')))) {
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+    await tapKey(tester, 'myDrawings');
+
+    // Two backdrops from different subsets.
+    await tapKey(tester, 'libraryTab-backdrops');
+    await tapKey(tester, 'composeBackdrop');
+    await tapKey(tester, 'composerElement-${roomScenery[0].id.value}');
+    await tapKey(tester, 'composerElement-${roomScenery[1].id.value}');
+    await tapKey(tester, 'composerArrange');
+    await tapKey(tester, 'fill-sky');
+    await takeScreenshot(tester, 'composer-en');
+    await tapKey(tester, 'composerSave');
+    await tapKey(tester, 'composeBackdrop');
+    await tapKey(tester, 'composerElement-${roomScenery[2].id.value}');
+    await tapKey(tester, 'composerElement-${tree.id.value}');
+    await tapKey(tester, 'composerArrange');
+    await tapKey(tester, 'fill-night');
+    await tapKey(tester, 'composerSave');
+    final layouts = await library.layouts();
+    expect(layouts, hasLength(2));
+
+    // The room without its actor.
+    await tapKey(tester, 'libraryTab-drawings');
+    await tapKey(tester, 'openDrawing-${room.id.value}');
+    await tapKey(tester, 'drawingRemoveActors');
+    final free = (await library.drawings())
+        .singleWhere((d) => d.origin == WithoutActors(room.id));
+    await tapKey(tester, 'libraryTab-backdrops');
+    expect(find.byKey(ValueKey('actorFree-${room.id.value}')), findsOneWidget);
+    await takeScreenshot(tester, 'actors-removed-en');
+
+    // The room as a scene, with the fox from the sheet.
+    await tapKey(tester, 'libraryTab-drawings');
+    await tapKey(tester, 'openDrawing-${room.id.value}');
+    await tapKey(tester, 'drawingOpenAsScene');
+    expect(find.byType(TryOnStageScreen), findsOneWidget);
+    await tapKey(tester, 'tryFigure-${fox.id.value}');
+    await takeScreenshot(tester, 'original-setup-en');
+    await playToEnd(tester);
+
+    // Each other backdrop with the fox.
+    var first = true;
+    for (final backdrop in [
+      for (final l in layouts) 'tryBackdrop-layout-${l.id.value}',
+      'tryBackdrop-drawing-${free.id.value}',
+    ]) {
+      await tapKey(tester, backdrop);
+      await tapKey(tester, 'tryFigure-${fox.id.value}');
+      if (first) await takeScreenshot(tester, 'try-on-stage-en');
+      first = false;
+      await playToEnd(tester);
+    }
+    expect(tester.takeException(), isNull);
+  });
+}
+
+class _Photo implements PickedPhoto {
+  _Photo(this.bytes);
+
+  final Uint8List bytes;
+
+  @override
+  Future<Uint8List> readBytes() async => bytes;
+
+  @override
+  Future<void> discard() async {}
+}
+
+class _Source implements PhotoSource {
+  _Source(this.photos);
+
+  final List<_Photo> photos;
+
+  @override
+  Future<PickedPhoto?> takePhoto() async => photos.first;
+
+  @override
+  Future<List<PickedPhoto>> pickPhotos(
+          {int limit = maxPhotosPerSession}) async =>
+      photos;
+}
