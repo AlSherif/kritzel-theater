@@ -707,9 +707,11 @@ void main() {
     expect(controller.session!.figure(key)!.kind, FigureKind.prop);
   });
 
-  testWidgets('"My drawings" opens a drawing review', (tester) async {
-    await pump(tester, const MyDrawingsScreen());
+  testWidgets('the library opens a drawing review', (tester) async {
+    await pump(tester, const LibraryScreen());
     await tester.tap(find.byKey(ValueKey('openDrawing-${drawing.id.value}')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('drawingReview')));
     await settle(tester);
     expect(find.byType(FigureReviewScreen), findsOneWidget);
     expect(controllerOf(tester).drawing.id, drawing.id);

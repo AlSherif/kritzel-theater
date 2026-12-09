@@ -10,10 +10,10 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T15:00:00Z }
 # stories
 **Responsibility:** writes, edits, keeps, shares and plays the family's stories. Owns `Story`: metadata for every kind (title, dates, language, cast figures, tags for search) plus a sealed `StoryContent`, in v1 only `ScriptedStory` ([ADR-0003](../architecture/adr/0003-story-model-first.md)).
 **Owns data:** `stories.sqlite` (stories and their metadata, scripts in the storage format) and `<app documents>/stories/` for attachments such as recorded lines ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
-**Public interface:** `lib/features/stories/stories.dart`: the Story model `Story`, `StoryId`, `StoryContent`, `ScriptedStory` (now); story list and story screens (new story, edit, play) from M4. The storage codec in `data/` is private.
+**Public interface:** `lib/features/stories/stories.dart`: the Story model `Story`, `StoryId`, `StoryContent`, `ScriptedStory` (now); `TryOnStageScreen` (M2, opened by the app shell and the library); story list and story screens (new story, edit, play) from M4. The storage codec in `data/` is private.
 **Depends on:** `story_script` (script model, validation), `drawings` (cast figures, sprites, `.story` import/export), `theater` (play), `ai_access` (only from the LLM adapter of its `ScriptAuthor` port); on-device speech-to-text and the share sheet.
 **Invariants:** loading checks the format only; script rules are checked at save (the store validates before it writes) and at play (`ValidScript`), so a story saved under older limits still loads and can be repaired ([ADR-0006](../architecture/adr/0006-story-storage-format.md)); the storage format is versioned and every older version has a migration; the family's own lines are kept word for word and the LLM only adds staging (Q10); a failed generation gets one repair round-trip, then a clear error.
-**Internal layout:** `domain/` `Story`, `StoryContent`, prompt and script-mode rules, repair loop, port `ScriptAuthor`; `data/` storage codec with migrations and JSON Schema per version, `.story` zip, LLM author (own LLM format, on top of `ai_access`), drift, speech-to-text; `presentation/` prompt screen with mic, editor, story list.
+**Internal layout:** `domain/` `Story`, `StoryContent`, prompt and script-mode rules, repair loop, port `ScriptAuthor`; `data/` storage codec with migrations and JSON Schema per version, `.story` zip, LLM author (own LLM format, on top of `ai_access`), drift, speech-to-text; `presentation/` `TryOnStageScreen`, `resolveBackdrop` and `LibraryTheaterImages` (now); prompt screen with mic, editor, story list (later). `domain/stage_preview.dart`: `buildPreviewScript` (now).
 
 ## Story model
 `Story` (`domain/story.dart`) holds id, title, language (BCP 47), `createdAt`/`updatedAt` (UTC once stored), tags and a
@@ -48,3 +48,21 @@ flowchart LR
 ```
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).
+
+## Try on stage
+The first `stories` screen (M2, nothing is saved): the family picks a backdrop (plain paper, a composed layout, a whole
+or actor-free drawing, or a drawing's original setup) and up to four figures from any drawings, then "Play" builds a
+script, checks it with `validateScript` and plays it in `TheaterScreen`. Plan
+[backdrops-and-preview](../plans/backdrops-and-preview.md).
+- `resolveBackdrop` turns the library's `StageBackdrop` into a scene backdrop: a drawing becomes an `ImageBackdrop`, a
+  layout a `CanvasBackdrop` (fill and items back to front; the front 12 items when there are more, item scales
+  clamped to 0.25–4.0, facing mirrored where the wanted side differs from the drawn one); an original setup becomes the
+  drawing's actor-free version (made if needed) with its characters and props in place.
+- `buildPreviewScript` (pure): curtain, a narrator line, figures in place start there (a 400 ms `ScaleStep` takes them
+  to their mapped size, as `Placement` has no scale; clamped to 0.5–2.0), the others enter from alternating sides;
+  each character says a localized hello with its name ("Hi, I'm {name}!", a fallback without a name) if it can speak,
+  otherwise it wiggles; an original setup's props only stand; all bounce together, the narrator ends, everyone exits.
+  The cast (characters plus an original setup's props) is at most `ScriptLimits.maxCharacters` (4).
+- `LibraryTheaterImages` implements the theater's `TheaterImages` on the `DrawingLibrary`: `FigureRef(id)` /
+  `DrawingRef(id)` name `FigureId(id)` / `DrawingId(id)`; missing files read as null (the theater shows placeholders).
+

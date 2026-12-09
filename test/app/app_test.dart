@@ -123,7 +123,19 @@ void main() {
             isFalse);
       }
 
+      // Behind the parent gate: a short press does nothing, holding 2 s opens them.
       await tester.tap(button);
+      await tester.pumpAndSettle();
+      final hold = find.byKey(const ValueKey('parentGateHold'));
+      expect(hold, findsOneWidget);
+      await tester.tap(hold);
+      await tester.pumpAndSettle();
+      expect(find.byType(VoiceSettingsScreen), findsNothing);
+      final gesture = await tester.startGesture(tester.getCenter(hold));
+      for (var i = 0; i < 22; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await gesture.up();
       await tester.pumpAndSettle();
       expect(find.byType(VoiceSettingsScreen), findsOneWidget);
       // No voices: only "Automatic" per language.
