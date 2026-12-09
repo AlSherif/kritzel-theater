@@ -11,7 +11,11 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/domain/review.dart';
+import 'package:kritzel_theater/features/drawings/domain/review_ports.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
+import 'package:kritzel_theater/features/drawings/presentation/review_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A 1×1 transparent PNG.
@@ -84,6 +88,28 @@ class _FakeScanner implements PaperScanner {
   }
 }
 
+/// The review after a scan finds nothing here; its own tests are in review_screen_test.dart.
+class _NoFigures implements Segmenter, FigureCutter {
+  @override
+  Future<List<Candidate>> segment(Uint8List drawingJpeg) async => const [];
+
+  @override
+  Future<ReviewImage> prepare(Uint8List drawing,
+          {int maxLongSide = reviewLongSide}) async =>
+      ReviewImage(width: 30, height: 20, bytes: drawing);
+
+  @override
+  Future<Mask> refineEdge(ReviewImage image, Mask mask) async => mask;
+
+  @override
+  Future<List<FigureCut?>> cutOut(
+          Uint8List drawing, List<Mask> workMasks) async =>
+      [for (final _ in workMasks) null];
+
+  @override
+  Future<Mask> readMask(Uint8List maskPng) async => throw UnimplementedError();
+}
+
 const _sizes = [
   (Size(390, 844), 'phone portrait'),
   (Size(844, 390), 'phone landscape'),
@@ -131,6 +157,8 @@ void main() {
         drawingLibraryProvider.overrideWithValue(library),
         paperScannerProvider.overrideWithValue(scanner),
         photoSourceProvider.overrideWithValue(_FakeSource(photos)),
+        segmenterProvider.overrideWithValue(_NoFigures()),
+        figureCutterProvider.overrideWithValue(_NoFigures()),
       ],
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -203,6 +231,19 @@ void main() {
     await settle(tester);
     expect(find.text('1 drawing saved'), findsOneWidget);
     expect(photo.discarded, 1);
+
+    // The session goes on into the figure review of the saved drawing.
+    await tester.tap(find.byKey(const ValueKey('scanReviewFigures')));
+    // The route transition needs time to pass, the review's loading real I/O.
+    for (var i = 0; i < 20; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pumpAndSettle();
+    expect(find.byType(ScanScreen), findsNothing);
+    expect(find.byType(FigureReviewScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('reviewHint')), findsOneWidget);
   });
 
   testWidgets('dragging a corner moves it; a non-convex quad is refused',

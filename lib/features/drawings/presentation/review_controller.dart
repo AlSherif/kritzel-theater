@@ -1,0 +1,347 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter/foundation.dart';
+
+import '../domain/drawing.dart';
+import '../domain/drawing_library.dart';
+import '../domain/figure.dart';
+import '../domain/mask_ops.dart';
+import '../domain/review.dart';
+import '../domain/review_ports.dart';
+import '../domain/segmenter.dart';
+
+/// The review's tools; one is active at a time.
+enum ReviewTool {
+  select,
+  cut,
+  brushAdd,
+  brushErase,
+  lassoAdd,
+  lassoSubtract,
+  lassoNew;
+
+  bool get isBrush => this == brushAdd || this == brushErase;
+  bool get isLasso =>
+      this == lassoAdd || this == lassoSubtract || this == lassoNew;
+}
+
+/// Brush sizes: radius on the screen in logical pixels (so zooming in gives finer strokes).
+enum BrushSize {
+  small(6),
+  medium(14),
+  large(28);
+
+  const BrushSize(this.screenRadius);
+  final double screenRadius;
+}
+
+enum ReviewPhase { loading, editing, busy, failed }
+
+/// What the hint line says besides the tool's own hint.
+enum ReviewNote {
+  selectOne,
+  selectTwo,
+  cutMissed,
+  noChange,
+  saveFailed,
+}
+
+/// The state of the review of one drawing: loading (saved figures, or segmentation), the
+/// [ReviewSession] with the active tool, "refine edge" and save. The editing rules live in the
+/// domain session; this adds the ports and the screen state.
+class ReviewController extends ChangeNotifier {
+  ReviewController({
+    required this.drawing,
+    required DrawingLibrary library,
+    required Segmenter segmenter,
+    required FigureCutter cutter,
+  })  : _library = library,
+        _segmenter = segmenter,
+        _cutter = cutter;
+
+  final Drawing drawing;
+  final DrawingLibrary _library;
+  final Segmenter _segmenter;
+  final FigureCutter _cutter;
+
+  ReviewPhase _phase = ReviewPhase.loading;
+  ReviewPhase get phase => _phase;
+
+  Uint8List? _drawingBytes;
+
+  /// The drawing as stored (shown under the outlines).
+  Uint8List? get drawingBytes => _drawingBytes;
+
+  ReviewImage? _image;
+
+  /// The working image; masks have its size.
+  ReviewImage? get image => _image;
+
+  ReviewSession? _session;
+  ReviewSession? get session => _session;
+
+  ReviewTool _tool = ReviewTool.select;
+  ReviewTool get tool => _tool;
+
+  BrushSize _brushSize = BrushSize.medium;
+  BrushSize get brushSize => _brushSize;
+
+  ReviewNote? _note;
+
+  /// The result of the last action worth a hint; cleared by the next action.
+  ReviewNote? get note => _note;
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  void _changed() {
+    if (!_disposed) notifyListeners();
+  }
+
+  /// Loads the drawing and its saved figures, or finds figures if none are saved.
+  Future<void> load() async {
+    _phase = ReviewPhase.loading;
+    _changed();
+    try {
+      final bytes = await _library.drawingBytes(drawing.id);
+      if (bytes == null) throw StateError('missing drawing file');
+      final image = await _cutter.prepare(bytes);
+      final saved = await _library.figures(drawing: drawing.id);
+      final figures = <ReviewFigure>[];
+      if (saved.isNotEmpty) {
+        var key = 0;
+        for (final figure in saved) {
+          // A missing mask file is rebuilt from the sprite's alpha. A figure that can't be
+          // read fails the load: leaving it out would delete it on save.
+          final png = await _library.maskBytes(figure.id) ??
+              await _library.spriteBytes(figure.id);
+          if (png == null) throw StateError('missing figure files');
+          final mask = await _cutter.readMask(png);
+          if (mask.width != figure.box.width ||
+              mask.height != figure.box.height) {
+            throw StateError('figure mask of the wrong size');
+          }
+          figures.add(reviewFigureFromSaved(key++, figure, mask,
+              drawingWidth: drawing.widthPx,
+              drawingHeight: drawing.heightPx,
+              width: image.width,
+              height: image.height));
+        }
+      } else {
+        figures.addAll(await _find(bytes, image, 0));
+      }
+      _drawingBytes = bytes;
+      _image = image;
+      _session = ReviewSession(figures);
+      _phase = ReviewPhase.editing;
+    } on Object {
+      // No details are logged: they could describe the family's drawing.
+      _phase = ReviewPhase.failed;
+    }
+    _changed();
+  }
+
+  Future<List<ReviewFigure>> _find(
+      Uint8List bytes, ReviewImage image, int firstKey) async {
+    final candidates = await _segmenter.segment(bytes);
+    return figuresFromCandidates(candidates,
+        drawingWidth: drawing.widthPx,
+        drawingHeight: drawing.heightPx,
+        width: image.width,
+        height: image.height,
+        firstKey: firstKey);
+  }
+
+  /// "Find figures again": replaces every figure with fresh candidates (one undo step).
+  Future<void> findAgain() async {
+    final session = _session, bytes = _drawingBytes, image = _image;
+    if (_phase != ReviewPhase.editing ||
+        session == null ||
+        bytes == null ||
+        image == null) {
+      return;
+    }
+    _phase = ReviewPhase.busy;
+    _note = null;
+    _changed();
+    try {
+      // Keys from the next free one on; replaceAll moves past the last one used. Figures that
+      // match one already there keep its library id and role.
+      final fresh = await _find(bytes, image, session.takeKey());
+      session.replaceAll(carryOver(fresh, session.figures));
+    } on Object {
+      // Keep the figures as they were.
+    }
+    _phase = ReviewPhase.editing;
+    _changed();
+  }
+
+  void setTool(ReviewTool tool) {
+    _tool = tool;
+    _note = null;
+    _changed();
+  }
+
+  void setBrushSize(BrushSize size) {
+    _brushSize = size;
+    _changed();
+  }
+
+  bool get _editing => _phase == ReviewPhase.editing && _session != null;
+
+  /// A tap at ([x], [y]) in working pixels: with the select tool, selects or deselects the
+  /// figure there (nothing there: clears the selection).
+  void tapAt(double x, double y) {
+    final session = _session;
+    if (!_editing || session == null) return;
+    final figure = session.figureAt(x.floor(), y.floor());
+    if (figure == null) {
+      session.selectOnly(null);
+    } else {
+      session.toggle(figure.key);
+    }
+    _note = null;
+    _changed();
+  }
+
+  /// A finished stroke of the active tool, in working pixels. [pixelsPerScreenPoint] converts
+  /// the brush's screen radius to working pixels (it shrinks as the family zooms in).
+  void stroke(List<MaskPoint> points, {required double pixelsPerScreenPoint}) {
+    final session = _session, image = _image;
+    if (!_editing || session == null || image == null || points.isEmpty) {
+      return;
+    }
+    final radius = _brushSize.screenRadius * pixelsPerScreenPoint;
+    final miss = switch (_tool) {
+      ReviewTool.select => null,
+      ReviewTool.cut => session.cut(points),
+      ReviewTool.brushAdd => session.brush(points, radius, add: true),
+      ReviewTool.brushErase => session.brush(points, radius, add: false),
+      ReviewTool.lassoAdd => session.lasso(points, add: true),
+      ReviewTool.lassoSubtract => session.lasso(points, add: false),
+      ReviewTool.lassoNew =>
+        session.lassoNew(points, width: image.width, height: image.height),
+    };
+    _note = _noteOf(miss);
+    _changed();
+  }
+
+  ReviewNote? _noteOf(ReviewMiss? miss) => switch (miss) {
+        null => null,
+        ReviewMiss.selectOne => ReviewNote.selectOne,
+        ReviewMiss.selectTwo => ReviewNote.selectTwo,
+        ReviewMiss.cutMissed => ReviewNote.cutMissed,
+        ReviewMiss.noChange => ReviewNote.noChange,
+      };
+
+  void merge() => _act((s) => s.merge());
+
+  void delete() => _act((s) => s.delete());
+
+  void undo() => _act((s) {
+        s.undo();
+        return null;
+      });
+
+  void redo() => _act((s) {
+        s.redo();
+        return null;
+      });
+
+  void _act(ReviewMiss? Function(ReviewSession) action) {
+    final session = _session;
+    if (!_editing || session == null) return;
+    _note = _noteOf(action(session));
+    _changed();
+  }
+
+  /// "Refine edge" on the selected figure (GrabCut, one undo step).
+  Future<void> refine() async {
+    final session = _session, image = _image;
+    if (!_editing || session == null || image == null) return;
+    final target = session.selectedFigure;
+    if (target == null) {
+      _note = ReviewNote.selectOne;
+      _changed();
+      return;
+    }
+    _phase = ReviewPhase.busy;
+    _note = null;
+    _changed();
+    try {
+      final refined = await _cutter.refineEdge(image, target.mask);
+      _note = _noteOf(session.replaceMask(target.key, refined));
+    } on Object {
+      _note = ReviewNote.noChange;
+    }
+    _phase = ReviewPhase.editing;
+    _changed();
+  }
+
+  // Roles of the selected figure.
+
+  void setKind(int key, FigureKind kind) => _act((s) {
+        s.setKind(key, kind);
+        return null;
+      });
+
+  void setCanSpeak(int key, bool canSpeak) => _act((s) {
+        s.setCanSpeak(key, canSpeak);
+        return null;
+      });
+
+  void setName(int key, String name) => _act((s) {
+        s.setName(key, name);
+        return null;
+      });
+
+  void setFacing(int key, FigureFacing facing) => _act((s) {
+        s.setFacing(key, facing);
+        return null;
+      });
+
+  /// Saves every figure to the library (sprites and masks at the drawing's size, roles).
+  /// Returns whether it worked.
+  Future<bool> save() async {
+    final session = _session, bytes = _drawingBytes;
+    if (!_editing || session == null || bytes == null) return false;
+    _phase = ReviewPhase.busy;
+    _note = null;
+    _changed();
+    try {
+      final figures = session.figures;
+      final cuts =
+          await _cutter.cutOut(bytes, [for (final f in figures) f.mask]);
+      final drafts = [
+        for (var i = 0; i < figures.length; i++)
+          if (cuts[i] case final cut?)
+            FigureDraft(
+              id: figures[i].savedId,
+              spritePng: cut.spritePng,
+              maskPng: cut.maskPng,
+              box: cut.box,
+              kind: figures[i].kind,
+              name: normalizeName(figures[i].name),
+              canSpeak: figures[i].kind == FigureKind.character
+                  ? figures[i].canSpeak
+                  : null,
+              facing: figures[i].facing,
+            ),
+      ];
+      await _library.saveFigures(drawing.id, drafts);
+      _phase = ReviewPhase.editing;
+      _changed();
+      return true;
+    } on Object {
+      _phase = ReviewPhase.editing;
+      _note = ReviewNote.saveFailed;
+      _changed();
+      return false;
+    }
+  }
+}

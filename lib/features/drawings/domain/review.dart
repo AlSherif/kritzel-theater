@@ -1,0 +1,569 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'figure.dart';
+import 'ids.dart';
+import 'mask.dart';
+import 'mask_ops.dart';
+
+/// Long side of the review's working resolution: masks are edited at this size and scaled up to
+/// the drawing's size on save.
+const reviewLongSide = 1024;
+
+/// Undo keeps at least this many steps.
+const reviewUndoSteps = 50;
+
+/// Offline pre-sort thresholds (shares of the drawing).
+abstract final class PresortRules {
+  /// Taller than this → background element.
+  static const sceneryHeight = 0.6;
+
+  /// Wider than this → background element.
+  static const sceneryWidth = 0.7;
+
+  /// Touching the bottom edge (within [bottomTolerance] of the height) and at least this wide →
+  /// background element (ground, a hill).
+  static const groundWidth = 1 / 3;
+  static const bottomTolerance = 0.01;
+
+  /// Smaller in area than this → prop.
+  static const propArea = 0.02;
+}
+
+/// The offline guess of a figure's kind from its size and position in a [drawingWidth] ×
+/// [drawingHeight] drawing (any scale): big, wide or ground-like → background element, small →
+/// prop, else actor. Marked "suggested" until the family touches it; AI suggestions replace it
+/// in M3.
+FigureKind suggestKind({
+  required PixelBox box,
+  required int area,
+  required int drawingWidth,
+  required int drawingHeight,
+}) {
+  final touchesBottom =
+      box.y + box.height >= drawingHeight * (1 - PresortRules.bottomTolerance);
+  if (box.height > drawingHeight * PresortRules.sceneryHeight ||
+      box.width > drawingWidth * PresortRules.sceneryWidth ||
+      (touchesBottom && box.width >= drawingWidth * PresortRules.groundWidth)) {
+    return FigureKind.scenery;
+  }
+  if (area < drawingWidth * drawingHeight * PresortRules.propArea) {
+    return FigureKind.prop;
+  }
+  return FigureKind.character;
+}
+
+/// One figure in the review: its mask over the whole drawing at working resolution and its
+/// role. Immutable; every edit makes a new one.
+final class ReviewFigure {
+  ReviewFigure({
+    required this.key,
+    this.savedId,
+    required this.mask,
+    required this.kind,
+    this.kindSuggested = false,
+    this.canSpeak = true,
+    this.name = '',
+    this.facing = FigureFacing.right,
+    this.fromSplit = false,
+  });
+
+  /// A new figure with the pre-sorted kind ([suggestKind], marked suggested).
+  factory ReviewFigure.suggested(int key, Mask mask, {bool fromSplit = false}) {
+    final box = mask.bounds;
+    final kind = box == null
+        ? FigureKind.character
+        : suggestKind(
+            box: box,
+            area: mask.area,
+            drawingWidth: mask.width,
+            drawingHeight: mask.height);
+    return ReviewFigure(
+        key: key,
+        mask: mask,
+        kind: kind,
+        kindSuggested: true,
+        fromSplit: fromSplit);
+  }
+
+  /// Unique within a review session (masks change, the key stays).
+  final int key;
+
+  /// The library figure it was loaded from (kept on save), or null for a new one.
+  final FigureId? savedId;
+
+  final Mask mask;
+
+  /// [mask]'s area, computed once (taps and sorting use it often).
+  late final int area = mask.area;
+
+  final FigureKind kind;
+
+  /// Whether [kind] is still the offline guess (the family hasn't chosen yet).
+  final bool kindSuggested;
+
+  /// The family's choice; it only counts for characters ([speaks]).
+  final bool canSpeak;
+
+  /// As typed; normalized ([normalizeName]) on save.
+  final String name;
+
+  final FigureFacing facing;
+
+  /// Whether it came from an automatic split and wasn't edited since ("check the cut").
+  final bool fromSplit;
+
+  /// Whether it can speak by the domain rule (characters only).
+  bool get speaks => normalizeCanSpeak(kind, canSpeak);
+
+  ReviewFigure copyWith({
+    Mask? mask,
+    FigureKind? kind,
+    bool? kindSuggested,
+    bool? canSpeak,
+    String? name,
+    FigureFacing? facing,
+    bool? fromSplit,
+  }) =>
+      ReviewFigure(
+        key: key,
+        savedId: savedId,
+        mask: mask ?? this.mask,
+        kind: kind ?? this.kind,
+        kindSuggested: kindSuggested ?? this.kindSuggested,
+        canSpeak: canSpeak ?? this.canSpeak,
+        name: name ?? this.name,
+        facing: facing ?? this.facing,
+        fromSplit: fromSplit ?? this.fromSplit,
+      );
+}
+
+/// A list of states with undo and redo; keeps the newest [limit] steps.
+final class ReviewHistory<T> {
+  ReviewHistory(T initial, {this.limit = reviewUndoSteps})
+      : _states = [initial];
+
+  final int limit;
+  final List<T> _states;
+  int _index = 0;
+
+  T get current => _states[_index];
+  bool get canUndo => _index > 0;
+  bool get canRedo => _index < _states.length - 1;
+
+  /// Adds [state] after the current one; drops the redo steps and the oldest beyond [limit].
+  void push(T state) {
+    _states.removeRange(_index + 1, _states.length);
+    _states.add(state);
+    if (_states.length > limit + 1) _states.removeAt(0);
+    _index = _states.length - 1;
+  }
+
+  /// Replaces the current state (to fold a run of small edits into one step).
+  void replace(T state) {
+    _states[_index] = state;
+    _states.removeRange(_index + 1, _states.length);
+  }
+
+  void undo() {
+    if (canUndo) _index--;
+  }
+
+  void redo() {
+    if (canRedo) _index++;
+  }
+}
+
+/// Why an edit did nothing (the review shows a hint).
+enum ReviewMiss {
+  /// The tool needs exactly one selected figure.
+  selectOne,
+
+  /// Merging needs two or more selected figures.
+  selectTwo,
+
+  /// The cut line doesn't divide a figure.
+  cutMissed,
+
+  /// The edit left the mask as it was, or would leave it empty.
+  noChange,
+}
+
+/// The review of one drawing's figures: the editing rules (merge, cut, brush, lasso, delete,
+/// roles) with undo and redo. Pure Dart; the screen's controller adds loading, GrabCut and save.
+///
+/// The selection is not part of the history; after an undo it keeps only figures that exist.
+final class ReviewSession {
+  ReviewSession(List<ReviewFigure> figures)
+      : _history = ReviewHistory(List.unmodifiable(_largestFirst(figures))),
+        _nextKey = figures.fold(0, (k, f) => f.key >= k ? f.key + 1 : k);
+
+  /// Figures from the segmenter's [candidates] (in a [drawingWidth] × [drawingHeight] drawing),
+  /// placed at the working size [width] × [height] and pre-sorted.
+  factory ReviewSession.fromCandidates(
+    List<Candidate> candidates, {
+    required int drawingWidth,
+    required int drawingHeight,
+    required int width,
+    required int height,
+  }) =>
+      ReviewSession(figuresFromCandidates(candidates,
+          drawingWidth: drawingWidth,
+          drawingHeight: drawingHeight,
+          width: width,
+          height: height));
+
+  final ReviewHistory<List<ReviewFigure>> _history;
+  int _nextKey;
+  Set<int> _selected = {};
+
+  /// The figure whose name was edited last, so a run of typing is one undo step.
+  int? _namingKey;
+
+  /// Largest first (smaller figures are drawn on top and win taps).
+  List<ReviewFigure> get figures => _history.current;
+
+  Set<int> get selected => Set.unmodifiable(_selected);
+
+  bool get canUndo => _history.canUndo;
+  bool get canRedo => _history.canRedo;
+
+  ReviewFigure? figure(int key) {
+    for (final f in figures) {
+      if (f.key == key) return f;
+    }
+    return null;
+  }
+
+  /// The single selected figure, or null if none or several are selected.
+  ReviewFigure? get selectedFigure =>
+      _selected.length == 1 ? figure(_selected.single) : null;
+
+  /// The figure under pixel ([x], [y]): the smallest one there, or null.
+  ReviewFigure? figureAt(int x, int y) {
+    ReviewFigure? best;
+    var bestArea = 0;
+    for (final f in figures) {
+      if (!f.mask.isSet(x, y)) continue;
+      final area = f.area;
+      if (best == null || area < bestArea) {
+        best = f;
+        bestArea = area;
+      }
+    }
+    return best;
+  }
+
+  /// Selects or deselects [key].
+  void toggle(int key) {
+    if (figure(key) == null) return;
+    _selected = {..._selected};
+    if (!_selected.remove(key)) _selected.add(key);
+  }
+
+  /// Selects only [key] (null: nothing).
+  void selectOnly(int? key) {
+    _selected = key == null || figure(key) == null ? {} : {key};
+  }
+
+  void _commit(List<ReviewFigure> figures) {
+    _history.push(List.unmodifiable(_largestFirst(figures)));
+    _namingKey = null;
+    _keepSelection();
+  }
+
+  void _keepSelection() {
+    _selected = {
+      for (final key in _selected)
+        if (figure(key) != null) key
+    };
+  }
+
+  /// Merges the selected figures (two or more) into one: the largest keeps its role and
+  /// library id; the others are gone.
+  ReviewMiss? merge() {
+    if (_selected.length < 2) return ReviewMiss.selectTwo;
+    final chosen = [
+      for (final f in figures)
+        if (_selected.contains(f.key)) f
+    ];
+    final keeper = chosen.first; // largest first
+    var mask = keeper.mask;
+    for (final f in chosen.skip(1)) {
+      mask = mask.union(f.mask);
+    }
+    _commit([
+      for (final f in figures)
+        if (f.key == keeper.key)
+          f.copyWith(mask: mask, fromSplit: false)
+        else if (!_selected.contains(f.key))
+          f,
+    ]);
+    _selected = {keeper.key};
+    return null;
+  }
+
+  /// Cuts a figure along [line] ([MaskOps.cutAlong]): the selected one, or with no single
+  /// selection the one the line covers most. The largest part keeps the figure's role and
+  /// library id; the others are new figures with the same kind. Selects the parts.
+  ReviewMiss? cut(List<MaskPoint> line) {
+    final target = selectedFigure ?? _figureUnder(line);
+    if (target == null) return ReviewMiss.cutMissed;
+    final parts = target.mask.cutAlong(line);
+    if (parts == null) return ReviewMiss.cutMissed;
+    final newFigures = [
+      for (final part in parts.skip(1))
+        ReviewFigure(
+          key: _nextKey++,
+          mask: part,
+          kind: target.kind,
+          kindSuggested: target.kindSuggested,
+          canSpeak: target.canSpeak,
+          facing: target.facing,
+        ),
+    ];
+    _commit([
+      for (final f in figures)
+        if (f.key == target.key)
+          f.copyWith(mask: parts.first, fromSplit: false)
+        else
+          f,
+      ...newFigures,
+    ]);
+    _selected = {target.key, for (final f in newFigures) f.key};
+    return null;
+  }
+
+  ReviewFigure? _figureUnder(List<MaskPoint> line) {
+    if (figures.isEmpty || line.isEmpty) return null;
+    final width = figures.first.mask.width, height = figures.first.mask.height;
+    final stroke = strokeMask(width, height, line, cutHalfWidth);
+    ReviewFigure? best;
+    var bestOverlap = 0;
+    for (final f in figures) {
+      final overlap = f.mask.overlap(stroke);
+      if (overlap > bestOverlap) {
+        best = f;
+        bestOverlap = overlap;
+      }
+    }
+    return best;
+  }
+
+  /// Paints ([add]) or erases along [line] with [radius] on the selected figure. Erasing a
+  /// figure away deletes it.
+  ReviewMiss? brush(List<MaskPoint> line, double radius, {required bool add}) {
+    final target = selectedFigure;
+    if (target == null) return ReviewMiss.selectOne;
+    final stroke =
+        strokeMask(target.mask.width, target.mask.height, line, radius);
+    return _edit(
+        target, add ? target.mask.union(stroke) : target.mask.subtract(stroke));
+  }
+
+  /// Adds ([add]) or takes away the area inside [polygon] on the selected figure.
+  ReviewMiss? lasso(List<MaskPoint> polygon, {required bool add}) {
+    final target = selectedFigure;
+    if (target == null) return ReviewMiss.selectOne;
+    final area = polygonMask(target.mask.width, target.mask.height, polygon);
+    return _edit(
+        target, add ? target.mask.union(area) : target.mask.subtract(area));
+  }
+
+  /// A new figure from the area inside [polygon] (in a [width] × [height] working image),
+  /// pre-sorted and selected.
+  ReviewMiss? lassoNew(List<MaskPoint> polygon,
+      {required int width, required int height}) {
+    final mask = polygonMask(width, height, polygon);
+    if (mask.isEmpty) return ReviewMiss.noChange;
+    final added = ReviewFigure.suggested(_nextKey++, mask);
+    _commit([...figures, added]);
+    _selected = {added.key};
+    return null;
+  }
+
+  /// Replaces the selected figure's mask (e.g. after "refine edge").
+  ReviewMiss? replaceMask(int key, Mask mask) {
+    final target = figure(key);
+    if (target == null) return ReviewMiss.selectOne;
+    if (mask.isEmpty) return ReviewMiss.noChange;
+    return _edit(target, mask);
+  }
+
+  ReviewMiss? _edit(ReviewFigure target, Mask mask) {
+    if (mask.samePixels(target.mask)) return ReviewMiss.noChange;
+    if (mask.isEmpty) {
+      _commit([
+        for (final f in figures)
+          if (f.key != target.key) f
+      ]);
+      return null;
+    }
+    _commit([
+      for (final f in figures)
+        f.key == target.key ? f.copyWith(mask: mask, fromSplit: false) : f,
+    ]);
+    return null;
+  }
+
+  /// Removes the selected figures from the review (the library changes only on save).
+  ReviewMiss? delete() {
+    if (_selected.isEmpty) return ReviewMiss.selectOne;
+    _commit([
+      for (final f in figures)
+        if (!_selected.contains(f.key)) f
+    ]);
+    return null;
+  }
+
+  /// Replaces every figure (e.g. "find figures again"); one undo step.
+  void replaceAll(List<ReviewFigure> figures) {
+    _nextKey = figures.fold(_nextKey, (k, f) => f.key >= k ? f.key + 1 : k);
+    _commit(figures);
+    _selected = {};
+  }
+
+  /// The next free figure key (for figures made outside the session).
+  int takeKey() => _nextKey++;
+
+  // Roles.
+
+  void setKind(int key, FigureKind kind) =>
+      _role(key, (f) => f.copyWith(kind: kind, kindSuggested: false));
+
+  void setCanSpeak(int key, bool canSpeak) =>
+      _role(key, (f) => f.copyWith(canSpeak: canSpeak, kindSuggested: false));
+
+  void setFacing(int key, FigureFacing facing) =>
+      _role(key, (f) => f.copyWith(facing: facing));
+
+  /// Sets the name as typed; consecutive edits of one figure's name are one undo step.
+  void setName(int key, String name) {
+    final target = figure(key);
+    if (target == null || target.name == name) return;
+    final updated = [
+      for (final f in figures) f.key == key ? f.copyWith(name: name) : f,
+    ];
+    if (_namingKey == key) {
+      _history.replace(List.unmodifiable(updated));
+    } else {
+      _commit(updated);
+    }
+    _namingKey = key;
+  }
+
+  void _role(int key, ReviewFigure Function(ReviewFigure) change) {
+    final target = figure(key);
+    if (target == null) return;
+    _commit([
+      for (final f in figures) f.key == key ? change(f) : f,
+    ]);
+  }
+
+  void undo() {
+    _history.undo();
+    _namingKey = null;
+    _keepSelection();
+  }
+
+  void redo() {
+    _history.redo();
+    _namingKey = null;
+    _keepSelection();
+  }
+}
+
+List<ReviewFigure> _largestFirst(List<ReviewFigure> figures) =>
+    [...figures]..sort((a, b) => b.area.compareTo(a.area));
+
+/// Two masks count as the same figure from this overlap (intersection over union) on.
+const sameFigureOverlap = 0.5;
+
+/// [fresh] figures (e.g. found again) with the library id and role of the [previous] figure
+/// each one matches (overlap ≥ [sameFigureOverlap], best matches first, each used once), so
+/// finding figures again doesn't lose saved figures or chosen roles. Unmatched fresh figures
+/// stay as they are.
+List<ReviewFigure> carryOver(
+    List<ReviewFigure> fresh, List<ReviewFigure> previous) {
+  final pairs = <(double, int, int)>[];
+  for (var i = 0; i < fresh.length; i++) {
+    for (var j = 0; j < previous.length; j++) {
+      final both = fresh[i].mask.overlap(previous[j].mask);
+      if (both == 0) continue;
+      final iou = both / (fresh[i].area + previous[j].area - both);
+      if (iou >= sameFigureOverlap) pairs.add((iou, i, j));
+    }
+  }
+  pairs.sort((a, b) => b.$1.compareTo(a.$1));
+  final match = <int, ReviewFigure>{};
+  final used = <int>{};
+  for (final (_, i, j) in pairs) {
+    if (match.containsKey(i) || used.contains(j)) continue;
+    match[i] = previous[j];
+    used.add(j);
+  }
+  return [
+    for (var i = 0; i < fresh.length; i++)
+      if (match[i] case final old?)
+        ReviewFigure(
+          key: fresh[i].key,
+          savedId: old.savedId,
+          mask: fresh[i].mask,
+          kind: old.kind,
+          kindSuggested: old.kindSuggested,
+          canSpeak: old.canSpeak,
+          name: old.name,
+          facing: old.facing,
+          fromSplit: fresh[i].fromSplit,
+        )
+      else
+        fresh[i],
+  ];
+}
+
+/// Review figures from the segmenter's [candidates] (in a [drawingWidth] × [drawingHeight]
+/// drawing), placed at the working size [width] × [height] and pre-sorted; keys from [firstKey].
+List<ReviewFigure> figuresFromCandidates(
+  List<Candidate> candidates, {
+  required int drawingWidth,
+  required int drawingHeight,
+  required int width,
+  required int height,
+  int firstKey = 0,
+}) {
+  var key = firstKey;
+  return [
+    for (final c in candidates)
+      if (placeBoxMask(c.box, c.mask,
+              sourceWidth: drawingWidth,
+              sourceHeight: drawingHeight,
+              width: width,
+              height: height)
+          case final mask when !mask.isEmpty)
+        ReviewFigure.suggested(key++, mask, fromSplit: c.fromSplit),
+  ];
+}
+
+/// A saved [figure] (its box-sized [boxMask] in a [drawingWidth] × [drawingHeight] drawing) as
+/// a review figure at the working size [width] × [height], with its stored role.
+ReviewFigure reviewFigureFromSaved(
+  int key,
+  Figure figure,
+  Mask boxMask, {
+  required int drawingWidth,
+  required int drawingHeight,
+  required int width,
+  required int height,
+}) =>
+    ReviewFigure(
+      key: key,
+      savedId: figure.id,
+      mask: placeBoxMask(figure.box, boxMask,
+          sourceWidth: drawingWidth,
+          sourceHeight: drawingHeight,
+          width: width,
+          height: height),
+      kind: figure.kind,
+      canSpeak: figure.kind == FigureKind.character ? figure.canSpeak : true,
+      name: figure.name ?? '',
+      facing: figure.facing,
+    );
