@@ -1,0 +1,567 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/domain/mask_ops.dart';
+import 'package:kritzel_theater/features/drawings/domain/review.dart';
+import 'package:kritzel_theater/features/drawings/domain/review_ports.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
+import 'package:kritzel_theater/features/drawings/presentation/review_controller.dart';
+import 'package:kritzel_theater/features/drawings/presentation/review_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/masks.dart';
+
+/// A 1×1 transparent PNG (thumbnails).
+final _png = Uint8List.fromList(const [
+  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, //
+  0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+  0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
+  0x0B, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x60, 0x00, 0x02, 0x00,
+  0x00, 0x05, 0x00, 0x01, 0x7A, 0x5E, 0xAB, 0x3F, 0x00, 0x00, 0x00, 0x00,
+  0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+]);
+
+final _jpeg =
+    Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, ...List.filled(16, 0)]);
+
+/// The drawing is 400 × 300; the review works at 200 × 150.
+const _drawingW = 400, _drawingH = 300, _workW = 200, _workH = 150;
+
+Candidate _box(int x0, int y0, int x1, int y1, {bool fromSplit = false}) =>
+    Candidate(
+      box: PixelBox(x: x0, y: y0, width: x1 - x0, height: y1 - y0),
+      mask: rect(x1 - x0, y1 - y0, 0, 0, x1 - x0, y1 - y0),
+      fromSplit: fromSplit,
+    );
+
+/// A touching pair (the right one from a split) and a small prop.
+final _candidates = [
+  _box(160, 60, 300, 240, fromSplit: true),
+  _box(40, 60, 160, 240),
+  _box(330, 30, 360, 60),
+];
+
+class _FakeSegmenter implements Segmenter {
+  int calls = 0;
+
+  @override
+  Future<List<Candidate>> segment(Uint8List drawingJpeg) async {
+    calls++;
+    return _candidates;
+  }
+}
+
+/// Masks travel as "PNG" bytes: width, height (16 bit each), then the pixels.
+Uint8List _encodeMask(Mask mask) => Uint8List.fromList([
+      mask.width & 0xFF,
+      mask.width >> 8,
+      mask.height & 0xFF,
+      mask.height >> 8,
+      ...mask.pixels,
+    ]);
+
+Mask _decodeMask(Uint8List bytes) {
+  final width = bytes[0] | bytes[1] << 8, height = bytes[2] | bytes[3] << 8;
+  return Mask(width, height, Uint8List.fromList(bytes.sublist(4)));
+}
+
+class _FakeCutter implements FigureCutter {
+  Mask? refined;
+  final refinedInputs = <Mask>[];
+
+  @override
+  Future<ReviewImage> prepare(Uint8List drawing,
+          {int maxLongSide = reviewLongSide}) async =>
+      ReviewImage(width: _workW, height: _workH, bytes: drawing);
+
+  @override
+  Future<Mask> refineEdge(ReviewImage image, Mask mask) async {
+    refinedInputs.add(mask);
+    return refined ?? mask;
+  }
+
+  @override
+  Future<List<FigureCut?>> cutOut(
+          Uint8List drawing, List<Mask> workMasks) async =>
+      [
+        for (final work in workMasks)
+          if (maskToDrawing(work, _drawingW, _drawingH) case final cut?)
+            FigureCut(
+                box: cut.box, spritePng: _png, maskPng: _encodeMask(cut.mask))
+          else
+            null,
+      ];
+
+  @override
+  Future<Mask> readMask(Uint8List maskPng) async => _decodeMask(maskPng);
+}
+
+const _sizes = [
+  (Size(390, 844), 'phone portrait'),
+  (Size(844, 390), 'phone landscape'),
+  (Size(1024, 1366), 'tablet portrait'),
+  (Size(1366, 1024), 'tablet landscape'),
+];
+
+void main() {
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  late Directory root;
+  late DrawingLibrary library;
+  late _FakeSegmenter segmenter;
+  late _FakeCutter cutter;
+  late Drawing drawing;
+
+  setUp(() async {
+    root = Directory.systemTemp.createTempSync('review_test');
+    library = DriftDrawingLibrary(
+      DrawingsDatabase(NativeDatabase.memory()),
+      DrawingFiles(() async => root),
+      inspect: (_) async =>
+          (width: _drawingW, height: _drawingH, thumbnailPng: _png),
+    );
+    segmenter = _FakeSegmenter();
+    cutter = _FakeCutter();
+    drawing = await library.addDrawing(_jpeg);
+  });
+
+  tearDown(() => root.deleteSync(recursive: true));
+
+  /// Lets real I/O (database, files) finish, then settles the UI.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 100; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump(const Duration(milliseconds: 50));
+      final busy = find
+          .byType(CircularProgressIndicator, skipOffstage: false)
+          .evaluate()
+          .isNotEmpty;
+      if (!busy && i >= 2) break;
+    }
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> pump(WidgetTester tester, Widget screen,
+      {Size size = const Size(390, 844),
+      Locale locale = const Locale('en')}) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        drawingLibraryProvider.overrideWithValue(library),
+        segmenterProvider.overrideWithValue(segmenter),
+        figureCutterProvider.overrideWithValue(cutter),
+      ],
+      child: MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => Navigator.of(context)
+                    .push(MaterialPageRoute<void>(builder: (_) => screen)),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await settle(tester);
+  }
+
+  ReviewController controllerOf(WidgetTester tester) => tester
+      .state<FigureReviewScreenState>(find.byType(FigureReviewScreen))
+      .controller;
+
+  /// The screen position of working pixel ([x], [y]).
+  Offset at(WidgetTester tester, double x, double y) {
+    final rect = tester.getRect(find.byKey(const ValueKey('reviewCanvas')));
+    return Offset(rect.left + x / _workW * rect.width,
+        rect.top + y / _workH * rect.height);
+  }
+
+  Future<void> tapTool(WidgetTester tester, String key) async {
+    final finder = find.byKey(ValueKey(key));
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapImage(WidgetTester tester, double x, double y) async {
+    await tester.tapAt(at(tester, x, y));
+    await tester.pumpAndSettle();
+  }
+
+  /// A one-finger stroke through working pixels [points].
+  Future<void> strokeImage(
+      WidgetTester tester, List<(double, double)> points) async {
+    final gesture =
+        await tester.startGesture(at(tester, points.first.$1, points.first.$2));
+    for (final (x, y) in points.skip(1)) {
+      await gesture.moveTo(at(tester, x, y));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+  }
+
+  /// Opens the roles: the side panel is always there except on phones in portrait.
+  Future<void> openRoles(WidgetTester tester) async {
+    if (find.byKey(const ValueKey('reviewRoles')).evaluate().isNotEmpty) {
+      await tapTool(tester, 'reviewRoles');
+    }
+  }
+
+  // Working-pixel positions: the right (split) figure is at x 80–150, the left at 20–80,
+  // y 30–120; the prop at x 165–180, y 15–30.
+  for (final (size, label) in _sizes) {
+    testWidgets('shows the candidates, the split badge and big tools ($label)',
+        (tester) async {
+      await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
+      final controller = controllerOf(tester);
+      expect(controller.phase, ReviewPhase.editing);
+      expect(controller.session!.figures, hasLength(3));
+      expect(segmenter.calls, 1);
+      final split = controller.session!.figures.firstWhere((f) => f.fromSplit);
+      expect(find.byKey(ValueKey('splitBadge-${split.key}')), findsOneWidget);
+      expect(find.text('Figures'), findsOneWidget);
+      expect(find.text('Tap figures to select them. Pinch to zoom.'),
+          findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      for (final key in [
+        'tool-select',
+        'tool-cut',
+        'tool-brushAdd',
+        'tool-brushErase',
+        'tool-lassoAdd',
+        'tool-lassoSubtract',
+        'tool-lassoNew',
+        'reviewMerge',
+        'reviewRefine',
+        'reviewDelete',
+      ]) {
+        final finder = find.byKey(ValueKey(key));
+        await tester.ensureVisible(finder);
+        await tester.pumpAndSettle();
+        final box = tester.getSize(finder);
+        expect(box.width, greaterThanOrEqualTo(72), reason: key);
+        expect(box.height, greaterThanOrEqualTo(72), reason: key);
+      }
+
+      // Tools switch, one at a time; the brush tools show three sizes.
+      await tapTool(tester, 'tool-cut');
+      expect(controller.tool, ReviewTool.cut);
+      expect(find.text('Draw a line all the way across a figure.'),
+          findsOneWidget);
+      await tapTool(tester, 'tool-brushAdd');
+      expect(controller.tool, ReviewTool.brushAdd);
+      expect(find.byKey(const ValueKey('brush-large')), findsOneWidget);
+      await tapTool(tester, 'brush-large');
+      expect(controller.brushSize, BrushSize.large);
+      await tapTool(tester, 'tool-lassoNew');
+      expect(controller.tool, ReviewTool.lassoNew);
+      expect(find.byKey(const ValueKey('brush-large')), findsNothing);
+
+      // A split figure says "check the cut" when selected.
+      await tapTool(tester, 'tool-select');
+      await tapImage(tester, 115, 75);
+      expect(controller.session!.selected, {split.key});
+      expect(
+          find.text(
+              'The app split this figure from a neighbour. Check the cut.'),
+          findsOneWidget);
+    });
+
+    testWidgets(
+        'merge, cut line, brush, lasso and undo edit the masks ($label)',
+        (tester) async {
+      await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
+      final controller = controllerOf(tester);
+      final session = controller.session!;
+
+      // Select both halves of the pair and merge them.
+      await tapImage(tester, 50, 75);
+      await tapImage(tester, 115, 75);
+      expect(session.selected, hasLength(2));
+      await tapTool(tester, 'reviewMerge');
+      expect(controller.session!.figures, hasLength(2));
+      final merged = controller.session!.selectedFigure!;
+      expect(merged.mask.isSet(50, 75) && merged.mask.isSet(115, 75), isTrue);
+      expect(merged.fromSplit, isFalse);
+
+      // Cut it again along x = 80.
+      await tapTool(tester, 'tool-cut');
+      await strokeImage(tester, [(80, 20), (80, 75), (80, 130)]);
+      expect(controller.session!.figures, hasLength(3));
+      final parts = controller.session!.figures
+          .where((f) => f.mask.isSet(50, 75) || f.mask.isSet(115, 75))
+          .toList();
+      expect(parts, hasLength(2));
+      expect(parts.any((f) => f.mask.isSet(50, 75) && f.mask.isSet(115, 75)),
+          isFalse);
+
+      // A cut line that divides nothing: hint, no change.
+      await strokeImage(tester, [(190, 140), (195, 145)]);
+      expect(controller.note, ReviewNote.cutMissed);
+      expect(controller.session!.figures, hasLength(3));
+
+      // Brush onto the prop: select it, paint below it.
+      await tapTool(tester, 'tool-select');
+      await tapImage(tester, 30, 140); // nothing there: clears the selection
+      expect(controller.session!.selected, isEmpty);
+      await tapImage(tester, 172, 22);
+      final prop = controller.session!.selectedFigure!;
+      final propArea = prop.mask.area;
+      await tapTool(tester, 'tool-brushAdd');
+      await strokeImage(tester, [(172, 32), (172, 40), (172, 48)]);
+      final painted = controller.session!.figure(prop.key)!;
+      expect(painted.mask.area, greaterThan(propArea));
+      expect(painted.mask.isSet(172, 45), isTrue);
+
+      // Erase brush.
+      await tapTool(tester, 'tool-brushErase');
+      await strokeImage(tester, [(172, 45), (172, 47)]);
+      expect(
+          controller.session!.figure(prop.key)!.mask.isSet(172, 46), isFalse);
+
+      // Lasso add and subtract.
+      await tapTool(tester, 'tool-lassoAdd');
+      await strokeImage(
+          tester, [(185, 15), (195, 15), (195, 25), (185, 25), (185, 15)]);
+      expect(controller.session!.figure(prop.key)!.mask.isSet(190, 20), isTrue);
+      await tapTool(tester, 'tool-lassoSubtract');
+      await strokeImage(
+          tester, [(186, 16), (194, 16), (194, 24), (186, 24), (186, 16)]);
+      expect(
+          controller.session!.figure(prop.key)!.mask.isSet(190, 20), isFalse);
+
+      // Lasso new: a figure the segmenter missed.
+      await tapTool(tester, 'tool-lassoNew');
+      await strokeImage(
+          tester, [(10, 130), (40, 130), (40, 145), (10, 145), (10, 130)]);
+      expect(controller.session!.figures, hasLength(4));
+      expect(controller.session!.selectedFigure!.mask.isSet(25, 137), isTrue);
+
+      // Undo everything back to the start, then redo once.
+      final undo = find.byKey(const ValueKey('reviewUndo'));
+      while (controller.session!.canUndo) {
+        await tester.tap(undo);
+        await tester.pumpAndSettle();
+      }
+      expect(controller.session!.figures, hasLength(3));
+      expect(
+          controller.session!.figures.where((f) => f.fromSplit), hasLength(1));
+      await tester.tap(find.byKey(const ValueKey('reviewRedo')));
+      await tester.pumpAndSettle();
+      expect(controller.session!.figures, hasLength(2));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'the roles panel sets kind, can speak, name and facing ($label)',
+        (tester) async {
+      await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
+      final controller = controllerOf(tester);
+      if (find.byKey(const ValueKey('reviewRoles')).evaluate().isEmpty) {
+        expect(find.byKey(const ValueKey('rolesNone')), findsOneWidget);
+      }
+      await tapImage(tester, 50, 75);
+      final key = controller.session!.selectedFigure!.key;
+      await openRoles(tester);
+      expect(find.byKey(const ValueKey('kindSuggested')), findsOneWidget);
+      expect(controller.session!.figure(key)!.kind, FigureKind.character);
+
+      await tester.tap(find.byKey(const ValueKey('kind-scenery')));
+      await tester.pumpAndSettle();
+      var figure = controller.session!.figure(key)!;
+      expect(figure.kind, FigureKind.scenery);
+      expect(figure.kindSuggested, isFalse);
+      expect(figure.speaks, isFalse);
+      expect(find.byKey(const ValueKey('kindSuggested')), findsNothing);
+      expect(find.byKey(const ValueKey('canSpeak')), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('kind-character')));
+      await tester.pumpAndSettle();
+      expect(controller.session!.figure(key)!.speaks, isTrue);
+      await tester.tap(find.byKey(const ValueKey('canSpeak')));
+      await tester.pumpAndSettle();
+      expect(controller.session!.figure(key)!.speaks, isFalse);
+
+      await tester.enterText(find.byKey(const ValueKey('figureName')), 'Mimi');
+      await tester.pumpAndSettle();
+      expect(controller.session!.figure(key)!.name, 'Mimi');
+      // At most 40 characters.
+      await tester.enterText(
+          find.byKey(const ValueKey('figureName')), 'x' * 50);
+      await tester.pumpAndSettle();
+      expect(controller.session!.figure(key)!.name.length, 40);
+
+      await tester.ensureVisible(find.byKey(const ValueKey('facing-left')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('facing-left')));
+      await tester.pumpAndSettle();
+      figure = controller.session!.figure(key)!;
+      expect(figure.facing, FigureFacing.left);
+      for (final kind in ['character', 'prop', 'scenery']) {
+        expect(tester.getSize(find.byKey(ValueKey('kind-$kind'))).height,
+            greaterThanOrEqualTo(72));
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('save writes sprites, masks and roles; re-opening loads them',
+      (tester) async {
+    await pump(tester, FigureReviewScreen(drawings: [drawing]),
+        size: const Size(1366, 1024));
+    final controller = controllerOf(tester);
+    await tapImage(tester, 50, 75);
+    final key = controller.session!.selectedFigure!.key;
+    await tester.tap(find.byKey(const ValueKey('kind-prop')));
+    await tester.enterText(find.byKey(const ValueKey('figureName')), ' Ball ');
+    await tester.pumpAndSettle();
+    expect(controller.session!.figure(key)!.kind, FigureKind.prop);
+
+    await tester.tap(find.byKey(const ValueKey('reviewSave')));
+    await settle(tester);
+    expect(find.byType(FigureReviewScreen), findsNothing);
+
+    final saved = (await tester.runAsync(() => library.figures()))!;
+    expect(saved, hasLength(3));
+    final ball = saved.singleWhere((f) => f.name == 'Ball');
+    expect(ball.kind, FigureKind.prop);
+    expect(ball.canSpeak, isFalse);
+    expect(ball.box, PixelBox(x: 40, y: 60, width: 120, height: 180));
+    final actor = saved.singleWhere((f) => f.box.x == 160);
+    expect(actor.kind, FigureKind.character);
+    expect(actor.canSpeak, isTrue);
+    expect(saved.where((f) => f.kind == FigureKind.prop), hasLength(2));
+    final mask = (await tester.runAsync(() => library.maskBytes(ball.id)))!;
+    expect(_decodeMask(mask).area, 120 * 180);
+    expect(await tester.runAsync(() => library.spriteBytes(ball.id)), _png);
+
+    // Re-open: the saved figures come back, no new segmentation.
+    await tester.tap(find.text('open'));
+    await settle(tester);
+    expect(segmenter.calls, 1);
+    final reopened = controllerOf(tester).session!.figures;
+    expect(reopened, hasLength(3));
+    expect(
+        reopened.every((f) => f.savedId != null && !f.kindSuggested), isTrue);
+    final ballAgain = reopened.singleWhere((f) => f.name == 'Ball');
+    expect(ballAgain.kind, FigureKind.prop);
+    expect(ballAgain.mask.isSet(50, 75), isTrue);
+
+    // Delete one and save: the library keeps the ids of the others.
+    await tapImage(tester, 172, 22);
+    await tester.tap(find.byKey(const ValueKey('reviewDelete')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reviewSave')));
+    await settle(tester);
+    final after = (await tester.runAsync(() => library.figures()))!;
+    expect(after, hasLength(2));
+    expect(after.map((f) => f.id).toSet(),
+        saved.where((f) => f.box.x != 330).map((f) => f.id).toSet());
+  });
+
+  testWidgets('find figures again replaces the figures (undoable)',
+      (tester) async {
+    await pump(tester, FigureReviewScreen(drawings: [drawing]));
+    final controller = controllerOf(tester);
+    await tapImage(tester, 50, 75);
+    await tapTool(tester, 'reviewDelete');
+    expect(controller.session!.figures, hasLength(2));
+    await tester.tap(find.byKey(const ValueKey('reviewMenu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Find figures again'));
+    await settle(tester);
+    expect(segmenter.calls, 2);
+    expect(controller.session!.figures, hasLength(3));
+    final keys = controller.session!.figures.map((f) => f.key).toSet();
+    expect(keys, hasLength(3));
+    controller.undo();
+    expect(controller.session!.figures, hasLength(2));
+  });
+
+  testWidgets('refine edge replaces the mask with the GrabCut result',
+      (tester) async {
+    await pump(tester, FigureReviewScreen(drawings: [drawing]));
+    final controller = controllerOf(tester);
+    await tapTool(tester, 'reviewRefine'); // disabled without a selection
+    expect(cutter.refinedInputs, isEmpty);
+    await tapImage(tester, 50, 75);
+    final key = controller.session!.selectedFigure!.key;
+    cutter.refined = rect(_workW, _workH, 25, 35, 75, 115);
+    await tapTool(tester, 'reviewRefine');
+    await settle(tester);
+    expect(cutter.refinedInputs, hasLength(1));
+    expect(controller.session!.figure(key)!.mask.area, 50 * 80);
+    controller.undo();
+    expect(controller.session!.figure(key)!.mask.area, 60 * 90);
+  });
+
+  testWidgets('several drawings: save goes on to the next one', (tester) async {
+    final second = (await tester.runAsync(() => library.addDrawing(_jpeg)))!;
+    await pump(tester, FigureReviewScreen(drawings: [drawing, second]),
+        locale: const Locale('de'));
+    expect(find.text('Figuren: Bild 1 von 2'), findsOneWidget);
+    expect(find.text('Weiter'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('reviewSave')));
+    await settle(tester);
+    expect(find.text('Figuren: Bild 2 von 2'), findsOneWidget);
+    expect(find.text('Speichern'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('reviewSave')));
+    await settle(tester);
+    expect(find.byType(FigureReviewScreen), findsNothing);
+    expect(await tester.runAsync(() => library.figures(drawing: second.id)),
+        hasLength(3));
+  });
+
+  testWidgets('a drawing without a file shows a message', (tester) async {
+    await tester.runAsync(() async {
+      for (final file in root.listSync(recursive: true)) {
+        if (file is File && file.path.endsWith('.jpg')) file.deleteSync();
+      }
+    });
+    await pump(tester, FigureReviewScreen(drawings: [drawing]));
+    expect(find.byKey(const ValueKey('reviewLoadFailed')), findsOneWidget);
+  });
+
+  testWidgets('no figures found: the hint points to "New figure"',
+      (tester) async {
+    await pump(tester, FigureReviewScreen(drawings: [drawing]));
+    final controller = controllerOf(tester);
+    while (controller.session!.figures.isNotEmpty) {
+      controller.session!.selectOnly(controller.session!.figures.first.key);
+      controller.delete();
+    }
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No figures found'), findsOneWidget);
+  });
+
+  testWidgets('"My drawings" opens a drawing review', (tester) async {
+    await pump(tester, const MyDrawingsScreen());
+    await tester.tap(find.byKey(ValueKey('openDrawing-${drawing.id.value}')));
+    await settle(tester);
+    expect(find.byType(FigureReviewScreen), findsOneWidget);
+    expect(controllerOf(tester).drawing.id, drawing.id);
+  });
+}

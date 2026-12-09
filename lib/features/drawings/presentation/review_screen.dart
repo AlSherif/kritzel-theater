@@ -12,7 +12,7 @@ import 'roles_panel.dart';
 
 /// The figure review: the found figures over each drawing, one drawing after another. The
 /// family fixes them (merge, cut, brush, lasso, refine edge, remove, undo/redo), says what each
-/// one is and saves them to the library; "Save, next" goes on to the next drawing, the last
+/// one is and saves them to the library; "Next" saves and goes on to the next drawing, the last
 /// save closes the screen.
 class FigureReviewScreen extends ConsumerStatefulWidget {
   const FigureReviewScreen({super.key, required this.drawings});
@@ -354,14 +354,17 @@ class _ToolBar extends StatelessWidget {
         onPressed: selectedCount >= 1 ? controller.delete : null,
       ),
     ];
-    return ListView(
+    return SingleChildScrollView(
       key: const ValueKey('reviewTools'),
       scrollDirection: axis,
       padding: const EdgeInsets.all(6),
-      children: [
-        for (final button in buttons)
-          Padding(padding: const EdgeInsets.all(2), child: button),
-      ],
+      child: Flex(
+        direction: axis,
+        children: [
+          for (final button in buttons)
+            Padding(padding: const EdgeInsets.all(2), child: button),
+        ],
+      ),
     );
   }
 }
