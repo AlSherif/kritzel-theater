@@ -83,8 +83,8 @@ vision LLM → generate a short story script from a prompt or the user's own lin
   tests; every widget with widget tests at phone and tablet sizes (portrait + landscape); every user-facing flow with an
   integration test in `integration_test/` that runs in GitHub Actions on an iOS simulator and an Android emulator, each
   as phone and tablet. To spare the scarce macOS runners (owner, 2026-12-08), a pull request runs Android phone and
-  tablet and the iOS phone; the iOS tablet and the iOS simulator build run on a pull request only for native changes
-  (`ios/`, `pubspec.*`, workflows, CI scripts) and otherwise every night on `main`, where a failure opens an issue that
+  tablet; the iOS tests (phone and tablet) and the iOS simulator build run on a pull request only for native changes
+  (`ios/`, `pubspec.*`, workflows, CI scripts; owner, 2026-12-09) and otherwise every night on `main`, where a failure opens an issue that
   the next session fixes first. A change is done only when its pull request's checks pass in CI; a check that can't run
   is reported as pending, never as passed.
 - Big, playful touch targets (parent and kid use it together). Parent gate only on settings, OpenRouter, costs, sharing, deleting.
@@ -135,7 +135,7 @@ platform jobs as required status checks. Actions are pinned by commit SHA (as in
 settings or rulesets (e.g. required checks) is the owner's step; paid (larger) runners need the owner's go-ahead.
 The job `platform` sums the platform jobs up as the one required check (with `checks` from `ci.yml`); a pull request
 that changes only docs (`docs/`, root `*.md`, issue/PR templates, `cla/`, `LICENSE`) skips the device and build jobs
-and still passes it. Code pull requests and pushes to `main` run the lean iOS set (phone only); native changes, the
+and still passes it. Code pull requests and pushes to `main` run no iOS jobs (owner, 2026-12-09); native changes, the
 nightly run (03:00 Berlin) and `workflow_dispatch` run the full matrix; a failed nightly run opens or updates the issue
 "Nightly platform run failed". `cache-cleanup.yml` deletes a pull request's caches when it closes (10 GB budget).
 Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulator>`.
