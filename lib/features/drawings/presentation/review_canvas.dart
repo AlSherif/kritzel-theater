@@ -115,7 +115,8 @@ class _ReviewCanvasState extends State<ReviewCanvas> {
               key: const ValueKey('reviewDrawing'),
               fit: BoxFit.fill,
               gaplessPlayback: true,
-              errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.white),
+              errorBuilder: (_, __, ___) =>
+                  const ColoredBox(color: Colors.white),
             ),
           ),
           Positioned.fill(

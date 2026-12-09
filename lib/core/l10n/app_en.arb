@@ -60,7 +60,7 @@
   "@reviewLoadFailed": { "description": "Shown when a drawing's file can't be read." },
   "reviewSave": "Save",
   "@reviewSave": { "description": "Button: save the figures of this drawing." },
-  "reviewSaveNext": "Save, next",
+  "reviewSaveNext": "Next",
   "@reviewSaveNext": { "description": "Button: save the figures and go on to the next drawing." },
   "reviewSaveFailed": "Saving didn't work. Try again.",
   "@reviewSaveFailed": { "description": "Shown when saving the figures failed." },

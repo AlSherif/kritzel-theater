@@ -30,7 +30,7 @@
   "reviewWorking": "Einen Moment…",
   "reviewLoadFailed": "Dieses Bild lässt sich nicht öffnen.",
   "reviewSave": "Speichern",
-  "reviewSaveNext": "Speichern, weiter",
+  "reviewSaveNext": "Weiter",
   "reviewSaveFailed": "Speichern hat nicht geklappt. Versuch es noch einmal.",
   "reviewUndo": "Rückgängig",
   "reviewRedo": "Wiederholen",
