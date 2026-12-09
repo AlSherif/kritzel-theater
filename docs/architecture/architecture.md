@@ -139,9 +139,9 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   tests in `integration_test/` that run on an iOS simulator and an Android emulator, each as phone and tablet, in
   `.github/workflows/platform.yml` ([plan](../plans/platform-ci.md)); screenshots, an Android debug APK and an iOS
   simulator app are uploaded as run artifacts. Its job `platform` sums the platform jobs up as one check and lets
-  docs-only pull requests skip them ([plan](../plans/theater-hardening.md)). A code pull request runs the iOS phone
-  only; the iOS tablet and simulator build run for native changes and nightly on `main` (owner, 2026-12-08: macOS
-  runner capacity). Tests outside `theater` observe the stage
+  docs-only pull requests skip them ([plan](../plans/theater-hardening.md)). A code pull request runs Android only;
+  the iOS tests and simulator build run for native changes and nightly on `main` (owner, 2026-12-08 and 2026-12-09:
+  macOS runner capacity). Tests outside `theater` observe the stage
   only through its `@visibleForTesting` `TheaterProbe`.
 
 ## 9. Architecture decisions

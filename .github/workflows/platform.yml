@@ -4,9 +4,10 @@
 # The job `platform` (id platform-result) sums them up as the one required check. Which jobs run (job `changes`,
 # owner decision 2026-12-08, to spare the scarce macOS runners):
 # - pull request, docs only: nothing; `platform` still passes;
-# - pull request, code: Android phone + tablet, Android APK, iOS phone; a native change (ios/, pubspec, workflows,
-#   CI scripts) also runs the iOS tablet and the iOS simulator build;
-# - push to main: like a code pull request (iOS phone only);
+# - pull request, code: Android phone + tablet and the Android APK; only a native change (ios/, pubspec, workflows,
+#   CI scripts) also runs the iOS phone + tablet tests and the iOS simulator build (owner, 2026-12-09: the macOS
+#   queues kept blocking merges even with the iOS phone alone);
+# - push to main: like a code pull request without a native change (no iOS);
 # - nightly (schedule) and workflow_dispatch: everything; a failed nightly run opens or updates an issue.
 name: Platform
 
@@ -33,7 +34,7 @@ env:
 jobs:
   # code=false only for a pull request whose changed files are all docs-only; native=true for a pull request with a
   # native change (.github/scripts/classify_changes.sh) and for the nightly and manual runs. push always tests code,
-  # with the lean iOS set.
+  # without iOS (the nightly run covers it).
   changes:
     name: changes
     runs-on: ubuntu-latest
@@ -41,7 +42,6 @@ jobs:
     outputs:
       code: ${{ steps.classify.outputs.code }}
       native: ${{ steps.classify.outputs.native }}
-      ios_devices: ${{ steps.classify.outputs.native == 'true' && '["phone","tablet"]' || '["phone"]' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -68,13 +68,14 @@ jobs:
   ios-test:
     name: ios-test (${{ matrix.device }})
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    # Native changes, nightly and on demand only (see the header).
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.native == 'true'
     runs-on: macos-latest
     timeout-minutes: 130
     strategy:
       fail-fast: false
       matrix:
-        device: ${{ fromJSON(needs.changes.outputs.ios_devices) }}
+        device: [phone, tablet]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
