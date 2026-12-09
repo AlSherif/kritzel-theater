@@ -9,6 +9,7 @@
 /// docs/modules/drawings.md.
 library;
 
+export 'domain/actor_free.dart' show ActorFreeBackdrops;
 export 'domain/drawing.dart'
     show Drawing, DrawingOrigin, Scanned, WithoutActors;
 export 'domain/drawing_library.dart' show DrawingLibrary;
@@ -39,6 +40,7 @@ export 'domain/scan_ports.dart'
 export 'domain/segmenter.dart' show Segmenter, maxCandidates;
 export 'presentation/drawings_providers.dart'
     show
+        actorFreeBackdropsProvider,
         drawingLibraryProvider,
         paperScannerProvider,
         photoSourceProvider,

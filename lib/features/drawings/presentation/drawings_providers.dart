@@ -3,10 +3,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/drift_drawing_library.dart';
+import '../data/opencv_actor_remover.dart';
 import '../data/opencv_figure_cutter.dart';
 import '../data/opencv_paper.dart';
 import '../data/opencv_segmenter.dart';
 import '../data/picker_photo_source.dart';
+import '../domain/actor_free.dart';
 import '../domain/drawing_library.dart';
 import '../domain/review_ports.dart';
 import '../domain/scan_ports.dart';
@@ -35,3 +37,12 @@ final segmenterProvider = Provider<Segmenter>((ref) => const OpenCvSegmenter());
 /// library (OpenCV on the device, off the UI isolate). Tests override it with a fake.
 final figureCutterProvider =
     Provider<FigureCutter>((ref) => const OpenCvFigureCutter());
+
+/// Paints characters and props out of a drawing (tests override it with a fake).
+final actorRemoverProvider =
+    Provider<ActorRemover>((ref) => const OpenCvActorRemover());
+
+/// Actor-free backdrops of the library's drawings.
+final actorFreeBackdropsProvider = Provider<ActorFreeBackdrops>((ref) =>
+    ActorFreeBackdrops(
+        ref.watch(drawingLibraryProvider), ref.watch(actorRemoverProvider)));

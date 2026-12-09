@@ -358,11 +358,12 @@ void main() {
     test('a drawing deletes its figures, derived drawings and layout items',
         () async {
       final source = await library.addDrawing(jpeg([1]));
+      // Saved before the derived drawing exists: saving figures deletes it.
+      final [tree] = await library
+          .saveFigures(source.id, [draft(kind: FigureKind.scenery)]);
       final derived =
           await library.addDrawing(jpeg([2]), origin: WithoutActors(source.id));
       final other = await library.addDrawing(jpeg([3]));
-      final [tree] = await library
-          .saveFigures(source.id, [draft(kind: FigureKind.scenery)]);
       final [bush] = await library
           .saveFigures(derived.id, [draft(kind: FigureKind.scenery)]);
       final [house] = await library
