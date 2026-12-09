@@ -195,10 +195,11 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
         const SizedBox(height: 8),
         SizedBox(
           height: 150,
-          child: ListView(
+          // A row (not a lazy list): a family has a handful of backdrops, all reachable.
+          child: SingleChildScrollView(
             key: const ValueKey('tryBackdrops'),
             scrollDirection: Axis.horizontal,
-            children: [
+            child: Row(children: [
               choice('tryBackdrop-paper', null, l10n.tryPaper,
                   const ColoredBox(color: Color(0xFFFFF8E7))),
               for (final layout in data.layouts)
@@ -226,7 +227,7 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
                     DrawingStageBackdrop(drawing.id),
                     l10n.backdropWithoutActors,
                     DrawingThumbnail(drawing: drawing)),
-            ],
+            ]),
           ),
         ),
         const SizedBox(height: 16),
