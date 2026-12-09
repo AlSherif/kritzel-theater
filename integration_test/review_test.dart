@@ -123,6 +123,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Hides the on-screen keyboard and waits until its inset animation is over.
+  ///
+  /// `pumpAndSettle` doesn't wait for the platform's keyboard animation, so a tap
+  /// right after typing can land on a layout that is still moving (seen on the
+  /// Android tablet emulator: the facing tap missed).
+  Future<void> hideKeyboard(WidgetTester tester) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 30 && tester.view.viewInsets.bottom > 0; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+  }
+
   /// Selects only [figure] with the select tool (a tap on empty paper first clears).
   Future<void> selectOnly(WidgetTester tester, ReviewFigure figure) async {
     await tapKey(tester, 'tool-select');
@@ -202,7 +219,10 @@ void main() {
       await tapKey(tester, 'kind-character');
       await tester.enterText(find.byKey(const ValueKey('figureName')), 'Pair');
       await tester.pumpAndSettle();
+      await hideKeyboard(tester);
       await tapKey(tester, 'facing-left');
+      expect(controllerOf(tester).session!.selectedFigure!.facing,
+          FigureFacing.left);
       await takeScreenshot(tester, 'review-roles-${locale.languageCode}');
       await closeRoles(tester, opened);
       // The single figure is a prop.
@@ -294,6 +314,7 @@ void main() {
     await tapKey(tester, 'kind-character');
     await tester.enterText(find.byKey(const ValueKey('figureName')), 'Cat');
     await tester.pumpAndSettle();
+    await hideKeyboard(tester);
     await closeRoles(tester, opened);
 
     // The largest piece below the cat is the ground: a background element.
