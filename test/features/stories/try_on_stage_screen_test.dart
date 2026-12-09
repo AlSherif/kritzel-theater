@@ -106,8 +106,7 @@ void main() {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump(const Duration(milliseconds: 50));
-      if (i >= 5 &&
-          find.byType(CircularProgressIndicator).evaluate().isEmpty) {
+      if (i >= 5 && find.byType(CircularProgressIndicator).evaluate().isEmpty) {
         break;
       }
     }
