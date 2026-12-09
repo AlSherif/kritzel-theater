@@ -1,0 +1,351 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:kritzel_theater/app/app.dart';
+import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/domain/review.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/presentation/review_controller.dart';
+import 'package:kritzel_theater/features/drawings/presentation/review_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../test/fixtures/drawings/synthetic.dart';
+import '../test/support/synthetic_photo.dart';
+import 'fixtures/real_photos.dart';
+
+/// The figure review on a real device with the real OpenCV (segmentation, GrabCut, sprites):
+/// (a) a synthetic sheet with a touching pair is scanned; the review shows the split, the two
+/// parts are merged back, roles are set and saved, and "My drawings" opens the saved figures
+/// again. (b) The owner's real cat photo: scanned (turned upright), the cat is cut off the
+/// ground scribble it merged with, marked as actor, the ground as background element, saved.
+/// Screenshots `review-tools-<locale>` and `review-roles-<locale>`.
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  Future<void> takeScreenshot(WidgetTester tester, String name) async {
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot(name);
+  }
+
+  /// Waits for the background work (OpenCV in an isolate, database, files) to finish.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 600; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+      if (i >= 3 &&
+          find
+              .byType(CircularProgressIndicator, skipOffstage: false)
+              .evaluate()
+              .isEmpty) {
+        break;
+      }
+    }
+    await tester.pumpAndSettle();
+  }
+
+  Future<DriftDrawingLibrary> startApp(
+      WidgetTester tester, Locale locale, List<Uint8List> photos) async {
+    tester.platformDispatcher.localesTestValue = [locale];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final root = await Directory.systemTemp.createTemp('review_test');
+    addTearDown(() => root.delete(recursive: true));
+    final library = DriftDrawingLibrary(
+        DrawingsDatabase(NativeDatabase.memory()),
+        DrawingFiles(() async => root));
+    addTearDown(library.close);
+    // Android can only capture the Flutter surface after converting it to an image; once per
+    // test (a no-op on iOS).
+    await binding.convertFlutterSurfaceToImage();
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        drawingLibraryProvider.overrideWithValue(library),
+        photoSourceProvider
+            .overrideWithValue(_Source([for (final p in photos) _Photo(p)])),
+      ],
+      child: const KritzelTheaterApp(),
+    ));
+    await tester.pumpAndSettle();
+    return library;
+  }
+
+  ReviewController controllerOf(WidgetTester tester) => tester
+      .state<FigureReviewScreenState>(find.byType(FigureReviewScreen))
+      .controller;
+
+  /// The screen position of working pixel ([x], [y]).
+  Offset at(WidgetTester tester, double x, double y) {
+    final image = controllerOf(tester).image!;
+    final rect = tester.getRect(find.byKey(const ValueKey('reviewCanvas')));
+    return Offset(rect.left + (x + 0.5) / image.width * rect.width,
+        rect.top + (y + 0.5) / image.height * rect.height);
+  }
+
+  /// A pixel well inside [figure] (its 5 × 5 neighbourhood is set), nearest to its centre.
+  (double, double) inside(ReviewFigure figure) {
+    final mask = figure.mask, box = mask.bounds!;
+    final cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    (double, double)? best;
+    var bestDistance = double.infinity;
+    for (var y = box.y; y < box.y + box.height; y++) {
+      for (var x = box.x; x < box.x + box.width; x++) {
+        var solid = true;
+        for (var dy = -2; dy <= 2 && solid; dy++) {
+          for (var dx = -2; dx <= 2 && solid; dx++) {
+            solid = mask.isSet(x + dx, y + dy);
+          }
+        }
+        if (!solid) continue;
+        final d = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+        if (d < bestDistance) {
+          bestDistance = d;
+          best = (x.toDouble(), y.toDouble());
+        }
+      }
+    }
+    return best!;
+  }
+
+  Future<void> tapKey(WidgetTester tester, String key) async {
+    final finder = find.byKey(ValueKey(key));
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  /// Selects only [figure] with the select tool (a tap on empty paper first clears).
+  Future<void> selectOnly(WidgetTester tester, ReviewFigure figure) async {
+    await tapKey(tester, 'tool-select');
+    controllerOf(tester).session!.selectOnly(null);
+    final (x, y) = inside(figure);
+    await tester.tapAt(at(tester, x, y));
+    await tester.pumpAndSettle();
+    expect(controllerOf(tester).session!.selected, {figure.key});
+  }
+
+  /// Opens the roles (a bottom sheet on phones in portrait; elsewhere always shown).
+  Future<bool> openRoles(WidgetTester tester) async {
+    if (find.byKey(const ValueKey('reviewRoles')).evaluate().isEmpty) {
+      return false;
+    }
+    await tapKey(tester, 'reviewRoles');
+    return true;
+  }
+
+  Future<void> closeRoles(WidgetTester tester, bool opened) async {
+    if (!opened) return;
+    await tester.tapAt(const Offset(20, 120)); // the sheet's barrier
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> scanIntoReview(WidgetTester tester, {bool turn = false}) async {
+    await tester.tap(find.byKey(const ValueKey('scanDrawing')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+    await settle(tester);
+    if (turn) {
+      await tester.tap(find.byKey(const ValueKey('scanRotate')));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.byKey(const ValueKey('scanSave')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('scanReviewFigures')));
+    await settle(tester);
+    expect(find.byType(FigureReviewScreen), findsOneWidget);
+    expect(controllerOf(tester).phase, ReviewPhase.editing);
+  }
+
+  for (final locale in const [Locale('en'), Locale('de')]) {
+    testWidgets(
+        'touching pair: split shown, merged, roles set, saved and reopened '
+        '(${locale.languageCode})', (tester) async {
+      final photo = (await tester.runAsync(() async {
+        final sheet =
+            (await touchingSheets(count: 1, width: 1000, height: 714)).first;
+        return (await syntheticPhoto(sheet: sheet.png)).jpeg;
+      }))!;
+      final library = await startApp(tester, locale, [photo]);
+      await scanIntoReview(tester);
+
+      var session = controllerOf(tester).session!;
+      expect(session.figures, hasLength(3));
+      final parts = session.figures.where((f) => f.fromSplit).toList();
+      expect(parts, hasLength(2));
+      for (final part in parts) {
+        expect(find.byKey(ValueKey('splitBadge-${part.key}')), findsOneWidget);
+      }
+
+      // Merge the two parts back into one figure.
+      await selectOnly(tester, parts[0]);
+      final (x, y) = inside(parts[1]);
+      await tester.tapAt(at(tester, x, y));
+      await tester.pumpAndSettle();
+      expect(controllerOf(tester).session!.selected, hasLength(2));
+      await takeScreenshot(tester, 'review-tools-${locale.languageCode}');
+      await tapKey(tester, 'reviewMerge');
+      session = controllerOf(tester).session!;
+      expect(session.figures, hasLength(2));
+      final pair = session.selectedFigure!;
+
+      // Roles: the pair is one actor named "Pair" looking left.
+      var opened = await openRoles(tester);
+      await tapKey(tester, 'kind-character');
+      await tester.enterText(find.byKey(const ValueKey('figureName')), 'Pair');
+      await tester.pumpAndSettle();
+      await tapKey(tester, 'facing-left');
+      await takeScreenshot(tester, 'review-roles-${locale.languageCode}');
+      await closeRoles(tester, opened);
+      // The single figure is a prop.
+      final single = controllerOf(tester)
+          .session!
+          .figures
+          .firstWhere((f) => f.key != pair.key);
+      await selectOnly(tester, single);
+      opened = await openRoles(tester);
+      await tapKey(tester, 'kind-prop');
+      await closeRoles(tester, opened);
+
+      await tester.tap(find.byKey(const ValueKey('reviewSave')));
+      await settle(tester);
+      expect(find.byType(FigureReviewScreen), findsNothing);
+      final drawing = (await library.drawings()).single;
+      final saved = await library.figures(drawing: drawing.id);
+      expect(saved, hasLength(2));
+      final actor = saved.singleWhere((f) => f.kind == FigureKind.character);
+      expect(actor.name, 'Pair');
+      expect(actor.facing, FigureFacing.left);
+      expect(actor.canSpeak, isTrue);
+      expect(saved.where((f) => f.kind == FigureKind.prop), hasLength(1));
+      for (final figure in saved) {
+        final sprite = (await library.spriteBytes(figure.id))!;
+        expect(sprite.sublist(1, 4), 'PNG'.codeUnits);
+        expect(await library.maskBytes(figure.id), isNotNull);
+      }
+
+      // "My drawings" opens the drawing with its saved figures (no new segmentation).
+      await tester.ensureVisible(find.byKey(const ValueKey('myDrawings')));
+      await tester.tap(find.byKey(const ValueKey('myDrawings')));
+      await settle(tester);
+      await tester.tap(find.byKey(ValueKey('openDrawing-${drawing.id.value}')));
+      await settle(tester);
+      final reopened = controllerOf(tester).session!.figures;
+      expect(reopened, hasLength(2));
+      expect(reopened.map((f) => f.savedId).toSet(),
+          saved.map((f) => f.id).toSet());
+      expect(reopened.singleWhere((f) => f.name == 'Pair').kind,
+          FigureKind.character);
+    });
+  }
+
+  testWidgets('real cat photo: cut the cat off the ground, set roles, save',
+      (tester) async {
+    final library = await startApp(
+        tester, const Locale('en'), [realPhotos['cat-by-tree-sideways']!]);
+    await scanIntoReview(tester, turn: true);
+    final controller = controllerOf(tester);
+    final image = controller.image!;
+    final w = image.width, h = image.height;
+    // Positions as shares of the upright drawing (from the host run at the same size): the
+    // cat's face, and the line under its feet and tail that runs through the ground scribble.
+    final face = ((980 / 1400 * w).floor(), (400 / 1067 * h).floor());
+    ReviewFigure? cat() =>
+        controllerOf(tester).session!.figureAt(face.$1, face.$2);
+    expect(cat(), isNotNull);
+    final groundLevel = 0.66 * h;
+    final merged = cat()!.mask.bounds!;
+    if (merged.y + merged.height > groundLevel) {
+      await tapKey(tester, 'tool-cut');
+      final line = [
+        for (final (x, y) in const [
+          (880.0, 640.0),
+          (940.0, 668.0),
+          (1040.0, 668.0),
+          (1120.0, 640.0),
+          (1180.0, 600.0),
+        ])
+          at(tester, x / 1400 * w, y / 1067 * h),
+      ];
+      final gesture = await tester.startGesture(line.first);
+      for (final point in line.skip(1)) {
+        await gesture.moveTo(point);
+        await tester.pump();
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(controllerOf(tester).note, isNull);
+    }
+    final catBox = cat()!.mask.bounds!;
+    expect(catBox.y + catBox.height, lessThanOrEqualTo(groundLevel));
+
+    await selectOnly(tester, cat()!);
+    var opened = await openRoles(tester);
+    await tapKey(tester, 'kind-character');
+    await tester.enterText(find.byKey(const ValueKey('figureName')), 'Cat');
+    await tester.pumpAndSettle();
+    await closeRoles(tester, opened);
+
+    // The largest piece below the cat is the ground: a background element.
+    final ground = controllerOf(tester)
+        .session!
+        .figures
+        .firstWhere((f) => f.key != cat()!.key && f.mask.bounds!.y > catBox.y);
+    await selectOnly(tester, ground);
+    opened = await openRoles(tester);
+    await tapKey(tester, 'kind-scenery');
+    await closeRoles(tester, opened);
+
+    await tester.tap(find.byKey(const ValueKey('reviewSave')));
+    await settle(tester);
+    expect(find.byType(FigureReviewScreen), findsNothing);
+    final drawing = (await library.drawings()).single;
+    final saved = await library.figures(drawing: drawing.id);
+    final savedCat = saved.singleWhere((f) => f.name == 'Cat');
+    expect(savedCat.kind, FigureKind.character);
+    expect(savedCat.box.y + savedCat.box.height,
+        lessThanOrEqualTo(0.67 * drawing.heightPx));
+    expect(saved.where((f) => f.kind == FigureKind.scenery), isNotEmpty);
+    binding.reportData = {
+      ...?binding.reportData,
+      'summary': [
+        'review cat: ${saved.length} figures saved, cat box ${savedCat.box} '
+            'in ${drawing.widthPx} × ${drawing.heightPx}',
+      ],
+    };
+  });
+}
+
+class _Photo implements PickedPhoto {
+  _Photo(this.bytes);
+
+  final Uint8List bytes;
+
+  @override
+  Future<Uint8List> readBytes() async => bytes;
+
+  @override
+  Future<void> discard() async {}
+}
+
+class _Source implements PhotoSource {
+  _Source(this.photos);
+
+  final List<_Photo> photos;
+
+  @override
+  Future<PickedPhoto?> takePhoto() async => photos.first;
+
+  @override
+  Future<List<PickedPhoto>> pickPhotos(
+          {int limit = maxPhotosPerSession}) async =>
+      photos;
+}
