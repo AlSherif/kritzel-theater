@@ -50,7 +50,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   void initState() {
     super.initState();
     _changes = _library.changes.listen((_) {
-      if (mounted) setState(() => _contents = _load());
+      if (!mounted) return;
+      final contents = _load();
+      setState(() {
+        _contents = contents;
+      });
     });
   }
 
