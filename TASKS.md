@@ -84,7 +84,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [x] Keep the cropped scan as the original (never overwritten) and rebuild its setup: reopen a drawing as a scene (actor-free backdrop + figures at their original places), drop in figures from other drawings — [plan](docs/plans/backdrops-and-preview.md)
 - [x] Owner: photos of real paper drawings for `test/fixtures/drawings/` (6 provided 2026-12-08, in `test/fixtures/drawings/real/` with expected results)
 - [x] Owner: M2 acceptance on an iPhone and the Android emulator (2026-12-09): scan, review, backdrops, try on stage and voices work; cutting out is weak where lines run into each other (see FIRST_DRAFT.md, "Owner feedback after the M2 batch")
-- [ ] Check the reported difference in the cut-out options between iOS and Android (layout by screen size or a bug; owner to say which options differed)
+- [x] Check the reported difference in the cut-out options between iOS and Android: only the layout by screen size (roles as a side panel or a bottom sheet), as intended (owner, 2026-12-09)
 - [ ] Segmentation refinement with the owner on the real photos: add approximate actor boxes or masks, tune thresholds, make the README's "ideal"/"acceptable" lines pass criteria, manual test on a phone and a tablet (after the M2 batch)
 - [ ] Theater: a cast member's starting size (`Placement` has no scale, so the original setup grows/shrinks figures with a `ScaleStep` at the start, limited to 0.5–2.0) and figures drawn facing left (the theater assumes sprites face right when it turns them on moves) — found in [backdrops-and-preview](docs/plans/backdrops-and-preview.md)
 - [ ] Review canvas repaints every outline on every rebuild (`shouldRepaint` compares a fresh `Set` from `ReviewSession.selected`; use `setEquals`) — code review of [backdrops-and-preview](docs/plans/backdrops-and-preview.md), code from figure-review
@@ -96,7 +96,9 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [x] Voice quality, stage 1: the best installed on-device voice per language (never a network voice), voice picker with preview and tempo, how to install better free voices — [plan](docs/plans/voice-quality.md)
 
 ## M2.5 Figure model & library (owner feedback 2026-12-09, before M3)
-Details and reasons: FIRST_DRAFT.md, "Owner feedback after the M2 batch". Comes before M3 so the AI scan fills a model that is ready for it.
+Details and reasons: FIRST_DRAFT.md, "Owner feedback after the M2 batch" and "Owner feedback, part 2". Comes before M3 so the AI scan fills a model that is ready for it.
+- [ ] Speaker cues v1 (as soon as possible, no AI needed): while a `say` line plays, its speaker gets a cue: outline glow, wiggle or spotlight (others dim); one story-wide style, theater code only, no script format change; neutral enough for every drawing style
+- [ ] Review: a part erased or cut away from a figure becomes a figure of its own (above a minimum size) instead of being thrown away, so it can be joined with other parts
 - [ ] Cutting out joined figures, local: seed taps (tap each figure → marker watershed / GrabCut between the seeds), colour and stroke-width cues; measured on the real photos (with the refinement session)
 - [ ] Tap-to-segment model on the device: run the evaluation below and decide (app size vs quality on the real photos)
 - [ ] ADR + plan: everything cut out is a figure; character/prop/scenery becomes a suggested role, the story's script decides who acts (role ownership moves from `drawings` to the story; drift migration, `.story`/LLM format impact)
@@ -121,8 +123,14 @@ Details and reasons: FIRST_DRAFT.md, "Owner feedback after the M2 batch". Comes 
 - [ ] Story from several drawings: the user picks drawings or elements; the story uses actors and background elements from all of them
 - [ ] Backdrop subsets per scene from the prompt ("castle and tree in scene 1, the lake in scene 2") or the AI's best guess
 - [ ] `ScriptAuthor` port + LLM adapter (own LLM format and schema) → validated script, auto-repair / re-ask on errors
+- [ ] Story type a (first): the family's material: one or more drawings, optional prompt (plot, mood, style, exact lines), optional extra figures and backdrops, optional roles and element use (also from the prompt), optional audio to use; the script uses the AI scan's metadata
+- [ ] Story editor v1 after generation: navigate scenes and lines; edit text, record, move timing; swap figures, props and backdrops without regenerating (sound effects and music join when audio items exist)
+- [ ] Story type b: a + the AI adds library elements chosen by metadata and prompt (local pre-selection by metadata, only text metadata sent)
+- [ ] Story type c: prompt only; the AI builds the story from all resources by their metadata (same pre-selection)
+- [ ] Script model: every sound has an actor (lines today; sound effects and music later; the backdrop or scene can be the actor), so speaker cues work for every sound; with the next script format change: the speaker-cue style per story
 - [ ] Regenerate story or one scene, edit line text, swap figure↔role
 - [ ] Story store: save/load stories in `stories.sqlite` (drift) through the storage codec, `validateScript` before save
+- [ ] ADR: who owns audio items (a new module next to `drawings` or `stories`; a new top-level module is the owner's decision), designed for the audio library (lines, music, effects, metadata) even though M4 only records lines; after the Piper evaluation
 - [ ] Record a line in place (first and most important part of recorded lines): in a saved story's script, tap a `say` line → its text is shown large → record, listen, re-record or delete; the recording plays instead of TTS at that point, every other line stays TTS. Recordings stay on the device. Needs: the script line gets an optional recording reference (`story_script` + storage format bump + migration), an ADR on who owns the audio files (proposal: `stories`) and how the theater plays them (a clip port next to `TheaterImages`), microphone permission, one internal format (AAC in `.m4a`, mono)
 - [ ] Export and share a story: one ZIP file (versioned story JSON + folders for figures, backdrops, recordings) with an own extension and MIME type, opened in the app from Telegram, WhatsApp, Mail or Files (iOS exported type + document types, Android intent filters); import validates and migrates (schema, size limits, no path traversal); sharing behind the parent gate (moved from M5, owner 2026-12-09)
 - [ ] Story card shows its source drawing as thumbnail ("this is the picture, here is your story"): the story keeps its source drawing ids (storage format bump + migration)
@@ -134,6 +142,10 @@ Details and reasons: FIRST_DRAFT.md, "Owner feedback after the M2 batch". Comes 
 - [ ] AI-generated backdrops from theme + style text (no drawing upload): parent setting, off by default, cost shown — after the evaluation
 - [ ] Per-character voices
 - [ ] Player pause/resume (TTS pause support differs per platform)
+- [ ] Audio items with metadata (owner, 2026-12-09): recordings and imports are library items without a fixed role (lines, music, sound effects), metadata by hand or automatic (transcript from on-device speech-to-text); searchable for story types b and c
+- [ ] Background music v1: assign music to the whole story, start, end, a scene or a scene transition; changeable after generation
+- [ ] Sound effects as timeline steps with an actor
+- [ ] Speaker cues, wider range for AI scripts: tints, colour shifts, flashes (e.g. thunder → the backdrop flashes), chosen from the metadata of sound and actor
 - [ ] Audio snippets: a story's (or family's) list of recorded snippets; use an existing snippet for a line or add a line that is only a snippet ("actor 1 plays snippet xyz, then actor 2 says …"); record a snippet with or without a text
 - [ ] Import audio files (e.g. m4a, mp3, wav, ogg/opus) as snippets, converted to the internal format with the platform's own decoders (AVFoundation, MediaCodec); no ffmpeg (LGPL/GPL builds conflict with the licence rules)
 - [ ] Shared stories include audio snippets once they exist (the bundle from M4 gains a folder; recorded lines are in from M4)
