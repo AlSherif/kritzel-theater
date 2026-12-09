@@ -238,6 +238,8 @@ void main() {
       await settle(tester);
       await tester.tap(find.byKey(ValueKey('openDrawing-${drawing.id.value}')));
       await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('drawingReview')));
+      await settle(tester);
       final reopened = controllerOf(tester).session!.figures;
       expect(reopened, hasLength(2));
       expect(reopened.map((f) => f.savedId).toSet(),

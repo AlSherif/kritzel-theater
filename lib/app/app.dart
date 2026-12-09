@@ -3,7 +3,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/app_localizations.dart';
+import '../core/widgets/parent_gate.dart';
 import '../features/drawings/drawings.dart';
+import '../features/stories/stories.dart';
 import '../features/story_script/story_script.dart';
 import '../features/theater/theater.dart';
 import 'demo/demo_images.dart';
@@ -45,13 +47,12 @@ class _StartScreen extends StatelessWidget {
         toolbarHeight: 80,
         backgroundColor: Colors.transparent,
         actions: [
-          // Opens the settings directly until the parent gate exists (plan backdrops-and-preview
-          // puts them behind it).
+          // Settings are for grown-ups: behind the parent gate.
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: IconButton.filledTonal(
               key: const ValueKey('settings'),
-              onPressed: () => _open(context, const VoiceSettingsScreen()),
+              onPressed: () => _openSettings(context),
               tooltip: l10n.voiceSettings,
               iconSize: 36,
               constraints: const BoxConstraints(minWidth: 64, minHeight: 64),
@@ -88,7 +89,8 @@ class _StartScreen extends StatelessWidget {
               const SizedBox(height: 16),
               FilledButton.tonalIcon(
                 key: const ValueKey('myDrawings'),
-                onPressed: () => _open(context, const MyDrawingsScreen()),
+                onPressed: () => _open(
+                    context, const LibraryScreen(onTryOnStage: _tryOnStage)),
                 icon: const Icon(Icons.photo_library, size: 36),
                 label: Text(l10n.myDrawings),
                 style: style,
@@ -106,6 +108,17 @@ void _open(BuildContext context, Widget screen) {
 }
 
 /// Validates the sample show in the app's language and opens the theater with it.
+Future<void> _openSettings(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
+  if (await confirmByParent(context, action: l10n.parentGateSettings) &&
+      context.mounted) {
+    _open(context, const VoiceSettingsScreen());
+  }
+}
+
+void _tryOnStage(BuildContext context, StageBackdrop backdrop) =>
+    _open(context, TryOnStageScreen(backdrop: backdrop));
+
 void _playSampleShow(BuildContext context) {
   final languageCode = Localizations.localeOf(context).languageCode;
   switch (validateScript(sampleShow(languageCode))) {
