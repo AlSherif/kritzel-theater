@@ -41,9 +41,9 @@ abstract interface class FigureCutter {
   /// Returns [mask] unchanged if it can't be refined (empty, or the whole image).
   Future<Mask> refineEdge(ReviewImage image, Mask mask);
 
-  /// The figure [workMask] (the whole drawing at working resolution) scaled up to [drawing]'s
-  /// size: box, sprite and mask; null if [workMask] is empty.
-  Future<FigureCut?> cutOut(Uint8List drawing, Mask workMask);
+  /// Each of [workMasks] (the whole drawing at working resolution) scaled up to [drawing]'s
+  /// size: box, sprite and mask, in the same order; null for an empty mask.
+  Future<List<FigureCut?>> cutOut(Uint8List drawing, List<Mask> workMasks);
 
   /// A stored mask PNG (`DrawingLibrary.maskBytes`) as a [Mask].
   Future<Mask> readMask(Uint8List maskPng);

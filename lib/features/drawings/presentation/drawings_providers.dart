@@ -3,10 +3,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/drift_drawing_library.dart';
+import '../data/opencv_figure_cutter.dart';
 import '../data/opencv_paper.dart';
 import '../data/opencv_segmenter.dart';
 import '../data/picker_photo_source.dart';
 import '../domain/drawing_library.dart';
+import '../domain/review_ports.dart';
 import '../domain/scan_ports.dart';
 import '../domain/segmenter.dart';
 
@@ -28,3 +30,8 @@ final paperScannerProvider =
 
 /// Finds the figure candidates in a saved drawing (OpenCV on the device, off the UI isolate).
 final segmenterProvider = Provider<Segmenter>((ref) => const OpenCvSegmenter());
+
+/// The review's image work: working image, "refine edge" (GrabCut), sprites and masks for the
+/// library (OpenCV on the device, off the UI isolate). Tests override it with a fake.
+final figureCutterProvider =
+    Provider<FigureCutter>((ref) => const OpenCvFigureCutter());

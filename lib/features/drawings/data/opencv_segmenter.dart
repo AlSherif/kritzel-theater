@@ -83,16 +83,17 @@ Future<Uint8List> spriteFor(Uint8List drawing, Candidate candidate) =>
     Isolate.run(() => spriteForSync(drawing, candidate));
 
 /// [spriteFor] on the calling isolate.
-Uint8List spriteForSync(Uint8List drawing, Candidate candidate) {
-  final image = _decode(drawing);
-  final box = candidate.box;
+Uint8List spriteForSync(Uint8List drawing, Candidate candidate) =>
+    spritePngOf(_decode(drawing), candidate.box, candidate.mask);
+
+/// The RGBA PNG of [box] in [image] (BGR) whose alpha channel is [mask] (of [box]'s size).
+Uint8List spritePngOf(cv.Mat image, PixelBox box, Mask mask) {
   if (!box.fitsIn(image.cols, image.rows)) {
-    throw ArgumentError.value(
-        candidate.box, 'candidate', 'outside the drawing');
+    throw ArgumentError.value(box, 'box', 'outside the drawing');
   }
   final crop = image.region(cv.Rect(box.x, box.y, box.width, box.height));
   final channels = cv.split(crop);
-  final alpha = _matOf(candidate.mask.pixels, box.width, box.height);
+  final alpha = _matOf(mask.pixels, box.width, box.height);
   final rgba = cv.merge(
       cv.VecMat.fromList([channels[0], channels[1], channels[2], alpha]));
   final (ok, png) = cv.imencode('.png', rgba);
