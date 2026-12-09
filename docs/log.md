@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-09
+* **Update**: figure segmentation: the `Segmenter` port with `Candidate` and `Mask` and its on-device OpenCV pipeline (ink map, silhouettes, components, watershed split of touching figures along their outlines), `spriteFor`, a synthetic drawing set with exact masks and the quality bar, the real photos as smoke tests on the host and on the CI devices — [drawings](/modules/drawings.md), plan [figure-segmentation](/plans/figure-segmentation.md)
+
 ## 2026-12-08
 * **Update**: leaner iOS runs: a code pull request runs Android phone + tablet and the iOS phone; the iOS tablet and the simulator build run for native changes (`ios/`, `pubspec.*`, workflows, CI scripts), nightly on `main` and on demand; a failed nightly run opens an issue; pull-request caches are deleted on close (`cache-cleanup.yml`); local native builds need `cmake` and `ninja` — [architecture](/architecture/architecture.md).
 * **Update**: voice quality: the theater speaks with the best installed on-device voice per language (or the family's choice), never a network voice; voice settings screen with picker, preview, tempo and how to install better free voices, opened from the start screen; voice settings stored in `shared_preferences`; ADR-0009 — [theater](/modules/theater.md), [ADR-0009](/architecture/adr/0009-on-device-voices-only.md), [architecture](/architecture/architecture.md), plan [voice-quality](/plans/voice-quality.md).

@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/drift_drawing_library.dart';
 import '../data/opencv_paper.dart';
+import '../data/opencv_segmenter.dart';
 import '../data/picker_photo_source.dart';
 import '../domain/drawing_library.dart';
 import '../domain/scan_ports.dart';
+import '../domain/segmenter.dart';
 
 /// The family's drawing library on this device. Tests override it (e.g. with a library on an
 /// in-memory database and a temporary folder).
@@ -23,3 +25,6 @@ final photoSourceProvider = Provider<PhotoSource>((ref) => PickerPhotoSource());
 /// Finds and straightens the paper in a photo (OpenCV, off the UI isolate).
 final paperScannerProvider =
     Provider<PaperScanner>((ref) => const OpenCvPaper());
+
+/// Finds the figure candidates in a saved drawing (OpenCV on the device, off the UI isolate).
+final segmenterProvider = Provider<Segmenter>((ref) => const OpenCvSegmenter());
