@@ -31,12 +31,17 @@ void main() {
   late List<SyntheticSheet> sheets;
 
   setUpAll(() async {
-    sheets = [...await separateSheets(), ...(await noisySheets()).take(2)];
+    sheets = [
+      ...await separateSheets(),
+      ...await noisySheets(),
+      ...await touchingSheets(count: 4)
+    ];
   });
 
   group('refineEdge (GrabCut)', () {
-    test('a mask dilated by 6 px refines back to IoU ≥ 0.9 with the true mask',
-        () {
+    test(
+        'a mask dilated by 6 px refines back to IoU ≥ 0.9 with the true mask '
+        '(separate, noisy and touching sheets)', () {
       final results = <String>[];
       var refined = 0;
       for (final sheet in sheets) {
@@ -48,7 +53,7 @@ void main() {
           final before = iou(rough, figure.mask),
               after = iou(result, figure.mask);
           results.add('${sheet.name}/${figure.name}: '
-              '${before.toStringAsFixed(2)} → ${after.toStringAsFixed(2)}');
+              '${before.toStringAsFixed(2)} → ${after.toStringAsFixed(2)} (extra ${result.subtract(figure.mask).area}, missing ${figure.mask.subtract(result).area} px)');
           expect(after, greaterThanOrEqualTo(0.9),
               reason: '${sheet.name}/${figure.name}: $results');
           refined++;
