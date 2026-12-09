@@ -41,7 +41,7 @@ The open items here are postponed until before the beta (owner, 2026-12-08).
 - [x] Owner: add the platform jobs as required status checks in the `main` ruleset (done 2026-12-08)
 - [x] Skip the device tests for docs-only PRs (they now wait ~35 min for required checks): one aggregate required check that passes when the tests pass or are skipped; needs the owner to swap the six required checks for it — job `platform` in `platform.yml` ([plan](docs/plans/theater-hardening.md), T7); the owner replaced the six required checks with `platform` (2026-12-08)
 - [x] Spare the macOS runners (capacity): iOS per pull request = phone only; iOS tablet and simulator build for native changes, nightly on `main` (failure opens an issue) and on demand; delete pull-request caches on close, since the 10 GB cache budget evicted main's native caches (owner, 2026-12-08)
-- [ ] If macOS queues still block merges: iOS tests only for native changes and nightly (owner, 2026-12-08: scale back further if needed)
+- [x] iOS tests only for native changes and nightly (owner, 2026-12-09: the macOS queues kept blocking merges)
 - [x] Owner: allow the CLA workflow's `pull_request_target` trigger (done 2026-12-08). GitHub blocks it in public repositories by default (Actions event policy), which caused the `startup_failure` on every PR: Settings → Actions → Policies → new policy, enforcement active, scoped to `.github/workflows/cla.yml`, Restrict events: allow `pull_request_target` (and `issue_comment`). Needed before the first outside PR
 
 ## M1 Script + player (no AI)
