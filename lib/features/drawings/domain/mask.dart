@@ -26,10 +26,11 @@ final class Mask {
   }
 
   /// A mask with no pixel set.
-  Mask.empty(this.width, this.height) : pixels = Uint8List(width * height) {
+  factory Mask.empty(int width, int height) {
     if (width <= 0 || height <= 0) {
       throw ArgumentError('A mask has a positive size: $width × $height');
     }
+    return Mask(width, height, Uint8List(width * height));
   }
 
   final int width;

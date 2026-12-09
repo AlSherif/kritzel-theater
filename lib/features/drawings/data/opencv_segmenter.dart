@@ -101,6 +101,7 @@ Uint8List spriteForSync(Uint8List drawing, Candidate candidate) {
 }
 
 cv.Mat _decode(Uint8List bytes) {
+  if (bytes.isEmpty) throw ArgumentError('Not a readable image');
   final mat = cv.imdecode(bytes, cv.IMREAD_COLOR);
   if (mat.isEmpty) throw ArgumentError('Not a readable image');
   return mat;
@@ -203,8 +204,9 @@ List<Candidate> segmentSync(Uint8List drawingJpeg) {
     if (a < _minComponentShare * area) continue;
     regions.add(_Region({i}, x, y, x + w, y + h, a));
   }
-  _mergeSmall(regions, labels, width, height, area, longSide);
+  // Border junk first, so no small figure is merged into it and dropped with it.
   regions.removeWhere((r) => _bordersTouched(r, width, height) >= 3);
+  _mergeSmall(regions, labels, width, height, area, longSide);
 
   // 5. Split touching figures.
   final parts = <_Part>[];
@@ -214,10 +216,11 @@ List<Candidate> segmentSync(Uint8List drawingJpeg) {
 
   // 6. Largest first, capped; scaled back to the drawing's pixels.
   final candidates = [
-    for (final part in parts) _toCandidate(part, scale, fullWidth, fullHeight),
-  ].nonNulls.toList()
-    ..sort((a, b) => b.mask.area.compareTo(a.mask.area));
-  return candidates.take(maxCandidates).toList();
+    for (final part in parts)
+      if (_toCandidate(part, scale, fullWidth, fullHeight) case final c?)
+        (candidate: c, area: c.mask.area),
+  ]..sort((a, b) => b.area.compareTo(a.area));
+  return [for (final c in candidates.take(maxCandidates)) c.candidate];
 }
 
 /// Strokes and paint: darker than the neighbourhood (adaptive threshold), coloured (saturation)
@@ -453,6 +456,7 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
     }
   }
 
+  _fillUnassigned(part, w, h);
   _regroupRegions(part, outline, seeds, w, h, peaks.length);
 
   // Merge parts: small ones into the neighbour they share most boundary with, then
@@ -676,8 +680,33 @@ void _regroupRegions(Int32List part, Uint8List outline, Int32List markers,
       queue.add(q);
     }
   }
+  _fillUnassigned(part, w, h);
+}
+
+/// Gives every silhouette pixel still without a part (-2) the part of the nearest assigned
+/// pixel, searching across the background too: detached bits merged into a region (an eye, a
+/// whisker) have no seed and are not reached by the flood.
+void _fillUnassigned(Int32List part, int w, int h) {
+  if (!part.contains(-2)) return;
+  final nearest = Int32List(part.length)..fillRange(0, part.length, -1);
+  final queue = <int>[];
   for (var p = 0; p < part.length; p++) {
-    if (part[p] == -2) part[p] = 0;
+    if (part[p] >= 0) {
+      nearest[p] = part[p];
+      queue.add(p);
+    }
+  }
+  for (var i = 0; i < queue.length; i++) {
+    final p = queue[i];
+    final x = p % w;
+    for (final q in [if (x > 0) p - 1, if (x + 1 < w) p + 1, p - w, p + w]) {
+      if (q < 0 || q >= part.length || nearest[q] >= 0) continue;
+      nearest[q] = nearest[p];
+      queue.add(q);
+    }
+  }
+  for (var p = 0; p < part.length; p++) {
+    if (part[p] == -2) part[p] = math.max(0, nearest[p]);
   }
 }
 

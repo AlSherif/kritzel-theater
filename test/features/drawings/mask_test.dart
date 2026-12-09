@@ -18,6 +18,7 @@ void main() {
   group('Mask', () {
     test('refuses wrong sizes and values other than 0 and 255', () {
       expect(() => Mask(0, 2, Uint8List(0)), throwsArgumentError);
+      expect(() => Mask.empty(-1, 4), throwsArgumentError);
       expect(() => Mask(2, 2, Uint8List(3)), throwsArgumentError);
       expect(() => Mask(2, 1, Uint8List.fromList([0, 7])), throwsArgumentError);
     });
