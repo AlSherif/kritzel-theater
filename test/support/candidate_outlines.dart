@@ -5,7 +5,7 @@ import 'dart:typed_data';
 import 'package:kritzel_theater/features/drawings/domain/mask.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-/// Colours (BGR) the outlines cycle through.
+/// Colours (RGB) the outlines cycle through.
 const _palette = [
   (230, 25, 75),
   (60, 180, 75),
@@ -17,8 +17,8 @@ const _palette = [
   (0, 0, 128),
 ];
 
-/// [drawing] with each candidate's outline drawn over it in its own colour (dashed-looking
-/// thick line for candidates from a split), as PNG, at most [maxLongSide] px. For judging
+/// [drawing] with each candidate's outline drawn over it in its own colour (a doubled line
+/// width for candidates from a split), as PNG, at most [maxLongSide] px. For judging
 /// segmentation results by eye (test artifacts and integration screenshots).
 Uint8List candidateOutlines(Uint8List drawing, List<Candidate> candidates,
     {int maxLongSide = 1400}) {

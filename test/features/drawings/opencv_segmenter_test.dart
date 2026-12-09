@@ -114,6 +114,7 @@ void main() {
     test('bytes that are not an image are refused', () {
       expect(() => segmentSync(Uint8List.fromList([1, 2, 3])),
           throwsArgumentError);
+      expect(() => segmentSync(Uint8List(0)), throwsArgumentError);
     });
   });
 
