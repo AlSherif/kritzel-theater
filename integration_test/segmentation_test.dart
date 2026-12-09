@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -40,16 +41,21 @@ void main() {
         '${elapsed.inMilliseconds} ms');
     expect(elapsed, lessThan(const Duration(seconds: 10)), reason: name);
 
-    final outlines = candidateOutlines(drawing, candidates);
+    // Decoded up front and shown with RawImage, so the frame never waits on the image cache.
+    final image = (await tester.runAsync(() async {
+      final codec = await ui
+          .instantiateImageCodec(candidateOutlines(drawing, candidates));
+      return (await codec.getNextFrame()).image;
+    }))!;
+    addTearDown(image.dispose);
     await tester.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
-        backgroundColor: Colors.black,
-        body: Center(child: Image.memory(outlines, fit: BoxFit.contain)),
+        backgroundColor: Colors.white,
+        body:
+            SizedBox.expand(child: RawImage(image: image, fit: BoxFit.contain)),
       ),
     ));
-    await tester.runAsync(() => precacheImage(
-        MemoryImage(outlines), tester.element(find.byType(Image))));
     await tester.pumpAndSettle();
     await binding.takeScreenshot('segmentation-$name');
     return candidates;
