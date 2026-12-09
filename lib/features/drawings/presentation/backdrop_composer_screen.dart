@@ -366,107 +366,113 @@ class _BackdropComposerScreenState
           f
     ];
     final selected = _selected;
-    return ListView(
+    // A column (not a lazy list): the panel is short and every element stays reachable.
+    return SingleChildScrollView(
       key: const ValueKey('composerPanel'),
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
-      children: [
-        Text(l10n.composerHint, style: textTheme.bodyMedium),
-        const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          FilledButton.tonalIcon(
-            key: const ValueKey('composerArrange'),
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-            onPressed: _items.isEmpty ? null : _arrange,
-            icon: const Icon(Icons.auto_awesome),
-            label: Text(l10n.composerArrange),
-          ),
-          OutlinedButton.icon(
-            key: const ValueKey('composerFront'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-            onPressed: selected == null ? null : () => _reorder(toFront: true),
-            icon: const Icon(Icons.flip_to_front),
-            label: Text(l10n.composerFront),
-          ),
-          OutlinedButton.icon(
-            key: const ValueKey('composerBack'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-            onPressed: selected == null ? null : () => _reorder(toFront: false),
-            icon: const Icon(Icons.flip_to_back),
-            label: Text(l10n.composerBack),
-          ),
-          OutlinedButton.icon(
-            key: const ValueKey('composerRemove'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-            onPressed: selected == null
-                ? null
-                : () {
-                    final figure = _figures[_items[selected].figure];
-                    if (figure != null) _toggle(figure);
-                  },
-            icon: const Icon(Icons.remove_circle_outline),
-            label: Text(l10n.composerRemove),
-          ),
-        ]),
-        const SizedBox(height: 12),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final preset in FillPreset.values)
-            ChoiceChip(
-              key: ValueKey('fill-${preset.name}'),
-              label: Text(preset.label(l10n)),
-              selected: _fill == preset.fill,
-              onSelected: (_) => setState(() => _fill = preset.fill),
-            ),
-        ]),
-        const SizedBox(height: 12),
-        TextField(
-          key: const ValueKey('composerName'),
-          controller: _name,
-          maxLength: FigureLimits.maxNameLength,
-          decoration: InputDecoration(labelText: l10n.composerName),
-        ),
-        Text(l10n.composerElements, style: textTheme.titleMedium),
-        const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          ChoiceChip(
-            key: const ValueKey('composerFilter-all'),
-            label: Text(l10n.composerAllDrawings),
-            selected: _filter == null,
-            onSelected: (_) => setState(() => _filter = null),
-          ),
-          for (final drawing in scanned)
-            ChoiceChip(
-              key: ValueKey('composerFilter-${drawing.id.value}'),
-              avatar: SizedBox.square(
-                  dimension: 32, child: DrawingThumbnail(drawing: drawing)),
-              label: Text('${scanned.indexOf(drawing) + 1}'),
-              selected: _filter == drawing.id,
-              onSelected: (_) => setState(() => _filter = drawing.id),
-            ),
-          FilterChip(
-            key: const ValueKey('composerIncludeProps'),
-            label: Text(l10n.composerIncludeProps),
-            selected: _includeProps,
-            onSelected: (value) => setState(() => _includeProps = value),
-          ),
-        ]),
-        const SizedBox(height: 8),
-        if (offered.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Text(l10n.composerNoElements,
-                key: const ValueKey('composerNoElements')),
-          )
-        else
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.composerHint, style: textTheme.bodyMedium),
+          const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final figure in offered)
-              _ElementTile(
-                key: ValueKey('composerElement-${figure.id.value}'),
-                figure: figure,
-                chosen: _chosen(figure.id),
-                onTap: () => _toggle(figure),
+            FilledButton.tonalIcon(
+              key: const ValueKey('composerArrange'),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+              onPressed: _items.isEmpty ? null : _arrange,
+              icon: const Icon(Icons.auto_awesome),
+              label: Text(l10n.composerArrange),
+            ),
+            OutlinedButton.icon(
+              key: const ValueKey('composerFront'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+              onPressed:
+                  selected == null ? null : () => _reorder(toFront: true),
+              icon: const Icon(Icons.flip_to_front),
+              label: Text(l10n.composerFront),
+            ),
+            OutlinedButton.icon(
+              key: const ValueKey('composerBack'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+              onPressed:
+                  selected == null ? null : () => _reorder(toFront: false),
+              icon: const Icon(Icons.flip_to_back),
+              label: Text(l10n.composerBack),
+            ),
+            OutlinedButton.icon(
+              key: const ValueKey('composerRemove'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+              onPressed: selected == null
+                  ? null
+                  : () {
+                      final figure = _figures[_items[selected].figure];
+                      if (figure != null) _toggle(figure);
+                    },
+              icon: const Icon(Icons.remove_circle_outline),
+              label: Text(l10n.composerRemove),
+            ),
+          ]),
+          const SizedBox(height: 12),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final preset in FillPreset.values)
+              ChoiceChip(
+                key: ValueKey('fill-${preset.name}'),
+                label: Text(preset.label(l10n)),
+                selected: _fill == preset.fill,
+                onSelected: (_) => setState(() => _fill = preset.fill),
               ),
           ]),
-      ],
+          const SizedBox(height: 12),
+          TextField(
+            key: const ValueKey('composerName'),
+            controller: _name,
+            maxLength: FigureLimits.maxNameLength,
+            decoration: InputDecoration(labelText: l10n.composerName),
+          ),
+          Text(l10n.composerElements, style: textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            ChoiceChip(
+              key: const ValueKey('composerFilter-all'),
+              label: Text(l10n.composerAllDrawings),
+              selected: _filter == null,
+              onSelected: (_) => setState(() => _filter = null),
+            ),
+            for (final drawing in scanned)
+              ChoiceChip(
+                key: ValueKey('composerFilter-${drawing.id.value}'),
+                avatar: SizedBox.square(
+                    dimension: 32, child: DrawingThumbnail(drawing: drawing)),
+                label: Text('${scanned.indexOf(drawing) + 1}'),
+                selected: _filter == drawing.id,
+                onSelected: (_) => setState(() => _filter = drawing.id),
+              ),
+            FilterChip(
+              key: const ValueKey('composerIncludeProps'),
+              label: Text(l10n.composerIncludeProps),
+              selected: _includeProps,
+              onSelected: (value) => setState(() => _includeProps = value),
+            ),
+          ]),
+          const SizedBox(height: 8),
+          if (offered.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(l10n.composerNoElements,
+                  key: const ValueKey('composerNoElements')),
+            )
+          else
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final figure in offered)
+                _ElementTile(
+                  key: ValueKey('composerElement-${figure.id.value}'),
+                  figure: figure,
+                  chosen: _chosen(figure.id),
+                  onTap: () => _toggle(figure),
+                ),
+            ]),
+        ],
+      ),
     );
   }
 }
