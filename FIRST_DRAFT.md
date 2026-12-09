@@ -74,9 +74,10 @@ LICENSE (AGPL-3.0), SPDX headers, BRAINSTORM.md (updated with decisions)
 - **M1 Script + Player first** (highest risk to the "wow" result, and needs no AI): hand-written sample script with
   placeholder sprites → Flame player with moves, scene change, captions, TTS sync.
 - **M2 Capture & extract**: photo/gallery → CV segmentation → review screen with mask editing → save sprites to library.
-- **M3 Connect OpenRouter + classify**: OAuth PKCE, vision classification, editable labels and names.
-- **M4 Story generation**: prompt/script screen → LLM → validated DSL → play, regenerate, small edits, record a line in place.
-- **M5 Family polish**: parent gate, consent, per-character voices, audio snippets and import, share/import `.story`, About/source link.
+- **M3 Connect OpenRouter + AI scan**: OAuth PKCE, one vision call per drawing for names, descriptive metadata, orientation, suggested roles, style and cut hints; all editable.
+- **M2.5 Figure model & library** (owner feedback 2026-12-09): everything is a figure, orientation in every direction, backdrops as saved items, tags and library views, local metadata.
+- **M4 Story generation**: prompt/script screen → LLM → validated DSL → play, regenerate, small edits, record a line in place, export/share a story.
+- **M5 Family polish**: parent gate, consent, per-character voices, audio snippets and import, About/source link.
 - **Later**: figure animation and transformation (limbs,
   deformation, morphing; see the brainstorm section, research first), AI-generated backdrops (see "Story from a single
   drawing"), video export,
@@ -264,6 +265,78 @@ default (on iOS usually a "compact" voice). Decisions (2026-12-08):
   sound on every device, offline, helps per-character voices; costs app size, a native build for F-Droid, and maybe a
   voice download. It is decided before the recorded-lines ADR in M4, since both shape how the theater plays audio.
 - Cloud voices are not pursued (cost per story, network, the story text would go to another provider).
+
+### Owner feedback after the M2 batch (2026-12-09): **PLANNED, see TASKS.md**
+Tested on an iPhone and the Android emulator: premium voices, choosing figures and backdrops and playing work well;
+cutting out works well on simple drawings with few figures, poorly where lines run into each other; the UI is not bad
+but needs a design pass (look and feel, also UX). Requirements and their evaluation:
+
+**0. Cutting out where lines run into each other: local first, AI only for hints.** Vision LLMs place boxes roughly and
+can't draw pixel masks, so masks stay on the device. Local steps, cheapest first:
+- *Seed taps:* the family taps once on each figure; a marker-based watershed / GrabCut between the seeds separates
+  figures joined by scribbles (existing OpenCV, no new dependency). Best effort-to-gain ratio.
+- *Colour and stroke cues:* a figure drawn in other crayons than the scribble it touches splits by colour clusters;
+  thin bridges (single scribble lines) are cut by stroke-width analysis.
+- *Tap-to-segment model on the device* (MobileSAM / EfficientSAM / SAM 2 tiny via ONNX Runtime; licences and size to
+  check): one tap gives a mask; the strongest local option, costs app size (tens of MB).
+- *AI scan as a hint (M3):* the vision call returns one rough box per figure, which seeds the local cut.
+- Also reported: the cut-out options seemed to differ between iOS and Android; to be checked (layout difference by
+  screen size, or a bug).
+
+**1. Orientation in every direction, not just left/right.** A boat seen from above, a spaceship in space, a figure
+seen from the front. Proposal: a figure stores its *view* (side, top, front) and its *heading* (the direction it is
+drawn pointing, in degrees; side view: right = 0°, left = 180°), or "no direction". The theater turns a figure towards
+its motion by its view: side view → mirror, top view → rotate to the heading of the motion, front view → no turn.
+Today's `left`/`right` maps to side view 180°/0°, so old data and scripts keep working (migration). Settled in an ADR.
+
+**2. Everything cut out is a figure.** Characters, props and scenery are all figures with name, orientation and
+(later) metadata; whether a figure acts in a story is decided by the script alone. Today's kind
+(character/prop/scenery) becomes a *suggested role* (from the pre-sort or the AI), not a property that limits use.
+Changes who owns the role (from `drawings` to the story): an ADR with a migration.
+
+**3. Backdrops as their own saved items.** a) From a drawing: the family marks per figure what is removed and what
+stays (today all actors are removed); b) from an existing backdrop plus more figures → a new backdrop. Backdrops are
+saved and marked as backdrops; recommendation: keep each backdrop's recipe (source + placed figures) so it stays
+editable, plus a flattened image for the player.
+
+**4. Tags and views for organisation.** User tags on figures and backdrops (for organising, not describing). The
+"hierarchy" (by source drawing, by story, by tag) is a view in the library, not a storage structure: the source
+drawing is already recorded, story use comes from `stories` by id; the library switches the grouping (by drawing,
+by story, by tag).
+
+**5. Descriptive metadata for figures, backdrops and whole drawings.** What a figure shows, e.g. "girl" (what),
+"human" (category), "young", "dress", "yellow dress" (attributes), "yellow" (colours); for a drawing or backdrop:
+title, style, colours, brightness, mood. Kept apart from user tags. Purpose: the story model gets everything it needs
+for a good script. Local first where it works: colours, brightness and size are measured on the device (OpenCV);
+what a figure *is* needs a model: one AI scan per drawing (M3, the call that already names figures) returns names,
+descriptive tags, orientation, suggested role, the drawing's title, style and mood, and rough boxes as cut hints; an
+on-device classifier is an evaluation (licences of small vision models to check). All fields stay editable.
+
+**6. Movable parts (later, a definite goal).** With metadata, a figure can carry parts: head, arms, legs as masks with
+actions that depend on its class (head: turn/mirror; arm: raise, lower, reach; legs: walk, kick). Actions are fixed
+patterns per class that a script applies to the marked parts. Parts can be suggested by the AI scan (optional) with
+masks from CV or the family. Belongs to M6 (figure animation), together with the Animated Drawings evaluation.
+
+**7. AI cost, hosting and monetisation (evaluations, after the first AI story type works, repeated for each new story
+type or major feature).**
+- *7.1 Fixed-cost AI hosting:* own or rented model hosting (rented GPU by the month, serverless GPU, flat-rate APIs)
+  with fixed cost and a quota instead of pay per call; measured against real calls per story from M4. Consequences:
+  a backend (ADR-0001 says none), drawings of children on our server (privacy, data processing agreements, kids'
+  data law), operations.
+- *7.2 Monetisation:* pass AI cost plus margin on, or low fixed costs that scale little. Options: credits bought in
+  the app (cost + margin per story; store fees 15–30 %, digital goods need in-app purchase), subscriptions with a
+  quota, a one-time "Pro" purchase for own keys (OpenRouter) or a local, self-configured AI over standard APIs
+  (OpenAI-compatible). Free AGPL source and the F-Droid build stay; ties in with Q3 (free + paid hosted tier, dual
+  licence).
+- An own endpoint (OpenAI-compatible base URL) is technically small and can come with M3 in `ai_access`, behind the
+  same consent; whether it is paid is part of 7.2.
+
+**8. Export and share a story.** A story becomes one compressed file (ZIP: the versioned story JSON plus folders for
+figures, backdrops and recordings) sent by messenger or email and opened in the app from Telegram, WhatsApp, Mail or
+Files. Needs: an own file extension and MIME type registered on iOS (exported type, document types) and Android
+(intent filters for the MIME type and extension), import that validates and migrates (schema, size limits, no path
+traversal in the ZIP), sharing behind the parent gate (drawings and the child's voice). Moved from M5 to M4, right
+after the story store, so beta families can swap stories.
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
