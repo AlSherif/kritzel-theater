@@ -66,23 +66,48 @@ final class ActorFreeBackdrops {
   Future<Drawing?> _make(DrawingId source) async {
     final drawing = await _library.drawing(source);
     if (drawing == null || drawing.origin is! Scanned) return null;
-    final actors = [
-      for (final figure in await _library.figures(drawing: source))
-        if (figure.kind.isActor) figure,
-    ];
-    if (actors.isEmpty) return null;
+    if (!(await _library.figures(drawing: source))
+        .any((figure) => figure.kind.isActor)) {
+      return null;
+    }
     final found = await existing(source);
     if (found != null) return found;
     final jpeg = await _library.drawingBytes(source);
     if (jpeg == null) return null;
-    final cutouts = <ActorCutout>[];
-    for (final actor in actors) {
-      final mask = await _library.maskBytes(actor.id);
-      // A figure whose mask file is missing can't be painted out; the rest still are.
-      if (mask != null) cutouts.add((box: actor.box, maskPng: mask));
+    // The figures may change while the slow inpainting runs (the review saves): then the
+    // result is dropped and made again from the new figures.
+    for (var attempt = 0; attempt < 3; attempt++) {
+      final cutouts = await _cutouts(source);
+      if (cutouts.isEmpty) return null;
+      final painted = await _remover.removeActors(jpeg, cutouts);
+      if (!_sameCutouts(cutouts, await _cutouts(source))) continue;
+      return _library.addDrawing(painted, origin: WithoutActors(source));
     }
-    if (cutouts.isEmpty) return null;
-    final painted = await _remover.removeActors(jpeg, cutouts);
-    return _library.addDrawing(painted, origin: WithoutActors(source));
+    return null;
+  }
+
+  /// The actors of [source] that can be painted out (and so placed in its original setup):
+  /// those whose mask file exists.
+  Future<List<ActorCutout>> _cutouts(DrawingId source) async {
+    final cutouts = <ActorCutout>[];
+    for (final figure in await _library.figures(drawing: source)) {
+      if (!figure.kind.isActor) continue;
+      final mask = await _library.maskBytes(figure.id);
+      if (mask != null) cutouts.add((box: figure.box, maskPng: mask));
+    }
+    return cutouts;
+  }
+
+  static bool _sameCutouts(List<ActorCutout> a, List<ActorCutout> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].box != b[i].box) return false;
+      final x = a[i].maskPng, y = b[i].maskPng;
+      if (x.length != y.length) return false;
+      for (var j = 0; j < x.length; j++) {
+        if (x[j] != y[j]) return false;
+      }
+    }
+    return true;
   }
 }

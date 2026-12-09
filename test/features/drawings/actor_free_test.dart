@@ -87,11 +87,17 @@ class CountingRemover implements ActorRemover {
   int calls = 0;
   List<ActorCutout> last = const [];
 
+  /// Runs during the first call (to change the figures meanwhile).
+  Future<void> Function()? during;
+
   @override
   Future<Uint8List> removeActors(
       Uint8List drawingJpeg, List<ActorCutout> actors) async {
     calls++;
     last = actors;
+    final hook = during;
+    during = null;
+    await hook?.call();
     return Uint8List.fromList([0xFF, 0xD8, 0xFF, calls]);
   }
 }
@@ -271,6 +277,19 @@ void main() {
       expect(await backdrops.existing(drawing.id), isNull);
       await backdrops.forDrawing(drawing.id);
       expect(remover.last, hasLength(2));
+    });
+
+    test('is made again when the figures change while it is being made',
+        () async {
+      final drawing = await scanned();
+      final [actor] =
+          await library.saveFigures(drawing.id, [draft(FigureKind.character)]);
+      remover.during = () => library.saveFigures(
+          drawing.id, [draft(FigureKind.character, id: actor.id, x: 15)]);
+      final made = await backdrops.forDrawing(drawing.id);
+      expect(remover.calls, 2);
+      expect(remover.last.single.box.x, 15);
+      expect((await backdrops.existing(drawing.id))!.id, made!.id);
     });
 
     test('goes with its source', () async {

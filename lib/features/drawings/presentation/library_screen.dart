@@ -220,8 +220,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     messenger.showSnackBar(SnackBar(content: Text(l10n.actorsRemoving)));
-    final made =
-        await ref.read(actorFreeBackdropsProvider).forDrawing(drawing.id);
+    Drawing? made;
+    try {
+      made = await ref.read(actorFreeBackdropsProvider).forDrawing(drawing.id);
+    } catch (_) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      return;
+    }
     messenger.hideCurrentSnackBar();
     if (made == null) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.actorsNone)));

@@ -107,7 +107,7 @@ void _open(BuildContext context, Widget screen) {
   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 }
 
-/// Validates the sample show in the app's language and opens the theater with it.
+/// Opens the voice settings once a grown-up passed the parent gate.
 Future<void> _openSettings(BuildContext context) async {
   final l10n = AppLocalizations.of(context);
   if (await confirmByParent(context, action: l10n.parentGateSettings) &&
@@ -119,6 +119,7 @@ Future<void> _openSettings(BuildContext context) async {
 void _tryOnStage(BuildContext context, StageBackdrop backdrop) =>
     _open(context, TryOnStageScreen(backdrop: backdrop));
 
+/// Validates the sample show in the app's language and opens the theater with it.
 void _playSampleShow(BuildContext context) {
   final languageCode = Localizations.localeOf(context).languageCode;
   switch (validateScript(sampleShow(languageCode))) {
