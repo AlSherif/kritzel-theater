@@ -157,3 +157,12 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
   + 2 figure-roles close-out notes commits); clean tree, no user changes; no open "Nightly platform run failed" issue.
   Baseline df69b84 → main 3e0a230 brought schema v2 (figure-roles), so the migration is v2 → v3 as planned.
 - T1 done: ADR-0012 (accepted), ADR index, architecture §9.
+- T2 + T3 done (one commit, the modules change together): `FigureOrientation`/`StageFacing` + display rule in
+  `drawings/domain/figure_orientation.dart`; schema v3 (`view`, `heading_deg`) with `from2To3`, dump v3, generated
+  helpers, v2→v3 migration tests; roles panel "How is it drawn?" (`view-*` tiles, `facing-*` toggle kept,
+  `heading-<deg>` arrows around the thumbnail, now `ReviewFigureThumb` in `figure_thumb.dart`); theater
+  `FigureImage`/`SpriteOrientation` port, `sprite_turn.dart` rules, heading layer in `FigureComponent`, backdrop
+  items by rule; shared case table `test/support/orientation_cases.dart`. Decisions: front/none figures enter as
+  drawn (they never turn, `enterFacing`); top-view backdrop items rotate about their centre above the foot point;
+  theater tests live in `orientation_test.dart` + `sprite_turn_test.dart` and reuse `theater_game_test.dart`'s
+  fakes (repo practice) instead of a new `theater_fakes.dart`.
