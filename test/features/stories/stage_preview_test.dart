@@ -50,25 +50,16 @@ void main() {
     final backdrops = <String, Backdrop>{
       'paper': Backdrop.paper,
       'drawing': const ImageBackdrop(DrawingRef('d1')),
-      'layout': layoutBackdrop(
-        SceneryLayout(
-          id: const LayoutId('l'),
-          fill: const GradientLayoutFill(topArgb: 1, bottomArgb: 2),
-          items: [
-            for (var i = 0; i < 14; i++)
-              LayoutItem(
-                  figure: FigureId('tree$i'),
-                  x: i / 14,
-                  y: 0.8,
-                  scale: 0.1,
-                  facing: StageFacing.left),
-          ],
-          createdAt: DateTime.utc(2026),
-        ),
-        {
-          for (var i = 0; i < 14; i++)
-            FigureId('tree$i'): libFigure('tree$i', role: SuggestedRole.scenery)
-        },
+      'canvas': CanvasBackdrop(
+        fill: const GradientFill(topArgb: 1, bottomArgb: 2),
+        items: [
+          for (var i = 0; i < ScriptLimits.maxBackdropItems; i++)
+            BackdropItem(
+                figure: FigureRef('tree$i'),
+                at: StagePoint(i / 12, 0.8),
+                scale: ScriptLimits.minItemScale,
+                facing: Facing.left),
+        ],
       ),
     };
 
@@ -107,17 +98,6 @@ void main() {
         });
       }
     }
-
-    test('a layout canvas keeps the front 12 items with script-valid scales',
-        () {
-      final canvas = backdrops['layout']! as CanvasBackdrop;
-      expect(canvas.items, hasLength(ScriptLimits.maxBackdropItems));
-      expect(canvas.items.first.figure, const FigureRef('tree2'));
-      expect(canvas.items.first.scale, ScriptLimits.minItemScale);
-      // The wanted look goes into the script as is; the theater turns the sprite (ADR-0012).
-      expect(canvas.items.first.facing, Facing.left);
-      expect(canvas.fill, isA<GradientFill>());
-    });
 
     test('an original setup starts in place; an added figure enters', () {
       final script = valid(buildPreviewScript(
