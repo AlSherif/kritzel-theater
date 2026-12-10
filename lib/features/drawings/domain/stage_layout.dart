@@ -34,8 +34,9 @@ typedef ArrangeElement = ({Figure figure, int drawingHeightPx});
 /// height), all scaled down together if the tallest would exceed [arrangeMaxHeightShare] of
 /// the stage. Sorted by height, tallest first (painted at the back); spread evenly along the
 /// stage at the ground line [arrangeGroundLine]. Scales are clamped to the layout limits; at
-/// most [LayoutLimits.maxItems] elements are placed (the tallest ones). Each keeps its drawn look
-/// ([FigureOrientation.drawnLook]).
+/// most [LayoutLimits.maxItems] elements are placed (the tallest ones). Each gets its drawn look
+/// ([FigureOrientation.drawnLook]: a side view's own, right for the others, so a figure drawn from
+/// above is shown pointing right; layouts have no "as drawn" look, see ADR-0012).
 List<LayoutItem> autoArrange(List<ArrangeElement> elements) {
   if (elements.isEmpty) return const [];
   double share(ArrangeElement e) =>
@@ -76,7 +77,8 @@ typedef SetupFigure = ({
 /// height on the stage relative to the base figure height ([StageFrame.figureHeightShare]),
 /// clamped to [LayoutLimits.minScale]..[LayoutLimits.maxScale]. Scenery is part of the
 /// backdrop and left out, and so are figures for which [available] is false (their sprite file
-/// is missing). Figures keep their order and their drawn look ([FigureOrientation.drawnLook]).
+/// is missing). Figures keep their order and get their drawn look ([FigureOrientation.drawnLook]; a
+/// figure drawn from above points right until it moves, see ADR-0012).
 List<SetupFigure> originalSetup(Drawing drawing, Iterable<Figure> figures,
     {bool Function(Figure figure)? available}) {
   // The stage in units of its height: StageFrame.aspectRatio × 1.
