@@ -390,6 +390,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
           throw ArgumentError('Unknown figure: ${item.figure.value}');
         }
       }
+      var stored = base;
       if (base case DrawingBase(:final drawing, :final choices)) {
         final source = await this.drawing(drawing);
         if (source == null || source.origin is! Scanned) {
@@ -398,11 +399,23 @@ class DriftDrawingLibrary implements DrawingLibrary {
         final own = {
           for (final f in await figures(drawing: drawing)) f.id,
         };
+        final existing = (await (_db.select(_db.figures)
+                  ..where((t) => t.id.isIn([
+                        for (final f in choices.keys) f.value,
+                      ])))
+                .map((row) => row.id)
+                .get())
+            .toSet();
         for (final figure in choices.keys) {
-          if (!own.contains(figure)) {
+          if (!own.contains(figure) && existing.contains(figure.value)) {
             throw ArgumentError('Not a figure of the base: ${figure.value}');
           }
         }
+        // A choice for a figure deleted meanwhile is dropped (the editor may hold it).
+        stored = DrawingBase(drawing, {
+          for (final MapEntry(:key, :value) in choices.entries)
+            if (own.contains(key)) key: value,
+        });
       }
       final previous = id == null ? null : await backdrop(id);
       if (id != null && previous == null) {
@@ -412,7 +425,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
       final saved = SavedBackdrop(
         id: id ?? BackdropId(newRandomId(_random)),
         name: name,
-        base: base,
+        base: stored,
         // A new backdrop gets new item ids, so a copied recipe shares none with its source.
         items: previous == null
             ? [for (final item in items) item.copied()]
@@ -578,11 +591,24 @@ class DriftDrawingLibrary implements DrawingLibrary {
         for (final item in backdrop.items)
           if (!figureIds.contains(item.figure.value)) item,
       ];
-      if (kept.length == backdrop.items.length) continue;
+      // A deleted figure's keep/remove choice goes too.
+      final base = switch (backdrop.base) {
+        DrawingBase(:final drawing, :final choices)
+            when choices.keys.any((f) => figureIds.contains(f.value)) =>
+          DrawingBase(drawing, {
+            for (final MapEntry(:key, :value) in choices.entries)
+              if (!figureIds.contains(key.value)) key: value,
+          }),
+        final unchanged => unchanged,
+      };
+      if (kept.length == backdrop.items.length &&
+          identical(base, backdrop.base)) {
+        continue;
+      }
       final changed = SavedBackdrop(
         id: backdrop.id,
         name: backdrop.name,
-        base: backdrop.base,
+        base: base,
         items: kept,
         flat: backdrop.flat,
         createdAt: backdrop.createdAt,

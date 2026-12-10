@@ -438,6 +438,26 @@ void main() {
           throwsArgumentError);
     });
 
+    test('a deleted base figure loses its choice; the recipe saves again',
+        () async {
+      final room = await library.saveBackdrop(
+          base: DrawingBase(drawing.id, {
+            tree.id: BaseFigureChoice.keep,
+            fox.id: BaseFigureChoice.keep,
+          }),
+          items: const []);
+      await library.deleteFigure(tree.id);
+      expect(
+          (await library.backdrop(room.id))!.base,
+          isA<DrawingBase>().having(
+              (b) => b.choices, 'choices', {fox.id: BaseFigureChoice.keep}));
+      // The editor may still hold the old choices: the deleted figure's is dropped.
+      final saved = await library
+          .saveBackdrop(id: room.id, base: room.base, items: const []);
+      expect(
+          (saved.base as DrawingBase).choices, {fox.id: BaseFigureChoice.keep});
+    });
+
     test('store a flat image for the current recipe only', () async {
       final backdrop = await library.saveBackdrop(
           base: const PaperBase(SolidLayoutFill(0)), items: [at(tree)]);
