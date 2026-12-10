@@ -248,9 +248,10 @@ area → prop; else actor (can speak). AI suggestions replace it in M3.
 8-bit mask PNG) and replaces the drawing's figures through `DrawingLibrary.saveFigures`; figures loaded from the
 library keep their ids, removed ones are deleted. No image is logged. The working mask is scaled up with linear
 interpolation, smoothed with a Gaussian of σ = 0.7 working pixels and thresholded at 128 (`smoothMaskToDrawing`), so
-edges don't step by the scale; a figure too thin for that keeps the nearest-neighbour scaling. The stored mask is
-binary; the sprite's alpha is the mask blurred with σ = 0.7 px (a 1–2 px soft edge), and reading a sprite back as a
-mask thresholds it at 128.
+edges don't step by the scale; parts narrower than 3 working pixels (pen arms, loose pixels), which the smoothing would
+wipe out, are added back at nearest-neighbour scale. The stored mask is binary and its box stays tight; the sprite's
+alpha is opaque inside the mask and outside it the mask blurred with σ = 0.7 px (a 1–2 px soft edge), and reading a
+sprite back as a mask thresholds it at 128. Back is held while the review is busy (saving, refining, finding figures).
 
 ## Backdrops and the library screen
 The library screen (`LibraryScreen`, "My drawings" on the start screen) has three tabs: **Drawings** (scanned drawings;
