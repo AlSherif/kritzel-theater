@@ -99,3 +99,7 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
   falls back to the nearest-neighbour scaling so it is never dropped on save. The check uses an edge of slope 1:2 at
   2× (an exact 45° edge at exactly 2× puts the ideal contour through pixel centres, a tie any rounding decides) plus a
   45° edge at the usual 1400/1024 scale. Sprite alpha: σ 0.7 px with a transparent border; `FigureCut` doc updated.
+- Integration test (one erase keeps a part, merged back, leave dialog "Discard") and docs (drawings module page, log,
+  TASKS ticks) done. The new integration test also passes on the host (`flutter test integration_test/review_test.dart
+  -d flutter-tester`; the two screenshot tests can't run there). Gates green: format, analyze, flutter test 612,
+  boundaries, SPDX, licences, docs validator (2 known warnings).
