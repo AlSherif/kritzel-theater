@@ -1,7 +1,7 @@
 ---
 type: Plan
 title: "Backdrops as saved items: from a drawing with keep or remove per figure, from another backdrop, recipe plus flattened image"
-description: ADR-0013 and its implementation - a saved backdrop keeps its recipe (a paper fill or a drawing with chosen figures painted out, plus placed figures) and a flattened 16:9 image that the stage plays; made from a drawing with keep or remove per figure, or from an existing backdrop plus more figures; scenery layouts migrate into saved backdrops (drift schema v4); the composer's 24-item limit no longer meets the script's 12-item canvas.
+description: ADR-0013 and its implementation - a saved backdrop keeps its recipe (a paper fill or a drawing with chosen figures painted out, plus placed figures) and a flattened 16:9 image that the stage plays; made from a drawing with keep or remove per figure, or from an existing backdrop plus more figures; stable item ids and a text-stored keep/remove choice leave room for live, animatable parts later; scenery layouts migrate into saved backdrops (drift schema v4); the composer's 24-item limit no longer meets the script's 12-item canvas.
 tags: [plan, drawings, stories, backdrops, opencv, adr, migration, m2.5]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T10:00:00Z }
 contract_version: 3
@@ -43,7 +43,9 @@ used by `stories`.
 ### Architecture decision (ADR-0013, binding)
 - **A saved backdrop is a recipe plus a flattened image, owned by `drawings`:** `SavedBackdrop(id, name, base, items,
   flat, createdAt, updatedAt)`; sealed `BackdropBase` = `PaperBase(LayoutFill fill)` | `DrawingBase(DrawingId
-  drawing, Set<FigureId> removed)`; `items` are `LayoutItem`s (any figure, ≤ 24, conventions of `BackdropItem`);
+  drawing, Map<FigureId, BaseFigureChoice> choices)` with `BaseFigureChoice {keep, remove}` stored as text (a
+  drawing figure without an entry takes the default rule); `items` are `LayoutItem`s (any figure, ≤ 24, conventions
+  of `BackdropItem`), each with a stable `BackdropItemId` (random, kept across edits; a copy gets new ids);
   `flat` is a `Drawing` with the new origin `BackdropImage(backdropId)`: a 16:9 JPEG (2048 × 1152) of exactly what the
   stage shows.
 - **The stage plays the flat image** as an `ImageBackdrop`, so no script change and no 12-item cap for saved
@@ -53,6 +55,14 @@ used by `stories`.
   (like actor-free versions, "it goes with its source").
 - **"From an existing backdrop" copies the recipe** into a new backdrop (no chain, no live link), so deleting or editing
   the original never changes the copy.
+- **Hook for movable parts (design constraint, built later; owner, 2026-12-10):** a backdrop will be able to keep
+  some parts as *live layers* instead of flattening them, so a script can animate them (the castle's gate wobbles and
+  opens when the knight hits it). The flat image therefore holds only what never moves; live layers will be played on
+  top of it. This plan prepares it without building it: item ids are stable (later steps address an item by id);
+  `BaseFigureChoice` is text-stored so a third value `live` (painted out of the base and played as a layer at its
+  original place) can be added; the renderer takes the list of what to flatten, so it can later leave live items out.
+  Playing live layers needs a script change (addressable backdrop items) and comes with the M6 parts tasks
+  (TASKS.md, next to "Movable parts").
 - **Layouts migrate:** every `scenery_layouts` row becomes a saved backdrop with `PaperBase(fill)` and the same items,
   name, id and creation time; `SceneryLayout`, its table and `LayoutStageBackdrop` are removed; flat images for
   migrated rows are rendered on first use.
@@ -62,13 +72,13 @@ used by `stories`.
 ### Behavior (binding)
 - **Rendering** (`BackdropRenderer` port in `domain/`, OpenCV adapter in `data/`, off the UI isolate): the base is
   painted on a 2048 × 1152 canvas: a paper base is its fill (solid or vertical gradient); a drawing base is the
-  drawing with its `removed` figures painted out (`ActorRemover` with their masks), contained and centred on the paper
+  drawing with the figures chosen `remove` painted out (`ActorRemover` with their masks), contained and centred on the paper
   colour `Fill.paper`, like the theater's image backdrop; then the items, back to front, each sprite placed at its foot
   point with its scale (× the base figure height 35 % of the canvas height) and the display rule of
   [figure-orientation](figure-orientation.md) (mirror or rotate), alpha-blended. JPEG q90.
 - **Editor** (the composer, generalized; `drawings/presentation`): "New backdrop" offers *Empty paper* (today's
   composer) and *From a drawing*; a drawing base shows the drawing with each of its figures outlined: tap toggles keep
-  ↔ remove (removed ones shown as a hatched outline); default: suggested actors and props removed, scenery kept (as
+  ↔ remove (removed ones shown as a hatched outline; stored per figure in `choices`); default: suggested actors and props removed, scenery kept (as
   the actor-free backdrop); "Things too"/filters and "Arrange" add figures from any drawing as items; drag, pinch,
   flip, order as today; preview shows the inpainted base (made when the selection changes, debounced 500 ms, with a
   busy indicator). Save asks for an optional name. The library's Backdrops tab: "New backdrop", the saved backdrops
@@ -103,10 +113,11 @@ No new module dependency; the level-1 diagram is unchanged. The data model on th
 | Copy, not link, when building on a backdrop | copy recipe | no dependency chains on delete or edit | planner |
 | 24 vs 12 items | flat image on stage, 24 kept | resolves the M2 follow-up without a script change | planner |
 | Flat image size | 2048 × 1152 JPEG | the theater decodes drawings at ≤ 2048 px (ADR-0007) | planner |
+| Movable parts | hooks only: stable item ids, text-stored choice, renderer takes what to flatten | live layers come with M6 parts; must not be blocked | owner 2026-12-10 |
 
 ## Tasks
 ### T1 — ADR-0013
-- `docs/architecture/adr/0013-saved-backdrops.md`, ADR index, architecture §9 and §12 (glossary: Backdrop, Saved
+- `docs/architecture/adr/0013-saved-backdrops.md` (including the live-layer hook and the castle example), ADR index, architecture §9 and §12 (glossary: Backdrop, Saved
   backdrop).
 
 ### T2 — Domain, renderer, schema v4
@@ -115,7 +126,8 @@ No new module dependency; the level-1 diagram is unchanged. The data model on th
   (`drawings_database.dart` + `.g.dart`, `row_codec.dart`, `drift_drawing_library.dart`, new
   `opencv_backdrop_renderer.dart`), `drift_schemas/drawings/` (v4), providers, `drawings.dart` exports.
 - Tests: migration 3 → 4 (layouts become paper-based backdrops), library rules (delete source drawing cascades, figure
-  delete drops items, delete backdrop deletes flat), renderer on synthetic sheets (paper fill pixels, removed figure
+  delete drops items, delete backdrop deletes flat, item ids stable across edits and new in a copy, unknown choice
+  text rejected), renderer on synthetic sheets (paper fill pixels, removed figure
   area close to paper colour, item placed at its foot point, mirrored item).
 
 ### T3 — Editor and library

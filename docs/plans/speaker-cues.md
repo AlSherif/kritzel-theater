@@ -1,7 +1,7 @@
 ---
 type: Plan
 title: "Speaker cues v1: show who is speaking, and captions as a speech bubble"
-description: While a line plays, its speaker gets a visual cue (outline glow, wiggle, spotlight, breathing or a hop) chosen in an app setting with a live preview; the caption can be a bottom band or a speech bubble pointing at the speaker; theater code only, no script format change.
+description: While a line plays, its speaker gets a visual cue (outline glow, wiggle, spotlight, breathing or a hop) chosen in an app setting with a live preview; the caption can be a bottom band or a speech bubble pointing at the speaker; theater code only, no script format change; plus an always-shown hint on installing premium system voices.
 tags: [plan, theater, speaker-cues, captions, settings, m2.5]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T10:00:00Z }
 contract_version: 3
@@ -13,7 +13,9 @@ baseline: df69b84
 # Speaker cues v1: show who is speaking, and captions as a speech bubble
 
 Ticket: none. TASKS.md, M2.5: "Speaker cues v1". Owner decision 2026-12-09 (FIRST_DRAFT.md, "Owner feedback, part 2",
-item 11). Batch plan 1 of 8 of the M2.5 batch (first because the owner wants it as early as possible). Mode
+item 11), with the small follow-up "Voice settings: a short hint on how to install premium voices, always shown"
+(owner, 2026-12-10), because it touches the same screen. Batch plan 1 of 8 of the M2.5 batch (first because the
+owner wants it as early as possible). Mode
 **detailed**: new stage visuals that must work with every drawing style, two new persisted settings, a settings
 section with a live preview, all at four screen sizes.
 
@@ -72,12 +74,16 @@ section with a live preview, all at four screen sizes.
   inside the stage box (clamped horizontally; below the head if there's no room above); it follows the figure while
   it moves. The narrator and off-stage speakers always use the band. The speaker's name is not shown in the bubble
   (the tail says who speaks).
-- **Settings:** stored by theater in `shared_preferences` as `theater.cue` (style name, default `glow`, see owner
-  question) and `theater.caption` (default `band`); reads never fail (defaults), like `VoicePreferences`. The voice
+- **Settings:** stored by theater in `shared_preferences` as `theater.cue` (style name, default `glow`, owner
+  2026-12-10) and `theater.caption` (default `band`); reads never fail (defaults), like `VoicePreferences`. The voice
   settings screen becomes "Theater settings" with a new "Stage" section on top: the cue style as six big choice tiles
   (icon + label), the caption style as two tiles, and a live preview: a small 16:9 stage (a `TheaterGame` running an
   internal two-figure demo script with placeholder figures, no voice) where the two figures take turns "speaking" a
-  short localized line every 2.5 s with the chosen styles; it updates at once when a choice changes. Phone portrait:
+  short localized line every 2.5 s with the chosen styles; it updates at once when a choice changes.
+- **Premium voice hint (owner, 2026-12-10):** the voice section always shows a short hint (one line plus "How?",
+  which expands today's install steps) on how to install premium or enhanced system voices; the full hint card stays
+  for the case where the automatic pick is below "enhanced". The system voices stay until the clean neural voice
+  evaluation (TASKS.md, Evaluations) has a result. Phone portrait:
   one column; tablet or landscape: tiles and preview side by side. German and English strings.
 - **TheaterScreen** reads both settings once when it opens (optional constructor overrides `cueStyle` /
   `captionStyle` for tests and the preview); a show doesn't change style mid-run.
@@ -104,7 +110,7 @@ Theater-internal; no new module dependency; the level-1 diagram is unchanged.
 | Signal to the stage | `Caption.role` instead of a new port method | the cue lives exactly as long as the caption; one call site | planner |
 | Glow colour | warm gold, not white | a light neutral halo is invisible on white paper | planner |
 | Settings owner | theater (`StagePreferences`, `theater.*` keys) | it owns the stage and the voice settings (ADR-0004) | planner |
-| Default style | `glow` (owner question Q1) | visible with one figure on stage; spotlight shows nothing then | planner |
+| Default style | `glow` | visible with one figure on stage; spotlight shows nothing then | owner 2026-12-10 |
 
 ## Tasks
 ### T1 — Runner and stage signal
@@ -128,9 +134,10 @@ Theater-internal; no new module dependency; the level-1 diagram is unchanged.
 
 ### T4 — Settings and preview
 - `lib/features/theater/data/stage_preferences.dart` (new), `presentation/voice_settings_screen.dart` (Stage section,
-  title "Theater settings"), a preview widget, `lib/core/l10n/app_en.arb` + `app_de.arb`; `TheaterScreen` reads the
+  title "Theater settings", the always-shown premium voice hint), a preview widget, `lib/core/l10n/app_en.arb` + `app_de.arb`; `TheaterScreen` reads the
   settings (constructor overrides). Tests: preferences round trip and defaults (`stage_preferences_test.dart`), the
-  screen at four sizes in both languages (choice saved at once, preview updates), `theater_screen_test.dart` (the
+  screen at four sizes in both languages (choice saved at once, preview updates, the premium hint is shown with a premium
+  voice selected too), `theater_screen_test.dart` (the
   stored style is used).
 
 ### T5 — Integration test and docs
@@ -139,7 +146,7 @@ Theater-internal; no new module dependency; the level-1 diagram is unchanged.
   `cue-glow-bubble-<locale>`, `cue-narrator-<locale>`; then spotlight + band, screenshot `cue-spotlight-<locale>`.
   Adapt `integration_test/voice_settings_test.dart` to the renamed screen.
 - Docs: `docs/modules/theater.md` (speaker cues, caption styles, settings, layers), architecture §12 glossary
-  ("Speaker cue"), `docs/log.md`, `TASKS.md` (tick the line; keep the per-story style in M4).
+  ("Speaker cue"), `docs/log.md`, `TASKS.md` (tick the line and the voice-hint follow-up; keep the per-story style in M4).
 
 ### T6 — Delivery (batch pipeline, first plan)
 Branch `feat/speaker-cues` from `main` after the PR with the M2.5 plans is merged. CLAUDE.md batch pipeline: gates,
@@ -159,4 +166,4 @@ approval, CLAUDE.md "Batch pipeline"): **no dependency changes**; **external run
 branch and PR, `gh run download` of its artifacts; **VCS and remote:** branch `feat/speaker-cues`, commits, push, one
 PR to `main`, CI status reads, merge with a merge commit after green `checks` and `platform`, local branch deletion,
 `main` pull, prune, creating the next plan's local branch for the close-out; **judgement** as in the batch pipeline.
-No force push, no push to `main`, no repo settings. Blocking questions: none (Q1 has a default).
+No force push, no push to `main`, no repo settings. Blocking questions: none.
