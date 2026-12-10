@@ -56,11 +56,11 @@ void main() {
     root.deleteSync(recursive: true);
   });
 
-  FigureDraft draft(FigureKind kind, String name, int height) => FigureDraft(
+  FigureDraft draft(SuggestedRole role, String name, int height) => FigureDraft(
         spritePng: _png,
         maskPng: _png,
         box: PixelBox(x: 10, y: 10, width: 40, height: height),
-        kind: kind,
+        role: role,
         name: name,
       );
 
@@ -70,13 +70,13 @@ void main() {
       sheet = await library.addDrawing(_jpeg);
       final saved = [
         ...await library.saveFigures(room.id, [
-          draft(FigureKind.character, 'Mia', 120),
-          draft(FigureKind.scenery, 'Tree', 180),
-          draft(FigureKind.scenery, 'House', 100),
+          draft(SuggestedRole.actor, 'Mia', 120),
+          draft(SuggestedRole.scenery, 'Tree', 180),
+          draft(SuggestedRole.scenery, 'House', 100),
         ]),
         ...await library.saveFigures(sheet.id, [
-          draft(FigureKind.scenery, 'Sun', 60),
-          draft(FigureKind.prop, 'Ball', 30),
+          draft(SuggestedRole.scenery, 'Sun', 60),
+          draft(SuggestedRole.prop, 'Ball', 30),
         ]),
       ];
       figures = {for (final f in saved) f.name!: f};

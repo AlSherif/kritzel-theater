@@ -42,10 +42,11 @@ DrawingsCompanion drawingToRow(Drawing drawing) => DrawingsCompanion.insert(
       createdAt: drawing.createdAt,
     );
 
-const _kinds = {
-  FigureKind.character: 'character',
-  FigureKind.prop: 'prop',
-  FigureKind.scenery: 'scenery',
+// The one mapping of suggested roles (ADR-0011); schema v1 stored `character` for an actor.
+const _roles = {
+  SuggestedRole.actor: 'actor',
+  SuggestedRole.prop: 'prop',
+  SuggestedRole.scenery: 'scenery',
 };
 const _facings = {FigureFacing.left: 'left', FigureFacing.right: 'right'};
 
@@ -53,17 +54,17 @@ T _decode<T>(Map<T, String> names, String stored, T fallback) => names.entries
     .firstWhere((e) => e.value == stored, orElse: () => MapEntry(fallback, ''))
     .key;
 
-FigureKind _kind(String stored) =>
-    _decode(_kinds, stored, FigureKind.character);
+SuggestedRole _role(String stored) =>
+    _decode(_roles, stored, SuggestedRole.actor);
 FigureFacing _facing(String stored) =>
     _decode(_facings, stored, FigureFacing.right);
 
 Figure figureFromRow(FigureRow row) => Figure(
       id: FigureId(row.id),
       drawing: DrawingId(row.drawingId),
-      kind: _kind(row.kind),
+      role: _role(row.suggestedRole),
       name: row.name,
-      canSpeak: row.canSpeak,
+      speaks: row.speaks,
       facing: _facing(row.facing),
       box:
           PixelBox(x: row.boxX, y: row.boxY, width: row.boxW, height: row.boxH),
@@ -73,9 +74,9 @@ Figure figureFromRow(FigureRow row) => Figure(
 FiguresCompanion figureToRow(Figure figure) => FiguresCompanion.insert(
       id: figure.id.value,
       drawingId: figure.drawing.value,
-      kind: _kinds[figure.kind]!,
+      suggestedRole: _roles[figure.role]!,
       name: Value(figure.name),
-      canSpeak: figure.canSpeak,
+      speaks: figure.speaks,
       facing: _facings[figure.facing]!,
       boxX: figure.box.x,
       boxY: figure.box.y,

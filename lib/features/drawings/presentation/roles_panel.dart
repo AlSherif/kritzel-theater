@@ -7,14 +7,20 @@ import '../../../core/l10n/app_localizations.dart';
 import '../domain/figure.dart';
 import 'review_canvas.dart';
 import 'review_controller.dart';
+import 'role_tiles.dart';
 
-/// The role of the selected figure: kind (actor, prop, background element) as three big
-/// toggles, "can speak" for actors, an optional name and the facing. A guessed kind is marked
-/// "suggested" until the family chooses.
+/// The selected figure's details: "What is it in a story?" with its suggested role as three
+/// big tiles (ADR-0011: input for the AI, stories may still use it differently; a guessed role
+/// is marked "guessed" until the family chooses), "can speak" for actors, an optional name and
+/// the facing.
 class RolesPanel extends StatefulWidget {
-  const RolesPanel({super.key, required this.controller});
+  const RolesPanel({super.key, required this.controller, this.showRole = true});
 
   final ReviewController controller;
+
+  /// Whether the role tiles are shown here; false in the phone sheet, where the role row above
+  /// the tools shows them.
+  final bool showRole;
 
   @override
   State<RolesPanel> createState() => _RolesPanelState();
@@ -74,46 +80,37 @@ class _RolesPanelState extends State<RolesPanel> {
           Row(
             children: [
               CircleAvatar(radius: 10, backgroundColor: reviewColorOf(key)),
-              const Spacer(),
-              if (figure.kindSuggested)
-                Chip(
-                  key: const ValueKey('kindSuggested'),
-                  avatar: const Icon(Icons.auto_awesome, size: 18),
-                  label: Text(l10n.rolesSuggested),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              for (final (kind, icon, label) in [
-                (FigureKind.character, Icons.emoji_people, l10n.rolesActor),
-                (FigureKind.prop, Icons.toys, l10n.rolesProp),
-                (FigureKind.scenery, Icons.park, l10n.rolesScenery),
-              ])
+              if (widget.showRole) ...[
+                const SizedBox(width: 8),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: _KindButton(
-                      key: ValueKey('kind-${kind.name}'),
-                      icon: icon,
-                      label: label,
-                      selected: figure.kind == kind,
-                      onPressed: () => controller.setKind(key, kind),
-                    ),
-                  ),
+                  child: Text(l10n.rolesHeading,
+                      key: const ValueKey('rolesHeading'),
+                      style: theme.textTheme.titleMedium),
                 ),
+                if (figure.roleGuessed) const RoleGuessedChip(),
+              ],
             ],
           ),
-          if (figure.kind == FigureKind.character)
+          if (widget.showRole) ...[
+            const SizedBox(height: 4),
+            Text(l10n.rolesHint,
+                key: const ValueKey('rolesHint'),
+                style: theme.textTheme.bodySmall),
+            const SizedBox(height: 8),
+            RoleTiles(
+              role: figure.role,
+              onChanged: (role) => controller.setRole(key, role),
+            ),
+          ],
+          if (figure.role == SuggestedRole.actor)
             SwitchListTile(
-              key: const ValueKey('canSpeak'),
+              key: const ValueKey('speaks'),
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
               minTileHeight: 56,
               title: Text(l10n.rolesCanSpeak),
               secondary: const Icon(Icons.record_voice_over),
               value: figure.speaks,
-              onChanged: (value) => controller.setCanSpeak(key, value),
+              onChanged: (value) => controller.setSpeaks(key, value),
             ),
           const SizedBox(height: 8),
           TextField(
@@ -159,59 +156,15 @@ class _RolesPanelState extends State<RolesPanel> {
   }
 }
 
-class _KindButton extends StatelessWidget {
-  const _KindButton({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onPressed;
+/// Marks a role the app guessed and the family hasn't chosen yet.
+class RoleGuessedChip extends StatelessWidget {
+  const RoleGuessedChip({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: Material(
-        color: selected ? colors.primaryContainer : colors.surfaceContainerHigh,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(
-              color: selected ? colors.primary : Colors.transparent, width: 2),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 84),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon,
-                      size: 36,
-                      color: selected
-                          ? colors.onPrimaryContainer
-                          : colors.onSurfaceVariant),
-                  const SizedBox(height: 4),
-                  Text(label,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Chip(
+        key: const ValueKey('roleGuessed'),
+        avatar: const Icon(Icons.auto_awesome, size: 18),
+        label: Text(AppLocalizations.of(context).rolesGuessed),
+        visualDensity: VisualDensity.compact,
+      );
 }
