@@ -296,6 +296,40 @@ void main() {
       });
     });
 
+    group('isDirty', () {
+      test('dirty after an edit, clean after undo back to the start', () {
+        expect(session.isDirty, isFalse);
+        session.selectOnly(1);
+        expect(session.isDirty, isFalse); // the selection is no edit
+        session.setKind(1, FigureKind.prop);
+        expect(session.isDirty, isTrue);
+        session.undo();
+        expect(session.isDirty, isFalse);
+        session.redo();
+        expect(session.isDirty, isTrue);
+      });
+
+      test('clean after markSaved; dirty again after an edit or undo', () {
+        session.selectOnly(1);
+        session.setKind(1, FigureKind.prop);
+        session.markSaved();
+        expect(session.isDirty, isFalse);
+        session.undo();
+        expect(session.isDirty, isTrue);
+        session.redo();
+        expect(session.isDirty, isFalse);
+        session.setName(1, 'Mimi');
+        expect(session.isDirty, isTrue);
+      });
+
+      test('typing on after a save is dirty', () {
+        session.setName(1, 'Mi');
+        session.markSaved();
+        session.setName(1, 'Mimi'); // folded into the saved step
+        expect(session.isDirty, isTrue);
+      });
+    });
+
     test('lasso adds, subtracts and makes new figures', () {
       session.selectOnly(2);
       expect(

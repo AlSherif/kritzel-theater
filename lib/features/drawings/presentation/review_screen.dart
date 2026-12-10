@@ -13,7 +13,7 @@ import 'roles_panel.dart';
 /// The figure review: the found figures over each drawing, one drawing after another. The
 /// family fixes them (merge, cut, brush, lasso, refine edge, remove, undo/redo), says what each
 /// one is and saves them to the library; "Next" saves and goes on to the next drawing, the last
-/// save closes the screen.
+/// save closes the screen. Leaving with unsaved changes (back, system back) asks first.
 class FigureReviewScreen extends ConsumerStatefulWidget {
   const FigureReviewScreen({super.key, required this.drawings});
 
@@ -69,6 +69,55 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
     }
   }
 
+  /// Back with unsaved changes: save and leave, discard and leave, or stay.
+  Future<void> _confirmLeave() async {
+    final l10n = AppLocalizations.of(context);
+    final choice = await showDialog<_Leave>(
+      context: context,
+      builder: (context) {
+        const size = Size(120, 56);
+        return AlertDialog(
+          key: const ValueKey('reviewLeaveDialog'),
+          title: Text(l10n.reviewLeaveTitle),
+          content: Text(l10n.reviewLeaveMessage),
+          actionsOverflowButtonSpacing: 8,
+          actions: [
+            TextButton(
+              key: const ValueKey('reviewLeaveCancel'),
+              onPressed: () => Navigator.of(context).pop(_Leave.cancel),
+              style: TextButton.styleFrom(minimumSize: size),
+              child: Text(l10n.cancel),
+            ),
+            OutlinedButton(
+              key: const ValueKey('reviewLeaveDiscard'),
+              onPressed: () => Navigator.of(context).pop(_Leave.discard),
+              style: OutlinedButton.styleFrom(minimumSize: size),
+              child: Text(l10n.reviewLeaveDiscard),
+            ),
+            FilledButton(
+              key: const ValueKey('reviewLeaveSave'),
+              onPressed: () => Navigator.of(context).pop(_Leave.save),
+              style: FilledButton.styleFrom(minimumSize: size),
+              child: Text(l10n.reviewLeaveSave),
+            ),
+          ],
+        );
+      },
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case _Leave.save:
+        final controller = _controller;
+        if (await controller.save() && mounted && controller == _controller) {
+          Navigator.of(context).pop();
+        }
+      case _Leave.discard:
+        Navigator.of(context).pop();
+      case _Leave.cancel || null:
+        break;
+    }
+  }
+
   void _openRoles() {
     showModalBottomSheet<void>(
       context: context,
@@ -94,53 +143,61 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
         final title = widget.drawings.length > 1
             ? l10n.reviewStep(_index + 1, widget.drawings.length)
             : l10n.reviewTitle;
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(title),
-            actions: [
-              IconButton(
-                key: const ValueKey('reviewUndo'),
-                tooltip: l10n.reviewUndo,
-                icon: const Icon(Icons.undo),
-                onPressed: editing && (session?.canUndo ?? false)
-                    ? controller.undo
-                    : null,
-              ),
-              IconButton(
-                key: const ValueKey('reviewRedo'),
-                tooltip: l10n.reviewRedo,
-                icon: const Icon(Icons.redo),
-                onPressed: editing && (session?.canRedo ?? false)
-                    ? controller.redo
-                    : null,
-              ),
-              PopupMenuButton<void>(
-                key: const ValueKey('reviewMenu'),
-                enabled: editing,
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    key: const ValueKey('reviewFindAgain'),
-                    onTap: controller.findAgain,
-                    child: ListTile(
-                      leading: const Icon(Icons.auto_fix_high),
-                      title: Text(l10n.reviewFindAgain),
-                    ),
-                  ),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: FilledButton.icon(
-                  key: const ValueKey('reviewSave'),
-                  onPressed: editing ? _save : null,
-                  icon: Icon(_hasNext ? Icons.arrow_forward : Icons.check),
-                  label: Text(_hasNext ? l10n.reviewSaveNext : l10n.reviewSave),
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+        return PopScope<Object?>(
+          canPop: !controller.isDirty,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _confirmLeave();
+          },
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(title),
+              actions: [
+                IconButton(
+                  key: const ValueKey('reviewUndo'),
+                  tooltip: l10n.reviewUndo,
+                  icon: const Icon(Icons.undo),
+                  onPressed: editing && (session?.canUndo ?? false)
+                      ? controller.undo
+                      : null,
                 ),
-              ),
-            ],
+                IconButton(
+                  key: const ValueKey('reviewRedo'),
+                  tooltip: l10n.reviewRedo,
+                  icon: const Icon(Icons.redo),
+                  onPressed: editing && (session?.canRedo ?? false)
+                      ? controller.redo
+                      : null,
+                ),
+                PopupMenuButton<void>(
+                  key: const ValueKey('reviewMenu'),
+                  enabled: editing,
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      key: const ValueKey('reviewFindAgain'),
+                      onTap: controller.findAgain,
+                      child: ListTile(
+                        leading: const Icon(Icons.auto_fix_high),
+                        title: Text(l10n.reviewFindAgain),
+                      ),
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: FilledButton.icon(
+                    key: const ValueKey('reviewSave'),
+                    onPressed: editing ? _save : null,
+                    icon: Icon(_hasNext ? Icons.arrow_forward : Icons.check),
+                    label:
+                        Text(_hasNext ? l10n.reviewSaveNext : l10n.reviewSave),
+                    style:
+                        FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                  ),
+                ),
+              ],
+            ),
+            body: SafeArea(child: _body(context, l10n, controller)),
           ),
-          body: SafeArea(child: _body(context, l10n, controller)),
         );
       },
     );
@@ -271,6 +328,8 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
         ),
       );
 }
+
+enum _Leave { save, discard, cancel }
 
 /// The hint under the canvas: the last action's note, a "check the cut" note for a figure from
 /// an automatic split, or the active tool's hint.

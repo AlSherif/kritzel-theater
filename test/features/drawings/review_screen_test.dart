@@ -411,6 +411,82 @@ void main() {
     });
 
     testWidgets(
+        'leaving with unsaved changes asks: cancel, discard, save ($label)',
+        (tester) async {
+      await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
+      final back = find.byType(BackButton);
+      final dialog = find.byKey(const ValueKey('reviewLeaveDialog'));
+
+      // No changes: back closes at once.
+      expect(controllerOf(tester).isDirty, isFalse);
+      await tester.tap(back);
+      await settle(tester);
+      expect(dialog, findsNothing);
+      expect(find.byType(FigureReviewScreen), findsNothing);
+
+      Future<void> openAndChange() async {
+        await tester.tap(find.text('open'));
+        await settle(tester);
+        await tapImage(tester, 50, 75);
+        await tapTool(tester, 'reviewDelete');
+        expect(controllerOf(tester).isDirty, isTrue);
+      }
+
+      // Back with changes: the question, with big buttons; "Cancel" stays.
+      await openAndChange();
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      expect(dialog, findsOneWidget);
+      expect(find.text('Save your changes?'), findsOneWidget);
+      for (final key in [
+        'reviewLeaveCancel',
+        'reviewLeaveDiscard',
+        'reviewLeaveSave'
+      ]) {
+        expect(tester.getSize(find.byKey(ValueKey(key))).height,
+            greaterThanOrEqualTo(56),
+            reason: key);
+      }
+      await tester.tap(find.byKey(const ValueKey('reviewLeaveCancel')));
+      await tester.pumpAndSettle();
+      expect(dialog, findsNothing);
+      expect(find.byType(FigureReviewScreen), findsOneWidget);
+      expect(controllerOf(tester).session!.figures, hasLength(2));
+
+      // System back asks too; "Discard" closes without saving.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(dialog, findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('reviewLeaveDiscard')));
+      await settle(tester);
+      expect(find.byType(FigureReviewScreen), findsNothing);
+      expect(await tester.runAsync(() => library.figures()), isEmpty);
+
+      // "Save" saves and closes.
+      await openAndChange();
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('reviewLeaveSave')));
+      await settle(tester);
+      expect(find.byType(FigureReviewScreen), findsNothing);
+      expect(await tester.runAsync(() => library.figures()), hasLength(2));
+
+      // Undoing back to the saved state is clean again: back closes at once.
+      await tester.tap(find.text('open'));
+      await settle(tester);
+      await tapImage(tester, 50, 75);
+      await tapTool(tester, 'reviewDelete');
+      await tester.tap(find.byKey(const ValueKey('reviewUndo')));
+      await tester.pumpAndSettle();
+      expect(controllerOf(tester).isDirty, isFalse);
+      await tester.tap(back);
+      await settle(tester);
+      expect(dialog, findsNothing);
+      expect(find.byType(FigureReviewScreen), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
         'the roles panel sets kind, can speak, name and facing ($label)',
         (tester) async {
       await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
