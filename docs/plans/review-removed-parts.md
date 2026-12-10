@@ -82,3 +82,37 @@ for branch `feat/review-removed-parts`; **judgement** as in the CLAUDE.md batch 
 
 ## Review
 Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-0011 to ADR-0014 included).
+
+## Execution notes (nonbinding)
+- Start 2026-12-10 in worktree `kritzel-theater-next`, branch `feat/review-removed-parts` at origin/main 0bf4b30 + 3
+  speaker-cues close-out docs commits; tree clean, no user changes. Baseline df69b84 → 0bf4b30: no changes to
+  `drawings`. No open "Nightly platform run failed" issue.
+- Removed parts (9623596 repaint, 6540b19 kept parts, c1ac075 unsaved changes): done. Decisions: the removed pixels
+  (not the islands left in the figure) become figures, as the binding rule says; the check's "cut-off part" of a neck
+  erase is read as the erased neck. `MaskOps.components` got `minArea` (only big parts are built as masks).
+  `isDirty` compares the history's current state with the saved one by identity instead of an index (survives the
+  50-step trim; same meaning). The leave dialog's "Save" saves and closes the review even with more drawings ahead
+  (leaving means leaving); "Cancel" reuses the shared `cancel` string.
+- Smooth edges (commit after a9fd22e): done. Deviation: linear interpolation + threshold alone reproduces the stair
+  steps at whole scales (measured: slope 1:2 at 2× still moves 2 px every 4 rows), so the scaled mask is smoothed with
+  a Gaussian of σ = 0.7 working pixels (only when scaled up) before the 128 threshold; a figure too thin to survive
+  falls back to the nearest-neighbour scaling so it is never dropped on save. The check uses an edge of slope 1:2 at
+  2× (an exact 45° edge at exactly 2× puts the ideal contour through pixel centres, a tie any rounding decides) plus a
+  45° edge at the usual 1400/1024 scale. Sprite alpha: σ 0.7 px with a transparent border; `FigureCut` doc updated.
+- Integration test (one erase keeps a part, merged back, leave dialog "Discard") and docs (drawings module page, log,
+  TASKS ticks) done. The new integration test also passes on the host (`flutter test integration_test/review_test.dart
+  -d flutter-tester`; the two screenshot tests can't run there). Gates green: format, analyze, flutter test 612,
+  boundaries, SPDX, licences, docs validator (2 known warnings).
+- Intent: push `feat/review-removed-parts` to origin (carries the 3 speaker-cues close-out commits) and open one PR to `main`.
+- Pushed dc59bc4; PR #33 https://github.com/AlSherif/kritzel-theater/pull/33. Runs: CI 48454786188, Platform 48454785799 (CLA 48454786173 completed). Next: /code-review medium on the branch, fix confirmed findings, then merge once `checks` and `platform` are green.
+- `/code-review` medium (5 findings). Fixed: (1) smoothing wiped out parts narrower than 3 working px → added back
+  at nearest-neighbour scale, the thin-figure fallback is gone (null only for an empty mask); (2) back during a busy
+  phase could open the leave question that the save's end then popped → back is held while busy, the question only
+  opens while editing; (3) a role chosen again made the review dirty → no-op roles add no step; (4, partly) thin
+  sprite lines faded → alpha opaque inside the mask, soft only outside. Not fixed: the soft edge still ends at the
+  tight box's border (padding the box would float figures, the stage stands them on the box bottom); (5) every erase
+  stroke above 0.2 % of the image making a figure is the owner's binding rule (plan: "intended"), left as is and
+  listed in the PR. New tests; gates green (flutter test 614; integration tests for the erase and the cat on the host).
+- Intent: push the fixes to `feat/review-removed-parts` (PR #33) and update the PR body.
+- Pushed e177b2a (PR body updated). Runs: CI 48455940799, Platform 48455940835 (CLA 48455937704 success); on dc59bc4 CI 48454786188 success, Platform 48454785799 cancelled (superseded).
+- Platform 48455940835 on e177b2a failed on android-test (tablet) only, in `integration_test/speaker_cues_test.dart` (from PR #32): the cue was read after the screenshot, when the line had already ended (pausing stops Flame, not the timeline). Fixed in its own commit: cue and bubble are captured at the freezing frame; same assertions. Not runnable on the host (plugins). Intent: push to `feat/review-removed-parts`.

@@ -109,22 +109,34 @@ void main() {
     }
 
     /// Freezes the show once [line] has held for 20 frames (the cue faded in), takes the
-    /// screenshot [name] and lets the show go on.
-    Future<void> freezeOn(TheaterProbe game, String name,
-        bool Function(({RoleId? role, SpeakerCueStyle style}) cue) line) async {
+    /// screenshot [name] and lets the show go on. Returns the cue and whether a speech bubble
+    /// showed at that moment: pausing stops the stage, not the timeline (the voice and its
+    /// caption go on), so on a slow device the line may be over once the screenshot is taken.
+    Future<({({RoleId? role, SpeakerCueStyle style}) cue, bool bubble})>
+        freezeOn(
+            TheaterProbe game,
+            String name,
+            bool Function(({RoleId? role, SpeakerCueStyle style}) cue)
+                line) async {
       var frames = 0;
       var paused = false;
+      ({RoleId? role, SpeakerCueStyle style})? frozen;
+      var bubble = false;
       game.pauseWhen((probe) {
         final cue = probe.speakerCue;
         frames = cue != null && line(cue) ? frames + 1 : 0;
-        return frames >= 20;
+        if (frames < 20) return false;
+        frozen = cue;
+        bubble = shows(find.byKey(const ValueKey('speechBubble')));
+        return true;
       }).then((_) => paused = true);
       await waitFor('line for $name', () => paused,
           step: const Duration(milliseconds: 50));
       await tester.pump();
       await binding.takeScreenshot('$name-${locale.languageCode}');
-      report('$name: ${game.speakerCue}');
+      report('$name: $frozen, bubble $bubble');
       game.resume();
+      return (cue: frozen!, bubble: bubble);
     }
 
     Future<void> closeShow() async {
@@ -142,16 +154,18 @@ void main() {
     await pick(SpeakerCueStyle.glow, CaptionStyle.bubble);
     await backToStart();
     var game = await playSampleShow();
-    await freezeOn(
+    final glow = await freezeOn(
         game,
         'cue-glow-bubble',
         (cue) =>
             cue.role != null &&
             shows(find.byKey(const ValueKey('speechBubble'))));
-    expect(game.speakerCue?.style, SpeakerCueStyle.glow);
-    await freezeOn(game, 'cue-narrator', (cue) => cue.role == null);
+    expect(glow.cue.style, SpeakerCueStyle.glow);
+    expect(glow.bubble, isTrue);
+    final narrator =
+        await freezeOn(game, 'cue-narrator', (cue) => cue.role == null);
     // The narrator always uses the band.
-    expect(shows(find.byKey(const ValueKey('speechBubble'))), isFalse);
+    expect(narrator.bubble, isFalse);
     await closeShow();
 
     // Spotlight + band: the fox's invitation, with the hedgehog on the meadow.
@@ -159,14 +173,14 @@ void main() {
     await pick(SpeakerCueStyle.spotlight, CaptionStyle.band);
     await backToStart();
     game = await playSampleShow();
-    await freezeOn(
+    final spotlight = await freezeOn(
         game,
         'cue-spotlight',
         (cue) =>
             cue.role != null &&
             shows(find.textContaining('Will you come', findRichText: true)));
-    expect(game.speakerCue?.style, SpeakerCueStyle.spotlight);
-    expect(shows(find.byKey(const ValueKey('speechBubble'))), isFalse);
+    expect(spotlight.cue.style, SpeakerCueStyle.spotlight);
+    expect(spotlight.bubble, isFalse);
     await closeShow();
     expect(start, findsOneWidget);
   });

@@ -24,7 +24,7 @@ final class FigureCut {
 
   final PixelBox box;
 
-  /// RGBA PNG of [box]'s size whose alpha is the mask.
+  /// RGBA PNG of [box]'s size whose alpha is the mask with a soft edge of 1–2 px.
   final Uint8List spritePng;
 
   /// 8-bit PNG of [box]'s size (255 inside, 0 outside).

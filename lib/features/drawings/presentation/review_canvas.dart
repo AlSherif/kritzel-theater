@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
@@ -323,7 +324,7 @@ class _FiguresPainter extends CustomPainter {
   @override
   bool shouldRepaint(_FiguresPainter old) =>
       old.figures != figures ||
-      old.selected != selected ||
+      !setEquals(old.selected, selected) ||
       old.fit != fit ||
       old.tool != tool ||
       old.brushRadius != brushRadius;
