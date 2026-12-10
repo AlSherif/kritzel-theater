@@ -121,3 +121,5 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
 - Review (/code-review medium, 5 findings, all confirmed and fixed): newest tag write wins (write counter), a failed write (ArgumentError) shows the stored tags again, German sort order (diacritics folded for sorting), the tag field limits code points like the domain (formatter instead of maxLength), a typed tag is kept when the sheet closes. New `tag_editor_test.dart`; full `flutter test` 774 passed, analyze/format/SPDX/boundaries clean. Intent: push to supersede runs 48632117523/48632117407.
 - Pushed f836fea (review fixes); runs: CI 48633469300, Platform 48633470214 (CLA 48633463129); the runs on c48032d are superseded.
 - CI on f836fea green: `checks` passed, `platform` passed (Android phone, tablet, android-build); PR #42 clean (main moved to ae081cf, docs-only #41). Intent: merge PR #42 with a merge commit (--match-head-commit f836fea).
+- Merged PR #42 as 8069772 (merge commit, on main after ae081cf); fetched and pruned; close-out onto `feat/local-metadata` from origin/main.
+- Done: merged 2026-12-10 as 8069772 (PR #42); iOS pending for the nightly run. Not to be resumed.
