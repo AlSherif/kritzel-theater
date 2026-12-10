@@ -9,6 +9,7 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/flutter_tts_voice.dart';
+import '../domain/stage_style.dart';
 import '../domain/theater_images.dart';
 import '../domain/timeline_runner.dart';
 import '../domain/voice_source.dart';
