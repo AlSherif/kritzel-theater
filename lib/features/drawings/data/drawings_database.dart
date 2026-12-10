@@ -97,15 +97,62 @@ class BackdropTags extends Table {
   Set<Column> get primaryKey => {backdropId, tag};
 }
 
+/// Metadata of figures (schema v6, ADR-0014): versioned JSON sections read by
+/// `metadata_codec.dart`. `measured_json` is the measured look of rules version
+/// `measured_version`; `description_json` (carrying its own version) comes from the M3 AI scan or
+/// the family (`description_source`: `ai` or `family`). A row exists once a section is written.
+@DataClassName('FigureMetadataRow')
+class FigureMetadataEntries extends Table {
+  @override
+  String get tableName => 'figure_metadata';
+
+  TextColumn get figureId =>
+      text().references(Figures, #id, onDelete: KeyAction.cascade)();
+  TextColumn get measuredJson => text().nullable()();
+  IntColumn get measuredVersion => integer().nullable()();
+  TextColumn get descriptionJson => text().nullable()();
+  TextColumn get descriptionSource => text().nullable()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {figureId};
+}
+
+/// Metadata of drawings (schema v6, ADR-0014), like [FigureMetadataEntries].
+@DataClassName('DrawingMetadataRow')
+class DrawingMetadataEntries extends Table {
+  @override
+  String get tableName => 'drawing_metadata';
+
+  TextColumn get drawingId =>
+      text().references(Drawings, #id, onDelete: KeyAction.cascade)();
+  TextColumn get measuredJson => text().nullable()();
+  IntColumn get measuredVersion => integer().nullable()();
+  TextColumn get descriptionJson => text().nullable()();
+  TextColumn get descriptionSource => text().nullable()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {drawingId};
+}
+
 /// `drawings.sqlite`, owned by the drawings module (ADR-0004).
-@DriftDatabase(tables: [Drawings, Figures, Backdrops, FigureTags, BackdropTags])
+@DriftDatabase(tables: [
+  Drawings,
+  Figures,
+  Backdrops,
+  FigureTags,
+  BackdropTags,
+  FigureMetadataEntries,
+  DrawingMetadataEntries,
+])
 class DrawingsDatabase extends _$DrawingsDatabase {
   DrawingsDatabase(super.executor);
 
   /// Raise it with a new step in [migration], then run `dart run drift_dev make-migrations`
   /// (schema dump in `drift_schemas/drawings/`, helpers for the migration test).
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -175,6 +222,11 @@ class DrawingsDatabase extends _$DrawingsDatabase {
     from4To5: (m, schema) async {
       await m.createTable(schema.figureTags);
       await m.createTable(schema.backdropTags);
+    },
+    // v6 (ADR-0014): metadata of figures and drawings; the background backfill measures them.
+    from5To6: (m, schema) async {
+      await m.createTable(schema.figureMetadata);
+      await m.createTable(schema.drawingMetadata);
     },
   );
 }

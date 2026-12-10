@@ -406,6 +406,7 @@ class ReviewController extends ChangeNotifier {
                   ? figures[i].speaksChoice
                   : null,
               orientation: figures[i].orientation,
+              measured: cut.look,
             ),
       ];
       await _library.saveFigures(drawing.id, drafts);

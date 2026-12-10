@@ -7,11 +7,14 @@ import 'dart:typed_data';
 
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
+import '../domain/colours.dart';
 import '../domain/figure.dart';
 import '../domain/mask.dart';
 import '../domain/mask_ops.dart';
+import '../domain/metadata.dart';
 import '../domain/review.dart';
 import '../domain/review_ports.dart';
+import 'opencv_metadata.dart';
 import 'outline_relief.dart';
 
 /// "Refine edge": width of the uncertain band on each side of the mask's edge, as a share of
@@ -508,17 +511,43 @@ int _median(List<int> histogram, int count) {
 /// edge ([softAlpha]).
 List<FigureCut?> cutOutSync(Uint8List drawing, List<Mask> workMasks) {
   final image = _decode(drawing);
-  return [
-    for (final work in workMasks)
-      if (smoothMaskToDrawing(work, image.cols, image.rows) case final cut?)
-        FigureCut(
-          box: cut.box,
-          spritePng: _spritePng(image, cut.box, softAlpha(cut.mask)),
-          maskPng: _maskPng(cut.mask),
-        )
-      else
-        null,
-  ];
+  try {
+    // The measured look (ADR-0014) needs the paper colour; a failed measurement only leaves
+    // the figure for the background measuring.
+    Lab? paper;
+    try {
+      paper = sheetOf(image).paperLab;
+    } on Object {
+      paper = null;
+    }
+    return [
+      for (final work in workMasks)
+        if (smoothMaskToDrawing(work, image.cols, image.rows) case final cut?)
+          _cut(image, cut.box, cut.mask, paper)
+        else
+          null,
+    ];
+  } finally {
+    image.dispose();
+  }
+}
+
+FigureCut _cut(cv.Mat image, PixelBox box, Mask mask, Lab? paper) {
+  final alpha = softAlpha(mask);
+  MeasuredLook? look;
+  if (paper != null) {
+    try {
+      look = measureCut(image, box, alpha, paper);
+    } on Object {
+      look = null;
+    }
+  }
+  return FigureCut(
+    box: box,
+    spritePng: _spritePng(image, box, alpha),
+    maskPng: _maskPng(mask),
+    look: look,
+  );
 }
 
 /// [work] (a mask of the whole drawing at working resolution) scaled to the drawing's

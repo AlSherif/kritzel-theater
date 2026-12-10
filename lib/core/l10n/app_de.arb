@@ -210,5 +210,17 @@
   "tagSuggestions": "Schon benutzt",
   "libraryDrawingFrom": "Bild vom {date}",
   "tagRemove": "{tag} entfernen",
-  "tagsLimit": "Höchstens {count} Tags"
+  "tagsLimit": "Höchstens {count} Tags",
+  "figureColours": "Hauptfarben",
+  "colourRed": "Rot",
+  "colourOrange": "Orange",
+  "colourYellow": "Gelb",
+  "colourGreen": "Grün",
+  "colourBlue": "Blau",
+  "colourPurple": "Lila",
+  "colourPink": "Rosa",
+  "colourBrown": "Braun",
+  "colourBlack": "Schwarz",
+  "colourGrey": "Grau",
+  "colourWhite": "Weiß"
 }
