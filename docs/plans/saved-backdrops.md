@@ -159,3 +159,7 @@ for branch `feat/saved-backdrops`; **judgement** as in the CLAUDE.md batch pipel
 
 ## Review
 Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-0011 to ADR-0014 included).
+
+## Execution notes (nonbinding)
+- Start 2026-12-10: branch `feat/saved-backdrops` at 75aab3b (origin/main 855877f + 4 figure-orientation close-out commits), clean tree; no open "Nightly platform run failed" issue; drift schema v3 → v4.
+- T1 done: ADR-0013 (accepted, with the live-layer hook aligned to the M6 part tasks), ADR index, architecture §9 and §12.
