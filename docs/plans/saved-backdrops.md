@@ -165,3 +165,4 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
 - T1 done: ADR-0013 (accepted, with the live-layer hook aligned to the M6 part tasks), ADR index, architecture §9 and §12.
 - T2/T3/T4 lib code committed (domain, renderer, schema v4, editor, library tab, stories); tests not yet updated (next).
 - T2 tests done: library rules, migration v3→v4, renderer (real OpenCV), BackdropFlats, codec; all pass.
+- T3 widget tests (editor keep/remove, duplicate and edit, rename, gate delete, four sizes) and stories tests pass; next: integration test + docs.
