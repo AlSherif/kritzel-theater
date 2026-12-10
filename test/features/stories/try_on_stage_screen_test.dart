@@ -193,6 +193,23 @@ void main() {
     });
   }
 
+  testWidgets('figures of a composed backdrop are not offered as cast again',
+      (tester) async {
+    await fill(tester);
+    final layout = (await tester.runAsync(() => library.saveLayout(
+        fill: const SolidLayoutFill(0xFFFFFFFF),
+        items: [LayoutItem(figure: figures['Tree']!.id, x: 0.5, y: 0.8)])))!;
+    await pump(tester, const Size(390, 844));
+    final tree = find.byKey(ValueKey('tryFigure-${figures['Tree']!.id.value}'));
+    expect(tree, findsOneWidget);
+    await tapKey(tester, 'tryBackdrop-layout-${layout.id.value}');
+    expect(tree, findsNothing);
+    expect(find.byKey(ValueKey('tryFigure-${figures['Ball']!.id.value}')),
+        findsOneWidget);
+    await tapKey(tester, 'tryBackdrop-paper');
+    expect(tree, findsOneWidget);
+  });
+
   testWidgets('a background element cast in the show wiggles', (tester) async {
     const tts = MethodChannel('flutter_tts');
     tester.binding.defaultBinaryMessenger

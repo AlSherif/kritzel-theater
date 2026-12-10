@@ -178,14 +178,25 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
         data.figures.any((f) => f.drawing == d.id && f.role.isActor);
     final inPlaceIds = {for (final f in _inPlace) FigureId(f.figure.id)};
     final byId = {for (final f in data.figures) f.id: f};
+    // Figures painted into a composed backdrop aren't offered again (they would show twice).
+    final inBackdrop = switch (_backdrop) {
+      LayoutStageBackdrop(:final layout) => {
+          for (final l in data.layouts)
+            if (l.id == layout)
+              for (final item in l.items) item.figure,
+        },
+      _ => const <FigureId>{},
+    };
+    bool offered(Figure f) =>
+        !inPlaceIds.contains(f.id) && !inBackdrop.contains(f.id);
     // Any figure can be cast (ADR-0011); the suggestion only sorts: suggested actors first.
     final castChoices = [
       for (final id in inPlaceIds)
         if (byId[id] case final f?) f,
       for (final f in data.figures)
-        if (!inPlaceIds.contains(f.id) && f.role == SuggestedRole.actor) f,
+        if (offered(f) && f.role == SuggestedRole.actor) f,
       for (final f in data.figures)
-        if (!inPlaceIds.contains(f.id) && f.role != SuggestedRole.actor) f,
+        if (offered(f) && f.role != SuggestedRole.actor) f,
     ];
 
     Widget choice(String key, StageBackdrop? backdrop, String label,

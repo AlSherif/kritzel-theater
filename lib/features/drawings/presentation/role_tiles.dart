@@ -37,7 +37,7 @@ class RoleTiles extends StatelessWidget {
 
   final String keyPrefix;
 
-  /// Icon and label side by side in a lower tile (the phone row above the tools).
+  /// A smaller icon over a one-line label in a lower tile (the phone row, the role check).
   final bool compact;
 
   @override
@@ -84,12 +84,13 @@ class _RoleTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final iconWidget = Icon(icon,
-        size: compact ? 28 : 36,
+        size: compact ? 24 : 36,
         color: selected ? colors.onPrimaryContainer : colors.onSurfaceVariant);
     final text = Text(label,
         textAlign: TextAlign.center,
         maxLines: compact ? 1 : 2,
-        overflow: TextOverflow.ellipsis);
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.labelMedium);
     return Semantics(
       selected: selected,
       button: true,
@@ -106,20 +107,16 @@ class _RoleTile extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: compact ? 56 : 84),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-              child: compact
-                  ? Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        iconWidget,
-                        const SizedBox(width: 4),
-                        Flexible(child: text),
-                      ],
-                    )
-                  : Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [iconWidget, const SizedBox(height: 4), text],
-                    ),
+              padding: EdgeInsets.symmetric(
+                  vertical: compact ? 6 : 8, horizontal: 4),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  iconWidget,
+                  SizedBox(height: compact ? 2 : 4),
+                  text,
+                ],
+              ),
             ),
           ),
         ),
