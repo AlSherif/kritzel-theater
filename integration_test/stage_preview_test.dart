@@ -29,7 +29,8 @@ import 'fixtures/real_photos.dart';
 /// elements (the rest too), the sheet's fox and owl actors and its tree a background element.
 /// Two backdrops are composed from different subsets, the room gets an actor-free version, the
 /// room is opened as a scene with the fox added from the sheet, and each backdrop is tried on
-/// stage until the show ends. Screenshots `composer-en`, `actors-removed-en`,
+/// stage until the show ends; on the first one the sheet's tree (a background element) plays
+/// along, since any figure can be cast (ADR-0011). Screenshots `composer-en`, `actors-removed-en`,
 /// `original-setup-en`, `try-on-stage-en`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -208,7 +209,21 @@ void main() {
     ]) {
       await tapKey(tester, backdrop);
       await tapKey(tester, 'tryFigure-${fox.id.value}');
-      if (first) await takeScreenshot(tester, 'try-on-stage-en');
+      if (first) {
+        await tapKey(tester, 'tryFigure-${tree.id.value}');
+        expect(
+            tester
+                .widget<Semantics>(find
+                    .descendant(
+                        of: find.byKey(ValueKey('tryFigure-${tree.id.value}')),
+                        matching: find.byType(Semantics))
+                    .first)
+                .properties
+                .selected,
+            isTrue,
+            reason: 'a background element is cast');
+        await takeScreenshot(tester, 'try-on-stage-en');
+      }
       first = false;
       await playToEnd(tester);
     }

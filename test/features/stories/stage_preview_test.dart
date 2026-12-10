@@ -175,11 +175,19 @@ void main() {
       expect(f.figure, const FigureRef('a'));
       expect((f.name, f.speaks, f.acts, f.facing),
           ('Lu', true, true, Facing.left));
+      // Any figure cast in the show acts (ADR-0011); a prop says nothing, so it wiggles.
       final prop = showFigure(libFigure('b', role: SuggestedRole.prop));
       expect(
-          (prop.speaks, prop.acts, prop.facing), (false, false, Facing.right));
+          (prop.speaks, prop.acts, prop.facing), (false, true, Facing.right));
+      final tree = showFigure(libFigure('t', role: SuggestedRole.scenery));
+      expect((tree.speaks, tree.acts), (false, true));
       final silent = showFigure(libFigure('c', speaks: false));
       expect(silent.speaks, isFalse);
+      // In place of an original setup, only suggested actors act; props stand.
+      const at = StagePoint(0.5, 0.8);
+      expect(showFigure(libFigure('b', role: SuggestedRole.prop), at: at).acts,
+          isFalse);
+      expect(showFigure(libFigure('a'), at: at).acts, isTrue);
     });
   });
 

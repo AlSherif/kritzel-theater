@@ -448,11 +448,11 @@ class _RoleCheckDialog extends StatelessWidget {
                   ),
                 ),
                 Flexible(
-                  child: ListView(
+                  // A column, not a lazy list: a drawing has a handful of figures.
+                  child: SingleChildScrollView(
                     key: const ValueKey('roleCheckList'),
-                    shrinkWrap: true,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    children: [
+                    child: Column(children: [
                       for (final figure in figures)
                         Padding(
                           key: ValueKey('roleCheckFigure-${figure.key}'),
@@ -482,7 +482,7 @@ class _RoleCheckDialog extends StatelessWidget {
                             ),
                           ]),
                         ),
-                    ],
+                    ]),
                   ),
                 ),
                 Padding(
