@@ -10,34 +10,6 @@ import 'library_theater_images.dart';
 /// figures that start in place (an original setup's suggested actors and props).
 typedef ResolvedBackdrop = ({Backdrop backdrop, List<ShowFigure> inPlace});
 
-/// A scenery layout as a canvas backdrop: the fill, and the items back to front. A canvas
-/// holds at most [ScriptLimits.maxBackdropItems] items; extra ones at the back are left out.
-CanvasBackdrop layoutBackdrop(
-    SceneryLayout layout, Map<FigureId, Figure> figures) {
-  final items = [
-    for (final item in layout.items)
-      if (figures.containsKey(item.figure))
-        BackdropItem(
-          figure: FigureRef(item.figure.value),
-          at: StagePoint(item.x, item.y),
-          scale: item.scale
-              .clamp(ScriptLimits.minItemScale, ScriptLimits.maxItemScale),
-          facing: scriptFacing(item.facing),
-        ),
-  ];
-  final kept = items.length > ScriptLimits.maxBackdropItems
-      ? items.sublist(items.length - ScriptLimits.maxBackdropItems)
-      : items;
-  return CanvasBackdrop(
-    fill: switch (layout.fill) {
-      SolidLayoutFill(:final argb) => SolidFill(argb),
-      GradientLayoutFill(:final topArgb, :final bottomArgb) =>
-        GradientFill(topArgb: topArgb, bottomArgb: bottomArgb),
-    },
-    items: kept,
-  );
-}
-
 /// The figure of the library as a show figure (entering unless [at] is given). Any figure may
 /// be cast (ADR-0011): an entering one always acts (says hello if it [Figure.speaks], else it
 /// wiggles); one in place of an original setup acts only if it is a suggested actor, so its
@@ -54,12 +26,15 @@ ShowFigure showFigure(Figure figure,
       facing: scriptFacing(facing ?? figure.orientation.drawnLook),
     );
 
-/// Resolves [choice] with the library: a drawing becomes an image backdrop, a layout a
-/// canvas; an original setup becomes the drawing's actor-free version (made if needed; the
+/// Resolves [choice] with the library: a drawing becomes an image backdrop, a saved backdrop
+/// the image backdrop of its flat image (rendered now if missing, ADR-0013); an original setup becomes the drawing's actor-free version (made if needed; the
 /// drawing itself if it can't be made) with its suggested actors and props in place. Null if what
 /// it names is gone.
-Future<ResolvedBackdrop?> resolveBackdrop(StageBackdrop choice,
-    DrawingLibrary library, ActorFreeBackdrops actorFree) async {
+Future<ResolvedBackdrop?> resolveBackdrop(
+    StageBackdrop choice,
+    DrawingLibrary library,
+    ActorFreeBackdrops actorFree,
+    BackdropFlats flats) async {
   switch (choice) {
     case DrawingStageBackdrop(:final drawing):
       if (await library.drawing(drawing) == null) return null;
@@ -67,12 +42,11 @@ Future<ResolvedBackdrop?> resolveBackdrop(StageBackdrop choice,
         backdrop: ImageBackdrop(DrawingRef(drawing.value)),
         inPlace: const <ShowFigure>[]
       );
-    case LayoutStageBackdrop(:final layout):
-      final found = await library.layout(layout);
-      if (found == null) return null;
-      final figures = {for (final f in await library.figures()) f.id: f};
+    case SavedStageBackdrop(:final backdrop):
+      final flat = await flats.flatImage(backdrop);
+      if (flat == null) return null;
       return (
-        backdrop: layoutBackdrop(found, figures),
+        backdrop: ImageBackdrop(DrawingRef(flat.id.value)),
         inPlace: const <ShowFigure>[]
       );
     case OriginalSetupBackdrop(:final drawing):

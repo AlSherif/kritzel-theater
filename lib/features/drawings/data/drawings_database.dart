@@ -3,10 +3,12 @@
 import 'package:drift/drift.dart';
 
 import 'drawings_database.steps.dart';
+import 'row_codec.dart';
 
 part 'drawings_database.g.dart';
 
-/// Cropped drawings. `origin` is `scanned` or `without_actors` (then `source_id` is set).
+/// Cropped drawings. `origin` is `scanned`, `without_actors` (then `source_id` is set) or
+/// `backdrop_image` (a saved backdrop's flat image, linked from `backdrops.flat_drawing_id`).
 @DataClassName('DrawingRow')
 class Drawings extends Table {
   TextColumn get id => text()();
@@ -47,28 +49,40 @@ class Figures extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Composed backdrops. Fill and items are JSON (one owner, small lists, no joins needed).
-@DataClassName('LayoutRow')
-class SceneryLayouts extends Table {
+/// Saved backdrops (ADR-0013; schema v4 replaces `scenery_layouts`). Base and items are JSON
+/// (one owner, small lists, no joins needed). `flat_drawing_id` is the flat image (a drawing with
+/// origin `backdrop_image`), null until rendered; `source_drawing_id` is the drawing of a drawing
+/// base, so the backdrop goes with it.
+@DataClassName('BackdropRow')
+class Backdrops extends Table {
   TextColumn get id => text()();
   TextColumn get name => text().nullable()();
-  TextColumn get fillJson => text()();
+  TextColumn get baseJson => text()();
   TextColumn get itemsJson => text()();
+  @ReferenceName('flatOfBackdrops')
+  TextColumn get flatDrawingId => text()
+      .nullable()
+      .references(Drawings, #id, onDelete: KeyAction.setNull)();
+  @ReferenceName('basedBackdrops')
+  TextColumn get sourceDrawingId => text()
+      .nullable()
+      .references(Drawings, #id, onDelete: KeyAction.cascade)();
   DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
 
   @override
   Set<Column> get primaryKey => {id};
 }
 
 /// `drawings.sqlite`, owned by the drawings module (ADR-0004).
-@DriftDatabase(tables: [Drawings, Figures, SceneryLayouts])
+@DriftDatabase(tables: [Drawings, Figures, Backdrops])
 class DrawingsDatabase extends _$DrawingsDatabase {
   DrawingsDatabase(super.executor);
 
   /// Raise it with a new step in [migration], then run `dart run drift_dev make-migrations`
   /// (schema dump in `drift_schemas/drawings/`, helpers for the migration test).
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -107,6 +121,32 @@ class DrawingsDatabase extends _$DrawingsDatabase {
         },
         newColumns: [schema.figures.view, schema.figures.headingDeg],
       ));
+    },
+    // v4 (ADR-0013): every scenery layout becomes a saved backdrop on paper with the same id,
+    // name, items (each given a stable item id) and creation time; the old table goes.
+    from3To4: (m, schema) async {
+      await m.createTable(schema.backdrops);
+      final layouts = await m.database
+          .customSelect('SELECT id, name, fill_json, items_json, created_at '
+              'FROM scenery_layouts ORDER BY rowid')
+          .get();
+      for (final row in layouts) {
+        final createdAt = row.read<String>('created_at');
+        await m.database.customInsert(
+          'INSERT INTO backdrops (id, name, base_json, items_json, flat_drawing_id, '
+          'source_drawing_id, created_at, updated_at) VALUES (?, ?, ?, ?, NULL, NULL, ?, ?)',
+          variables: [
+            Variable<String>(row.read<String>('id')),
+            Variable<String>(row.readNullable<String>('name')),
+            Variable<String>(
+                paperBaseJsonFromLayoutFill(row.read<String>('fill_json'))),
+            Variable<String>(itemsJsonWithIds(row.read<String>('items_json'))),
+            Variable<String>(createdAt),
+            Variable<String>(createdAt),
+          ],
+        );
+      }
+      await m.deleteTable('scenery_layouts');
     },
   );
 }

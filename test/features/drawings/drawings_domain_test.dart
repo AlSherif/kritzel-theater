@@ -134,26 +134,56 @@ void main() {
     });
 
     test('hold at most 24 items', () {
-      SceneryLayout layout(int count) => SceneryLayout(
-            id: const LayoutId('l'),
-            fill: const SolidLayoutFill(0xFFFFFFFF),
+      SavedBackdrop layout(int count) => SavedBackdrop(
+            id: const BackdropId('l'),
+            base: const PaperBase(SolidLayoutFill(0xFFFFFFFF)),
             items: List.generate(count, (_) => item()),
             createdAt: createdAt,
+            updatedAt: createdAt,
           );
       expect(layout(24).items, hasLength(24));
       expect(() => layout(25), throwsArgumentError);
     });
 
     test('names are normalized and items cannot be changed afterwards', () {
-      final layout = SceneryLayout(
-        id: const LayoutId('l'),
+      final layout = SavedBackdrop(
+        id: const BackdropId('l'),
         name: '  Forest ',
-        fill: const GradientLayoutFill(topArgb: 1, bottomArgb: 2),
+        base: const PaperBase(GradientLayoutFill(topArgb: 1, bottomArgb: 2)),
         items: [item()],
         createdAt: createdAt,
+        updatedAt: createdAt,
       );
       expect(layout.name, 'Forest');
       expect(() => layout.items.add(item()), throwsUnsupportedError);
+    });
+
+    test('items keep their id when changed and get a new one when copied', () {
+      final first = item();
+      final moved = first.withChanges(x: 0.2, facing: StageFacing.left);
+      expect(moved.id, first.id);
+      expect((moved.x, moved.facing), (0.2, StageFacing.left));
+      final copy = moved.copied();
+      expect(copy.id, isNot(first.id));
+      expect((copy.figure, copy.x, copy.facing),
+          (moved.figure, 0.2, StageFacing.left));
+      final again = SavedBackdrop(
+        id: const BackdropId('l'),
+        base: const PaperBase(SolidLayoutFill(0)),
+        items: [first],
+        createdAt: createdAt,
+        updatedAt: createdAt,
+      );
+      expect(again.items.single.id, first.id);
+      expect(
+          () => SavedBackdrop(
+                id: const BackdropId('l'),
+                base: const PaperBase(SolidLayoutFill(0)),
+                items: [first, moved],
+                createdAt: createdAt,
+                updatedAt: createdAt,
+              ),
+          throwsArgumentError);
     });
 
     test('actors and props are painted out of the actor-free backdrop', () {

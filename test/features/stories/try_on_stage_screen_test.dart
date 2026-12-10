@@ -12,6 +12,7 @@ import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/domain/actor_free.dart';
+import 'package:kritzel_theater/features/drawings/domain/saved_backdrop.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
@@ -43,6 +44,16 @@ class _SameRemover implements ActorRemover {
   }
 }
 
+class _FakeRenderer implements BackdropRenderer {
+  int calls = 0;
+
+  @override
+  Future<Uint8List> render(FlatBase base, List<FlatItem> items) async {
+    calls++;
+    return _jpeg;
+  }
+}
+
 const _sizes = [
   (Size(390, 844), 'phone portrait'),
   (Size(844, 390), 'phone landscape'),
@@ -56,6 +67,7 @@ void main() {
   late Directory root;
   late DriftDrawingLibrary library;
   late _SameRemover remover;
+  late _FakeRenderer renderer;
   late Drawing room;
   late Map<String, Figure> figures;
 
@@ -67,6 +79,7 @@ void main() {
       inspect: (_) async => (width: 300, height: 200, thumbnailPng: _png),
     );
     remover = _SameRemover();
+    renderer = _FakeRenderer();
   });
 
   tearDown(() async {
@@ -128,6 +141,7 @@ void main() {
       overrides: [
         drawingLibraryProvider.overrideWithValue(library),
         actorRemoverProvider.overrideWithValue(remover),
+        backdropRendererProvider.overrideWithValue(renderer),
       ],
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -193,21 +207,38 @@ void main() {
     });
   }
 
-  testWidgets('figures of a composed backdrop are not offered as cast again',
-      (tester) async {
+  testWidgets(
+      'a saved backdrop plays its flat image; figures painted into it are '
+      'not offered as cast again', (tester) async {
     await fill(tester);
-    final layout = (await tester.runAsync(() => library.saveLayout(
-        fill: const SolidLayoutFill(0xFFFFFFFF),
-        items: [LayoutItem(figure: figures['Tree']!.id, x: 0.5, y: 0.8)])))!;
+    final paper = (await tester.runAsync(() => library.saveBackdrop(
+        base: const PaperBase(SolidLayoutFill(0xFFFFFFFF)),
+        items: [LayoutItem(figure: figures['Fox']!.id, x: 0.5, y: 0.8)])))!;
+    // On the room: Mia and the ball painted out (default), the tree kept, Mia kept back in.
+    final onRoom = (await tester.runAsync(() => library.saveBackdrop(
+        base: DrawingBase(room.id, {figures['Mia']!.id: BaseFigureChoice.keep}),
+        items: const [])))!;
     await pump(tester, const Size(390, 844));
-    final tree = find.byKey(ValueKey('tryFigure-${figures['Tree']!.id.value}'));
-    expect(tree, findsOneWidget);
-    await tapKey(tester, 'tryBackdrop-layout-${layout.id.value}');
-    expect(tree, findsNothing);
-    expect(find.byKey(ValueKey('tryFigure-${figures['Ball']!.id.value}')),
-        findsOneWidget);
+    Finder offered(String name) =>
+        find.byKey(ValueKey('tryFigure-${figures[name]!.id.value}'));
+    expect(offered('Fox'), findsOneWidget);
+    await tapKey(tester, 'tryBackdrop-saved-${paper.id.value}');
+    expect(renderer.calls, 1,
+        reason: 'the flat image is rendered on first use');
+    expect(offered('Fox'), findsNothing);
+    expect(offered('Tree'), findsOneWidget);
+
+    await tapKey(tester, 'tryBackdrop-saved-${onRoom.id.value}');
+    expect(renderer.calls, 2);
+    expect(offered('Mia'), findsNothing);
+    expect(offered('Tree'), findsNothing);
+    expect(offered('Ball'), findsOneWidget);
+    expect(offered('Fox'), findsOneWidget);
     await tapKey(tester, 'tryBackdrop-paper');
-    expect(tree, findsOneWidget);
+    expect(offered('Tree'), findsOneWidget);
+    // Rendered once: a second pick uses the stored image.
+    await tapKey(tester, 'tryBackdrop-saved-${paper.id.value}');
+    expect(renderer.calls, 2);
   });
 
   testWidgets('a background element cast in the show wiggles', (tester) async {

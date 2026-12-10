@@ -6,16 +6,17 @@ import 'drawing.dart';
 import 'figure.dart';
 import 'figure_orientation.dart';
 import 'ids.dart';
+import 'saved_backdrop.dart';
 import 'scenery_layout.dart';
 
-/// The family's library: drawings, the figures cut out of them and scenery layouts, kept on the
+/// The family's library: drawings, the figures cut out of them and saved backdrops, kept on the
 /// device. Implemented in `data/` (drift database plus files); screens and tests reach it through
 /// `drawingLibraryProvider`.
 ///
 /// Bytes of a record whose file is missing read as null (show a placeholder), never as an error.
 /// Invalid input (an unknown id, a box outside its drawing) throws an [ArgumentError]. A
 /// figure's suggested role never limits where it is used (ADR-0011): any figure may be placed in
-/// a layout.
+/// a backdrop.
 abstract interface class DrawingLibrary {
   /// Emits after every write, so screens can reload.
   Stream<void> get changes;
@@ -23,7 +24,8 @@ abstract interface class DrawingLibrary {
   // Drawings.
 
   /// Stores a cropped drawing ([jpeg], as captured) and its thumbnail. Throws an [ArgumentError]
-  /// if [jpeg] is not a readable JPEG image or a [WithoutActors] source is unknown.
+  /// if [jpeg] is not a readable JPEG image, a [WithoutActors] source is unknown or [origin] is
+  /// a [BackdropImage] (use [storeFlatImage]).
   Future<Drawing> addDrawing(Uint8List jpeg,
       {DrawingOrigin origin = const Scanned()});
 
@@ -39,14 +41,16 @@ abstract interface class DrawingLibrary {
   Future<Uint8List?> thumbnailBytes(DrawingId id);
 
   /// Deletes the drawing, its figures, the drawings derived from it ([WithoutActors]) with their
-  /// figures, and every layout item that showed one of those figures. Unknown ids are ignored.
+  /// figures, the saved backdrops based on it ([DrawingBase]) with their flat images, and every
+  /// backdrop item that showed one of those figures (without re-rendering). Unknown ids are
+  /// ignored.
   Future<void> deleteDrawing(DrawingId id);
 
   // Figures.
 
   /// Replaces the figures of [drawing] with [drafts], in this order. A draft with an id keeps
   /// that figure (it must belong to [drawing]); figures without a draft are deleted and removed
-  /// from every layout. Each box must lie inside the drawing. Deletes the drawing's actor-free
+  /// from every backdrop's items. Each box must lie inside the drawing. Deletes the drawing's actor-free
   /// versions ([WithoutActors]): its masks were rewritten.
   Future<List<Figure>> saveFigures(DrawingId drawing, List<FigureDraft> drafts);
 
@@ -62,7 +66,7 @@ abstract interface class DrawingLibrary {
   /// The figure's mask (8-bit alpha PNG of its box size).
   Future<Uint8List?> maskBytes(FigureId id);
 
-  /// Changes a figure's fields ([Figure.withChanges]); layouts are never touched. Changing
+  /// Changes a figure's fields ([Figure.withChanges]); backdrops are never touched. Changing
   /// whether it is an actor ([SuggestedRole.isActor]) deletes its drawing's actor-free versions.
   /// Throws an [ArgumentError] for an unknown id.
   Future<Figure> updateFigure(FigureId id,
@@ -71,32 +75,48 @@ abstract interface class DrawingLibrary {
       bool? speaks,
       FigureOrientation? orientation});
 
-  /// Deletes the figure and its files and removes it from every layout; deleting an actor
+  /// Deletes the figure and its files and removes it from every backdrop's items (flat images
+  /// stay as they are: a snapshot); deleting an actor
   /// ([SuggestedRole.isActor]) also deletes its drawing's actor-free versions. Unknown ids are
   /// ignored.
   Future<void> deleteFigure(FigureId id);
 
-  // Scenery layouts.
+  // Saved backdrops (ADR-0013).
 
-  /// Stores a layout: a new one without [id], or replaces the layout with [id] (keeping its
-  /// creation time). Every item must refer to an existing figure, whatever its suggested role.
-  Future<SceneryLayout> saveLayout({
-    LayoutId? id,
+  /// Stores a backdrop's recipe: a new one without [id] (every item gets a new id, so a copied
+  /// recipe never shares ids with its source), or replaces the recipe of the backdrop with [id]
+  /// (keeping its creation time and its items' ids; its flat image is deleted, the next
+  /// [BackdropFlats.flatImage] renders a new one). Every item must refer to an existing figure,
+  /// whatever its suggested role; a [DrawingBase] must name a scanned drawing, and its choices
+  /// only that drawing's figures. Throws an [ArgumentError] otherwise or for an unknown [id].
+  Future<SavedBackdrop> saveBackdrop({
+    BackdropId? id,
     String? name,
-    required LayoutFill fill,
+    required BackdropBase base,
     required List<LayoutItem> items,
   });
 
-  /// All layouts, newest first.
-  Future<List<SceneryLayout>> layouts();
+  /// Renames a backdrop; its recipe and flat image stay. Throws an [ArgumentError] for an
+  /// unknown id.
+  Future<SavedBackdrop> renameBackdrop(BackdropId id, String? name);
 
-  Future<SceneryLayout?> layout(LayoutId id);
+  /// All saved backdrops, newest first.
+  Future<List<SavedBackdrop>> backdrops();
 
-  /// Unknown ids are ignored.
-  Future<void> deleteLayout(LayoutId id);
+  Future<SavedBackdrop?> backdrop(BackdropId id);
+
+  /// Stores [jpeg] as the flat image of backdrop [id] (a drawing with the origin
+  /// [BackdropImage]) and deletes the previous one, but only if the recipe is still the one of
+  /// [recipeOf] ([SavedBackdrop.updatedAt]); null (nothing stored) if it changed or the
+  /// backdrop is gone. Throws an [ArgumentError] if [jpeg] is not a readable JPEG image.
+  Future<Drawing?> storeFlatImage(BackdropId id, Uint8List jpeg,
+      {required DateTime recipeOf});
+
+  /// Deletes the backdrop and its flat image. Unknown ids are ignored.
+  Future<void> deleteBackdrop(BackdropId id);
 
   // Everything.
 
-  /// Deletes every drawing, figure, layout and file of the library.
+  /// Deletes every drawing, figure, backdrop and file of the library.
   Future<void> deleteAll();
 }
