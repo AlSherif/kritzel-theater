@@ -16,11 +16,12 @@ TASKS.md, M2.5: "Tap-to-segment model on the device"; Evaluations: "Tap-to-segme
 because of the guiding goal "Ease of Use" (2026-12-10) and decides with this plan's numbers.
 
 ## Result in short
-- **The local pipeline with seed taps reaches *acceptable* for 2 of 18 actors** on the owner's photos (ideal 1/18).
-  Seed taps work where actors touch *each other* along an outline (the synthetic pairs, two squares, the frog and the
-  owl once they are in one figure), but most real misses are actors merged with *background* (sky scribble, ground,
-  fences, furniture, floor) or pencil figures over-split by the automatic watershed. One tap per actor can't fix
-  those by design: a seed alone in its figure changes nothing.
+- **The local pipeline with seed taps reaches *acceptable* for 5 of 18 actors with one tap per actor, 6 of 18 with
+  an extra tap on each background element an actor is stuck to** (ideal 1/18; the first version of the tool, where a
+  tap alone changed nothing, reached 2/18). A single tap now separates the tapped part from the scribble it is stuck
+  to (cat, girl, large princess); what stays out of reach is actors that background runs *through* (the animals inside
+  their fences), pencil figures merged with or over-split from their neighbours, and people joined to the rainbow and
+  the hill line through each other.
 - **A learned tap-to-segment model targets exactly that case:** one tap on the figure gives the figure's mask, with the
   background and neighbours left out, independent of the CV pipeline's first cut.
 - **Licences are fine:** MobileSAM, EfficientSAM and SAM 2 are Apache-2.0 (code and the weights in the same
@@ -28,7 +29,7 @@ because of the guiding goal "Ease of Use" (2026-12-10) and decides with this pla
 - **Cost:** about 11 MB (Android arm64 download) to 28 MB (iOS installed) for ONNX Runtime, plus 25–45 MB for a
   MobileSAM/EfficientSAM-Ti-class model in the app (SAM 2 tiny: about 150 MB at fp32); an F-Droid build needs ONNX
   Runtime built from source (as for the neural voice).
-- **Recommendation:** yes, as an M3-preparing spike right after the M2.5 batch: MobileSAM or EfficientSAM-Ti, bundled
+- **Recommendation (unchanged after the single-tap iteration):** yes, as an M3-preparing spike right after the M2.5 batch: MobileSAM or EfficientSAM-Ti, bundled
   (no download), behind the existing `FigureCutter` port, measured on the six photos with the criteria this plan made.
   Keep the local seed taps as the fallback and for the F-Droid build until ONNX Runtime builds from source there.
 
@@ -36,15 +37,15 @@ because of the guiding goal "Ease of Use" (2026-12-10) and decides with this pla
 Criteria and ground truth: `test/fixtures/drawings/real/README.md` and `expected.json` (box IoU against approximate
 boxes, normalized to the straightened sheet). "Taps" = one seed per listed actor.
 
-| Photo | Ideal (auto) | Acceptable with taps | Taps | Still needed after taps | Where a learned model would help |
+| Photo | Ideal (auto) | A: one tap per actor | B: plus background taps | Still needed after taps | Where a learned model would help |
 | --- | --- | --- | --- | --- | --- |
-| family-on-meadow-sideways | 0/5 | 1/5 | 5 | four people merged with the blue sky scribble: erase or lasso per person | figure vs scribble touching every outline |
-| cat-by-tree-sideways | 0/1 | 0/1 | 1 | cat merged with the grey ground: one cut line (the integration test does this) | low-contrast pencil ground under the paws |
-| painted-owl-on-branch | 1/1 | 1/1 | 1 | none (heart and leaf edges: refine edge) | paint without outlines (wing–heart edge) |
-| pencil-princesses-sideways | 0/5 | 0/5 | 5 | three figures merged into one blob plus two over-split ones: merge, then separate, then lasso fixes | crossing thin pencil lines, open outlines |
-| animals-in-enclosures | 0/5 | 0/5 | 5 | animals merged with the fences: cut lines or erase per animal | fence lines passing behind the animals |
-| girl-in-her-room | 0/1 | 0/1 | 1 | girl merged with the TV stand and the toy: one cut or lasso | furniture touching the figure |
-| **Total** | **1/18** | **2/18** | 18 | 16 actors need further manual fixes | |
+| family-on-meadow-sideways | 0/5 | 1/5 (5 taps) | 3/5 (10 taps) | two people joined to the rainbow and hill line: erase or lasso | figure vs scribble touching every outline |
+| cat-by-tree-sideways | 0/1 | 1/1 (1) | 0/1 (2) | none with one tap; the extra ground tap cuts the paws worse | low-contrast pencil ground under the paws |
+| painted-owl-on-branch | 1/1 | 1/1 (1) | 1/1 (1) | none (a tap cuts a little off the wings: IoU 0.83 → 0.74; heart and leaf edges: refine edge) | paint without outlines (wing–heart edge) |
+| pencil-princesses-sideways | 0/5 | 1/5 (5) | 1/5 (5) | two princesses in one figure split unevenly, child with the large princess's body, glasses princess over-split: merge, separate again, lasso | crossing thin pencil lines, open outlines |
+| animals-in-enclosures | 0/5 | 0/5 (5) | 0/5 (10) | fence pieces stay on every animal: erase per animal | fence lines passing behind and through the animals |
+| girl-in-her-room | 0/1 | 1/1 (1) | 1/1 (3) | none | furniture touching the figure |
+| **Total** | **1/18** | **5/18** | **6/18** | 12–13 actors need further manual fixes | |
 
 The paper finding now passes on all six (corners within 3 %, full-frame sheets 4 % with the inset).
 
@@ -74,8 +75,8 @@ needs ONNX Runtime built from source (a CMake project, tens of minutes per ABI, 
 privacy, no background network); bundling avoids that and keeps the app offline. Recommended: bundle.
 
 ## Recommendation and the owner's options
-Measured against "Ease of Use": today a family needs, on 5 of 6 photos, more than one tap per actor (cut lines,
-erasing, lasso) to get clean figures. A learned model would make "one tap per figure" the whole job in most of these
+Measured against "Ease of Use": after this plan one tap per actor is enough for 5 of 18 actors (6 with the extra
+background taps); on 4 of 6 photos a family still needs cut lines, erasing or lasso to get clean figures. A learned model would make "one tap per figure" the whole job in most of these
 cases; the price is app size and an ONNX Runtime build for F-Droid.
 
 - **Option A (recommended): M2.5 follow-up spike, then decide on shipping.** Run MobileSAM and EfficientSAM-Ti on the
@@ -85,4 +86,4 @@ cases; the price is app size and an ONNX Runtime build for F-Droid.
   or a release asset.
 - **Option B: in M3**, together with the AI boxes (the LLM names figures; boxes could prompt the model).
 - **Option C: later**, after M4 (recorded lines), when ONNX Runtime may already be in the app for voices.
-- **Option D: no**; keep improving the local pipeline (the 16 known gaps are listed in the README).
+- **Option D: no**; keep improving the local pipeline (the 12–13 known gaps are listed in the README).

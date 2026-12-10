@@ -104,27 +104,38 @@ actor-free backdrops) and are judged by eye.
 - **Ideal (automatic):** one candidate with box IoU >= 0.7 that holds no other actor's seed point. Measured and
   reported per photo (`opencv_segmenter_test.dart`; on CI also in the job summary of the segmentation integration
   test), not asserted.
-- **Acceptable (with seed taps):** after "Tap figures" with one seed per listed actor and "Separate", one part with box
-  IoU >= 0.6 that holds only its own seed. Asserted for every actor (`opencv_figure_cutter_test.dart`), except the
-  known gaps below, which the test skips by name with their reason.
+- **Acceptable (with seed taps):** after "Tap figures" and "Separate", one part with box IoU >= 0.6 that holds no
+  other actor's seed. Measured two ways: **A** with one tap per listed actor (a single tap alone in its figure
+  separates the tapped part from the rest), and **B** with one tap per actor plus one tap on each background element
+  that is merged with an actor (`background` in `expected.json`: the scribble, fence or furniture a figure is stuck
+  to). Taps reach 1.5 % of the working long side (a finger). Both are asserted for every actor
+  (`opencv_figure_cutter_test.dart`), except the known gaps below, which the test skips by name with their reason.
 - The synthetic quality bar (`synthetic_sheets_test.dart`, `opencv_segmenter_test.dart`) stays met; segmentation
   stays under 3 s for a 2048 px drawing on the CI devices (10 s fails).
 
 ## Results (plan segmentation-refinement, 2026-12-10)
-| Photo | Corner error | Ideal | Acceptable (taps) | Known gaps (acceptable IoU) |
-| --- | --- | --- | --- | --- |
-| family-on-meadow-sideways | 3.6 % (inset) | 0/5 | 1/5 (5) | tallest person 0.38, middle person 0.58, second smallest 0.13, smallest 0.17 |
-| cat-by-tree-sideways | 3.8 % (inset) | 0/1 | 0/1 (1) | cat 0.30 |
-| painted-owl-on-branch | 2.2 % | 1/1 | 1/1 (1) | none |
-| pencil-princesses-sideways | 2.8 % | 0/5 | 0/5 (5) | princess left 0.56, princess with star 0.43, child 0.06, large princess 0.31, princess with glasses 0.55 |
-| animals-in-enclosures | 1.2 % | 0/5 | 0/5 (5) | bunny 0.08, frog 0.15, owl 0.52, red bird left 0.51, red bird right 0.19 |
-| girl-in-her-room | 3.8 % (inset) | 0/1 | 0/1 (1) | girl 0.47 |
-| **Total** | all pass | **1/18** | **2/18** | 16 |
+| Photo | Corner error | Ideal | Acceptable A (taps) | Acceptable B (taps) | Known gaps A (IoU) | Known gaps B (IoU) |
+| --- | --- | --- | --- | --- | --- | --- |
+| family-on-meadow-sideways | 3.6 % (inset) | 0/5 | 1/5 (5) | 3/5 (10) | tallest 0.56, middle 0.58, second smallest 0.13, smallest 0.17 | middle 0.58, second smallest 0.17 |
+| cat-by-tree-sideways | 3.8 % (inset) | 0/1 | 1/1 (1) | 0/1 (2) | none | cat 0.43 |
+| painted-owl-on-branch | 2.2 % | 1/1 | 1/1 (1) | 1/1 (1) | none | none |
+| pencil-princesses-sideways | 2.8 % | 0/5 | 1/5 (5) | 1/5 (5) | left 0.56, with star 0.43, child 0.22, with glasses 0.55 | same |
+| animals-in-enclosures | 1.2 % | 0/5 | 0/5 (5) | 0/5 (10) | bunny 0.23, frog 0.30, owl 0.52, birds 0.51 and 0.19 | bunny 0.11, frog 0.26, owl 0.53, birds 0.58 and 0.40 |
+| girl-in-her-room | 3.8 % (inset) | 0/1 | 1/1 (1) | 1/1 (3) | none | none |
+| **Total** | all pass | **1/18** | **5/18** | **6/18** | 13 | 12 |
 
-Why the gaps stay: 14 actors are merged with background (sky scribble, ground, fences, furniture, floor) into a figure
-that holds only their own seed, so "Separate" has nothing to divide (seeds alone in their figure change nothing); 2
-(the large princess and the princess with glasses) are split by the automatic watershed into parts that each hold one
-seed. Before this plan: ideal 1/18, corner errors up to 4.0 % (princesses, animals: inset fallback). The colour and
+How it got there: with the first version of the tool (a tap alone in its figure changed nothing) A was 2/18; adding
+the background taps (B) raised it to 5/18; letting a single tap separate its part (the rest of the figure seeded
+automatically far from the tap along the outline relief) raised A to 5/18 and B to 6/18. A first attempt at the
+single tap (the rest seeded at distance-transform peaks) raised no count and was replaced. Per actor the best of A and
+B covers 7/18 (the cat passes with one tap but not with the extra ground tap, which makes a two-seed split through its
+paws; the family's tallest and smallest pass only with B).
+
+Why the gaps stay: the animals sit inside fences that run behind and through them, so every split leaves fence
+pieces on an animal (its box grows); in the princesses, two princesses are one figure whose two-seed split is uneven,
+the child merges with the large princess's body, and the princess with glasses is over-split into top and legs by the
+automatic watershed; two of the family's people are joined to the rainbow and the hill line through each other.
+Before this plan: ideal 1/18, corner errors up to 4.0 % (princesses, animals: inset fallback). The colour and
 stroke-width cues were tried and removed: neither raised a count (numbers in the plan's execution notes).
 
 ## How the tests use these files

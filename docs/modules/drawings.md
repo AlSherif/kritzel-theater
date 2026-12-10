@@ -185,8 +185,9 @@ real photos (`test/fixtures/drawings/real/`, ground truth in `expected.json`, pl
 [segmentation-refinement](../plans/segmentation-refinement.md)) are measured: paper corners within 3 % of the photo's
 long side (full-frame sheets 4 % with the inset), *ideal* (a candidate with box IoU ≥ 0.7 holding no other actor's
 seed) reported per photo, *acceptable* (after seed taps, a part with box IoU ≥ 0.6 holding only its own seed) asserted
-for every actor except the known gaps listed with their numbers in the photos' README. At the time of writing: ideal
-1/18, acceptable 2/18, 16 known gaps (actors merged with background under a single seed, or over-split). Colour and
+for every actor except the known gaps listed with their numbers in the photos' README, measured with one tap per actor
+(A) and with an extra tap on each background element merged with an actor (B). At the time of writing: ideal 1/18,
+acceptable A 5/18, B 6/18. Colour and
 stroke-width cues were measured and left out (they raised no count).
 **Time bound:** a 2048 px drawing should segment in under 3 s on the CI simulators and emulators; the integration
 test fails above 10 s and reports the measured time.
@@ -242,12 +243,15 @@ from the selected figure; what *Erase* or *Lasso −* takes away is not thrown a
 pixels with at least 0.2 % of the image (`minKeptPartShare`, the segmenter's speck limit) becomes a new pre-sorted
 figure in the same undo step, the edited figure stays selected and the hint line says how many parts were kept;
 smaller parts are dropped, and erasing a figure away entirely keeps nothing), *Tap figures* (one tap per figure puts a
-numbered dot, a tap on a dot removes it; "Separate" splits every figure holding two or more dots with
-`FigureCutter.separate`: a marker watershed restricted to the figure's mask, markers a small disc per dot (0.6 % of the
-long side) plus the outside, relief the segmenter's outline relief, outline pixels and watershed lines going to the
-nearest part's inside, so every pixel ends in exactly one part; the parts replace the figure like a cut, the largest
-keeping role and library id, in one undo step, selected; dots on paper or alone in their figure change nothing and the
-hint says so), *New figure* (a lasso area becomes a new figure), *Refine edge* (GrabCut on the selected
+numbered dot, a tap on a dot removes it; a dot within a finger's reach of a figure counts for it, and for the figure a
+tap there would select; "Separate" splits every figure holding dots with `FigureCutter.separate`: a marker watershed
+restricted to the figure's mask, markers a small disc per dot (0.6 % of the long side, each keeping its own pixel) plus
+the outside, relief the segmenter's outline relief, outline pixels and watershed lines going to the nearest part's
+inside, so every pixel ends in exactly one part. A dot alone in its figure separates the tapped part from the rest:
+the rest is seeded automatically with the pixels far from the dot along the relief (geodesic cost one per step plus up
+to 48 for crossing an outline, split at 1.5 × its Otsu level). The parts replace the figure like a cut, the largest
+keeping role and library id, in one undo step, selected; dots on paper change nothing and the hint says so. The hint
+asks to tap each figure that is stuck to something and once on the scribble it is stuck to), *New figure* (a lasso area becomes a new figure), *Refine edge* (GrabCut on the selected
 figure: eroded mask = sure foreground, outside the dilated mask = sure background, the band of 1 % of the long side
 between = probable; 3 iterations, on the mask's box plus a margin, off the UI isolate; then paper-coloured pixels (Lab
 distance < 20 to the sure background's median) outside the sure foreground are peeled from the result's edge as far as
