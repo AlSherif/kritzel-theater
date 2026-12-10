@@ -131,7 +131,7 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   aspect ratio (16:9) with letterboxing ([ADR-0007](adr/0007-theater-stage.md)); touch targets are large enough for kids.
 - **Parent gate:** settings, OpenRouter connection, costs, sharing and deleting sit behind the parent gate from `lib/core`.
   Now a minimal one (`confirmByParent` in `lib/core/widgets/parent_gate.dart`): a dialog with an adult wording and a
-  button held for 2 s with a progress ring; it guards the voice settings and deleting drawings, figures and layouts.
+  button held for 2 s with a progress ring; it guards the voice settings and deleting drawings, figures and backdrops.
   The full gate design is an M5 task.
 - **State:** Riverpod providers in each module's `presentation/`, overridden in tests; `ProviderScope` in `lib/main.dart`.
 - **Database migrations:** a module's drift schema change raises `schemaVersion`, adds a `stepByStep` migration step and

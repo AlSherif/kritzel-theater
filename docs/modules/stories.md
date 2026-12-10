@@ -50,18 +50,18 @@ flowchart LR
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).
 
 ## Try on stage
-The first `stories` screen (M2, nothing is saved): the family picks a backdrop (plain paper, a composed layout, a whole
-or actor-free drawing, or a drawing's original setup) and up to four figures from any drawings, then "Play" builds a
+The first `stories` screen (M2, nothing is saved): the family picks a backdrop (plain paper, a saved backdrop, a whole
+drawing, or a drawing's original setup) and up to four figures from any drawings, then "Play" builds a
 script, checks it with `validateScript` and plays it in `TheaterScreen`. Plan
 [backdrops-and-preview](../plans/backdrops-and-preview.md).
 - `resolveBackdrop` turns the library's `StageBackdrop` into a scene backdrop: a drawing becomes an `ImageBackdrop`, a
-  layout a `CanvasBackdrop` (fill and items back to front; the front 12 items when there are more, item scales
-  clamped to 0.25–4.0, the item's wanted look passed straight into `Facing`; the theater turns the sprite by how it is
-  drawn, [ADR-0012](../architecture/adr/0012-figure-orientation.md)); an original setup becomes the
+  saved backdrop the `ImageBackdrop` of its flat image (`BackdropFlats.flatImage`, rendered first if missing;
+  [ADR-0013](../architecture/adr/0013-saved-backdrops.md): no 12-item cap, no script change); an original setup becomes the
   drawing's actor-free version (made if needed) with its suggested actors and props in place.
 - The cast choice offers every figure ([ADR-0011](../architecture/adr/0011-figures-with-suggested-roles.md): the
   script decides who acts): an original setup's figures first (preselected), then suggested actors, then the rest;
-  figures painted into the chosen composed backdrop are left out, so none shows twice.
+  figures painted into the chosen saved backdrop (its items and the kept figures of its drawing base) are left out, so
+  none shows twice.
 - `buildPreviewScript` (pure): curtain, a narrator line, figures in place start there (a 400 ms `ScaleStep` takes them
   to their mapped size, as `Placement` has no scale; clamped to 0.5–2.0), the others enter from alternating sides;
   each cast figure says a localized hello with its name ("Hi, I'm {name}!", a fallback without a name) if it `speaks`,
