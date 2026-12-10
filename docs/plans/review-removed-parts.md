@@ -82,3 +82,14 @@ for branch `feat/review-removed-parts`; **judgement** as in the CLAUDE.md batch 
 
 ## Review
 Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-0011 to ADR-0014 included).
+
+## Execution notes (nonbinding)
+- Start 2026-12-10 in worktree `kritzel-theater-next`, branch `feat/review-removed-parts` at origin/main 0bf4b30 + 3
+  speaker-cues close-out docs commits; tree clean, no user changes. Baseline df69b84 → 0bf4b30: no changes to
+  `drawings`. No open "Nightly platform run failed" issue.
+- Removed parts (9623596 repaint, 6540b19 kept parts, c1ac075 unsaved changes): done. Decisions: the removed pixels
+  (not the islands left in the figure) become figures, as the binding rule says; the check's "cut-off part" of a neck
+  erase is read as the erased neck. `MaskOps.components` got `minArea` (only big parts are built as masks).
+  `isDirty` compares the history's current state with the saved one by identity instead of an index (survives the
+  50-step trim; same meaning). The leave dialog's "Save" saves and closes the review even with more drawings ahead
+  (leaving means leaving); "Cancel" reuses the shared `cancel` string.
