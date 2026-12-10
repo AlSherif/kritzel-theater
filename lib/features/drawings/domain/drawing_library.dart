@@ -26,7 +26,7 @@ abstract interface class DrawingLibrary {
   // Drawings.
 
   /// Stores a cropped drawing ([jpeg], as captured), its thumbnail and, where measuring is set
-  /// up, its measurement (a failed measurement is left for the background). Throws an [ArgumentError]
+  /// up, its measurement (a failed measurement is left for the background measuring at the next start). Throws an [ArgumentError]
   /// if [jpeg] is not a readable JPEG image, a [WithoutActors] source is unknown or [origin] is
   /// a [BackdropImage] (use [storeFlatImage]).
   Future<Drawing> addDrawing(Uint8List jpeg,
@@ -56,7 +56,7 @@ abstract interface class DrawingLibrary {
   /// from every backdrop's items. Each box must lie inside the drawing. Deletes the drawing's actor-free
   /// versions ([WithoutActors]): its masks were rewritten. A kept figure keeps its tags and
   /// metadata description; its measured look becomes the draft's [FigureDraft.measured] (none:
-  /// measured again in the background).
+  /// measured in the background at the next start).
   Future<List<Figure>> saveFigures(DrawingId drawing, List<FigureDraft> drafts);
 
   /// Figures, optionally only of one [drawing] and/or one suggested [role], in the order they

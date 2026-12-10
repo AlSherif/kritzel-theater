@@ -630,8 +630,12 @@ void main() {
         areaShare: 0.01,
         heightShare: 0.13,
       );
-      await library.storeMeasurements(const DrawingId('d1'),
-          figures: {const FigureId('fox'): look});
+      await library.storeMeasurements(const DrawingId('d1'), figures: {
+        const FigureId('fox'): (
+          look: look,
+          box: PixelBox(x: 1, y: 2, width: 30, height: 40)
+        )
+      });
       expect((await library.figureMetadata(const FigureId('fox')))!.measured,
           look);
       await library.deleteDrawing(const DrawingId('d1'));

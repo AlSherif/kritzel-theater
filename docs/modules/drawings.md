@@ -61,10 +61,11 @@ family and `editedByFamily`), declared for the M3 AI scan and written by nothing
   and by `MetadataBackfill`, which `drawingLibraryProvider` starts when the library is first used: per drawing (oldest
   first, never a flat image) it measures the drawing and those of its figures (from their stored sprites) without a
   measurement of the current rules (`measuredVersion`) in one background isolate run, stores each drawing's results on
-  their own and only where still missing (so a newer save is never overwritten), skips a drawing that fails and stops
+  their own and only where still missing and only for a figure whose box and sprite are still the measured cut's (so a
+  newer save or re-cut is never overwritten), skips a drawing that fails (tried again at the next start) and stops
   between drawings when the library closes. Raising `measuredVersion` re-measures everything.
 - **Kept across saves:** `saveFigures` re-inserts the kept figures' descriptions (its delete takes them along by
-  cascade) and writes each draft's measurement; a draft without one is measured again by the next backfill.
+  cascade) and writes each draft's measurement; a draft without one is measured by the backfill at the next start.
 - **Shown:** the figure sheet shows up to three swatches with their colour words.
 
 `saveFigures(drawing, drafts)` replaces that drawing's figures in draft order; a draft with an id keeps that figure
