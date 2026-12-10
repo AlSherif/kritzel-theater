@@ -134,11 +134,11 @@
   "backdropWholeDrawing": "Ganzes Bild",
   "backdropWithoutActors": "Ohne Figuren",
   "backdropOriginalSetup": "Szene des Bildes",
-  "layoutUnnamed": "Gebaute Kulisse",
+  "layoutUnnamed": "Meine Kulisse",
   "layoutEdit": "Bearbeiten",
   "layoutRename": "Umbenennen",
-  "layoutDuplicate": "Duplizieren",
-  "composerNew": "Kulisse bauen",
+  "layoutDuplicate": "Kopieren und bearbeiten",
+  "composerNew": "Neue Kulisse",
   "composerElements": "Figuren",
   "composerAllDrawings": "Alle Bilder",
   "composerArrange": "Aufstellen",
@@ -194,5 +194,9 @@
   "roleCheckAllFine": "Alles gut",
   "composerRoleScenery": "Hintergrund",
   "composerRoleProp": "Dinge",
-  "composerRoleActor": "Spielfiguren"
+  "composerRoleActor": "Spielfiguren",
+  "composerBaseHint": "Tippe auf eine Figur im Bild: Sie bleibt oder wird übermalt.",
+  "newBackdropPaper": "Leeres Papier",
+  "newBackdropFromDrawing": "Aus einem Bild",
+  "newBackdropPickDrawing": "Welches Bild?"
 }
