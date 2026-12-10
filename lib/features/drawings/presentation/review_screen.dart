@@ -52,15 +52,19 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
 
   bool get _hasNext => _index + 1 < widget.drawings.length;
 
+  /// While some role is only guessed: "Check the roles"; true to go on saving.
+  Future<bool> _rolesChecked(ReviewController controller) async {
+    if (!(controller.session?.hasGuessedRoles ?? false)) return true;
+    final fine = await showDialog<bool>(
+      context: context,
+      builder: (context) => _RoleCheckDialog(controller: controller),
+    );
+    return fine == true && mounted && controller == _controller;
+  }
+
   Future<void> _save() async {
     final controller = _controller;
-    if (controller.session?.hasGuessedRoles ?? false) {
-      final fine = await showDialog<bool>(
-        context: context,
-        builder: (context) => _RoleCheckDialog(controller: controller),
-      );
-      if (fine != true || !mounted || controller != _controller) return;
-    }
+    if (!await _rolesChecked(controller)) return;
     if (!await controller.save() || !mounted || controller != _controller) {
       return;
     }
@@ -120,7 +124,10 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
     switch (choice) {
       case _Leave.save:
         final controller = _controller;
-        if (await controller.save() && mounted && controller == _controller) {
+        if (await _rolesChecked(controller) &&
+            await controller.save() &&
+            mounted &&
+            controller == _controller) {
           Navigator.of(context).pop();
         }
       case _Leave.discard:
@@ -297,7 +304,7 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
             Expanded(child: Column(children: [Expanded(child: canvas), hint])),
             const VerticalDivider(width: 1),
             SizedBox(
-              width: tablet ? 340 : 280,
+              width: tablet ? 340 : 300,
               child: RolesPanel(controller: controller),
             ),
           ],
@@ -368,7 +375,7 @@ class _RoleRow extends StatelessWidget {
       ignoring: controller.phase != ReviewPhase.editing,
       child: SizedBox(
         key: const ValueKey('roleRow'),
-        height: 112,
+        height: 128,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
           child: figure == null
@@ -382,7 +389,7 @@ class _RoleRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(
-                      height: 40,
+                      height: 52,
                       child: Row(children: [
                         const SizedBox(width: 4),
                         CircleAvatar(
@@ -390,11 +397,22 @@ class _RoleRow extends StatelessWidget {
                             backgroundColor: reviewColorOf(figure.key)),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(l10n.rolesHeading,
-                              key: const ValueKey('rolesHeading'),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleSmall),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(l10n.rolesHeading,
+                                  key: const ValueKey('rolesHeading'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleSmall),
+                              Text(l10n.rolesHint,
+                                  key: const ValueKey('rolesHint'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall),
+                            ],
+                          ),
                         ),
                         if (figure.roleGuessed) const RoleGuessedChip(),
                       ]),
@@ -457,30 +475,8 @@ class _RoleCheckDialog extends StatelessWidget {
                         Padding(
                           key: ValueKey('roleCheckFigure-${figure.key}'),
                           padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Row(children: [
-                            Column(mainAxisSize: MainAxisSize.min, children: [
-                              _FigureThumb(
-                                  controller: controller, figure: figure),
-                              if (figure.roleGuessed)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 2),
-                                  child: Text(l10n.rolesGuessed,
-                                      key: ValueKey(
-                                          'roleCheckGuessed-${figure.key}'),
-                                      style: theme.textTheme.labelSmall),
-                                ),
-                            ]),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: RoleTiles(
-                                role: figure.role,
-                                keyPrefix: 'roleCheck-${figure.key}-',
-                                compact: true,
-                                onChanged: (role) =>
-                                    controller.setRole(figure.key, role),
-                              ),
-                            ),
-                          ]),
+                          child: _RoleCheckRow(
+                              controller: controller, figure: figure),
                         ),
                     ]),
                   ),
@@ -516,6 +512,56 @@ class _RoleCheckDialog extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// One figure in "Check the roles": its thumbnail ("guessed" under it if so) and its tiles,
+/// side by side, or the tiles below on narrow screens so their labels stay readable.
+class _RoleCheckRow extends StatelessWidget {
+  const _RoleCheckRow({required this.controller, required this.figure});
+
+  final ReviewController controller;
+  final ReviewFigure figure;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final guessed = figure.roleGuessed
+        ? Text(l10n.rolesGuessed,
+            key: ValueKey('roleCheckGuessed-${figure.key}'),
+            style: Theme.of(context).textTheme.labelSmall)
+        : null;
+    final tiles = RoleTiles(
+      role: figure.role,
+      keyPrefix: 'roleCheck-${figure.key}-',
+      compact: true,
+      onChanged: (role) => controller.setRole(figure.key, role),
+    );
+    final thumb = _FigureThumb(controller: controller, figure: figure);
+    return LayoutBuilder(builder: (context, constraints) {
+      if (constraints.maxWidth < 420) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [
+              thumb,
+              if (guessed != null) ...[const SizedBox(width: 8), guessed],
+            ]),
+            const SizedBox(height: 4),
+            tiles,
+          ],
+        );
+      }
+      return Row(children: [
+        Column(mainAxisSize: MainAxisSize.min, children: [
+          thumb,
+          if (guessed != null)
+            Padding(padding: const EdgeInsets.only(top: 2), child: guessed),
+        ]),
+        const SizedBox(width: 8),
+        Expanded(child: tiles),
+      ]);
+    });
   }
 }
 

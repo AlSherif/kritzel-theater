@@ -72,7 +72,7 @@ final class ReviewFigure {
     this.fromSplit = false,
   });
 
-  /// A new figure with the pre-sorted role ([suggestRole], marked suggested).
+  /// A new figure with the pre-sorted role ([suggestRole], marked guessed: [roleGuessed]).
   factory ReviewFigure.suggested(int key, Mask mask, {bool fromSplit = false}) {
     final box = mask.bounds;
     final role = box == null

@@ -18,8 +18,8 @@ class RolesPanel extends StatefulWidget {
 
   final ReviewController controller;
 
-  /// Whether the role tiles are shown here; false in the phone sheet, where the role row above
-  /// the tools shows them.
+  /// Whether the heading, hint and role tiles are shown here; false in the phone sheet, where
+  /// the role row above the tools shows them.
   final bool showRole;
 
   @override
@@ -91,11 +91,11 @@ class _RolesPanelState extends State<RolesPanel> {
               ],
             ],
           ),
-          const SizedBox(height: 4),
-          Text(l10n.rolesHint,
-              key: const ValueKey('rolesHint'),
-              style: theme.textTheme.bodySmall),
           if (widget.showRole) ...[
+            const SizedBox(height: 4),
+            Text(l10n.rolesHint,
+                key: const ValueKey('rolesHint'),
+                style: theme.textTheme.bodySmall),
             const SizedBox(height: 8),
             RoleTiles(
               role: figure.role,

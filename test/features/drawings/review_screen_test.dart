@@ -544,11 +544,15 @@ void main() {
       expect(find.byType(FigureReviewScreen), findsNothing);
       expect(await tester.runAsync(() => library.figures()), isEmpty);
 
-      // "Save" saves and closes.
+      // "Save" checks the guessed roles first, then saves and closes.
       await openAndChange();
       await tester.tap(back);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('reviewLeaveSave')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byKey(const ValueKey('roleCheck')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('roleCheckAllFine')));
       await settle(tester);
       expect(find.byType(FigureReviewScreen), findsNothing);
       expect(await tester.runAsync(() => library.figures()), hasLength(2));
@@ -585,7 +589,15 @@ void main() {
       // The role is a prominent input: its tiles are there without opening anything.
       expect(find.byKey(const ValueKey('rolesHeading')), findsOneWidget);
       expect(find.text('What is it in a story?'), findsOneWidget);
-      expect(find.byKey(const ValueKey('roleGuessed')), findsOneWidget);
+      expect(find.byKey(const ValueKey('rolesHint')), findsOneWidget);
+      expect(
+          find.text('Stories may still use it differently.'), findsOneWidget);
+      // Wide enough for the longest label ("Hintergrund") in the real font; the test font
+      // is wider, so text overflow can't be checked here directly.
+      for (final role in ['actor', 'prop', 'scenery']) {
+        expect(tester.getSize(find.byKey(ValueKey('role-$role'))).width,
+            greaterThanOrEqualTo(80));
+      }
       expect(controller.session!.figure(key)!.role, SuggestedRole.actor);
       for (final role in ['actor', 'prop', 'scenery']) {
         final tile = find.byKey(ValueKey('role-$role'));
@@ -606,12 +618,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(controller.session!.figure(key)!.speaks, isTrue);
 
-      // Name, "can speak", facing and the hint are in the panel (a sheet on phones in
-      // portrait, which leaves the role tiles to the row).
+      // Name, "can speak" and facing are in the panel (a sheet on phones in portrait, which
+      // leaves heading, hint and role tiles to the row).
       await openRoles(tester);
       expect(find.byKey(const ValueKey('rolesHint')), findsOneWidget);
-      expect(
-          find.text('Stories may still use it differently.'), findsOneWidget);
       expect(find.byKey(const ValueKey('role-actor')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('speaks')));
       await tester.pumpAndSettle();
@@ -680,6 +690,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(controller.session!.figure(other)!.role, SuggestedRole.scenery);
       expect(find.byKey(ValueKey('roleCheckGuessed-$other')), findsNothing);
+      expect(tester.getSize(tile).width, greaterThanOrEqualTo(80));
       expect(tester.getSize(tile).height, greaterThanOrEqualTo(56));
       await tester.tap(find.byKey(const ValueKey('roleCheckAllFine')));
       await settle(tester);
