@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-10
+* **Creation**: evaluation of an own neural voice on device (Piper via sherpa-onnx): measurements on host, iOS simulator and Android emulator, sizes, licence table, stage sync, F-Droid; recommendation not yet, owner decision pending; draft ADR-0010 (lines as audio clips, proposed) — [neural-voice](/evaluations/neural-voice.md), [ADR-0010](/architecture/adr/0010-lines-as-audio-clips.md).
+
 ## 2026-12-09
 * **Update**: iOS tests only for native changes, nightly and on demand: a code pull request runs the Android
   emulators and the APK build; the `platform` check expects the iOS jobs skipped then (owner decision, macOS runner capacity).
