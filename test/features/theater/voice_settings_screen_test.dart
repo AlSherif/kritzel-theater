@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/theater/data/stage_preferences.dart';
 import 'package:kritzel_theater/features/theater/data/voice_catalog.dart';
 import 'package:kritzel_theater/features/theater/data/voice_preferences.dart';
+import 'package:kritzel_theater/features/theater/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/domain/voice_choice.dart';
+import 'package:kritzel_theater/features/theater/presentation/stage_preview.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -78,6 +83,7 @@ void main() {
         catalog: FakeCatalog(voices),
         preferences: VoicePreferences(),
         preview: preview,
+        livePreview: false,
       ),
     ));
     await tester.pumpAndSettle();
@@ -141,6 +147,7 @@ void main() {
   testWidgets('choosing a voice and a tempo saves them', (tester) async {
     await pumpScreen(tester, size: const Size(390, 844));
 
+    await tester.ensureVisible(find.byKey(const ValueKey('tempo-slower')));
     await tester.tap(find.byKey(const ValueKey('tempo-slower')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(tile('de', 'de.anna'));
@@ -212,6 +219,7 @@ void main() {
         catalog: FakeCatalog(const [samantha]),
         preferences: VoicePreferences(),
         preview: recording,
+        livePreview: false,
       ),
     ));
     await tester.pumpAndSettle();
@@ -237,6 +245,150 @@ void main() {
     await pumpScreen(tester, size: const Size(390, 844));
     await tester.pumpWidget(const SizedBox());
     expect(preview.stops, 1);
+  });
+
+  group('stage', () {
+    for (final (size, label) in sizes) {
+      for (final locale in const [Locale('en'), Locale('de')]) {
+        testWidgets(
+            'cue and caption tiles save at once and update the preview on a '
+            '$label (${locale.languageCode})', (tester) async {
+          await pumpScreen(tester, size: size, locale: locale);
+          final l10n = lookupAppLocalizations(locale);
+          expect(find.text(l10n.theaterSettings), findsOneWidget);
+          expect(find.text(l10n.speakerCueTitle), findsOneWidget);
+          // The stage section comes before the voices.
+          expect(
+              tester.getTopLeft(find.byKey(const ValueKey('stageSection'))).dy,
+              lessThan(
+                  tester.getTopLeft(find.byKey(const ValueKey('tempo'))).dy));
+          StagePreview preview() =>
+              tester.widget<StagePreview>(find.byType(StagePreview));
+          expect(preview().cueStyle, SpeakerCueStyle.glow);
+          expect(preview().captionStyle, CaptionStyle.band);
+
+          // Side by side on wide screens, one column on a phone in portrait.
+          final tiles = tester.getRect(find.byKey(const ValueKey('cue-glow')));
+          final stage = tester.getRect(find.byType(StagePreview));
+          if (size.width < 600) {
+            expect(stage.top, greaterThan(tiles.bottom));
+          } else {
+            expect(stage.left, greaterThan(tiles.right));
+          }
+
+          for (final style in SpeakerCueStyle.values) {
+            final tile = find.byKey(ValueKey('cue-${style.name}'));
+            await tester.ensureVisible(tile);
+            expect(tester.getSize(tile).height, greaterThanOrEqualTo(48));
+            await tester.tap(tile);
+            await tester.pumpAndSettle();
+            expect(preview().cueStyle, style);
+            expect(await StagePreferences().cueStyle(), style);
+          }
+          await tester
+              .ensureVisible(find.byKey(const ValueKey('caption-bubble')));
+          await tester.tap(find.byKey(const ValueKey('caption-bubble')));
+          await tester.pumpAndSettle();
+          expect(preview().captionStyle, CaptionStyle.bubble);
+          expect(await StagePreferences().captionStyle(), CaptionStyle.bubble);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+
+    testWidgets('the stage section does not wait for the voice list',
+        (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: VoiceSettingsScreen(
+          catalog: _SilentCatalog(),
+          preferences: VoicePreferences(),
+          preview: preview,
+          livePreview: false,
+        ),
+      ));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byKey(const ValueKey('cue-glow')), findsOneWidget);
+      expect(find.byKey(const ValueKey('voiceSettingsList')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('cue-hop')));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(await StagePreferences().cueStyle(), SpeakerCueStyle.hop);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('shows the saved stage choices', (tester) async {
+      SharedPreferences.setMockInitialValues(
+          {'theater.cue': 'hop', 'theater.caption': 'bubble'});
+      await pumpScreen(tester, size: const Size(844, 390));
+      final preview = tester.widget<StagePreview>(find.byType(StagePreview));
+      expect(preview.cueStyle, SpeakerCueStyle.hop);
+      expect(preview.captionStyle, CaptionStyle.bubble);
+    });
+
+    testWidgets('the live preview takes turns speaking with the chosen cue',
+        (tester) async {
+      tester.view.physicalSize = const Size(1366, 1024);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Center(
+          child: SizedBox(
+            width: 480,
+            child: StagePreview(
+                cueStyle: SpeakerCueStyle.glow,
+                captionStyle: CaptionStyle.bubble),
+          ),
+        ),
+      ));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.text('Hello! Who are you?'), findsOneWidget);
+      expect(find.byKey(const ValueKey('speechBubble')), findsOneWidget);
+      for (var i = 0; i < 60; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.text("I'm the owl. Nice to meet you!"), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  group('premium voice hint', () {
+    testWidgets('is always shown, also with a premium voice, and expands',
+        (tester) async {
+      await pumpScreen(tester,
+          size: const Size(390, 844), voices: const [petra, samantha]);
+      final hint = find.byKey(const ValueKey('premiumHint'));
+      await tester.ensureVisible(hint);
+      expect(hint, findsOneWidget);
+      expect(find.byKey(const ValueKey('premiumHintSteps')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('premiumHintHow')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('premiumHintSteps')), findsOneWidget);
+      expect(find.textContaining('Spoken Content'), findsOneWidget);
+    });
+
+    testWidgets('is German with Android steps', (tester) async {
+      await pumpScreen(tester,
+          size: const Size(1366, 1024),
+          voices: const [petra, samantha],
+          locale: const Locale('de'),
+          platform: TargetPlatform.android);
+      final de = lookupAppLocalizations(const Locale('de'));
+      await tester.ensureVisible(find.byKey(const ValueKey('premiumHint')));
+      expect(find.text(de.voiceHintShort), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('premiumHintHow')));
+      await tester.pumpAndSettle();
+      expect(find.text(de.voiceHintAndroid), findsOneWidget);
+    });
   });
 
   group('install hint', () {
@@ -286,4 +438,10 @@ class _SavedVoiceRecorder implements VoiceSource {
 
   @override
   Future<void> stop() async {}
+}
+
+/// A device whose text-to-speech never answers the voice list.
+class _SilentCatalog implements VoiceCatalog {
+  @override
+  Future<List<VoiceOption>> voices() => Completer<List<VoiceOption>>().future;
 }

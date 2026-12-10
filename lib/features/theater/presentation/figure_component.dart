@@ -2,21 +2,27 @@
 
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui';
 
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flutter/animation.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
+import '../domain/stage_style.dart';
 import 'stage_geometry.dart';
 
 /// A role on stage: a paper puppet standing on its foot line.
 ///
 /// Its position is the foot point (bottom-center of the figure) in stage units; its scale is the
 /// figure's size factor (1.0 = [StageGeometry.figureHeight]), so scaling keeps the feet on the
-/// line. Inside, a hop layer lifts the figure (walk bob, bounce) and a turn layer at the figure's
-/// center rotates it (wiggle, spin) and mirrors it (facing). Every motion runs on the game clock
-/// and its Future completes when the motion has ended; the end state is set exactly.
+/// line. Inside, a hop layer lifts the figure (walk bob, bounce), a cue layer at the foot point
+/// carries the speaker cue (rock, breathing, hop), and a turn layer at the figure's center rotates
+/// it (wiggle, spin) and mirrors it (facing); the turn layer also holds the cue's glow behind the
+/// art and dims the art for a spotlight on another figure (`this → hop → cue → turn → art`).
+/// Every motion runs on the game clock and its Future completes when the motion has ended; the end
+/// state is set exactly. The speaker cue runs on the game clock too, independent of the motions,
+/// and always returns the cue layer to rest when it ends.
 class FigureComponent extends PositionComponent {
   FigureComponent({
     required this.role,
@@ -27,17 +33,19 @@ class FigureComponent extends PositionComponent {
   })  : _facing = facing,
         artSize = art.clone(),
         super(anchor: Anchor.topLeft) {
-    _turn = PositionComponent(
+    artComponent
+      ..anchor = Anchor.center
+      ..position = Vector2.zero()
+      ..size = artSize;
+    _art = artComponent;
+    _glow = _Glow(artComponent, artSize);
+    _turn = _TurnLayer(
       position: Vector2(0, -artSize.y / 2),
       scale: Vector2(_facingSign(facing), 1),
-      children: [
-        artComponent
-          ..anchor = Anchor.center
-          ..position = Vector2.zero()
-          ..size = artSize,
-      ],
+      children: [_glow, artComponent],
     );
-    _hop = PositionComponent(children: [_turn]);
+    _cue = PositionComponent(children: [_turn]);
+    _hop = PositionComponent(children: [_cue]);
     add(_hop);
   }
 
@@ -47,7 +55,10 @@ class FigureComponent extends PositionComponent {
   final Vector2 artSize;
 
   late final PositionComponent _hop;
-  late final PositionComponent _turn;
+  late final PositionComponent _cue;
+  late final _TurnLayer _turn;
+  late final _Glow _glow;
+  late final PositionComponent _art;
 
   Facing _facing;
   Facing get facing => _facing;
@@ -67,6 +78,153 @@ class FigureComponent extends PositionComponent {
 
   /// Width of the figure at its current size (stage units).
   double get currentWidth => artSize.x * sizeFactor;
+
+  /// The speaker cue running on this figure (also while it fades out); null = none.
+  SpeakerCueStyle? get cueStyle => _cueStyle;
+
+  /// The cue layer's rotation about the foot point (radians; 0 at rest).
+  double get cueAngle => _cue.angle;
+
+  /// The cue layer's scale (1 at rest).
+  double get cueScale => _cue.scale.y;
+
+  /// The cue layer's lift above the foot line (stage units; 0 at rest).
+  double get cueLift => -_cue.position.y * sizeFactor;
+
+  /// Opacity of the glow behind the art (0 = no glow).
+  double get glowOpacity => _glow.opacity;
+
+  /// Brightness of the art, 1 = normal (a spotlight on another figure dims it).
+  double get brightness => _turn.brightness;
+
+  /// Whether the cue layer is at rest and no glow shows.
+  bool get cueAtRest =>
+      cueAngle == 0 && cueScale == 1 && cueLift == 0 && glowOpacity == 0;
+
+  /// The head point in stage units: the top centre of the figure's current bounds (for the speech
+  /// bubble's tail).
+  Vector2 get headPoint {
+    final corners = [
+      for (final corner in [
+        Vector2.zero(),
+        Vector2(artSize.x, 0),
+        Vector2(0, artSize.y),
+        artSize,
+      ])
+        _art.absolutePositionOf(corner),
+    ];
+    final xs = corners.map((c) => c.x);
+    final top = corners.map((c) => c.y).reduce(math.min);
+    return Vector2((xs.reduce(math.min) + xs.reduce(math.max)) / 2, top);
+  }
+
+  SpeakerCueStyle? _cueStyle;
+  double _cueClock = 0;
+
+  /// The cue's strength, 0..1: it fades in and out over [_cueFade].
+  double _cueLevel = 0;
+  bool _cueEnding = false;
+  double _brightnessTarget = 1;
+
+  static const double _cueFade = 0.2;
+  static const Color glowColor = Color(0xFFFFC94D);
+  static const double _glowHz = 1.2;
+  static const double _wiggleHz = 2.5;
+  static const double _wiggleAngle = 3 * math.pi / 180;
+  static const double _breatheHz = 1.2;
+  static const double _breatheGrowth = 0.04;
+  static const double _hopHeight = StageGeometry.height * 0.04;
+  static const double _hopSeconds = 0.3;
+  static const double _dimmed = 0.7;
+  static const double _dimSeconds = 0.25;
+
+  /// Starts the speaker cue [style] (glow, wiggle, breathe or hop, which waits until a walk has
+  /// ended; [SpeakerCueStyle.none] and
+  /// [SpeakerCueStyle.spotlight] show nothing on the speaker itself). A running cue is replaced.
+  void startCue(SpeakerCueStyle style) {
+    _resetCue();
+    if (style == SpeakerCueStyle.none || style == SpeakerCueStyle.spotlight) {
+      return;
+    }
+    _cueStyle = style;
+    _cueClock = 0;
+    // The hop is one jump at full height; the other cues fade in.
+    _cueLevel = style == SpeakerCueStyle.hop ? 1 : 0;
+    _cueEnding = false;
+  }
+
+  /// Ends the speaker cue: it fades out over 200 ms and then rests.
+  void endCue() {
+    if (_cueStyle != null) _cueEnding = true;
+  }
+
+  /// Dims the art to 70 % brightness (or back to normal) over 250 ms.
+  void setDimmed(bool dimmed) => _brightnessTarget = dimmed ? _dimmed : 1;
+
+  void _updateCue(double dt) {
+    final style = _cueStyle;
+    if (style != null) {
+      // The hop waits while the figure walks (a speaker entering during its own line hops once
+      // it has arrived, not off stage).
+      if (style != SpeakerCueStyle.hop || _walkClock == null || _cueEnding) {
+        _cueClock += dt;
+      }
+      _cueLevel = _cueEnding
+          ? math.max(0, _cueLevel - dt / _cueFade)
+          : math.min(1, _cueLevel + dt / _cueFade);
+      if (_cueEnding && _cueLevel <= 0) {
+        _resetCue();
+      } else {
+        _applyCue(style);
+      }
+    }
+    final brightness = _turn.brightness;
+    if (brightness != _brightnessTarget) {
+      final step = dt * (1 - _dimmed) / _dimSeconds;
+      _turn.brightness = brightness < _brightnessTarget
+          ? math.min(_brightnessTarget, brightness + step)
+          : math.max(_brightnessTarget, brightness - step);
+    }
+  }
+
+  void _applyCue(SpeakerCueStyle style) {
+    final t = _cueClock;
+    switch (style) {
+      case SpeakerCueStyle.glow:
+        _glow.opacity =
+            _cueLevel * (0.625 + 0.175 * math.sin(2 * math.pi * _glowHz * t));
+      case SpeakerCueStyle.wiggle:
+        _cue.angle =
+            _cueLevel * _wiggleAngle * math.sin(2 * math.pi * _wiggleHz * t);
+      case SpeakerCueStyle.breathe:
+        final s = 1 +
+            _cueLevel *
+                _breatheGrowth /
+                2 *
+                (1 - math.cos(2 * math.pi * _breatheHz * t));
+        _cue.scale.setValues(s, s);
+      case SpeakerCueStyle.hop:
+        final lift = t >= _hopSeconds
+            ? 0.0
+            : _cueLevel * _hopHeight * math.sin(math.pi * t / _hopSeconds);
+        // The cue layer sits inside the scaled figure: divide, so the height is in stage units.
+        _cue.position.y = -lift / sizeFactor;
+      case SpeakerCueStyle.none || SpeakerCueStyle.spotlight:
+        break;
+    }
+  }
+
+  /// Puts the cue layer back to rest at once.
+  void _resetCue() {
+    _cueStyle = null;
+    _cueLevel = 0;
+    _cueEnding = false;
+    _cue
+      ..angle = 0
+      ..position.setZero()
+      ..scale.setValues(1, 1);
+    _glow.opacity = 0;
+  }
 
   final Set<Completer<void>> _pending = {};
   double? _walkClock;
@@ -178,15 +336,19 @@ class FigureComponent extends PositionComponent {
               _walkBob /
               sizeFactor;
     }
+    _updateCue(dt);
   }
 
   @override
   void onRemove() {
-    // A figure removed mid-motion (scene change, end of the show) ends its motions.
+    // A figure removed mid-motion (scene change, end of the show) ends its motions and its cue.
     for (final pending in _pending.toList()) {
       pending.complete();
     }
     _pending.clear();
+    _resetCue();
+    _brightnessTarget = 1;
+    _turn.brightness = 1;
     super.onRemove();
   }
 
@@ -223,4 +385,69 @@ class FigureComponent extends PositionComponent {
       duration.inMicroseconds / Duration.microsecondsPerSecond;
 
   static double _facingSign(Facing facing) => facing == Facing.left ? -1 : 1;
+}
+
+/// The turn layer; dims everything it draws while [brightness] is below 1.
+class _TurnLayer extends PositionComponent {
+  _TurnLayer({super.position, super.scale, super.children});
+
+  /// 1 = normal; below 1 the art is darkened by this factor (a colour filter).
+  double brightness = 1;
+
+  @override
+  void renderTree(Canvas canvas) {
+    final b = brightness;
+    if (b >= 1) {
+      super.renderTree(canvas);
+      return;
+    }
+    canvas.saveLayer(
+      null,
+      Paint()
+        ..colorFilter = ColorFilter.matrix(<double>[
+          b, 0, 0, 0, 0, //
+          0, b, 0, 0, 0, //
+          0, 0, b, 0, 0, //
+          0, 0, 0, 1, 0, //
+        ]),
+    );
+    super.renderTree(canvas);
+    canvas.restore();
+  }
+}
+
+/// The speaker glow: the art's silhouette, slightly widened, blurred (radius 3 % of the art
+/// height) and tinted warm gold, drawn behind the art. Works for any art (sprite or placeholder)
+/// because it renders the art itself through a tinting, blurring layer.
+class _Glow extends PositionComponent {
+  _Glow(this._art, Vector2 size)
+      : super(size: size.clone(), anchor: Anchor.center, priority: -1);
+
+  final PositionComponent _art;
+
+  /// 0 = invisible.
+  double opacity = 0;
+
+  @override
+  void render(Canvas canvas) {
+    if (opacity <= 0) return;
+    final radius = size.y * 0.03;
+    final sigma = radius * 0.57735 + 0.5;
+    final bounds = (Offset.zero & size.toSize()).inflate(radius * 4);
+    canvas.saveLayer(
+      bounds,
+      Paint()
+        ..imageFilter = ImageFilter.blur(sigmaX: sigma, sigmaY: sigma)
+        ..colorFilter = ColorFilter.mode(
+            FigureComponent.glowColor.withValues(alpha: opacity),
+            BlendMode.srcIn),
+    );
+    // Widen the silhouette by the radius on every side, so the halo reaches past the outline.
+    canvas
+      ..translate(size.x / 2, size.y / 2)
+      ..scale(1 + 2 * radius / size.x, 1 + 2 * radius / size.y)
+      ..translate(-size.x / 2, -size.y / 2);
+    _art.render(canvas);
+    canvas.restore();
+  }
 }

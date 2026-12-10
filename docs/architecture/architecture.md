@@ -181,6 +181,7 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 | Term | Meaning |
 |---|---|
 | Drawing | The photographed paper, cropped to the sheet (`drawings`). |
+| Speaker cue | How the stage shows who is speaking while a line plays (glow, wiggle, spotlight, breathe, hop or none; the narrator gets a vignette); an app setting of `theater`. |
 | Candidate | A cut-out the segmenter found but the family hasn't confirmed yet (`drawings`). |
 | Figure | A confirmed cut-out with a sprite (transparent PNG), mask, kind and name, kept in the library (`drawings`). |
 | Cast member / role | A part in one story, played by a figure; refers to it by id (`story_script`). |
