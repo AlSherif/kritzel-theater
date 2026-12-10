@@ -169,3 +169,6 @@ above. Agreed extensions (owner batch approval): **no dependency changes** (drif
 **external runs** and **VCS and remote** as in [speaker-cues](speaker-cues.md) for branch `feat/figure-roles`;
 **judgement** as in the CLAUDE.md batch pipeline. No force push, no push to `main`, no repo settings. Blocking
 questions: none.
+
+## Review
+Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-0011 to ADR-0014 included).

@@ -45,7 +45,7 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Batches:** current batch **M2.5 "Figure model & library"** (planned 2026-12-10, pending the owner's approval),
+- **Batches:** current batch **M2.5 "Figure model & library"** (approved by the owner 2026-12-10, revision 1 of each plan),
   in order: `docs/plans/speaker-cues.md` → `review-removed-parts.md` → `segmentation-refinement.md` →
   `figure-roles.md` → `figure-orientation.md` → `saved-backdrops.md` → `tags-and-library-views.md` →
   `local-metadata.md`; the last closes on a local `docs/close-m2.5-batch` branch. The M2 batch (approved 2026-12-08:
