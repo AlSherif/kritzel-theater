@@ -793,6 +793,32 @@ void main() {
     expect(controller.session!.figure(key)!.kind, FigureKind.prop);
   });
 
+  testWidgets('back waits while the review is busy', (tester) async {
+    final slow = _SlowCutter();
+    cutter = slow;
+    await pump(tester, FigureReviewScreen(drawings: [drawing]));
+    final controller = controllerOf(tester);
+    await tapImage(tester, 50, 75);
+    await tapTool(tester, 'reviewDelete'); // dirty
+    await tapImage(tester, 115, 75);
+    final refine = find.byKey(const ValueKey('reviewRefine'));
+    await tester.ensureVisible(refine);
+    await tester.pumpAndSettle();
+    await tester.tap(refine);
+    await tester.pump();
+    expect(controller.phase, ReviewPhase.busy);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('reviewLeaveDialog')), findsNothing);
+    expect(find.byType(FigureReviewScreen), findsOneWidget);
+    slow.release.complete();
+    await settle(tester);
+    expect(controller.phase, ReviewPhase.editing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('reviewLeaveDialog')), findsOneWidget);
+  });
+
   testWidgets('the library opens a drawing review', (tester) async {
     await pump(tester, const LibraryScreen());
     await tester.tap(find.byKey(ValueKey('openDrawing-${drawing.id.value}')));
