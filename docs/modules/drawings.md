@@ -114,7 +114,11 @@ reduced to a long side of 1000 px and turned into "paperness" (HSV value minus s
 dark tables low). Candidates come from Canny edges and from two Otsu thresholds (strokes vs. paper, then paper vs. a
 light table) with the strokes closed away; each contour's convex hull is simplified to four corners. The largest
 convex quadrilateral that covers 20–95 % of the photo and whose inner edge band is clearly more paper-like than the
-band outside it wins; otherwise the whole photo with a 3 % inset is used (sheets that fill the frame). The corners are
+band outside it wins. Without one, a sheet that fills the frame except for thin table strips is trimmed: per side, the
+depth of the run of coloured pixels (blurred HSV saturation > 40: wood is coloured, shaded paper stays grey) from each
+border pixel inward, at most 12 % of the long side; a side where at least 40 % of the border starts such a run gets a
+line fitted through those depths (a slanted strip or a wedge), the other sides a 1 % inset, and the corners lie where
+the lines meet (`found`). Otherwise the whole photo with a 3 % inset is used (sheets that fill the frame). The corners are
 ordered top left, top right, bottom right, bottom left (domain rule). The editor shows a 1600 px preview made from the
 same decoded pixels, so corners and preview always agree.
 
@@ -156,12 +160,15 @@ flowchart LR
 3. *Silhouettes:* every hole is filled, so an outlined figure with an unpainted inside becomes solid, except a hole
    around an island of at least 1 % of the area (an enclosure or a frame drawn around other figures stays a ring).
 4. *Components:* those below 0.2 % of the area are dropped; one below 1 % joins the larger component it is nearest to
-   within 2 % of the long side (detached eyes, whiskers); components touching three or more image borders are paper or
-   table remains and dropped.
+   within 2 % of the long side (detached eyes, whiskers); a component touching three or more image borders (within the
+   closing's radius, which erodes along the border) is dropped as paper or table remains only if it is edge-shaped: at
+   least 60 % of it lies in the 5 % band along the borders, or it fills less than 15 % of its box. A large figure
+   filling the page is kept.
 5. *Split touching figures:* a component less solid than 0.9 (area / convex hull) with two or more distance-transform
    peaks (above 0.45 × its largest distance, at least 0.15 × its box diagonal apart) is split by a watershed seeded at
    the peaks. Its relief is the blurred outline map (grey below 0.35 × the paper's brightness; weight 0.8) plus the
-   inverted distance (0.2), so each figure floods up to its own outline. The silhouette then falls into regions bounded
+   inverted distance (0.2), so each figure floods up to its own outline (`data/outline_relief.dart`, shared with the
+   review's seed taps). The silhouette then falls into regions bounded
    by outlines, and each region without a peak joins the peak it is bound to most strongly (cheapest path through
    neighbouring regions, cost 1000 / shared outline pixels): a hedgehog's belly stays with its spiky back even where it
    touches the owl beside it. A region holding several peaks (a pencil outline with gaps) keeps the watershed's
@@ -174,8 +181,14 @@ flowchart LR
 set with exact masks (`test/fixtures/drawings/`): separate figures are each found with IoU ≥ 0.85 and none is
 missing; touching pairs are split in two with IoU ≥ 0.7 in at least 80 % of cases; noisy sheets give the right count
 ±1. At the time of writing: separate 0.97–0.99, touching 20 of 20 (IoU mostly ≥ 0.9), noisy counts exact. The six
-real photos (`test/fixtures/drawings/real/`) run as smoke tests (no error, at least the listed actors, at most 24,
-within the time bound); their "ideal" and "acceptable" lines become criteria in the refinement session with the owner.
+real photos (`test/fixtures/drawings/real/`, ground truth in `expected.json`, plan
+[segmentation-refinement](../plans/segmentation-refinement.md)) are measured: paper corners within 3 % of the photo's
+long side (full-frame sheets 4 % with the inset), *ideal* (a candidate with box IoU ≥ 0.7 holding no other actor's
+seed) reported per photo, *acceptable* (after seed taps, a part with box IoU ≥ 0.6 holding only its own seed) asserted
+for every actor except the known gaps listed with their numbers in the photos' README, measured with one tap per actor
+(A) and with an extra tap on each background element merged with an actor (B). At the time of writing: ideal 1/18,
+acceptable A 5/18, B 6/18. Colour and
+stroke-width cues were measured and left out (they raised no count).
 **Time bound:** a 2048 px drawing should segment in under 3 s on the CI simulators and emulators; the integration
 test fails above 10 s and reports the measured time.
 
@@ -229,7 +242,16 @@ finer when zoomed; erasing a figure away removes it), *Lasso +* / *Lasso −* (a
 from the selected figure; what *Erase* or *Lasso −* takes away is not thrown away: each 8-connected part of the removed
 pixels with at least 0.2 % of the image (`minKeptPartShare`, the segmenter's speck limit) becomes a new pre-sorted
 figure in the same undo step, the edited figure stays selected and the hint line says how many parts were kept;
-smaller parts are dropped, and erasing a figure away entirely keeps nothing), *New figure* (a lasso area becomes a new figure), *Refine edge* (GrabCut on the selected
+smaller parts are dropped, and erasing a figure away entirely keeps nothing), *Tap figures* (one tap per figure puts a
+numbered dot, a tap on a dot removes it; a dot within a finger's reach of a figure counts for it, and for the figure a
+tap there would select; "Separate" splits every figure holding dots with `FigureCutter.separate`: a marker watershed
+restricted to the figure's mask, markers a small disc per dot (0.6 % of the long side, each keeping its own pixel) plus
+the outside, relief the segmenter's outline relief, outline pixels and watershed lines going to the nearest part's
+inside, so every pixel ends in exactly one part. A dot alone in its figure separates the tapped part from the rest:
+the rest is seeded automatically with the pixels far from the dot along the relief (geodesic cost one per step plus up
+to 48 for crossing an outline, split at 1.5 × its Otsu level). The parts replace the figure like a cut, the largest
+keeping role and library id, in one undo step, selected; dots on paper change nothing and the hint says so. The hint
+asks to tap each figure that is stuck to something and once on the scribble it is stuck to), *New figure* (a lasso area becomes a new figure), *Refine edge* (GrabCut on the selected
 figure: eroded mask = sure foreground, outside the dilated mask = sure background, the band of 1 % of the long side
 between = probable; 3 iterations, on the mask's box plus a margin, off the UI isolate; then paper-coloured pixels (Lab
 distance < 20 to the sure background's median) outside the sure foreground are peeled from the result's edge as far as

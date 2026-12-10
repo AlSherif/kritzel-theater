@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/data/opencv_figure_cutter.dart';
+import 'package:kritzel_theater/features/drawings/data/opencv_paper.dart';
+import 'package:kritzel_theater/features/drawings/data/opencv_segmenter.dart';
 import 'package:kritzel_theater/features/drawings/domain/figure.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask_ops.dart';
@@ -12,6 +15,9 @@ import 'package:kritzel_theater/features/drawings/domain/review_ports.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../../fixtures/drawings/synthetic.dart';
+import '../../../integration_test/fixtures/real_photos.dart' show realPhotos;
+import '../../../integration_test/fixtures/real_truth.dart' show realTruth;
+import '../../support/real_photos.dart';
 import '../../support/masks.dart';
 
 double iou(Mask a, Mask b) {
@@ -292,5 +298,200 @@ void main() {
     test('readMask refuses unreadable bytes', () {
       expect(() => readMaskSync(Uint8List(0)), throwsArgumentError);
     });
+  });
+
+  group('separate (seed taps)', () {
+    test('splits two touching squares along the outline between them', () {
+      // Two grey squares with dark outlines sharing an edge, one figure mask.
+      final picture = cv.Mat.fromScalar(
+          100, 160, cv.MatType.CV_8UC3, cv.Scalar(240, 240, 240));
+      cv.rectangle(picture, cv.Rect(20, 20, 60, 60), cv.Scalar(30, 30, 30),
+          thickness: 3);
+      cv.rectangle(picture, cv.Rect(80, 20, 60, 60), cv.Scalar(30, 30, 30),
+          thickness: 3);
+      final (_, png) = cv.imencode('.png', picture);
+      final image = ReviewImage(width: 160, height: 100, bytes: png);
+      final figure = Mask.empty(160, 100);
+      for (var y = 18; y < 83; y++) {
+        for (var x = 18; x < 143; x++) {
+          figure.pixels[y * 160 + x] = 255;
+        }
+      }
+      final parts = separateSync(
+          image, figure, [(x: 50.0, y: 50.0), (x: 110.0, y: 50.0)]);
+      expect(parts, hasLength(2));
+      // Every pixel of the figure in exactly one part.
+      expect(parts[0].overlap(parts[1]), 0);
+      expect(parts[0].union(parts[1]).samePixels(figure), isTrue);
+      for (final part in parts) {
+        final box = part.bounds!;
+        expect(box.width, inInclusiveRange(55, 70));
+      }
+    });
+
+    test(
+        'a single seed separates the tapped square from the one it is stuck to',
+        () {
+      final picture = cv.Mat.fromScalar(
+          100, 160, cv.MatType.CV_8UC3, cv.Scalar(240, 240, 240));
+      cv.rectangle(picture, cv.Rect(20, 20, 60, 60), cv.Scalar(30, 30, 30),
+          thickness: 3);
+      cv.rectangle(picture, cv.Rect(80, 20, 60, 60), cv.Scalar(30, 30, 30),
+          thickness: 3);
+      final (_, png) = cv.imencode('.png', picture);
+      final image = ReviewImage(width: 160, height: 100, bytes: png);
+      final figure = Mask.empty(160, 100);
+      for (var y = 18; y < 83; y++) {
+        for (var x = 18; x < 143; x++) {
+          figure.pixels[y * 160 + x] = 255;
+        }
+      }
+      final parts = separateSync(image, figure, [(x: 50.0, y: 50.0)]);
+      expect(parts, hasLength(2));
+      expect(parts[0].union(parts[1]).samePixels(figure), isTrue);
+      final tapped = parts.firstWhere((m) => m.isSet(50, 50));
+      expect(tapped.bounds!.x, lessThanOrEqualTo(20));
+      expect(tapped.bounds!.width, inInclusiveRange(55, 70));
+    });
+
+    test('no seed on the figure leaves it whole', () {
+      final (_, png) = cv.imencode('.png',
+          cv.Mat.fromScalar(40, 40, cv.MatType.CV_8UC3, cv.Scalar(255)));
+      final image = ReviewImage(width: 40, height: 40, bytes: png);
+      final figure = Mask.empty(40, 40)..pixels.fillRange(0, 400, 255);
+      expect(separateSync(image, figure, []), [figure]);
+      expect(separateSync(image, figure, [(x: 30.0, y: 30.0)]), [figure]);
+    });
+
+    // The device copy (integration_test/fixtures, 1000 px) as review_test.dart uses it on the
+    // device: the two red birds share one figure, and their two taps separate them.
+    test('device copy of the animals photo: two taps separate the red birds',
+        () {
+      final t = realTruth.singleWhere((t) => t.name == 'animals-in-enclosures');
+      final photo = realPhotos[t.name]!;
+      final drawing = straightenSync(photo, findPaperSync(photo).corners);
+      final size = cv.imdecode(drawing, cv.IMREAD_COLOR);
+      final image = prepareSync(drawing);
+      final session = ReviewSession(figuresFromCandidates(segmentSync(drawing),
+          drawingWidth: size.cols,
+          drawingHeight: size.rows,
+          width: image.width,
+          height: image.height));
+      (int, int) seedOf(String name) {
+        final a = t.actors.singleWhere((a) => a.name == name);
+        return (
+          (a.seed.x * image.width).floor(),
+          (a.seed.y * image.height).floor()
+        );
+      }
+
+      final left = seedOf('red bird left'), right = seedOf('red bird right');
+      final shared = session.figureAt(left.$1, left.$2);
+      expect(shared, isNotNull);
+      expect(session.figureAt(right.$1, right.$2)?.key, shared!.key);
+      final groups = session.seedsToSeparate([
+        for (final (x, y) in [left, right]) (x: x + 0.5, y: y + 0.5)
+      ]);
+      session.separate({
+        for (final MapEntry(:key, :value) in groups.entries)
+          key: separateSync(image, session.figure(key)!.mask, value),
+      });
+      final l = session.figureAt(left.$1, left.$2)!,
+          r = session.figureAt(right.$1, right.$2)!;
+      expect(l.key, isNot(r.key));
+      for (final (mask, other) in [(l.mask, right), (r.mask, left)]) {
+        expect(mask.isSet(other.$1, other.$2), isFalse);
+      }
+    });
+
+    // The "acceptable" criteria (test/fixtures/drawings/real/README.md): after one tap per listed
+    // actor (A), and after one tap per actor plus one per background element merged with an
+    // actor (B), a part with box IoU >= 0.6 holding only its own actor seed. Taps reach 1.5 % of
+    // the working long side (a finger). Known gaps (README.md, with their numbers) are skipped by
+    // name.
+    const background = 'merged with background the taps do not separate';
+    const overSplit =
+        'split by the automatic watershed into parts holding one seed';
+    const merged =
+        'merged with a neighbour; its part is too small or too large';
+    const gapsA = <String, String>{
+      'family-on-meadow-sideways/tallest person': background,
+      'family-on-meadow-sideways/middle person': background,
+      'family-on-meadow-sideways/second smallest': background,
+      'family-on-meadow-sideways/smallest': background,
+      'pencil-princesses-sideways/princess left': merged,
+      'pencil-princesses-sideways/princess with star': merged,
+      'pencil-princesses-sideways/child': merged,
+      'pencil-princesses-sideways/princess with glasses': overSplit,
+      'animals-in-enclosures/bunny': background,
+      'animals-in-enclosures/frog': background,
+      'animals-in-enclosures/owl': background,
+      'animals-in-enclosures/red bird left': background,
+      'animals-in-enclosures/red bird right': background,
+    };
+    const gapsB = <String, String>{
+      'family-on-meadow-sideways/middle person': background,
+      'family-on-meadow-sideways/second smallest': background,
+      'cat-by-tree-sideways/cat':
+          'the ground tap makes a two-seed split that cuts the paws worse than one tap',
+      'pencil-princesses-sideways/princess left': merged,
+      'pencil-princesses-sideways/princess with star': merged,
+      'pencil-princesses-sideways/child': merged,
+      'pencil-princesses-sideways/princess with glasses': overSplit,
+      'animals-in-enclosures/bunny': background,
+      'animals-in-enclosures/frog': background,
+      'animals-in-enclosures/owl': background,
+      'animals-in-enclosures/red bird left': background,
+      'animals-in-enclosures/red bird right': background,
+    };
+    for (final truth in loadTruth()) {
+      for (final (label, withBackground, gaps) in [
+        ('one tap per actor', false, gapsA),
+        ('plus one tap per merged background element', true, gapsB),
+      ]) {
+        test('${truth.name}: every actor acceptable after $label', () {
+          final drawing = truth.straightened();
+          final size = cv.imdecode(drawing, cv.IMREAD_COLOR);
+          final image = prepareSync(drawing);
+          final session = ReviewSession(figuresFromCandidates(
+              segmentSync(drawing),
+              drawingWidth: size.cols,
+              drawingHeight: size.rows,
+              width: image.width,
+              height: image.height));
+          final seeds = [
+            for (final a in truth.actors)
+              (x: a.seed.x * image.width, y: a.seed.y * image.height),
+            if (withBackground)
+              for (final b in truth.background)
+                (x: b.seed.x * image.width, y: b.seed.y * image.height),
+          ];
+          final groups = session.seedsToSeparate(seeds,
+              snapRadius: 0.015 * math.max(image.width, image.height));
+          session.separate({
+            for (final MapEntry(:key, :value) in groups.entries)
+              key: separateSync(image, session.figure(key)!.mask, value),
+          });
+          final scores = acceptableScores(
+              truth, [for (final f in session.figures) f.mask]);
+          final acceptable =
+              scores.values.where((s) => s >= acceptableIou).length;
+          // ignore: avoid_print
+          print('${truth.name} ($label): acceptable '
+              '$acceptable/${truth.actors.length} with ${seeds.length} taps '
+              '${scores.map((k, v) => MapEntry(k, v.toStringAsFixed(2)))}');
+          for (final actor in truth.actors) {
+            final gap = gaps['${truth.name}/${actor.name}'];
+            if (gap != null) {
+              // ignore: avoid_print
+              print('  known gap ${actor.name}: $gap');
+              continue;
+            }
+            expect(scores[actor.name], greaterThanOrEqualTo(acceptableIou),
+                reason: '${truth.name}/${actor.name} ($label)');
+          }
+        });
+      }
+    }
   });
 }

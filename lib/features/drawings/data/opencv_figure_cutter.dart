@@ -12,6 +12,7 @@ import '../domain/mask.dart';
 import '../domain/mask_ops.dart';
 import '../domain/review.dart';
 import '../domain/review_ports.dart';
+import 'outline_relief.dart';
 
 /// "Refine edge": width of the uncertain band on each side of the mask's edge, as a share of
 /// the working image's long side (at least [_minBand] px). Inside the eroded mask is sure
@@ -42,6 +43,11 @@ final class OpenCvFigureCutter implements FigureCutter {
   @override
   Future<Mask> refineEdge(ReviewImage image, Mask mask) =>
       Isolate.run(() => refineEdgeSync(image, mask));
+
+  @override
+  Future<List<Mask>> separate(
+          ReviewImage image, Mask figure, List<MaskPoint> seeds) =>
+      Isolate.run(() => separateSync(image, figure, seeds));
 
   @override
   Future<List<FigureCut?>> cutOut(Uint8List drawing, List<Mask> workMasks) =>
@@ -77,6 +83,230 @@ ReviewImage prepareSync(Uint8List drawing, {int maxLongSide = reviewLongSide}) {
   final (ok, png) = cv.imencode('.png', small);
   if (!ok) throw StateError('PNG encoding failed');
   return ReviewImage(width: width, height: height, bytes: png);
+}
+
+/// Seed taps: radius of the marker disc at each seed, as a share of the working image's long
+/// side (at least 2 px).
+const _seedRadiusShare = 0.006;
+
+/// One seed alone: cost of a step across the relief's highest ridge, in steps on flat ground.
+const _ridgeCost = 48;
+
+/// ...pixels whose geodesic cost from the tap is above the cost split (Otsu) times this are the
+/// rest of the figure.
+const _restCostFactor = 1.5;
+
+/// One seed alone: marks as [rest] the figure pixels far from the tap at ([tx], [ty]) along the
+/// relief (geodesic cost: one per step plus up to [_ridgeCost] for crossing an outline), split
+/// at the cost distribution's Otsu level. False if nothing is far enough.
+bool _markRest(Int32List markers, Uint8List mask, Uint8List relief, int w,
+    int h, int tx, int ty, int rest) {
+  if (tx < 0 || ty < 0 || tx >= w || ty >= h || mask[ty * w + tx] == 0) {
+    return false;
+  }
+  const unreached = 1 << 30;
+  final cost = Int32List(w * h)..fillRange(0, w * h, unreached);
+  // Bucket queue: step costs are small integers.
+  final buckets = <int, List<int>>{};
+  final start = ty * w + tx;
+  cost[start] = 0;
+  buckets[0] = [start];
+  var current = 0, pending = 1, maxCost = 0;
+  while (pending > 0) {
+    final bucket = buckets.remove(current);
+    if (bucket == null) {
+      current++;
+      continue;
+    }
+    for (var i = 0; i < bucket.length; i++) {
+      final p = bucket[i];
+      pending--;
+      if (cost[p] != current) continue;
+      maxCost = math.max(maxCost, current);
+      final x = p % w;
+      for (final q in [if (x > 0) p - 1, if (x + 1 < w) p + 1, p - w, p + w]) {
+        if (q < 0 || q >= mask.length || mask[q] == 0) continue;
+        final c = current + 1 + relief[q] * _ridgeCost ~/ 255;
+        if (c >= cost[q]) continue;
+        cost[q] = c;
+        (buckets[c] ??= []).add(q);
+        pending++;
+      }
+    }
+    current++;
+  }
+  if (maxCost == 0) return false;
+  // Otsu over the reached costs.
+  final histogram = List.filled(256, 0);
+  var total = 0;
+  for (var p = 0; p < cost.length; p++) {
+    if (cost[p] == unreached) continue;
+    histogram[cost[p] * 255 ~/ maxCost]++;
+    total++;
+  }
+  var sum = 0.0;
+  for (var t = 0; t < 256; t++) {
+    sum += t * histogram[t];
+  }
+  var sumB = 0.0, weightB = 0, best = 0.0, level = 0;
+  for (var t = 0; t < 256; t++) {
+    weightB += histogram[t];
+    if (weightB == 0) continue;
+    final weightF = total - weightB;
+    if (weightF == 0) break;
+    sumB += t * histogram[t];
+    final mB = sumB / weightB, mF = (sum - sumB) / weightF;
+    final between = weightB * weightF * (mB - mF) * (mB - mF);
+    if (between > best) {
+      best = between;
+      level = t;
+    }
+  }
+  final threshold = level * maxCost / 255 * _restCostFactor;
+  var any = false;
+  for (var p = 0; p < cost.length; p++) {
+    if (cost[p] == unreached || cost[p] <= threshold || markers[p] >= 2) {
+      continue;
+    }
+    markers[p] = rest;
+    any = true;
+  }
+  return any;
+}
+
+/// [OpenCvFigureCutter.separate] on the calling isolate. Markers: a small disc per seed (inside
+/// the figure) and the outside of the figure; relief: the segmenter's outline relief. Pixels
+/// the watershed leaves on its lines go to the nearest part.
+List<Mask> separateSync(ReviewImage image, Mask figure, List<MaskPoint> seeds) {
+  final picture = _decode(image.bytes);
+  if (picture.cols != figure.width || picture.rows != figure.height) {
+    throw ArgumentError('The mask (${figure.width} × ${figure.height}) must '
+        'have the image\'s size (${picture.cols} × ${picture.rows})');
+  }
+  final bounds = figure.bounds;
+  if (bounds == null || seeds.isEmpty) return [figure];
+  const pad = 2;
+  final x0 = math.max(0, bounds.x - pad), y0 = math.max(0, bounds.y - pad);
+  final x1 = math.min(figure.width, bounds.x + bounds.width + pad);
+  final y1 = math.min(figure.height, bounds.y + bounds.height + pad);
+  final w = x1 - x0, h = y1 - y0;
+
+  final grayAll =
+      Uint8List.fromList(cv.cvtColor(picture, cv.COLOR_BGR2GRAY).data);
+  final paperLevel = paperLevelOf(grayAll);
+  final mask = Uint8List(w * h);
+  final gray = Int16List(w * h);
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      final q = (y0 + y) * figure.width + x0 + x;
+      mask[y * w + x] = figure.pixels[q];
+      gray[y * w + x] = grayAll[q];
+    }
+  }
+  final maskMat = _maskMat(mask, w, h);
+  final (distMat, _) = cv.distanceTransform(
+      maskMat, cv.DIST_L2, cv.DIST_MASK_5, cv.DIST_LABEL_CCOMP);
+  final dist = Float32List.fromList(
+      distMat.dataPtr.cast<ffi.Float>().asTypedList(distMat.total));
+  final (_, maxDist, _, _) = cv.minMaxLoc(distMat);
+  final outline = outlineMap(gray, paperLevel);
+  final relief = outlineRelief(outline, dist, maxDist, w, h);
+
+  // Markers: 1 outside the figure, 2 + i around seed i (only on the figure's pixels).
+  final markers = Int32List(w * h);
+  for (var p = 0; p < mask.length; p++) {
+    if (mask[p] == 0) markers[p] = 1;
+  }
+  final radius =
+      math.max(2.0, _seedRadiusShare * math.max(figure.width, figure.height));
+  // Each seed's own pixel first, then its disc where no other seed has claimed a pixel, so
+  // seeds tapped close together keep a marker each.
+  for (var i = 0; i < seeds.length; i++) {
+    final x = (seeds[i].x - x0).floor(), y = (seeds[i].y - y0).floor();
+    if (x < 0 || y < 0 || x >= w || y >= h || mask[y * w + x] == 0) continue;
+    if (markers[y * w + x] < 2) markers[y * w + x] = i + 2;
+  }
+  for (var i = 0; i < seeds.length; i++) {
+    final sx = seeds[i].x - x0, sy = seeds[i].y - y0;
+    for (var y = (sy - radius).floor(); y <= (sy + radius).ceil(); y++) {
+      for (var x = (sx - radius).floor(); x <= (sx + radius).ceil(); x++) {
+        if (x < 0 || y < 0 || x >= w || y >= h) continue;
+        if ((x - sx) * (x - sx) + (y - sy) * (y - sy) > radius * radius) {
+          continue;
+        }
+        if (mask[y * w + x] == 0 || markers[y * w + x] >= 2) continue;
+        markers[y * w + x] = i + 2;
+      }
+    }
+  }
+  final placed = {
+    for (final m in markers)
+      if (m >= 2) m
+  };
+  if (placed.isEmpty) return [figure];
+  // One seed alone: the rest of the figure is seeded automatically at its distance peaks far
+  // from the tap (where the automatic split would put its markers), so the tapped part comes
+  // off the scribble or neighbour it is stuck to.
+  final rest = seeds.length + 2;
+  if (placed.length == 1) {
+    final tap = seeds[placed.single - 2];
+    if (!_markRest(markers, mask, relief, w, h, (tap.x - x0).floor(),
+        (tap.y - y0).floor(), rest)) {
+      return [figure];
+    }
+  }
+  final markerMat = cv.Mat.zeros(h, w, cv.MatType.CV_32SC1);
+  markerMat.dataPtr.cast<ffi.Int32>().asTypedList(w * h).setAll(0, markers);
+  cv.watershed(
+      cv.cvtColor(_maskMat(relief, w, h), cv.COLOR_GRAY2BGR), markerMat);
+  final flooded = Int32List.fromList(
+      markerMat.dataPtr.cast<ffi.Int32>().asTypedList(w * h));
+
+  // Part per seed. Outlines are ridges the first flood to reach runs along, so outline pixels,
+  // like those left on watershed lines (or reached by the outside), go to the nearest part's
+  // inside: every pixel of the figure ends in exactly one part.
+  final part = Int32List(w * h)..fillRange(0, w * h, -1);
+  final queue = <int>[];
+  for (var p = 0; p < part.length; p++) {
+    if (mask[p] != 0 && outline[p] == 0 && flooded[p] >= 2) {
+      part[p] = flooded[p] - 2;
+      queue.add(p);
+    }
+  }
+  // A seed whose whole region is stroke (a stick figure) starts from its outline pixels.
+  final started = {for (final p in queue) part[p]};
+  for (var p = 0; p < part.length; p++) {
+    final label = flooded[p] - 2;
+    if (mask[p] != 0 && label >= 0 && !started.contains(label)) {
+      part[p] = label;
+      queue.add(p);
+    }
+  }
+  for (var i = 0; i < queue.length; i++) {
+    final p = queue[i];
+    final x = p % w;
+    for (final q in [if (x > 0) p - 1, if (x + 1 < w) p + 1, p - w, p + w]) {
+      if (q < 0 || q >= part.length || part[q] >= 0) continue;
+      part[q] = part[p];
+      queue.add(q);
+    }
+  }
+  final parts = [
+    for (var i = 0; i <= seeds.length; i++)
+      Mask.empty(figure.width, figure.height)
+  ];
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      final p = y * w + x;
+      if (mask[p] == 0 || part[p] < 0) continue;
+      parts[part[p]].pixels[(y0 + y) * figure.width + x0 + x] = 255;
+    }
+  }
+  final nonEmpty = [
+    for (final m in parts)
+      if (!m.isEmpty) m
+  ]..sort((a, b) => b.area.compareTo(a.area));
+  return nonEmpty;
 }
 
 /// [OpenCvFigureCutter.refineEdge] on the calling isolate. GrabCut runs on the mask's box plus

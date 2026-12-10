@@ -25,6 +25,19 @@ const _maxPaperShare = 0.95;
 /// How much lighter (0–255 grey levels) the sheet must be than its surroundings.
 const _minPaperContrast = 12.0;
 
+/// Table strips: saturation (0–255, blurred) from which a border pixel counts as table (wood is
+/// coloured; shaded paper stays grey, so shadows are not taken for the table)...
+const _tableSaturation = 40.0;
+
+/// ...a strip is at most this share of the photo's long side deep...
+const _maxStripShare = 0.12;
+
+/// ...and a side has one if at least this share of its border pixels starts a run of table.
+const _minStripCoverage = 0.4;
+
+/// Sides without a strip are inset by this share when a strip is trimmed elsewhere.
+const _stripInset = 0.01;
+
 /// JPEG quality of the stored drawing.
 const _jpegQuality = 90;
 
@@ -53,8 +66,9 @@ cv.Mat _decode(Uint8List bytes) {
 }
 
 /// Finds the sheet: the largest convex quadrilateral covering 20–95 % of the photo, from the
-/// edges and from a brightness threshold (paper is lighter than most tables). Falls back to the
-/// whole photo with a 3 % inset.
+/// edges and from a brightness threshold (paper is lighter than most tables). A sheet that fills
+/// the frame except for thin table strips along its edges gets the strips trimmed. Falls back to
+/// the whole photo with a 3 % inset.
 PaperDetection findPaperSync(Uint8List photo) {
   final image = _decode(photo);
   final width = image.cols, height = image.rows;
@@ -104,7 +118,16 @@ PaperDetection findPaperSync(Uint8List photo) {
     }
   }
 
-  final corners = best == null ? null : PaperCorners.ordered(best);
+  var corners = best == null ? null : PaperCorners.ordered(best);
+  if (corners == null || !corners.isConvex) {
+    final trimmed = _trimTableStrips(hsv[1]);
+    corners = trimmed == null
+        ? null
+        : PaperCorners.ordered([
+            for (final p in trimmed)
+              PaperPoint(p.x * (width - 1), p.y * (height - 1))
+          ]);
+  }
   final found = corners != null && corners.isConvex;
 
   final previewScale =
@@ -147,6 +170,74 @@ bool _isPaperEdge(cv.Mat paperness, List<({double x, double y})> quad) {
   final paperInside = cv.mean(paperness, mask: innerBand).val1;
   final paperOutside = cv.mean(paperness, mask: outerBand).val1;
   return paperInside - paperOutside >= _minPaperContrast;
+}
+
+/// A sheet filling the frame except for table strips along one or more edges: per side, the
+/// depth of the run of coloured (table) pixels from each border pixel inward; a side where at
+/// least [_minStripCoverage] of the border starts such a run gets a line fitted through those
+/// depths (a slanted strip or a wedge), the others an inset of [_stripInset]. Returns the corners
+/// normalized to the photo (top left, top right, bottom right, bottom left), or null if no side
+/// has a strip.
+List<({double x, double y})>? _trimTableStrips(cv.Mat saturation) {
+  // A copy: a view of a Mat's buffer dangles once the Mat is collected.
+  final sat = Uint8List.fromList(cv.gaussianBlur(saturation, (9, 9), 0).data);
+  final w = saturation.cols, h = saturation.rows;
+  final maxDepth = (_maxStripShare * math.max(w, h)).round();
+
+  // Per side: normalized depth (share of the photo across that side) at a normalized position.
+  double Function(double)? side(
+      int length, int across, int Function(int, int) at) {
+    final xs = <double>[], ys = <double>[];
+    for (var i = 0; i < length; i++) {
+      var k = 0;
+      while (k < maxDepth && sat[at(i, k)] > _tableSaturation) {
+        k++;
+      }
+      // A run as deep as the limit is no thin strip (a coloured drawing, or no paper at all).
+      if (k > 0 && k < maxDepth) {
+        xs.add(i / (length - 1));
+        ys.add(k / across);
+      }
+    }
+    if (xs.length < _minStripCoverage * length) return null;
+    // Least squares line through the depths.
+    final n = xs.length;
+    final mx = xs.reduce((a, b) => a + b) / n,
+        my = ys.reduce((a, b) => a + b) / n;
+    var sxy = 0.0, sxx = 0.0;
+    for (var i = 0; i < n; i++) {
+      sxy += (xs[i] - mx) * (ys[i] - my);
+      sxx += (xs[i] - mx) * (xs[i] - mx);
+    }
+    final slope = sxx == 0 ? 0.0 : sxy / sxx;
+    return (t) => (my + slope * (t - mx)).clamp(0.0, _maxStripShare * 2);
+  }
+
+  final top = side(w, h, (i, k) => k * w + i);
+  final bottom = side(w, h, (i, k) => (h - 1 - k) * w + i);
+  final left = side(h, w, (i, k) => i * w + k);
+  final right = side(h, w, (i, k) => i * w + w - 1 - k);
+  if (top == null && bottom == null && left == null && right == null) {
+    return null;
+  }
+  double inset(double Function(double)? line, double t) =>
+      line == null ? _stripInset : math.max(_stripInset, line(t));
+  // Each corner where its two sides meet; the strips are thin, so one refinement step is enough.
+  ({double x, double y}) corner(double Function(double)? vertical,
+      double Function(double)? horizontal, bool atRight, bool atBottom) {
+    var x = inset(vertical, atBottom ? 1 : 0),
+        y = inset(horizontal, atRight ? 1 : 0);
+    x = inset(vertical, atBottom ? 1 - y : y);
+    y = inset(horizontal, atRight ? 1 - x : x);
+    return (x: atRight ? 1 - x : x, y: atBottom ? 1 - y : y);
+  }
+
+  return [
+    corner(left, top, false, false),
+    corner(right, top, true, false),
+    corner(right, bottom, true, true),
+    corner(left, bottom, false, true),
+  ];
 }
 
 /// Simplifies a convex hull to four corners, loosening the tolerance until it fits (wrinkled or

@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../integration_test/fixtures/real_truth.dart';
+import '../../support/real_photos.dart';
+
+/// The device copy of the real photos' ground truth matches expected.json.
+void main() {
+  test('integration_test/fixtures/real_truth.dart matches expected.json', () {
+    String describe(List<TruthPhoto> photos) => [
+          for (final p in photos)
+            '${p.name} ${p.quarterTurns} ${p.fullFrame} ${p.corners} '
+                '${[for (final a in p.actors) '${a.name} ${a.box} ${a.seed}']} '
+                '${p.background}'
+        ].join('\n');
+    expect(describe(realTruth), describe(loadTruth()));
+  });
+}

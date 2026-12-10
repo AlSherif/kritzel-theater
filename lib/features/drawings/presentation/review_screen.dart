@@ -351,6 +351,7 @@ class _HintLine extends StatelessWidget {
       ReviewNote.selectOne => l10n.reviewHintSelectOne,
       ReviewNote.selectTwo => l10n.reviewHintSelectTwo,
       ReviewNote.cutMissed => l10n.reviewHintCutMissed,
+      ReviewNote.seedsMissed => l10n.reviewHintSeedsMissed,
       ReviewNote.noChange => l10n.reviewHintNoChange,
       ReviewNote.saveFailed => l10n.reviewSaveFailed,
       ReviewNote.keptParts => l10n.reviewHintKeptParts(controller.keptParts),
@@ -366,6 +367,7 @@ class _HintLine extends StatelessWidget {
           ReviewTool.lassoSubtract =>
             l10n.reviewHintLasso,
           ReviewTool.lassoNew => l10n.reviewHintLassoNew,
+          ReviewTool.tapFigures => l10n.reviewHintTapFigures,
         },
     };
     return Padding(
@@ -420,6 +422,16 @@ class _ToolBar extends StatelessWidget {
         onPressed: selectedCount >= 2 ? controller.merge : null,
       ),
       toolButton(ReviewTool.cut, Icons.content_cut, l10n.reviewToolCut),
+      toolButton(
+          ReviewTool.tapFigures, Icons.ads_click, l10n.reviewToolTapFigures),
+      if (tool == ReviewTool.tapFigures)
+        _ToolButton(
+          key: const ValueKey('reviewSeparate'),
+          icon: Icons.call_split,
+          label: l10n.reviewSeparate,
+          onPressed:
+              controller.seeds.isNotEmpty ? controller.separateSeeds : null,
+        ),
       toolButton(ReviewTool.brushAdd, Icons.brush, l10n.reviewToolBrushAdd),
       toolButton(ReviewTool.brushErase, Icons.auto_fix_normal,
           l10n.reviewToolBrushErase),

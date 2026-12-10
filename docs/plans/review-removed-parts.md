@@ -116,3 +116,7 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
 - Intent: push the fixes to `feat/review-removed-parts` (PR #33) and update the PR body.
 - Pushed e177b2a (PR body updated). Runs: CI 48455940799, Platform 48455940835 (CLA 48455937704 success); on dc59bc4 CI 48454786188 success, Platform 48454785799 cancelled (superseded).
 - Platform 48455940835 on e177b2a failed on android-test (tablet) only, in `integration_test/speaker_cues_test.dart` (from PR #32): the cue was read after the screenshot, when the line had already ended (pausing stops Flame, not the timeline). Fixed in its own commit: cue and bubble are captured at the freezing frame; same assertions. Not runnable on the host (plugins). Intent: push to `feat/review-removed-parts`.
+- Pushed 4caddbb. Runs: CI 48458831735, Platform 48458831728 (CLA 48458827886 completed).
+- Intent: merge PR #33 with a merge commit (head 4caddbb; `checks` and `platform` green).
+- Merged PR #33 as 798bcc6 (merge commit, head 4caddbb; `checks` and `platform` green: Android phone and tablet, APK build). The session hit the usage limit after the merge; the orchestrator did the close-out onto `feat/segmentation-refinement`. Pending: iOS in the next nightly run; the owner checks sprite edges, kept erased parts and the leave dialog on a real phone.
+- Done: merged as PR #33 (798bcc6), 2026-12-10. Not to be resumed.

@@ -9,6 +9,7 @@ import 'package:kritzel_theater/features/drawings/data/opencv_paper.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
+import '../../support/real_photos.dart';
 import '../../support/synthetic_photo.dart';
 
 /// Paper finding and straightening with the real OpenCV (built from source by the dartcv4 hook
@@ -158,35 +159,32 @@ void main() {
           isTrue);
     });
 
-    // Only a thin strip of table shows along the top, too little contrast for the current
-    // thresholds: the inset fallback (or a quad inside the photo) is accepted until the
-    // refinement session tunes paper finding against these photos (README.md).
-    test(
-        'animals-in-enclosures: finds the sheet or falls back, inside the photo',
-        () {
-      final detection = findPaperSync(read('animals-in-enclosures'));
-      expect(detection.corners.isConvex, isTrue);
-      expect(detection.corners.isInside(detection.width, detection.height),
-          isTrue);
-    });
-
-    test('pencil-princesses-sideways: falls back or finds a quad inside', () {
-      final detection = findPaperSync(read('pencil-princesses-sideways'));
-      expect(detection.corners.isConvex, isTrue);
-      expect(detection.corners.isInside(detection.width, detection.height),
-          isTrue);
-    });
-
-    for (final name in [
-      'family-on-meadow-sideways',
-      'cat-by-tree-sideways',
-      'girl-in-her-room',
-    ]) {
-      test('$name: a full-frame sheet gets the inset fallback', () {
-        final detection = findPaperSync(read(name));
-        expect(detection.found, isFalse);
-        expect(detection.corners,
-            PaperCorners.inset(detection.width, detection.height));
+    // Measured criterion (README.md, expected.json): every corner within 3 % of the photo's long
+    // side of the ground truth; full-frame sheets within 4 % with the inset fallback.
+    for (final truth in loadTruth()) {
+      test(
+          '${truth.name}: corners within ${truth.fullFrame ? 4 : 3} % of the '
+          'ground truth', () {
+        final detection = findPaperSync(truth.photo);
+        final expected = PaperCorners.fromList([
+          for (final c in truth.corners)
+            PaperPoint(
+                c.x * (detection.width - 1), c.y * (detection.height - 1))
+        ]);
+        final longSide = math.max(detection.width, detection.height);
+        final error = cornerError(detection.corners, expected, longSide);
+        printOnFailure('${truth.name}: corner error '
+            '${(error * 100).toStringAsFixed(1)} %');
+        expect(error, lessThan(truth.fullFrame ? 0.04 : 0.03));
+        expect(detection.corners.isInside(detection.width, detection.height),
+            isTrue);
+        if (truth.fullFrame) {
+          expect(detection.found, isFalse);
+          expect(detection.corners,
+              PaperCorners.inset(detection.width, detection.height));
+        } else {
+          expect(detection.found, isTrue);
+        }
       });
     }
 

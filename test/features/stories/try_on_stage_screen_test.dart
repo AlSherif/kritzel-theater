@@ -101,8 +101,13 @@ void main() {
     });
   }
 
+  /// Lets real I/O (database, files) finish while a spinner shows, then settles the UI.
+  /// Resolving an original setup takes about 55 real-I/O rounds here; a fixed budget of 60
+  /// ran out on a busy CI runner (other test files segmenting photos in parallel), leaving the
+  /// spinner animating for `pumpAndSettle`. So the wait is bounded by real time instead.
   Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 60; i++) {
+    final waited = Stopwatch()..start();
+    for (var i = 0; waited.elapsed < const Duration(seconds: 20); i++) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump(const Duration(milliseconds: 50));

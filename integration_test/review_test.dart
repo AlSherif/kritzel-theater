@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
 import 'fixtures/real_photos.dart';
+import 'fixtures/real_truth.dart';
 
 /// The figure review on a real device with the real OpenCV (segmentation, GrabCut, sprites):
 /// (a) a synthetic sheet with a touching pair is scanned; the review shows the split, the two
@@ -31,7 +32,8 @@ import 'fixtures/real_photos.dart';
 /// ground scribble it merged with, marked as actor, the ground as background element, saved.
 /// (c) An erase keeps the erased part as a new figure, which is merged back; leaving with
 /// unsaved changes asks, and "Discard" saves nothing. Screenshots `review-tools-<locale>` and
-/// `review-roles-<locale>`.
+/// `review-roles-<locale>`; seed taps separating the two red birds on the real animals photo with
+/// `seed-taps-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -340,6 +342,72 @@ void main() {
     final drawing = (await library.drawings()).single;
     expect(await library.figures(drawing: drawing.id), isEmpty);
   });
+
+  for (final locale in const [Locale('en'), Locale('de')]) {
+    // The device copy of the photo (1000 px) segments a little differently from the original:
+    // the frog and the owl already come out as separate figures there (the frog's seed even
+    // lies in a gap of its outline), while the two red birds share one figure with their
+    // house. So the birds prove the taps on the device (`opencv_figure_cutter_test.dart`
+    // checks the same on the host).
+    testWidgets(
+        'real animals photo: tap the two red birds, separate them '
+        '(${locale.languageCode})', (tester) async {
+      await startApp(tester, locale, [realPhotos['animals-in-enclosures']!]);
+      await scanIntoReview(tester);
+      final controller = controllerOf(tester);
+      final image = controller.image!;
+      final truth =
+          realTruth.singleWhere((t) => t.name == 'animals-in-enclosures');
+      (int, int) seedOf(String actor) {
+        final seed = truth.actors.singleWhere((a) => a.name == actor).seed;
+        return (
+          (seed.x * image.width).floor(),
+          (seed.y * image.height).floor()
+        );
+      }
+
+      final left = seedOf('red bird left'), right = seedOf('red bird right');
+      ReviewFigure? under((int, int) p) =>
+          controllerOf(tester).session!.figureAt(p.$1, p.$2);
+      expect(under(left), isNotNull);
+      expect(under(right)?.key, under(left)!.key,
+          reason: 'the two birds start in one figure');
+      final before = controllerOf(tester).session!.figures.length;
+
+      await tapKey(tester, 'tool-tapFigures');
+      for (final (x, y) in [left, right]) {
+        await tester.tapAt(at(tester, x.toDouble(), y.toDouble()));
+        await tester.pumpAndSettle();
+      }
+      expect(controllerOf(tester).seeds, hasLength(2));
+      expect(find.byKey(const ValueKey('seed-1')), findsOneWidget);
+      await takeScreenshot(tester, 'seed-taps-${locale.languageCode}');
+
+      await tapKey(tester, 'reviewSeparate');
+      await settle(tester);
+      // Each bird ends in its own figure, which holds no other actor's seed.
+      expect(controllerOf(tester).note, isNull);
+      expect(under(left)!.key, isNot(under(right)!.key));
+      for (final (bird, other) in [(left, right), (right, left)]) {
+        final mask = under(bird)!.mask;
+        expect(mask.isSet(other.$1, other.$2), isFalse);
+        for (final a in truth.actors) {
+          if (a.name.startsWith('red bird')) continue;
+          final (x, y) = seedOf(a.name);
+          expect(mask.isSet(x, y), isFalse, reason: a.name);
+        }
+      }
+      final after = controllerOf(tester).session!.figures.length;
+      expect(after, greaterThan(before));
+      binding.reportData = {
+        ...?binding.reportData,
+        'summary': [
+          'seed taps animals (${locale.languageCode}): red birds separated, '
+              '$before → $after figures',
+        ],
+      };
+    });
+  }
 
   testWidgets('real cat photo: cut the cat off the ground, set roles, save',
       (tester) async {

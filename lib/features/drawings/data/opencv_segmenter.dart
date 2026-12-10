@@ -10,6 +10,7 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 import '../domain/figure.dart';
 import '../domain/mask.dart';
 import '../domain/segmenter.dart';
+import 'outline_relief.dart';
 
 /// Long side the drawing is reduced to for segmentation; masks are scaled back up.
 const _workLongSide = 1024;
@@ -40,6 +41,15 @@ const _minComponentShare = 0.002;
 const _smallShare = 0.01;
 const _mergeDistanceShare = 0.02;
 
+/// Border junk: a component touching three or more borders is dropped only if at least this
+/// share of it lies in the band of [_borderBandShare] along the borders...
+const _edgeBandAreaShare = 0.6;
+const _borderBandShare = 0.05;
+
+/// ...or it fills less than this share of its box (a frame, a table edge). A large figure
+/// filling the page is kept.
+const _edgeMaxFill = 0.15;
+
 /// Splitting: distance peaks above this share of the component's largest distance...
 const _peakShare = 0.45;
 
@@ -59,13 +69,6 @@ const _sameColour = 20.0;
 
 /// A split part counts as painted from this mean chroma (8-bit Lab) on.
 const _minPaintChroma = 10.0;
-
-/// Watershed relief: weight of the ink's darkness (outlines separate figures) against the
-/// inverted distance to the silhouette's edge.
-const _reliefInk = 0.8;
-
-/// Outlines: grey levels below this share of the paper's brightness.
-const _outlineShare = 0.35;
 
 /// [Segmenter] with OpenCV, on the device. Every call runs in a short-lived background isolate.
 /// Images are never logged.
@@ -185,7 +188,7 @@ List<Candidate> segmentSync(Uint8List drawingJpeg) {
   // 1. Ink map, 2. bridge gaps, 3. solid silhouettes.
   final grayMat = cv.cvtColor(small, cv.COLOR_BGR2GRAY);
   final gray = _bytes(grayMat);
-  final paperLevel = _paperLevel(gray);
+  final paperLevel = paperLevelOf(gray);
   final lab = _bytes(cv.cvtColor(small, cv.COLOR_BGR2Lab));
   final ink = _inkMap(small, grayMat, paperLevel, area, longSide);
   final closeSize = math.max(3, (longSide * _closeShare).round()) | 1;
@@ -206,7 +209,12 @@ List<Candidate> segmentSync(Uint8List drawingJpeg) {
     regions.add(_Region({i}, x, y, x + w, y + h, a));
   }
   // Border junk first, so no small figure is merged into it and dropped with it.
-  regions.removeWhere((r) => _bordersTouched(r, width, height) >= 3);
+  // The closing erodes up to its radius along the image border, so "touching" allows for that.
+  final borderMargin = closeSize ~/ 2 + 1;
+  regions.removeWhere((r) =>
+      _bordersTouched(r, width, height, borderMargin) >= 3 &&
+      _isEdgeShaped(r, labels, width, height,
+          touches: _bordersTouched(r, width, height, 0) >= 3));
   _mergeSmall(regions, labels, width, height, area, longSide);
 
   // 5. Split touching figures.
@@ -251,21 +259,6 @@ cv.Mat _inkMap(
     pixels[p] = keep[labels[p]];
   }
   return _matOf(pixels, ink.cols, ink.rows);
-}
-
-/// The paper's brightness: the 90th percentile of the grey levels.
-int _paperLevel(Uint8List gray) {
-  final histogram = List.filled(256, 0);
-  for (final value in gray) {
-    histogram[value]++;
-  }
-  var seen = 0;
-  final target = gray.length * 0.9;
-  for (var level = 0; level < 256; level++) {
-    seen += histogram[level];
-    if (seen >= target) return level;
-  }
-  return 255;
 }
 
 /// Fills every hole of the silhouettes (an outlined figure with an unpainted inside becomes
@@ -351,11 +344,31 @@ void _mergeSmall(List<_Region> regions, Int32List labels, int width, int height,
   }
 }
 
-int _bordersTouched(_Region r, int width, int height) =>
-    (r.x0 <= 0 ? 1 : 0) +
-    (r.y0 <= 0 ? 1 : 0) +
-    (r.x1 >= width ? 1 : 0) +
-    (r.y1 >= height ? 1 : 0);
+int _bordersTouched(_Region r, int width, int height, int margin) =>
+    (r.x0 <= margin ? 1 : 0) +
+    (r.y0 <= margin ? 1 : 0) +
+    (r.x1 >= width - margin ? 1 : 0) +
+    (r.y1 >= height - margin ? 1 : 0);
+
+/// Whether [r] looks like the paper's edge or a frame rather than a figure: most of it lies in
+/// the band along the borders, or it fills little of its box. The fill test applies only to a
+/// region that really [touches] three borders: a sparse figure (a stick figure with spread
+/// arms) that merely comes close to them is kept.
+bool _isEdgeShaped(_Region r, Int32List labels, int width, int height,
+    {required bool touches}) {
+  if (touches && r.area < _edgeMaxFill * r.width * r.height) return true;
+  final band = (_borderBandShare * math.max(width, height)).round();
+  var inBand = 0;
+  for (var y = r.y0; y < r.y1; y++) {
+    for (var x = r.x0; x < r.x1; x++) {
+      if (!r.labels.contains(labels[y * width + x])) continue;
+      if (x < band || y < band || x >= width - band || y >= height - band) {
+        inBand++;
+      }
+    }
+  }
+  return inBand >= _edgeBandAreaShare * r.area;
+}
 
 /// The region as one part, or as several if it looks like touching figures: two or more
 /// distance-transform peaks far enough apart, low solidity, and narrow necks between the
@@ -393,7 +406,8 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
   final diagonal = math.sqrt(
       region.width * region.width + region.height * region.height.toDouble());
   final separation = _peakSeparationShare * diagonal;
-  final peaks = _peaks(distMat, dist, w, h, maxDist * _peakShare, separation);
+  final peaks =
+      distancePeaks(distMat, dist, w, h, maxDist * _peakShare, separation);
   if (peaks.length < 2) return [whole()];
 
   // Watershed on the inverted distance, seeded with a disc per peak; outside is background.
@@ -414,21 +428,16 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
   for (var p = 0; p < mask.length; p++) {
     if (mask[p] == 0) seeds[p] = 1;
   }
-  // Relief: outlines (the darkest strokes) are ridges, so each figure floods up to its
-  // outline; the inverted distance breaks ties inside unoutlined paint.
-  final outline = Uint8List(w * h);
-  final outlineLevel = _outlineShare * paperLevel;
-  for (var p = 0; p < outline.length; p++) {
+  // Relief: outlines are ridges, the inverted distance breaks ties (outline_relief.dart).
+  final crop = Int16List(w * h);
+  for (var p = 0; p < crop.length; p++) {
     final y = p ~/ w + region.y0 - pad, x = p % w + region.x0 - pad;
-    if (y < 0 || x < 0 || y >= gray.length ~/ width || x >= width) continue;
-    if (gray[y * width + x] < outlineLevel) outline[p] = 255;
+    crop[p] = y < 0 || x < 0 || y >= gray.length ~/ width || x >= width
+        ? -1
+        : gray[y * width + x];
   }
-  final ridges = _bytes(cv.gaussianBlur(_matOf(outline, w, h), (5, 5), 0));
-  final relief = Uint8List(w * h);
-  for (var p = 0; p < relief.length; p++) {
-    final inward = 255 - (dist[p] / maxDist * 255).round().clamp(0, 255);
-    relief[p] = (_reliefInk * ridges[p] + (1 - _reliefInk) * inward).round();
-  }
+  final outline = outlineMap(crop, paperLevel);
+  final relief = outlineRelief(outline, dist, maxDist, w, h);
   final markers = _int32Mat(seeds, w, h);
   cv.watershed(cv.cvtColor(_matOf(relief, w, h), cv.COLOR_GRAY2BGR), markers);
   final markerPixels = _int32s(markers);
@@ -709,55 +718,6 @@ void _fillUnassigned(Int32List part, int w, int h) {
   for (var p = 0; p < part.length; p++) {
     if (part[p] == -2) part[p] = math.max(0, nearest[p]);
   }
-}
-
-/// Distance-transform peaks: local maxima above [minDist], at least [separation] apart
-/// (strongest first), as (x, y, distance).
-List<(double, double, double)> _peaks(cv.Mat distMat, Float32List dist, int w,
-    int h, double minDist, double separation) {
-  final window = math.max(3, (separation / 2).round()) | 1;
-  final local = _floats(cv.dilate(distMat, _ellipse(window)));
-  final candidates = <(double, double, double)>[];
-  final seen = Uint8List(w * h);
-  for (var p = 0; p < dist.length; p++) {
-    if (seen[p] != 0 || dist[p] < minDist || dist[p] < local[p] - 1e-3) {
-      continue;
-    }
-    // A plateau of equal maxima counts once: its centre.
-    final stack = [p];
-    seen[p] = 1;
-    var sx = 0.0, sy = 0.0, n = 0;
-    while (stack.isNotEmpty) {
-      final q = stack.removeLast();
-      sx += q % w;
-      sy += q ~/ w;
-      n++;
-      final x = q % w, y = q ~/ w;
-      for (var dy = -1; dy <= 1; dy++) {
-        for (var dx = -1; dx <= 1; dx++) {
-          final nx = x + dx, ny = y + dy;
-          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-          final r = ny * w + nx;
-          if (seen[r] != 0 || dist[r] < minDist || dist[r] < local[r] - 1e-3) {
-            continue;
-          }
-          seen[r] = 1;
-          stack.add(r);
-        }
-      }
-    }
-    candidates.add((sx / n, sy / n, dist[p]));
-  }
-  candidates.sort((a, b) => b.$3.compareTo(a.$3));
-  final peaks = <(double, double, double)>[];
-  for (final c in candidates) {
-    final farEnough = peaks.every((p) =>
-        math.sqrt(
-            (p.$1 - c.$1) * (p.$1 - c.$1) + (p.$2 - c.$2) * (p.$2 - c.$2)) >=
-        separation);
-    if (farEnough) peaks.add(c);
-  }
-  return peaks;
 }
 
 /// [mask] (w × h, its top left at [left], [top] in the working image) cut to its set pixels.
