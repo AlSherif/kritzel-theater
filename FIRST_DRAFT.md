@@ -261,6 +261,11 @@ Owner decisions:
 - **Tap-to-segment, owner (2026-12-10):** leans yes, because of the guiding goal "Ease of Use" (one tap per figure
   instead of mask editing); re-evaluated with the measured results of plan `segmentation-refinement` (how far seed
   taps get on the six real photos), then the owner decides app size versus quality.
+- **Tap-to-segment, owner's decision (2026-12-10): yes, a spike right after the M2.5 batch and before M3.** MobileSAM or
+  EfficientSAM-Ti via ONNX Runtime behind `FigureCutter`, measured against the same 18 actors as the seed taps
+  (`expected.json`); the seed taps stay as the fallback and for F-Droid (ONNX Runtime ships prebuilt native libraries:
+  the F-Droid build compiles it from source or ships without the model). Whether a model goes into the app is decided
+  on the spike's numbers; the weights' and training data's licences (SAM, SA-1B) are checked in the spike.
 
 ### Voice quality (owner feedback, 2026-12-08): **PLANNED, in two stages**
 The voice is correct but sounds like a poor computer voice: the app only sets the language, so the platform uses its
