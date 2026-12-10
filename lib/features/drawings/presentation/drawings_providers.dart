@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/drift_drawing_library.dart';
+import '../data/metadata_backfill.dart';
 import '../data/opencv_actor_remover.dart';
 import '../data/opencv_backdrop_renderer.dart';
 import '../data/opencv_figure_cutter.dart';
@@ -18,9 +21,17 @@ import '../domain/segmenter.dart';
 
 /// The family's drawing library on this device. Tests override it (e.g. with a library on an
 /// in-memory database and a temporary folder).
+///
+/// When it is first used, the drawings and figures without a measurement of the current rules
+/// are measured in the background (ADR-0014).
 final drawingLibraryProvider = Provider<DrawingLibrary>((ref) {
   final library = DriftDrawingLibrary.onDevice();
-  ref.onDispose(library.close);
+  final backfill = MetadataBackfill(library);
+  unawaited(backfill.run());
+  ref.onDispose(() {
+    backfill.stop();
+    library.close();
+  });
   return library;
 });
 

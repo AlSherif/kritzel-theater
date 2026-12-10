@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'figure.dart';
 import 'mask.dart';
 import 'mask_ops.dart';
+import 'metadata.dart';
 import 'review.dart';
 
 /// A drawing at the review's working resolution, for edge refinement.
@@ -21,7 +22,10 @@ final class ReviewImage {
 /// A figure cut out of a drawing for the library: its box in the drawing, sprite and mask.
 final class FigureCut {
   FigureCut(
-      {required this.box, required this.spritePng, required this.maskPng});
+      {required this.box,
+      required this.spritePng,
+      required this.maskPng,
+      this.look});
 
   final PixelBox box;
 
@@ -30,6 +34,9 @@ final class FigureCut {
 
   /// 8-bit PNG of [box]'s size (255 inside, 0 outside).
   final Uint8List maskPng;
+
+  /// The sprite's measured look (ADR-0014), or null if it couldn't be measured.
+  final MeasuredLook? look;
 }
 
 /// The image work of the review, implemented in `data/` with OpenCV, off the UI isolate.
@@ -51,7 +58,8 @@ abstract interface class FigureCutter {
       ReviewImage image, Mask figure, List<MaskPoint> seeds);
 
   /// Each of [workMasks] (the whole drawing at working resolution) scaled up to [drawing]'s
-  /// size: box, sprite and mask, in the same order; null for an empty mask.
+  /// size: box, sprite, mask and the sprite's measured look, in the same order; null for an
+  /// empty mask.
   Future<List<FigureCut?>> cutOut(Uint8List drawing, List<Mask> workMasks);
 
   /// A stored mask PNG (`DrawingLibrary.maskBytes`) as a [Mask]; given a sprite PNG

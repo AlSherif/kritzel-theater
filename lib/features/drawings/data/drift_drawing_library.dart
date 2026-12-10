@@ -13,12 +13,15 @@ import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
 import '../domain/figure_orientation.dart';
 import '../domain/ids.dart';
+import '../domain/metadata.dart';
 import '../domain/saved_backdrop.dart';
 import '../domain/scenery_layout.dart';
 import '../domain/tags.dart';
 import 'drawing_files.dart';
 import 'drawing_images.dart';
 import 'drawings_database.dart';
+import 'metadata_codec.dart';
+import 'opencv_metadata.dart';
 import 'row_codec.dart';
 
 /// [DrawingLibrary] on a drift database (`drawings.sqlite`) plus a file folder (ADR-0004).
@@ -30,9 +33,11 @@ class DriftDrawingLibrary implements DrawingLibrary {
     this._db,
     this._files, {
     DrawingInspector inspect = inspectDrawing,
+    DrawingMeasurer? measure,
     Random? random,
     DateTime Function() clock = DateTime.now,
   })  : _inspect = inspect,
+        _measure = measure,
         _random = random ?? Random.secure(),
         _clock = clock;
 
@@ -50,12 +55,16 @@ class DriftDrawingLibrary implements DrawingLibrary {
       })),
       DrawingFiles(
           () async => Directory('${(await documents()).path}/drawings')),
+      measure: measureDrawingInBackground,
     );
   }
 
   final DrawingsDatabase _db;
   final DrawingFiles _files;
   final DrawingInspector _inspect;
+
+  /// Measures added drawings (ADR-0014); null: they are left unmeasured (tests).
+  final DrawingMeasurer? _measure;
   final Random _random;
   final DateTime Function() _clock;
   final _changes = StreamController<void>.broadcast();
@@ -90,10 +99,35 @@ class DriftDrawingLibrary implements DrawingLibrary {
         throw ArgumentError('Unknown source drawing: ${source.value}');
       }
     }
-    final drawing = await _insertDrawing(jpeg, origin,
-        (drawing) => _db.into(_db.drawings).insert(drawingToRow(drawing)));
+    final measuring = _measureOrNull(jpeg);
+    final drawing = await _insertDrawing(jpeg, origin, (drawing) async {
+      final measured = await measuring;
+      await _db.transaction(() async {
+        await _db.into(_db.drawings).insert(drawingToRow(drawing));
+        if (measured != null) {
+          await _db.into(_db.drawingMetadataEntries).insert(
+              DrawingMetadataEntriesCompanion.insert(
+                  drawingId: drawing.id.value,
+                  measuredJson: Value(encodeMeasuredDrawing(measured)),
+                  measuredVersion: const Value(measuredVersion),
+                  updatedAt: _now()));
+        }
+      });
+    });
     _changed();
     return drawing;
+  }
+
+  /// The drawing's measurement, or null if measuring isn't set up or failed (the background
+  /// measuring tries again).
+  Future<MeasuredDrawing?> _measureOrNull(Uint8List jpeg) async {
+    final measure = _measure;
+    if (measure == null) return null;
+    try {
+      return await measure(jpeg);
+    } on Object {
+      return null;
+    }
   }
 
   /// Writes [jpeg] and its thumbnail, then [insert]s the row (deleting the files if that
@@ -272,6 +306,14 @@ class DriftDrawingLibrary implements DrawingLibrary {
         ];
         final removed =
             existing.keys.where((id) => !keptIds.contains(id)).toSet();
+        // The kept figures' metadata, re-inserted below: the delete takes it along by cascade.
+        final previous = {
+          for (final row in await (_db.select(_db.figureMetadataEntries)
+                ..where((t) =>
+                    t.figureId.isIn([for (final id in keptIds) id.value])))
+              .get())
+            row.figureId: row,
+        };
         // Delete and re-insert, so row order follows the drafts.
         await (_db.delete(_db.figures)
               ..where((t) => t.drawingId.equals(drawing.value)))
@@ -283,6 +325,15 @@ class DriftDrawingLibrary implements DrawingLibrary {
             for (final figure in saved)
               for (final tag in figure.tags)
                 FigureTagsCompanion.insert(figureId: figure.id.value, tag: tag),
+          ]);
+          // A kept figure keeps its description; its measured look is the new cut's (none:
+          // measured again in the background).
+          batch.insertAll(_db.figureMetadataEntries, [
+            for (var i = 0; i < drafts.length; i++)
+              if (_figureMetadataRow(
+                      ids[i], drafts[i].measured, previous[ids[i].value], now)
+                  case final row?)
+                row,
           ]);
         });
         await _removeFromBackdrops({for (final id in removed) id.value});
@@ -303,6 +354,20 @@ class DriftDrawingLibrary implements DrawingLibrary {
     await _deleteDrawingFiles(derived);
     _changed();
     return saved;
+  }
+
+  FigureMetadataEntriesCompanion? _figureMetadataRow(FigureId id,
+      MeasuredLook? measured, FigureMetadataRow? previous, DateTime now) {
+    if (measured == null && previous?.descriptionJson == null) return null;
+    return FigureMetadataEntriesCompanion.insert(
+      figureId: id.value,
+      measuredJson:
+          Value(measured == null ? null : encodeMeasuredLook(measured)),
+      measuredVersion: Value(measured == null ? null : measuredVersion),
+      descriptionJson: Value(previous?.descriptionJson),
+      descriptionSource: Value(previous?.descriptionSource),
+      updatedAt: now,
+    );
   }
 
   @override
@@ -641,11 +706,141 @@ class DriftDrawingLibrary implements DrawingLibrary {
     ]);
   }
 
+  // Metadata.
+
+  @override
+  Future<FigureMetadata?> figureMetadata(FigureId id) async {
+    final row = await (_db.select(_db.figureMetadataEntries)
+          ..where((t) => t.figureId.equals(id.value)))
+        .getSingleOrNull();
+    return row == null ? null : figureMetadataFromRow(row);
+  }
+
+  @override
+  Future<DrawingMetadata?> drawingMetadata(DrawingId id) async {
+    final row = await (_db.select(_db.drawingMetadataEntries)
+          ..where((t) => t.drawingId.equals(id.value)))
+        .getSingleOrNull();
+    return row == null ? null : drawingMetadataFromRow(row);
+  }
+
+  /// For the background measuring ([MetadataBackfill]): per drawing (oldest first; never a
+  /// saved backdrop's flat image) whether it and which of its figures have no measurement of
+  /// the current rules. Drawings with nothing to measure are left out.
+  Future<List<PendingMeasuring>> pendingMeasuring() async {
+    final drawingRows = await (_db.select(_db.drawings)
+          ..where((t) => t.origin.equals(backdropImageOrigin).not())
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.createdAt),
+            (t) => OrderingTerm.asc(t.rowId),
+          ]))
+        .get();
+    final drawingMeasured = {
+      for (final row in await _db.select(_db.drawingMetadataEntries).get())
+        if (!needsMeasuring(row.measuredJson, row.measuredVersion))
+          row.drawingId,
+    };
+    final figureMeasured = {
+      for (final row in await _db.select(_db.figureMetadataEntries).get())
+        if (!needsMeasuring(row.measuredJson, row.measuredVersion))
+          row.figureId,
+    };
+    final figuresByDrawing = <String, List<Figure>>{};
+    for (final figure in await figures()) {
+      if (figureMeasured.contains(figure.id.value)) continue;
+      (figuresByDrawing[figure.drawing.value] ??= []).add(figure);
+    }
+    return [
+      for (final row in drawingRows)
+        if (!drawingMeasured.contains(row.id) ||
+            figuresByDrawing.containsKey(row.id))
+          (
+            drawing: DrawingId(row.id),
+            measureDrawing: !drawingMeasured.contains(row.id),
+            figures: figuresByDrawing[row.id] ?? const [],
+          ),
+    ];
+  }
+
+  /// Stores background measurements of [drawing] and of its [figures], each only if it still
+  /// has no measurement of the current rules (a save or add meanwhile wrote a newer one) and
+  /// still exists; a stored description is kept.
+  Future<void> storeMeasurements(DrawingId drawing,
+      {MeasuredDrawing? measured,
+      Map<FigureId, MeasuredLook> figures = const {}}) async {
+    var wrote = false;
+    await _db.transaction(() async {
+      final now = _now();
+      if (measured != null && await this.drawing(drawing) != null) {
+        final row = await (_db.select(_db.drawingMetadataEntries)
+              ..where((t) => t.drawingId.equals(drawing.value)))
+            .getSingleOrNull();
+        if (row == null ||
+            needsMeasuring(row.measuredJson, row.measuredVersion)) {
+          await _db.into(_db.drawingMetadataEntries).insert(
+                DrawingMetadataEntriesCompanion.insert(
+                  drawingId: drawing.value,
+                  measuredJson: Value(encodeMeasuredDrawing(measured)),
+                  measuredVersion: const Value(measuredVersion),
+                  updatedAt: now,
+                ),
+                onConflict: DoUpdate((_) => DrawingMetadataEntriesCompanion(
+                      measuredJson: Value(encodeMeasuredDrawing(measured)),
+                      measuredVersion: const Value(measuredVersion),
+                      updatedAt: Value(now),
+                    )),
+              );
+          wrote = true;
+        }
+      }
+      if (figures.isEmpty) return;
+      final existing = (await (_db.select(_db.figures)
+                ..where((t) =>
+                    t.drawingId.equals(drawing.value) &
+                    t.id.isIn([for (final id in figures.keys) id.value])))
+              .map((row) => row.id)
+              .get())
+          .toSet();
+      final rows = {
+        for (final row in await (_db.select(_db.figureMetadataEntries)
+              ..where((t) => t.figureId.isIn(existing)))
+            .get())
+          row.figureId: row,
+      };
+      for (final MapEntry(key: id, value: look) in figures.entries) {
+        if (!existing.contains(id.value)) continue;
+        final row = rows[id.value];
+        if (row != null &&
+            !needsMeasuring(row.measuredJson, row.measuredVersion)) {
+          continue;
+        }
+        final json = encodeMeasuredLook(look);
+        await _db.into(_db.figureMetadataEntries).insert(
+              FigureMetadataEntriesCompanion.insert(
+                figureId: id.value,
+                measuredJson: Value(json),
+                measuredVersion: const Value(measuredVersion),
+                updatedAt: now,
+              ),
+              onConflict: DoUpdate((_) => FigureMetadataEntriesCompanion(
+                    measuredJson: Value(json),
+                    measuredVersion: const Value(measuredVersion),
+                    updatedAt: Value(now),
+                  )),
+            );
+        wrote = true;
+      }
+    });
+    if (wrote) _changed();
+  }
+
   // Everything.
 
   @override
   Future<void> deleteAll() async {
     await _db.transaction(() async {
+      await _db.delete(_db.figureMetadataEntries).go();
+      await _db.delete(_db.drawingMetadataEntries).go();
       await _db.delete(_db.backdropTags).go();
       await _db.delete(_db.figureTags).go();
       await _db.delete(_db.backdrops).go();
@@ -713,6 +908,13 @@ class DriftDrawingLibrary implements DrawingLibrary {
     }
   }
 }
+
+/// A drawing with something to measure ([DriftDrawingLibrary.pendingMeasuring]).
+typedef PendingMeasuring = ({
+  DrawingId drawing,
+  bool measureDrawing,
+  List<Figure> figures,
+});
 
 /// Thrown inside [DriftDrawingLibrary.storeFlatImage]'s transaction when the recipe changed.
 final class _Stale implements Exception {

@@ -21,6 +21,7 @@ import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
+import 'generated/schema_v6.dart' as v6;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -547,6 +548,95 @@ void main() {
       expect(await library.allTags(), [(tag: 'forest', count: 1)]);
       await library.deleteBackdrop(const BackdropId('b1'));
       expect(await library.allTags(), isEmpty);
+    });
+  });
+
+  group('v5 → v6 (ADR-0014: metadata of figures and drawings)', () {
+    const created = '2026-12-10T12:00:00.000Z';
+    const drawing = v5.DrawingsData(
+      id: 'd1',
+      widthPx: 400,
+      heightPx: 300,
+      origin: 'scanned',
+      createdAt: created,
+    );
+    const figure = v5.FiguresData(
+      id: 'fox',
+      drawingId: 'd1',
+      suggestedRole: 'actor',
+      name: 'Fox',
+      speaks: 1,
+      view: 'side',
+      headingDeg: 0,
+      boxX: 1,
+      boxY: 2,
+      boxW: 30,
+      boxH: 40,
+      createdAt: created,
+    );
+    const tag = v5.FigureTagsData(figureId: 'fox', tag: 'forest');
+
+    test('keeps every row and adds empty metadata tables', () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 5,
+        newVersion: 6,
+        createOld: v5.DatabaseAtV5.new,
+        createNew: v6.DatabaseAtV6.new,
+        openTestedDatabase: DrawingsDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.drawings, [drawing]);
+          batch.insertAll(oldDb.figures, [figure]);
+          batch.insertAll(oldDb.figureTags, [tag]);
+        },
+        validateItems: (newDb) async {
+          expect(await newDb.select(newDb.figures).get(), hasLength(1));
+          expect(await newDb.select(newDb.figureTags).get(), hasLength(1));
+          expect(await newDb.select(newDb.figureMetadata).get(), isEmpty);
+          expect(await newDb.select(newDb.drawingMetadata).get(), isEmpty);
+        },
+      );
+    });
+
+    test(
+        'the upgraded library lists the old items for measuring; metadata goes with them',
+        () async {
+      final schema = await verifier.schemaAt(5);
+      final old = v5.DatabaseAtV5(schema.newConnection());
+      await old.batch((batch) {
+        batch.insertAll(old.drawings, [drawing]);
+        batch.insertAll(old.figures, [figure]);
+      });
+      await old.close();
+
+      final temp = await Directory.systemTemp.createTemp('drawings_migration');
+      addTearDown(() => temp.delete(recursive: true));
+      final library = DriftDrawingLibrary(
+        DrawingsDatabase(schema.newConnection()),
+        DrawingFiles(() async => Directory('${temp.path}/drawings')),
+      );
+      addTearDown(library.close);
+
+      expect(await library.figureMetadata(const FigureId('fox')), isNull);
+      final pending = (await library.pendingMeasuring()).single;
+      expect(pending.drawing, const DrawingId('d1'));
+      expect(pending.measureDrawing, isTrue);
+      expect([for (final f in pending.figures) f.id], [const FigureId('fox')]);
+
+      final look = MeasuredLook(
+        colours: [
+          ColourShare(argb: 0xFFCC2020, share: 1, word: ColourWord.red)
+        ],
+        brightness: 45,
+        areaShare: 0.01,
+        heightShare: 0.13,
+      );
+      await library.storeMeasurements(const DrawingId('d1'),
+          figures: {const FigureId('fox'): look});
+      expect((await library.figureMetadata(const FigureId('fox')))!.measured,
+          look);
+      await library.deleteDrawing(const DrawingId('d1'));
+      expect(await library.figureMetadata(const FigureId('fox')), isNull);
+      expect(await library.pendingMeasuring(), isEmpty);
     });
   });
 }

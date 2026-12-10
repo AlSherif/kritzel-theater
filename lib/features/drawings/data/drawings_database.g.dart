@@ -1776,6 +1776,782 @@ class BackdropTagsCompanion extends UpdateCompanion<BackdropTagRow> {
   }
 }
 
+class $FigureMetadataEntriesTable extends FigureMetadataEntries
+    with TableInfo<$FigureMetadataEntriesTable, FigureMetadataRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FigureMetadataEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _figureIdMeta =
+      const VerificationMeta('figureId');
+  @override
+  late final GeneratedColumn<String> figureId = GeneratedColumn<String>(
+      'figure_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES figures (id) ON DELETE CASCADE'));
+  static const VerificationMeta _measuredJsonMeta =
+      const VerificationMeta('measuredJson');
+  @override
+  late final GeneratedColumn<String> measuredJson = GeneratedColumn<String>(
+      'measured_json', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _measuredVersionMeta =
+      const VerificationMeta('measuredVersion');
+  @override
+  late final GeneratedColumn<int> measuredVersion = GeneratedColumn<int>(
+      'measured_version', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _descriptionJsonMeta =
+      const VerificationMeta('descriptionJson');
+  @override
+  late final GeneratedColumn<String> descriptionJson = GeneratedColumn<String>(
+      'description_json', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _descriptionSourceMeta =
+      const VerificationMeta('descriptionSource');
+  @override
+  late final GeneratedColumn<String> descriptionSource =
+      GeneratedColumn<String>('description_source', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        figureId,
+        measuredJson,
+        measuredVersion,
+        descriptionJson,
+        descriptionSource,
+        updatedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'figure_metadata';
+  @override
+  VerificationContext validateIntegrity(Insertable<FigureMetadataRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('figure_id')) {
+      context.handle(_figureIdMeta,
+          figureId.isAcceptableOrUnknown(data['figure_id']!, _figureIdMeta));
+    } else if (isInserting) {
+      context.missing(_figureIdMeta);
+    }
+    if (data.containsKey('measured_json')) {
+      context.handle(
+          _measuredJsonMeta,
+          measuredJson.isAcceptableOrUnknown(
+              data['measured_json']!, _measuredJsonMeta));
+    }
+    if (data.containsKey('measured_version')) {
+      context.handle(
+          _measuredVersionMeta,
+          measuredVersion.isAcceptableOrUnknown(
+              data['measured_version']!, _measuredVersionMeta));
+    }
+    if (data.containsKey('description_json')) {
+      context.handle(
+          _descriptionJsonMeta,
+          descriptionJson.isAcceptableOrUnknown(
+              data['description_json']!, _descriptionJsonMeta));
+    }
+    if (data.containsKey('description_source')) {
+      context.handle(
+          _descriptionSourceMeta,
+          descriptionSource.isAcceptableOrUnknown(
+              data['description_source']!, _descriptionSourceMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {figureId};
+  @override
+  FigureMetadataRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FigureMetadataRow(
+      figureId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}figure_id'])!,
+      measuredJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}measured_json']),
+      measuredVersion: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}measured_version']),
+      descriptionJson: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}description_json']),
+      descriptionSource: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}description_source']),
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $FigureMetadataEntriesTable createAlias(String alias) {
+    return $FigureMetadataEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class FigureMetadataRow extends DataClass
+    implements Insertable<FigureMetadataRow> {
+  final String figureId;
+  final String? measuredJson;
+  final int? measuredVersion;
+  final String? descriptionJson;
+  final String? descriptionSource;
+  final DateTime updatedAt;
+  const FigureMetadataRow(
+      {required this.figureId,
+      this.measuredJson,
+      this.measuredVersion,
+      this.descriptionJson,
+      this.descriptionSource,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['figure_id'] = Variable<String>(figureId);
+    if (!nullToAbsent || measuredJson != null) {
+      map['measured_json'] = Variable<String>(measuredJson);
+    }
+    if (!nullToAbsent || measuredVersion != null) {
+      map['measured_version'] = Variable<int>(measuredVersion);
+    }
+    if (!nullToAbsent || descriptionJson != null) {
+      map['description_json'] = Variable<String>(descriptionJson);
+    }
+    if (!nullToAbsent || descriptionSource != null) {
+      map['description_source'] = Variable<String>(descriptionSource);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  FigureMetadataEntriesCompanion toCompanion(bool nullToAbsent) {
+    return FigureMetadataEntriesCompanion(
+      figureId: Value(figureId),
+      measuredJson: measuredJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(measuredJson),
+      measuredVersion: measuredVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(measuredVersion),
+      descriptionJson: descriptionJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(descriptionJson),
+      descriptionSource: descriptionSource == null && nullToAbsent
+          ? const Value.absent()
+          : Value(descriptionSource),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory FigureMetadataRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FigureMetadataRow(
+      figureId: serializer.fromJson<String>(json['figureId']),
+      measuredJson: serializer.fromJson<String?>(json['measuredJson']),
+      measuredVersion: serializer.fromJson<int?>(json['measuredVersion']),
+      descriptionJson: serializer.fromJson<String?>(json['descriptionJson']),
+      descriptionSource:
+          serializer.fromJson<String?>(json['descriptionSource']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'figureId': serializer.toJson<String>(figureId),
+      'measuredJson': serializer.toJson<String?>(measuredJson),
+      'measuredVersion': serializer.toJson<int?>(measuredVersion),
+      'descriptionJson': serializer.toJson<String?>(descriptionJson),
+      'descriptionSource': serializer.toJson<String?>(descriptionSource),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  FigureMetadataRow copyWith(
+          {String? figureId,
+          Value<String?> measuredJson = const Value.absent(),
+          Value<int?> measuredVersion = const Value.absent(),
+          Value<String?> descriptionJson = const Value.absent(),
+          Value<String?> descriptionSource = const Value.absent(),
+          DateTime? updatedAt}) =>
+      FigureMetadataRow(
+        figureId: figureId ?? this.figureId,
+        measuredJson:
+            measuredJson.present ? measuredJson.value : this.measuredJson,
+        measuredVersion: measuredVersion.present
+            ? measuredVersion.value
+            : this.measuredVersion,
+        descriptionJson: descriptionJson.present
+            ? descriptionJson.value
+            : this.descriptionJson,
+        descriptionSource: descriptionSource.present
+            ? descriptionSource.value
+            : this.descriptionSource,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  FigureMetadataRow copyWithCompanion(FigureMetadataEntriesCompanion data) {
+    return FigureMetadataRow(
+      figureId: data.figureId.present ? data.figureId.value : this.figureId,
+      measuredJson: data.measuredJson.present
+          ? data.measuredJson.value
+          : this.measuredJson,
+      measuredVersion: data.measuredVersion.present
+          ? data.measuredVersion.value
+          : this.measuredVersion,
+      descriptionJson: data.descriptionJson.present
+          ? data.descriptionJson.value
+          : this.descriptionJson,
+      descriptionSource: data.descriptionSource.present
+          ? data.descriptionSource.value
+          : this.descriptionSource,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FigureMetadataRow(')
+          ..write('figureId: $figureId, ')
+          ..write('measuredJson: $measuredJson, ')
+          ..write('measuredVersion: $measuredVersion, ')
+          ..write('descriptionJson: $descriptionJson, ')
+          ..write('descriptionSource: $descriptionSource, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(figureId, measuredJson, measuredVersion,
+      descriptionJson, descriptionSource, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FigureMetadataRow &&
+          other.figureId == this.figureId &&
+          other.measuredJson == this.measuredJson &&
+          other.measuredVersion == this.measuredVersion &&
+          other.descriptionJson == this.descriptionJson &&
+          other.descriptionSource == this.descriptionSource &&
+          other.updatedAt == this.updatedAt);
+}
+
+class FigureMetadataEntriesCompanion
+    extends UpdateCompanion<FigureMetadataRow> {
+  final Value<String> figureId;
+  final Value<String?> measuredJson;
+  final Value<int?> measuredVersion;
+  final Value<String?> descriptionJson;
+  final Value<String?> descriptionSource;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const FigureMetadataEntriesCompanion({
+    this.figureId = const Value.absent(),
+    this.measuredJson = const Value.absent(),
+    this.measuredVersion = const Value.absent(),
+    this.descriptionJson = const Value.absent(),
+    this.descriptionSource = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FigureMetadataEntriesCompanion.insert({
+    required String figureId,
+    this.measuredJson = const Value.absent(),
+    this.measuredVersion = const Value.absent(),
+    this.descriptionJson = const Value.absent(),
+    this.descriptionSource = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  })  : figureId = Value(figureId),
+        updatedAt = Value(updatedAt);
+  static Insertable<FigureMetadataRow> custom({
+    Expression<String>? figureId,
+    Expression<String>? measuredJson,
+    Expression<int>? measuredVersion,
+    Expression<String>? descriptionJson,
+    Expression<String>? descriptionSource,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (figureId != null) 'figure_id': figureId,
+      if (measuredJson != null) 'measured_json': measuredJson,
+      if (measuredVersion != null) 'measured_version': measuredVersion,
+      if (descriptionJson != null) 'description_json': descriptionJson,
+      if (descriptionSource != null) 'description_source': descriptionSource,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FigureMetadataEntriesCompanion copyWith(
+      {Value<String>? figureId,
+      Value<String?>? measuredJson,
+      Value<int?>? measuredVersion,
+      Value<String?>? descriptionJson,
+      Value<String?>? descriptionSource,
+      Value<DateTime>? updatedAt,
+      Value<int>? rowid}) {
+    return FigureMetadataEntriesCompanion(
+      figureId: figureId ?? this.figureId,
+      measuredJson: measuredJson ?? this.measuredJson,
+      measuredVersion: measuredVersion ?? this.measuredVersion,
+      descriptionJson: descriptionJson ?? this.descriptionJson,
+      descriptionSource: descriptionSource ?? this.descriptionSource,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (figureId.present) {
+      map['figure_id'] = Variable<String>(figureId.value);
+    }
+    if (measuredJson.present) {
+      map['measured_json'] = Variable<String>(measuredJson.value);
+    }
+    if (measuredVersion.present) {
+      map['measured_version'] = Variable<int>(measuredVersion.value);
+    }
+    if (descriptionJson.present) {
+      map['description_json'] = Variable<String>(descriptionJson.value);
+    }
+    if (descriptionSource.present) {
+      map['description_source'] = Variable<String>(descriptionSource.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FigureMetadataEntriesCompanion(')
+          ..write('figureId: $figureId, ')
+          ..write('measuredJson: $measuredJson, ')
+          ..write('measuredVersion: $measuredVersion, ')
+          ..write('descriptionJson: $descriptionJson, ')
+          ..write('descriptionSource: $descriptionSource, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DrawingMetadataEntriesTable extends DrawingMetadataEntries
+    with TableInfo<$DrawingMetadataEntriesTable, DrawingMetadataRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DrawingMetadataEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _drawingIdMeta =
+      const VerificationMeta('drawingId');
+  @override
+  late final GeneratedColumn<String> drawingId = GeneratedColumn<String>(
+      'drawing_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES drawings (id) ON DELETE CASCADE'));
+  static const VerificationMeta _measuredJsonMeta =
+      const VerificationMeta('measuredJson');
+  @override
+  late final GeneratedColumn<String> measuredJson = GeneratedColumn<String>(
+      'measured_json', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _measuredVersionMeta =
+      const VerificationMeta('measuredVersion');
+  @override
+  late final GeneratedColumn<int> measuredVersion = GeneratedColumn<int>(
+      'measured_version', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _descriptionJsonMeta =
+      const VerificationMeta('descriptionJson');
+  @override
+  late final GeneratedColumn<String> descriptionJson = GeneratedColumn<String>(
+      'description_json', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _descriptionSourceMeta =
+      const VerificationMeta('descriptionSource');
+  @override
+  late final GeneratedColumn<String> descriptionSource =
+      GeneratedColumn<String>('description_source', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        drawingId,
+        measuredJson,
+        measuredVersion,
+        descriptionJson,
+        descriptionSource,
+        updatedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'drawing_metadata';
+  @override
+  VerificationContext validateIntegrity(Insertable<DrawingMetadataRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('drawing_id')) {
+      context.handle(_drawingIdMeta,
+          drawingId.isAcceptableOrUnknown(data['drawing_id']!, _drawingIdMeta));
+    } else if (isInserting) {
+      context.missing(_drawingIdMeta);
+    }
+    if (data.containsKey('measured_json')) {
+      context.handle(
+          _measuredJsonMeta,
+          measuredJson.isAcceptableOrUnknown(
+              data['measured_json']!, _measuredJsonMeta));
+    }
+    if (data.containsKey('measured_version')) {
+      context.handle(
+          _measuredVersionMeta,
+          measuredVersion.isAcceptableOrUnknown(
+              data['measured_version']!, _measuredVersionMeta));
+    }
+    if (data.containsKey('description_json')) {
+      context.handle(
+          _descriptionJsonMeta,
+          descriptionJson.isAcceptableOrUnknown(
+              data['description_json']!, _descriptionJsonMeta));
+    }
+    if (data.containsKey('description_source')) {
+      context.handle(
+          _descriptionSourceMeta,
+          descriptionSource.isAcceptableOrUnknown(
+              data['description_source']!, _descriptionSourceMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {drawingId};
+  @override
+  DrawingMetadataRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DrawingMetadataRow(
+      drawingId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}drawing_id'])!,
+      measuredJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}measured_json']),
+      measuredVersion: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}measured_version']),
+      descriptionJson: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}description_json']),
+      descriptionSource: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}description_source']),
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $DrawingMetadataEntriesTable createAlias(String alias) {
+    return $DrawingMetadataEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class DrawingMetadataRow extends DataClass
+    implements Insertable<DrawingMetadataRow> {
+  final String drawingId;
+  final String? measuredJson;
+  final int? measuredVersion;
+  final String? descriptionJson;
+  final String? descriptionSource;
+  final DateTime updatedAt;
+  const DrawingMetadataRow(
+      {required this.drawingId,
+      this.measuredJson,
+      this.measuredVersion,
+      this.descriptionJson,
+      this.descriptionSource,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['drawing_id'] = Variable<String>(drawingId);
+    if (!nullToAbsent || measuredJson != null) {
+      map['measured_json'] = Variable<String>(measuredJson);
+    }
+    if (!nullToAbsent || measuredVersion != null) {
+      map['measured_version'] = Variable<int>(measuredVersion);
+    }
+    if (!nullToAbsent || descriptionJson != null) {
+      map['description_json'] = Variable<String>(descriptionJson);
+    }
+    if (!nullToAbsent || descriptionSource != null) {
+      map['description_source'] = Variable<String>(descriptionSource);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  DrawingMetadataEntriesCompanion toCompanion(bool nullToAbsent) {
+    return DrawingMetadataEntriesCompanion(
+      drawingId: Value(drawingId),
+      measuredJson: measuredJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(measuredJson),
+      measuredVersion: measuredVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(measuredVersion),
+      descriptionJson: descriptionJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(descriptionJson),
+      descriptionSource: descriptionSource == null && nullToAbsent
+          ? const Value.absent()
+          : Value(descriptionSource),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory DrawingMetadataRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DrawingMetadataRow(
+      drawingId: serializer.fromJson<String>(json['drawingId']),
+      measuredJson: serializer.fromJson<String?>(json['measuredJson']),
+      measuredVersion: serializer.fromJson<int?>(json['measuredVersion']),
+      descriptionJson: serializer.fromJson<String?>(json['descriptionJson']),
+      descriptionSource:
+          serializer.fromJson<String?>(json['descriptionSource']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'drawingId': serializer.toJson<String>(drawingId),
+      'measuredJson': serializer.toJson<String?>(measuredJson),
+      'measuredVersion': serializer.toJson<int?>(measuredVersion),
+      'descriptionJson': serializer.toJson<String?>(descriptionJson),
+      'descriptionSource': serializer.toJson<String?>(descriptionSource),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  DrawingMetadataRow copyWith(
+          {String? drawingId,
+          Value<String?> measuredJson = const Value.absent(),
+          Value<int?> measuredVersion = const Value.absent(),
+          Value<String?> descriptionJson = const Value.absent(),
+          Value<String?> descriptionSource = const Value.absent(),
+          DateTime? updatedAt}) =>
+      DrawingMetadataRow(
+        drawingId: drawingId ?? this.drawingId,
+        measuredJson:
+            measuredJson.present ? measuredJson.value : this.measuredJson,
+        measuredVersion: measuredVersion.present
+            ? measuredVersion.value
+            : this.measuredVersion,
+        descriptionJson: descriptionJson.present
+            ? descriptionJson.value
+            : this.descriptionJson,
+        descriptionSource: descriptionSource.present
+            ? descriptionSource.value
+            : this.descriptionSource,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  DrawingMetadataRow copyWithCompanion(DrawingMetadataEntriesCompanion data) {
+    return DrawingMetadataRow(
+      drawingId: data.drawingId.present ? data.drawingId.value : this.drawingId,
+      measuredJson: data.measuredJson.present
+          ? data.measuredJson.value
+          : this.measuredJson,
+      measuredVersion: data.measuredVersion.present
+          ? data.measuredVersion.value
+          : this.measuredVersion,
+      descriptionJson: data.descriptionJson.present
+          ? data.descriptionJson.value
+          : this.descriptionJson,
+      descriptionSource: data.descriptionSource.present
+          ? data.descriptionSource.value
+          : this.descriptionSource,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DrawingMetadataRow(')
+          ..write('drawingId: $drawingId, ')
+          ..write('measuredJson: $measuredJson, ')
+          ..write('measuredVersion: $measuredVersion, ')
+          ..write('descriptionJson: $descriptionJson, ')
+          ..write('descriptionSource: $descriptionSource, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(drawingId, measuredJson, measuredVersion,
+      descriptionJson, descriptionSource, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DrawingMetadataRow &&
+          other.drawingId == this.drawingId &&
+          other.measuredJson == this.measuredJson &&
+          other.measuredVersion == this.measuredVersion &&
+          other.descriptionJson == this.descriptionJson &&
+          other.descriptionSource == this.descriptionSource &&
+          other.updatedAt == this.updatedAt);
+}
+
+class DrawingMetadataEntriesCompanion
+    extends UpdateCompanion<DrawingMetadataRow> {
+  final Value<String> drawingId;
+  final Value<String?> measuredJson;
+  final Value<int?> measuredVersion;
+  final Value<String?> descriptionJson;
+  final Value<String?> descriptionSource;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const DrawingMetadataEntriesCompanion({
+    this.drawingId = const Value.absent(),
+    this.measuredJson = const Value.absent(),
+    this.measuredVersion = const Value.absent(),
+    this.descriptionJson = const Value.absent(),
+    this.descriptionSource = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DrawingMetadataEntriesCompanion.insert({
+    required String drawingId,
+    this.measuredJson = const Value.absent(),
+    this.measuredVersion = const Value.absent(),
+    this.descriptionJson = const Value.absent(),
+    this.descriptionSource = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  })  : drawingId = Value(drawingId),
+        updatedAt = Value(updatedAt);
+  static Insertable<DrawingMetadataRow> custom({
+    Expression<String>? drawingId,
+    Expression<String>? measuredJson,
+    Expression<int>? measuredVersion,
+    Expression<String>? descriptionJson,
+    Expression<String>? descriptionSource,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (drawingId != null) 'drawing_id': drawingId,
+      if (measuredJson != null) 'measured_json': measuredJson,
+      if (measuredVersion != null) 'measured_version': measuredVersion,
+      if (descriptionJson != null) 'description_json': descriptionJson,
+      if (descriptionSource != null) 'description_source': descriptionSource,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DrawingMetadataEntriesCompanion copyWith(
+      {Value<String>? drawingId,
+      Value<String?>? measuredJson,
+      Value<int?>? measuredVersion,
+      Value<String?>? descriptionJson,
+      Value<String?>? descriptionSource,
+      Value<DateTime>? updatedAt,
+      Value<int>? rowid}) {
+    return DrawingMetadataEntriesCompanion(
+      drawingId: drawingId ?? this.drawingId,
+      measuredJson: measuredJson ?? this.measuredJson,
+      measuredVersion: measuredVersion ?? this.measuredVersion,
+      descriptionJson: descriptionJson ?? this.descriptionJson,
+      descriptionSource: descriptionSource ?? this.descriptionSource,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (drawingId.present) {
+      map['drawing_id'] = Variable<String>(drawingId.value);
+    }
+    if (measuredJson.present) {
+      map['measured_json'] = Variable<String>(measuredJson.value);
+    }
+    if (measuredVersion.present) {
+      map['measured_version'] = Variable<int>(measuredVersion.value);
+    }
+    if (descriptionJson.present) {
+      map['description_json'] = Variable<String>(descriptionJson.value);
+    }
+    if (descriptionSource.present) {
+      map['description_source'] = Variable<String>(descriptionSource.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DrawingMetadataEntriesCompanion(')
+          ..write('drawingId: $drawingId, ')
+          ..write('measuredJson: $measuredJson, ')
+          ..write('measuredVersion: $measuredVersion, ')
+          ..write('descriptionJson: $descriptionJson, ')
+          ..write('descriptionSource: $descriptionSource, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$DrawingsDatabase extends GeneratedDatabase {
   _$DrawingsDatabase(QueryExecutor e) : super(e);
   $DrawingsDatabaseManager get managers => $DrawingsDatabaseManager(this);
@@ -1784,12 +2560,23 @@ abstract class _$DrawingsDatabase extends GeneratedDatabase {
   late final $BackdropsTable backdrops = $BackdropsTable(this);
   late final $FigureTagsTable figureTags = $FigureTagsTable(this);
   late final $BackdropTagsTable backdropTags = $BackdropTagsTable(this);
+  late final $FigureMetadataEntriesTable figureMetadataEntries =
+      $FigureMetadataEntriesTable(this);
+  late final $DrawingMetadataEntriesTable drawingMetadataEntries =
+      $DrawingMetadataEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [drawings, figures, backdrops, figureTags, backdropTags];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+        drawings,
+        figures,
+        backdrops,
+        figureTags,
+        backdropTags,
+        figureMetadataEntries,
+        drawingMetadataEntries
+      ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
         [
@@ -1833,6 +2620,20 @@ abstract class _$DrawingsDatabase extends GeneratedDatabase {
                 limitUpdateKind: UpdateKind.delete),
             result: [
               TableUpdate('backdrop_tags', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('figures',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('figure_metadata', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('drawings',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('drawing_metadata', kind: UpdateKind.delete),
             ],
           ),
         ],
@@ -1917,6 +2718,24 @@ final class $$DrawingsTableReferences
         (f) => f.sourceDrawingId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_basedBackdropsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$DrawingMetadataEntriesTable,
+      List<DrawingMetadataRow>> _drawingMetadataEntriesRefsTable(
+          _$DrawingsDatabase db) =>
+      MultiTypedResultKey.fromTable(db.drawingMetadataEntries,
+          aliasName: 'drawings__id__drawing_metadata__drawing_id');
+
+  $$DrawingMetadataEntriesTableProcessedTableManager
+      get drawingMetadataEntriesRefs {
+    final manager = $$DrawingMetadataEntriesTableTableManager(
+            $_db, $_db.drawingMetadataEntries)
+        .filter((f) => f.drawingId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_drawingMetadataEntriesRefsTable($_db));
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
@@ -2026,6 +2845,29 @@ class $$DrawingsTableFilterComposer
               $removeJoinBuilderFromRootComposer:
                   $removeJoinBuilderFromRootComposer,
             ));
+    return f(composer);
+  }
+
+  Expression<bool> drawingMetadataEntriesRefs(
+      Expression<bool> Function($$DrawingMetadataEntriesTableFilterComposer f)
+          f) {
+    final $$DrawingMetadataEntriesTableFilterComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.drawingMetadataEntries,
+            getReferencedColumn: (t) => t.drawingId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$DrawingMetadataEntriesTableFilterComposer(
+                  $db: $db,
+                  $table: $db.drawingMetadataEntries,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
     return f(composer);
   }
 }
@@ -2181,6 +3023,29 @@ class $$DrawingsTableAnnotationComposer
             ));
     return f(composer);
   }
+
+  Expression<T> drawingMetadataEntriesRefs<T extends Object>(
+      Expression<T> Function($$DrawingMetadataEntriesTableAnnotationComposer a)
+          f) {
+    final $$DrawingMetadataEntriesTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.drawingMetadataEntries,
+            getReferencedColumn: (t) => t.drawingId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$DrawingMetadataEntriesTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.drawingMetadataEntries,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
 }
 
 class $$DrawingsTableTableManager extends RootTableManager<
@@ -2198,7 +3063,8 @@ class $$DrawingsTableTableManager extends RootTableManager<
         {bool sourceId,
         bool figuresRefs,
         bool flatOfBackdrops,
-        bool basedBackdrops})> {
+        bool basedBackdrops,
+        bool drawingMetadataEntriesRefs})> {
   $$DrawingsTableTableManager(_$DrawingsDatabase db, $DrawingsTable table)
       : super(TableManagerState(
           db: db,
@@ -2255,13 +3121,15 @@ class $$DrawingsTableTableManager extends RootTableManager<
               {sourceId = false,
               figuresRefs = false,
               flatOfBackdrops = false,
-              basedBackdrops = false}) {
+              basedBackdrops = false,
+              drawingMetadataEntriesRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
                 if (figuresRefs) db.figures,
                 if (flatOfBackdrops) db.backdrops,
-                if (basedBackdrops) db.backdrops
+                if (basedBackdrops) db.backdrops,
+                if (drawingMetadataEntriesRefs) db.drawingMetadataEntries
               ],
               addJoins: <
                   T extends TableManagerState<
@@ -2326,6 +3194,21 @@ class $$DrawingsTableTableManager extends RootTableManager<
                                 .basedBackdrops,
                         currentColumn: 'id',
                         referencedColumn: 'source_drawing_id',
+                        typedResults: items),
+                  if (drawingMetadataEntriesRefs)
+                    await $_getPrefetchedDataByColumns<
+                            DrawingRow,
+                            $DrawingsTable,
+                            DrawingMetadataRow,
+                            $DrawingMetadataEntriesTable>(
+                        currentTable: table,
+                        referencedTable: $$DrawingsTableReferences
+                            ._drawingMetadataEntriesRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$DrawingsTableReferences(db, table, p0)
+                                .drawingMetadataEntriesRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'drawing_id',
                         typedResults: items)
                 ];
               },
@@ -2349,7 +3232,8 @@ typedef $$DrawingsTableProcessedTableManager = ProcessedTableManager<
         {bool sourceId,
         bool figuresRefs,
         bool flatOfBackdrops,
-        bool basedBackdrops})>;
+        bool basedBackdrops,
+        bool drawingMetadataEntriesRefs})>;
 typedef $$FiguresTableCreateCompanionBuilder = FiguresCompanion Function({
   required String id,
   required String drawingId,
@@ -2409,6 +3293,24 @@ final class $$FiguresTableReferences
         .filter((f) => f.figureId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_figureTagsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$FigureMetadataEntriesTable,
+      List<FigureMetadataRow>> _figureMetadataEntriesRefsTable(
+          _$DrawingsDatabase db) =>
+      MultiTypedResultKey.fromTable(db.figureMetadataEntries,
+          aliasName: 'figures__id__figure_metadata__figure_id');
+
+  $$FigureMetadataEntriesTableProcessedTableManager
+      get figureMetadataEntriesRefs {
+    final manager = $$FigureMetadataEntriesTableTableManager(
+            $_db, $_db.figureMetadataEntries)
+        .filter((f) => f.figureId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_figureMetadataEntriesRefsTable($_db));
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
@@ -2494,6 +3396,29 @@ class $$FiguresTableFilterComposer
               $removeJoinBuilderFromRootComposer:
                   $removeJoinBuilderFromRootComposer,
             ));
+    return f(composer);
+  }
+
+  Expression<bool> figureMetadataEntriesRefs(
+      Expression<bool> Function($$FigureMetadataEntriesTableFilterComposer f)
+          f) {
+    final $$FigureMetadataEntriesTableFilterComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.figureMetadataEntries,
+            getReferencedColumn: (t) => t.figureId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$FigureMetadataEntriesTableFilterComposer(
+                  $db: $db,
+                  $table: $db.figureMetadataEntries,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
     return f(composer);
   }
 }
@@ -2644,6 +3569,29 @@ class $$FiguresTableAnnotationComposer
             ));
     return f(composer);
   }
+
+  Expression<T> figureMetadataEntriesRefs<T extends Object>(
+      Expression<T> Function($$FigureMetadataEntriesTableAnnotationComposer a)
+          f) {
+    final $$FigureMetadataEntriesTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.figureMetadataEntries,
+            getReferencedColumn: (t) => t.figureId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$FigureMetadataEntriesTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.figureMetadataEntries,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
 }
 
 class $$FiguresTableTableManager extends RootTableManager<
@@ -2657,7 +3605,10 @@ class $$FiguresTableTableManager extends RootTableManager<
     $$FiguresTableUpdateCompanionBuilder,
     (FigureRow, $$FiguresTableReferences),
     FigureRow,
-    PrefetchHooks Function({bool drawingId, bool figureTagsRefs})> {
+    PrefetchHooks Function(
+        {bool drawingId,
+        bool figureTagsRefs,
+        bool figureMetadataEntriesRefs})> {
   $$FiguresTableTableManager(_$DrawingsDatabase db, $FiguresTable table)
       : super(TableManagerState(
           db: db,
@@ -2734,10 +3685,16 @@ class $$FiguresTableTableManager extends RootTableManager<
                     $$FiguresTableReferences(db, table, e)
                   ))
               .toList(),
-          prefetchHooksCallback: ({drawingId = false, figureTagsRefs = false}) {
+          prefetchHooksCallback: (
+              {drawingId = false,
+              figureTagsRefs = false,
+              figureMetadataEntriesRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [if (figureTagsRefs) db.figureTags],
+              explicitlyWatchedTables: [
+                if (figureTagsRefs) db.figureTags,
+                if (figureMetadataEntriesRefs) db.figureMetadataEntries
+              ],
               addJoins: <
                   T extends TableManagerState<
                       dynamic,
@@ -2777,6 +3734,18 @@ class $$FiguresTableTableManager extends RootTableManager<
                                 .figureTagsRefs,
                         currentColumn: 'id',
                         referencedColumn: 'figure_id',
+                        typedResults: items),
+                  if (figureMetadataEntriesRefs)
+                    await $_getPrefetchedDataByColumns<FigureRow, $FiguresTable,
+                            FigureMetadataRow, $FigureMetadataEntriesTable>(
+                        currentTable: table,
+                        referencedTable: $$FiguresTableReferences
+                            ._figureMetadataEntriesRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$FiguresTableReferences(db, table, p0)
+                                .figureMetadataEntriesRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'figure_id',
                         typedResults: items)
                 ];
               },
@@ -2796,7 +3765,8 @@ typedef $$FiguresTableProcessedTableManager = ProcessedTableManager<
     $$FiguresTableUpdateCompanionBuilder,
     (FigureRow, $$FiguresTableReferences),
     FigureRow,
-    PrefetchHooks Function({bool drawingId, bool figureTagsRefs})>;
+    PrefetchHooks Function(
+        {bool drawingId, bool figureTagsRefs, bool figureMetadataEntriesRefs})>;
 typedef $$BackdropsTableCreateCompanionBuilder = BackdropsCompanion Function({
   required String id,
   Value<String?> name,
@@ -3723,6 +4693,614 @@ typedef $$BackdropTagsTableProcessedTableManager = ProcessedTableManager<
     (BackdropTagRow, $$BackdropTagsTableReferences),
     BackdropTagRow,
     PrefetchHooks Function({bool backdropId})>;
+typedef $$FigureMetadataEntriesTableCreateCompanionBuilder
+    = FigureMetadataEntriesCompanion Function({
+  required String figureId,
+  Value<String?> measuredJson,
+  Value<int?> measuredVersion,
+  Value<String?> descriptionJson,
+  Value<String?> descriptionSource,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$FigureMetadataEntriesTableUpdateCompanionBuilder
+    = FigureMetadataEntriesCompanion Function({
+  Value<String> figureId,
+  Value<String?> measuredJson,
+  Value<int?> measuredVersion,
+  Value<String?> descriptionJson,
+  Value<String?> descriptionSource,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+final class $$FigureMetadataEntriesTableReferences extends BaseReferences<
+    _$DrawingsDatabase, $FigureMetadataEntriesTable, FigureMetadataRow> {
+  $$FigureMetadataEntriesTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $FiguresTable _figureIdTable(_$DrawingsDatabase db) =>
+      db.figures.createAlias('figure_metadata__figure_id__figures__id');
+
+  $$FiguresTableProcessedTableManager get figureId {
+    final $_column = $_itemColumn<String>('figure_id')!;
+
+    final manager = $$FiguresTableTableManager($_db, $_db.figures)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_figureIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$FigureMetadataEntriesTableFilterComposer
+    extends Composer<_$DrawingsDatabase, $FigureMetadataEntriesTable> {
+  $$FigureMetadataEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get measuredJson => $composableBuilder(
+      column: $table.measuredJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get measuredVersion => $composableBuilder(
+      column: $table.measuredVersion,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get descriptionJson => $composableBuilder(
+      column: $table.descriptionJson,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get descriptionSource => $composableBuilder(
+      column: $table.descriptionSource,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  $$FiguresTableFilterComposer get figureId {
+    final $$FiguresTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.figureId,
+        referencedTable: $db.figures,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$FiguresTableFilterComposer(
+              $db: $db,
+              $table: $db.figures,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$FigureMetadataEntriesTableOrderingComposer
+    extends Composer<_$DrawingsDatabase, $FigureMetadataEntriesTable> {
+  $$FigureMetadataEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get measuredJson => $composableBuilder(
+      column: $table.measuredJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get measuredVersion => $composableBuilder(
+      column: $table.measuredVersion,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get descriptionJson => $composableBuilder(
+      column: $table.descriptionJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get descriptionSource => $composableBuilder(
+      column: $table.descriptionSource,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  $$FiguresTableOrderingComposer get figureId {
+    final $$FiguresTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.figureId,
+        referencedTable: $db.figures,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$FiguresTableOrderingComposer(
+              $db: $db,
+              $table: $db.figures,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$FigureMetadataEntriesTableAnnotationComposer
+    extends Composer<_$DrawingsDatabase, $FigureMetadataEntriesTable> {
+  $$FigureMetadataEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get measuredJson => $composableBuilder(
+      column: $table.measuredJson, builder: (column) => column);
+
+  GeneratedColumn<int> get measuredVersion => $composableBuilder(
+      column: $table.measuredVersion, builder: (column) => column);
+
+  GeneratedColumn<String> get descriptionJson => $composableBuilder(
+      column: $table.descriptionJson, builder: (column) => column);
+
+  GeneratedColumn<String> get descriptionSource => $composableBuilder(
+      column: $table.descriptionSource, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$FiguresTableAnnotationComposer get figureId {
+    final $$FiguresTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.figureId,
+        referencedTable: $db.figures,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$FiguresTableAnnotationComposer(
+              $db: $db,
+              $table: $db.figures,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$FigureMetadataEntriesTableTableManager extends RootTableManager<
+    _$DrawingsDatabase,
+    $FigureMetadataEntriesTable,
+    FigureMetadataRow,
+    $$FigureMetadataEntriesTableFilterComposer,
+    $$FigureMetadataEntriesTableOrderingComposer,
+    $$FigureMetadataEntriesTableAnnotationComposer,
+    $$FigureMetadataEntriesTableCreateCompanionBuilder,
+    $$FigureMetadataEntriesTableUpdateCompanionBuilder,
+    (FigureMetadataRow, $$FigureMetadataEntriesTableReferences),
+    FigureMetadataRow,
+    PrefetchHooks Function({bool figureId})> {
+  $$FigureMetadataEntriesTableTableManager(
+      _$DrawingsDatabase db, $FigureMetadataEntriesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FigureMetadataEntriesTableFilterComposer(
+                  $db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FigureMetadataEntriesTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FigureMetadataEntriesTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> figureId = const Value.absent(),
+            Value<String?> measuredJson = const Value.absent(),
+            Value<int?> measuredVersion = const Value.absent(),
+            Value<String?> descriptionJson = const Value.absent(),
+            Value<String?> descriptionSource = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              FigureMetadataEntriesCompanion(
+            figureId: figureId,
+            measuredJson: measuredJson,
+            measuredVersion: measuredVersion,
+            descriptionJson: descriptionJson,
+            descriptionSource: descriptionSource,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String figureId,
+            Value<String?> measuredJson = const Value.absent(),
+            Value<int?> measuredVersion = const Value.absent(),
+            Value<String?> descriptionJson = const Value.absent(),
+            Value<String?> descriptionSource = const Value.absent(),
+            required DateTime updatedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              FigureMetadataEntriesCompanion.insert(
+            figureId: figureId,
+            measuredJson: measuredJson,
+            measuredVersion: measuredVersion,
+            descriptionJson: descriptionJson,
+            descriptionSource: descriptionSource,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$FigureMetadataEntriesTable, FigureMetadataRow>(
+                        table),
+                    $$FigureMetadataEntriesTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({figureId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (figureId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.figureId,
+                    referencedTable: $$FigureMetadataEntriesTableReferences
+                        ._figureIdTable(db),
+                    referencedColumn: $$FigureMetadataEntriesTableReferences
+                        ._figureIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$FigureMetadataEntriesTableProcessedTableManager
+    = ProcessedTableManager<
+        _$DrawingsDatabase,
+        $FigureMetadataEntriesTable,
+        FigureMetadataRow,
+        $$FigureMetadataEntriesTableFilterComposer,
+        $$FigureMetadataEntriesTableOrderingComposer,
+        $$FigureMetadataEntriesTableAnnotationComposer,
+        $$FigureMetadataEntriesTableCreateCompanionBuilder,
+        $$FigureMetadataEntriesTableUpdateCompanionBuilder,
+        (FigureMetadataRow, $$FigureMetadataEntriesTableReferences),
+        FigureMetadataRow,
+        PrefetchHooks Function({bool figureId})>;
+typedef $$DrawingMetadataEntriesTableCreateCompanionBuilder
+    = DrawingMetadataEntriesCompanion Function({
+  required String drawingId,
+  Value<String?> measuredJson,
+  Value<int?> measuredVersion,
+  Value<String?> descriptionJson,
+  Value<String?> descriptionSource,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$DrawingMetadataEntriesTableUpdateCompanionBuilder
+    = DrawingMetadataEntriesCompanion Function({
+  Value<String> drawingId,
+  Value<String?> measuredJson,
+  Value<int?> measuredVersion,
+  Value<String?> descriptionJson,
+  Value<String?> descriptionSource,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+final class $$DrawingMetadataEntriesTableReferences extends BaseReferences<
+    _$DrawingsDatabase, $DrawingMetadataEntriesTable, DrawingMetadataRow> {
+  $$DrawingMetadataEntriesTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $DrawingsTable _drawingIdTable(_$DrawingsDatabase db) =>
+      db.drawings.createAlias('drawing_metadata__drawing_id__drawings__id');
+
+  $$DrawingsTableProcessedTableManager get drawingId {
+    final $_column = $_itemColumn<String>('drawing_id')!;
+
+    final manager = $$DrawingsTableTableManager($_db, $_db.drawings)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_drawingIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$DrawingMetadataEntriesTableFilterComposer
+    extends Composer<_$DrawingsDatabase, $DrawingMetadataEntriesTable> {
+  $$DrawingMetadataEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get measuredJson => $composableBuilder(
+      column: $table.measuredJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get measuredVersion => $composableBuilder(
+      column: $table.measuredVersion,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get descriptionJson => $composableBuilder(
+      column: $table.descriptionJson,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get descriptionSource => $composableBuilder(
+      column: $table.descriptionSource,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  $$DrawingsTableFilterComposer get drawingId {
+    final $$DrawingsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.drawingId,
+        referencedTable: $db.drawings,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$DrawingsTableFilterComposer(
+              $db: $db,
+              $table: $db.drawings,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$DrawingMetadataEntriesTableOrderingComposer
+    extends Composer<_$DrawingsDatabase, $DrawingMetadataEntriesTable> {
+  $$DrawingMetadataEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get measuredJson => $composableBuilder(
+      column: $table.measuredJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get measuredVersion => $composableBuilder(
+      column: $table.measuredVersion,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get descriptionJson => $composableBuilder(
+      column: $table.descriptionJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get descriptionSource => $composableBuilder(
+      column: $table.descriptionSource,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  $$DrawingsTableOrderingComposer get drawingId {
+    final $$DrawingsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.drawingId,
+        referencedTable: $db.drawings,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$DrawingsTableOrderingComposer(
+              $db: $db,
+              $table: $db.drawings,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$DrawingMetadataEntriesTableAnnotationComposer
+    extends Composer<_$DrawingsDatabase, $DrawingMetadataEntriesTable> {
+  $$DrawingMetadataEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get measuredJson => $composableBuilder(
+      column: $table.measuredJson, builder: (column) => column);
+
+  GeneratedColumn<int> get measuredVersion => $composableBuilder(
+      column: $table.measuredVersion, builder: (column) => column);
+
+  GeneratedColumn<String> get descriptionJson => $composableBuilder(
+      column: $table.descriptionJson, builder: (column) => column);
+
+  GeneratedColumn<String> get descriptionSource => $composableBuilder(
+      column: $table.descriptionSource, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$DrawingsTableAnnotationComposer get drawingId {
+    final $$DrawingsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.drawingId,
+        referencedTable: $db.drawings,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$DrawingsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.drawings,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$DrawingMetadataEntriesTableTableManager extends RootTableManager<
+    _$DrawingsDatabase,
+    $DrawingMetadataEntriesTable,
+    DrawingMetadataRow,
+    $$DrawingMetadataEntriesTableFilterComposer,
+    $$DrawingMetadataEntriesTableOrderingComposer,
+    $$DrawingMetadataEntriesTableAnnotationComposer,
+    $$DrawingMetadataEntriesTableCreateCompanionBuilder,
+    $$DrawingMetadataEntriesTableUpdateCompanionBuilder,
+    (DrawingMetadataRow, $$DrawingMetadataEntriesTableReferences),
+    DrawingMetadataRow,
+    PrefetchHooks Function({bool drawingId})> {
+  $$DrawingMetadataEntriesTableTableManager(
+      _$DrawingsDatabase db, $DrawingMetadataEntriesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DrawingMetadataEntriesTableFilterComposer(
+                  $db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DrawingMetadataEntriesTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DrawingMetadataEntriesTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> drawingId = const Value.absent(),
+            Value<String?> measuredJson = const Value.absent(),
+            Value<int?> measuredVersion = const Value.absent(),
+            Value<String?> descriptionJson = const Value.absent(),
+            Value<String?> descriptionSource = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              DrawingMetadataEntriesCompanion(
+            drawingId: drawingId,
+            measuredJson: measuredJson,
+            measuredVersion: measuredVersion,
+            descriptionJson: descriptionJson,
+            descriptionSource: descriptionSource,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String drawingId,
+            Value<String?> measuredJson = const Value.absent(),
+            Value<int?> measuredVersion = const Value.absent(),
+            Value<String?> descriptionJson = const Value.absent(),
+            Value<String?> descriptionSource = const Value.absent(),
+            required DateTime updatedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              DrawingMetadataEntriesCompanion.insert(
+            drawingId: drawingId,
+            measuredJson: measuredJson,
+            measuredVersion: measuredVersion,
+            descriptionJson: descriptionJson,
+            descriptionSource: descriptionSource,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$DrawingMetadataEntriesTable,
+                        DrawingMetadataRow>(table),
+                    $$DrawingMetadataEntriesTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({drawingId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (drawingId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.drawingId,
+                    referencedTable: $$DrawingMetadataEntriesTableReferences
+                        ._drawingIdTable(db),
+                    referencedColumn: $$DrawingMetadataEntriesTableReferences
+                        ._drawingIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$DrawingMetadataEntriesTableProcessedTableManager
+    = ProcessedTableManager<
+        _$DrawingsDatabase,
+        $DrawingMetadataEntriesTable,
+        DrawingMetadataRow,
+        $$DrawingMetadataEntriesTableFilterComposer,
+        $$DrawingMetadataEntriesTableOrderingComposer,
+        $$DrawingMetadataEntriesTableAnnotationComposer,
+        $$DrawingMetadataEntriesTableCreateCompanionBuilder,
+        $$DrawingMetadataEntriesTableUpdateCompanionBuilder,
+        (DrawingMetadataRow, $$DrawingMetadataEntriesTableReferences),
+        DrawingMetadataRow,
+        PrefetchHooks Function({bool drawingId})>;
 
 class $DrawingsDatabaseManager {
   final _$DrawingsDatabase _db;
@@ -3737,4 +5315,9 @@ class $DrawingsDatabaseManager {
       $$FigureTagsTableTableManager(_db, _db.figureTags);
   $$BackdropTagsTableTableManager get backdropTags =>
       $$BackdropTagsTableTableManager(_db, _db.backdropTags);
+  $$FigureMetadataEntriesTableTableManager get figureMetadataEntries =>
+      $$FigureMetadataEntriesTableTableManager(_db, _db.figureMetadataEntries);
+  $$DrawingMetadataEntriesTableTableManager get drawingMetadataEntries =>
+      $$DrawingMetadataEntriesTableTableManager(
+          _db, _db.drawingMetadataEntries);
 }

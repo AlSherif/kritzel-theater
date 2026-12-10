@@ -447,6 +447,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   /// The figure's sheet: name and tags (no parent gate: organising).
   Future<void> _figureSheet(
       BuildContext context, Figure figure, _Contents contents) async {
+    // Read once, not at every rebuild of the sheet (the keyboard resizes it).
+    final metadata = _library.figureMetadata(figure.id);
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -467,6 +469,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             },
             onTags: (tags) async =>
                 (await _library.setFigureTags(figure.id, tags)).tags,
+            metadata: metadata,
           ),
         ),
       ),

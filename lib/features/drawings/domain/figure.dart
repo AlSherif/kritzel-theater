@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'figure_orientation.dart';
 import 'ids.dart';
+import 'metadata.dart';
 import 'tags.dart';
 
 /// What the family (later the AI scan) marks a figure as: a suggestion that sorts, pre-selects
@@ -166,6 +167,7 @@ final class FigureDraft {
     this.name,
     this.speaks,
     this.orientation = FigureOrientation.sideRight,
+    this.measured,
   });
 
   /// The id of an existing figure of the same drawing to keep, or null for a new figure.
@@ -185,4 +187,8 @@ final class FigureDraft {
   final bool? speaks;
 
   final FigureOrientation orientation;
+
+  /// The cut's measured look (ADR-0014), if it was measured with the cut-out; null leaves the
+  /// figure for the background measuring.
+  final MeasuredLook? measured;
 }
