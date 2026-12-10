@@ -172,3 +172,7 @@ questions: none.
 
 ## Review
 Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-0011 to ADR-0014 included).
+
+## Execution notes (nonbinding)
+- Start 2026-12-10 on `feat/segmentation-refinement` (worktree `kritzel-theater-next`), main 798bcc6 + 3 close-out docs commits; tree clean before the first edit; no open "Nightly platform run failed" issue.
+- T1 done: `expected.json` (corners, turns, 18 actors with boxes and seeds, made from straightened sheets; owner to confirm), README section, `test/support/real_photos.dart`. Baseline (current pipeline): corner error family 3.6 %, cat 3.8 %, owl 2.2 % (found), princesses 4.0 %, animals 3.7 %, girl 3.8 % (all but owl the inset fallback); ideal 1/18 (family 0/5, cat 0/1 (trunk-ground merged), owl 1/1 IoU 0.83, princesses 0/5, animals 0/5 (fence merges bunny, frog+owl), girl 0/1 IoU 0.47).
