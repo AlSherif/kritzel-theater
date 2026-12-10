@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-10
+* **Update**: speaker cues v1: while a line plays its speaker gets a cue (glow, wiggle, spotlight, breathe, hop or none; the narrator a vignette), captions as a bottom band or a speech bubble, both chosen in the "Theater settings" with a live preview (`theater.cue`, `theater.caption`); always-shown hint on premium system voices — [theater](/modules/theater.md), [architecture](/architecture/architecture.md), plan [speaker-cues](/plans/speaker-cues.md).
 * **Creation**: evaluation of an own neural voice on device (Piper via sherpa-onnx): measurements on host, iOS simulator and Android emulator, sizes, licence table, stage sync, F-Droid; recommendation not yet, owner decision pending; draft ADR-0010 (lines as audio clips, proposed) — [neural-voice](/evaluations/neural-voice.md), [ADR-0010](/architecture/adr/0010-lines-as-audio-clips.md).
 
 ## 2026-12-09

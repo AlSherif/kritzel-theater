@@ -9,11 +9,11 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T20:00:00Z }
 
 # theater
 **Responsibility:** Performs a story script as a paper-puppet show on a Flame stage, with captions and voices kept in sync.
-**Owns data:** the family's voice settings in `shared_preferences` (keys prefixed `theater.`: preferred voice per language, tempo); the per-role voice settings travel inside the script's cast.
-**Public interface:** `lib/features/theater/theater.dart`: `TheaterScreen(script: ValidScript, language: BCP 47 tag of the story text, images: TheaterImages, voice: VoiceSource?)` (null voice = device text-to-speech), and for tests only `onProbe` / `TheaterScreen.probeOf(context)` giving a `TheaterProbe` (`@visibleForTesting`: `sceneIndex`, `activity` (`StageActivity`), `activityProgress`, `curtainClosed`, `veilOpacity`, `pauseWhen`, `resume`); `TheaterImages` (port: `figure(FigureRef)` sprite PNG bytes, `drawing(DrawingRef)` whole cropped drawing, null = not found); `VoiceSource` and `VoiceUnavailable`; `VoiceSettingsScreen()` (voice picker, preview and tempo; for tests only `catalog`, `preferences` and `preview`).
+**Owns data:** the family's theater settings in `shared_preferences` (keys prefixed `theater.`: preferred voice per language, tempo, speaker cue style `theater.cue`, caption style `theater.caption`); the per-role voice settings travel inside the script's cast.
+**Public interface:** `lib/features/theater/theater.dart`: `TheaterScreen(script: ValidScript, language: BCP 47 tag of the story text, images: TheaterImages, voice: VoiceSource?, cueStyle: SpeakerCueStyle?, captionStyle: CaptionStyle?)` (null voice = device text-to-speech; null styles = the stage settings), and for tests only `onProbe` / `TheaterScreen.probeOf(context)` giving a `TheaterProbe` (`@visibleForTesting`: `sceneIndex`, `activity` (`StageActivity`), `activityProgress`, `curtainClosed`, `veilOpacity`, `speakerCue`, `pauseWhen`, `resume`); `TheaterImages` (port: `figure(FigureRef)` sprite PNG bytes, `drawing(DrawingRef)` whole cropped drawing, null = not found); `VoiceSource` and `VoiceUnavailable`; `VoiceSettingsScreen()` (the "Theater settings": stage styles with a live preview, voice picker, preview and tempo; for tests only `catalog`, `preferences`, `preview`, `stagePreferences` and `livePreview`).
 **Depends on:** `story_script`; voices through its own `VoiceSource` port (device text-to-speech now, recorded lines as a later voice source).
-**Invariants:** a missing or undecodable sprite shows a placeholder instead of failing, a missing drawing plain paper; at most two scenes' scenery images are decoded at a time; the first scene's images are decoded before the show starts (as part of loading), every later scene waits at most 1.5 s (game time) for its images; the next timeline step starts only when the current line has been spoken; a voice failure falls back to timed captions (the line's estimated length on the stage clock) for the rest of the show; the stage clock (Flame game clock) drives all timing; the stage is a fixed 16:9 box of 1600 × 900 units ([ADR-0007](../architecture/adr/0007-theater-stage.md)); a voice that needs the network or isn't installed is never chosen or listed ([ADR-0009](../architecture/adr/0009-on-device-voices-only.md)).
-**Internal layout:** `domain/` `TimelineRunner` (pure: plays a `ValidScript` through two ports), `StagePort` (all visuals and stage-clock waits, `Caption`), `VoiceSource` (speaking a line, `VoiceUnavailable`), `TheaterImages`, `voice_choice.dart` (`VoiceOption`, `VoiceQuality`, `Tempo`, `applyTempo`, `localVoicesFor`, `chooseVoice`); `data/` `FlutterTtsVoice`, the `flutter_tts` adapter of `VoiceSource`, `VoiceCatalog` (the device's voices from `getVoices`), `VoicePreferences` (`shared_preferences`); `presentation/` `TheaterScreen`, `VoiceSettingsScreen` (with `TheaterProbe` in its part file `theater_probe.dart`), `TheaterGame` (Flame, implements `StagePort`), `SceneDrawings` (the per-scene image cache), `FigureComponent`, `PlaceholderSprite`, `BackdropComponent`, `CurtainComponent`, `StageTween` (a visual's progress on the game clock), `CaptionOverlay`, `StageGeometry`.
+**Invariants:** a missing or undecodable sprite shows a placeholder instead of failing, a missing drawing plain paper; at most two scenes' scenery images are decoded at a time; the first scene's images are decoded before the show starts (as part of loading), every later scene waits at most 1.5 s (game time) for its images; the next timeline step starts only when the current line has been spoken; a voice failure falls back to timed captions (the line's estimated length on the stage clock) for the rest of the show; the stage clock (Flame game clock) drives all timing; the stage is a fixed 16:9 box of 1600 × 900 units ([ADR-0007](../architecture/adr/0007-theater-stage.md)); a voice that needs the network or isn't installed is never chosen or listed ([ADR-0009](../architecture/adr/0009-on-device-voices-only.md)); a speaker cue lives exactly as long as its caption and always leaves the figure at rest; a show doesn't change its styles mid-run.
+**Internal layout:** `domain/` `TimelineRunner` (pure: plays a `ValidScript` through two ports), `StagePort` (all visuals and stage-clock waits, `Caption` with the speaking `role`), `stage_style.dart` (`SpeakerCueStyle`, `CaptionStyle`), `VoiceSource` (speaking a line, `VoiceUnavailable`), `TheaterImages`, `voice_choice.dart` (`VoiceOption`, `VoiceQuality`, `Tempo`, `applyTempo`, `localVoicesFor`, `chooseVoice`); `data/` `FlutterTtsVoice`, the `flutter_tts` adapter of `VoiceSource`, `VoiceCatalog` (the device's voices from `getVoices`), `VoicePreferences` and `StagePreferences` (`shared_preferences`); `presentation/` `TheaterScreen`, `VoiceSettingsScreen` (with `TheaterProbe` in its part file `theater_probe.dart`), `TheaterGame` (Flame, implements `StagePort`), `SceneDrawings` (the per-scene image cache), `FigureComponent` (with the speaker cue layer and glow), `StageVignette` (the narrator's cue), `PlaceholderSprite`, `BackdropComponent`, `CurtainComponent`, `StageTween` (a visual's progress on the game clock), `CaptionOverlay` (band or `SpeechBubble`), `StagePreview` (the settings' live stage), `StageGeometry`.
 
 ## Playing a script
 `TimelineRunner.play(validScript)` plays the scenes in order. Per scene: `StagePort.beginScene` performs the transition
@@ -79,11 +79,12 @@ or the `networkTts` feature mark a network voice, the `notInstalled` feature a v
 `VoicePreferences` stores `theater.voice.<language code>` (absent = automatic) and `theater.tempo`; reads fall back to
 the defaults when the store is unavailable.
 
-`VoiceSettingsScreen` (opened from the gear button on the start screen; behind the parent gate once it exists) shows
-the tempo choice and, per app language with the app's own first, the local voices: "Automatic: best voice" (with the
+`VoiceSettingsScreen` (titled "Theater settings"; opened from the gear button on the start screen, behind the parent
+gate) shows the "Stage" section on top (see "Speaker cues" below), then the tempo choice, an always-shown one-line hint
+that premium and enhanced system voices are free ("How?" expands the platform's install steps) and, per app language with the app's own first, the local voices: "Automatic: best voice" (with the
 voice it picks now) and every voice with its quality label and locale. A choice is saved at once; "Listen" speaks a
 sample sentence in that language with the saved choice. When the automatic pick is below "enhanced" or there is none,
-a hint card explains how to install better free voices (iOS: Spoken Content voices; Android: the engine's voice data).
+the full hint card explains how to install better free voices (iOS: Spoken Content voices; Android: the engine's voice data).
 The screen builds one `FlutterTts` for the list and the preview, because each `FlutterTts` takes over the plugin's
 callbacks.
 
@@ -91,6 +92,8 @@ callbacks.
 flowchart LR
   app["lib/app start screen: settings button"] --> screen["VoiceSettingsScreen"]
   screen --> prefs["VoicePreferences (shared_preferences)"]
+  screen --> stage["StagePreferences (shared_preferences)"]
+  screen --> preview["StagePreview (TheaterGame demo)"]
   screen --> catalog["VoiceCatalog (flutter_tts getVoices)"]
   tts["FlutterTtsVoice"] --> choose["chooseVoice (domain)"]
   tts --> prefs
@@ -116,12 +119,47 @@ labelled with the role name; backdrop items unlabelled). Its `StagePort` behavio
   through 0; scale changes the size factor and keeps it until the next scale step of the role in the scene. Each
   Future completes when its effect ends (Flame effects; the exact end state is set on completion).
 - `wait` is a `TimerComponent` on the game clock; `showCaption` / `clearCaption` set a `ValueNotifier` the overlay
-  listens to.
+  listens to and start / end the speaker cue (see "Speaker cues").
 
 `FigureComponent` sits at the foot point; its scale is the size factor (base height 315 units, 35 % of the stage), so
-scaling keeps the feet on the line. Inside, a hop layer lifts the figure (bob, bounce) and a turn layer at the figure's
-center rotates and mirrors it. `CaptionOverlay` draws the bottom band in paper color with a font of 5 % of the stage
-box height, at most three lines: a role's name in bold before its line, the narrator in italics without a name.
+scaling keeps the feet on the line. Inside, back to front `this → hop → cue → turn → art`: a hop layer lifts the
+figure (bob, bounce), a cue layer at the foot point carries the speaker cue, and a turn layer at the figure's center
+rotates and mirrors it and holds the glow behind the art. `CaptionOverlay` draws the bottom band in paper color with a
+font of 5 % of the stage box height, at most three lines: a role's name in bold before its line, the narrator in
+italics without a name; or the speech bubble (see "Speaker cues").
+
+## Speaker cues
+While a line plays, the stage shows who speaks (plan [speaker-cues](../plans/speaker-cues.md)). The runner puts the
+speaking role into `Caption.role` (null for the narrator); `TheaterGame.showCaption` starts the cue, `clearCaption`
+ends it (it fades out over 200 ms; the cue layer then rests at angle 0, scale 1, no offset). All cues run on the game
+clock in `FigureComponent.update`, independent of the step effects, so they compose with any gesture or move of a
+`together` group. Styles (`SpeakerCueStyle`, app setting `theater.cue`, default `glow`):
+- *glow:* the art's silhouette, slightly widened, blurred (radius 3 % of the art height) and tinted warm gold
+  `#FFC94D`, drawn behind the art inside the turn layer; alpha pulses 0.45 ↔ 0.8 at 1.2 Hz.
+- *wiggle:* the cue layer rocks ±3° about the foot point at 2.5 Hz.
+- *spotlight:* every other figure on stage dims to 70 % brightness over 250 ms (a colour matrix on its turn layer);
+  a figure entering during the line is dimmed too.
+- *breathe:* the cue layer's scale pulses 1.0 ↔ 1.04 at 1.2 Hz about the foot point.
+- *hop:* one hop of 4 % of the stage height over 300 ms when the line starts.
+- *none:* nothing.
+
+The narrator gets `StageVignette` (edges darkened up to 25 % alpha, pulsing at 0.6 Hz, above the roles and below the
+curtain) for glow and spotlight and nothing for the moving styles. A role that is not on stage gets no cue; a speaker
+entering during its own line gets it when it appears; a figure removed mid-cue is reset at once. When the platform
+asks for reduced motion (`MediaQuery.disableAnimationsOf`), wiggle, breathe and hop show as glow.
+
+Captions (`CaptionStyle`, app setting `theater.caption`, default `band`): *band* as above; *bubble* is a paper
+`SpeechBubble` (same font rules, at most three lines, at most 45 % of the stage wide) above the speaker's head with its
+tail on the head point (`TheaterGame.speakerHead`: the top centre of the figure's current bounds, updated every frame),
+clamped sideways inside the stage box and below the head when there is no room above; no name. The narrator, an
+off-stage speaker and a speaker that just left use the band. `TheaterScreen` reads both settings once when it opens
+(`StagePreferences`, reads never fail); the constructor's `cueStyle` / `captionStyle` override them.
+
+The "Stage" section of the settings shows six cue tiles and two caption tiles (saved at once) and `StagePreview`, a
+small 16:9 `TheaterGame` with two placeholder figures that take turns speaking a localized line every 2.5 s with the
+chosen styles (no voice); a change applies at once (`TheaterGame.cueStyle` is settable). Phone portrait: one column;
+wider: tiles and preview side by side. Because the preview animates continuously, tests of the settings never
+`pumpAndSettle` while it runs (widget tests pass `livePreview: false`).
 
 ```mermaid
 flowchart LR
