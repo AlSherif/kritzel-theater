@@ -209,6 +209,141 @@ void main() {
       expect(session.figure(1), isNotNull);
     });
 
+    group('removed parts become figures', () {
+      // The image is 100 × 80, so a part is kept from 16 pixels on (0.2 %).
+      test('erasing across a thin neck keeps the erased neck as a figure', () {
+        // Two blocks joined by a neck 4 px high and 10 px long.
+        final dumbbell = rect(w, h, 10, 10, 30, 40)
+            .union(rect(w, h, 30, 23, 40, 27))
+            .union(rect(w, h, 40, 10, 60, 40));
+        final s = ReviewSession([fig(1, dumbbell)]);
+        s.selectOnly(1);
+        expect(s.brush([p(35, 15), p(35, 35)], 3, add: false), isNull);
+        expect(s.keptParts, 1);
+        expect(s.figures, hasLength(2));
+        final edited = s.figure(1)!;
+        expect(edited.mask.isSet(35, 25), isFalse);
+        expect(edited.mask.isSet(20, 25) && edited.mask.isSet(50, 25), isTrue);
+        final part = s.figures.singleWhere((f) => f.key != 1);
+        expect(part.kindSuggested, isTrue);
+        expect(part.mask.isSet(35, 25), isTrue);
+        expect(part.mask.area + edited.mask.area, dumbbell.area);
+        expect(part.mask.overlap(edited.mask), 0);
+        // The edited figure stays selected.
+        expect(s.selected, {1});
+      });
+
+      test('a speck-sized erase keeps nothing', () {
+        session.selectOnly(1);
+        // A 3 × 3 disc at the corner: under 16 pixels inside the figure.
+        expect(session.brush([p(10, 10)], 2, add: false), isNull);
+        expect(session.keptParts, 0);
+        expect(session.figures, hasLength(2));
+        expect(session.figure(1)!.mask.isSet(10, 10), isFalse);
+      });
+
+      test('lasso − keeps its area as a figure; one undo restores all', () {
+        session.selectOnly(2);
+        final before = session.figures;
+        expect(
+            session.lasso([p(50, 10), p(60, 10), p(60, 20), p(50, 20)],
+                add: false),
+            isNull);
+        expect(session.keptParts, 1);
+        expect(session.figures, hasLength(3));
+        final part =
+            session.figures.singleWhere((f) => f.key != 1 && f.key != 2).mask;
+        expect(part.area, 100);
+        expect(part.isSet(55, 15), isTrue);
+        expect(session.figure(2)!.mask.isSet(55, 15), isFalse);
+        session.undo();
+        expect(session.keptParts, 0);
+        expect(session.figures, hasLength(2));
+        expect(session.figure(2)!.mask.samePixels(right), isTrue);
+        expect(session.figures.map((f) => f.key), before.map((f) => f.key));
+        session.redo();
+        expect(session.figures, hasLength(3));
+      });
+
+      test('a stroke that leaves and re-enters the figure keeps two parts', () {
+        session.selectOnly(2);
+        // Into the figure's top edge, out, around it and in along its bottom edge.
+        expect(
+            session.brush(
+                [p(70, 10), p(70, 2), p(95, 2), p(95, 60), p(70, 60)], 3,
+                add: false),
+            isNull);
+        expect(session.keptParts, 2);
+        expect(session.figures, hasLength(4));
+      });
+
+      test('erasing a figure away keeps nothing', () {
+        session.selectOnly(1);
+        expect(session.brush([p(25, 35)], 60, add: false), isNull);
+        expect(session.keptParts, 0);
+        expect(session.figures.map((f) => f.key), [2]);
+      });
+
+      test('painting, refining and other edits keep no parts', () {
+        session.selectOnly(1);
+        session.lasso([p(50, 10), p(60, 10), p(60, 20), p(50, 20)], add: false);
+        expect(session.keptParts, 0); // nothing of figure 1 inside
+        expect(session.brush([p(40, 30), p(46, 30)], 3, add: true), isNull);
+        expect(session.keptParts, 0);
+        expect(session.replaceMask(1, rect(w, h, 12, 12, 38, 58)), isNull);
+        expect(session.keptParts, 0);
+        expect(session.figures, hasLength(2));
+      });
+    });
+
+    group('isDirty', () {
+      test('dirty after an edit, clean after undo back to the start', () {
+        expect(session.isDirty, isFalse);
+        session.selectOnly(1);
+        expect(session.isDirty, isFalse); // the selection is no edit
+        session.setKind(1, FigureKind.prop);
+        expect(session.isDirty, isTrue);
+        session.undo();
+        expect(session.isDirty, isFalse);
+        session.redo();
+        expect(session.isDirty, isTrue);
+      });
+
+      test('clean after markSaved; dirty again after an edit or undo', () {
+        session.selectOnly(1);
+        session.setKind(1, FigureKind.prop);
+        session.markSaved();
+        expect(session.isDirty, isFalse);
+        session.undo();
+        expect(session.isDirty, isTrue);
+        session.redo();
+        expect(session.isDirty, isFalse);
+        session.setName(1, 'Mimi');
+        expect(session.isDirty, isTrue);
+      });
+
+      test('choosing a role it already has is no step', () {
+        session.setKind(1, FigureKind.character);
+        session.setFacing(1, FigureFacing.right);
+        session.setCanSpeak(1, true);
+        expect(session.isDirty, isFalse);
+        expect(session.canUndo, isFalse);
+        // Confirming a suggested kind is a change.
+        final s = ReviewSession(
+            [ReviewFigure.suggested(1, rect(w, h, 10, 10, 40, 50))]);
+        s.setKind(1, s.figure(1)!.kind);
+        expect(s.figure(1)!.kindSuggested, isFalse);
+        expect(s.isDirty, isTrue);
+      });
+
+      test('typing on after a save is dirty', () {
+        session.setName(1, 'Mi');
+        session.markSaved();
+        session.setName(1, 'Mimi'); // folded into the saved step
+        expect(session.isDirty, isTrue);
+      });
+    });
+
     test('lasso adds, subtracts and makes new figures', () {
       session.selectOnly(2);
       expect(

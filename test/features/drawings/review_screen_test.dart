@@ -361,11 +361,15 @@ void main() {
       expect(painted.mask.area, greaterThan(propArea));
       expect(painted.mask.isSet(172, 45), isTrue);
 
-      // Erase brush.
+      // Erase brush: the erased part becomes a figure if it is big enough (the brush is
+      // smaller in working pixels on bigger screens).
       await tapTool(tester, 'tool-brushErase');
       await strokeImage(tester, [(172, 45), (172, 47)]);
       expect(
           controller.session!.figure(prop.key)!.mask.isSet(172, 46), isFalse);
+      var count = 3 + controller.keptParts;
+      expect(controller.session!.figures, hasLength(count));
+      expect(controller.session!.selected, {prop.key});
 
       // Lasso add and subtract.
       await tapTool(tester, 'tool-lassoAdd');
@@ -377,12 +381,18 @@ void main() {
           tester, [(186, 16), (194, 16), (194, 24), (186, 24), (186, 16)]);
       expect(
           controller.session!.figure(prop.key)!.mask.isSet(190, 20), isFalse);
+      // 8 × 8 pixels: above 0.2 % of the 200 × 150 image, so kept as a figure.
+      expect(controller.keptParts, 1);
+      expect(controller.note, ReviewNote.keptParts);
+      expect(find.text('1 removed part kept as a new figure.'), findsOneWidget);
+      expect(controller.session!.figures, hasLength(++count));
+      expect(controller.session!.figureAt(190, 20)!.key, isNot(prop.key));
 
       // Lasso new: a figure the segmenter missed.
       await tapTool(tester, 'tool-lassoNew');
       await strokeImage(
           tester, [(10, 130), (40, 130), (40, 145), (10, 145), (10, 130)]);
-      expect(controller.session!.figures, hasLength(4));
+      expect(controller.session!.figures, hasLength(++count));
       expect(controller.session!.selectedFigure!.mask.isSet(25, 137), isTrue);
 
       // Undo everything back to the start, then redo once.
@@ -397,6 +407,82 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('reviewRedo')));
       await tester.pumpAndSettle();
       expect(controller.session!.figures, hasLength(2));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'leaving with unsaved changes asks: cancel, discard, save ($label)',
+        (tester) async {
+      await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
+      final back = find.byType(BackButton);
+      final dialog = find.byKey(const ValueKey('reviewLeaveDialog'));
+
+      // No changes: back closes at once.
+      expect(controllerOf(tester).isDirty, isFalse);
+      await tester.tap(back);
+      await settle(tester);
+      expect(dialog, findsNothing);
+      expect(find.byType(FigureReviewScreen), findsNothing);
+
+      Future<void> openAndChange() async {
+        await tester.tap(find.text('open'));
+        await settle(tester);
+        await tapImage(tester, 50, 75);
+        await tapTool(tester, 'reviewDelete');
+        expect(controllerOf(tester).isDirty, isTrue);
+      }
+
+      // Back with changes: the question, with big buttons; "Cancel" stays.
+      await openAndChange();
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      expect(dialog, findsOneWidget);
+      expect(find.text('Save your changes?'), findsOneWidget);
+      for (final key in [
+        'reviewLeaveCancel',
+        'reviewLeaveDiscard',
+        'reviewLeaveSave'
+      ]) {
+        expect(tester.getSize(find.byKey(ValueKey(key))).height,
+            greaterThanOrEqualTo(56),
+            reason: key);
+      }
+      await tester.tap(find.byKey(const ValueKey('reviewLeaveCancel')));
+      await tester.pumpAndSettle();
+      expect(dialog, findsNothing);
+      expect(find.byType(FigureReviewScreen), findsOneWidget);
+      expect(controllerOf(tester).session!.figures, hasLength(2));
+
+      // System back asks too; "Discard" closes without saving.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(dialog, findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('reviewLeaveDiscard')));
+      await settle(tester);
+      expect(find.byType(FigureReviewScreen), findsNothing);
+      expect(await tester.runAsync(() => library.figures()), isEmpty);
+
+      // "Save" saves and closes.
+      await openAndChange();
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('reviewLeaveSave')));
+      await settle(tester);
+      expect(find.byType(FigureReviewScreen), findsNothing);
+      expect(await tester.runAsync(() => library.figures()), hasLength(2));
+
+      // Undoing back to the saved state is clean again: back closes at once.
+      await tester.tap(find.text('open'));
+      await settle(tester);
+      await tapImage(tester, 50, 75);
+      await tapTool(tester, 'reviewDelete');
+      await tester.tap(find.byKey(const ValueKey('reviewUndo')));
+      await tester.pumpAndSettle();
+      expect(controllerOf(tester).isDirty, isFalse);
+      await tester.tap(back);
+      await settle(tester);
+      expect(dialog, findsNothing);
+      expect(find.byType(FigureReviewScreen), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -705,6 +791,32 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('kind-prop')));
     await tester.pumpAndSettle();
     expect(controller.session!.figure(key)!.kind, FigureKind.prop);
+  });
+
+  testWidgets('back waits while the review is busy', (tester) async {
+    final slow = _SlowCutter();
+    cutter = slow;
+    await pump(tester, FigureReviewScreen(drawings: [drawing]));
+    final controller = controllerOf(tester);
+    await tapImage(tester, 50, 75);
+    await tapTool(tester, 'reviewDelete'); // dirty
+    await tapImage(tester, 115, 75);
+    final refine = find.byKey(const ValueKey('reviewRefine'));
+    await tester.ensureVisible(refine);
+    await tester.pumpAndSettle();
+    await tester.tap(refine);
+    await tester.pump();
+    expect(controller.phase, ReviewPhase.busy);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('reviewLeaveDialog')), findsNothing);
+    expect(find.byType(FigureReviewScreen), findsOneWidget);
+    slow.release.complete();
+    await settle(tester);
+    expect(controller.phase, ReviewPhase.editing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('reviewLeaveDialog')), findsOneWidget);
   });
 
   testWidgets('the library opens a drawing review', (tester) async {

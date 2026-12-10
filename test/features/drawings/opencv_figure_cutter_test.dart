@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/data/opencv_figure_cutter.dart';
+import 'package:kritzel_theater/features/drawings/domain/figure.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask_ops.dart';
 import 'package:kritzel_theater/features/drawings/domain/review.dart';
@@ -122,14 +123,18 @@ void main() {
       expect(cuts, hasLength(2));
       expect(cuts[1], isNull);
       final FigureCut cut = cuts[0]!;
-      final expected = maskToDrawing(work, sheet.width, sheet.height)!;
+      final expected = smoothMaskToDrawing(work, sheet.width, sheet.height)!;
       expect(cut.box, expected.box);
       final sprite = cv.imdecode(cut.spritePng, cv.IMREAD_UNCHANGED);
       expect((sprite.cols, sprite.rows, sprite.channels),
           (cut.box.width, cut.box.height, 4));
-      expect(cv.split(sprite)[3].data, expected.mask.pixels);
+      expect(cv.split(sprite)[3].data, softAlpha(expected.mask));
       final mask = readMaskSync(cut.maskPng);
       expect(mask.samePixels(expected.mask), isTrue);
+      // Within a pixel of the nearest-neighbour scaling.
+      final nearest = maskToDrawing(work, sheet.width, sheet.height)!;
+      expect((cut.box.x - nearest.box.x).abs(), lessThanOrEqualTo(1));
+      expect((cut.box.y - nearest.box.y).abs(), lessThanOrEqualTo(1));
       // Close to the true figure despite the round trip through the working size.
       final placed = placeBoxMask(cut.box, mask,
           sourceWidth: sheet.width,
@@ -158,6 +163,130 @@ void main() {
           .single!;
       expect(readMaskSync(cut.spritePng).samePixels(readMaskSync(cut.maskPng)),
           isTrue);
+    });
+
+    group('smooth edges', () {
+      const n = 100;
+
+      /// A 100 × 100 working mask with a straight edge: set where x ≤ y × [slope].
+      Mask edge(double slope) => Mask(
+          n,
+          n,
+          Uint8List.fromList([
+            for (var y = 0; y < n; y++)
+              for (var x = 0; x < n; x++) x <= y * slope ? 255 : 0
+          ]));
+
+      /// Per row of [cut] placed in the drawing: the number of set pixels (the edge's x).
+      List<int> edgeOf(({PixelBox box, Mask mask}) cut) => [
+            for (var y = 0; y < cut.mask.height; y++)
+              cut.box.x +
+                  [
+                    for (var x = 0; x < cut.mask.width; x++)
+                      if (cut.mask.isSet(x, y)) 1
+                  ].length,
+          ];
+
+      /// How far the edge moves from row to row, away from the corners.
+      List<int> steps(List<int> edge) => [
+            for (var y = edge.length ~/ 5; y < edge.length * 4 ~/ 5; y++)
+              edge[y + 1] - edge[y],
+          ];
+
+      test('a diagonal edge scaled 2× has no 2 px stair steps', () {
+        // An edge of slope 1:2, scaled 2×: nearest neighbour moves it 2 px every 4 rows
+        // (2-pixel steps); the smooth scaling 1 px every 2 rows.
+        final work = edge(0.5);
+        final nearest = steps(edgeOf(maskToDrawing(work, 2 * n, 2 * n)!));
+        expect(nearest.toSet(), {0, 2});
+        final smooth = smoothMaskToDrawing(work, 2 * n, 2 * n)!;
+        final moves = steps(edgeOf(smooth));
+        expect(moves.toSet(), {0, 1});
+        for (var i = 0; i + 1 < moves.length; i++) {
+          expect(moves[i] + moves[i + 1], 1, reason: 'rows $i, ${i + 1}');
+        }
+        // Close to the nearest-neighbour area.
+        final area = smooth.mask.area,
+            plain = maskToDrawing(work, 2 * n, 2 * n)!;
+        expect(
+            (area - plain.mask.area).abs(), lessThan(plain.mask.area * 0.01));
+      });
+
+      test('a 45° edge at the review\'s usual scale moves 1 px per row', () {
+        // 1400 px drawings are edited at 1024 px.
+        const drawing = 137;
+        final work = edge(1);
+        expect(steps(edgeOf(maskToDrawing(work, drawing, drawing)!)).toSet(),
+            containsAll([0, 2]));
+        expect(
+            steps(edgeOf(smoothMaskToDrawing(work, drawing, drawing)!)).toSet(),
+            {1});
+      });
+
+      test('the sprite alpha is soft only on the edge band', () {
+        final drawing = cv
+            .imencode(
+                '.png',
+                cv.Mat.fromScalar(
+                    2 * n, 2 * n, cv.MatType.CV_8UC3, cv.Scalar.all(200)))
+            .$2;
+        final cut = cutOutSync(drawing, [edge(0.5)]).single!;
+        final mask = readMaskSync(cut.maskPng);
+        final alpha =
+            cv.split(cv.imdecode(cut.spritePng, cv.IMREAD_UNCHANGED))[3].data;
+        var soft = 0;
+        for (var y = 0; y < mask.height; y++) {
+          for (var x = 0; x < mask.width; x++) {
+            final a = alpha[y * mask.width + x];
+            // The edge band: pixels with both inside and outside within 2 px (outside the box
+            // counts as outside).
+            var inside = false, outside = false;
+            for (var dy = -2; dy <= 2; dy++) {
+              for (var dx = -2; dx <= 2; dx++) {
+                if (mask.isSet(x + dx, y + dy)) {
+                  inside = true;
+                } else {
+                  outside = true;
+                }
+              }
+            }
+            if (mask.isSet(x, y)) {
+              // Opaque inside: thin lines don't fade.
+              expect(a, 255, reason: '($x, $y)');
+            } else if (a > 0 && a < 255) {
+              soft++;
+              expect(inside && outside, isTrue, reason: '($x, $y): $a');
+            } else if (!(inside && outside)) {
+              expect(a, mask.isSet(x, y) ? 255 : 0, reason: '($x, $y)');
+            }
+          }
+        }
+        expect(soft, greaterThan(2 * n));
+      });
+
+      test('thin parts and loose pixels survive the smoothing', () {
+        // A body with a 1 px arm, and a loose pixel.
+        final figure = rect(n, n, 20, 20, 40, 50)
+            .union(rect(n, n, 40, 30, 70, 31))
+            .union(rect(n, n, 80, 80, 81, 81));
+        for (final size in [2 * n, 137]) {
+          final s = size / n;
+          final cut = smoothMaskToDrawing(figure, size, size)!;
+          bool setAt(double x, double y) => cut.mask.isSet(
+              ((x + 0.5) * s).floor() - cut.box.x,
+              ((y + 0.5) * s).floor() - cut.box.y);
+          for (var x = 41; x < 70; x += 4) {
+            expect(setAt(x.toDouble(), 30), isTrue,
+                reason: 'arm at $x ($size)');
+          }
+          expect(setAt(80, 80), isTrue, reason: 'loose pixel ($size)');
+          expect(setAt(30, 35), isTrue, reason: 'body ($size)');
+        }
+        expect(
+            smoothMaskToDrawing(rect(n, n, 50, 50, 51, 51), 2 * n, 2 * n)!.box,
+            PixelBox(x: 100, y: 100, width: 2, height: 2));
+        expect(smoothMaskToDrawing(Mask.empty(n, n), 2 * n, 2 * n), isNull);
+      });
     });
 
     test('readMask refuses unreadable bytes', () {

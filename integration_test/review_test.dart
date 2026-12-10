@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -12,6 +13,7 @@ import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/domain/mask_ops.dart';
 import 'package:kritzel_theater/features/drawings/domain/review.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/presentation/review_controller.dart';
@@ -27,7 +29,9 @@ import 'fixtures/real_photos.dart';
 /// parts are merged back, roles are set and saved, and "My drawings" opens the saved figures
 /// again. (b) The owner's real cat photo: scanned (turned upright), the cat is cut off the
 /// ground scribble it merged with, marked as actor, the ground as background element, saved.
-/// Screenshots `review-tools-<locale>` and `review-roles-<locale>`.
+/// (c) An erase keeps the erased part as a new figure, which is merged back; leaving with
+/// unsaved changes asks, and "Discard" saves nothing. Screenshots `review-tools-<locale>` and
+/// `review-roles-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -268,6 +272,74 @@ void main() {
           FigureKind.character);
     });
   }
+
+  testWidgets(
+      'an erased part becomes a figure, is merged back; leaving asks first',
+      (tester) async {
+    final photo = (await tester.runAsync(() async {
+      final sheet =
+          (await touchingSheets(count: 1, width: 1000, height: 714)).first;
+      return (await syntheticPhoto(sheet: sheet.png)).jpeg;
+    }))!;
+    final library = await startApp(tester, const Locale('en'), [photo]);
+    await scanIntoReview(tester);
+
+    var session = controllerOf(tester).session!;
+    final count = session.figures.length;
+    final target = session.figures.first; // the largest
+    final area = target.area;
+    await selectOnly(tester, target);
+
+    // Erase with the big brush from the figure's middle out past its right edge.
+    await tapKey(tester, 'tool-brushErase');
+    await tapKey(tester, 'brush-large');
+    final (x, y) = inside(target);
+    final box = target.mask.bounds!;
+    final right = math.min(
+        controllerOf(tester).image!.width - 1.0, box.x + box.width + 10.0);
+    final gesture = await tester.startGesture(at(tester, x, y));
+    for (var i = 1; i <= 10; i++) {
+      await gesture.moveTo(at(tester, x + (right - x) * i / 10, y));
+      await tester.pump();
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    final controller = controllerOf(tester);
+    session = controller.session!;
+    expect(controller.note, ReviewNote.keptParts);
+    final kept = controller.keptParts;
+    expect(kept, greaterThanOrEqualTo(1));
+    expect(find.byKey(const ValueKey('reviewHint')), findsOneWidget);
+    expect(session.figures, hasLength(count + kept));
+    expect(session.selected, {target.key});
+    final part = session.figures.firstWhere(
+        (f) => f.key != target.key && f.mask.overlap(target.mask) == f.area);
+    expect(part.kindSuggested, isTrue);
+
+    // Merge the part back into the figure.
+    await tapKey(tester, 'tool-select');
+    final (px, py) = inside(part);
+    await tester.tapAt(at(tester, px, py));
+    await tester.pumpAndSettle();
+    expect(controllerOf(tester).session!.selected, {target.key, part.key});
+    await tapKey(tester, 'reviewMerge');
+    session = controllerOf(tester).session!;
+    expect(session.figures, hasLength(count + kept - 1));
+    final merged = session.figure(target.key)!;
+    expect(merged.mask.isSet(px.toInt(), py.toInt()), isTrue);
+    expect(merged.area, greaterThan(area * 0.9));
+
+    // Leaving with unsaved changes asks; "Discard" closes and saves nothing.
+    expect(controllerOf(tester).isDirty, isTrue);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('reviewLeaveDialog')), findsOneWidget);
+    await tapKey(tester, 'reviewLeaveDiscard');
+    await settle(tester);
+    expect(find.byType(FigureReviewScreen), findsNothing);
+    final drawing = (await library.drawings()).single;
+    expect(await library.figures(drawing: drawing.id), isEmpty);
+  });
 
   testWidgets('real cat photo: cut the cat off the ground, set roles, save',
       (tester) async {
