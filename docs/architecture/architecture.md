@@ -162,6 +162,7 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 - [ADR-0010](adr/0010-lines-as-audio-clips.md): lines play as audio clips with a known duration when one exists (clip port + one playback adapter), TTS otherwise.
 - [ADR-0011](adr/0011-figures-with-suggested-roles.md): every cut-out is a figure; `drawings` keeps a suggested role (actor, prop, background element) and `speaks` as figure data and AI input; the story's script alone decides who acts.
 - [ADR-0012](adr/0012-figure-orientation.md): a figure's orientation is a view (side, top, front, none) and a heading in degrees, owned by `drawings`; the theater learns it through `TheaterImages` and mirrors, rotates or keeps a figure by view; the script's `Facing` means the look on stage.
+- [ADR-0013](adr/0013-saved-backdrops.md): a saved backdrop is a recipe (paper or drawing base with per-figure keep or remove, placed figures with stable ids) plus a flattened 16:9 image the stage plays, owned by `drawings`; scenery layouts migrate into it; parts can later stay live layers instead of being flattened.
 
 ## 11. Risks and technical debt
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask
@@ -195,7 +196,8 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 | Orientation | How a figure is drawn: a view (from the side, from above, from the front, no direction) and, for side and top views, the heading in degrees it points at (`drawings`, ADR-0012); the theater mirrors, rotates or keeps a figure by view. |
 | Suggested role | What the family (later the AI scan) marks a figure as: actor, prop or background element, plus whether an actor speaks; sorts, pre-selects and is input for the AI, but never limits use (`drawings`, ADR-0011). |
 | Cast member / role | A part in one story, played by any figure; refers to it by id. Being in the cast is what makes a figure act (`story_script`). |
-| Backdrop | The static background of a scene: a whole scanned drawing or a canvas (paper, color or gradient, optionally with placed figures) (`story_script`). |
+| Backdrop | The static background of a scene: a whole scanned drawing or a canvas (paper, color or gradient, optionally with placed figures) (`story_script`); the library's backdrops are played as an image (a drawing or a saved backdrop's flat image). |
+| Saved backdrop | A backdrop the family made and kept: a recipe (a paper fill, or a drawing with chosen figures painted out, plus placed figures) and a flattened image the stage plays (`drawings`, ADR-0013). |
 | Scene transition | How a scene is entered: cut, fade, curtain or pan; in a pan, roles in both scenes glide to their new places (`story_script`). |
 | Travel | Optional opening of a scene: a repeating tile scrolls for a number of screens and stops on the scene's backdrop (`story_script`). |
 | Narrator | The voice telling the story; not a cast member. |
