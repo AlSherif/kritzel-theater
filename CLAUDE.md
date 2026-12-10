@@ -45,11 +45,10 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Batches:** current batch **M2.5 "Figure model & library"** (approved by the owner 2026-12-10, revision 1 of each plan),
-  in order: `docs/plans/speaker-cues.md` → `review-removed-parts.md` → `segmentation-refinement.md` →
-  `figure-roles.md` → `figure-orientation.md` → `saved-backdrops.md` → `tags-and-library-views.md` →
-  `local-metadata.md`; the last closes on a local `docs/close-m2.5-batch` branch. The M2 batch (approved 2026-12-08:
-  demo-drawings → drawing-library →
+- **Batches:** no batch is running. The M2.5 batch "Figure model & library" (approved by the owner 2026-12-10, revision 1
+  of each plan: speaker-cues → review-removed-parts → segmentation-refinement → figure-roles → figure-orientation →
+  saved-backdrops → tags-and-library-views → local-metadata) is done, merged as PRs #32, #33, #34, #35, #37, #39, #42
+  and #43; the M2 batch (approved 2026-12-08: demo-drawings → drawing-library →
   theater-hardening → drawing-capture → voice-quality → figure-segmentation → figure-review → backdrops-and-preview)
   is done, merged as PRs #9, #11, #12, #13, #18, #21, #22 and #23; the M1 batch (platform-ci → timeline-runner →
   flame-player → player-scenery) is done, merged as PRs #3–#6. **To resume after an interruption:** the first plan in the current batch whose
