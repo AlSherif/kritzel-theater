@@ -171,3 +171,17 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
 - Local gates on 0c-head: build_runner current, format, analyze, boundaries, SPDX, licences, `flutter test` 709 passed. Intent: first push `git push -u origin feat/figure-orientation` (carries the 2 figure-roles close-out notes commits), then open the PR to `main`.
 - Pushed ef080d8 (upstream set). Intent: open the PR `feat: orient figures by view and heading (ADR-0012)` to main.
 - PR #37 opened: https://github.com/AlSherif/kritzel-theater/pull/37 (head ef080d8). CI runs: CI 48568413517, Platform 48568413461, CLA 48568413706. `/code-review` medium on origin/main...feat/figure-orientation started in the background; next: fix confirmed findings, push, wait for green, merge.
+- `/code-review` medium (5 findings, unverified at that level) checked and handled:
+  1. *important, confirmed:* a flipped top-view figure kept the flip's mirror on its next move, so it moved
+     backwards → `walkTo` for top views drops the mirror; test added.
+  2. *important, confirmed:* a top-view figure's `facing` went stale after a move (flip worked from the old look)
+     → the look follows the move's horizontal direction; same test.
+  3. *nit, partly confirmed:* top views in the original setup and auto-arrange point right, not as drawn. That is
+     the binding display rule and already in ADR-0012 + a TASKS follow-up; doc comments in `stage_layout.dart`
+     made explicit.
+  4. *nit, confirmed:* the composer drew a turned top-view item outside its border and touch area → the item turns
+     about its centre inside its turned bounds (drags stay unturned); widget test added.
+  5. *nit, not a format change:* the meaning of `Facing` changed without a storage version bump. Deliberate per the
+     approved ADR-0012 (no stored stories exist yet); the exemption is now in `Facing`'s Dart doc as well.
+  Gates rerun: format, analyze, boundaries, SPDX, `flutter test` 711 passed. Intent: push the fixes to
+  `feat/figure-orientation` (PR #37).
