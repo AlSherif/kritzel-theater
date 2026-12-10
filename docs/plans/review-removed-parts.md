@@ -93,3 +93,9 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
   `isDirty` compares the history's current state with the saved one by identity instead of an index (survives the
   50-step trim; same meaning). The leave dialog's "Save" saves and closes the review even with more drawings ahead
   (leaving means leaving); "Cancel" reuses the shared `cancel` string.
+- Smooth edges (commit after a9fd22e): done. Deviation: linear interpolation + threshold alone reproduces the stair
+  steps at whole scales (measured: slope 1:2 at 2× still moves 2 px every 4 rows), so the scaled mask is smoothed with
+  a Gaussian of σ = 0.7 working pixels (only when scaled up) before the 128 threshold; a figure too thin to survive
+  falls back to the nearest-neighbour scaling so it is never dropped on save. The check uses an edge of slope 1:2 at
+  2× (an exact 45° edge at exactly 2× puts the ideal contour through pixel centres, a tie any rounding decides) plus a
+  45° edge at the usual 1400/1024 scale. Sprite alpha: σ 0.7 px with a transparent border; `FigureCut` doc updated.
