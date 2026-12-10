@@ -268,6 +268,49 @@ Future<SyntheticSheet> manyFiguresSheet(int count,
   ]);
 }
 
+/// A large filled figure that runs off three sheet borders (a figure filling the page, to be
+/// kept) next to a small separate figure.
+Future<SyntheticSheet> pageFillingFigureSheet(
+        {int width = 1400, int height = 1000}) =>
+    renderSheet('page-filling', width, height, [
+      SheetItem('big', (canvas) {
+        Crayon(canvas, seed: 3).shape(
+            _polygon([
+              (-20, height * 0.25),
+              (width * 0.45, height * 0.15),
+              (width * 0.62, height * 0.5),
+              (width * 0.5, height + 20.0),
+              (-20, height + 20.0),
+            ]),
+            const ui.Color(0xFF43A047),
+            const ui.Color(0xFF3A2A1E));
+      }),
+      SheetItem('small', (canvas) {
+        Crayon(canvas, seed: 4).shape(_circle(width * 0.82, height * 0.4, 90),
+            const ui.Color(0xFFE53935), const ui.Color(0xFF3A2A1E));
+      }),
+    ]);
+
+/// A dark band along three sheet borders (the table or a drawn frame, to be dropped) around a
+/// small figure.
+Future<SyntheticSheet> borderFrameSheet(
+        {int width = 1400, int height = 1000}) =>
+    renderSheet('border-frame', width, height, [
+      SheetItem('frame', (canvas) {
+        final band = width * 0.025;
+        final paint = ui.Paint()..color = const ui.Color(0xFF4E3B2A);
+        canvas
+          ..drawRect(ui.Rect.fromLTWH(0, 0, band, height.toDouble()), paint)
+          ..drawRect(ui.Rect.fromLTWH(0, 0, width.toDouble(), band), paint)
+          ..drawRect(ui.Rect.fromLTWH(width - band, 0, band, height.toDouble()),
+              paint);
+      }),
+      SheetItem('small', (canvas) {
+        Crayon(canvas, seed: 5).shape(_circle(width * 0.5, height * 0.55, 110),
+            const ui.Color(0xFF1E88E5), const ui.Color(0xFF3A2A1E));
+      }),
+    ]);
+
 /// Paints [items] in order on paper ([width] × [height]) and works out each one's visible mask.
 /// [noise] adds a stronger paper grain, speckle noise and a lighting gradient; without it the
 /// paper has its usual faint grain, and with [texture] false it is plain.

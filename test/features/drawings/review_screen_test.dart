@@ -80,6 +80,7 @@ Mask _decodeMask(Uint8List bytes) {
 class _FakeCutter implements FigureCutter {
   Mask? refined;
   final refinedInputs = <Mask>[];
+  final separated = <List<MaskPoint>>[];
 
   @override
   Future<ReviewImage> prepare(Uint8List drawing,
@@ -106,6 +107,24 @@ class _FakeCutter implements FigureCutter {
           else
             null,
       ];
+
+  @override
+  Future<List<Mask>> separate(
+      ReviewImage image, Mask figure, List<MaskPoint> seeds) async {
+    separated.add(seeds);
+    // Splits the figure at the middle between the first two seeds' x (one seed: at the seed).
+    final cut =
+        seeds.length >= 2 ? (seeds[0].x + seeds[1].x) / 2 : seeds[0].x + 1;
+    final left = Mask.empty(figure.width, figure.height),
+        right = Mask.empty(figure.width, figure.height);
+    for (var y = 0; y < figure.height; y++) {
+      for (var x = 0; x < figure.width; x++) {
+        if (!figure.isSet(x, y)) continue;
+        (x < cut ? left : right).pixels[y * figure.width + x] = 255;
+      }
+    }
+    return [left, right]..sort((a, b) => b.area.compareTo(a.area));
+  }
 
   @override
   Future<Mask> readMask(Uint8List maskPng) async => _decodeMask(maskPng);
@@ -313,6 +332,57 @@ void main() {
           find.text(
               'The app split this figure from a neighbour. Check the cut.'),
           findsOneWidget);
+    });
+
+    testWidgets('tap figures: numbered dots, then separate ($label)',
+        (tester) async {
+      await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
+      final controller = controllerOf(tester);
+      final session = controller.session!;
+      // Merge the pair into one figure first.
+      await tapImage(tester, 50, 75);
+      await tapImage(tester, 115, 75);
+      await tapTool(tester, 'reviewMerge');
+      expect(session.figures, hasLength(2));
+
+      await tapTool(tester, 'tool-tapFigures');
+      expect(controller.tool, ReviewTool.tapFigures);
+      expect(
+          find.textContaining('Tap each figure that is stuck'), findsOneWidget);
+      final separate = find.byKey(const ValueKey('reviewSeparate'));
+      // Disabled until a dot is placed.
+      await tapTool(tester, 'reviewSeparate');
+      expect(cutter.separated, isEmpty);
+      final big = tester.getSize(separate);
+      expect(big.width, greaterThanOrEqualTo(72));
+
+      await tapImage(tester, 50, 75);
+      await tapImage(tester, 115, 75);
+      expect(find.byKey(const ValueKey('seed-0')), findsOneWidget);
+      expect(find.text('2'), findsWidgets);
+      // A tap on a dot removes it; tap again to put it back.
+      await tapImage(tester, 115, 75);
+      expect(controller.seeds, hasLength(1));
+      expect(find.byKey(const ValueKey('seed-1')), findsNothing);
+      await tapImage(tester, 115, 75);
+      expect(controller.seeds, hasLength(2));
+
+      await tapTool(tester, 'reviewSeparate');
+      expect(cutter.separated, hasLength(1));
+      expect(session.figures, hasLength(3));
+      expect(session.selected, hasLength(2));
+      expect(controller.seeds, isEmpty);
+      expect(tester.takeException(), isNull);
+      controller.undo();
+      await tester.pumpAndSettle();
+      expect(session.figures, hasLength(2));
+
+      // Seeds on paper separate nothing and say so.
+      await tapImage(tester, 3, 3);
+      await tapImage(tester, 6, 140);
+      await tapTool(tester, 'reviewSeparate');
+      expect(find.textContaining('Nothing to separate'), findsOneWidget);
+      expect(session.figures, hasLength(2));
     });
 
     testWidgets(

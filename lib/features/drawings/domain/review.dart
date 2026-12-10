@@ -189,6 +189,9 @@ enum ReviewMiss {
   /// The cut line doesn't divide a figure.
   cutMissed,
 
+  /// "Tap figures": no figure holds two or more seeds, so nothing is separated.
+  seedsMissed,
+
   /// The edit left the mask as it was, or would leave it empty.
   noChange,
 }
@@ -335,27 +338,102 @@ final class ReviewSession {
     if (target == null) return ReviewMiss.cutMissed;
     final parts = target.mask.cutAlong(line);
     if (parts == null) return ReviewMiss.cutMissed;
-    final newFigures = [
-      for (final part in parts.skip(1))
-        ReviewFigure(
+    _selected = _replaceWithParts({target.key: parts});
+    return null;
+  }
+
+  /// "Tap figures": the seeds per figure key, for every figure holding at least [minSeeds].
+  /// A seed belongs to the figure a tap there selects ([figureAt]); one on paper within
+  /// [snapRadius] (working pixels, a finger's reach) of a figure goes to the nearest figure
+  /// pixel. Seeds on paper are left out. A seed alone in its figure counts too: it separates
+  /// the tapped part from the rest (`FigureCutter.separate`).
+  Map<int, List<MaskPoint>> seedsToSeparate(List<MaskPoint> seeds,
+      {double snapRadius = 0, int minSeeds = 1}) {
+    final byFigure = <int, List<MaskPoint>>{};
+    for (final seed in seeds) {
+      final snapped = _snapToFigure(seed, snapRadius);
+      if (snapped == null) continue;
+      final (figure, point) = snapped;
+      byFigure.putIfAbsent(figure.key, () => []).add(point);
+    }
+    return {
+      for (final MapEntry(:key, :value) in byFigure.entries)
+        if (value.length >= minSeeds) key: value,
+    };
+  }
+
+  /// The figure under [seed], or else the nearest figure pixel within [radius], with the point.
+  (ReviewFigure, MaskPoint)? _snapToFigure(MaskPoint seed, double radius) {
+    if (figures.isEmpty) return null;
+    final x = seed.x.floor(), y = seed.y.floor();
+    final width = figures.first.mask.width, height = figures.first.mask.height;
+    bool inside(int px, int py) =>
+        px >= 0 && py >= 0 && px < width && py < height;
+    if (inside(x, y)) {
+      if (figureAt(x, y) case final f?) return (f, seed);
+    }
+    final r = radius.floor();
+    (ReviewFigure, MaskPoint)? best;
+    var bestDistance = radius * radius;
+    for (var py = y - r; py <= y + r; py++) {
+      for (var px = x - r; px <= x + r; px++) {
+        if (!inside(px, py)) continue;
+        final d = ((px - x) * (px - x) + (py - y) * (py - y)).toDouble();
+        if (d > bestDistance) continue;
+        if (figureAt(px, py) case final f?) {
+          best = (f, (x: px + 0.5, y: py + 0.5));
+          bestDistance = d;
+        }
+      }
+    }
+    return best;
+  }
+
+  /// Replaces each figure in [parts] (by key) with its parts (from `FigureCutter.separate`),
+  /// like a cut: the largest part keeps the figure's role and library id, the others are new
+  /// figures with the same kind. One undo step; selects the parts. [ReviewMiss.seedsMissed] if
+  /// no figure is divided.
+  ReviewMiss? separate(Map<int, List<Mask>> parts) {
+    final divided = {
+      for (final MapEntry(:key, :value) in parts.entries)
+        if (value.length >= 2 && figure(key) != null)
+          key: [...value]..sort((a, b) => b.area.compareTo(a.area)),
+    };
+    if (divided.isEmpty) return ReviewMiss.seedsMissed;
+    _selected = _replaceWithParts(divided);
+    return null;
+  }
+
+  /// Commits [parts] (largest first per figure key) in place of their figures; returns the keys
+  /// of all parts.
+  Set<int> _replaceWithParts(Map<int, List<Mask>> parts) {
+    final added = <ReviewFigure>[];
+    final keys = <int>{};
+    for (final MapEntry(key: key, value: masks) in parts.entries) {
+      final target = figure(key)!;
+      keys.add(key);
+      for (final part in masks.skip(1)) {
+        final f = ReviewFigure(
           key: _nextKey++,
           mask: part,
           kind: target.kind,
           kindSuggested: target.kindSuggested,
           canSpeak: target.canSpeak,
           facing: target.facing,
-        ),
-    ];
+        );
+        added.add(f);
+        keys.add(f.key);
+      }
+    }
     _commit([
       for (final f in figures)
-        if (f.key == target.key)
-          f.copyWith(mask: parts.first, fromSplit: false)
+        if (parts[f.key] case final masks?)
+          f.copyWith(mask: masks.first, fromSplit: false)
         else
           f,
-      ...newFigures,
+      ...added,
     ]);
-    _selected = {target.key, for (final f in newFigures) f.key};
-    return null;
+    return keys;
   }
 
   ReviewFigure? _figureUnder(List<MaskPoint> line) {
