@@ -1,7 +1,7 @@
 ---
 type: Plan
 title: "Segmentation refinement on the real photos: seed taps, colour and stroke cues, paper finding, measurable criteria"
-description: The family taps each figure once and a marker watershed separates figures joined by scribbles; colour and stroke-width cues are tried and kept where they measurably help; paper finding handles a thin table strip; a large figure touching three borders is kept; the real-photo README's ideal and acceptable lines become measured pass criteria; ends with a manual owner check on a phone.
+description: The family taps each figure once and a marker watershed separates figures joined by scribbles; colour and stroke-width cues are tried and kept where they measurably help; paper finding handles a thin table strip; a large figure touching three borders is kept; the real-photo README's ideal and acceptable lines become measured pass criteria; ends with a manual owner check on a phone and a written re-evaluation of a tap-to-segment model for the owner's decision.
 tags: [plan, drawings, segmentation, opencv, review, m2.5]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T10:00:00Z }
 contract_version: 3
@@ -23,10 +23,11 @@ heuristics against real data, a new review tool, and pass criteria that later pl
 - **Outcome:** on the owner's six photos, every listed actor comes out as its own figure, automatically where the CV
   manages and otherwise after one tap per figure; the numbers are in the README and checked by tests.
 - **Acceptance:** the criteria in "Behavior" pass in host tests; the outline screenshots in CI show the result; the
-  owner tries the seed taps on a phone (manual, pending, not blocking the merge).
-- **Non-goals:** no learned segmenter (tap-to-segment with MobileSAM/EfficientSAM/SAM 2 tiny is an open owner
-  question, see the batch report; nothing of it is planned here), no AI boxes (M3), no new dependency, no change to
-  the stored data.
+  owner tries the seed taps on a phone (manual, pending, not blocking the merge); the tap-to-segment re-evaluation is
+  written and the owner's decision on it is listed as pending acceptance.
+- **Non-goals:** no learned segmenter in the code (tap-to-segment with MobileSAM/EfficientSAM/SAM 2 tiny: the owner
+  leans yes because of the guiding goal "Ease of Use", 2026-12-10, and decides after this plan; T6 prepares that
+  decision), no AI boxes (M3), no new dependency, no change to the stored data.
 
 ## Repository and architecture
 - `lib/features/drawings/data/opencv_segmenter.dart` (`segmentSync`: ink map, close, fill holes, components, border
@@ -109,7 +110,7 @@ Inside `drawings`; no new module dependency.
 | Separation method | marker watershed on the existing relief | reuses the tested split; GrabCut per seed is slower and needs a box per figure | FIRST_DRAFT "Owner feedback after the M2 batch", 0; planner |
 | Ground truth | approximate boxes + seed points, normalized to the sheet | masks by hand are too costly; boxes catch merges and big misses | planner |
 | Cues | kept only when measured to help | heuristics that don't help add risk | planner |
-| Tap-to-segment model | not planned | owner question (app size vs quality) | owner 2026-12-09 |
+| Tap-to-segment model | re-evaluated at the end of this plan, not built | owner leans yes ("Ease of Use"), decides with this plan's numbers | owner 2026-12-10 |
 | Manual check | phone, pending, not blocking | owner 2026-12-09 | owner |
 
 ## Tasks
@@ -137,10 +138,22 @@ Inside `drawings`; no new module dependency.
 - Docs: `docs/modules/drawings.md` (paper finding, pipeline steps, quality bar with the real-photo criteria, review
   tool), `docs/log.md`, `TASKS.md` (tick the M2.5 line and the four M2 lines; keep the tap-to-segment lines open).
 
-### T6 — Delivery
+### T6 — Tap-to-segment re-evaluation (owner decision)
+- `docs/evaluations/tap-to-segment.md` (new, `type: Evaluation`, in the style of `neural-voice.md`) and
+  `docs/evaluations/index.md`: per photo, what seed taps achieve now (ideal/acceptable, taps needed, fixes still
+  needed, from T1–T4) and where a learned tap-to-segment model would help (crossing lines, low-contrast pencil);
+  the candidates (MobileSAM, EfficientSAM, SAM 2 tiny via ONNX Runtime; Apple Vision instance masks on iOS 17+)
+  with the facts from their public model cards and licence files: code and weight licences, model size, runtime and
+  its native libraries, expected app-size increase, F-Droid consequences (prebuilt ONNX Runtime binaries versus a
+  build from source), bundling versus download (a download is a new network access and changes a hard rule); no
+  model is downloaded or run. Ends with a recommendation and the owner's options (build into M2.5 follow-up work,
+  M3, later, or no), measured against the guiding goal "Ease of Use".
+- `TASKS.md`: the tap-to-segment lines point to the evaluation.
+
+### T7 — Delivery
 Branch `feat/segmentation-refinement`. CLAUDE.md batch pipeline; close-out onto `feat/figure-roles`. The PR lists the
-measured numbers, known gaps and "owner: confirm the ground truth and the cat description, try the seed taps on a
-phone" as pending manual acceptance.
+measured numbers, known gaps, the re-evaluation's recommendation, and as pending manual acceptance: "owner: confirm
+the ground truth and the cat description, try the seed taps on a phone, decide on tap-to-segment".
 
 ## Verification
 - Host: `flutter test test/features/drawings` (real-photo criteria, synthetic bar, session and widget tests), then
@@ -150,8 +163,9 @@ phone" as pending manual acceptance.
 - Manual (owner, pending, not blocking): seed taps on the six drawings on a phone.
 
 ## Authority
-Edits to the paths in T1–T5 and adjacent tests, fixtures and l10n; writing straightened sheets to the scratch folder
-for annotation; the checks above. Agreed extensions (owner batch approval): **no dependency changes**; **external
-runs** and **VCS and remote** as in [speaker-cues](speaker-cues.md) for branch `feat/segmentation-refinement`;
+Edits to the paths in T1–T6 and adjacent tests, fixtures and l10n; writing straightened sheets to the scratch folder
+for annotation; the checks above. Agreed extensions (owner batch approval): **no dependency changes**; **remote
+reads for T6:** public model cards, licence files and documentation pages of the named candidates (read only, no
+downloads of models or binaries); **external runs** and **VCS and remote** as in [speaker-cues](speaker-cues.md) for branch `feat/segmentation-refinement`;
 **judgement** as in the CLAUDE.md batch pipeline. No force push, no push to `main`, no repo settings. Blocking
 questions: none.

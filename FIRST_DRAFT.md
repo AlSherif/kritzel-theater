@@ -12,6 +12,10 @@ User decisions:
 - Voices: **on-device TTS** first; **user-recorded lines** later as an option
 - Architecture: **app only + OpenRouter**, no own backend for now
 
+Guiding goal (owner, 2026-12-10): **Ease of Use.** Parent and kid get from a drawing to a show with as few and as
+simple steps as possible; when two options are close, the one that needs less effort from the family wins (e.g. a
+one-tap figure cut-out over manual mask editing).
+
 ## Key design decisions
 1. **No backend, no embedded key → "Connect OpenRouter" via OpenRouter's OAuth PKCE flow.** The parent signs in to
    their own OpenRouter account and the app receives a user API key, kept in `flutter_secure_storage`. That avoids
@@ -254,6 +258,9 @@ Owner decisions:
   iOS 17+) is evaluated first: app size (~40 MB model), speed, quality on kids' line drawings and the F-Droid build.
   Avoid models with non-commercial licences (e.g. EdgeSAM). Kids' drawings are mostly outlines, which classic CV handles
   well; the learned model mainly helps where lines cross.
+- **Tap-to-segment, owner (2026-12-10):** leans yes, because of the guiding goal "Ease of Use" (one tap per figure
+  instead of mask editing); re-evaluated with the measured results of plan `segmentation-refinement` (how far seed
+  taps get on the six real photos), then the owner decides app size versus quality.
 
 ### Voice quality (owner feedback, 2026-12-08): **PLANNED, in two stages**
 The voice is correct but sounds like a poor computer voice: the app only sets the language, so the platform uses its
@@ -265,10 +272,21 @@ default (on iOS usually a "compact" voice). Decisions (2026-12-08):
   sound on every device, offline, helps per-character voices; costs app size, a native build for F-Droid, and maybe a
   voice download. It is decided before the recorded-lines ADR in M4, since both shape how the theater plays audio.
 - Cloud voices are not pursued (cost per story, network, the story text would go to another provider).
-- **Stage 2 evaluated (2026-12-10), owner decision pending:** [evaluation](docs/evaluations/neural-voice.md). The
+- **Stage 2 evaluated (2026-12-10):** [evaluation](docs/evaluations/neural-voice.md). The
   runtime (sherpa-onnx, Apache-2.0) is fast and allowed, but there is no permissive German phonemizer (espeak-ng is GPL;
   the English lexicon drops unknown words such as kids' names) and Thorsten and most voices are fine-tuned from a
-  research-only voice. Recommendation: no own voice yet; play lines as audio clips from M4 on (draft ADR-0010).
+  research-only voice. Recommendation: no own voice yet; play lines as audio clips from M4 on (draft ADR-0010). The owner decided on
+  2026-12-10 (next bullet).
+- **Owner decisions on stage 2 (2026-12-10):** the owner listened: the Piper voice "Thorsten" sounds clearly better
+  than the premium system voices, is available at once without a manual download, and sounds the same on iOS and
+  Android. Decisions: a) playing lines as clips with a known duration (the ADR-0010 direction) is the prerequisite for
+  any neural voice and for recorded lines: yes; b) no GPL exception for espeak-ng; c) no voices derived from the
+  research-only lessac voice; instead a clean path: train Thorsten from scratch on its CC0 dataset. Next: the
+  evaluation "Clean German neural voice" (TASKS.md, Evaluations; before the M4 audio ADR): a permissively licensed
+  phonemizer for German and English including kids' names, the cost and effort of training Thorsten from scratch (the
+  owner approves the estimate before anything is booked), bundling versus download on demand (a download changes a
+  hard rule), and a wider search for other open TTS engines and models with permissive code, weight and dataset
+  licences (including Thorsten-Voice's own models). Until then the system voices stay.
 
 ### Owner feedback after the M2 batch (2026-12-09): **PLANNED, see TASKS.md**
 Tested on an iPhone and the Android emulator: premium voices, choosing figures and backdrops and playing work well;
@@ -297,6 +315,17 @@ Today's `left`/`right` maps to side view 180°/0°, so old data and scripts keep
 (later) metadata; whether a figure acts in a story is decided by the script alone. Today's kind
 (character/prop/scenery) becomes a *suggested role* (from the pre-sort or the AI), not a property that limits use.
 Changes who owns the role (from `drawings` to the story): an ADR with a migration.
+- **Owner decision (2026-12-10):** the suggested role stays figure data in `drawings` and the script decides use
+  (ADR-0011, plan `figure-roles`). The role marking matters mainly as *input*: is this figure an actor, a prop, part
+  of the background, or a *movable part of the background*? It is a prominent choice in the review, and the AI uses
+  it when writing. Example: a scenery with a castle as a fixed part of the backdrop (placed by the family or the AI);
+  the castle's gate is cut out as its own figure but still belongs to the castle, and so to the backdrop, and can be
+  animated. Prompt "A knight conquers the castle": the knight hits the gate, the gate wobbles and opens, the knight
+  walks in. This works like figure parts: a figure can be *part of* another figure or a backdrop (with an anchor and
+  a part label such as "gate"), and a saved backdrop can keep such parts as live layers instead of flattening them,
+  so a script can animate them (wobble, open by rotating, sliding or scaling, hide). Lower priority than the rest of
+  M2.5, but the M2.5 design must not block it: ADR-0011 and ADR-0013 carry the hooks; marking parts, the script steps
+  for parts and the AI using them are later tasks (TASKS.md, M6, next to "movable parts").
 
 **3. Backdrops as their own saved items.** a) From a drawing: the family marks per figure what is removed and what
 stays (today all actors are removed); b) from an existing backdrop plus more figures → a new backdrop. Backdrops are

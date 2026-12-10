@@ -1,7 +1,7 @@
 ---
 type: Plan
 title: "Everything cut out is a figure: the kind becomes a suggested role, the script decides who acts"
-description: ADR-0011 and its implementation - FigureKind and can-speak in drawings become a suggested role and a speech suggestion that no longer limit where a figure may be used; layouts, the composer and try on stage accept any figure; the story's script alone decides who acts; drift schema v2 with the first migration and migration tests; no story format change.
+description: ADR-0011 and its implementation - FigureKind and can-speak in drawings become a suggested role and a speech suggestion that no longer limit where a figure may be used; layouts, the composer and try on stage accept any figure; the role marking becomes a prominent input in the review (with a role check before saving), which the AI later writes from; the story's script alone decides who acts; hooks so a figure can later be a movable part of another figure or a backdrop; drift schema v2 with the first migration and migration tests; no story format change.
 tags: [plan, drawings, stories, figure-model, adr, migration, m2.5]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T10:00:00Z }
 contract_version: 3
@@ -15,7 +15,7 @@ baseline: df69b84
 Ticket: none. TASKS.md, M2.5: "ADR + plan: everything cut out is a figure". Owner request 2026-12-09 (FIRST_DRAFT.md,
 "Owner feedback after the M2 batch", item 2). Batch plan 4 of 8. Mode **detailed**: a persisted schema change with
 the first drift migration, a changed public interface of `drawings`, and a decision on where "role" lives
-(CLAUDE.md lists moving data ownership as a stop; settled by the owner, see Decisions).
+(CLAUDE.md lists moving data ownership as a stop; settled by the owner on 2026-12-10: no data moves, see Decisions).
 
 ## Outcome and scope
 - **Outcome:** every cut-out is a figure with a name, a suggested role (actor, prop, background element) and a speech
@@ -39,7 +39,7 @@ the first drift migration, a changed public interface of `drawings`, and a decis
 - `story_script`: `CastMember` (role in a story, refers to a figure by `FigureRef`) and `BackdropItem` already let a
   script use any figure in any part; the storage format v1 holds no kind.
 
-### Architecture decision (ADR-0011, binding once the owner confirms Q2)
+### Architecture decision (ADR-0011, binding; owner decision 2026-12-10)
 - **Who decides a figure's use in a story:** the story's script, alone: being in the cast makes a figure act (and
   every role may speak); being a backdrop item or part of a backdrop drawing makes it scenery. `drawings` no longer
   restricts where a figure may be used.
@@ -48,6 +48,17 @@ the first drift migration, a changed public interface of `drawings`, and a decis
   for pre-sorting, pre-selection, the actor-free backdrop default, and later for the AI (M3 fills it, M4's LLM format
   receives it as figure metadata). No persisted data moves to `stories`; there is no story store yet, and a per-story
   role table would duplicate the cast.
+- **The role marking is input (owner, 2026-12-10):** what the family marks (actor, prop, background element) is what
+  the AI uses when writing (M3 pre-fills it, M4's LLM format reads it), so the review makes it a prominent, quick
+  choice, not a detail behind a panel.
+- **Hook for movable parts (design constraint, built later):** a figure will be able to be *part of* another figure
+  or of a saved backdrop, e.g. a castle's gate that belongs to the castle and so to the backdrop and opens when a
+  knight hits it (FIRST_DRAFT.md, owner decision 2026-12-10). The later model: `PartOf(parent: FigureId | BackdropId,
+  anchor: x/y in 0..1 of the parent's box, label: e.g. "gate")` in its own table added by a later migration, deleted
+  with either side (the part figure stays a figure). This plan must not block it: `SuggestedRole` is stored as text
+  and decoded through one mapping, so a fourth value ("movable part of the background") can be added; the review's
+  role choice is a row of tiles that can take a fourth; no rule assumes a figure is always standalone. Marking parts,
+  script steps for parts and the AI using part labels are TASKS.md lines in M6 next to "Movable parts".
 - **Formats:** storage format v1 and `.story`: unchanged (no kind in them). The M4 LLM format sends suggested role and
   `speaks` per figure as metadata and gets the cast back (recorded in the ADR as a constraint for M4). The M4 export
   bundle carries the figure's suggestion with its sprite.
@@ -69,8 +80,13 @@ the first drift migration, a changed public interface of `drawings`, and a decis
   commit's database class and v2 from the new one into `drift_schemas/drawings/`, generated schema helpers for tests
   (`dart run drift_dev make-migrations`, configured in `build.yaml`), and a migration test that opens a v1 database
   with rows of every kind and checks the upgraded rows. Later plans add their steps the same way.
-- **UI:** the roles panel heading reads "Role suggestion" with a one-line hint ("A story can still use it in any
-  part"); the three toggles and the "speaks" switch stay; the offline guess is still marked "guessed" until touched.
+- **UI, the role as a prominent input:** while one figure is selected, its three role tiles (actor, prop, background
+  element) are always visible without opening anything: in the side panel on tablets and in landscape (kept open), and
+  as a compact row of three big tiles above the tool row on phones in portrait; name, "speaks" and facing stay in the
+  panel or sheet. The heading reads "What is it in a story?" with a one-line hint ("Stories may still use it
+  differently"); the offline guess is marked "guessed" until touched. "Save" (or "Next") with figures whose role is
+  still only guessed first opens "Check the roles": every figure of the drawing as a thumbnail with its three tiles,
+  guessed ones marked; "All fine" saves, any tap changes the role. The overview is skipped when every role was chosen.
   The composer's picker shows every figure with filter chips: background elements (default on), things, actors.
   Try on stage offers every figure as cast (suggested actors first, then the rest), up to 4; the preview script makes
   a figure with `speaks` say hello and lets every other cast figure wiggle; an original setup's figures stay as today
@@ -102,15 +118,17 @@ No new module dependency; the level-1 diagram is unchanged. The data model on th
 ## Decisions
 | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- |
-| Where "role" lives | script decides use; `drawings` keeps only a suggestion | no duplicate of the cast; nothing moves between modules | isaqb-software-architect (planning), owner Q2 |
+| Where "role" lives | script decides use; `drawings` keeps only a suggestion | no duplicate of the cast; nothing moves between modules | isaqb-software-architect (planning), owner 2026-12-10 |
+| Role marking | a prominent input in the review, with a role check before saving | the AI writes from it (owner: "mainly input") | owner 2026-12-10 |
+| Movable parts | hook only (text-stored role, extensible tiles, no standalone assumption); feature later in M6 | lower priority, must not be blocked | owner 2026-12-10 |
 | Names | `SuggestedRole.actor/prop/scenery`, `speaks` | matches the UI words; "character" was never shown | planner |
 | Migration tooling | drift schema dumps + generated test helpers | first migration of the app; later plans reuse it | planner |
 | Try-on-stage cast | any figure, suggested actors first | the suggestion sorts, it doesn't limit | owner 2026-12-09 |
 
 ## Tasks
 ### T1 — ADR-0011
-- `docs/architecture/adr/0011-figures-with-suggested-roles.md` (status: accepted with the owner's batch approval and
-  answer to Q2), `docs/architecture/adr/index.md`, architecture §9 and §12 (glossary: Figure, Cast member / role).
+- `docs/architecture/adr/0011-figures-with-suggested-roles.md` (status: accepted with the owner's batch approval;
+  includes the role-as-input rule and the movable-parts hook with the castle example), `docs/architecture/adr/index.md`, architecture §9 and §12 (glossary: Figure, Cast member / role).
 
 ### T2 — Domain, schema v2 and migration
 - `lib/features/drawings/domain/figure.dart`, `drawing_library.dart` (doc comments, `figures({SuggestedRole? role})`),
@@ -121,12 +139,15 @@ No new module dependency; the level-1 diagram is unchanged. The data model on th
   drawings_migration_test.dart` (v1 → v2 data).
 
 ### T3 — UI and stories
-- `presentation/roles_panel.dart`, `library_screen.dart`, `backdrop_composer_screen.dart`, review files as needed;
+- `presentation/roles_panel.dart`, `review_screen.dart` (role row, "Check the roles" overview), `library_screen.dart`,
+  `backdrop_composer_screen.dart`, review files as needed;
   `lib/features/stories/presentation/try_on_stage_screen.dart`, `preview_backdrops.dart`,
   `stories/domain/stage_preview.dart` if needed; l10n. Widget tests at four sizes: composer filter chips and placing
-  a suggested actor in a layout; try on stage with a background element as cast; roles panel hint.
-- `integration_test/stage_preview_test.dart` and `review_test.dart`: adapt keys and labels; the stage preview test
-  casts one background element.
+  a suggested actor in a layout; try on stage with a background element as cast; roles panel hint; role tiles visible
+  for a selected figure without opening the panel; "Check the roles" appears with guessed roles, is skipped when all
+  were chosen, and saves on "All fine".
+- `integration_test/stage_preview_test.dart` and `review_test.dart`: adapt keys and labels and pass the role check;
+  the stage preview test casts one background element; screenshot `role-check-<locale>`.
 
 ### T4 — Docs
 - `docs/modules/drawings.md` (library rules, data model, roles panel, composer), `docs/modules/stories.md` (try on
@@ -147,5 +168,4 @@ Edits to the paths in T1–T4, adjacent tests and generated files (`*.g.dart`, s
 above. Agreed extensions (owner batch approval): **no dependency changes** (drift_dev is already a dev dependency);
 **external runs** and **VCS and remote** as in [speaker-cues](speaker-cues.md) for branch `feat/figure-roles`;
 **judgement** as in the CLAUDE.md batch pipeline. No force push, no push to `main`, no repo settings. Blocking
-questions: Q2 in the batch report (owner); the plan is written for its recommended answer and must be revised if the
-owner picks another.
+questions: none.

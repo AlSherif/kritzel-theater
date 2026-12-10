@@ -21,7 +21,7 @@ Owner request 2026-12-09 (FIRST_DRAFT.md, "Owner feedback after the M2 batch", i
 - **Outcome:** a parent or kid tags figures and backdrops ("knights", "Oma's visit") and switches the library between
   a flat list, grouped by source drawing, and grouped by tag.
 - **Acceptance:** tests below; `checks` and `platform` green; screenshots of both groupings.
-- **Non-goals:** no view by story yet (Q4: there are no saved stories before the M4 story store; the view comes with
+- **Non-goals:** no view by story yet (owner, 2026-12-10: there are no saved stories before the M4 story store; the view comes with
   it, through a port implemented by `stories` and wired in `lib/app`, because `drawings` must not depend on
   `stories`), no tags on drawings, no descriptive metadata (M3, plan [local-metadata](local-metadata.md) prepares its
   storage), no search box.
@@ -73,7 +73,7 @@ No new module dependency; the level-1 diagram is unchanged.
 | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- |
 | Hierarchy | a view, not storage | owner: grouping is a view | owner 2026-12-09 |
-| View by story | with the M4 story store (Q4) | no stories are saved before M4; a port and an empty view now would be dead code | planner, owner Q4 |
+| View by story | with the M4 story store | no stories are saved before M4; a port and an empty view now would be dead code | owner 2026-12-10 |
 | Storage | join tables per item type | simple queries, cascade on delete, no JSON parsing for grouping | planner |
 | Gate | none for tags | organising is not one of the gated actions (CLAUDE.md) | CLAUDE.md |
 
@@ -105,4 +105,4 @@ Branch `feat/tags-and-library-views`. CLAUDE.md batch pipeline; close-out onto `
 Edits to the paths in T1–T3, adjacent tests and generated files; the checks above. Agreed extensions (owner batch
 approval): **no dependency changes**; **external runs** and **VCS and remote** as in [speaker-cues](speaker-cues.md)
 for branch `feat/tags-and-library-views`; **judgement** as in the CLAUDE.md batch pipeline. No force push, no push to
-`main`, no repo settings. Blocking questions: none (Q4 has a default: defer the view by story).
+`main`, no repo settings. Blocking questions: none.
