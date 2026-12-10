@@ -1385,18 +1385,411 @@ class BackdropsCompanion extends UpdateCompanion<BackdropRow> {
   }
 }
 
+class $FigureTagsTable extends FigureTags
+    with TableInfo<$FigureTagsTable, FigureTagRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FigureTagsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _figureIdMeta =
+      const VerificationMeta('figureId');
+  @override
+  late final GeneratedColumn<String> figureId = GeneratedColumn<String>(
+      'figure_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES figures (id) ON DELETE CASCADE'));
+  static const VerificationMeta _tagMeta = const VerificationMeta('tag');
+  @override
+  late final GeneratedColumn<String> tag = GeneratedColumn<String>(
+      'tag', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [figureId, tag];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'figure_tags';
+  @override
+  VerificationContext validateIntegrity(Insertable<FigureTagRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('figure_id')) {
+      context.handle(_figureIdMeta,
+          figureId.isAcceptableOrUnknown(data['figure_id']!, _figureIdMeta));
+    } else if (isInserting) {
+      context.missing(_figureIdMeta);
+    }
+    if (data.containsKey('tag')) {
+      context.handle(
+          _tagMeta, tag.isAcceptableOrUnknown(data['tag']!, _tagMeta));
+    } else if (isInserting) {
+      context.missing(_tagMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {figureId, tag};
+  @override
+  FigureTagRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FigureTagRow(
+      figureId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}figure_id'])!,
+      tag: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tag'])!,
+    );
+  }
+
+  @override
+  $FigureTagsTable createAlias(String alias) {
+    return $FigureTagsTable(attachedDatabase, alias);
+  }
+}
+
+class FigureTagRow extends DataClass implements Insertable<FigureTagRow> {
+  final String figureId;
+  final String tag;
+  const FigureTagRow({required this.figureId, required this.tag});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['figure_id'] = Variable<String>(figureId);
+    map['tag'] = Variable<String>(tag);
+    return map;
+  }
+
+  FigureTagsCompanion toCompanion(bool nullToAbsent) {
+    return FigureTagsCompanion(
+      figureId: Value(figureId),
+      tag: Value(tag),
+    );
+  }
+
+  factory FigureTagRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FigureTagRow(
+      figureId: serializer.fromJson<String>(json['figureId']),
+      tag: serializer.fromJson<String>(json['tag']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'figureId': serializer.toJson<String>(figureId),
+      'tag': serializer.toJson<String>(tag),
+    };
+  }
+
+  FigureTagRow copyWith({String? figureId, String? tag}) => FigureTagRow(
+        figureId: figureId ?? this.figureId,
+        tag: tag ?? this.tag,
+      );
+  FigureTagRow copyWithCompanion(FigureTagsCompanion data) {
+    return FigureTagRow(
+      figureId: data.figureId.present ? data.figureId.value : this.figureId,
+      tag: data.tag.present ? data.tag.value : this.tag,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FigureTagRow(')
+          ..write('figureId: $figureId, ')
+          ..write('tag: $tag')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(figureId, tag);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FigureTagRow &&
+          other.figureId == this.figureId &&
+          other.tag == this.tag);
+}
+
+class FigureTagsCompanion extends UpdateCompanion<FigureTagRow> {
+  final Value<String> figureId;
+  final Value<String> tag;
+  final Value<int> rowid;
+  const FigureTagsCompanion({
+    this.figureId = const Value.absent(),
+    this.tag = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FigureTagsCompanion.insert({
+    required String figureId,
+    required String tag,
+    this.rowid = const Value.absent(),
+  })  : figureId = Value(figureId),
+        tag = Value(tag);
+  static Insertable<FigureTagRow> custom({
+    Expression<String>? figureId,
+    Expression<String>? tag,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (figureId != null) 'figure_id': figureId,
+      if (tag != null) 'tag': tag,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FigureTagsCompanion copyWith(
+      {Value<String>? figureId, Value<String>? tag, Value<int>? rowid}) {
+    return FigureTagsCompanion(
+      figureId: figureId ?? this.figureId,
+      tag: tag ?? this.tag,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (figureId.present) {
+      map['figure_id'] = Variable<String>(figureId.value);
+    }
+    if (tag.present) {
+      map['tag'] = Variable<String>(tag.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FigureTagsCompanion(')
+          ..write('figureId: $figureId, ')
+          ..write('tag: $tag, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BackdropTagsTable extends BackdropTags
+    with TableInfo<$BackdropTagsTable, BackdropTagRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BackdropTagsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _backdropIdMeta =
+      const VerificationMeta('backdropId');
+  @override
+  late final GeneratedColumn<String> backdropId = GeneratedColumn<String>(
+      'backdrop_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES backdrops (id) ON DELETE CASCADE'));
+  static const VerificationMeta _tagMeta = const VerificationMeta('tag');
+  @override
+  late final GeneratedColumn<String> tag = GeneratedColumn<String>(
+      'tag', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [backdropId, tag];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'backdrop_tags';
+  @override
+  VerificationContext validateIntegrity(Insertable<BackdropTagRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('backdrop_id')) {
+      context.handle(
+          _backdropIdMeta,
+          backdropId.isAcceptableOrUnknown(
+              data['backdrop_id']!, _backdropIdMeta));
+    } else if (isInserting) {
+      context.missing(_backdropIdMeta);
+    }
+    if (data.containsKey('tag')) {
+      context.handle(
+          _tagMeta, tag.isAcceptableOrUnknown(data['tag']!, _tagMeta));
+    } else if (isInserting) {
+      context.missing(_tagMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {backdropId, tag};
+  @override
+  BackdropTagRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BackdropTagRow(
+      backdropId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}backdrop_id'])!,
+      tag: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tag'])!,
+    );
+  }
+
+  @override
+  $BackdropTagsTable createAlias(String alias) {
+    return $BackdropTagsTable(attachedDatabase, alias);
+  }
+}
+
+class BackdropTagRow extends DataClass implements Insertable<BackdropTagRow> {
+  final String backdropId;
+  final String tag;
+  const BackdropTagRow({required this.backdropId, required this.tag});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['backdrop_id'] = Variable<String>(backdropId);
+    map['tag'] = Variable<String>(tag);
+    return map;
+  }
+
+  BackdropTagsCompanion toCompanion(bool nullToAbsent) {
+    return BackdropTagsCompanion(
+      backdropId: Value(backdropId),
+      tag: Value(tag),
+    );
+  }
+
+  factory BackdropTagRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BackdropTagRow(
+      backdropId: serializer.fromJson<String>(json['backdropId']),
+      tag: serializer.fromJson<String>(json['tag']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'backdropId': serializer.toJson<String>(backdropId),
+      'tag': serializer.toJson<String>(tag),
+    };
+  }
+
+  BackdropTagRow copyWith({String? backdropId, String? tag}) => BackdropTagRow(
+        backdropId: backdropId ?? this.backdropId,
+        tag: tag ?? this.tag,
+      );
+  BackdropTagRow copyWithCompanion(BackdropTagsCompanion data) {
+    return BackdropTagRow(
+      backdropId:
+          data.backdropId.present ? data.backdropId.value : this.backdropId,
+      tag: data.tag.present ? data.tag.value : this.tag,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BackdropTagRow(')
+          ..write('backdropId: $backdropId, ')
+          ..write('tag: $tag')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(backdropId, tag);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BackdropTagRow &&
+          other.backdropId == this.backdropId &&
+          other.tag == this.tag);
+}
+
+class BackdropTagsCompanion extends UpdateCompanion<BackdropTagRow> {
+  final Value<String> backdropId;
+  final Value<String> tag;
+  final Value<int> rowid;
+  const BackdropTagsCompanion({
+    this.backdropId = const Value.absent(),
+    this.tag = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BackdropTagsCompanion.insert({
+    required String backdropId,
+    required String tag,
+    this.rowid = const Value.absent(),
+  })  : backdropId = Value(backdropId),
+        tag = Value(tag);
+  static Insertable<BackdropTagRow> custom({
+    Expression<String>? backdropId,
+    Expression<String>? tag,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (backdropId != null) 'backdrop_id': backdropId,
+      if (tag != null) 'tag': tag,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BackdropTagsCompanion copyWith(
+      {Value<String>? backdropId, Value<String>? tag, Value<int>? rowid}) {
+    return BackdropTagsCompanion(
+      backdropId: backdropId ?? this.backdropId,
+      tag: tag ?? this.tag,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (backdropId.present) {
+      map['backdrop_id'] = Variable<String>(backdropId.value);
+    }
+    if (tag.present) {
+      map['tag'] = Variable<String>(tag.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BackdropTagsCompanion(')
+          ..write('backdropId: $backdropId, ')
+          ..write('tag: $tag, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$DrawingsDatabase extends GeneratedDatabase {
   _$DrawingsDatabase(QueryExecutor e) : super(e);
   $DrawingsDatabaseManager get managers => $DrawingsDatabaseManager(this);
   late final $DrawingsTable drawings = $DrawingsTable(this);
   late final $FiguresTable figures = $FiguresTable(this);
   late final $BackdropsTable backdrops = $BackdropsTable(this);
+  late final $FigureTagsTable figureTags = $FigureTagsTable(this);
+  late final $BackdropTagsTable backdropTags = $BackdropTagsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [drawings, figures, backdrops];
+      [drawings, figures, backdrops, figureTags, backdropTags];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
         [
@@ -1426,6 +1819,20 @@ abstract class _$DrawingsDatabase extends GeneratedDatabase {
                 limitUpdateKind: UpdateKind.delete),
             result: [
               TableUpdate('backdrops', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('figures',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('figure_tags', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('backdrops',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('backdrop_tags', kind: UpdateKind.delete),
             ],
           ),
         ],
@@ -1991,6 +2398,20 @@ final class $$FiguresTableReferences
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: [item]));
   }
+
+  static MultiTypedResultKey<$FigureTagsTable, List<FigureTagRow>>
+      _figureTagsRefsTable(_$DrawingsDatabase db) =>
+          MultiTypedResultKey.fromTable(db.figureTags,
+              aliasName: 'figures__id__figure_tags__figure_id');
+
+  $$FigureTagsTableProcessedTableManager get figureTagsRefs {
+    final manager = $$FigureTagsTableTableManager($_db, $_db.figureTags)
+        .filter((f) => f.figureId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_figureTagsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$FiguresTableFilterComposer
@@ -2053,6 +2474,27 @@ class $$FiguresTableFilterComposer
                   $removeJoinBuilderFromRootComposer,
             ));
     return composer;
+  }
+
+  Expression<bool> figureTagsRefs(
+      Expression<bool> Function($$FigureTagsTableFilterComposer f) f) {
+    final $$FigureTagsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.figureTags,
+        getReferencedColumn: (t) => t.figureId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$FigureTagsTableFilterComposer(
+              $db: $db,
+              $table: $db.figureTags,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
   }
 }
 
@@ -2181,6 +2623,27 @@ class $$FiguresTableAnnotationComposer
             ));
     return composer;
   }
+
+  Expression<T> figureTagsRefs<T extends Object>(
+      Expression<T> Function($$FigureTagsTableAnnotationComposer a) f) {
+    final $$FigureTagsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.figureTags,
+        getReferencedColumn: (t) => t.figureId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$FigureTagsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.figureTags,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
 }
 
 class $$FiguresTableTableManager extends RootTableManager<
@@ -2194,7 +2657,7 @@ class $$FiguresTableTableManager extends RootTableManager<
     $$FiguresTableUpdateCompanionBuilder,
     (FigureRow, $$FiguresTableReferences),
     FigureRow,
-    PrefetchHooks Function({bool drawingId})> {
+    PrefetchHooks Function({bool drawingId, bool figureTagsRefs})> {
   $$FiguresTableTableManager(_$DrawingsDatabase db, $FiguresTable table)
       : super(TableManagerState(
           db: db,
@@ -2271,10 +2734,10 @@ class $$FiguresTableTableManager extends RootTableManager<
                     $$FiguresTableReferences(db, table, e)
                   ))
               .toList(),
-          prefetchHooksCallback: ({drawingId = false}) {
+          prefetchHooksCallback: ({drawingId = false, figureTagsRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [],
+              explicitlyWatchedTables: [if (figureTagsRefs) db.figureTags],
               addJoins: <
                   T extends TableManagerState<
                       dynamic,
@@ -2302,7 +2765,20 @@ class $$FiguresTableTableManager extends RootTableManager<
                 return state;
               },
               getPrefetchedDataCallback: (items) async {
-                return [];
+                return [
+                  if (figureTagsRefs)
+                    await $_getPrefetchedDataByColumns<FigureRow, $FiguresTable,
+                            FigureTagRow, $FigureTagsTable>(
+                        currentTable: table,
+                        referencedTable:
+                            $$FiguresTableReferences._figureTagsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$FiguresTableReferences(db, table, p0)
+                                .figureTagsRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'figure_id',
+                        typedResults: items)
+                ];
               },
             );
           },
@@ -2320,7 +2796,7 @@ typedef $$FiguresTableProcessedTableManager = ProcessedTableManager<
     $$FiguresTableUpdateCompanionBuilder,
     (FigureRow, $$FiguresTableReferences),
     FigureRow,
-    PrefetchHooks Function({bool drawingId})>;
+    PrefetchHooks Function({bool drawingId, bool figureTagsRefs})>;
 typedef $$BackdropsTableCreateCompanionBuilder = BackdropsCompanion Function({
   required String id,
   Value<String?> name,
@@ -2374,6 +2850,20 @@ final class $$BackdropsTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static MultiTypedResultKey<$BackdropTagsTable, List<BackdropTagRow>>
+      _backdropTagsRefsTable(_$DrawingsDatabase db) =>
+          MultiTypedResultKey.fromTable(db.backdropTags,
+              aliasName: 'backdrops__id__backdrop_tags__backdrop_id');
+
+  $$BackdropTagsTableProcessedTableManager get backdropTagsRefs {
+    final manager = $$BackdropTagsTableTableManager($_db, $_db.backdropTags)
+        .filter((f) => f.backdropId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_backdropTagsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
   }
 }
 
@@ -2442,6 +2932,27 @@ class $$BackdropsTableFilterComposer
                   $removeJoinBuilderFromRootComposer,
             ));
     return composer;
+  }
+
+  Expression<bool> backdropTagsRefs(
+      Expression<bool> Function($$BackdropTagsTableFilterComposer f) f) {
+    final $$BackdropTagsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.backdropTags,
+        getReferencedColumn: (t) => t.backdropId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$BackdropTagsTableFilterComposer(
+              $db: $db,
+              $table: $db.backdropTags,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
   }
 }
 
@@ -2579,6 +3090,27 @@ class $$BackdropsTableAnnotationComposer
             ));
     return composer;
   }
+
+  Expression<T> backdropTagsRefs<T extends Object>(
+      Expression<T> Function($$BackdropTagsTableAnnotationComposer a) f) {
+    final $$BackdropTagsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.backdropTags,
+        getReferencedColumn: (t) => t.backdropId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$BackdropTagsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.backdropTags,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
 }
 
 class $$BackdropsTableTableManager extends RootTableManager<
@@ -2592,7 +3124,8 @@ class $$BackdropsTableTableManager extends RootTableManager<
     $$BackdropsTableUpdateCompanionBuilder,
     (BackdropRow, $$BackdropsTableReferences),
     BackdropRow,
-    PrefetchHooks Function({bool flatDrawingId, bool sourceDrawingId})> {
+    PrefetchHooks Function(
+        {bool flatDrawingId, bool sourceDrawingId, bool backdropTagsRefs})> {
   $$BackdropsTableTableManager(_$DrawingsDatabase db, $BackdropsTable table)
       : super(TableManagerState(
           db: db,
@@ -2654,10 +3187,12 @@ class $$BackdropsTableTableManager extends RootTableManager<
                   ))
               .toList(),
           prefetchHooksCallback: (
-              {flatDrawingId = false, sourceDrawingId = false}) {
+              {flatDrawingId = false,
+              sourceDrawingId = false,
+              backdropTagsRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [],
+              explicitlyWatchedTables: [if (backdropTagsRefs) db.backdropTags],
               addJoins: <
                   T extends TableManagerState<
                       dynamic,
@@ -2695,7 +3230,23 @@ class $$BackdropsTableTableManager extends RootTableManager<
                 return state;
               },
               getPrefetchedDataCallback: (items) async {
-                return [];
+                return [
+                  if (backdropTagsRefs)
+                    await $_getPrefetchedDataByColumns<
+                            BackdropRow,
+                            $BackdropsTable,
+                            BackdropTagRow,
+                            $BackdropTagsTable>(
+                        currentTable: table,
+                        referencedTable: $$BackdropsTableReferences
+                            ._backdropTagsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$BackdropsTableReferences(db, table, p0)
+                                .backdropTagsRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'backdrop_id',
+                        typedResults: items)
+                ];
               },
             );
           },
@@ -2713,7 +3264,465 @@ typedef $$BackdropsTableProcessedTableManager = ProcessedTableManager<
     $$BackdropsTableUpdateCompanionBuilder,
     (BackdropRow, $$BackdropsTableReferences),
     BackdropRow,
-    PrefetchHooks Function({bool flatDrawingId, bool sourceDrawingId})>;
+    PrefetchHooks Function(
+        {bool flatDrawingId, bool sourceDrawingId, bool backdropTagsRefs})>;
+typedef $$FigureTagsTableCreateCompanionBuilder = FigureTagsCompanion Function({
+  required String figureId,
+  required String tag,
+  Value<int> rowid,
+});
+typedef $$FigureTagsTableUpdateCompanionBuilder = FigureTagsCompanion Function({
+  Value<String> figureId,
+  Value<String> tag,
+  Value<int> rowid,
+});
+
+final class $$FigureTagsTableReferences
+    extends BaseReferences<_$DrawingsDatabase, $FigureTagsTable, FigureTagRow> {
+  $$FigureTagsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $FiguresTable _figureIdTable(_$DrawingsDatabase db) =>
+      db.figures.createAlias('figure_tags__figure_id__figures__id');
+
+  $$FiguresTableProcessedTableManager get figureId {
+    final $_column = $_itemColumn<String>('figure_id')!;
+
+    final manager = $$FiguresTableTableManager($_db, $_db.figures)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_figureIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$FigureTagsTableFilterComposer
+    extends Composer<_$DrawingsDatabase, $FigureTagsTable> {
+  $$FigureTagsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get tag => $composableBuilder(
+      column: $table.tag, builder: (column) => ColumnFilters(column));
+
+  $$FiguresTableFilterComposer get figureId {
+    final $$FiguresTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.figureId,
+        referencedTable: $db.figures,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$FiguresTableFilterComposer(
+              $db: $db,
+              $table: $db.figures,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$FigureTagsTableOrderingComposer
+    extends Composer<_$DrawingsDatabase, $FigureTagsTable> {
+  $$FigureTagsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get tag => $composableBuilder(
+      column: $table.tag, builder: (column) => ColumnOrderings(column));
+
+  $$FiguresTableOrderingComposer get figureId {
+    final $$FiguresTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.figureId,
+        referencedTable: $db.figures,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$FiguresTableOrderingComposer(
+              $db: $db,
+              $table: $db.figures,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$FigureTagsTableAnnotationComposer
+    extends Composer<_$DrawingsDatabase, $FigureTagsTable> {
+  $$FigureTagsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get tag =>
+      $composableBuilder(column: $table.tag, builder: (column) => column);
+
+  $$FiguresTableAnnotationComposer get figureId {
+    final $$FiguresTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.figureId,
+        referencedTable: $db.figures,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$FiguresTableAnnotationComposer(
+              $db: $db,
+              $table: $db.figures,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$FigureTagsTableTableManager extends RootTableManager<
+    _$DrawingsDatabase,
+    $FigureTagsTable,
+    FigureTagRow,
+    $$FigureTagsTableFilterComposer,
+    $$FigureTagsTableOrderingComposer,
+    $$FigureTagsTableAnnotationComposer,
+    $$FigureTagsTableCreateCompanionBuilder,
+    $$FigureTagsTableUpdateCompanionBuilder,
+    (FigureTagRow, $$FigureTagsTableReferences),
+    FigureTagRow,
+    PrefetchHooks Function({bool figureId})> {
+  $$FigureTagsTableTableManager(_$DrawingsDatabase db, $FigureTagsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FigureTagsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FigureTagsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FigureTagsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> figureId = const Value.absent(),
+            Value<String> tag = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              FigureTagsCompanion(
+            figureId: figureId,
+            tag: tag,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String figureId,
+            required String tag,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              FigureTagsCompanion.insert(
+            figureId: figureId,
+            tag: tag,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$FigureTagsTable, FigureTagRow>(table),
+                    $$FigureTagsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({figureId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (figureId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.figureId,
+                    referencedTable:
+                        $$FigureTagsTableReferences._figureIdTable(db),
+                    referencedColumn:
+                        $$FigureTagsTableReferences._figureIdTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$FigureTagsTableProcessedTableManager = ProcessedTableManager<
+    _$DrawingsDatabase,
+    $FigureTagsTable,
+    FigureTagRow,
+    $$FigureTagsTableFilterComposer,
+    $$FigureTagsTableOrderingComposer,
+    $$FigureTagsTableAnnotationComposer,
+    $$FigureTagsTableCreateCompanionBuilder,
+    $$FigureTagsTableUpdateCompanionBuilder,
+    (FigureTagRow, $$FigureTagsTableReferences),
+    FigureTagRow,
+    PrefetchHooks Function({bool figureId})>;
+typedef $$BackdropTagsTableCreateCompanionBuilder = BackdropTagsCompanion
+    Function({
+  required String backdropId,
+  required String tag,
+  Value<int> rowid,
+});
+typedef $$BackdropTagsTableUpdateCompanionBuilder = BackdropTagsCompanion
+    Function({
+  Value<String> backdropId,
+  Value<String> tag,
+  Value<int> rowid,
+});
+
+final class $$BackdropTagsTableReferences extends BaseReferences<
+    _$DrawingsDatabase, $BackdropTagsTable, BackdropTagRow> {
+  $$BackdropTagsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $BackdropsTable _backdropIdTable(_$DrawingsDatabase db) =>
+      db.backdrops.createAlias('backdrop_tags__backdrop_id__backdrops__id');
+
+  $$BackdropsTableProcessedTableManager get backdropId {
+    final $_column = $_itemColumn<String>('backdrop_id')!;
+
+    final manager = $$BackdropsTableTableManager($_db, $_db.backdrops)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_backdropIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$BackdropTagsTableFilterComposer
+    extends Composer<_$DrawingsDatabase, $BackdropTagsTable> {
+  $$BackdropTagsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get tag => $composableBuilder(
+      column: $table.tag, builder: (column) => ColumnFilters(column));
+
+  $$BackdropsTableFilterComposer get backdropId {
+    final $$BackdropsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.backdropId,
+        referencedTable: $db.backdrops,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$BackdropsTableFilterComposer(
+              $db: $db,
+              $table: $db.backdrops,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$BackdropTagsTableOrderingComposer
+    extends Composer<_$DrawingsDatabase, $BackdropTagsTable> {
+  $$BackdropTagsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get tag => $composableBuilder(
+      column: $table.tag, builder: (column) => ColumnOrderings(column));
+
+  $$BackdropsTableOrderingComposer get backdropId {
+    final $$BackdropsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.backdropId,
+        referencedTable: $db.backdrops,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$BackdropsTableOrderingComposer(
+              $db: $db,
+              $table: $db.backdrops,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$BackdropTagsTableAnnotationComposer
+    extends Composer<_$DrawingsDatabase, $BackdropTagsTable> {
+  $$BackdropTagsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get tag =>
+      $composableBuilder(column: $table.tag, builder: (column) => column);
+
+  $$BackdropsTableAnnotationComposer get backdropId {
+    final $$BackdropsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.backdropId,
+        referencedTable: $db.backdrops,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$BackdropsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.backdrops,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$BackdropTagsTableTableManager extends RootTableManager<
+    _$DrawingsDatabase,
+    $BackdropTagsTable,
+    BackdropTagRow,
+    $$BackdropTagsTableFilterComposer,
+    $$BackdropTagsTableOrderingComposer,
+    $$BackdropTagsTableAnnotationComposer,
+    $$BackdropTagsTableCreateCompanionBuilder,
+    $$BackdropTagsTableUpdateCompanionBuilder,
+    (BackdropTagRow, $$BackdropTagsTableReferences),
+    BackdropTagRow,
+    PrefetchHooks Function({bool backdropId})> {
+  $$BackdropTagsTableTableManager(
+      _$DrawingsDatabase db, $BackdropTagsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BackdropTagsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BackdropTagsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BackdropTagsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> backdropId = const Value.absent(),
+            Value<String> tag = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              BackdropTagsCompanion(
+            backdropId: backdropId,
+            tag: tag,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String backdropId,
+            required String tag,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              BackdropTagsCompanion.insert(
+            backdropId: backdropId,
+            tag: tag,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$BackdropTagsTable, BackdropTagRow>(table),
+                    $$BackdropTagsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({backdropId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (backdropId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.backdropId,
+                    referencedTable:
+                        $$BackdropTagsTableReferences._backdropIdTable(db),
+                    referencedColumn:
+                        $$BackdropTagsTableReferences._backdropIdTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$BackdropTagsTableProcessedTableManager = ProcessedTableManager<
+    _$DrawingsDatabase,
+    $BackdropTagsTable,
+    BackdropTagRow,
+    $$BackdropTagsTableFilterComposer,
+    $$BackdropTagsTableOrderingComposer,
+    $$BackdropTagsTableAnnotationComposer,
+    $$BackdropTagsTableCreateCompanionBuilder,
+    $$BackdropTagsTableUpdateCompanionBuilder,
+    (BackdropTagRow, $$BackdropTagsTableReferences),
+    BackdropTagRow,
+    PrefetchHooks Function({bool backdropId})>;
 
 class $DrawingsDatabaseManager {
   final _$DrawingsDatabase _db;
@@ -2724,4 +3733,8 @@ class $DrawingsDatabaseManager {
       $$FiguresTableTableManager(_db, _db.figures);
   $$BackdropsTableTableManager get backdrops =>
       $$BackdropsTableTableManager(_db, _db.backdrops);
+  $$FigureTagsTableTableManager get figureTags =>
+      $$FigureTagsTableTableManager(_db, _db.figureTags);
+  $$BackdropTagsTableTableManager get backdropTags =>
+      $$BackdropTagsTableTableManager(_db, _db.backdropTags);
 }
