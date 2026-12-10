@@ -172,3 +172,18 @@ questions: none.
 
 ## Review
 Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-0011 to ADR-0014 included).
+
+## Execution notes (nonbinding)
+- Start 2026-12-10 in worktree `kritzel-theater-next`, branch `feat/figure-roles` at 475653a (origin/main 3877797 + 3
+  segmentation-refinement close-out notes commits); clean tree, no pre-existing changes; no open nightly issue.
+  Baseline df69b84 → main adds speaker-cues, review-removed-parts, segmentation-refinement (review tool
+  `tapFigures`, `FigureCutter.separate`); nothing the plan relies on changed shape.
+- T1 done: ADR-0011 (accepted), ADR index, architecture §9 (also added the missing ADR-0010 line) and §12 glossary.
+- T2 done (548d431, together with the T3 production code): SuggestedRole/speaks, schema v2 + first migration, build.yaml make-migrations config (test_dir `test/features/`, so the migration test is `test/features/drawings/migration_test.dart`, not `drawings_migration_test.dart`: make-migrations recreates a missing `migration_test.dart` there and never overwrites it), `scripts/check_spdx.py` excludes the generated `*.steps.dart` and `test/**/generated/schema*.dart`. Widget tests for the UI still to fix (T3).
+- T3 done (0b36ef7): widget tests at four sizes (role tiles in view, panel hint, "Check the roles" shown/skipped/saves, composer role chips placing a suggested actor, try on stage casting a background element) and integration tests adapted (`role-check-<locale>` screenshot, stage preview casts the sheet's tree). Decision: the leave dialog's "Save" skips the role check (quick exit; roles stay as guessed). Local gates green: analyze, format, flutter test 654, boundaries, SPDX, licences, build_runner and make-migrations without diff. Integration tests not run locally (no device), CI.
+- T4 done (c95ffed): drawings and stories module pages, architecture §8 (database migrations), log, TASKS (ticked; M4 `ScriptAuthor` line notes the suggested roles); validator conformant (2 known warnings).
+- Intent: push `feat/figure-roles` to origin (first push, `-u`; carries the 3 segmentation-refinement close-out commits) and open one PR to `main`.
+- Pushed `feat/figure-roles` at 671147e (upstream origin/feat/figure-roles); PR #35 https://github.com/AlSherif/kritzel-theater/pull/35. Runs: CI 48528716512, Platform 48528716462 (CLA 48528716487 done). Next: /code-review medium, then merge after green checks.
+- /code-review medium (5 findings, all confirmed) fixed in 2005e5f: the leave dialog's "Save" now also shows "Check the roles" (reverses my earlier decision); try on stage leaves out figures painted into the chosen composed backdrop; compact tiles are icon over a one-line label (role row and role check; the check stacks tiles under the thumbnail below 420 dp; phone-landscape panel 300 dp); the hint moved to the phone role row (not the sheet); a "marked suggested" doc comment. Tests: leave-save passes the check, tile widths ≥ 80 dp, layout figures not offered. Gates green again (flutter test 655). Intent: push to origin/feat/figure-roles.
+- Pushed e98d131; PR #35 body updated. Runs: CI 48530246609, Platform 48530246805 (CLA 48530241758 done). The earlier runs 48528716512 (checks passed) and 48528716462 are for 671147e and are superseded.
+- Platform 48530246805 red: `stage_preview_test.dart` tapped the tree's cast tile on the layout that holds the tree (review fix 2 hides it). Fixed in bdf8e5c: the test asserts the tree isn't offered on that layout, casts it on the actor-free room and checks it wiggles in the played script. Format, analyze, SPDX and boundaries clean (no lib change since the 655-test run). Intent: push to origin/feat/figure-roles (carries d7f9bc2).

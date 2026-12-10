@@ -175,18 +175,28 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
         if (d.origin is WithoutActors) d
     ];
     bool hasActors(Drawing d) =>
-        data.figures.any((f) => f.drawing == d.id && f.kind.isActor);
-    final characters = [
-      for (final f in data.figures)
-        if (f.kind == FigureKind.character) f
-    ];
+        data.figures.any((f) => f.drawing == d.id && f.role.isActor);
     final inPlaceIds = {for (final f in _inPlace) FigureId(f.figure.id)};
     final byId = {for (final f in data.figures) f.id: f};
+    // Figures painted into a composed backdrop aren't offered again (they would show twice).
+    final inBackdrop = switch (_backdrop) {
+      LayoutStageBackdrop(:final layout) => {
+          for (final l in data.layouts)
+            if (l.id == layout)
+              for (final item in l.items) item.figure,
+        },
+      _ => const <FigureId>{},
+    };
+    bool offered(Figure f) =>
+        !inPlaceIds.contains(f.id) && !inBackdrop.contains(f.id);
+    // Any figure can be cast (ADR-0011); the suggestion only sorts: suggested actors first.
     final castChoices = [
       for (final id in inPlaceIds)
         if (byId[id] case final f?) f,
-      for (final f in characters)
-        if (!inPlaceIds.contains(f.id)) f,
+      for (final f in data.figures)
+        if (offered(f) && f.role == SuggestedRole.actor) f,
+      for (final f in data.figures)
+        if (offered(f) && f.role != SuggestedRole.actor) f,
     ];
 
     Widget choice(String key, StageBackdrop? backdrop, String label,
@@ -248,7 +258,7 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
         if (_resolving)
           const Center(child: CircularProgressIndicator())
         else if (castChoices.isEmpty)
-          Text(l10n.tryNoCharacters, key: const ValueKey('tryNoCharacters'))
+          Text(l10n.tryNoFigures, key: const ValueKey('tryNoFigures'))
         else
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final figure in castChoices)

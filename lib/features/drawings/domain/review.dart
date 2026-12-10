@@ -34,11 +34,11 @@ abstract final class PresortRules {
   static const propArea = 0.02;
 }
 
-/// The offline guess of a figure's kind from its size and position in a [drawingWidth] ×
+/// The offline guess of a figure's role from its size and position in a [drawingWidth] ×
 /// [drawingHeight] drawing (any scale): big, wide or ground-like → background element, small →
-/// prop, else actor. Marked "suggested" until the family touches it; AI suggestions replace it
+/// prop, else actor. Marked "guessed" until the family touches it; AI suggestions replace it
 /// in M3.
-FigureKind suggestKind({
+SuggestedRole suggestRole({
   required PixelBox box,
   required int area,
   required int drawingWidth,
@@ -49,12 +49,12 @@ FigureKind suggestKind({
   if (box.height > drawingHeight * PresortRules.sceneryHeight ||
       box.width > drawingWidth * PresortRules.sceneryWidth ||
       (touchesBottom && box.width >= drawingWidth * PresortRules.groundWidth)) {
-    return FigureKind.scenery;
+    return SuggestedRole.scenery;
   }
   if (area < drawingWidth * drawingHeight * PresortRules.propArea) {
-    return FigureKind.prop;
+    return SuggestedRole.prop;
   }
-  return FigureKind.character;
+  return SuggestedRole.actor;
 }
 
 /// One figure in the review: its mask over the whole drawing at working resolution and its
@@ -64,20 +64,20 @@ final class ReviewFigure {
     required this.key,
     this.savedId,
     required this.mask,
-    required this.kind,
-    this.kindSuggested = false,
-    this.canSpeak = true,
+    required this.role,
+    this.roleGuessed = false,
+    this.speaksChoice = true,
     this.name = '',
     this.facing = FigureFacing.right,
     this.fromSplit = false,
   });
 
-  /// A new figure with the pre-sorted kind ([suggestKind], marked suggested).
+  /// A new figure with the pre-sorted role ([suggestRole], marked guessed: [roleGuessed]).
   factory ReviewFigure.suggested(int key, Mask mask, {bool fromSplit = false}) {
     final box = mask.bounds;
-    final kind = box == null
-        ? FigureKind.character
-        : suggestKind(
+    final role = box == null
+        ? SuggestedRole.actor
+        : suggestRole(
             box: box,
             area: mask.area,
             drawingWidth: mask.width,
@@ -85,8 +85,8 @@ final class ReviewFigure {
     return ReviewFigure(
         key: key,
         mask: mask,
-        kind: kind,
-        kindSuggested: true,
+        role: role,
+        roleGuessed: true,
         fromSplit: fromSplit);
   }
 
@@ -101,13 +101,15 @@ final class ReviewFigure {
   /// [mask]'s area, computed once (taps and sorting use it often).
   late final int area = mask.area;
 
-  final FigureKind kind;
+  /// The suggested role; a story may still use the figure differently (ADR-0011).
+  final SuggestedRole role;
 
-  /// Whether [kind] is still the offline guess (the family hasn't chosen yet).
-  final bool kindSuggested;
+  /// Whether [role] is still the offline guess (the family hasn't chosen yet): marked
+  /// "guessed" in the review and listed in the role check before saving.
+  final bool roleGuessed;
 
-  /// The family's choice; it only counts for characters ([speaks]).
-  final bool canSpeak;
+  /// The family's choice whether it speaks; it only counts for actors ([speaks]).
+  final bool speaksChoice;
 
   /// As typed; normalized ([normalizeName]) on save.
   final String name;
@@ -117,14 +119,14 @@ final class ReviewFigure {
   /// Whether it came from an automatic split and wasn't edited since ("check the cut").
   final bool fromSplit;
 
-  /// Whether it can speak by the domain rule (characters only).
-  bool get speaks => normalizeCanSpeak(kind, canSpeak);
+  /// Whether it is suggested to speak, by the domain rule (actors only).
+  bool get speaks => normalizeSpeaks(role, speaksChoice);
 
   ReviewFigure copyWith({
     Mask? mask,
-    FigureKind? kind,
-    bool? kindSuggested,
-    bool? canSpeak,
+    SuggestedRole? role,
+    bool? roleGuessed,
+    bool? speaksChoice,
     String? name,
     FigureFacing? facing,
     bool? fromSplit,
@@ -133,9 +135,9 @@ final class ReviewFigure {
         key: key,
         savedId: savedId,
         mask: mask ?? this.mask,
-        kind: kind ?? this.kind,
-        kindSuggested: kindSuggested ?? this.kindSuggested,
-        canSpeak: canSpeak ?? this.canSpeak,
+        role: role ?? this.role,
+        roleGuessed: roleGuessed ?? this.roleGuessed,
+        speaksChoice: speaksChoice ?? this.speaksChoice,
         name: name ?? this.name,
         facing: facing ?? this.facing,
         fromSplit: fromSplit ?? this.fromSplit,
@@ -261,6 +263,10 @@ final class ReviewSession {
     return null;
   }
 
+  /// Whether some figure's role is still only the offline guess ([ReviewFigure.roleGuessed]):
+  /// saving first shows the role check.
+  bool get hasGuessedRoles => figures.any((f) => f.roleGuessed);
+
   /// The single selected figure, or null if none or several are selected.
   ReviewFigure? get selectedFigure =>
       _selected.length == 1 ? figure(_selected.single) : null;
@@ -332,7 +338,7 @@ final class ReviewSession {
 
   /// Cuts a figure along [line] ([MaskOps.cutAlong]): the selected one, or with no single
   /// selection the one the line covers most. The largest part keeps the figure's role and
-  /// library id; the others are new figures with the same kind. Selects the parts.
+  /// library id; the others are new figures with the same role. Selects the parts.
   ReviewMiss? cut(List<MaskPoint> line) {
     final target = selectedFigure ?? _figureUnder(line);
     if (target == null) return ReviewMiss.cutMissed;
@@ -391,7 +397,7 @@ final class ReviewSession {
 
   /// Replaces each figure in [parts] (by key) with its parts (from `FigureCutter.separate`),
   /// like a cut: the largest part keeps the figure's role and library id, the others are new
-  /// figures with the same kind. One undo step; selects the parts. [ReviewMiss.seedsMissed] if
+  /// figures with the same role. One undo step; selects the parts. [ReviewMiss.seedsMissed] if
   /// no figure is divided.
   ReviewMiss? separate(Map<int, List<Mask>> parts) {
     final divided = {
@@ -416,9 +422,9 @@ final class ReviewSession {
         final f = ReviewFigure(
           key: _nextKey++,
           mask: part,
-          kind: target.kind,
-          kindSuggested: target.kindSuggested,
-          canSpeak: target.canSpeak,
+          role: target.role,
+          roleGuessed: target.roleGuessed,
+          speaksChoice: target.speaksChoice,
           facing: target.facing,
         );
         added.add(f);
@@ -556,11 +562,11 @@ final class ReviewSession {
 
   // Roles.
 
-  void setKind(int key, FigureKind kind) =>
-      _role(key, (f) => f.copyWith(kind: kind, kindSuggested: false));
+  void setRole(int key, SuggestedRole role) =>
+      _role(key, (f) => f.copyWith(role: role, roleGuessed: false));
 
-  void setCanSpeak(int key, bool canSpeak) =>
-      _role(key, (f) => f.copyWith(canSpeak: canSpeak, kindSuggested: false));
+  void setSpeaks(int key, bool speaks) =>
+      _role(key, (f) => f.copyWith(speaksChoice: speaks, roleGuessed: false));
 
   void setFacing(int key, FigureFacing facing) =>
       _role(key, (f) => f.copyWith(facing: facing));
@@ -584,9 +590,9 @@ final class ReviewSession {
     final target = figure(key);
     if (target == null) return;
     final changed = change(target);
-    if (changed.kind == target.kind &&
-        changed.kindSuggested == target.kindSuggested &&
-        changed.canSpeak == target.canSpeak &&
+    if (changed.role == target.role &&
+        changed.roleGuessed == target.roleGuessed &&
+        changed.speaksChoice == target.speaksChoice &&
         changed.facing == target.facing) {
       return; // nothing changed: no undo step, still clean
     }
@@ -646,9 +652,9 @@ List<ReviewFigure> carryOver(
           key: fresh[i].key,
           savedId: old.savedId,
           mask: fresh[i].mask,
-          kind: old.kind,
-          kindSuggested: old.kindSuggested,
-          canSpeak: old.canSpeak,
+          role: old.role,
+          roleGuessed: old.roleGuessed,
+          speaksChoice: old.speaksChoice,
           name: old.name,
           facing: old.facing,
           fromSplit: fresh[i].fromSplit,
@@ -700,8 +706,8 @@ ReviewFigure reviewFigureFromSaved(
           sourceHeight: drawingHeight,
           width: width,
           height: height),
-      kind: figure.kind,
-      canSpeak: figure.kind == FigureKind.character ? figure.canSpeak : true,
+      role: figure.role,
+      speaksChoice: figure.role == SuggestedRole.actor ? figure.speaks : true,
       name: figure.name ?? '',
       facing: figure.facing,
     );

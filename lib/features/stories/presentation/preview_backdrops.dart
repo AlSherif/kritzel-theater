@@ -6,7 +6,7 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 import '../domain/stage_preview.dart';
 
 /// A backdrop picked in the library, resolved for the show: the scene backdrop plus the
-/// figures that start in place (an original setup's characters and props).
+/// figures that start in place (an original setup's suggested actors and props).
 typedef ResolvedBackdrop = ({Backdrop backdrop, List<ShowFigure> inPlace});
 
 /// The script facing that shows a figure drawn looking to [drawn] looking to [wanted] (the
@@ -42,14 +42,17 @@ CanvasBackdrop layoutBackdrop(
   );
 }
 
-/// The figure of the library as a show figure (entering unless [at] is given).
+/// The figure of the library as a show figure (entering unless [at] is given). Any figure may
+/// be cast (ADR-0011): an entering one always acts (says hello if it [Figure.speaks], else it
+/// wiggles); one in place of an original setup acts only if it is a suggested actor, so its
+/// props just stand and bounce along.
 ShowFigure showFigure(Figure figure,
         {StagePoint? at, double scale = 1.0, FigureFacing? facing}) =>
     ShowFigure(
       figure: FigureRef(figure.id.value),
       name: figure.name,
-      speaks: figure.canSpeak,
-      acts: figure.kind == FigureKind.character,
+      speaks: figure.speaks,
+      acts: at == null || figure.role == SuggestedRole.actor,
       at: at,
       scale: scale,
       facing: stageFacing(figure.facing, facing ?? figure.facing),
@@ -57,7 +60,7 @@ ShowFigure showFigure(Figure figure,
 
 /// Resolves [choice] with the library: a drawing becomes an image backdrop, a layout a
 /// canvas; an original setup becomes the drawing's actor-free version (made if needed; the
-/// drawing itself if it can't be made) with its characters and props in place. Null if what
+/// drawing itself if it can't be made) with its suggested actors and props in place. Null if what
 /// it names is gone.
 Future<ResolvedBackdrop?> resolveBackdrop(StageBackdrop choice,
     DrawingLibrary library, ActorFreeBackdrops actorFree) async {

@@ -4,22 +4,21 @@ import 'dart:typed_data';
 
 import 'ids.dart';
 
-/// What a figure is used as.
-enum FigureKind {
-  /// An actor: can be cast in a story, enter, move and (if [Figure.canSpeak]) speak.
-  character,
+/// What the family (later the AI scan) marks a figure as: a suggestion that sorts, pre-selects
+/// and is input for the AI. It never limits where a figure is used; the story's script alone
+/// decides who acts (ADR-0011). Stored as text through one mapping, so a value can be added.
+enum SuggestedRole {
+  /// An actor: suggested for a story's cast; may speak ([Figure.speaks]).
+  actor,
 
   /// A thing actors use or that appears in the action (a ball, a cake).
   prop,
 
-  /// A background element (a tree, a house): only placed in scenery layouts.
+  /// A background element (a tree, a house).
   scenery;
 
-  /// Whether a figure of this kind may be placed in a scenery layout.
-  bool get canBeScenery => this != character;
-
-  /// Whether a figure of this kind is painted out of its drawing for the actor-free backdrop
-  /// (characters and props; scenery stays part of the backdrop).
+  /// Whether a figure with this role is painted out of its drawing for the actor-free backdrop
+  /// (actors and props; background elements stay part of the backdrop).
   bool get isActor => this != scenery;
 }
 
@@ -41,10 +40,10 @@ String? normalizeName(String? name) {
   return String.fromCharCodes(runes.take(FigureLimits.maxNameLength)).trim();
 }
 
-/// The can-speak flag as stored: only characters can speak. A character without an explicit
-/// choice can speak.
-bool normalizeCanSpeak(FigureKind kind, bool? canSpeak) =>
-    kind == FigureKind.character && (canSpeak ?? true);
+/// The speech suggestion as stored: only a suggested actor speaks. An actor without an explicit
+/// choice speaks.
+bool normalizeSpeaks(SuggestedRole role, bool? speaks) =>
+    role == SuggestedRole.actor && (speaks ?? true);
 
 /// An axis-aligned box in a drawing's pixels.
 final class PixelBox {
@@ -88,31 +87,33 @@ final class PixelBox {
 
 /// A figure cut out of a drawing: its sprite and mask are stored next to it.
 final class Figure {
-  /// Normalizes [name] ([normalizeName]) and [canSpeak] ([normalizeCanSpeak]).
+  /// Normalizes [name] ([normalizeName]) and [speaks] ([normalizeSpeaks]).
   Figure({
     required this.id,
     required this.drawing,
-    required this.kind,
+    required this.role,
     String? name,
-    bool? canSpeak,
+    bool? speaks,
     this.facing = FigureFacing.right,
     required this.box,
     required this.createdAt,
   })  : name = normalizeName(name),
-        canSpeak = normalizeCanSpeak(kind, canSpeak);
+        speaks = normalizeSpeaks(role, speaks);
 
   final FigureId id;
 
   /// The drawing it was cut out of.
   final DrawingId drawing;
 
-  final FigureKind kind;
+  /// What it is suggested as in a story; a story may still use it differently.
+  final SuggestedRole role;
 
   /// The family's name for it, or null while unnamed.
   final String? name;
 
-  /// Whether it can speak in a story. Always false for props and scenery.
-  final bool canSpeak;
+  /// The suggestion that it talks in a story. Always false unless [role] is
+  /// [SuggestedRole.actor]; any cast member may still speak.
+  final bool speaks;
 
   final FigureFacing facing;
 
@@ -123,23 +124,22 @@ final class Figure {
 
   /// This figure with the given fields changed. A [name] of `''` clears the name; null keeps it.
   ///
-  /// Making a prop or scenery figure a character lets it speak unless [canSpeak] says otherwise
-  /// (like a new character); making it a prop or scenery clears [canSpeak].
+  /// Suggesting a prop or background element as an actor lets it speak unless [speaks] says
+  /// otherwise (like a new actor); suggesting it as a prop or background element clears [speaks].
   Figure withChanges({
-    FigureKind? kind,
+    SuggestedRole? role,
     String? name,
-    bool? canSpeak,
+    bool? speaks,
     FigureFacing? facing,
   }) {
-    final newKind = kind ?? this.kind;
-    final keptCanSpeak =
-        this.kind == FigureKind.character ? this.canSpeak : null;
+    final newRole = role ?? this.role;
+    final keptSpeaks = this.role == SuggestedRole.actor ? this.speaks : null;
     return Figure(
       id: id,
       drawing: drawing,
-      kind: newKind,
+      role: newRole,
       name: name ?? this.name,
-      canSpeak: canSpeak ?? keptCanSpeak,
+      speaks: speaks ?? keptSpeaks,
       facing: facing ?? this.facing,
       box: box,
       createdAt: createdAt,
@@ -154,9 +154,9 @@ final class FigureDraft {
     required this.spritePng,
     required this.maskPng,
     required this.box,
-    required this.kind,
+    required this.role,
     this.name,
-    this.canSpeak,
+    this.speaks,
     this.facing = FigureFacing.right,
   });
 
@@ -170,11 +170,11 @@ final class FigureDraft {
   final Uint8List maskPng;
 
   final PixelBox box;
-  final FigureKind kind;
+  final SuggestedRole role;
   final String? name;
 
-  /// Null: the default (characters can speak).
-  final bool? canSpeak;
+  /// Null: the default (a suggested actor speaks).
+  final bool? speaks;
 
   final FigureFacing facing;
 }

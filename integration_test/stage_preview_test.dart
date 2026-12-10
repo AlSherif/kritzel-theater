@@ -16,6 +16,7 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/presentation/review_controller.dart';
 import 'package:kritzel_theater/features/drawings/presentation/review_screen.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,7 +30,8 @@ import 'fixtures/real_photos.dart';
 /// elements (the rest too), the sheet's fox and owl actors and its tree a background element.
 /// Two backdrops are composed from different subsets, the room gets an actor-free version, the
 /// room is opened as a scene with the fox added from the sheet, and each backdrop is tried on
-/// stage until the show ends. Screenshots `composer-en`, `actors-removed-en`,
+/// stage until the show ends; the tree isn't offered on the layout it is painted into, and on
+/// the actor-free room it plays along and wiggles, since any figure can be cast (ADR-0011). Screenshots `composer-en`, `actors-removed-en`,
 /// `original-setup-en`, `try-on-stage-en`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -67,10 +69,22 @@ void main() {
       .state<FigureReviewScreenState>(find.byType(FigureReviewScreen))
       .controller;
 
-  /// Plays the show on the theater screen to its end (never pumpAndSettle while it runs).
-  Future<void> playToEnd(WidgetTester tester) async {
+  /// Plays the show on the theater screen to its end (never pumpAndSettle while it runs);
+  /// [check] reads the played script once the theater is open.
+  Future<void> playToEnd(WidgetTester tester,
+      {void Function(StoryScript script)? check}) async {
     await tester.tap(find.byKey(const ValueKey('tryPlay')));
     final clock = Stopwatch()..start();
+    if (check != null) {
+      while (!shows(find.byType(TheaterScreen))) {
+        if (clock.elapsed > const Duration(seconds: 30)) fail('no theater');
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      check(tester
+          .widget<TheaterScreen>(find.byType(TheaterScreen))
+          .script
+          .script);
+    }
     while (!shows(find.byKey(const ValueKey('replay')))) {
       if (clock.elapsed > const Duration(minutes: 2)) fail('show not ended');
       await tester.pump(const Duration(milliseconds: 200));
@@ -122,10 +136,10 @@ void main() {
     final byArea = [...controller.session!.figures]
       ..sort((a, b) => b.mask.area.compareTo(a.mask.area));
     expect(byArea.length, greaterThanOrEqualTo(4));
-    controller.setKind(byArea.first.key, FigureKind.character);
+    controller.setRole(byArea.first.key, SuggestedRole.actor);
     controller.setName(byArea.first.key, 'Mia');
     for (final figure in byArea.skip(1)) {
-      controller.setKind(figure.key, FigureKind.scenery);
+      controller.setRole(figure.key, SuggestedRole.scenery);
     }
     await tester.pumpAndSettle();
     await tapKey(tester, 'reviewSave');
@@ -138,19 +152,19 @@ void main() {
     final byX = [...controller.session!.figures]
       ..sort((a, b) => a.mask.bounds!.x.compareTo(b.mask.bounds!.x));
     expect(byX, hasLength(3));
-    controller.setKind(byX[0].key, FigureKind.character);
+    controller.setRole(byX[0].key, SuggestedRole.actor);
     controller.setName(byX[0].key, 'Fox');
-    controller.setKind(byX[1].key, FigureKind.character);
+    controller.setRole(byX[1].key, SuggestedRole.actor);
     controller.setName(byX[1].key, 'Owl');
-    controller.setKind(byX[2].key, FigureKind.scenery);
+    controller.setRole(byX[2].key, SuggestedRole.scenery);
     await tester.pumpAndSettle();
     await tapKey(tester, 'reviewSave');
     expect(find.byType(FigureReviewScreen), findsNothing);
 
     final roomScenery =
-        await library.figures(drawing: room.id, kind: FigureKind.scenery);
+        await library.figures(drawing: room.id, role: SuggestedRole.scenery);
     final tree =
-        (await library.figures(drawing: sheet.id, kind: FigureKind.scenery))
+        (await library.figures(drawing: sheet.id, role: SuggestedRole.scenery))
             .single;
     final fox = (await library.figures(drawing: sheet.id))
         .firstWhere((f) => f.name == 'Fox');
@@ -200,17 +214,50 @@ void main() {
     await takeScreenshot(tester, 'original-setup-en');
     await playToEnd(tester);
 
-    // Each other backdrop with the fox.
-    var first = true;
+    // Each other backdrop with the fox. A figure painted into a composed backdrop isn't offered
+    // as cast there; on the actor-free room the sheet's tree (a background element, silent)
+    // plays along and wiggles, since any figure can be cast (ADR-0011).
+    final treeLayout =
+        layouts.singleWhere((l) => l.items.any((i) => i.figure == tree.id));
+    final treeTile = find.byKey(ValueKey('tryFigure-${tree.id.value}'));
     for (final backdrop in [
       for (final l in layouts) 'tryBackdrop-layout-${l.id.value}',
       'tryBackdrop-drawing-${free.id.value}',
     ]) {
       await tapKey(tester, backdrop);
       await tapKey(tester, 'tryFigure-${fox.id.value}');
-      if (first) await takeScreenshot(tester, 'try-on-stage-en');
-      first = false;
-      await playToEnd(tester);
+      final castTree = backdrop == 'tryBackdrop-drawing-${free.id.value}';
+      if (backdrop == 'tryBackdrop-layout-${treeLayout.id.value}') {
+        expect(treeTile, findsNothing, reason: 'the tree is in this backdrop');
+      }
+      if (castTree) {
+        await tapKey(tester, 'tryFigure-${tree.id.value}');
+        expect(
+            tester
+                .widget<Semantics>(find
+                    .descendant(of: treeTile, matching: find.byType(Semantics))
+                    .first)
+                .properties
+                .selected,
+            isTrue,
+            reason: 'a background element is cast');
+        await takeScreenshot(tester, 'try-on-stage-en');
+      }
+      await playToEnd(tester,
+          check: castTree
+              ? (script) {
+                  final treeRole = script.cast
+                      .singleWhere((m) => m.figure == FigureRef(tree.id.value))
+                      .id;
+                  final steps = [
+                    for (final step in script.scenes.single.timeline)
+                      if (step is TogetherStep) ...step.steps else step
+                  ];
+                  expect(steps.whereType<WiggleStep>().map((s) => s.role),
+                      contains(treeRole),
+                      reason: 'the silent tree wiggles');
+                }
+              : null);
     }
     expect(tester.takeException(), isNull);
   });

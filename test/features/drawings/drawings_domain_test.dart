@@ -9,12 +9,12 @@ void main() {
   final box = PixelBox(x: 1, y: 2, width: 30, height: 40);
   final createdAt = DateTime.utc(2026, 12, 8);
 
-  Figure figure(FigureKind kind, {String? name, bool? canSpeak}) => Figure(
+  Figure figure(SuggestedRole role, {String? name, bool? speaks}) => Figure(
         id: const FigureId('f'),
         drawing: const DrawingId('d'),
-        kind: kind,
+        role: role,
         name: name,
-        canSpeak: canSpeak,
+        speaks: speaks,
         box: box,
         createdAt: createdAt,
       );
@@ -22,14 +22,14 @@ void main() {
   group('names', () {
     test('are trimmed', () {
       expect(normalizeName('  Fuchs Fred \n'), 'Fuchs Fred');
-      expect(figure(FigureKind.character, name: ' Fred ').name, 'Fred');
+      expect(figure(SuggestedRole.actor, name: ' Fred ').name, 'Fred');
     });
 
     test('empty or blank becomes null', () {
       expect(normalizeName(null), isNull);
       expect(normalizeName(''), isNull);
       expect(normalizeName('   '), isNull);
-      expect(figure(FigureKind.prop, name: ' ').name, isNull);
+      expect(figure(SuggestedRole.prop, name: ' ').name, isNull);
     });
 
     test('are cut to 40 code points without splitting a character', () {
@@ -41,56 +41,53 @@ void main() {
     });
   });
 
-  group('can speak', () {
-    test('a new character can speak by default', () {
-      expect(figure(FigureKind.character).canSpeak, isTrue);
-      expect(normalizeCanSpeak(FigureKind.character, null), isTrue);
+  group('speaks (a suggestion)', () {
+    test('a new actor speaks by default', () {
+      expect(figure(SuggestedRole.actor).speaks, isTrue);
+      expect(normalizeSpeaks(SuggestedRole.actor, null), isTrue);
     });
 
-    test('a character can be mute', () {
-      expect(figure(FigureKind.character, canSpeak: false).canSpeak, isFalse);
+    test('an actor can be mute', () {
+      expect(figure(SuggestedRole.actor, speaks: false).speaks, isFalse);
     });
 
-    test('props and scenery never speak', () {
-      expect(figure(FigureKind.prop, canSpeak: true).canSpeak, isFalse);
-      expect(figure(FigureKind.scenery, canSpeak: true).canSpeak, isFalse);
-      expect(figure(FigureKind.scenery).canSpeak, isFalse);
+    test('props and background elements never speak', () {
+      expect(figure(SuggestedRole.prop, speaks: true).speaks, isFalse);
+      expect(figure(SuggestedRole.scenery, speaks: true).speaks, isFalse);
+      expect(figure(SuggestedRole.scenery).speaks, isFalse);
     });
 
-    test('making a character a prop or scenery clears it', () {
-      final speaker = figure(FigureKind.character);
-      expect(speaker.withChanges(kind: FigureKind.prop).canSpeak, isFalse);
+    test('suggesting an actor as a prop or background element clears it', () {
+      final speaker = figure(SuggestedRole.actor);
+      expect(speaker.withChanges(role: SuggestedRole.prop).speaks, isFalse);
       expect(
-          speaker
-              .withChanges(kind: FigureKind.scenery, canSpeak: true)
-              .canSpeak,
+          speaker.withChanges(role: SuggestedRole.scenery, speaks: true).speaks,
           isFalse);
     });
 
-    test('making scenery a character lets it speak unless told otherwise', () {
-      final bush = figure(FigureKind.scenery, name: 'Bush');
-      expect(bush.withChanges(kind: FigureKind.character).canSpeak, isTrue);
-      expect(
-          bush
-              .withChanges(kind: FigureKind.character, canSpeak: false)
-              .canSpeak,
+    test(
+        'suggesting a background element as an actor lets it speak unless told otherwise',
+        () {
+      final bush = figure(SuggestedRole.scenery, name: 'Bush');
+      expect(bush.withChanges(role: SuggestedRole.actor).speaks, isTrue);
+      expect(bush.withChanges(role: SuggestedRole.actor, speaks: false).speaks,
           isFalse);
     });
 
-    test('a mute character stays mute when other fields change', () {
-      final mute = figure(FigureKind.character, canSpeak: false);
-      expect(mute.withChanges(name: 'Mo').canSpeak, isFalse);
-      expect(mute.withChanges(kind: FigureKind.character).canSpeak, isFalse);
+    test('a mute actor stays mute when other fields change', () {
+      final mute = figure(SuggestedRole.actor, speaks: false);
+      expect(mute.withChanges(name: 'Mo').speaks, isFalse);
+      expect(mute.withChanges(role: SuggestedRole.actor).speaks, isFalse);
     });
   });
 
   group('withChanges', () {
     test('keeps fields that are not given and clears the name with ""', () {
-      final fox = figure(FigureKind.character, name: 'Fred');
+      final fox = figure(SuggestedRole.actor, name: 'Fred');
       final turned = fox.withChanges(facing: FigureFacing.left);
       expect(turned.name, 'Fred');
       expect(turned.facing, FigureFacing.left);
-      expect(turned.kind, FigureKind.character);
+      expect(turned.role, SuggestedRole.actor);
       expect(turned.box, box);
       expect(fox.withChanges(name: '').name, isNull);
       expect(fox.withChanges(name: ' Frida ').name, 'Frida');
@@ -159,10 +156,10 @@ void main() {
       expect(() => layout.items.add(item()), throwsUnsupportedError);
     });
 
-    test('only props and scenery can be placed', () {
-      expect(FigureKind.scenery.canBeScenery, isTrue);
-      expect(FigureKind.prop.canBeScenery, isTrue);
-      expect(FigureKind.character.canBeScenery, isFalse);
+    test('actors and props are painted out of the actor-free backdrop', () {
+      expect(SuggestedRole.actor.isActor, isTrue);
+      expect(SuggestedRole.prop.isActor, isTrue);
+      expect(SuggestedRole.scenery.isActor, isFalse);
     });
   });
 

@@ -13,6 +13,7 @@ import '../domain/stage_layout.dart';
 import 'drawing_thumbnail.dart';
 import 'drawings_providers.dart';
 import 'figure_sprite.dart';
+import 'role_tiles.dart';
 
 /// The fill presets of the composer.
 enum FillPreset {
@@ -131,8 +132,9 @@ class LayoutStage extends StatelessWidget {
   }
 }
 
-/// Composes a backdrop (a [SceneryLayout]) from background elements of any drawing: pick
-/// elements, "arrange" places them, then drag, pinch, tap to flip and order them; pick a fill
+/// Composes a backdrop (a [SceneryLayout]) from figures of any drawing: pick figures (filter
+/// chips by suggested role, background elements by default; any figure can be placed),
+/// "arrange" places them, then drag, pinch, tap to flip and order them; pick a fill
 /// and save. Editing an existing [layout] replaces it.
 class BackdropComposerScreen extends ConsumerStatefulWidget {
   const BackdropComposerScreen({super.key, this.layout});
@@ -153,7 +155,9 @@ class _BackdropComposerScreenState
   late LayoutFill _fill = widget.layout?.fill ?? FillPreset.grass.fill;
   int? _selected;
   DrawingId? _filter;
-  bool _includeProps = false;
+
+  /// The suggested roles offered in the picker; any figure can be placed (ADR-0011).
+  Set<SuggestedRole> _roles = {SuggestedRole.scenery};
   double _gestureStartScale = 1;
   bool _saving = false;
   ({List<Drawing> drawings, List<Figure> figures})? _data;
@@ -166,10 +170,7 @@ class _BackdropComposerScreenState
 
   Future<void> _load() async {
     final drawings = await _library.drawings();
-    final figures = [
-      for (final f in await _library.figures())
-        if (f.kind.canBeScenery) f
-    ];
+    final figures = await _library.figures();
     if (mounted) setState(() => _data = (drawings: drawings, figures: figures));
   }
 
@@ -371,7 +372,7 @@ class _BackdropComposerScreenState
     ];
     final offered = [
       for (final f in data.figures)
-        if ((_includeProps || f.kind == FigureKind.scenery) &&
+        if (_roles.contains(f.role) &&
             (_filter == null || f.drawing == _filter))
           f
     ];
@@ -457,12 +458,22 @@ class _BackdropComposerScreenState
                 selected: _filter == drawing.id,
                 onSelected: (_) => setState(() => _filter = drawing.id),
               ),
-            FilterChip(
-              key: const ValueKey('composerIncludeProps'),
-              label: Text(l10n.composerIncludeProps),
-              selected: _includeProps,
-              onSelected: (value) => setState(() => _includeProps = value),
-            ),
+          ]),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final (role, label) in [
+              (SuggestedRole.scenery, l10n.composerRoleScenery),
+              (SuggestedRole.prop, l10n.composerRoleProp),
+              (SuggestedRole.actor, l10n.composerRoleActor),
+            ])
+              FilterChip(
+                key: ValueKey('composerRole-${role.name}'),
+                avatar: Icon(roleIcon(role)),
+                label: Text(label),
+                selected: _roles.contains(role),
+                onSelected: (on) => setState(() => _roles =
+                    on ? {..._roles, role} : ({..._roles}..remove(role))),
+              ),
           ]),
           const SizedBox(height: 8),
           if (offered.isEmpty)

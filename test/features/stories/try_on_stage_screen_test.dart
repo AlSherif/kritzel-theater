@@ -15,6 +15,7 @@ import 'package:kritzel_theater/features/drawings/domain/actor_free.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -73,11 +74,11 @@ void main() {
     root.deleteSync(recursive: true);
   });
 
-  FigureDraft draft(FigureKind kind, String name) => FigureDraft(
+  FigureDraft draft(SuggestedRole role, String name) => FigureDraft(
         spritePng: _png,
         maskPng: _png,
         box: PixelBox(x: 10, y: 10, width: 40, height: 80),
-        kind: kind,
+        role: role,
         name: name,
       );
 
@@ -88,12 +89,12 @@ void main() {
       figures = {
         for (final f in [
           ...await library.saveFigures(room.id, [
-            draft(FigureKind.character, 'Mia'),
-            draft(FigureKind.prop, 'Ball'),
-            draft(FigureKind.scenery, 'Tree'),
+            draft(SuggestedRole.actor, 'Mia'),
+            draft(SuggestedRole.prop, 'Ball'),
+            draft(SuggestedRole.scenery, 'Tree'),
           ]),
           ...await library.saveFigures(sheet.id, [
-            draft(FigureKind.character, 'Fox'),
+            draft(SuggestedRole.actor, 'Fox'),
           ]),
         ])
           f.name!: f
@@ -167,18 +168,83 @@ void main() {
       final fox = 'tryFigure-${figures['Fox']!.id.value}';
       expect(selected(tester, mia), isTrue);
       expect(selected(tester, ball), isTrue);
+      final tree = 'tryFigure-${figures['Tree']!.id.value}';
       expect(selected(tester, fox), isFalse);
-      expect(find.byKey(ValueKey('tryFigure-${figures['Tree']!.id.value}')),
-          findsNothing);
+      // Any figure can be cast (ADR-0011): in place first, then suggested actors, then the
+      // rest.
+      final order = [mia, ball, fox, tree];
+      final xs = [
+        for (final key in order) tester.getTopLeft(find.byKey(ValueKey(key)))
+      ];
+      for (var i = 1; i < xs.length; i++) {
+        expect(xs[i].dy > xs[i - 1].dy || xs[i].dx > xs[i - 1].dx, isTrue,
+            reason: '${order[i]} comes after ${order[i - 1]}');
+      }
+      expect(selected(tester, tree), isFalse);
       await tapKey(tester, fox);
       expect(selected(tester, fox), isTrue);
       await tapKey(tester, ball);
       expect(selected(tester, ball), isFalse);
+      await tapKey(tester, tree);
+      expect(selected(tester, tree), isTrue, reason: 'a background element');
       expect(tester.getSize(find.byKey(const ValueKey('tryPlay'))).height,
           greaterThanOrEqualTo(48));
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('figures of a composed backdrop are not offered as cast again',
+      (tester) async {
+    await fill(tester);
+    final layout = (await tester.runAsync(() => library.saveLayout(
+        fill: const SolidLayoutFill(0xFFFFFFFF),
+        items: [LayoutItem(figure: figures['Tree']!.id, x: 0.5, y: 0.8)])))!;
+    await pump(tester, const Size(390, 844));
+    final tree = find.byKey(ValueKey('tryFigure-${figures['Tree']!.id.value}'));
+    expect(tree, findsOneWidget);
+    await tapKey(tester, 'tryBackdrop-layout-${layout.id.value}');
+    expect(tree, findsNothing);
+    expect(find.byKey(ValueKey('tryFigure-${figures['Ball']!.id.value}')),
+        findsOneWidget);
+    await tapKey(tester, 'tryBackdrop-paper');
+    expect(tree, findsOneWidget);
+  });
+
+  testWidgets('a background element cast in the show wiggles', (tester) async {
+    const tts = MethodChannel('flutter_tts');
+    tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(tts, (_) async => null);
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(tts, null));
+    await fill(tester);
+    await pump(tester, const Size(1366, 1024));
+    final tree = figures['Tree']!;
+    await tapKey(tester, 'tryFigure-${tree.id.value}');
+    await tapKey(tester, 'tryFigure-${figures['Mia']!.id.value}');
+    await tester.tap(find.byKey(const ValueKey('tryPlay')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    final script =
+        tester.widget<TheaterScreen>(find.byType(TheaterScreen)).script.script;
+    final treeRole =
+        script.cast.singleWhere((m) => m.figure == FigureRef(tree.id.value)).id;
+    final miaRole = script.cast.singleWhere((m) => m.id != treeRole).id;
+    final steps = [
+      for (final step in script.scenes.single.timeline)
+        if (step is TogetherStep) ...step.steps else step
+    ];
+    expect(steps.whereType<WiggleStep>().map((s) => s.role), [treeRole]);
+    expect(
+        steps
+            .whereType<SayStep>()
+            .map((s) => s.speaker)
+            .whereType<RoleSpeaker>()
+            .map((s) => s.role),
+        [miaRole]);
+    await tester.tap(find.byKey(const ValueKey('close')));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 11));
+  });
 
   testWidgets('play opens the theater with the chosen figures (German)',
       (tester) async {
