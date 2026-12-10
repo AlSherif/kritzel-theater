@@ -10,10 +10,10 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T20:00:00Z }
 # theater
 **Responsibility:** Performs a story script as a paper-puppet show on a Flame stage, with captions and voices kept in sync.
 **Owns data:** the family's theater settings in `shared_preferences` (keys prefixed `theater.`: preferred voice per language, tempo, speaker cue style `theater.cue`, caption style `theater.caption`); the per-role voice settings travel inside the script's cast.
-**Public interface:** `lib/features/theater/theater.dart`: `TheaterScreen(script: ValidScript, language: BCP 47 tag of the story text, images: TheaterImages, voice: VoiceSource?, cueStyle: SpeakerCueStyle?, captionStyle: CaptionStyle?)` (null voice = device text-to-speech; null styles = the stage settings), and for tests only `onProbe` / `TheaterScreen.probeOf(context)` giving a `TheaterProbe` (`@visibleForTesting`: `sceneIndex`, `activity` (`StageActivity`), `activityProgress`, `curtainClosed`, `veilOpacity`, `speakerCue`, `pauseWhen`, `resume`); `TheaterImages` (port: `figure(FigureRef)` sprite PNG bytes, `drawing(DrawingRef)` whole cropped drawing, null = not found); `VoiceSource` and `VoiceUnavailable`; `VoiceSettingsScreen()` (the "Theater settings": stage styles with a live preview, voice picker, preview and tempo; for tests only `catalog`, `preferences`, `preview`, `stagePreferences` and `livePreview`).
+**Public interface:** `lib/features/theater/theater.dart`: `TheaterScreen(script: ValidScript, language: BCP 47 tag of the story text, images: TheaterImages, voice: VoiceSource?, cueStyle: SpeakerCueStyle?, captionStyle: CaptionStyle?)` (null voice = device text-to-speech; null styles = the stage settings), and for tests only `onProbe` / `TheaterScreen.probeOf(context)` giving a `TheaterProbe` (`@visibleForTesting`: `sceneIndex`, `activity` (`StageActivity`), `activityProgress`, `curtainClosed`, `veilOpacity`, `speakerCue`, `pauseWhen`, `resume`); `TheaterImages` (port: `figure(FigureRef)` → `FigureImage` (sprite PNG bytes + `SpriteOrientation`: `SpriteView` side/top/front/none and heading, [ADR-0012](../architecture/adr/0012-figure-orientation.md)), `drawing(DrawingRef)` whole cropped drawing, null = not found); `VoiceSource` and `VoiceUnavailable`; `VoiceSettingsScreen()` (the "Theater settings": stage styles with a live preview, voice picker, preview and tempo; for tests only `catalog`, `preferences`, `preview`, `stagePreferences` and `livePreview`).
 **Depends on:** `story_script`; voices through its own `VoiceSource` port (device text-to-speech now, recorded lines as a later voice source).
 **Invariants:** a missing or undecodable sprite shows a placeholder instead of failing, a missing drawing plain paper; at most two scenes' scenery images are decoded at a time; the first scene's images are decoded before the show starts (as part of loading), every later scene waits at most 1.5 s (game time) for its images; the next timeline step starts only when the current line has been spoken; a voice failure falls back to timed captions (the line's estimated length on the stage clock) for the rest of the show; the stage clock (Flame game clock) drives all timing; the stage is a fixed 16:9 box of 1600 × 900 units ([ADR-0007](../architecture/adr/0007-theater-stage.md)); a voice that needs the network or isn't installed is never chosen or listed ([ADR-0009](../architecture/adr/0009-on-device-voices-only.md)); a speaker cue lives exactly as long as its caption and always leaves the figure at rest; a show doesn't change its styles mid-run.
-**Internal layout:** `domain/` `TimelineRunner` (pure: plays a `ValidScript` through two ports), `StagePort` (all visuals and stage-clock waits, `Caption` with the speaking `role`), `stage_style.dart` (`SpeakerCueStyle`, `CaptionStyle`), `VoiceSource` (speaking a line, `VoiceUnavailable`), `TheaterImages`, `voice_choice.dart` (`VoiceOption`, `VoiceQuality`, `Tempo`, `applyTempo`, `localVoicesFor`, `chooseVoice`); `data/` `FlutterTtsVoice`, the `flutter_tts` adapter of `VoiceSource`, `VoiceCatalog` (the device's voices from `getVoices`), `VoicePreferences` and `StagePreferences` (`shared_preferences`); `presentation/` `TheaterScreen`, `VoiceSettingsScreen` (with `TheaterProbe` in its part file `theater_probe.dart`), `TheaterGame` (Flame, implements `StagePort`), `SceneDrawings` (the per-scene image cache), `FigureComponent` (with the speaker cue layer and glow), `StageVignette` (the narrator's cue), `PlaceholderSprite`, `BackdropComponent`, `CurtainComponent`, `StageTween` (a visual's progress on the game clock), `CaptionOverlay` (band or `SpeechBubble`), `StagePreview` (the settings' live stage), `StageGeometry`.
+**Internal layout:** `domain/` `TimelineRunner` (pure: plays a `ValidScript` through two ports), `StagePort` (all visuals and stage-clock waits, `Caption` with the speaking `role`), `stage_style.dart` (`SpeakerCueStyle`, `CaptionStyle`), `VoiceSource` (speaking a line, `VoiceUnavailable`), `TheaterImages` with `FigureImage` and `SpriteOrientation`, `sprite_turn.dart` (the display rule `spritePose`, `enterFacing`, `moveRotationDeg`, `turnDuration`, `bobsWhenWalking`), `voice_choice.dart` (`VoiceOption`, `VoiceQuality`, `Tempo`, `applyTempo`, `localVoicesFor`, `chooseVoice`); `data/` `FlutterTtsVoice`, the `flutter_tts` adapter of `VoiceSource`, `VoiceCatalog` (the device's voices from `getVoices`), `VoicePreferences` and `StagePreferences` (`shared_preferences`); `presentation/` `TheaterScreen`, `VoiceSettingsScreen` (with `TheaterProbe` in its part file `theater_probe.dart`), `TheaterGame` (Flame, implements `StagePort`), `SceneDrawings` (the per-scene image cache), `FigureComponent` (with the speaker cue layer and glow), `StageVignette` (the narrator's cue), `PlaceholderSprite`, `BackdropComponent`, `CurtainComponent`, `StageTween` (a visual's progress on the game clock), `CaptionOverlay` (band or `SpeechBubble`), `StagePreview` (the settings' live stage), `StageGeometry`.
 
 ## Playing a script
 `TimelineRunner.play(validScript)` plays the scenes in order. Per scene: `StagePort.beginScene` performs the transition
@@ -114,17 +114,28 @@ missing or broken sprite gets a `PlaceholderSprite` (a paper cut-out silhouette 
 labelled with the role name; backdrop items unlabelled). Its `StagePort` behaviour:
 - `beginScene` performs the scene's transition and `scroll` the travel, as described under "Scenes" below.
 - `animate`: enter starts just outside the stage on `from` and walks to `to`; exit walks off toward `toward` and
-  removes the figure; move walks to `to`, facing the direction of travel; walking bobs the figure. Bounce jumps `times`
-  times 10 % of the stage height; wiggle swings ±8°; spin turns about the figure's center; flip runs the mirror
-  through 0; scale changes the size factor and keeps it until the next scale step of the role in the scene. Each
+  removes the figure; move walks to `to`. How a figure turns depends on how its sprite is drawn (see "Orientation").
+  Bounce jumps `times` times 10 % of the stage height; wiggle swings ±8°; spin turns about the figure's center; flip
+  runs the mirror through 0 (for every view); scale changes the size factor and keeps it until the next scale step of the role in the scene. Each
   Future completes when its effect ends (Flame effects; the exact end state is set on completion).
 - `wait` is a `TimerComponent` on the game clock; `showCaption` / `clearCaption` set a `ValueNotifier` the overlay
   listens to and start / end the speaker cue (see "Speaker cues").
 
 `FigureComponent` sits at the foot point; its scale is the size factor (base height 315 units, 35 % of the stage), so
-scaling keeps the feet on the line. Inside, back to front `this → hop → cue → turn → art`: a hop layer lifts the
-figure (bob, bounce), a cue layer at the foot point carries the speaker cue, and a turn layer at the figure's center
-rotates and mirrors it and holds the glow behind the art. `CaptionOverlay` draws the bottom band in paper color with a
+scaling keeps the feet on the line. Inside, back to front `this → hop → cue → heading → turn → art`: a hop layer lifts
+the figure (bob, bounce), a cue layer at the foot point carries the speaker cue, a heading layer at the figure's center
+holds the rotation of a sprite drawn from above, and a turn layer inside it rotates the figure (wiggle, spin; both
+reset only this layer, so the heading stays) and mirrors it, and holds the glow behind the art.
+
+**Orientation** ([ADR-0012](../architecture/adr/0012-figure-orientation.md)). The script's `Facing` is the look on
+stage; the sprite's `SpriteOrientation` from `TheaterImages` says how it is drawn (a placeholder or a figure without
+information: side, looking right). The display rule `spritePose` (the same case table as `drawings`' `displayPose`)
+shows a wanted look: side views are mirrored iff the drawn look differs; top views are rotated by (wanted angle −
+heading), 0° for right and 180° for left; front and undirected figures are mirrored iff the wanted look is left. It
+applies to placements, the pan carry-over and backdrop items. On moves: a side view turns to look along x and bobs; a
+top view turns the shortest way to point along the move (start to target, y up) over min(250 ms, a quarter of the
+move), keeps that rotation and glides without a bob; front and undirected figures never turn (they also enter as
+drawn) and bob. `CaptionOverlay` draws the bottom band in paper color with a
 font of 5 % of the stage box height, at most three lines: a role's name in bold before its line, the narrator in
 italics without a name; or the speech bubble (see "Speaker cues").
 
@@ -183,7 +194,8 @@ the `story_script` documentation of `Backdrop`, `SceneTransition` and `Travel` (
 - **Backdrops.** `ImageBackdrop`: the drawing scaled to fit inside the stage (contain), centered on paper color; a
   missing or undecodable drawing shows plain paper. `CanvasBackdrop`: the fill (solid, or a vertical gradient top →
   bottom) plus its items as static figures (placeholder if the sprite is missing) on their foot point, `scale` × the
-  base height, mirrored when facing left, painted in list order back to front. Items never animate.
+  base height, turned to their `facing` by the display rule (a sprite drawn from above rotates about its centre, which
+  stays above the foot point), painted in list order back to front. Items never animate.
 - **Opening view.** A scene opens on its travel's tile if it has a travel, else on its backdrop.
 - **Cut:** the new view and the `onStage` roles appear at once.
 - **Fade (d):** the paper veil covers the view in d/2, the scene switches behind it, the veil clears in d/2.
@@ -191,7 +203,7 @@ the `story_script` documentation of `Backdrop`, `SceneTransition` and `Travel` (
   open in d/2. The curtain is drawn above the roles.
 - **Pan (toward s, d):** the old view slides out to the side opposite s while the new view slides in from s, both over
   d (ease in-out). Roles on stage at the end of the old scene that are also in the new `onStage` stay visible and glide
-  from their old screen position to their new placement (facing switched at the start, size factor back to 1); other
+  from their old screen position to their new placement (facing switched at the start by the display rule, size factor back to 1); other
   old roles leave with the old view, other new roles arrive with the new view.
 - **Travel (screens n, toward s, d):** `scroll` moves a strip of n tile repeats followed by the scene's backdrop at
   constant speed, so the roles appear to move toward s (the scenery moves the other way), and stops with the backdrop
