@@ -82,7 +82,7 @@ class FigureComponent extends PositionComponent {
   Facing _facing;
   bool _mirrored = false;
 
-  /// The look on stage last set by a placement, a walk (side views) or a flip.
+  /// The look on stage last set by a placement, a walk along x (side and top views) or a flip.
   Facing get facing => _facing;
 
   /// The size factor (1.0 = base size), kept until the next scale step.
@@ -279,6 +279,12 @@ class FigureComponent extends PositionComponent {
       case SpriteView.top:
         headingDeg = moveRotationDeg(orientation, dx, dy);
         if (headingDeg != null) {
+          // The heading points the unmirrored sprite along the move: drop a flip's mirror, and
+          // the look follows the move's horizontal direction.
+          _mirrored = false;
+          _turn.scale.x = 1;
+          if (dx > 0) _facing = Facing.right;
+          if (dx < 0) _facing = Facing.left;
           final from = _heading.angle;
           final by = _radians(shortestTurnDeg(headingRotationDeg, headingDeg));
           final seconds = _seconds(turnDuration(duration));
