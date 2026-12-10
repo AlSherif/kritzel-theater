@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/data/opencv_figure_cutter.dart';
+import 'package:kritzel_theater/features/drawings/data/opencv_paper.dart';
 import 'package:kritzel_theater/features/drawings/data/opencv_segmenter.dart';
 import 'package:kritzel_theater/features/drawings/domain/figure.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask.dart';
@@ -14,6 +15,8 @@ import 'package:kritzel_theater/features/drawings/domain/review_ports.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../../fixtures/drawings/synthetic.dart';
+import '../../../integration_test/fixtures/real_photos.dart' show realPhotos;
+import '../../../integration_test/fixtures/real_truth.dart' show realTruth;
 import '../../support/real_photos.dart';
 import '../../support/masks.dart';
 
@@ -358,6 +361,47 @@ void main() {
       final figure = Mask.empty(40, 40)..pixels.fillRange(0, 400, 255);
       expect(separateSync(image, figure, []), [figure]);
       expect(separateSync(image, figure, [(x: 30.0, y: 30.0)]), [figure]);
+    });
+
+    // The device copy (integration_test/fixtures, 1000 px) as review_test.dart uses it on the
+    // device: the two red birds share one figure, and their two taps separate them.
+    test('device copy of the animals photo: two taps separate the red birds',
+        () {
+      final t = realTruth.singleWhere((t) => t.name == 'animals-in-enclosures');
+      final photo = realPhotos[t.name]!;
+      final drawing = straightenSync(photo, findPaperSync(photo).corners);
+      final size = cv.imdecode(drawing, cv.IMREAD_COLOR);
+      final image = prepareSync(drawing);
+      final session = ReviewSession(figuresFromCandidates(segmentSync(drawing),
+          drawingWidth: size.cols,
+          drawingHeight: size.rows,
+          width: image.width,
+          height: image.height));
+      (int, int) seedOf(String name) {
+        final a = t.actors.singleWhere((a) => a.name == name);
+        return (
+          (a.seed.x * image.width).floor(),
+          (a.seed.y * image.height).floor()
+        );
+      }
+
+      final left = seedOf('red bird left'), right = seedOf('red bird right');
+      final shared = session.figureAt(left.$1, left.$2);
+      expect(shared, isNotNull);
+      expect(session.figureAt(right.$1, right.$2)?.key, shared!.key);
+      final groups = session.seedsToSeparate([
+        for (final (x, y) in [left, right]) (x: x + 0.5, y: y + 0.5)
+      ]);
+      session.separate({
+        for (final MapEntry(:key, :value) in groups.entries)
+          key: separateSync(image, session.figure(key)!.mask, value),
+      });
+      final l = session.figureAt(left.$1, left.$2)!,
+          r = session.figureAt(right.$1, right.$2)!;
+      expect(l.key, isNot(r.key));
+      for (final (mask, other) in [(l.mask, right), (r.mask, left)]) {
+        expect(mask.isSet(other.$1, other.$2), isFalse);
+      }
     });
 
     // The "acceptable" criteria (test/fixtures/drawings/real/README.md): after one tap per listed

@@ -32,7 +32,8 @@ import 'fixtures/real_truth.dart';
 /// ground scribble it merged with, marked as actor, the ground as background element, saved.
 /// (c) An erase keeps the erased part as a new figure, which is merged back; leaving with
 /// unsaved changes asks, and "Discard" saves nothing. Screenshots `review-tools-<locale>` and
-/// `review-roles-<locale>`; seed taps on the real animals photo with `seed-taps-<locale>`.
+/// `review-roles-<locale>`; seed taps separating the two red birds on the real animals photo with
+/// `seed-taps-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -343,8 +344,13 @@ void main() {
   });
 
   for (final locale in const [Locale('en'), Locale('de')]) {
+    // The device copy of the photo (1000 px) segments a little differently from the original:
+    // the frog and the owl already come out as separate figures there (the frog's seed even
+    // lies in a gap of its outline), while the two red birds share one figure with their
+    // house. So the birds prove the taps on the device (`opencv_figure_cutter_test.dart`
+    // checks the same on the host).
     testWidgets(
-        'real animals photo: tap the frog and the owl, separate them '
+        'real animals photo: tap the two red birds, separate them '
         '(${locale.languageCode})', (tester) async {
       await startApp(tester, locale, [realPhotos['animals-in-enclosures']!]);
       await scanIntoReview(tester);
@@ -360,14 +366,16 @@ void main() {
         );
       }
 
-      final frog = seedOf('frog'), owl = seedOf('owl');
+      final left = seedOf('red bird left'), right = seedOf('red bird right');
       ReviewFigure? under((int, int) p) =>
           controllerOf(tester).session!.figureAt(p.$1, p.$2);
-      expect(under(frog), isNotNull);
-      expect(under(owl), isNotNull);
+      expect(under(left), isNotNull);
+      expect(under(right)?.key, under(left)!.key,
+          reason: 'the two birds start in one figure');
+      final before = controllerOf(tester).session!.figures.length;
 
       await tapKey(tester, 'tool-tapFigures');
-      for (final (x, y) in [frog, owl]) {
+      for (final (x, y) in [left, right]) {
         await tester.tapAt(at(tester, x.toDouble(), y.toDouble()));
         await tester.pumpAndSettle();
       }
@@ -375,19 +383,27 @@ void main() {
       expect(find.byKey(const ValueKey('seed-1')), findsOneWidget);
       await takeScreenshot(tester, 'seed-taps-${locale.languageCode}');
 
-      final merged = under(frog)!.key == under(owl)!.key;
       await tapKey(tester, 'reviewSeparate');
       await settle(tester);
-      // The frog and the owl end in different figures (if the app had already separated them,
-      // each tap alone may still cut its animal off the fence).
-      expect(under(frog)!.key, isNot(under(owl)!.key));
-      if (merged) expect(controllerOf(tester).note, isNull);
+      // Each bird ends in its own figure, which holds no other actor's seed.
+      expect(controllerOf(tester).note, isNull);
+      expect(under(left)!.key, isNot(under(right)!.key));
+      for (final (bird, other) in [(left, right), (right, left)]) {
+        final mask = under(bird)!.mask;
+        expect(mask.isSet(other.$1, other.$2), isFalse);
+        for (final a in truth.actors) {
+          if (a.name.startsWith('red bird')) continue;
+          final (x, y) = seedOf(a.name);
+          expect(mask.isSet(x, y), isFalse, reason: a.name);
+        }
+      }
+      final after = controllerOf(tester).session!.figures.length;
+      expect(after, greaterThan(before));
       binding.reportData = {
         ...?binding.reportData,
         'summary': [
-          'seed taps animals (${locale.languageCode}): '
-              '${merged ? 'frog and owl separated' : 'already separate'}, '
-              '${controllerOf(tester).session!.figures.length} figures',
+          'seed taps animals (${locale.languageCode}): red birds separated, '
+              '$before → $after figures',
         ],
       };
     });
