@@ -115,7 +115,9 @@ Routes to research (quick check 2026-12-08; licences and feasibility still to ve
 - **Authoring runtimes for effects, not for the child's figures:** Rive (Flutter runtime MIT, `rive_native` licence
   unchecked, editor proprietary) or Lottie (`lottie`, MIT) for prepared effects such as a magic puff that hides a swap.
   Spine is excluded (proprietary runtime licence).
-- **Server-side rigging:** Animated Drawings (see the evaluation below) for humanoid limb animation.
+- **Rigging:** Animated Drawings (see the evaluation below) for humanoid limb animation. Since 2026-12-10 its two
+  halves are evaluated separately: finding joints in the figure parts spike (on the device), the rig, mesh and the
+  retargeting of its motion-capture moves (walk, wave, jump) in the animation research.
 - **Cheap transformations without rigging:** squash/stretch and bend via mesh, cross-fade or puff effect for "turns into".
 
 Consequences to settle in the research: how figure parts are found (CV split, the family marks joints, or the vision
@@ -455,11 +457,24 @@ head with his sword, and the dragon's head bends down, or the whole dragon is br
   a little, a gate that wobbles): no hole in the figure, the child's pixels stay as they are, best for small motions.
   *Cut out as a sub-figure* (`partOf` with the anchor, ADR-0011's hook): for large motions or when something lies
   behind (a gate that opens shows the dark inside; an arm lifted away leaves a gap that is filled with the figure's
-  own colour or the paper). The script addresses the part by label either way; the player picks the rendering.
+  own colour or the paper). The script describes the motion; the player picks the rendering (see "Who decides
+  what" below).
 - **Whole-body action effects** are their own step, independent of parts: squash flat, stretch, tilt, bend, shake,
   wobble, spin, hop, fall over, grow and shrink, anchored at the figure's feet. Most need only transforms (scale,
   rotate, skew), which Flame does today, so they can come early (M4, with the script format change) and give AI
   scripts a strong vocabulary at once. Bend needs the mesh (M6).
+- **Who decides what (owner question and decision, 2026-12-10).** Three levels: the *intent* ("the knight hits the
+  dragon on the head"), the *motion* (the sword arm swings forward at 2.0 s; the dragon's head bends down 30° at
+  2.2 s for 0.4 s and springs back) and the *technique* (deform a mesh, or cut the head out and rotate it). The AI
+  writes the motion concretely into the script, so motions fit together in timing, direction and strength; the
+  metadata offers it the motions each part supports, with ranges ("head: bend up to 40°, nod, turn"; "gate: wobble,
+  swing open outwards"). The technique stays with the player: the AI cannot see the pixels (whether a cut leaves a
+  visible gap, whether a part is already cut out), and a script that names no technique survives swapping a figure
+  in the story editor. Most motions imply the technique anyway (a gate swinging open by 90° must be cut out, a head
+  bending by 30° can be deformed in place); where it is open, the AI may add a hint (detach or in place) that the
+  player follows when it can. **Macros** such as "hit" (wind-up, strike, reaction) expand into concrete steps in
+  `story_script` before validation: the AI may use them as shortcuts or spell everything out, the player only ever
+  plays concrete steps, and the editor shows them.
 - **Graceful fallback:** a script step aimed at a part the figure doesn't have falls back to a whole-body effect
   ("hit on the head" → the head bends if a head is known, otherwise the whole dragon squashes). Scripts never fail
   for a missing part, and the LLM format offers effects for whole figures from the start.
