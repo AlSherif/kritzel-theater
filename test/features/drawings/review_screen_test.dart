@@ -361,11 +361,15 @@ void main() {
       expect(painted.mask.area, greaterThan(propArea));
       expect(painted.mask.isSet(172, 45), isTrue);
 
-      // Erase brush.
+      // Erase brush: the erased part becomes a figure if it is big enough (the brush is
+      // smaller in working pixels on bigger screens).
       await tapTool(tester, 'tool-brushErase');
       await strokeImage(tester, [(172, 45), (172, 47)]);
       expect(
           controller.session!.figure(prop.key)!.mask.isSet(172, 46), isFalse);
+      var count = 3 + controller.keptParts;
+      expect(controller.session!.figures, hasLength(count));
+      expect(controller.session!.selected, {prop.key});
 
       // Lasso add and subtract.
       await tapTool(tester, 'tool-lassoAdd');
@@ -377,12 +381,18 @@ void main() {
           tester, [(186, 16), (194, 16), (194, 24), (186, 24), (186, 16)]);
       expect(
           controller.session!.figure(prop.key)!.mask.isSet(190, 20), isFalse);
+      // 8 × 8 pixels: above 0.2 % of the 200 × 150 image, so kept as a figure.
+      expect(controller.keptParts, 1);
+      expect(controller.note, ReviewNote.keptParts);
+      expect(find.text('1 removed part kept as a new figure.'), findsOneWidget);
+      expect(controller.session!.figures, hasLength(++count));
+      expect(controller.session!.figureAt(190, 20)!.key, isNot(prop.key));
 
       // Lasso new: a figure the segmenter missed.
       await tapTool(tester, 'tool-lassoNew');
       await strokeImage(
           tester, [(10, 130), (40, 130), (40, 145), (10, 145), (10, 130)]);
-      expect(controller.session!.figures, hasLength(4));
+      expect(controller.session!.figures, hasLength(++count));
       expect(controller.session!.selectedFigure!.mask.isSet(25, 137), isTrue);
 
       // Undo everything back to the start, then redo once.

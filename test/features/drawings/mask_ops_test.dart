@@ -50,6 +50,17 @@ void main() {
     test('an empty mask has none', () {
       expect(Mask.empty(3, 3).components(), isEmpty);
     });
+
+    test('minArea leaves out smaller components', () {
+      final mask = grid([
+        '#...##',
+        '.#..##',
+        '......',
+        '###...',
+      ]);
+      expect(mask.components(minArea: 3).map((m) => m.area), [4, 3]);
+      expect(mask.components(minArea: 5), isEmpty);
+    });
   });
 
   group('polygonMask', () {

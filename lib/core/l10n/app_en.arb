@@ -120,6 +120,8 @@
   "@reviewHintCutMissed": { "description": "Shown when a cut line doesn't divide a figure." },
   "reviewHintNoChange": "Nothing changed.",
   "@reviewHintNoChange": { "description": "Shown when an edit didn't change the figure." },
+  "reviewHintKeptParts": "{count, plural, =1{1 removed part kept as a new figure.} other{{count} removed parts kept as new figures.}}",
+  "@reviewHintKeptParts": { "description": "Shown after erasing or lassoing parts away from a figure: the removed parts became figures of their own.", "placeholders": { "count": { "type": "int" } } },
   "reviewHintCheckSplit": "The app split this figure from a neighbour. Check the cut.",
   "@reviewHintCheckSplit": { "description": "Shown when a figure from an automatic split is selected." },
   "reviewHintNoFigures": "No figures found. Draw around one with \"New figure\".",

@@ -60,6 +60,7 @@
   "reviewHintSelectTwo": "Wähl zwei oder mehr Figuren aus, um sie zu verbinden.",
   "reviewHintCutMissed": "Die Linie teilt keine Figur. Zieh sie ganz durch.",
   "reviewHintNoChange": "Nichts geändert.",
+  "reviewHintKeptParts": "{count, plural, =1{1 entfernter Teil ist jetzt eine eigene Figur.} other{{count} entfernte Teile sind jetzt eigene Figuren.}}",
   "reviewHintCheckSplit": "Die App hat diese Figur von einer Nachbarfigur getrennt. Prüf den Schnitt.",
   "reviewHintNoFigures": "Keine Figuren gefunden. Fahr mit \"Neue Figur\" um eine herum.",
   "reviewSplitBadge": "Von der App getrennt",

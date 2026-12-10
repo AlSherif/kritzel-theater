@@ -12,6 +12,11 @@ const reviewLongSide = 1024;
 /// Undo keeps at least this many steps.
 const reviewUndoSteps = 50;
 
+/// A part erased or lassoed away from a figure is kept as a figure of its own from this share
+/// of the working image's area on (the segmenter's minimum component share); smaller parts are
+/// specks and dropped.
+const minKeptPartShare = 0.002;
+
 /// Offline pre-sort thresholds (shares of the drawing).
 abstract final class PresortRules {
   /// Taller than this → background element.
@@ -216,6 +221,8 @@ final class ReviewSession {
   int _nextKey;
   Set<int> _selected = {};
 
+  int _keptParts = 0;
+
   /// The figure whose name was edited last, so a run of typing is one undo step.
   int? _namingKey;
 
@@ -226,6 +233,10 @@ final class ReviewSession {
 
   bool get canUndo => _history.canUndo;
   bool get canRedo => _history.canRedo;
+
+  /// How many removed parts the last edit kept as new figures (erase or lasso −; 0 for any
+  /// other edit).
+  int get keptParts => _keptParts;
 
   ReviewFigure? figure(int key) {
     for (final f in figures) {
@@ -268,6 +279,7 @@ final class ReviewSession {
   void _commit(List<ReviewFigure> figures) {
     _history.push(List.unmodifiable(_largestFirst(figures)));
     _namingKey = null;
+    _keptParts = 0;
     _keepSelection();
   }
 
@@ -349,24 +361,50 @@ final class ReviewSession {
     return best;
   }
 
-  /// Paints ([add]) or erases along [line] with [radius] on the selected figure. Erasing a
-  /// figure away deletes it.
+  /// Paints ([add]) or erases along [line] with [radius] on the selected figure. Erased parts
+  /// are kept as figures ([_takeAway]); erasing a figure away deletes it.
   ReviewMiss? brush(List<MaskPoint> line, double radius, {required bool add}) {
     final target = selectedFigure;
     if (target == null) return ReviewMiss.selectOne;
     final stroke =
         strokeMask(target.mask.width, target.mask.height, line, radius);
-    return _edit(
-        target, add ? target.mask.union(stroke) : target.mask.subtract(stroke));
+    return add
+        ? _edit(target, target.mask.union(stroke))
+        : _takeAway(target, target.mask.subtract(stroke));
   }
 
-  /// Adds ([add]) or takes away the area inside [polygon] on the selected figure.
+  /// Adds ([add]) or takes away the area inside [polygon] on the selected figure. Parts taken
+  /// away are kept as figures ([_takeAway]).
   ReviewMiss? lasso(List<MaskPoint> polygon, {required bool add}) {
     final target = selectedFigure;
     if (target == null) return ReviewMiss.selectOne;
     final area = polygonMask(target.mask.width, target.mask.height, polygon);
-    return _edit(
-        target, add ? target.mask.union(area) : target.mask.subtract(area));
+    return add
+        ? _edit(target, target.mask.union(area))
+        : _takeAway(target, target.mask.subtract(area));
+  }
+
+  /// Shrinks [target] to [mask]: the removed pixels' connected parts of at least
+  /// [minKeptPartShare] of the image become new pre-sorted figures (smaller ones are dropped),
+  /// in the same undo step; [target] stays selected. A [mask] that is empty deletes [target]
+  /// and keeps nothing.
+  ReviewMiss? _takeAway(ReviewFigure target, Mask mask) {
+    if (mask.isEmpty || mask.samePixels(target.mask)) {
+      return _edit(target, mask);
+    }
+    final old = target.mask;
+    final minArea = (old.width * old.height * minKeptPartShare).ceil();
+    final kept = [
+      for (final part in old.subtract(mask).components(minArea: minArea))
+        ReviewFigure.suggested(_nextKey++, part),
+    ];
+    _commit([
+      for (final f in figures)
+        f.key == target.key ? f.copyWith(mask: mask, fromSplit: false) : f,
+      ...kept,
+    ]);
+    _keptParts = kept.length;
+    return null;
   }
 
   /// A new figure from the area inside [polygon] (in a [width] × [height] working image),
@@ -462,12 +500,14 @@ final class ReviewSession {
   void undo() {
     _history.undo();
     _namingKey = null;
+    _keptParts = 0;
     _keepSelection();
   }
 
   void redo() {
     _history.redo();
     _namingKey = null;
+    _keptParts = 0;
     _keepSelection();
   }
 }

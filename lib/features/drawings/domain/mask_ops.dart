@@ -54,11 +54,14 @@ extension MaskOps on Mask {
     return true;
   }
 
-  /// The 8-connected components, largest first (ties: the one found first, row by row).
-  List<Mask> components() {
+  /// The 8-connected components of at least [minArea] pixels, largest first (ties: the one
+  /// found first, row by row). Smaller ones are never built as masks.
+  List<Mask> components({int minArea = 0}) {
     final (labels, areas) = _label(this);
-    final order = [for (var i = 0; i < areas.length; i++) i]
-      ..sort((a, b) => areas[b].compareTo(areas[a]));
+    final order = [
+      for (var i = 0; i < areas.length; i++)
+        if (areas[i] >= minArea) i
+    ]..sort((a, b) => areas[b].compareTo(areas[a]));
     return [for (final i in order) _maskOfLabel(labels, i + 1)];
   }
 
