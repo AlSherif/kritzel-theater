@@ -134,6 +134,10 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   button held for 2 s with a progress ring; it guards the voice settings and deleting drawings, figures and layouts.
   The full gate design is an M5 task.
 - **State:** Riverpod providers in each module's `presentation/`, overridden in tests; `ProviderScope` in `lib/main.dart`.
+- **Database migrations:** a module's drift schema change raises `schemaVersion`, adds a `stepByStep` migration step and
+  runs `dart run drift_dev make-migrations` (configured per database in `build.yaml`): schema dumps in
+  `drift_schemas/<database>/`, generated test helpers, and a migration test that upgrades data from every old version
+  (first used by `drawings` schema v2, [ADR-0011](adr/0011-figures-with-suggested-roles.md)).
 - **Licensing:** SPDX header `AGPL-3.0-or-later` in every source file; new dependencies are licence-checked before they are added.
 - **Testing:** unit tests for domain and data code, widget tests at phone and tablet sizes (`ci.yml`), and integration
   tests in `integration_test/` that run on an iOS simulator and an Android emulator, each as phone and tablet, in
