@@ -114,3 +114,4 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
   stroke above 0.2 % of the image making a figure is the owner's binding rule (plan: "intended"), left as is and
   listed in the PR. New tests; gates green (flutter test 614; integration tests for the erase and the cat on the host).
 - Intent: push the fixes to `feat/review-removed-parts` (PR #33) and update the PR body.
+- Pushed e177b2a (PR body updated). Runs: CI 48455940799, Platform 48455940835 (CLA 48455937704 success); on dc59bc4 CI 48454786188 success, Platform 48454785799 cancelled (superseded).
