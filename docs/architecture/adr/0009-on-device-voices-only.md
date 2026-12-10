@@ -40,3 +40,4 @@ accordingly. Without a local voice for the language the adapter only sets the la
 - A preferred voice that later disappears or turns out to need the network falls back to "Automatic".
 - An engine that streams without reporting it can't be detected by the app; the rule covers what the platform reports.
 - An own neural voice (option B in `TASKS.md`, e.g. Piper via sherpa_onnx) would run on the device and keep this rule.
+- Evaluated 2026-12-10: [neural-voice](../../evaluations/neural-voice.md) (own Piper voice: not yet; owner decision pending).
