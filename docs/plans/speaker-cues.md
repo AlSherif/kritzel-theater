@@ -174,3 +174,4 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
 ## Execution notes (nonbinding)
 - Start 2026-12-10: worktree `kritzel-theater-next`, branch `feat/speaker-cues` from `origin/main` c65dad2 (baseline df69b84; the commits in between change only docs, nothing the plan relies on). No pre-existing changes; no open nightly issue.
 - T1 done: `Caption.role` (in equality), set by the runner for role lines; runner test asserts it (15 passed).
+- T2 done: `SpeakerCueStyle`/`CaptionStyle` (`domain/stage_style.dart`), cue layer + glow + dim in `FigureComponent`, `StageVignette`, cue start/stop + `speakerHead` + `speakerCue` in `TheaterGame`, probe `speakerCue`; `pauseWhen` now also checks after every frame (needed to pause mid-line). `speaker_cue_test.dart` 20 passed, `theater_game_test.dart` green.
