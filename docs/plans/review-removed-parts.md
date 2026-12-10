@@ -105,3 +105,12 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
   boundaries, SPDX, licences, docs validator (2 known warnings).
 - Intent: push `feat/review-removed-parts` to origin (carries the 3 speaker-cues close-out commits) and open one PR to `main`.
 - Pushed dc59bc4; PR #33 https://github.com/AlSherif/kritzel-theater/pull/33. Runs: CI 48454786188, Platform 48454785799 (CLA 48454786173 completed). Next: /code-review medium on the branch, fix confirmed findings, then merge once `checks` and `platform` are green.
+- `/code-review` medium (5 findings). Fixed: (1) smoothing wiped out parts narrower than 3 working px → added back
+  at nearest-neighbour scale, the thin-figure fallback is gone (null only for an empty mask); (2) back during a busy
+  phase could open the leave question that the save's end then popped → back is held while busy, the question only
+  opens while editing; (3) a role chosen again made the review dirty → no-op roles add no step; (4, partly) thin
+  sprite lines faded → alpha opaque inside the mask, soft only outside. Not fixed: the soft edge still ends at the
+  tight box's border (padding the box would float figures, the stage stands them on the box bottom); (5) every erase
+  stroke above 0.2 % of the image making a figure is the owner's binding rule (plan: "intended"), left as is and
+  listed in the PR. New tests; gates green (flutter test 614; integration tests for the erase and the cat on the host).
+- Intent: push the fixes to `feat/review-removed-parts` (PR #33) and update the PR body.
