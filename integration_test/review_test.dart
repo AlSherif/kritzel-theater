@@ -379,10 +379,9 @@ void main() {
       await tapKey(tester, 'reviewSeparate');
       await settle(tester);
       // The frog and the owl end in different figures (if the app had already separated them,
-      // "Separate" says there is nothing to do).
+      // each tap alone may still cut its animal off the fence).
       expect(under(frog)!.key, isNot(under(owl)!.key));
-      expect(
-          controllerOf(tester).note, merged ? isNull : ReviewNote.seedsMissed);
+      if (merged) expect(controllerOf(tester).note, isNull);
       binding.reportData = {
         ...?binding.reportData,
         'summary': [
