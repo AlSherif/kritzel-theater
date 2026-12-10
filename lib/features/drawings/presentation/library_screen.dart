@@ -13,19 +13,44 @@ import '../domain/figure.dart';
 import '../domain/ids.dart';
 import '../domain/saved_backdrop.dart';
 import '../domain/stage_layout.dart';
+import '../domain/tags.dart';
 import 'backdrop_composer_screen.dart';
 import 'drawing_thumbnail.dart';
 import 'drawings_providers.dart';
+import 'figure_sheet.dart';
 import 'figure_sprite.dart';
 import 'review_screen.dart';
 import 'role_tiles.dart';
+import 'tag_editor.dart';
 
 /// Opens a show on the stage with [backdrop] (wired by the app: the stories module plays it).
 typedef TryOnStage = void Function(
     BuildContext context, StageBackdrop backdrop);
 
+/// How the Figures or the Backdrops tab lists its items: all in one grid, grouped by source
+/// drawing, or grouped by the family's tags. A view, not storage.
+enum LibraryView { all, byDrawing, byTag }
+
+/// The chosen view of one tab, kept while the app runs.
+class LibraryViewNotifier extends Notifier<LibraryView> {
+  @override
+  LibraryView build() => LibraryView.all;
+
+  void choose(LibraryView view) => state = view;
+}
+
+/// The Figures tab's view.
+final figuresViewProvider =
+    NotifierProvider<LibraryViewNotifier, LibraryView>(LibraryViewNotifier.new);
+
+/// The Backdrops tab's view.
+final backdropsViewProvider =
+    NotifierProvider<LibraryViewNotifier, LibraryView>(LibraryViewNotifier.new);
+
 /// The family's library: tabs for the scanned drawings, the cut-out figures and the backdrops
-/// (saved backdrops, whole drawings; ADR-0013). Deleting is behind the parent gate.
+/// (saved backdrops, whole drawings; ADR-0013). Figures and backdrops are listed all together,
+/// by drawing or by tag; tapping a figure opens its sheet (name, tags). Deleting is behind the
+/// parent gate; editing tags isn't.
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key, this.onTryOnStage});
 
@@ -40,6 +65,7 @@ typedef _Contents = ({
   List<Drawing> drawings,
   List<Figure> figures,
   List<SavedBackdrop> backdrops,
+  List<TagCount> tags,
 });
 
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
@@ -69,6 +95,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         drawings: await _library.drawings(),
         figures: await _library.figures(),
         backdrops: await _library.backdrops(),
+        tags: await _library.allTags(),
       );
 
   @override
@@ -219,81 +246,254 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         onTap: () => Navigator.of(context).pop(key),
       );
 
+  /// The scanned drawings, newest first (flat images and actor-free versions aren't listed).
+  List<Drawing> _scanned(_Contents contents) => [
+        for (final d in contents.drawings)
+          if (d.origin is Scanned) d
+      ];
+
+  /// The "All | By drawing | By tag" control of a tab.
+  Widget _viewChooser(BuildContext context, String tab,
+      NotifierProvider<LibraryViewNotifier, LibraryView> provider) {
+    final l10n = AppLocalizations.of(context);
+    ButtonSegment<LibraryView> segment(
+            LibraryView view, String name, IconData icon, String label) =>
+        ButtonSegment(
+          value: view,
+          icon: Icon(icon),
+          label: Text(label, key: ValueKey('libraryView-$tab-$name')),
+        );
+    return SegmentedButton<LibraryView>(
+      key: ValueKey('libraryView-$tab'),
+      style: SegmentedButton.styleFrom(minimumSize: const Size(0, 48)),
+      showSelectedIcon: false,
+      segments: [
+        segment(LibraryView.all, 'all', Icons.apps, l10n.libraryViewAll),
+        segment(LibraryView.byDrawing, 'drawing', Icons.photo_library,
+            l10n.libraryViewByDrawing),
+        segment(LibraryView.byTag, 'tag', Icons.sell, l10n.libraryViewByTag),
+      ],
+      selected: {ref.watch(provider)},
+      onSelectionChanged: (views) =>
+          ref.read(provider.notifier).choose(views.single),
+    );
+  }
+
+  /// A section's header: a drawing's thumbnail and date.
+  Widget _drawingHeader(BuildContext context, Drawing drawing) {
+    final l10n = AppLocalizations.of(context);
+    final date = MaterialLocalizations.of(context)
+        .formatMediumDate(drawing.createdAt.toLocal());
+    return Row(
+      children: [
+        SizedBox.square(
+            dimension: 56, child: DrawingThumbnail(drawing: drawing)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(l10n.libraryDrawingFrom(date),
+              style: Theme.of(context).textTheme.titleMedium),
+        ),
+      ],
+    );
+  }
+
+  /// A section's header: an icon and a label.
+  Widget _labelHeader(BuildContext context, IconData icon, String label) => Row(
+        children: [
+          Icon(icon, size: 28),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(label, style: Theme.of(context).textTheme.titleMedium),
+          ),
+        ],
+      );
+
+  /// A headed grid: [header] (keyed [id]) above [tiles] (keyed `<id>-items`).
+  List<Widget> _section(String id, Widget header, List<Widget> tiles,
+          SliverGridDelegate grid) =>
+      [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
+          sliver: SliverToBoxAdapter(
+              child: KeyedSubtree(key: ValueKey(id), child: header)),
+        ),
+        SliverPadding(
+          key: ValueKey('$id-items'),
+          padding: const EdgeInsets.all(12),
+          sliver: SliverGrid.builder(
+            gridDelegate: grid,
+            itemCount: tiles.length,
+            itemBuilder: (context, index) => tiles[index],
+          ),
+        ),
+      ];
+
   Widget _figuresTab(BuildContext context, _Contents contents) {
     final l10n = AppLocalizations.of(context);
     if (contents.figures.isEmpty) {
       return _empty(
           context, l10n.libraryNoFigures, const ValueKey('libraryNoFigures'));
     }
-    return GridView.builder(
-      key: const ValueKey('libraryFigures'),
-      padding: const EdgeInsets.all(12),
-      gridDelegate: _grid,
-      itemCount: contents.figures.length,
-      itemBuilder: (context, index) {
-        final figure = contents.figures[index];
-        return Card(
-          key: ValueKey('figure-${figure.id.value}'),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: FigureSprite(figure: figure.id),
-                ),
-              ),
-              Row(
-                children: [
-                  const SizedBox(width: 8),
-                  Icon(roleIcon(figure.role), size: 24),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(figure.name ?? roleLabel(l10n, figure.role),
-                        overflow: TextOverflow.ellipsis),
-                  ),
-                  IconButton(
-                    key: ValueKey('deleteFigure-${figure.id.value}'),
-                    constraints:
-                        const BoxConstraints(minWidth: 48, minHeight: 48),
-                    tooltip: l10n.delete,
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () async {
-                      if (await confirmByParent(context,
-                          action: l10n.deleteFigureQuestion)) {
-                        await _library.deleteFigure(figure.id);
-                      }
-                    },
-                  ),
-                ],
-              ),
-            ],
+    List<Widget> tiles(List<Figure> figures) => [
+          for (final figure in figures) _figureTile(context, figure, contents),
+        ];
+    final sections = switch (ref.watch(figuresViewProvider)) {
+      LibraryView.all => [
+          SliverPadding(
+            padding: const EdgeInsets.all(12),
+            sliver: SliverGrid.builder(
+              gridDelegate: _grid,
+              itemCount: contents.figures.length,
+              itemBuilder: (context, index) =>
+                  _figureTile(context, contents.figures[index], contents),
+            ),
           ),
-        );
-      },
+        ],
+      LibraryView.byDrawing => [
+          for (final (:key, :items) in groupByDrawing(_scanned(contents),
+              contents.figures, (f) => _drawingOf(f, contents)))
+            ..._section(
+                'figureSection-${key?.id.value ?? 'other'}',
+                key == null
+                    ? _labelHeader(
+                        context, Icons.help_outline, l10n.libraryOtherDrawing)
+                    : _drawingHeader(context, key),
+                tiles(items),
+                _grid),
+        ],
+      LibraryView.byTag => [
+          for (final (:key, :items)
+              in groupByTag(contents.figures, (f) => f.tags))
+            ..._section(
+                key == null ? 'figureSection-noTag' : 'figureSection-tag-$key',
+                _labelHeader(
+                    context,
+                    key == null ? Icons.label_off : Icons.sell,
+                    key ?? l10n.libraryNoTag),
+                tiles(items),
+                _grid),
+        ],
+    };
+    return CustomScrollView(
+      key: const ValueKey('libraryFigures'),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+          sliver: SliverToBoxAdapter(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _viewChooser(context, 'figures', figuresViewProvider),
+            ),
+          ),
+        ),
+        ...sections,
+      ],
     );
   }
 
+  /// The drawing a figure was cut out of, if it is listed.
+  Drawing? _drawingOf(Figure figure, _Contents contents) {
+    for (final d in contents.drawings) {
+      if (d.id == figure.drawing) return d;
+    }
+    return null;
+  }
+
+  Widget _figureTile(BuildContext context, Figure figure, _Contents contents) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      key: ValueKey('figure-${figure.id.value}'),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _figureSheet(context, figure, contents),
+        child: Column(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: FigureSprite(figure: figure.id),
+              ),
+            ),
+            Row(
+              children: [
+                const SizedBox(width: 8),
+                Icon(roleIcon(figure.role), size: 24),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(figure.name ?? roleLabel(l10n, figure.role),
+                      overflow: TextOverflow.ellipsis),
+                ),
+                IconButton(
+                  key: ValueKey('deleteFigure-${figure.id.value}'),
+                  constraints:
+                      const BoxConstraints(minWidth: 48, minHeight: 48),
+                  tooltip: l10n.delete,
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () async {
+                    if (await confirmByParent(context,
+                        action: l10n.deleteFigureQuestion)) {
+                      await _library.deleteFigure(figure.id);
+                    }
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The figure's sheet: name and tags (no parent gate: organising).
+  Future<void> _figureSheet(
+      BuildContext context, Figure figure, _Contents contents) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => Padding(
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: SafeArea(
+          child: FigureSheet(
+            figure: figure,
+            suggestions: contents.tags,
+            onRename: (name) async {
+              try {
+                await _library.updateFigure(figure.id, name: name);
+              } on ArgumentError {
+                // Deleted meanwhile: nothing to rename.
+              }
+            },
+            onTags: (tags) async =>
+                (await _library.setFigureTags(figure.id, tags)).tags,
+          ),
+        ),
+      ),
+    );
+  }
+
+  static const _backdropGrid = SliverGridDelegateWithMaxCrossAxisExtent(
+    maxCrossAxisExtent: 280,
+    mainAxisSpacing: 12,
+    crossAxisSpacing: 12,
+    childAspectRatio: 1.3,
+  );
+
   Widget _backdropsTab(BuildContext context, _Contents contents) {
     final l10n = AppLocalizations.of(context);
-    final scanned = [
-      for (final d in contents.drawings)
-        if (d.origin is Scanned) d
-    ];
+    final scanned = _scanned(contents);
     final byId = {for (final d in contents.drawings) d.id: d};
     final figures = {for (final f in contents.figures) f.id: f};
-    final tiles = <Widget>[
-      for (final backdrop in contents.backdrops)
-        _BackdropTile(
+    Widget savedTile(SavedBackdrop backdrop) => _BackdropTile(
           key: ValueKey('backdrop-${backdrop.id.value}'),
           label: backdrop.name ?? l10n.layoutUnnamed,
           icon: Icons.dashboard_customize,
           preview: _BackdropPreview(
               backdrop: backdrop, drawings: byId, figures: figures),
-          onTap: () => _backdropActions(context, backdrop),
-        ),
-      for (final drawing in scanned)
-        _BackdropTile(
+          onTap: () => _backdropActions(context, backdrop, contents),
+        );
+    Widget wholeTile(Drawing drawing) => _BackdropTile(
           key: ValueKey('wholeDrawing-${drawing.id.value}'),
           label: l10n.backdropWholeDrawing,
           icon: Icons.image,
@@ -302,45 +502,109 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               ? null
               : () => widget.onTryOnStage!(
                   context, DrawingStageBackdrop(drawing.id)),
-        ),
-    ];
+        );
+    Widget tile(Object entry) => switch (entry) {
+          final SavedBackdrop backdrop => savedTile(backdrop),
+          final Drawing drawing => wholeTile(drawing),
+          _ => throw ArgumentError.value(entry),
+        };
+    Widget empty(String text, String key) =>
+        _empty(context, text, ValueKey(key));
+    final List<Widget> body;
+    switch (ref.watch(backdropsViewProvider)) {
+      case LibraryView.all:
+        final tiles = [
+          for (final backdrop in contents.backdrops) savedTile(backdrop),
+          for (final drawing in scanned) wholeTile(drawing),
+        ];
+        body = [
+          if (tiles.isEmpty)
+            SliverFillRemaining(
+                hasScrollBody: false,
+                child: empty(l10n.libraryNoBackdrops, 'libraryNoBackdrops'))
+          else
+            SliverPadding(
+              padding: const EdgeInsets.all(12),
+              sliver: SliverGrid.builder(
+                gridDelegate: _backdropGrid,
+                itemCount: tiles.length,
+                itemBuilder: (context, index) => tiles[index],
+              ),
+            ),
+        ];
+      case LibraryView.byDrawing:
+        // A drawing's whole-drawing tile first, then the backdrops based on it; backdrops on
+        // paper last.
+        final sections = groupByDrawing<DrawingId, Object>(
+          [for (final d in scanned) d.id],
+          [...scanned, ...contents.backdrops],
+          (entry) => switch (entry) {
+            final Drawing drawing => drawing.id,
+            SavedBackdrop(base: DrawingBase(:final drawing)) => drawing,
+            _ => null,
+          },
+        );
+        body = [
+          if (sections.isEmpty)
+            SliverFillRemaining(
+                hasScrollBody: false,
+                child: empty(l10n.libraryNoBackdrops, 'libraryNoBackdrops')),
+          for (final (:key, :items) in sections)
+            ..._section(
+                'backdropSection-${key?.value ?? 'paper'}',
+                key == null
+                    ? _labelHeader(
+                        context, Icons.crop_landscape, l10n.libraryEmptyPaper)
+                    : _drawingHeader(context, byId[key]!),
+                [for (final entry in items) tile(entry)],
+                _backdropGrid),
+        ];
+      case LibraryView.byTag:
+        // Only saved backdrops: whole drawings carry no tags.
+        final sections = groupByTag(contents.backdrops, (b) => b.tags);
+        body = [
+          if (sections.isEmpty)
+            SliverFillRemaining(
+                hasScrollBody: false,
+                child: empty(
+                    l10n.libraryNoTaggedBackdrops, 'libraryNoSavedBackdrops')),
+          for (final (:key, :items) in sections)
+            ..._section(
+                key == null
+                    ? 'backdropSection-noTag'
+                    : 'backdropSection-tag-$key',
+                _labelHeader(
+                    context,
+                    key == null ? Icons.label_off : Icons.sell,
+                    key ?? l10n.libraryNoTag),
+                [for (final backdrop in items) savedTile(backdrop)],
+                _backdropGrid),
+        ];
+    }
     return CustomScrollView(
       key: const ValueKey('libraryBackdrops'),
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
           sliver: SliverToBoxAdapter(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: FilledButton.icon(
-                key: const ValueKey('composeBackdrop'),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 64)),
-                onPressed: () => _newBackdrop(context, scanned),
-                icon: const Icon(Icons.add, size: 32),
-                label: Text(l10n.composerNew),
-              ),
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                FilledButton.icon(
+                  key: const ValueKey('composeBackdrop'),
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 64)),
+                  onPressed: () => _newBackdrop(context, scanned),
+                  icon: const Icon(Icons.add, size: 32),
+                  label: Text(l10n.composerNew),
+                ),
+                _viewChooser(context, 'backdrops', backdropsViewProvider),
+              ],
             ),
           ),
         ),
-        if (tiles.isEmpty)
-          SliverFillRemaining(
-              hasScrollBody: false,
-              child: _empty(context, l10n.libraryNoBackdrops,
-                  const ValueKey('libraryNoBackdrops')))
-        else
-          SliverPadding(
-            padding: const EdgeInsets.all(12),
-            sliver: SliverGrid.builder(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 280,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.3,
-              ),
-              itemCount: tiles.length,
-              itemBuilder: (context, index) => tiles[index],
-            ),
-          ),
+        ...body,
       ],
     );
   }
@@ -408,27 +672,44 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 
   Future<void> _backdropActions(
-      BuildContext context, SavedBackdrop backdrop) async {
+      BuildContext context, SavedBackdrop backdrop, _Contents contents) async {
     final l10n = AppLocalizations.of(context);
     final action = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (widget.onTryOnStage != null)
+      isScrollControlled: true,
+      builder: (context) => Padding(
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: TagEditor(
+                    key: const ValueKey('backdropTags'),
+                    tags: backdrop.tags,
+                    suggestions: contents.tags,
+                    onChanged: (tags) async =>
+                        (await _library.setBackdropTags(backdrop.id, tags))
+                            .tags,
+                  ),
+                ),
+                if (widget.onTryOnStage != null)
+                  _actionTile(
+                      context, 'backdropTry', Icons.theaters, l10n.tryOnStage),
                 _actionTile(
-                    context, 'backdropTry', Icons.theaters, l10n.tryOnStage),
-              _actionTile(context, 'backdropEdit', Icons.edit, l10n.layoutEdit),
-              _actionTile(context, 'backdropDuplicate', Icons.copy,
-                  l10n.layoutDuplicate),
-              _actionTile(context, 'backdropRename',
-                  Icons.drive_file_rename_outline, l10n.layoutRename),
-              _actionTile(
-                  context, 'backdropDelete', Icons.delete_outline, l10n.delete),
-            ],
+                    context, 'backdropEdit', Icons.edit, l10n.layoutEdit),
+                _actionTile(context, 'backdropDuplicate', Icons.copy,
+                    l10n.layoutDuplicate),
+                _actionTile(context, 'backdropRename',
+                    Icons.drive_file_rename_outline, l10n.layoutRename),
+                _actionTile(context, 'backdropDelete', Icons.delete_outline,
+                    l10n.delete),
+              ],
+            ),
           ),
         ),
       ),

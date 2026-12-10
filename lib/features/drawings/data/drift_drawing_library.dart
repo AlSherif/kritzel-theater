@@ -15,6 +15,7 @@ import '../domain/figure_orientation.dart';
 import '../domain/ids.dart';
 import '../domain/saved_backdrop.dart';
 import '../domain/scenery_layout.dart';
+import '../domain/tags.dart';
 import 'drawing_files.dart';
 import 'drawing_images.dart';
 import 'drawings_database.dart';
@@ -266,6 +267,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
               orientation: drafts[i].orientation,
               box: drafts[i].box,
               createdAt: existing[ids[i]]?.createdAt ?? now,
+              tags: existing[ids[i]]?.tags ?? const [],
             ),
         ];
         final removed =
@@ -274,8 +276,15 @@ class DriftDrawingLibrary implements DrawingLibrary {
         await (_db.delete(_db.figures)
               ..where((t) => t.drawingId.equals(drawing.value)))
             .go();
-        await _db.batch((batch) =>
-            batch.insertAll(_db.figures, saved.map(figureToRow).toList()));
+        // (The delete took the kept figures' tags along by cascade.)
+        await _db.batch((batch) {
+          batch.insertAll(_db.figures, saved.map(figureToRow).toList());
+          batch.insertAll(_db.figureTags, [
+            for (final figure in saved)
+              for (final tag in figure.tags)
+                FigureTagsCompanion.insert(figureId: figure.id.value, tag: tag),
+          ]);
+        });
         await _removeFromBackdrops({for (final id in removed) id.value});
         // Every save rewrites the masks, so the actor-free versions are out of date.
         derived = await _deleteActorFreeRows(drawing);
@@ -305,7 +314,9 @@ class DriftDrawingLibrary implements DrawingLibrary {
       query.where((t) => t.drawingId.equals(drawing.value));
     }
     final rows = await query.get();
-    final all = rows.map(figureFromRow);
+    final tags = await _figureTags(drawing == null ? null : rows);
+    final all =
+        rows.map((row) => figureFromRow(row, tags: tags[row.id] ?? const []));
     return (role == null ? all : all.where((f) => f.role == role)).toList();
   }
 
@@ -314,7 +325,35 @@ class DriftDrawingLibrary implements DrawingLibrary {
     final row = await (_db.select(_db.figures)
           ..where((t) => t.id.equals(id.value)))
         .getSingleOrNull();
-    return row == null ? null : figureFromRow(row);
+    if (row == null) return null;
+    return figureFromRow(row, tags: (await _figureTags([row]))[row.id] ?? []);
+  }
+
+  /// The tags of the figures of [rows] (null: of every figure), by figure id.
+  Future<Map<String, List<String>>> _figureTags(List<FigureRow>? rows) async {
+    final query = _db.select(_db.figureTags);
+    if (rows != null) {
+      query.where((t) => t.figureId.isIn([for (final row in rows) row.id]));
+    }
+    final tags = <String, List<String>>{};
+    for (final row in await query.get()) {
+      (tags[row.figureId] ??= []).add(row.tag);
+    }
+    return tags;
+  }
+
+  /// The tags of the backdrops of [rows] (null: of every backdrop), by backdrop id.
+  Future<Map<String, List<String>>> _backdropTags(
+      List<BackdropRow>? rows) async {
+    final query = _db.select(_db.backdropTags);
+    if (rows != null) {
+      query.where((t) => t.backdropId.isIn([for (final row in rows) row.id]));
+    }
+    final tags = <String, List<String>>{};
+    for (final row in await query.get()) {
+      (tags[row.backdropId] ??= []).add(row.tag);
+    }
+    return tags;
   }
 
   @override
@@ -432,7 +471,10 @@ class DriftDrawingLibrary implements DrawingLibrary {
             : items,
         createdAt: previous?.createdAt ?? now,
         updatedAt: _later(now, previous?.updatedAt),
+        // Tags aren't part of the recipe: an edit keeps them, a copy starts without.
+        tags: previous?.tags ?? const [],
       );
+      // An upsert, not a replace: replacing the row would delete its tags by cascade.
       await _db
           .into(_db.backdrops)
           .insertOnConflictUpdate(backdropToRow(saved));
@@ -460,15 +502,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
     final renamed = await _db.transaction(() async {
       final current = await backdrop(id);
       if (current == null) throw ArgumentError('Unknown backdrop: ${id.value}');
-      final renamed = SavedBackdrop(
-        id: current.id,
-        name: name,
-        base: current.base,
-        items: current.items,
-        flat: current.flat,
-        createdAt: current.createdAt,
-        updatedAt: current.updatedAt,
-      );
+      final renamed = current.withChanges(name: name ?? '');
       await (_db.update(_db.backdrops)..where((t) => t.id.equals(id.value)))
           .write(BackdropsCompanion(name: Value(renamed.name)));
       return renamed;
@@ -485,7 +519,11 @@ class DriftDrawingLibrary implements DrawingLibrary {
             (t) => OrderingTerm.desc(t.rowId),
           ]))
         .get();
-    return rows.map(backdropFromRow).toList();
+    final tags = await _backdropTags(null);
+    return [
+      for (final row in rows)
+        backdropFromRow(row, tags: tags[row.id] ?? const []),
+    ];
   }
 
   @override
@@ -493,7 +531,9 @@ class DriftDrawingLibrary implements DrawingLibrary {
     final row = await (_db.select(_db.backdrops)
           ..where((t) => t.id.equals(id.value)))
         .getSingleOrNull();
-    return row == null ? null : backdropFromRow(row);
+    if (row == null) return null;
+    return backdropFromRow(row,
+        tags: (await _backdropTags([row]))[row.id] ?? const []);
   }
 
   @override
@@ -549,11 +589,65 @@ class DriftDrawingLibrary implements DrawingLibrary {
     _changed();
   }
 
+  // Tags.
+
+  @override
+  Future<Figure> setFigureTags(FigureId id, List<String> tags) async {
+    final updated = await _db.transaction(() async {
+      final current = await figure(id);
+      if (current == null) throw ArgumentError('Unknown figure: ${id.value}');
+      final updated = current.withChanges(tags: tags);
+      await (_db.delete(_db.figureTags)
+            ..where((t) => t.figureId.equals(id.value)))
+          .go();
+      await _db.batch((batch) => batch.insertAll(_db.figureTags, [
+            for (final tag in updated.tags)
+              FigureTagsCompanion.insert(figureId: id.value, tag: tag),
+          ]));
+      return updated;
+    });
+    _changed();
+    return updated;
+  }
+
+  @override
+  Future<SavedBackdrop> setBackdropTags(
+      BackdropId id, List<String> tags) async {
+    final updated = await _db.transaction(() async {
+      final current = await backdrop(id);
+      if (current == null) throw ArgumentError('Unknown backdrop: ${id.value}');
+      final updated = current.withChanges(tags: tags);
+      await (_db.delete(_db.backdropTags)
+            ..where((t) => t.backdropId.equals(id.value)))
+          .go();
+      await _db.batch((batch) => batch.insertAll(_db.backdropTags, [
+            for (final tag in updated.tags)
+              BackdropTagsCompanion.insert(backdropId: id.value, tag: tag),
+          ]));
+      return updated;
+    });
+    _changed();
+    return updated;
+  }
+
+  @override
+  Future<List<TagCount>> allTags() async {
+    // An item's tags are unique case-insensitively, so each row is one item carrying the tag.
+    final figureTags = await _db.select(_db.figureTags).get();
+    final backdropTags = await _db.select(_db.backdropTags).get();
+    return countTags([
+      for (final row in figureTags) [row.tag],
+      for (final row in backdropTags) [row.tag],
+    ]);
+  }
+
   // Everything.
 
   @override
   Future<void> deleteAll() async {
     await _db.transaction(() async {
+      await _db.delete(_db.backdropTags).go();
+      await _db.delete(_db.figureTags).go();
       await _db.delete(_db.backdrops).go();
       await _db.delete(_db.figures).go();
       await _db.delete(_db.drawings).go();

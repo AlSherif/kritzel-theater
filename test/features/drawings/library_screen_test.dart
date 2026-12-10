@@ -196,6 +196,11 @@ void main() {
       await tapKey(tester, 'libraryTab-figures');
       expect(find.text('Mia'), findsOneWidget);
       expect(find.byIcon(Icons.emoji_people), findsWidgets);
+      // (Below the view chooser on a low screen: scroll to it.)
+      await tester.scrollUntilVisible(find.byIcon(Icons.toys), 100,
+          scrollable: find.descendant(
+              of: find.byKey(const ValueKey('libraryFigures')),
+              matching: find.byType(Scrollable)));
       expect(find.byIcon(Icons.toys), findsOneWidget);
       await tapKey(tester, 'libraryTab-backdrops');
       expect(find.byKey(const ValueKey('composeBackdrop')), findsOneWidget);
