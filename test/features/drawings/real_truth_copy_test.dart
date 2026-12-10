@@ -11,7 +11,8 @@ void main() {
     String describe(List<TruthPhoto> photos) => [
           for (final p in photos)
             '${p.name} ${p.quarterTurns} ${p.fullFrame} ${p.corners} '
-                '${[for (final a in p.actors) '${a.name} ${a.box} ${a.seed}']}'
+                '${[for (final a in p.actors) '${a.name} ${a.box} ${a.seed}']} '
+                '${p.background}'
         ].join('\n');
     expect(describe(realTruth), describe(loadTruth()));
   });

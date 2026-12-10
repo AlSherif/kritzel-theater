@@ -28,7 +28,8 @@ final class TruthActor {
 
 final class TruthPhoto {
   TruthPhoto(
-      this.name, this.quarterTurns, this.fullFrame, this.corners, this.actors);
+      this.name, this.quarterTurns, this.fullFrame, this.corners, this.actors,
+      [this.background = const []]);
 
   final String name;
 
@@ -42,6 +43,10 @@ final class TruthPhoto {
   /// left of the photo as stored).
   final List<({double x, double y})> corners;
   final List<TruthActor> actors;
+
+  /// One seed per background element the pipeline merges with an actor (the tap on the
+  /// scribble a figure is stuck to), normalized like the actor seeds.
+  final List<({String name, ({double x, double y}) seed})> background;
 
   Uint8List get photo => File('$realDir/$name.jpg').readAsBytesSync();
 
@@ -82,6 +87,13 @@ List<TruthPhoto> loadTruth() {
                 return (x0: b[0], y0: b[1], x1: b[2], y1: b[3]);
               })(),
               (x: nums(a['seed'])[0], y: nums(a['seed'])[1]),
+            ),
+        ],
+        [
+          for (final b in (photo['background'] as List?) ?? const [])
+            (
+              name: (b as Map<String, dynamic>)['name'] as String,
+              seed: (x: nums(b['seed'])[0], y: nums(b['seed'])[1]),
             ),
         ],
       ),

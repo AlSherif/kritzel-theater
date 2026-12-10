@@ -2,8 +2,6 @@
 // GENERATED from test/fixtures/drawings/real/expected.json (integration tests run on the device and
 // can't read the repository); test/features/drawings/real_truth_copy_test.dart checks it matches.
 
-// ignore_for_file: prefer_single_quotes
-
 import '../../test/support/real_photos.dart';
 
 /// The ground truth of the real photos (expected.json) as Dart.
@@ -25,6 +23,13 @@ final List<TruthPhoto> realTruth = [
       TruthActor('smallest', (x0: 0.66, y0: 0.28, x1: 0.755, y1: 0.505),
           (x: 0.7, y: 0.42)),
     ],
+    [
+      (name: 'rainbow', seed: (x: 0.378, y: 0.077)),
+      (name: 'sky scribble right', seed: (x: 0.547, y: 0.105)),
+      (name: 'hill line right', seed: (x: 0.782, y: 0.505)),
+      (name: 'sky scribble left', seed: (x: 0.049, y: 0.105)),
+      (name: 'hill line left', seed: (x: 0.124, y: 0.61)),
+    ],
   ),
   TruthPhoto(
     'cat-by-tree-sideways',
@@ -34,6 +39,9 @@ final List<TruthPhoto> realTruth = [
     [
       TruthActor('cat', (x0: 0.59, y0: 0.225, x1: 0.815, y1: 0.62),
           (x: 0.68, y: 0.38)),
+    ],
+    [
+      (name: 'ground scribble', seed: (x: 0.547, y: 0.645)),
     ],
   ),
   TruthPhoto(
@@ -50,6 +58,7 @@ final List<TruthPhoto> realTruth = [
       TruthActor(
           'owl', (x0: 0.03, y0: 0.05, x1: 0.955, y1: 0.92), (x: 0.45, y: 0.6)),
     ],
+    [],
   ),
   TruthPhoto(
     'pencil-princesses-sideways',
@@ -73,6 +82,7 @@ final List<TruthPhoto> realTruth = [
       TruthActor('princess with glasses',
           (x0: 0.7, y0: 0.16, x1: 1.0, y1: 0.97), (x: 0.8, y: 0.33)),
     ],
+    [],
   ),
   TruthPhoto(
     'animals-in-enclosures',
@@ -96,6 +106,13 @@ final List<TruthPhoto> realTruth = [
       TruthActor('red bird right', (x0: 0.865, y0: 0.47, x1: 0.91, y1: 0.6),
           (x: 0.887, y: 0.53)),
     ],
+    [
+      (name: 'big fence', seed: (x: 0.4, y: 0.495)),
+      (name: 'box', seed: (x: 0.25, y: 0.39)),
+      (name: 'enclosure ground', seed: (x: 0.4, y: 0.44)),
+      (name: 'house', seed: (x: 0.84, y: 0.53)),
+      (name: 'small fence', seed: (x: 0.84, y: 0.618)),
+    ],
   ),
   TruthPhoto(
     'girl-in-her-room',
@@ -105,6 +122,10 @@ final List<TruthPhoto> realTruth = [
     [
       TruthActor('girl', (x0: 0.45, y0: 0.375, x1: 0.61, y1: 0.635),
           (x: 0.52, y: 0.55)),
+    ],
+    [
+      (name: 'TV', seed: (x: 0.377, y: 0.467)),
+      (name: 'toy', seed: (x: 0.458, y: 0.547)),
     ],
   ),
 ];
