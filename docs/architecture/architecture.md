@@ -160,6 +160,7 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 - [ADR-0009](adr/0009-on-device-voices-only.md): only on-device text-to-speech voices; network voices are never chosen or listed.
 - [ADR-0010](adr/0010-lines-as-audio-clips.md): lines play as audio clips with a known duration when one exists (clip port + one playback adapter), TTS otherwise.
 - [ADR-0011](adr/0011-figures-with-suggested-roles.md): every cut-out is a figure; `drawings` keeps a suggested role (actor, prop, background element) and `speaks` as figure data and AI input; the story's script alone decides who acts.
+- [ADR-0012](adr/0012-figure-orientation.md): a figure's orientation is a view (side, top, front, none) and a heading in degrees, owned by `drawings`; the theater learns it through `TheaterImages` and mirrors, rotates or keeps a figure by view; the script's `Facing` means the look on stage.
 
 ## 11. Risks and technical debt
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask

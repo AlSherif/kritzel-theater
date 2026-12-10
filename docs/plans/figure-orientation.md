@@ -151,3 +151,9 @@ for branch `feat/figure-orientation`; **judgement** as in the CLAUDE.md batch pi
 
 ## Review
 Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-0011 to ADR-0014 included).
+
+## Execution notes (nonbinding)
+- Start 2026-12-10: worktree `kritzel-theater-next`, branch `feat/figure-orientation` at a31f62d (origin/main 3e0a230
+  + 2 figure-roles close-out notes commits); clean tree, no user changes; no open "Nightly platform run failed" issue.
+  Baseline df69b84 → main 3e0a230 brought schema v2 (figure-roles), so the migration is v2 → v3 as planned.
+- T1 done: ADR-0012 (accepted), ADR index, architecture §9.
