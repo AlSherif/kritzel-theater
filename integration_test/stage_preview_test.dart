@@ -63,6 +63,20 @@ void main() {
 
   Future<void> tapKey(WidgetTester tester, String key) async {
     final finder = find.byKey(ValueKey(key));
+    if (finder.evaluate().isEmpty) {
+      // A lazy list (the try-on-stage screen's) drops children far above the spot it was
+      // scrolled to, and `ensureVisible` needs a built element: back to the top of each
+      // vertical list first (nightly iOS phone run, issue #40).
+      for (final list in find
+          .byWidgetPredicate(
+              (w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+          .evaluate()) {
+        final position =
+            ((list as StatefulElement).state as ScrollableState).position;
+        position.jumpTo(position.minScrollExtent);
+      }
+      await tester.pumpAndSettle();
+    }
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
