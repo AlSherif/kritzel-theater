@@ -29,7 +29,7 @@ class TryOnStageScreen extends ConsumerStatefulWidget {
 
 typedef _Library = ({
   List<Drawing> drawings,
-  List<SceneryLayout> layouts,
+  List<SavedBackdrop> backdrops,
   List<Figure> figures,
 });
 
@@ -52,7 +52,7 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
   Future<void> _load() async {
     final data = (
       drawings: await _library.drawings(),
-      layouts: await _library.layouts(),
+      backdrops: await _library.backdrops(),
       figures: await _library.figures(),
     );
     if (!mounted) return;
@@ -71,8 +71,8 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
     ResolvedBackdrop? resolved;
     var failed = false;
     try {
-      resolved = await resolveBackdrop(
-          backdrop, _library, ref.read(actorFreeBackdropsProvider));
+      resolved = await resolveBackdrop(backdrop, _library,
+          ref.read(actorFreeBackdropsProvider), ref.read(backdropFlatsProvider));
     } catch (_) {
       // Making the actor-free drawing failed (an unreadable file): tell, stay usable.
       failed = true;
@@ -170,20 +170,24 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
       for (final d in data.drawings)
         if (d.origin is Scanned) d
     ];
-    final actorFree = [
-      for (final d in data.drawings)
-        if (d.origin is WithoutActors) d
-    ];
+    final byDrawing = {for (final d in data.drawings) d.id: d};
     bool hasActors(Drawing d) =>
         data.figures.any((f) => f.drawing == d.id && f.role.isActor);
     final inPlaceIds = {for (final f in _inPlace) FigureId(f.figure.id)};
     final byId = {for (final f in data.figures) f.id: f};
-    // Figures painted into a composed backdrop aren't offered again (they would show twice).
+    // Figures painted into a saved backdrop (its items and the kept figures of its drawing)
+    // aren't offered again (they would show twice).
     final inBackdrop = switch (_backdrop) {
-      LayoutStageBackdrop(:final layout) => {
-          for (final l in data.layouts)
-            if (l.id == layout)
-              for (final item in l.items) item.figure,
+      SavedStageBackdrop(:final backdrop) => {
+          for (final b in data.backdrops)
+            if (b.id == backdrop) ...{
+              for (final item in b.items) item.figure,
+              if (b.base case final DrawingBase base)
+                for (final f in data.figures)
+                  if (f.drawing == base.drawing &&
+                      base.choiceFor(f) == BaseFigureChoice.keep)
+                    f.id,
+            },
         },
       _ => const <FigureId>{},
     };
@@ -223,12 +227,15 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
             child: Row(children: [
               choice('tryBackdrop-paper', null, l10n.tryPaper,
                   const ColoredBox(color: Color(0xFFFFF8E7))),
-              for (final layout in data.layouts)
+              for (final saved in data.backdrops)
                 choice(
-                    'tryBackdrop-layout-${layout.id.value}',
-                    LayoutStageBackdrop(layout.id),
-                    layout.name ?? l10n.layoutUnnamed,
-                    const Icon(Icons.dashboard_customize, size: 48)),
+                    'tryBackdrop-saved-${saved.id.value}',
+                    SavedStageBackdrop(saved.id),
+                    saved.name ?? l10n.layoutUnnamed,
+                    switch (byDrawing[saved.flat]) {
+                      final flat? => DrawingThumbnail(drawing: flat),
+                      null => const Icon(Icons.dashboard_customize, size: 48),
+                    }),
               for (final drawing in scanned) ...[
                 if (hasActors(drawing))
                   choice(
@@ -242,12 +249,6 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
                     l10n.backdropWholeDrawing,
                     DrawingThumbnail(drawing: drawing)),
               ],
-              for (final drawing in actorFree)
-                choice(
-                    'tryBackdrop-drawing-${drawing.id.value}',
-                    DrawingStageBackdrop(drawing.id),
-                    l10n.backdropWithoutActors,
-                    DrawingThumbnail(drawing: drawing)),
             ]),
           ),
         ),
