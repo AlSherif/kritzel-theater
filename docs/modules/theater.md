@@ -145,13 +145,14 @@ clock in `FigureComponent.update`, independent of the step effects, so they comp
 
 The narrator gets `StageVignette` (edges darkened up to 25 % alpha, pulsing at 0.6 Hz, above the roles and below the
 curtain) for glow and spotlight and nothing for the moving styles. A role that is not on stage gets no cue; a speaker
-entering during its own line gets it when it appears; a figure removed mid-cue is reset at once. When the platform
+entering during its own line gets it (and its spotlight) when it appears, a hop only once it has arrived; a speaker
+leaving mid-line ends the cue (the others brighten again); a figure removed mid-cue is reset at once. When the platform
 asks for reduced motion (`MediaQuery.disableAnimationsOf`), wiggle, breathe and hop show as glow.
 
 Captions (`CaptionStyle`, app setting `theater.caption`, default `band`): *band* as above; *bubble* is a paper
 `SpeechBubble` (same font rules, at most three lines, at most 45 % of the stage wide) above the speaker's head with its
 tail on the head point (`TheaterGame.speakerHead`: the top centre of the figure's current bounds, updated every frame),
-clamped sideways inside the stage box and below the head when there is no room above; no name. The narrator, an
+clamped sideways inside the stage box and below the head when there is no room above; no name. A line that doesn't fit into the bubble's three lines uses the band. The narrator, an
 off-stage speaker and a speaker that just left use the band. `TheaterScreen` reads both settings once when it opens
 (`StagePreferences`, reads never fail); the constructor's `cueStyle` / `captionStyle` override them.
 
