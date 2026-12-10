@@ -939,12 +939,12 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
   }
 }
 
-class $SceneryLayoutsTable extends SceneryLayouts
-    with TableInfo<$SceneryLayoutsTable, LayoutRow> {
+class $BackdropsTable extends Backdrops
+    with TableInfo<$BackdropsTable, BackdropRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $SceneryLayoutsTable(this.attachedDatabase, [this._alias]);
+  $BackdropsTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -955,11 +955,11 @@ class $SceneryLayoutsTable extends SceneryLayouts
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
       'name', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _fillJsonMeta =
-      const VerificationMeta('fillJson');
+  static const VerificationMeta _baseJsonMeta =
+      const VerificationMeta('baseJson');
   @override
-  late final GeneratedColumn<String> fillJson = GeneratedColumn<String>(
-      'fill_json', aliasedName, false,
+  late final GeneratedColumn<String> baseJson = GeneratedColumn<String>(
+      'base_json', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
   static const VerificationMeta _itemsJsonMeta =
       const VerificationMeta('itemsJson');
@@ -967,22 +967,54 @@ class $SceneryLayoutsTable extends SceneryLayouts
   late final GeneratedColumn<String> itemsJson = GeneratedColumn<String>(
       'items_json', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _flatDrawingIdMeta =
+      const VerificationMeta('flatDrawingId');
+  @override
+  late final GeneratedColumn<String> flatDrawingId = GeneratedColumn<String>(
+      'flat_drawing_id', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES drawings (id) ON DELETE SET NULL'));
+  static const VerificationMeta _sourceDrawingIdMeta =
+      const VerificationMeta('sourceDrawingId');
+  @override
+  late final GeneratedColumn<String> sourceDrawingId = GeneratedColumn<String>(
+      'source_drawing_id', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES drawings (id) ON DELETE CASCADE'));
   static const VerificationMeta _createdAtMeta =
       const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
       'created_at', aliasedName, false,
       type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, name, fillJson, itemsJson, createdAt];
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        name,
+        baseJson,
+        itemsJson,
+        flatDrawingId,
+        sourceDrawingId,
+        createdAt,
+        updatedAt
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'scenery_layouts';
+  static const String $name = 'backdrops';
   @override
-  VerificationContext validateIntegrity(Insertable<LayoutRow> instance,
+  VerificationContext validateIntegrity(Insertable<BackdropRow> instance,
       {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
@@ -995,11 +1027,11 @@ class $SceneryLayoutsTable extends SceneryLayouts
       context.handle(
           _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     }
-    if (data.containsKey('fill_json')) {
-      context.handle(_fillJsonMeta,
-          fillJson.isAcceptableOrUnknown(data['fill_json']!, _fillJsonMeta));
+    if (data.containsKey('base_json')) {
+      context.handle(_baseJsonMeta,
+          baseJson.isAcceptableOrUnknown(data['base_json']!, _baseJsonMeta));
     } else if (isInserting) {
-      context.missing(_fillJsonMeta);
+      context.missing(_baseJsonMeta);
     }
     if (data.containsKey('items_json')) {
       context.handle(_itemsJsonMeta,
@@ -1007,11 +1039,29 @@ class $SceneryLayoutsTable extends SceneryLayouts
     } else if (isInserting) {
       context.missing(_itemsJsonMeta);
     }
+    if (data.containsKey('flat_drawing_id')) {
+      context.handle(
+          _flatDrawingIdMeta,
+          flatDrawingId.isAcceptableOrUnknown(
+              data['flat_drawing_id']!, _flatDrawingIdMeta));
+    }
+    if (data.containsKey('source_drawing_id')) {
+      context.handle(
+          _sourceDrawingIdMeta,
+          sourceDrawingId.isAcceptableOrUnknown(
+              data['source_drawing_id']!, _sourceDrawingIdMeta));
+    }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta,
           createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
       context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
     }
     return context;
   }
@@ -1019,40 +1069,52 @@ class $SceneryLayoutsTable extends SceneryLayouts
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  LayoutRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+  BackdropRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return LayoutRow(
+    return BackdropRow(
       id: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       name: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}name']),
-      fillJson: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}fill_json'])!,
+      baseJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}base_json'])!,
       itemsJson: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}items_json'])!,
+      flatDrawingId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}flat_drawing_id']),
+      sourceDrawingId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}source_drawing_id']),
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
     );
   }
 
   @override
-  $SceneryLayoutsTable createAlias(String alias) {
-    return $SceneryLayoutsTable(attachedDatabase, alias);
+  $BackdropsTable createAlias(String alias) {
+    return $BackdropsTable(attachedDatabase, alias);
   }
 }
 
-class LayoutRow extends DataClass implements Insertable<LayoutRow> {
+class BackdropRow extends DataClass implements Insertable<BackdropRow> {
   final String id;
   final String? name;
-  final String fillJson;
+  final String baseJson;
   final String itemsJson;
+  final String? flatDrawingId;
+  final String? sourceDrawingId;
   final DateTime createdAt;
-  const LayoutRow(
+  final DateTime updatedAt;
+  const BackdropRow(
       {required this.id,
       this.name,
-      required this.fillJson,
+      required this.baseJson,
       required this.itemsJson,
-      required this.createdAt});
+      this.flatDrawingId,
+      this.sourceDrawingId,
+      required this.createdAt,
+      required this.updatedAt});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1060,31 +1122,48 @@ class LayoutRow extends DataClass implements Insertable<LayoutRow> {
     if (!nullToAbsent || name != null) {
       map['name'] = Variable<String>(name);
     }
-    map['fill_json'] = Variable<String>(fillJson);
+    map['base_json'] = Variable<String>(baseJson);
     map['items_json'] = Variable<String>(itemsJson);
+    if (!nullToAbsent || flatDrawingId != null) {
+      map['flat_drawing_id'] = Variable<String>(flatDrawingId);
+    }
+    if (!nullToAbsent || sourceDrawingId != null) {
+      map['source_drawing_id'] = Variable<String>(sourceDrawingId);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
 
-  SceneryLayoutsCompanion toCompanion(bool nullToAbsent) {
-    return SceneryLayoutsCompanion(
+  BackdropsCompanion toCompanion(bool nullToAbsent) {
+    return BackdropsCompanion(
       id: Value(id),
       name: name == null && nullToAbsent ? const Value.absent() : Value(name),
-      fillJson: Value(fillJson),
+      baseJson: Value(baseJson),
       itemsJson: Value(itemsJson),
+      flatDrawingId: flatDrawingId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(flatDrawingId),
+      sourceDrawingId: sourceDrawingId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDrawingId),
       createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
     );
   }
 
-  factory LayoutRow.fromJson(Map<String, dynamic> json,
+  factory BackdropRow.fromJson(Map<String, dynamic> json,
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return LayoutRow(
+    return BackdropRow(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String?>(json['name']),
-      fillJson: serializer.fromJson<String>(json['fillJson']),
+      baseJson: serializer.fromJson<String>(json['baseJson']),
       itemsJson: serializer.fromJson<String>(json['itemsJson']),
+      flatDrawingId: serializer.fromJson<String?>(json['flatDrawingId']),
+      sourceDrawingId: serializer.fromJson<String?>(json['sourceDrawingId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
   @override
@@ -1093,117 +1172,165 @@ class LayoutRow extends DataClass implements Insertable<LayoutRow> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String?>(name),
-      'fillJson': serializer.toJson<String>(fillJson),
+      'baseJson': serializer.toJson<String>(baseJson),
       'itemsJson': serializer.toJson<String>(itemsJson),
+      'flatDrawingId': serializer.toJson<String?>(flatDrawingId),
+      'sourceDrawingId': serializer.toJson<String?>(sourceDrawingId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
 
-  LayoutRow copyWith(
+  BackdropRow copyWith(
           {String? id,
           Value<String?> name = const Value.absent(),
-          String? fillJson,
+          String? baseJson,
           String? itemsJson,
-          DateTime? createdAt}) =>
-      LayoutRow(
+          Value<String?> flatDrawingId = const Value.absent(),
+          Value<String?> sourceDrawingId = const Value.absent(),
+          DateTime? createdAt,
+          DateTime? updatedAt}) =>
+      BackdropRow(
         id: id ?? this.id,
         name: name.present ? name.value : this.name,
-        fillJson: fillJson ?? this.fillJson,
+        baseJson: baseJson ?? this.baseJson,
         itemsJson: itemsJson ?? this.itemsJson,
+        flatDrawingId:
+            flatDrawingId.present ? flatDrawingId.value : this.flatDrawingId,
+        sourceDrawingId: sourceDrawingId.present
+            ? sourceDrawingId.value
+            : this.sourceDrawingId,
         createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
       );
-  LayoutRow copyWithCompanion(SceneryLayoutsCompanion data) {
-    return LayoutRow(
+  BackdropRow copyWithCompanion(BackdropsCompanion data) {
+    return BackdropRow(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
-      fillJson: data.fillJson.present ? data.fillJson.value : this.fillJson,
+      baseJson: data.baseJson.present ? data.baseJson.value : this.baseJson,
       itemsJson: data.itemsJson.present ? data.itemsJson.value : this.itemsJson,
+      flatDrawingId: data.flatDrawingId.present
+          ? data.flatDrawingId.value
+          : this.flatDrawingId,
+      sourceDrawingId: data.sourceDrawingId.present
+          ? data.sourceDrawingId.value
+          : this.sourceDrawingId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('LayoutRow(')
+    return (StringBuffer('BackdropRow(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('fillJson: $fillJson, ')
+          ..write('baseJson: $baseJson, ')
           ..write('itemsJson: $itemsJson, ')
-          ..write('createdAt: $createdAt')
+          ..write('flatDrawingId: $flatDrawingId, ')
+          ..write('sourceDrawingId: $sourceDrawingId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, fillJson, itemsJson, createdAt);
+  int get hashCode => Object.hash(id, name, baseJson, itemsJson, flatDrawingId,
+      sourceDrawingId, createdAt, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is LayoutRow &&
+      (other is BackdropRow &&
           other.id == this.id &&
           other.name == this.name &&
-          other.fillJson == this.fillJson &&
+          other.baseJson == this.baseJson &&
           other.itemsJson == this.itemsJson &&
-          other.createdAt == this.createdAt);
+          other.flatDrawingId == this.flatDrawingId &&
+          other.sourceDrawingId == this.sourceDrawingId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
 }
 
-class SceneryLayoutsCompanion extends UpdateCompanion<LayoutRow> {
+class BackdropsCompanion extends UpdateCompanion<BackdropRow> {
   final Value<String> id;
   final Value<String?> name;
-  final Value<String> fillJson;
+  final Value<String> baseJson;
   final Value<String> itemsJson;
+  final Value<String?> flatDrawingId;
+  final Value<String?> sourceDrawingId;
   final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
   final Value<int> rowid;
-  const SceneryLayoutsCompanion({
+  const BackdropsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
-    this.fillJson = const Value.absent(),
+    this.baseJson = const Value.absent(),
     this.itemsJson = const Value.absent(),
+    this.flatDrawingId = const Value.absent(),
+    this.sourceDrawingId = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  SceneryLayoutsCompanion.insert({
+  BackdropsCompanion.insert({
     required String id,
     this.name = const Value.absent(),
-    required String fillJson,
+    required String baseJson,
     required String itemsJson,
+    this.flatDrawingId = const Value.absent(),
+    this.sourceDrawingId = const Value.absent(),
     required DateTime createdAt,
+    required DateTime updatedAt,
     this.rowid = const Value.absent(),
   })  : id = Value(id),
-        fillJson = Value(fillJson),
+        baseJson = Value(baseJson),
         itemsJson = Value(itemsJson),
-        createdAt = Value(createdAt);
-  static Insertable<LayoutRow> custom({
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<BackdropRow> custom({
     Expression<String>? id,
     Expression<String>? name,
-    Expression<String>? fillJson,
+    Expression<String>? baseJson,
     Expression<String>? itemsJson,
+    Expression<String>? flatDrawingId,
+    Expression<String>? sourceDrawingId,
     Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
-      if (fillJson != null) 'fill_json': fillJson,
+      if (baseJson != null) 'base_json': baseJson,
       if (itemsJson != null) 'items_json': itemsJson,
+      if (flatDrawingId != null) 'flat_drawing_id': flatDrawingId,
+      if (sourceDrawingId != null) 'source_drawing_id': sourceDrawingId,
       if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
-  SceneryLayoutsCompanion copyWith(
+  BackdropsCompanion copyWith(
       {Value<String>? id,
       Value<String?>? name,
-      Value<String>? fillJson,
+      Value<String>? baseJson,
       Value<String>? itemsJson,
+      Value<String?>? flatDrawingId,
+      Value<String?>? sourceDrawingId,
       Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
       Value<int>? rowid}) {
-    return SceneryLayoutsCompanion(
+    return BackdropsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
-      fillJson: fillJson ?? this.fillJson,
+      baseJson: baseJson ?? this.baseJson,
       itemsJson: itemsJson ?? this.itemsJson,
+      flatDrawingId: flatDrawingId ?? this.flatDrawingId,
+      sourceDrawingId: sourceDrawingId ?? this.sourceDrawingId,
       createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1217,14 +1344,23 @@ class SceneryLayoutsCompanion extends UpdateCompanion<LayoutRow> {
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
-    if (fillJson.present) {
-      map['fill_json'] = Variable<String>(fillJson.value);
+    if (baseJson.present) {
+      map['base_json'] = Variable<String>(baseJson.value);
     }
     if (itemsJson.present) {
       map['items_json'] = Variable<String>(itemsJson.value);
     }
+    if (flatDrawingId.present) {
+      map['flat_drawing_id'] = Variable<String>(flatDrawingId.value);
+    }
+    if (sourceDrawingId.present) {
+      map['source_drawing_id'] = Variable<String>(sourceDrawingId.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -1234,12 +1370,15 @@ class SceneryLayoutsCompanion extends UpdateCompanion<LayoutRow> {
 
   @override
   String toString() {
-    return (StringBuffer('SceneryLayoutsCompanion(')
+    return (StringBuffer('BackdropsCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('fillJson: $fillJson, ')
+          ..write('baseJson: $baseJson, ')
           ..write('itemsJson: $itemsJson, ')
+          ..write('flatDrawingId: $flatDrawingId, ')
+          ..write('sourceDrawingId: $sourceDrawingId, ')
           ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1251,13 +1390,13 @@ abstract class _$DrawingsDatabase extends GeneratedDatabase {
   $DrawingsDatabaseManager get managers => $DrawingsDatabaseManager(this);
   late final $DrawingsTable drawings = $DrawingsTable(this);
   late final $FiguresTable figures = $FiguresTable(this);
-  late final $SceneryLayoutsTable sceneryLayouts = $SceneryLayoutsTable(this);
+  late final $BackdropsTable backdrops = $BackdropsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [drawings, figures, sceneryLayouts];
+      [drawings, figures, backdrops];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
         [
@@ -1273,6 +1412,20 @@ abstract class _$DrawingsDatabase extends GeneratedDatabase {
                 limitUpdateKind: UpdateKind.delete),
             result: [
               TableUpdate('figures', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('drawings',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('backdrops', kind: UpdateKind.update),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('drawings',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('backdrops', kind: UpdateKind.delete),
             ],
           ),
         ],
@@ -1329,6 +1482,34 @@ final class $$DrawingsTableReferences
         .filter((f) => f.drawingId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_figuresRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$BackdropsTable, List<BackdropRow>>
+      _flatOfBackdropsTable(_$DrawingsDatabase db) =>
+          MultiTypedResultKey.fromTable(db.backdrops,
+              aliasName: 'drawings__id__backdrops__flat_drawing_id');
+
+  $$BackdropsTableProcessedTableManager get flatOfBackdrops {
+    final manager = $$BackdropsTableTableManager($_db, $_db.backdrops).filter(
+        (f) => f.flatDrawingId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_flatOfBackdropsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$BackdropsTable, List<BackdropRow>>
+      _basedBackdropsTable(_$DrawingsDatabase db) =>
+          MultiTypedResultKey.fromTable(db.backdrops,
+              aliasName: 'drawings__id__backdrops__source_drawing_id');
+
+  $$BackdropsTableProcessedTableManager get basedBackdrops {
+    final manager = $$BackdropsTableTableManager($_db, $_db.backdrops).filter(
+        (f) => f.sourceDrawingId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_basedBackdropsTable($_db));
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
@@ -1391,6 +1572,48 @@ class $$DrawingsTableFilterComposer
             $$FiguresTableFilterComposer(
               $db: $db,
               $table: $db.figures,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<bool> flatOfBackdrops(
+      Expression<bool> Function($$BackdropsTableFilterComposer f) f) {
+    final $$BackdropsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.backdrops,
+        getReferencedColumn: (t) => t.flatDrawingId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$BackdropsTableFilterComposer(
+              $db: $db,
+              $table: $db.backdrops,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<bool> basedBackdrops(
+      Expression<bool> Function($$BackdropsTableFilterComposer f) f) {
+    final $$BackdropsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.backdrops,
+        getReferencedColumn: (t) => t.sourceDrawingId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$BackdropsTableFilterComposer(
+              $db: $db,
+              $table: $db.backdrops,
               $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
               joinBuilder: joinBuilder,
               $removeJoinBuilderFromRootComposer:
@@ -1509,6 +1732,48 @@ class $$DrawingsTableAnnotationComposer
             ));
     return f(composer);
   }
+
+  Expression<T> flatOfBackdrops<T extends Object>(
+      Expression<T> Function($$BackdropsTableAnnotationComposer a) f) {
+    final $$BackdropsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.backdrops,
+        getReferencedColumn: (t) => t.flatDrawingId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$BackdropsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.backdrops,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<T> basedBackdrops<T extends Object>(
+      Expression<T> Function($$BackdropsTableAnnotationComposer a) f) {
+    final $$BackdropsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.backdrops,
+        getReferencedColumn: (t) => t.sourceDrawingId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$BackdropsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.backdrops,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
 }
 
 class $$DrawingsTableTableManager extends RootTableManager<
@@ -1522,7 +1787,11 @@ class $$DrawingsTableTableManager extends RootTableManager<
     $$DrawingsTableUpdateCompanionBuilder,
     (DrawingRow, $$DrawingsTableReferences),
     DrawingRow,
-    PrefetchHooks Function({bool sourceId, bool figuresRefs})> {
+    PrefetchHooks Function(
+        {bool sourceId,
+        bool figuresRefs,
+        bool flatOfBackdrops,
+        bool basedBackdrops})> {
   $$DrawingsTableTableManager(_$DrawingsDatabase db, $DrawingsTable table)
       : super(TableManagerState(
           db: db,
@@ -1575,10 +1844,18 @@ class $$DrawingsTableTableManager extends RootTableManager<
                     $$DrawingsTableReferences(db, table, e)
                   ))
               .toList(),
-          prefetchHooksCallback: ({sourceId = false, figuresRefs = false}) {
+          prefetchHooksCallback: (
+              {sourceId = false,
+              figuresRefs = false,
+              flatOfBackdrops = false,
+              basedBackdrops = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [if (figuresRefs) db.figures],
+              explicitlyWatchedTables: [
+                if (figuresRefs) db.figures,
+                if (flatOfBackdrops) db.backdrops,
+                if (basedBackdrops) db.backdrops
+              ],
               addJoins: <
                   T extends TableManagerState<
                       dynamic,
@@ -1618,6 +1895,30 @@ class $$DrawingsTableTableManager extends RootTableManager<
                                 .figuresRefs,
                         currentColumn: 'id',
                         referencedColumn: 'drawing_id',
+                        typedResults: items),
+                  if (flatOfBackdrops)
+                    await $_getPrefetchedDataByColumns<DrawingRow,
+                            $DrawingsTable, BackdropRow, $BackdropsTable>(
+                        currentTable: table,
+                        referencedTable:
+                            $$DrawingsTableReferences._flatOfBackdropsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$DrawingsTableReferences(db, table, p0)
+                                .flatOfBackdrops,
+                        currentColumn: 'id',
+                        referencedColumn: 'flat_drawing_id',
+                        typedResults: items),
+                  if (basedBackdrops)
+                    await $_getPrefetchedDataByColumns<DrawingRow,
+                            $DrawingsTable, BackdropRow, $BackdropsTable>(
+                        currentTable: table,
+                        referencedTable:
+                            $$DrawingsTableReferences._basedBackdropsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$DrawingsTableReferences(db, table, p0)
+                                .basedBackdrops,
+                        currentColumn: 'id',
+                        referencedColumn: 'source_drawing_id',
                         typedResults: items)
                 ];
               },
@@ -1637,7 +1938,11 @@ typedef $$DrawingsTableProcessedTableManager = ProcessedTableManager<
     $$DrawingsTableUpdateCompanionBuilder,
     (DrawingRow, $$DrawingsTableReferences),
     DrawingRow,
-    PrefetchHooks Function({bool sourceId, bool figuresRefs})>;
+    PrefetchHooks Function(
+        {bool sourceId,
+        bool figuresRefs,
+        bool flatOfBackdrops,
+        bool basedBackdrops})>;
 typedef $$FiguresTableCreateCompanionBuilder = FiguresCompanion Function({
   required String id,
   required String drawingId,
@@ -2016,28 +2321,65 @@ typedef $$FiguresTableProcessedTableManager = ProcessedTableManager<
     (FigureRow, $$FiguresTableReferences),
     FigureRow,
     PrefetchHooks Function({bool drawingId})>;
-typedef $$SceneryLayoutsTableCreateCompanionBuilder = SceneryLayoutsCompanion
-    Function({
+typedef $$BackdropsTableCreateCompanionBuilder = BackdropsCompanion Function({
   required String id,
   Value<String?> name,
-  required String fillJson,
+  required String baseJson,
   required String itemsJson,
+  Value<String?> flatDrawingId,
+  Value<String?> sourceDrawingId,
   required DateTime createdAt,
+  required DateTime updatedAt,
   Value<int> rowid,
 });
-typedef $$SceneryLayoutsTableUpdateCompanionBuilder = SceneryLayoutsCompanion
-    Function({
+typedef $$BackdropsTableUpdateCompanionBuilder = BackdropsCompanion Function({
   Value<String> id,
   Value<String?> name,
-  Value<String> fillJson,
+  Value<String> baseJson,
   Value<String> itemsJson,
+  Value<String?> flatDrawingId,
+  Value<String?> sourceDrawingId,
   Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
   Value<int> rowid,
 });
 
-class $$SceneryLayoutsTableFilterComposer
-    extends Composer<_$DrawingsDatabase, $SceneryLayoutsTable> {
-  $$SceneryLayoutsTableFilterComposer({
+final class $$BackdropsTableReferences
+    extends BaseReferences<_$DrawingsDatabase, $BackdropsTable, BackdropRow> {
+  $$BackdropsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DrawingsTable _flatDrawingIdTable(_$DrawingsDatabase db) =>
+      db.drawings.createAlias('backdrops__flat_drawing_id__drawings__id');
+
+  $$DrawingsTableProcessedTableManager? get flatDrawingId {
+    final $_column = $_itemColumn<String>('flat_drawing_id');
+    if ($_column == null) return null;
+    final manager = $$DrawingsTableTableManager($_db, $_db.drawings)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_flatDrawingIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $DrawingsTable _sourceDrawingIdTable(_$DrawingsDatabase db) =>
+      db.drawings.createAlias('backdrops__source_drawing_id__drawings__id');
+
+  $$DrawingsTableProcessedTableManager? get sourceDrawingId {
+    final $_column = $_itemColumn<String>('source_drawing_id');
+    if ($_column == null) return null;
+    final manager = $$DrawingsTableTableManager($_db, $_db.drawings)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sourceDrawingIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$BackdropsTableFilterComposer
+    extends Composer<_$DrawingsDatabase, $BackdropsTable> {
+  $$BackdropsTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2050,19 +2392,62 @@ class $$SceneryLayoutsTableFilterComposer
   ColumnFilters<String> get name => $composableBuilder(
       column: $table.name, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get fillJson => $composableBuilder(
-      column: $table.fillJson, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get baseJson => $composableBuilder(
+      column: $table.baseJson, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get itemsJson => $composableBuilder(
       column: $table.itemsJson, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  $$DrawingsTableFilterComposer get flatDrawingId {
+    final $$DrawingsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.flatDrawingId,
+        referencedTable: $db.drawings,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$DrawingsTableFilterComposer(
+              $db: $db,
+              $table: $db.drawings,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$DrawingsTableFilterComposer get sourceDrawingId {
+    final $$DrawingsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.sourceDrawingId,
+        referencedTable: $db.drawings,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$DrawingsTableFilterComposer(
+              $db: $db,
+              $table: $db.drawings,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
 }
 
-class $$SceneryLayoutsTableOrderingComposer
-    extends Composer<_$DrawingsDatabase, $SceneryLayoutsTable> {
-  $$SceneryLayoutsTableOrderingComposer({
+class $$BackdropsTableOrderingComposer
+    extends Composer<_$DrawingsDatabase, $BackdropsTable> {
+  $$BackdropsTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2075,19 +2460,62 @@ class $$SceneryLayoutsTableOrderingComposer
   ColumnOrderings<String> get name => $composableBuilder(
       column: $table.name, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get fillJson => $composableBuilder(
-      column: $table.fillJson, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get baseJson => $composableBuilder(
+      column: $table.baseJson, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get itemsJson => $composableBuilder(
       column: $table.itemsJson, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  $$DrawingsTableOrderingComposer get flatDrawingId {
+    final $$DrawingsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.flatDrawingId,
+        referencedTable: $db.drawings,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$DrawingsTableOrderingComposer(
+              $db: $db,
+              $table: $db.drawings,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$DrawingsTableOrderingComposer get sourceDrawingId {
+    final $$DrawingsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.sourceDrawingId,
+        referencedTable: $db.drawings,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$DrawingsTableOrderingComposer(
+              $db: $db,
+              $table: $db.drawings,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
 }
 
-class $$SceneryLayoutsTableAnnotationComposer
-    extends Composer<_$DrawingsDatabase, $SceneryLayoutsTable> {
-  $$SceneryLayoutsTableAnnotationComposer({
+class $$BackdropsTableAnnotationComposer
+    extends Composer<_$DrawingsDatabase, $BackdropsTable> {
+  $$BackdropsTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2100,100 +2528,192 @@ class $$SceneryLayoutsTableAnnotationComposer
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
 
-  GeneratedColumn<String> get fillJson =>
-      $composableBuilder(column: $table.fillJson, builder: (column) => column);
+  GeneratedColumn<String> get baseJson =>
+      $composableBuilder(column: $table.baseJson, builder: (column) => column);
 
   GeneratedColumn<String> get itemsJson =>
       $composableBuilder(column: $table.itemsJson, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$DrawingsTableAnnotationComposer get flatDrawingId {
+    final $$DrawingsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.flatDrawingId,
+        referencedTable: $db.drawings,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$DrawingsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.drawings,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$DrawingsTableAnnotationComposer get sourceDrawingId {
+    final $$DrawingsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.sourceDrawingId,
+        referencedTable: $db.drawings,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$DrawingsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.drawings,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
 }
 
-class $$SceneryLayoutsTableTableManager extends RootTableManager<
+class $$BackdropsTableTableManager extends RootTableManager<
     _$DrawingsDatabase,
-    $SceneryLayoutsTable,
-    LayoutRow,
-    $$SceneryLayoutsTableFilterComposer,
-    $$SceneryLayoutsTableOrderingComposer,
-    $$SceneryLayoutsTableAnnotationComposer,
-    $$SceneryLayoutsTableCreateCompanionBuilder,
-    $$SceneryLayoutsTableUpdateCompanionBuilder,
-    (
-      LayoutRow,
-      BaseReferences<_$DrawingsDatabase, $SceneryLayoutsTable, LayoutRow>
-    ),
-    LayoutRow,
-    PrefetchHooks Function()> {
-  $$SceneryLayoutsTableTableManager(
-      _$DrawingsDatabase db, $SceneryLayoutsTable table)
+    $BackdropsTable,
+    BackdropRow,
+    $$BackdropsTableFilterComposer,
+    $$BackdropsTableOrderingComposer,
+    $$BackdropsTableAnnotationComposer,
+    $$BackdropsTableCreateCompanionBuilder,
+    $$BackdropsTableUpdateCompanionBuilder,
+    (BackdropRow, $$BackdropsTableReferences),
+    BackdropRow,
+    PrefetchHooks Function({bool flatDrawingId, bool sourceDrawingId})> {
+  $$BackdropsTableTableManager(_$DrawingsDatabase db, $BackdropsTable table)
       : super(TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$SceneryLayoutsTableFilterComposer($db: db, $table: table),
+              $$BackdropsTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$SceneryLayoutsTableOrderingComposer($db: db, $table: table),
+              $$BackdropsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$SceneryLayoutsTableAnnotationComposer($db: db, $table: table),
+              $$BackdropsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<String> id = const Value.absent(),
             Value<String?> name = const Value.absent(),
-            Value<String> fillJson = const Value.absent(),
+            Value<String> baseJson = const Value.absent(),
             Value<String> itemsJson = const Value.absent(),
+            Value<String?> flatDrawingId = const Value.absent(),
+            Value<String?> sourceDrawingId = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
-              SceneryLayoutsCompanion(
+              BackdropsCompanion(
             id: id,
             name: name,
-            fillJson: fillJson,
+            baseJson: baseJson,
             itemsJson: itemsJson,
+            flatDrawingId: flatDrawingId,
+            sourceDrawingId: sourceDrawingId,
             createdAt: createdAt,
+            updatedAt: updatedAt,
             rowid: rowid,
           ),
           createCompanionCallback: ({
             required String id,
             Value<String?> name = const Value.absent(),
-            required String fillJson,
+            required String baseJson,
             required String itemsJson,
+            Value<String?> flatDrawingId = const Value.absent(),
+            Value<String?> sourceDrawingId = const Value.absent(),
             required DateTime createdAt,
+            required DateTime updatedAt,
             Value<int> rowid = const Value.absent(),
           }) =>
-              SceneryLayoutsCompanion.insert(
+              BackdropsCompanion.insert(
             id: id,
             name: name,
-            fillJson: fillJson,
+            baseJson: baseJson,
             itemsJson: itemsJson,
+            flatDrawingId: flatDrawingId,
+            sourceDrawingId: sourceDrawingId,
             createdAt: createdAt,
+            updatedAt: updatedAt,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (
-                    e.readTable<$SceneryLayoutsTable, LayoutRow>(table),
-                    BaseReferences<_$DrawingsDatabase, $SceneryLayoutsTable,
-                        LayoutRow>(db, table, e)
+                    e.readTable<$BackdropsTable, BackdropRow>(table),
+                    $$BackdropsTableReferences(db, table, e)
                   ))
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback: (
+              {flatDrawingId = false, sourceDrawingId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (flatDrawingId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.flatDrawingId,
+                    referencedTable:
+                        $$BackdropsTableReferences._flatDrawingIdTable(db),
+                    referencedColumn:
+                        $$BackdropsTableReferences._flatDrawingIdTable(db).id,
+                  ) as T;
+                }
+                if (sourceDrawingId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.sourceDrawingId,
+                    referencedTable:
+                        $$BackdropsTableReferences._sourceDrawingIdTable(db),
+                    referencedColumn:
+                        $$BackdropsTableReferences._sourceDrawingIdTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
         ));
 }
 
-typedef $$SceneryLayoutsTableProcessedTableManager = ProcessedTableManager<
+typedef $$BackdropsTableProcessedTableManager = ProcessedTableManager<
     _$DrawingsDatabase,
-    $SceneryLayoutsTable,
-    LayoutRow,
-    $$SceneryLayoutsTableFilterComposer,
-    $$SceneryLayoutsTableOrderingComposer,
-    $$SceneryLayoutsTableAnnotationComposer,
-    $$SceneryLayoutsTableCreateCompanionBuilder,
-    $$SceneryLayoutsTableUpdateCompanionBuilder,
-    (
-      LayoutRow,
-      BaseReferences<_$DrawingsDatabase, $SceneryLayoutsTable, LayoutRow>
-    ),
-    LayoutRow,
-    PrefetchHooks Function()>;
+    $BackdropsTable,
+    BackdropRow,
+    $$BackdropsTableFilterComposer,
+    $$BackdropsTableOrderingComposer,
+    $$BackdropsTableAnnotationComposer,
+    $$BackdropsTableCreateCompanionBuilder,
+    $$BackdropsTableUpdateCompanionBuilder,
+    (BackdropRow, $$BackdropsTableReferences),
+    BackdropRow,
+    PrefetchHooks Function({bool flatDrawingId, bool sourceDrawingId})>;
 
 class $DrawingsDatabaseManager {
   final _$DrawingsDatabase _db;
@@ -2202,6 +2722,6 @@ class $DrawingsDatabaseManager {
       $$DrawingsTableTableManager(_db, _db.drawings);
   $$FiguresTableTableManager get figures =>
       $$FiguresTableTableManager(_db, _db.figures);
-  $$SceneryLayoutsTableTableManager get sceneryLayouts =>
-      $$SceneryLayoutsTableTableManager(_db, _db.sceneryLayouts);
+  $$BackdropsTableTableManager get backdrops =>
+      $$BackdropsTableTableManager(_db, _db.backdrops);
 }

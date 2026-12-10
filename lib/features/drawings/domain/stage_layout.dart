@@ -122,18 +122,18 @@ final class DrawingStageBackdrop extends StageBackdrop {
   int get hashCode => drawing.hashCode;
 }
 
-/// A composed scenery layout as the backdrop.
-final class LayoutStageBackdrop extends StageBackdrop {
-  const LayoutStageBackdrop(this.layout);
+/// A saved backdrop (ADR-0013), played from its flat image.
+final class SavedStageBackdrop extends StageBackdrop {
+  const SavedStageBackdrop(this.backdrop);
 
-  final LayoutId layout;
+  final BackdropId backdrop;
 
   @override
   bool operator ==(Object other) =>
-      other is LayoutStageBackdrop && other.layout == layout;
+      other is SavedStageBackdrop && other.backdrop == backdrop;
 
   @override
-  int get hashCode => layout.hashCode;
+  int get hashCode => backdrop.hashCode;
 }
 
 /// A scanned drawing's original setup: its actor-free version as the backdrop and its

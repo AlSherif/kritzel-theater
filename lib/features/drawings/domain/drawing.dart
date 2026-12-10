@@ -52,3 +52,18 @@ final class WithoutActors extends DrawingOrigin {
   @override
   int get hashCode => source.hashCode;
 }
+
+/// The flattened image of the saved backdrop [backdrop] (ADR-0013): what the stage plays.
+/// Deleting the backdrop deletes it; an edit replaces it.
+final class BackdropImage extends DrawingOrigin {
+  const BackdropImage(this.backdrop);
+
+  final BackdropId backdrop;
+
+  @override
+  bool operator ==(Object other) =>
+      other is BackdropImage && other.backdrop == backdrop;
+
+  @override
+  int get hashCode => backdrop.hashCode;
+}
