@@ -10,6 +10,7 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 import '../domain/figure.dart';
 import '../domain/mask.dart';
 import '../domain/segmenter.dart';
+import 'outline_relief.dart';
 
 /// Long side the drawing is reduced to for segmentation; masks are scaled back up.
 const _workLongSide = 1024;
@@ -68,13 +69,6 @@ const _sameColour = 20.0;
 
 /// A split part counts as painted from this mean chroma (8-bit Lab) on.
 const _minPaintChroma = 10.0;
-
-/// Watershed relief: weight of the ink's darkness (outlines separate figures) against the
-/// inverted distance to the silhouette's edge.
-const _reliefInk = 0.8;
-
-/// Outlines: grey levels below this share of the paper's brightness.
-const _outlineShare = 0.35;
 
 /// [Segmenter] with OpenCV, on the device. Every call runs in a short-lived background isolate.
 /// Images are never logged.
@@ -194,7 +188,7 @@ List<Candidate> segmentSync(Uint8List drawingJpeg) {
   // 1. Ink map, 2. bridge gaps, 3. solid silhouettes.
   final grayMat = cv.cvtColor(small, cv.COLOR_BGR2GRAY);
   final gray = _bytes(grayMat);
-  final paperLevel = _paperLevel(gray);
+  final paperLevel = paperLevelOf(gray);
   final lab = _bytes(cv.cvtColor(small, cv.COLOR_BGR2Lab));
   final ink = _inkMap(small, grayMat, paperLevel, area, longSide);
   final closeSize = math.max(3, (longSide * _closeShare).round()) | 1;
@@ -264,21 +258,6 @@ cv.Mat _inkMap(
     pixels[p] = keep[labels[p]];
   }
   return _matOf(pixels, ink.cols, ink.rows);
-}
-
-/// The paper's brightness: the 90th percentile of the grey levels.
-int _paperLevel(Uint8List gray) {
-  final histogram = List.filled(256, 0);
-  for (final value in gray) {
-    histogram[value]++;
-  }
-  var seen = 0;
-  final target = gray.length * 0.9;
-  for (var level = 0; level < 256; level++) {
-    seen += histogram[level];
-    if (seen >= target) return level;
-  }
-  return 255;
 }
 
 /// Fills every hole of the silhouettes (an outlined figure with an unpainted inside becomes
@@ -444,21 +423,16 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
   for (var p = 0; p < mask.length; p++) {
     if (mask[p] == 0) seeds[p] = 1;
   }
-  // Relief: outlines (the darkest strokes) are ridges, so each figure floods up to its
-  // outline; the inverted distance breaks ties inside unoutlined paint.
-  final outline = Uint8List(w * h);
-  final outlineLevel = _outlineShare * paperLevel;
-  for (var p = 0; p < outline.length; p++) {
+  // Relief: outlines are ridges, the inverted distance breaks ties (outline_relief.dart).
+  final crop = Int16List(w * h);
+  for (var p = 0; p < crop.length; p++) {
     final y = p ~/ w + region.y0 - pad, x = p % w + region.x0 - pad;
-    if (y < 0 || x < 0 || y >= gray.length ~/ width || x >= width) continue;
-    if (gray[y * width + x] < outlineLevel) outline[p] = 255;
+    crop[p] = y < 0 || x < 0 || y >= gray.length ~/ width || x >= width
+        ? -1
+        : gray[y * width + x];
   }
-  final ridges = _bytes(cv.gaussianBlur(_matOf(outline, w, h), (5, 5), 0));
-  final relief = Uint8List(w * h);
-  for (var p = 0; p < relief.length; p++) {
-    final inward = 255 - (dist[p] / maxDist * 255).round().clamp(0, 255);
-    relief[p] = (_reliefInk * ridges[p] + (1 - _reliefInk) * inward).round();
-  }
+  final outline = outlineMap(crop, paperLevel);
+  final relief = outlineRelief(outline, dist, maxDist, w, h);
   final markers = _int32Mat(seeds, w, h);
   cv.watershed(cv.cvtColor(_matOf(relief, w, h), cv.COLOR_GRAY2BGR), markers);
   final markerPixels = _int32s(markers);

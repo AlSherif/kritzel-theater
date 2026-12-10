@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
+import '../domain/mask.dart';
 import '../domain/mask_ops.dart';
 import '../domain/review.dart';
 import '../domain/review_ports.dart';
@@ -18,7 +19,13 @@ enum ReviewTool {
   brushErase,
   lassoAdd,
   lassoSubtract,
-  lassoNew;
+  lassoNew,
+
+  /// "Tap figures": one tap per figure, then "Separate" splits figures holding two or more.
+  tapFigures;
+
+  /// Whether a tap (not a stroke) is the tool's input.
+  bool get takesTaps => this == select || this == tapFigures;
 
   bool get isBrush => this == brushAdd || this == brushErase;
   bool get isLasso =>
@@ -42,6 +49,7 @@ enum ReviewNote {
   selectOne,
   selectTwo,
   cutMissed,
+  seedsMissed,
   noChange,
   saveFailed,
 
@@ -88,6 +96,11 @@ class ReviewController extends ChangeNotifier {
 
   BrushSize _brushSize = BrushSize.medium;
   BrushSize get brushSize => _brushSize;
+
+  List<MaskPoint> _seeds = const [];
+
+  /// "Tap figures": the seeds tapped so far, in working pixels (numbered from 1 on screen).
+  List<MaskPoint> get seeds => _seeds;
 
   ReviewNote? _note;
 
@@ -191,6 +204,7 @@ class ReviewController extends ChangeNotifier {
   }
 
   void setTool(ReviewTool tool) {
+    if (tool != _tool) _seeds = const [];
     _tool = tool;
     _note = null;
     _changed();
@@ -205,9 +219,22 @@ class ReviewController extends ChangeNotifier {
 
   /// A tap at ([x], [y]) in working pixels: with the select tool, selects or deselects the
   /// figure there (nothing there: clears the selection).
-  void tapAt(double x, double y) {
+  ///
+  /// With "tap figures", adds a seed there, or removes the seed within [seedHitRadius] (working
+  /// pixels) of it.
+  void tapAt(double x, double y, {double seedHitRadius = 0}) {
     final session = _session;
     if (!_editing || session == null) return;
+    if (_tool == ReviewTool.tapFigures) {
+      final near = _seeds.indexWhere((s) =>
+          (s.x - x) * (s.x - x) + (s.y - y) * (s.y - y) <=
+          seedHitRadius * seedHitRadius);
+      _seeds =
+          near >= 0 ? ([..._seeds]..removeAt(near)) : [..._seeds, (x: x, y: y)];
+      _note = null;
+      _changed();
+      return;
+    }
     final figure = session.figureAt(x.floor(), y.floor());
     if (figure == null) {
       session.selectOnly(null);
@@ -227,7 +254,7 @@ class ReviewController extends ChangeNotifier {
     }
     final radius = _brushSize.screenRadius * pixelsPerScreenPoint;
     final miss = switch (_tool) {
-      ReviewTool.select => null,
+      ReviewTool.select || ReviewTool.tapFigures => null,
       ReviewTool.cut => session.cut(points),
       ReviewTool.brushAdd => session.brush(points, radius, add: true),
       ReviewTool.brushErase => session.brush(points, radius, add: false),
@@ -247,6 +274,7 @@ class ReviewController extends ChangeNotifier {
         ReviewMiss.selectOne => ReviewNote.selectOne,
         ReviewMiss.selectTwo => ReviewNote.selectTwo,
         ReviewMiss.cutMissed => ReviewNote.cutMissed,
+        ReviewMiss.seedsMissed => ReviewNote.seedsMissed,
         ReviewMiss.noChange => ReviewNote.noChange,
       };
 
@@ -268,6 +296,36 @@ class ReviewController extends ChangeNotifier {
     final session = _session;
     if (!_editing || session == null) return;
     _note = _noteOf(action(session));
+    _changed();
+  }
+
+  /// "Separate": splits every figure holding two or more [seeds] into one part per seed
+  /// ([FigureCutter.separate], one undo step) and clears the seeds. Seeds on paper or alone in
+  /// their figure change nothing ([ReviewNote.seedsMissed] if nothing is separated).
+  Future<void> separateSeeds() async {
+    final session = _session, image = _image;
+    if (!_editing || session == null || image == null) return;
+    final groups = session.seedsToSeparate(_seeds);
+    if (groups.isEmpty) {
+      _note = ReviewNote.seedsMissed;
+      _changed();
+      return;
+    }
+    _phase = ReviewPhase.busy;
+    _note = null;
+    _changed();
+    try {
+      final parts = <int, List<Mask>>{};
+      for (final MapEntry(key: key, value: seeds) in groups.entries) {
+        parts[key] =
+            await _cutter.separate(image, session.figure(key)!.mask, seeds);
+      }
+      _note = _noteOf(session.separate(parts));
+      if (_note == null) _seeds = const [];
+    } on Object {
+      _note = ReviewNote.seedsMissed;
+    }
+    _phase = ReviewPhase.editing;
     _changed();
   }
 
