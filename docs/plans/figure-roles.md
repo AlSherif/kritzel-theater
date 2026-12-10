@@ -179,3 +179,4 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
   Baseline df69b84 → main adds speaker-cues, review-removed-parts, segmentation-refinement (review tool
   `tapFigures`, `FigureCutter.separate`); nothing the plan relies on changed shape.
 - T1 done: ADR-0011 (accepted), ADR index, architecture §9 (also added the missing ADR-0010 line) and §12 glossary.
+- T2 done (548d431, together with the T3 production code): SuggestedRole/speaks, schema v2 + first migration, build.yaml make-migrations config (test_dir `test/features/`, so the migration test is `test/features/drawings/migration_test.dart`, not `drawings_migration_test.dart`: make-migrations recreates a missing `migration_test.dart` there and never overwrites it), `scripts/check_spdx.py` excludes the generated `*.steps.dart` and `test/**/generated/schema*.dart`. Widget tests for the UI still to fix (T3).
