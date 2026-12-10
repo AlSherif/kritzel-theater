@@ -14,7 +14,7 @@ baseline: 303046d
 
 Ticket: none. TASKS.md, M2.6: "Role-free figures". Owner decisions 2026-12-10 (FIRST_DRAFT.md, "Library and stage
 sets", items 1 and 6). Architecture: ADR-0015 (`docs/architecture/adr/0015-role-free-figures-and-stage-sets.md`) item 1,
-superseding ADR-0011's role part. Batch plan 4 of 7, after [stage-sets](stage-sets.md) (roles now live on placed
+superseding ADR-0011's role part. Batch plan 4 of 8, after [stage-sets](stage-sets.md) (roles now live on placed
 figures, and the saved backdrops' roles are taken over by the import). Mode **detailed**: persisted schema change
 with migration, a removed public type (`SuggestedRole`), the review flow changes.
 
