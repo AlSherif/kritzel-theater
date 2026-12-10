@@ -355,4 +355,61 @@ void main() {
             .enabled,
         isTrue);
   });
+
+  for (final (size, label) in _sizes) {
+    for (final (locale, orange, brown) in [
+      ('en', 'Orange', 'Brown'),
+      ('de', 'Orange', 'Braun'),
+    ]) {
+      testWidgets(
+          'the figure sheet shows the measured colours ($label, $locale)',
+          (tester) async {
+        await fill(tester);
+        await tester
+            .runAsync(() => library.storeMeasurements(room.id, figures: {
+                  figures['Mia']!.id: MeasuredLook(
+                    colours: [
+                      ColourShare(
+                          argb: 0xFFF08C1E,
+                          share: 0.6,
+                          word: ColourWord.orange),
+                      ColourShare(
+                          argb: 0xFF825028, share: 0.3, word: ColourWord.brown),
+                    ],
+                    brightness: 60,
+                    areaShare: 0.1,
+                    heightShare: 0.5,
+                  ),
+                }));
+        await pump(tester, size, locale: locale);
+        await tapKey(tester, 'libraryTab-figures');
+
+        await tapKey(tester, 'figure-${figures['Mia']!.id.value}');
+        await settle(tester);
+        expect(find.byKey(const ValueKey('figureColours')), findsOneWidget);
+        expect(find.byKey(const ValueKey('figureColour-0')), findsOneWidget);
+        expect(find.byKey(const ValueKey('figureColour-1')), findsOneWidget);
+        expect(find.byKey(const ValueKey('figureColour-2')), findsNothing);
+        expect(
+            find.descendant(
+                of: find.byKey(const ValueKey('figureColour-0')),
+                matching: find.text(orange)),
+            findsOneWidget);
+        expect(
+            find.descendant(
+                of: find.byKey(const ValueKey('figureColour-1')),
+                matching: find.text(brown)),
+            findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await closeSheet(tester);
+
+        // Not measured yet: no swatches.
+        await tapKey(tester, 'figure-${figures['Fox']!.id.value}');
+        await settle(tester);
+        expect(find.byKey(const ValueKey('figureSheet')), findsOneWidget);
+        expect(find.byKey(const ValueKey('figureColours')), findsNothing);
+        await closeSheet(tester);
+      });
+    }
+  }
 }
