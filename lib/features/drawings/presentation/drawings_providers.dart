@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/drift_drawing_library.dart';
 import '../data/opencv_actor_remover.dart';
+import '../data/opencv_backdrop_renderer.dart';
 import '../data/opencv_figure_cutter.dart';
 import '../data/opencv_paper.dart';
 import '../data/opencv_segmenter.dart';
@@ -11,6 +12,7 @@ import '../data/picker_photo_source.dart';
 import '../domain/actor_free.dart';
 import '../domain/drawing_library.dart';
 import '../domain/review_ports.dart';
+import '../domain/saved_backdrop.dart';
 import '../domain/scan_ports.dart';
 import '../domain/segmenter.dart';
 
@@ -46,3 +48,13 @@ final actorRemoverProvider =
 final actorFreeBackdropsProvider = Provider<ActorFreeBackdrops>((ref) =>
     ActorFreeBackdrops(
         ref.watch(drawingLibraryProvider), ref.watch(actorRemoverProvider)));
+
+/// Paints flattened backdrop images (tests override it with a fake).
+final backdropRendererProvider =
+    Provider<BackdropRenderer>((ref) => const OpenCvBackdropRenderer());
+
+/// Flattened images of the saved backdrops (ADR-0013).
+final backdropFlatsProvider = Provider<BackdropFlats>((ref) => BackdropFlats(
+    ref.watch(drawingLibraryProvider),
+    ref.watch(actorRemoverProvider),
+    ref.watch(backdropRendererProvider)));

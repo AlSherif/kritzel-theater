@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /// drawings: turns a photo of a drawing into named, cut-out figures and keeps them (drawings,
-/// figure sprites, masks, names, scenery layouts).
+/// figure sprites, masks, names, saved backdrops).
 ///
 /// Public entry point of the module: other modules import only this file. The library is the
 /// `DrawingLibrary` port, reached through `drawingLibraryProvider`; its ids are this module's own
@@ -11,7 +11,7 @@ library;
 
 export 'domain/actor_free.dart' show ActorFreeBackdrops;
 export 'domain/drawing.dart'
-    show Drawing, DrawingOrigin, Scanned, WithoutActors;
+    show BackdropImage, Drawing, DrawingOrigin, Scanned, WithoutActors;
 export 'domain/drawing_library.dart' show DrawingLibrary;
 export 'domain/figure.dart'
     show
@@ -24,13 +24,14 @@ export 'domain/figure.dart'
         normalizeSpeaks;
 export 'domain/figure_orientation.dart'
     show DisplayPose, FigureOrientation, FigureView, StageFacing, displayPose;
-export 'domain/ids.dart' show DrawingId, FigureId, LayoutId, newRandomId;
+export 'domain/ids.dart'
+    show BackdropId, BackdropItemId, DrawingId, FigureId, newRandomId;
 export 'domain/mask.dart' show Candidate, Mask;
 export 'domain/stage_layout.dart'
     show
         DrawingStageBackdrop,
-        LayoutStageBackdrop,
         OriginalSetupBackdrop,
+        SavedStageBackdrop,
         SetupFigure,
         StageBackdrop,
         autoArrange,
@@ -42,8 +43,15 @@ export 'domain/scenery_layout.dart'
         LayoutFill,
         LayoutItem,
         LayoutLimits,
-        SceneryLayout,
         SolidLayoutFill;
+export 'domain/saved_backdrop.dart'
+    show
+        BackdropBase,
+        BackdropFlats,
+        BaseFigureChoice,
+        DrawingBase,
+        PaperBase,
+        SavedBackdrop;
 export 'domain/paper_corners.dart'
     show PaperCorners, PaperDetection, PaperPoint;
 export 'domain/scan_ports.dart'
@@ -52,6 +60,7 @@ export 'domain/segmenter.dart' show Segmenter, maxCandidates;
 export 'presentation/drawings_providers.dart'
     show
         actorFreeBackdropsProvider,
+        backdropFlatsProvider,
         drawingLibraryProvider,
         paperScannerProvider,
         photoSourceProvider,
