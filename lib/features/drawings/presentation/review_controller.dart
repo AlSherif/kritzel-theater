@@ -44,6 +44,9 @@ enum ReviewNote {
   cutMissed,
   noChange,
   saveFailed,
+
+  /// Removed parts were kept as new figures ([ReviewController.keptParts] of them).
+  keptParts,
 }
 
 /// The state of the review of one drawing: loading (saved figures, or segmentation), the
@@ -90,6 +93,9 @@ class ReviewController extends ChangeNotifier {
 
   /// The result of the last action worth a hint; cleared by the next action.
   ReviewNote? get note => _note;
+
+  /// With [ReviewNote.keptParts]: how many removed parts the last stroke kept as figures.
+  int get keptParts => _session?.keptParts ?? 0;
 
   bool _disposed = false;
 
@@ -227,7 +233,9 @@ class ReviewController extends ChangeNotifier {
       ReviewTool.lassoNew =>
         session.lassoNew(points, width: image.width, height: image.height),
     };
-    _note = _noteOf(miss);
+    _note = miss == null && session.keptParts > 0
+        ? ReviewNote.keptParts
+        : _noteOf(miss);
     _changed();
   }
 

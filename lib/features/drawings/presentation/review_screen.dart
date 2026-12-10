@@ -290,6 +290,7 @@ class _HintLine extends StatelessWidget {
       ReviewNote.cutMissed => l10n.reviewHintCutMissed,
       ReviewNote.noChange => l10n.reviewHintNoChange,
       ReviewNote.saveFailed => l10n.reviewSaveFailed,
+      ReviewNote.keptParts => l10n.reviewHintKeptParts(controller.keptParts),
       null when session != null && session.figures.isEmpty =>
         l10n.reviewHintNoFigures,
       null when selected != null && selected.fromSplit =>
