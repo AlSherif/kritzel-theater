@@ -257,7 +257,7 @@ void main() {
     });
   });
 
-  group('layouts', () {
+  group('saved backdrops', () {
     late Figure tree;
     late Figure ball;
     late Figure fox;
@@ -276,23 +276,23 @@ void main() {
         LayoutItem(figure: figure.id, x: x, y: 0.9, scale: 1.5);
 
     test('are saved, listed newest first and replaced by id', () async {
-      final forest = await library.saveLayout(
+      final forest = await library.saveBackdrop(
         name: 'Forest',
-        fill: const GradientLayoutFill(
-            topArgb: 0xFF87CEEB, bottomArgb: 0xFF228B22),
+        base: const PaperBase(GradientLayoutFill(
+            topArgb: 0xFF87CEEB, bottomArgb: 0xFF228B22)),
         items: [at(tree, x: 0.2), at(ball)],
       );
       final empty = await library
-          .saveLayout(fill: const SolidLayoutFill(0xFFFFF8E7), items: const []);
+          .saveBackdrop(base: const PaperBase(SolidLayoutFill(0xFFFFF8E7)), items: const []);
 
-      expect([for (final l in await library.layouts()) l.id],
+      expect([for (final l in await library.backdrops()) l.id],
           [empty.id, forest.id]);
-      final stored = (await library.layout(forest.id))!;
+      final stored = (await library.backdrop(forest.id))!;
       expect(stored.name, 'Forest');
       expect(
-          stored.fill,
-          const GradientLayoutFill(
-              topArgb: 0xFF87CEEB, bottomArgb: 0xFF228B22));
+          stored.base,
+          const PaperBase(GradientLayoutFill(
+              topArgb: 0xFF87CEEB, bottomArgb: 0xFF228B22)));
       expect([
         for (final i in stored.items) (i.figure, i.x, i.y, i.scale)
       ], [
@@ -300,47 +300,47 @@ void main() {
         (ball.id, 0.5, 0.9, 1.5),
       ]);
 
-      final replaced = await library.saveLayout(
+      final replaced = await library.saveBackdrop(
           id: forest.id,
           name: 'Dark forest',
-          fill: const SolidLayoutFill(0xFF000000),
+          base: const PaperBase(SolidLayoutFill(0xFF000000)),
           items: [at(tree)]);
       expect(replaced.createdAt, forest.createdAt);
-      final reread = (await library.layout(forest.id))!;
+      final reread = (await library.backdrop(forest.id))!;
       expect(reread.name, 'Dark forest');
-      expect(reread.fill, const SolidLayoutFill(0xFF000000));
+      expect(reread.base, const PaperBase(SolidLayoutFill(0xFF000000)));
       expect(reread.items, hasLength(1));
-      expect(await library.layouts(), hasLength(2));
+      expect(await library.backdrops(), hasLength(2));
 
-      await library.deleteLayout(empty.id);
-      expect([for (final l in await library.layouts()) l.id], [forest.id]);
+      await library.deleteBackdrop(empty.id);
+      expect([for (final l in await library.backdrops()) l.id], [forest.id]);
     });
 
     test('take any existing figure, a suggested actor too (ADR-0011)',
         () async {
-      final layout = await library.saveLayout(
-          fill: const SolidLayoutFill(0), items: [at(tree), at(fox)]);
+      final layout = await library.saveBackdrop(
+          base: const PaperBase(SolidLayoutFill(0)), items: [at(tree), at(fox)]);
       expect(
-          [for (final i in (await library.layout(layout.id))!.items) i.figure],
+          [for (final i in (await library.backdrop(layout.id))!.items) i.figure],
           [tree.id, fox.id]);
       await expectLater(
-          library.saveLayout(fill: const SolidLayoutFill(0), items: [
+          library.saveBackdrop(base: const PaperBase(SolidLayoutFill(0)), items: [
             LayoutItem(figure: const FigureId('nope'), x: 0.5, y: 0.5)
           ]),
           throwsArgumentError);
-      expect(await library.layouts(), hasLength(1));
+      expect(await library.backdrops(), hasLength(1));
     });
 
     test('keep their items when a role changes; lose deleted figures',
         () async {
-      final layout = await library.saveLayout(
-          fill: const SolidLayoutFill(0),
+      final layout = await library.saveBackdrop(
+          base: const PaperBase(SolidLayoutFill(0)),
           items: [at(tree), at(ball), at(fox), at(tree)]);
 
       await library.updateFigure(ball.id, role: SuggestedRole.actor);
       await library.updateFigure(fox.id, role: SuggestedRole.scenery);
       expect(
-          [for (final i in (await library.layout(layout.id))!.items) i.figure],
+          [for (final i in (await library.backdrop(layout.id))!.items) i.figure],
           [tree.id, ball.id, fox.id, tree.id]);
 
       // A re-save that changes roles keeps the items; figures left out are removed.
@@ -349,18 +349,158 @@ void main() {
         draft(id: ball.id, role: SuggestedRole.prop),
       ]);
       expect(
-          [for (final i in (await library.layout(layout.id))!.items) i.figure],
+          [for (final i in (await library.backdrop(layout.id))!.items) i.figure],
           [tree.id, ball.id, tree.id]);
 
       await library.deleteFigure(tree.id);
       expect(
-          [for (final i in (await library.layout(layout.id))!.items) i.figure],
+          [for (final i in (await library.backdrop(layout.id))!.items) i.figure],
           [ball.id]);
+    });
+
+    test('keep item ids across edits; a new or copied backdrop gets new ids',
+        () async {
+      final first = await library.saveBackdrop(
+          base: const PaperBase(SolidLayoutFill(0)),
+          items: [at(tree), at(ball)]);
+      final ids = [for (final i in first.items) i.id];
+      expect(ids.toSet(), hasLength(2));
+
+      final moved = await library.saveBackdrop(
+          id: first.id,
+          base: first.base,
+          items: [first.items[1].withChanges(x: 0.1), first.items[0]]);
+      expect([for (final i in moved.items) i.id], [ids[1], ids[0]]);
+      expect([for (final i in (await library.backdrop(first.id))!.items) i.id],
+          [ids[1], ids[0]]);
+      expect(moved.updatedAt.isAfter(first.updatedAt), isTrue);
+
+      final copy =
+          await library.saveBackdrop(base: moved.base, items: moved.items);
+      expect(copy.id, isNot(first.id));
+      expect([for (final i in copy.items) i.figure], [ball.id, tree.id]);
+      expect({for (final i in copy.items) i.id}.intersection(ids.toSet()),
+          isEmpty);
+
+      await expectLater(
+          library.saveBackdrop(
+              id: const BackdropId('nope'),
+              base: const PaperBase(SolidLayoutFill(0)),
+              items: const []),
+          throwsArgumentError);
+    });
+
+    test('a drawing base keeps its choices; only its own figures', () async {
+      final other = await library.addDrawing(jpeg([2]));
+      final [house] = await library
+          .saveFigures(other.id, [draft(role: SuggestedRole.scenery)]);
+      final room = await library.saveBackdrop(
+          name: 'Room',
+          base: DrawingBase(drawing.id, {
+            tree.id: BaseFigureChoice.remove,
+            fox.id: BaseFigureChoice.keep,
+          }),
+          items: [at(house)]);
+      final stored = (await library.backdrop(room.id))!;
+      final base = stored.base as DrawingBase;
+      expect(base.drawing, drawing.id);
+      expect(base.choices,
+          {tree.id: BaseFigureChoice.remove, fox.id: BaseFigureChoice.keep});
+      // Without an entry: suggested actors and props go, scenery stays.
+      expect(base.choiceFor(ball), BaseFigureChoice.remove);
+      expect(base.removed([tree, ball, fox]), [tree, ball]);
+
+      await expectLater(
+          library.saveBackdrop(
+              base: DrawingBase(drawing.id, {house.id: BaseFigureChoice.keep}),
+              items: const []),
+          throwsArgumentError);
+      await expectLater(
+          library.saveBackdrop(
+              base: DrawingBase(const DrawingId('nope')), items: const []),
+          throwsArgumentError);
+    });
+
+    test('store a flat image for the current recipe only', () async {
+      final backdrop = await library.saveBackdrop(
+          base: const PaperBase(SolidLayoutFill(0)), items: [at(tree)]);
+      final flat = (await library.storeFlatImage(backdrop.id, jpeg([9]),
+          recipeOf: backdrop.updatedAt))!;
+      expect(flat.origin, BackdropImage(backdrop.id));
+      expect((await library.drawing(flat.id))!.origin,
+          BackdropImage(backdrop.id));
+      expect((await library.backdrop(backdrop.id))!.flat, flat.id);
+      expect(await library.drawingBytes(flat.id), jpeg([9]));
+
+      // A rename keeps the flat image; an edit deletes it.
+      final renamed = await library.renameBackdrop(backdrop.id, 'Woods');
+      expect(renamed.flat, flat.id);
+      expect((await library.backdrop(backdrop.id))!.name, 'Woods');
+      final edited = await library.saveBackdrop(
+          id: backdrop.id, base: backdrop.base, items: [at(ball)]);
+      expect(edited.flat, isNull);
+      expect(await library.drawing(flat.id), isNull);
+      expect(await library.drawingBytes(flat.id), isNull);
+
+      // Rendered for the old recipe: dropped.
+      expect(
+          await library.storeFlatImage(backdrop.id, jpeg([8]),
+              recipeOf: backdrop.updatedAt),
+          isNull);
+      expect((await library.backdrop(backdrop.id))!.flat, isNull);
+      await expectLater(
+          library.addDrawing(jpeg([7]), origin: BackdropImage(backdrop.id)),
+          throwsArgumentError);
+    });
+
+    test('deleting a figure drops its items without re-rendering', () async {
+      final backdrop = await library.saveBackdrop(
+          base: const PaperBase(SolidLayoutFill(0)),
+          items: [at(tree), at(ball)]);
+      final flat = await library.storeFlatImage(backdrop.id, jpeg([9]),
+          recipeOf: backdrop.updatedAt);
+      await library.deleteFigure(tree.id);
+      final stored = (await library.backdrop(backdrop.id))!;
+      expect([for (final i in stored.items) i.figure], [ball.id]);
+      expect(stored.items.single.id, backdrop.items[1].id);
+      expect(stored.flat, flat!.id);
+      expect(stored.updatedAt, backdrop.updatedAt);
+    });
+
+    test('deleting a backdrop deletes its flat image', () async {
+      final backdrop = await library.saveBackdrop(
+          base: const PaperBase(SolidLayoutFill(0)), items: [at(tree)]);
+      final flat = await library.storeFlatImage(backdrop.id, jpeg([9]),
+          recipeOf: backdrop.updatedAt);
+      final files = await fileCount();
+      await library.deleteBackdrop(backdrop.id);
+      expect(await library.backdrops(), isEmpty);
+      expect(await library.drawing(flat!.id), isNull);
+      expect(await fileCount(), files - 2);
+      await library.deleteBackdrop(backdrop.id);
+    });
+
+    test('deleting the base drawing deletes the backdrops on it', () async {
+      final other = await library.addDrawing(jpeg([2]));
+      final [house] = await library
+          .saveFigures(other.id, [draft(role: SuggestedRole.scenery)]);
+      final room = await library.saveBackdrop(
+          base: DrawingBase(drawing.id), items: [at(house)]);
+      final paper = await library.saveBackdrop(
+          base: const PaperBase(SolidLayoutFill(0)), items: [at(house)]);
+      final flat = await library.storeFlatImage(room.id, jpeg([9]),
+          recipeOf: room.updatedAt);
+
+      await library.deleteDrawing(drawing.id);
+
+      expect([for (final b in await library.backdrops()) b.id], [paper.id]);
+      expect(await library.drawing(flat!.id), isNull);
+      expect(await library.drawingBytes(flat.id), isNull);
     });
   });
 
   group('deleting', () {
-    test('a drawing deletes its figures, derived drawings and layout items',
+    test('a drawing deletes its figures, derived drawings and backdrop items',
         () async {
       final source = await library.addDrawing(jpeg([1]));
       // Saved before the derived drawing exists: saving figures deletes it.
@@ -374,7 +514,7 @@ void main() {
       final [house] = await library
           .saveFigures(other.id, [draft(role: SuggestedRole.scenery)]);
       final layout =
-          await library.saveLayout(fill: const SolidLayoutFill(0), items: [
+          await library.saveBackdrop(base: const PaperBase(SolidLayoutFill(0)), items: [
         for (final f in [tree, bush, house])
           LayoutItem(figure: f.id, x: 0.5, y: 1)
       ]);
@@ -384,7 +524,7 @@ void main() {
       expect([for (final d in await library.drawings()) d.id], [other.id]);
       expect([for (final f in await library.figures()) f.id], [house.id]);
       expect(
-          [for (final i in (await library.layout(layout.id))!.items) i.figure],
+          [for (final i in (await library.backdrop(layout.id))!.items) i.figure],
           [house.id]);
       expect(await library.drawingBytes(derived.id), isNull);
       expect(await library.spriteBytes(tree.id), isNull);
@@ -399,15 +539,15 @@ void main() {
       final drawing = await library.addDrawing(jpeg([1]));
       final [tree] = await library
           .saveFigures(drawing.id, [draft(role: SuggestedRole.scenery)]);
-      await library.saveLayout(
-          fill: const SolidLayoutFill(0),
+      await library.saveBackdrop(
+          base: const PaperBase(SolidLayoutFill(0)),
           items: [LayoutItem(figure: tree.id, x: 0.5, y: 1)]);
 
       await library.deleteAll();
 
       expect(await library.drawings(), isEmpty);
       expect(await library.figures(), isEmpty);
-      expect(await library.layouts(), isEmpty);
+      expect(await library.backdrops(), isEmpty);
       expect(await fileCount(), 0);
 
       // The library keeps working afterwards.
@@ -425,10 +565,10 @@ void main() {
     final [tree] = await library
         .saveFigures(drawing.id, [draft(role: SuggestedRole.scenery)]);
     await library.updateFigure(tree.id, name: 'Tree');
-    final layout = await library.saveLayout(
-        fill: const SolidLayoutFill(0),
+    final layout = await library.saveBackdrop(
+        base: const PaperBase(SolidLayoutFill(0)),
         items: [LayoutItem(figure: tree.id, x: 0.5, y: 1)]);
-    await library.deleteLayout(layout.id);
+    await library.deleteBackdrop(layout.id);
     await library.deleteDrawing(drawing.id);
     await library.deleteAll();
     await library.drawings(); // reads don't emit
