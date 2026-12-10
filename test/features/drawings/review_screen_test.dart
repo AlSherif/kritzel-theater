@@ -333,6 +333,56 @@ void main() {
           findsOneWidget);
     });
 
+    testWidgets('tap figures: numbered dots, then separate ($label)',
+        (tester) async {
+      await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
+      final controller = controllerOf(tester);
+      final session = controller.session!;
+      // Merge the pair into one figure first.
+      await tapImage(tester, 50, 75);
+      await tapImage(tester, 115, 75);
+      await tapTool(tester, 'reviewMerge');
+      expect(session.figures, hasLength(2));
+
+      await tapTool(tester, 'tool-tapFigures');
+      expect(controller.tool, ReviewTool.tapFigures);
+      expect(find.textContaining('Tap once on each figure'), findsOneWidget);
+      final separate = find.byKey(const ValueKey('reviewSeparate'));
+      // Disabled until two dots are placed.
+      await tapTool(tester, 'reviewSeparate');
+      expect(cutter.separated, isEmpty);
+      final big = tester.getSize(separate);
+      expect(big.width, greaterThanOrEqualTo(72));
+
+      await tapImage(tester, 50, 75);
+      await tapImage(tester, 115, 75);
+      expect(find.byKey(const ValueKey('seed-0')), findsOneWidget);
+      expect(find.text('2'), findsWidgets);
+      // A tap on a dot removes it; tap again to put it back.
+      await tapImage(tester, 115, 75);
+      expect(controller.seeds, hasLength(1));
+      expect(find.byKey(const ValueKey('seed-1')), findsNothing);
+      await tapImage(tester, 115, 75);
+      expect(controller.seeds, hasLength(2));
+
+      await tapTool(tester, 'reviewSeparate');
+      expect(cutter.separated, hasLength(1));
+      expect(session.figures, hasLength(3));
+      expect(session.selected, hasLength(2));
+      expect(controller.seeds, isEmpty);
+      expect(tester.takeException(), isNull);
+      controller.undo();
+      await tester.pumpAndSettle();
+      expect(session.figures, hasLength(2));
+
+      // Seeds on paper separate nothing and say so.
+      await tapImage(tester, 3, 3);
+      await tapImage(tester, 6, 140);
+      await tapTool(tester, 'reviewSeparate');
+      expect(find.textContaining('Nothing to separate'), findsOneWidget);
+      expect(session.figures, hasLength(2));
+    });
+
     testWidgets(
         'merge, cut line, brush, lasso and undo edit the masks ($label)',
         (tester) async {
