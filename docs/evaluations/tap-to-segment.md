@@ -1,14 +1,15 @@
 ---
 type: Evaluation
 title: "Tap-to-segment model on the device (re-evaluation after segmentation-refinement)"
-description: What the local seed taps achieve on the six real photos after plan segmentation-refinement, where a learned tap-to-segment model (MobileSAM, EfficientSAM, SAM 2 tiny via ONNX Runtime; Apple Vision instance masks on iOS 17+) would help, the candidates' licences, sizes, runtime and F-Droid consequences from their public model cards, and a recommendation for the owner's decision against the guiding goal "Ease of Use".
+description: Owner decided 2026-12-10 — yes, a spike after the M2.5 batch. What the local seed taps achieve on the six real photos after plan segmentation-refinement, where a learned tap-to-segment model (MobileSAM, EfficientSAM, SAM 2 tiny via ONNX Runtime; Apple Vision instance masks on iOS 17+) would help, the candidates' licences, sizes, runtime and F-Droid consequences from their public model cards, and a recommendation for the owner's decision against the guiding goal "Ease of Use".
 tags: [evaluation, drawings, segmentation, sam, mobilesam, efficientsam, onnx, licence, f-droid, ease-of-use]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T16:00:00Z }
 ---
 
 # Tap-to-segment model on the device (re-evaluation)
-Status: written 2026-12-10 at the end of plan [segmentation-refinement](../plans/segmentation-refinement.md); the
-owner's decision is pending. No model was downloaded or run: the facts below come from the candidates' public
+Status: written 2026-12-10 at the end of plan [segmentation-refinement](../plans/segmentation-refinement.md).
+**Owner's decision (2026-12-10): yes, a spike right after the M2.5 batch and before M3** (option A below, see
+"Decision"). No model was downloaded or run: the facts below come from the candidates' public
 repositories, model cards and licence files, and the size of ONNX Runtime from the
 [neural-voice](neural-voice.md) measurements.
 
@@ -87,3 +88,12 @@ cases; the price is app size and an ONNX Runtime build for F-Droid.
 - **Option B: in M3**, together with the AI boxes (the LLM names figures; boxes could prompt the model).
 - **Option C: later**, after M4 (recorded lines), when ONNX Runtime may already be in the app for voices.
 - **Option D: no**; keep improving the local pipeline (the 12–13 known gaps are listed in the README).
+
+## Decision
+Owner, 2026-12-10: **yes, a spike right after the M2.5 batch and before M3.** Scope: MobileSAM or EfficientSAM-Ti via
+ONNX Runtime behind `FigureCutter`, measured against the same 18 actors in `expected.json`. The seed taps stay as the
+fallback and for F-Droid: ONNX Runtime ships prebuilt native libraries, so the F-Droid build either compiles it from
+source or ships without the model (taps only). Whether a model goes into the app is decided on the spike's numbers.
+The spike also checks the weights' and the training data's licences: the repositories license code and weights under
+Apache-2.0, but MobileSAM is distilled from SAM and EfficientSAM builds on SAM, both trained on the SA-1B dataset,
+whose own terms are to be read for conditions on derived weights.
