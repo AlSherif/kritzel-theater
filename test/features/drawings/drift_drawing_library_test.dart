@@ -57,7 +57,7 @@ void main() {
 
   FigureDraft draft({
     FigureId? id,
-    FigureKind kind = FigureKind.character,
+    SuggestedRole role = SuggestedRole.actor,
     String? name,
     int sprite = 1,
     PixelBox? box,
@@ -67,7 +67,7 @@ void main() {
         spritePng: bytes([sprite, sprite]),
         maskPng: bytes([sprite, 0]),
         box: box ?? PixelBox(x: 10, y: 20, width: 30, height: 40),
-        kind: kind,
+        role: role,
         name: name,
       );
 
@@ -138,13 +138,13 @@ void main() {
     test('are saved with their files and read back in order', () async {
       final saved = await library.saveFigures(drawing.id, [
         draft(name: ' Fox ', sprite: 1),
-        draft(kind: FigureKind.scenery, name: 'Tree', sprite: 2),
+        draft(role: SuggestedRole.scenery, name: 'Tree', sprite: 2),
       ]);
 
       expect(saved, hasLength(2));
       final figures = await library.figures();
       expect([for (final f in figures) f.name], ['Fox', 'Tree']);
-      expect(figures.first.canSpeak, isTrue);
+      expect(figures.first.speaks, isTrue);
       expect(figures.first.drawing, drawing.id);
       expect(figures.first.box, PixelBox(x: 10, y: 20, width: 30, height: 40));
       expect(await library.spriteBytes(saved[1].id), [2, 2]);
@@ -152,23 +152,23 @@ void main() {
       expect((await library.figure(saved[0].id))!.name, 'Fox');
     });
 
-    test('are filtered by drawing and kind', () async {
+    test('are filtered by drawing and role', () async {
       final other = await library.addDrawing(jpeg([2]));
       await library.saveFigures(drawing.id,
-          [draft(name: 'Fox'), draft(kind: FigureKind.prop, name: 'Ball')]);
-      await library
-          .saveFigures(other.id, [draft(kind: FigureKind.prop, name: 'Kite')]);
+          [draft(name: 'Fox'), draft(role: SuggestedRole.prop, name: 'Ball')]);
+      await library.saveFigures(
+          other.id, [draft(role: SuggestedRole.prop, name: 'Kite')]);
 
       Future<List<String?>> names(
-              {DrawingId? drawing, FigureKind? kind}) async =>
+              {DrawingId? drawing, SuggestedRole? role}) async =>
           [
-            for (final f in await library.figures(drawing: drawing, kind: kind))
+            for (final f in await library.figures(drawing: drawing, role: role))
               f.name
           ];
       expect(await names(drawing: drawing.id), ['Fox', 'Ball']);
-      expect(await names(kind: FigureKind.prop), ['Ball', 'Kite']);
+      expect(await names(role: SuggestedRole.prop), ['Ball', 'Kite']);
       expect(
-          await names(drawing: other.id, kind: FigureKind.character), isEmpty);
+          await names(drawing: other.id, role: SuggestedRole.actor), isEmpty);
     });
 
     test('saving again replaces them and keeps the ids of kept figures',
@@ -238,8 +238,8 @@ void main() {
       final [fox] = await library.saveFigures(drawing.id, [draft(name: 'Fox')]);
 
       final prop = await library.updateFigure(fox.id,
-          kind: FigureKind.prop, facing: FigureFacing.left);
-      expect(prop.canSpeak, isFalse);
+          role: SuggestedRole.prop, facing: FigureFacing.left);
+      expect(prop.speaks, isFalse);
       expect(prop.facing, FigureFacing.left);
       expect(prop.name, 'Fox');
 
@@ -247,8 +247,8 @@ void main() {
       expect(renamed.name, isNull);
 
       final stored = (await library.figure(fox.id))!;
-      expect(stored.kind, FigureKind.prop);
-      expect(stored.canSpeak, isFalse);
+      expect(stored.role, SuggestedRole.prop);
+      expect(stored.speaks, isFalse);
       expect(stored.name, isNull);
       expect(stored.facing, FigureFacing.left);
 
@@ -266,8 +266,8 @@ void main() {
     setUp(() async {
       drawing = await library.addDrawing(jpeg([1]));
       [tree, ball, fox] = await library.saveFigures(drawing.id, [
-        draft(kind: FigureKind.scenery, name: 'Tree'),
-        draft(kind: FigureKind.prop, name: 'Ball'),
+        draft(role: SuggestedRole.scenery, name: 'Tree'),
+        draft(role: SuggestedRole.prop, name: 'Ball'),
         draft(name: 'Fox'),
       ]);
     });
@@ -316,41 +316,46 @@ void main() {
       expect([for (final l in await library.layouts()) l.id], [forest.id]);
     });
 
-    test('take only existing props and scenery', () async {
-      await expectLater(
-          library.saveLayout(
-              fill: const SolidLayoutFill(0), items: [at(tree), at(fox)]),
-          throwsArgumentError);
+    test('take any existing figure, a suggested actor too (ADR-0011)',
+        () async {
+      final layout = await library.saveLayout(
+          fill: const SolidLayoutFill(0), items: [at(tree), at(fox)]);
+      expect(
+          [for (final i in (await library.layout(layout.id))!.items) i.figure],
+          [tree.id, fox.id]);
       await expectLater(
           library.saveLayout(fill: const SolidLayoutFill(0), items: [
             LayoutItem(figure: const FigureId('nope'), x: 0.5, y: 0.5)
           ]),
           throwsArgumentError);
-      expect(await library.layouts(), isEmpty);
+      expect(await library.layouts(), hasLength(1));
     });
 
-    test('lose the items of deleted figures and of new characters', () async {
+    test('keep their items when a role changes; lose deleted figures',
+        () async {
       final layout = await library.saveLayout(
           fill: const SolidLayoutFill(0),
-          items: [at(tree), at(ball), at(tree)]);
+          items: [at(tree), at(ball), at(fox), at(tree)]);
 
-      await library.updateFigure(ball.id, kind: FigureKind.character);
+      await library.updateFigure(ball.id, role: SuggestedRole.actor);
+      await library.updateFigure(fox.id, role: SuggestedRole.scenery);
       expect(
           [for (final i in (await library.layout(layout.id))!.items) i.figure],
-          [tree.id, tree.id]);
+          [tree.id, ball.id, fox.id, tree.id]);
 
-      await library.saveFigures(drawing.id, [draft(id: fox.id)]);
-      expect((await library.layout(layout.id))!.items, isEmpty);
-    });
-
-    test('lose a figure that a re-save turns into a character', () async {
-      final layout = await library
-          .saveLayout(fill: const SolidLayoutFill(0), items: [at(tree)]);
+      // A re-save that changes roles keeps the items; figures left out are removed.
       await library.saveFigures(drawing.id, [
-        draft(id: tree.id, kind: FigureKind.character),
-        draft(id: ball.id, kind: FigureKind.prop),
+        draft(id: tree.id, role: SuggestedRole.actor),
+        draft(id: ball.id, role: SuggestedRole.prop),
       ]);
-      expect((await library.layout(layout.id))!.items, isEmpty);
+      expect(
+          [for (final i in (await library.layout(layout.id))!.items) i.figure],
+          [tree.id, ball.id, tree.id]);
+
+      await library.deleteFigure(tree.id);
+      expect(
+          [for (final i in (await library.layout(layout.id))!.items) i.figure],
+          [ball.id]);
     });
   });
 
@@ -360,14 +365,14 @@ void main() {
       final source = await library.addDrawing(jpeg([1]));
       // Saved before the derived drawing exists: saving figures deletes it.
       final [tree] = await library
-          .saveFigures(source.id, [draft(kind: FigureKind.scenery)]);
+          .saveFigures(source.id, [draft(role: SuggestedRole.scenery)]);
       final derived =
           await library.addDrawing(jpeg([2]), origin: WithoutActors(source.id));
       final other = await library.addDrawing(jpeg([3]));
       final [bush] = await library
-          .saveFigures(derived.id, [draft(kind: FigureKind.scenery)]);
+          .saveFigures(derived.id, [draft(role: SuggestedRole.scenery)]);
       final [house] = await library
-          .saveFigures(other.id, [draft(kind: FigureKind.scenery)]);
+          .saveFigures(other.id, [draft(role: SuggestedRole.scenery)]);
       final layout =
           await library.saveLayout(fill: const SolidLayoutFill(0), items: [
         for (final f in [tree, bush, house])
@@ -393,7 +398,7 @@ void main() {
     test('everything empties the database and the folder', () async {
       final drawing = await library.addDrawing(jpeg([1]));
       final [tree] = await library
-          .saveFigures(drawing.id, [draft(kind: FigureKind.scenery)]);
+          .saveFigures(drawing.id, [draft(role: SuggestedRole.scenery)]);
       await library.saveLayout(
           fill: const SolidLayoutFill(0),
           items: [LayoutItem(figure: tree.id, x: 0.5, y: 1)]);
@@ -418,7 +423,7 @@ void main() {
 
     final drawing = await library.addDrawing(jpeg([1]));
     final [tree] = await library
-        .saveFigures(drawing.id, [draft(kind: FigureKind.scenery)]);
+        .saveFigures(drawing.id, [draft(role: SuggestedRole.scenery)]);
     await library.updateFigure(tree.id, name: 'Tree');
     final layout = await library.saveLayout(
         fill: const SolidLayoutFill(0),

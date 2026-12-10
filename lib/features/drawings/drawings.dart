@@ -18,11 +18,11 @@ export 'domain/figure.dart'
         Figure,
         FigureDraft,
         FigureFacing,
-        FigureKind,
         FigureLimits,
         PixelBox,
-        normalizeCanSpeak,
-        normalizeName;
+        SuggestedRole,
+        normalizeName,
+        normalizeSpeaks;
 export 'domain/ids.dart' show DrawingId, FigureId, LayoutId, newRandomId;
 export 'domain/mask.dart' show Candidate, Mask;
 export 'domain/stage_layout.dart'

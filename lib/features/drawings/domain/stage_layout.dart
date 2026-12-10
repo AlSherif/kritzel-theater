@@ -60,7 +60,7 @@ List<LayoutItem> autoArrange(List<ArrangeElement> elements) {
 /// [y] its foot line (0..1 of the stage), [scale] relative to the base figure height.
 typedef SetupFigure = ({
   FigureId figure,
-  FigureKind kind,
+  SuggestedRole role,
   double x,
   double y,
   double scale,
@@ -84,10 +84,10 @@ List<SetupFigure> originalSetup(Drawing drawing, Iterable<Figure> figures,
   final top = (1 - drawing.heightPx * fit) / 2;
   return [
     for (final figure in figures)
-      if (figure.kind.isActor && (available?.call(figure) ?? true))
+      if (figure.role.isActor && (available?.call(figure) ?? true))
         (
           figure: figure.id,
-          kind: figure.kind,
+          role: figure.role,
           x: ((left + (figure.box.x + figure.box.width / 2) * fit) / stageWidth)
               .clamp(0.0, 1.0),
           y: (top + (figure.box.y + figure.box.height) * fit).clamp(0.0, 1.0),

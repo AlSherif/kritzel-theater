@@ -359,13 +359,13 @@ class ReviewController extends ChangeNotifier {
 
   // Roles of the selected figure.
 
-  void setKind(int key, FigureKind kind) => _act((s) {
-        s.setKind(key, kind);
+  void setRole(int key, SuggestedRole role) => _act((s) {
+        s.setRole(key, role);
         return null;
       });
 
-  void setCanSpeak(int key, bool canSpeak) => _act((s) {
-        s.setCanSpeak(key, canSpeak);
+  void setSpeaks(int key, bool speaks) => _act((s) {
+        s.setSpeaks(key, speaks);
         return null;
       });
 
@@ -399,10 +399,10 @@ class ReviewController extends ChangeNotifier {
               spritePng: cut.spritePng,
               maskPng: cut.maskPng,
               box: cut.box,
-              kind: figures[i].kind,
+              role: figures[i].role,
               name: normalizeName(figures[i].name),
-              canSpeak: figures[i].kind == FigureKind.character
-                  ? figures[i].canSpeak
+              speaks: figures[i].role == SuggestedRole.actor
+                  ? figures[i].speaksChoice
                   : null,
               facing: figures[i].facing,
             ),

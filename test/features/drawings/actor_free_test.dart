@@ -205,13 +205,13 @@ void main() {
       await temp.delete(recursive: true);
     });
 
-    FigureDraft draft(FigureKind kind, {FigureId? id, int x = 10}) =>
+    FigureDraft draft(SuggestedRole role, {FigureId? id, int x = 10}) =>
         FigureDraft(
           id: id,
           spritePng: Uint8List.fromList([1]),
           maskPng: Uint8List.fromList([x]),
           box: PixelBox(x: x, y: 10, width: 20, height: 30),
-          kind: kind,
+          role: role,
         );
 
     Future<Drawing> scanned() =>
@@ -220,7 +220,7 @@ void main() {
     test('is null without characters or props, and for unknown drawings',
         () async {
       final drawing = await scanned();
-      await library.saveFigures(drawing.id, [draft(FigureKind.scenery)]);
+      await library.saveFigures(drawing.id, [draft(SuggestedRole.scenery)]);
       expect(await backdrops.forDrawing(drawing.id), isNull);
       expect(await backdrops.forDrawing(const DrawingId('nope')), isNull);
       expect(remover.calls, 0);
@@ -230,9 +230,9 @@ void main() {
         () async {
       final drawing = await scanned();
       await library.saveFigures(drawing.id, [
-        draft(FigureKind.character, x: 10),
-        draft(FigureKind.prop, x: 40),
-        draft(FigureKind.scenery, x: 70),
+        draft(SuggestedRole.actor, x: 10),
+        draft(SuggestedRole.prop, x: 40),
+        draft(SuggestedRole.scenery, x: 70),
       ]);
       final results = await Future.wait(
           [backdrops.forDrawing(drawing.id), backdrops.forDrawing(drawing.id)]);
@@ -250,10 +250,10 @@ void main() {
     test('is made anew after the figures were saved again', () async {
       final drawing = await scanned();
       final [actor] =
-          await library.saveFigures(drawing.id, [draft(FigureKind.character)]);
+          await library.saveFigures(drawing.id, [draft(SuggestedRole.actor)]);
       final first = await backdrops.forDrawing(drawing.id);
       await library.saveFigures(
-          drawing.id, [draft(FigureKind.character, id: actor.id, x: 12)]);
+          drawing.id, [draft(SuggestedRole.actor, id: actor.id, x: 12)]);
       expect(await library.drawing(first!.id), isNull);
       expect(await backdrops.existing(drawing.id), isNull);
       final second = await backdrops.forDrawing(drawing.id);
@@ -266,14 +266,14 @@ void main() {
         () async {
       final drawing = await scanned();
       final [actor, tree] = await library.saveFigures(drawing.id,
-          [draft(FigureKind.character), draft(FigureKind.scenery, x: 50)]);
+          [draft(SuggestedRole.actor), draft(SuggestedRole.scenery, x: 50)]);
       final first = await backdrops.forDrawing(drawing.id);
       await library.updateFigure(actor.id, name: 'Lotte');
       expect((await backdrops.existing(drawing.id))!.id, first!.id);
-      await library.updateFigure(actor.id, kind: FigureKind.prop);
+      await library.updateFigure(actor.id, role: SuggestedRole.prop);
       expect((await backdrops.existing(drawing.id))!.id, first.id,
           reason: 'a prop is still an actor');
-      await library.updateFigure(tree.id, kind: FigureKind.character);
+      await library.updateFigure(tree.id, role: SuggestedRole.actor);
       expect(await backdrops.existing(drawing.id), isNull);
       await backdrops.forDrawing(drawing.id);
       expect(remover.last, hasLength(2));
@@ -283,9 +283,9 @@ void main() {
         () async {
       final drawing = await scanned();
       final [actor] =
-          await library.saveFigures(drawing.id, [draft(FigureKind.character)]);
+          await library.saveFigures(drawing.id, [draft(SuggestedRole.actor)]);
       remover.during = () => library.saveFigures(
-          drawing.id, [draft(FigureKind.character, id: actor.id, x: 15)]);
+          drawing.id, [draft(SuggestedRole.actor, id: actor.id, x: 15)]);
       final made = await backdrops.forDrawing(drawing.id);
       expect(remover.calls, 2);
       expect(remover.last.single.box.x, 15);
@@ -294,7 +294,7 @@ void main() {
 
     test('goes with its source', () async {
       final drawing = await scanned();
-      await library.saveFigures(drawing.id, [draft(FigureKind.character)]);
+      await library.saveFigures(drawing.id, [draft(SuggestedRole.actor)]);
       final derived = await backdrops.forDrawing(drawing.id);
       await library.deleteDrawing(drawing.id);
       expect(await library.drawing(derived!.id), isNull);

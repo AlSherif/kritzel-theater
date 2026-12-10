@@ -222,7 +222,7 @@ void main() {
 
       // Roles: the pair is one actor named "Pair" looking left.
       var opened = await openRoles(tester);
-      await tapKey(tester, 'kind-character');
+      await tapKey(tester, 'role-character');
       await tester.enterText(find.byKey(const ValueKey('figureName')), 'Pair');
       await tester.pumpAndSettle();
       await hideKeyboard(tester);
@@ -238,7 +238,7 @@ void main() {
           .firstWhere((f) => f.key != pair.key);
       await selectOnly(tester, single);
       opened = await openRoles(tester);
-      await tapKey(tester, 'kind-prop');
+      await tapKey(tester, 'role-prop');
       await closeRoles(tester, opened);
 
       await tester.tap(find.byKey(const ValueKey('reviewSave')));
@@ -247,11 +247,11 @@ void main() {
       final drawing = (await library.drawings()).single;
       final saved = await library.figures(drawing: drawing.id);
       expect(saved, hasLength(2));
-      final actor = saved.singleWhere((f) => f.kind == FigureKind.character);
+      final actor = saved.singleWhere((f) => f.role == SuggestedRole.actor);
       expect(actor.name, 'Pair');
       expect(actor.facing, FigureFacing.left);
-      expect(actor.canSpeak, isTrue);
-      expect(saved.where((f) => f.kind == FigureKind.prop), hasLength(1));
+      expect(actor.speaks, isTrue);
+      expect(saved.where((f) => f.role == SuggestedRole.prop), hasLength(1));
       for (final figure in saved) {
         final sprite = (await library.spriteBytes(figure.id))!;
         expect(sprite.sublist(1, 4), 'PNG'.codeUnits);
@@ -270,8 +270,8 @@ void main() {
       expect(reopened, hasLength(2));
       expect(reopened.map((f) => f.savedId).toSet(),
           saved.map((f) => f.id).toSet());
-      expect(reopened.singleWhere((f) => f.name == 'Pair').kind,
-          FigureKind.character);
+      expect(reopened.singleWhere((f) => f.name == 'Pair').role,
+          SuggestedRole.actor);
     });
   }
 
@@ -316,7 +316,7 @@ void main() {
     expect(session.selected, {target.key});
     final part = session.figures.firstWhere(
         (f) => f.key != target.key && f.mask.overlap(target.mask) == f.area);
-    expect(part.kindSuggested, isTrue);
+    expect(part.roleGuessed, isTrue);
 
     // Merge the part back into the figure.
     await tapKey(tester, 'tool-select');
@@ -451,7 +451,7 @@ void main() {
 
     await selectOnly(tester, cat()!);
     var opened = await openRoles(tester);
-    await tapKey(tester, 'kind-character');
+    await tapKey(tester, 'role-character');
     await tester.enterText(find.byKey(const ValueKey('figureName')), 'Cat');
     await tester.pumpAndSettle();
     await hideKeyboard(tester);
@@ -464,7 +464,7 @@ void main() {
         .firstWhere((f) => f.key != cat()!.key && f.mask.bounds!.y > catBox.y);
     await selectOnly(tester, ground);
     opened = await openRoles(tester);
-    await tapKey(tester, 'kind-scenery');
+    await tapKey(tester, 'role-scenery');
     await closeRoles(tester, opened);
 
     await tester.tap(find.byKey(const ValueKey('reviewSave')));
@@ -473,10 +473,10 @@ void main() {
     final drawing = (await library.drawings()).single;
     final saved = await library.figures(drawing: drawing.id);
     final savedCat = saved.singleWhere((f) => f.name == 'Cat');
-    expect(savedCat.kind, FigureKind.character);
+    expect(savedCat.role, SuggestedRole.actor);
     expect(savedCat.box.y + savedCat.box.height,
         lessThanOrEqualTo(0.67 * drawing.heightPx));
-    expect(saved.where((f) => f.kind == FigureKind.scenery), isNotEmpty);
+    expect(saved.where((f) => f.role == SuggestedRole.scenery), isNotEmpty);
     binding.reportData = {
       ...?binding.reportData,
       'summary': [

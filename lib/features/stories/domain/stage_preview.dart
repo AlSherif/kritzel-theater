@@ -25,10 +25,10 @@ final class ShowFigure {
   /// The family's name for it; null = unnamed.
   final String? name;
 
-  /// Says hello (a speaking character); otherwise it wiggles.
+  /// Says hello (its figure is suggested to speak); otherwise it wiggles.
   final bool speaks;
 
-  /// Takes part (a character): says hello or wiggles. A prop of an original setup only stands
+  /// Takes part: says hello or wiggles. A prop of an original setup only stands
   /// and bounces along.
   final bool acts;
 

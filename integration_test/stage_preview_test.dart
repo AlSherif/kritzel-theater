@@ -122,10 +122,10 @@ void main() {
     final byArea = [...controller.session!.figures]
       ..sort((a, b) => b.mask.area.compareTo(a.mask.area));
     expect(byArea.length, greaterThanOrEqualTo(4));
-    controller.setKind(byArea.first.key, FigureKind.character);
+    controller.setRole(byArea.first.key, SuggestedRole.actor);
     controller.setName(byArea.first.key, 'Mia');
     for (final figure in byArea.skip(1)) {
-      controller.setKind(figure.key, FigureKind.scenery);
+      controller.setRole(figure.key, SuggestedRole.scenery);
     }
     await tester.pumpAndSettle();
     await tapKey(tester, 'reviewSave');
@@ -138,19 +138,19 @@ void main() {
     final byX = [...controller.session!.figures]
       ..sort((a, b) => a.mask.bounds!.x.compareTo(b.mask.bounds!.x));
     expect(byX, hasLength(3));
-    controller.setKind(byX[0].key, FigureKind.character);
+    controller.setRole(byX[0].key, SuggestedRole.actor);
     controller.setName(byX[0].key, 'Fox');
-    controller.setKind(byX[1].key, FigureKind.character);
+    controller.setRole(byX[1].key, SuggestedRole.actor);
     controller.setName(byX[1].key, 'Owl');
-    controller.setKind(byX[2].key, FigureKind.scenery);
+    controller.setRole(byX[2].key, SuggestedRole.scenery);
     await tester.pumpAndSettle();
     await tapKey(tester, 'reviewSave');
     expect(find.byType(FigureReviewScreen), findsNothing);
 
     final roomScenery =
-        await library.figures(drawing: room.id, kind: FigureKind.scenery);
+        await library.figures(drawing: room.id, role: SuggestedRole.scenery);
     final tree =
-        (await library.figures(drawing: sheet.id, kind: FigureKind.scenery))
+        (await library.figures(drawing: sheet.id, role: SuggestedRole.scenery))
             .single;
     final fox = (await library.figures(drawing: sheet.id))
         .firstWhere((f) => f.name == 'Fox');
