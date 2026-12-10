@@ -124,8 +124,8 @@ List<Mask> separateSync(ReviewImage image, Mask figure, List<MaskPoint> seeds) {
   final dist = Float32List.fromList(
       distMat.dataPtr.cast<ffi.Float>().asTypedList(distMat.total));
   final (_, maxDist, _, _) = cv.minMaxLoc(distMat);
-  final relief =
-      outlineRelief(outlineMap(gray, paperLevel), dist, maxDist, w, h);
+  final outline = outlineMap(gray, paperLevel);
+  final relief = outlineRelief(outline, dist, maxDist, w, h);
 
   // Markers: 1 outside the figure, 2 + i around seed i (only on the figure's pixels).
   final markers = Int32List(w * h);
@@ -159,12 +159,13 @@ List<Mask> separateSync(ReviewImage image, Mask figure, List<MaskPoint> seeds) {
   final flooded = Int32List.fromList(
       markerMat.dataPtr.cast<ffi.Int32>().asTypedList(w * h));
 
-  // Part per seed; figure pixels left on watershed lines (or reached by the outside) go to the
-  // nearest part, so every pixel of the figure ends in exactly one part.
+  // Part per seed. Outlines are ridges the first flood to reach runs along, so outline pixels,
+  // like those left on watershed lines (or reached by the outside), go to the nearest part's
+  // inside: every pixel of the figure ends in exactly one part.
   final part = Int32List(w * h)..fillRange(0, w * h, -1);
   final queue = <int>[];
   for (var p = 0; p < part.length; p++) {
-    if (mask[p] != 0 && flooded[p] >= 2) {
+    if (mask[p] != 0 && outline[p] == 0 && flooded[p] >= 2) {
       part[p] = flooded[p] - 2;
       queue.add(p);
     }
