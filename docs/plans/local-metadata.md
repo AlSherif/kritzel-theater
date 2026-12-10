@@ -159,3 +159,4 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
 - Full `flutter test` 834 passed, format/boundaries/SPDX clean. Intent: push the review fixes (supersedes runs 48642038098/48642038096).
 - Pushed 6406d95 (review fixes); PR #43 body updated; runs: CI 48643651063, Platform 48643651435 (CLA 48643643569 passed); runs on 4020196: CI passed, Platform cancelled (superseded).
 - CI on 6406d95 green (checks, platform: Android phone, tablet, android-build); PR #43 clean. Intent: merge PR #43 with a merge commit (--match-head-commit 6406d95).
+- Merged PR #43 as 1ca07b3 (merge commit); issue #40 closed; fetched and pruned; close-out onto local `docs/close-m2.5-batch` from origin/main.
