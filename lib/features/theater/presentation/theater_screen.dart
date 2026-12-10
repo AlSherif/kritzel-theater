@@ -9,6 +9,7 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/flutter_tts_voice.dart';
+import '../data/stage_preferences.dart';
 import '../domain/stage_style.dart';
 import '../domain/theater_images.dart';
 import '../domain/timeline_runner.dart';
@@ -24,7 +25,8 @@ part 'theater_probe.dart';
 /// The stage is the largest 16:9 box that fits the screen (the rest is letterbox, ADR-0007), with
 /// the captions on top. While the screen is open it is landscape-only and immersive. The show
 /// starts once the stage has loaded; at the end a replay button appears. The close button stops
-/// the show and leaves at any time.
+/// the show and leaves at any time. The speaker cue and caption styles are read from the stage
+/// settings once when the screen opens; a show doesn't change style mid-run.
 class TheaterScreen extends StatefulWidget {
   const TheaterScreen({
     super.key,
@@ -32,6 +34,8 @@ class TheaterScreen extends StatefulWidget {
     required this.language,
     required this.images,
     this.voice,
+    this.cueStyle,
+    this.captionStyle,
     this.onProbe,
   });
 
@@ -44,6 +48,12 @@ class TheaterScreen extends StatefulWidget {
 
   /// Speaks the lines; null = the device's text-to-speech.
   final VoiceSource? voice;
+
+  /// The speaker cue style; null = the stage settings' (tests).
+  final SpeakerCueStyle? cueStyle;
+
+  /// The caption style; null = the stage settings' (tests).
+  final CaptionStyle? captionStyle;
 
   /// Gets a [TheaterProbe] of the stage once it has loaded (tests only).
   @visibleForTesting
@@ -73,6 +83,7 @@ class _TheaterScreenState extends State<TheaterScreen> {
     images: widget.images,
   );
   late final VoiceSource _voice = widget.voice ?? FlutterTtsVoice();
+  CaptionStyle _captionStyle = StagePreferences.defaultCaptionStyle;
   TimelineRunner? _runner;
   var _finished = false;
   var _closed = false;
@@ -86,13 +97,29 @@ class _TheaterScreenState extends State<TheaterScreen> {
     ]));
     unawaited(
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
-    _game.loaded.then((_) {
+    Future.wait([_game.loaded, _readStyles()]).then((_) {
       if (!mounted || _closed) return;
       _play();
       // After the show started (a failing test callback must not keep it from playing); the opening
       // transition has only just begun.
       widget.onProbe?.call(_GameProbe(_game));
     });
+  }
+
+  /// Reads the styles (constructor overrides first) before the show starts.
+  Future<void> _readStyles() async {
+    final preferences = StagePreferences();
+    final cue = widget.cueStyle ?? await preferences.cueStyle();
+    final caption = widget.captionStyle ?? await preferences.captionStyle();
+    if (!mounted) return;
+    _game.cueStyle = cue;
+    setState(() => _captionStyle = caption);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _game.reduceMotion = MediaQuery.disableAnimationsOf(context);
   }
 
   void _play() {
@@ -132,6 +159,7 @@ class _TheaterScreenState extends State<TheaterScreen> {
     _closed = true;
     _runner?.cancel();
     _game.caption.dispose();
+    _game.speakerHead.dispose();
     // Flutter can't read the previous preferences; the app sets none, so restore Flutter's
     // defaults (all orientations, both system bars).
     unawaited(SystemChrome.setPreferredOrientations(const []));
@@ -167,7 +195,11 @@ class _TheaterScreenState extends State<TheaterScreen> {
                       children: [
                         GameWidget(game: _game),
                         CaptionOverlay(
-                            caption: _game.caption, stageHeight: box.height),
+                          caption: _game.caption,
+                          stageHeight: box.height,
+                          style: _captionStyle,
+                          speakerHead: _game.speakerHead,
+                        ),
                         if (_finished)
                           Center(
                             child: FilledButton.icon(
