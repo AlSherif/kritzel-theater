@@ -687,7 +687,9 @@ class _DrawingBaseLayer extends StatelessWidget {
                   gaplessPlayback: true,
                   errorBuilder: (_, __, ___) => const SizedBox.shrink()),
         ),
-        for (final figure in figures)
+        // Larger boxes first, so a small figure on a big one stays tappable.
+        for (final figure in [...figures]..sort((a, b) =>
+            (b.box.width * b.box.height).compareTo(a.box.width * a.box.height)))
           Positioned(
             key: ValueKey('baseFigure-${figure.id.value}'),
             left: left + figure.box.x * fit,
