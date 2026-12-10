@@ -22,3 +22,10 @@
 * [Backdrops as saved items](saved-backdrops.md) - ADR-0013: recipe plus flattened image, from a drawing with keep or remove per figure or from another backdrop; layouts migrate; hooks for live parts; schema v4 (M2.5).
 * [Tags and library views](tags-and-library-views.md) - user tags on figures and backdrops, library grouped by drawing or by tag; schema v5 (M2.5).
 * [Local metadata](local-metadata.md) - ADR-0014: measured colours, brightness and size per figure and drawing, stored where the M3 AI descriptions go; schema v6 (M2.5).
+* [Background plates and cut more](background-plates.md) - ADR-0015 for the batch; every scanned drawing keeps a background plate (all cut figures painted out, paper colour and grain) as a figure, plates with chosen parts removed, schema v7, "Cut more from this image" adds or combines figures (M2.6).
+* [Library tabs](library-tabs.md) - the library in the app shell with the tabs Stories (placeholder), Figures, Stage sets, Images and Sounds (placeholder), hosted from each module's tab bodies (M2.6).
+* [Stage sets](stage-sets.md) - stage sets owned by stories (`stories.sqlite` v1): title, setting, a plate or paper base and placed figures with role, speaks or makes sounds, name, description and tags; flat images rendered by drawings; live layers for speaking fixed figures; saved backdrops imported with their roles (M2.6).
+* [Role-free figures](role-free-figures.md) - schema v8 drops the suggested role and speech suggestion (snapshot for pending imports), the review without roles, actor-free backdrops and the original setup removed (M2.6).
+* [Stage set from an image](stage-set-from-image.md) - take parts out of an image, the rest becomes the plate of a new stage set with the parts as actors at their places (M2.6).
+* [Wide stage sets](wide-stage-sets.md) - up to three screens with repeating tiles, a play-through with pans and travel, no format change (M2.6).
+* [Learned inpainting (evaluation)](learned-inpainting.md) - LaMa, MI-GAN and others for background plates: licences, size, speed, quality on the real photos; closes the M2.6 batch (M2.6).

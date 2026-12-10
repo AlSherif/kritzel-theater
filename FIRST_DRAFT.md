@@ -78,8 +78,9 @@ LICENSE (AGPL-3.0), SPDX headers, BRAINSTORM.md (updated with decisions)
 - **M1 Script + Player first** (highest risk to the "wow" result, and needs no AI): hand-written sample script with
   placeholder sprites → Flame player with moves, scene change, captions, TTS sync.
 - **M2 Capture & extract**: photo/gallery → CV segmentation → review screen with mask editing → save sprites to library.
-- **M3 Connect OpenRouter + AI scan**: OAuth PKCE, one vision call per drawing for names, descriptive metadata, orientation, suggested roles, style and cut hints; all editable.
+- **M3 Connect OpenRouter + AI scan**: OAuth PKCE, one vision call per drawing for names, descriptive metadata, orientation, style and cut hints; all editable. No roles (owner, 2026-12-10): the AI suggests roles when a figure is placed in a stage set.
 - **M2.5 Figure model & library** (owner feedback 2026-12-09): everything is a figure, orientation in every direction, backdrops as saved items, tags and library views, local metadata.
+- **M2.6 Library & stage sets** (owner, 2026-12-10): role-free figures, the background plate as a figure, stage sets in `stories` (roles only there, several screens), library tabs; see "Library and stage sets".
 - **M4 Story generation**: prompt/script screen → LLM → validated DSL → play, regenerate, small edits, record a line in place, export/share a story.
 - **M5 Family polish**: parent gate, consent, per-character voices, audio snippets and import, About/source link.
 - **Later**: figure animation and transformation (limbs,
@@ -322,6 +323,8 @@ Today's `left`/`right` maps to side view 180°/0°, so old data and scripts keep
 (later) metadata; whether a figure acts in a story is decided by the script alone. Today's kind
 (character/prop/scenery) becomes a *suggested role* (from the pre-sort or the AI), not a property that limits use.
 Changes who owns the role (from `drawings` to the story): an ADR with a migration.
+- **Superseded (owner, 2026-12-10, later the same day):** figures carry no role at all; roles exist only where a
+  figure is placed in a stage set (see "Library and stage sets"). The decision below is kept as history.
 - **Owner decision (2026-12-10):** the suggested role stays figure data in `drawings` and the script decides use
   (ADR-0011, plan `figure-roles`). The role marking matters mainly as *input*: is this figure an actor, a prop, part
   of the background, or a *movable part of the background*? It is a prominent choice in the review, and the AI uses
@@ -338,6 +341,7 @@ Changes who owns the role (from `drawings` to the story): an ADR with a migratio
 stays (today all actors are removed); b) from an existing backdrop plus more figures → a new backdrop. Backdrops are
 saved and marked as backdrops; recommendation: keep each backdrop's recipe (source + placed figures) so it stays
 editable, plus a flattened image for the player.
+Owner, 2026-12-10 (later): saved backdrops become *stage sets* owned by `stories` (see "Library and stage sets").
 
 **4. Tags and views for organisation.** User tags on figures and backdrops (for organising, not describing). The
 "hierarchy" (by source drawing, by story, by tag) is a view in the library, not a storage structure: the source
@@ -493,6 +497,60 @@ head with his sword, and the dragon's head bends down, or the whole dragon is br
 - *Semantic labels* ("head", "sword", "gate") come from the AI scan (M3: label, rough box and pivot hint per part)
   or from the family; masks always stay local. Without the AI scan, parts are a manual or semi-automatic feature,
   which is fine for the family's own figures and a good offline fallback.
+
+### Library and stage sets (owner, 2026-12-10): **PLANNED, batch M2.6, see TASKS.md**
+After the M2.5 batch the owner reworked the figure model once more: the library holds role-free things, and the
+setup a story starts from becomes its own composed item, the *stage set* (German UI "Kulisse", English UI "Stage
+set", code and docs `StageSet`). Plans: TASKS.md, M2.6; architecture: ADR-0015 (drafted in plan
+`background-plates`).
+
+1. **Figures are role-free library items.** A cut-out is saved once, with its metadata (ADR-0014), orientation
+   (ADR-0012) and tags; it has no role and no "can speak". More rounds on the same image create extra or combined
+   figures through an explicit "Cut more from this image". The review loses its role panel and "Check the roles".
+   *Why:* a figure's role depends on the story setup it is used in (a bush is background in one stage set and a
+   talking actor in the next); a role on the figure was either wrong for half the uses or had to be overridden.
+2. **The background plate is a figure.** Each extraction also saves the image's background with all cut figures
+   removed and the holes filled believably, as a figure of its own. v1 fills holes with OpenCV's inpainting (already
+   used since M2: `cv.inpaint`, Telea, in the `photo` module of ADR-0008), blended toward the paper colour and given
+   the paper's grain in large holes. Learned inpainting (LaMa, MI-GAN) is a separate evaluation: licences of code and
+   weights, size, on-device speed, quality on the real photos. *Why:* a stage set is composed from figures, so the
+   drawing's background must be one too; a believable fill matters because the actors move away from where they were
+   drawn.
+3. **Stage sets.** A separate composition step: compose from any figures (background plates included), then place
+   further figures. Only in a stage set does a placed figure get a **role**: *fixed* (part of the background, never
+   moves), *movable* (a prop the story can move) or *actor* (moves and speaks by default). Each placed figure also gets
+   a switch **"speaks / makes sounds"** (on for actors, optional for fixed and movable) and a **name**, a
+   **description** and **tags**, all scoped to that stage set and sent to the AI later as text. A fixed figure that
+   speaks or makes sounds is **not flattened** into the flat image: it stays its own non-moving layer, so speaker cues
+   can highlight it (ADR-0013's live-layer hook). Each stage set has a **title** and a **setting description** for the
+   AI. A stage set is the starting setup of a story. *Why:* roles, names and descriptions belong to the setup a story
+   starts from, not to the drawing, and the AI writes better scripts from a described setting.
+4. **Stage set from an image directly:** mark the parts to take out; the rest becomes a fixed background plate (a
+   figure) as the stage set's base. Builds on the M2.5 backdrop editor's keep/remove per figure (ADR-0013).
+5. **Wide stage sets in the first batch.** A stage set can be an ordered row of screens, each the size of the stage,
+   that figures move between. The script already has `Pan` (figures in both scenes glide across) and `Travel` (a
+   repeating tile scrolls); a repeating tile between screens maps to `Travel`. Goal: no script format change (if one is
+   needed, it is a storage format bump with migration). A play-through preview walks the screens with pans; a free,
+   fluid camera comes later. *Why:* travelling stories ("the knight rides from the castle to the dragon's cave") are
+   the most asked-for kind, and the player can already pan and travel.
+6. **Ownership.** `stories` owns stage sets; saved backdrops move from `drawings` to `stories` and become stage sets,
+   with a migration of existing data. `drawings` becomes the role-free asset library: images, figures (background
+   plates included), their metadata and tags. Rendering a flat image needs OpenCV, so it stays a capability of
+   `drawings` behind a port that `stories` calls (`stories → drawings` is already allowed). Existing suggested roles
+   (ADR-0011) migrate as starting roles into the stage sets made from the existing saved backdrops and are then
+   dropped from figures. A new ADR (0015) supersedes ADR-0011's role part and ADR-0013's ownership part.
+7. **Overview:** the library gets the tabs **Stories** (placeholder until the M4 story store), **Figures**, **Stage
+   sets**, **Images** and **Sounds** (placeholder until audio items in M4/M5). The app shell hosts the tabs from each
+   module's screens. *Why:* one place to find everything a story can be made from, named as the family thinks of it.
+8. **AI inputs (M3/M4, not planned yet).** A story can start from a stage set; a plain image (the AI splits and
+   categorises); a stage set plus figures; or an image plus a stage set plus figures. The stage set's roles, names,
+   descriptions and tags and the figures' metadata go as text only; the privacy rules stay as they are.
+9. **Vector graphics: no change.** Raster stays the source of truth; OpenCV contours are the vector outlines, as
+   derived data. Full vectorisation (VTracer) stays in the animation research, for "turns into" morphing. *Why:*
+   kids' crayon textures are the charm and survive only as pixels; outlines are enough for glow, hit areas and parts.
+10. **Order.** M2.6 runs right after M2.5, before the tap-to-segment spike and M3; the usability review with agent
+    tooling follows the M2.6 batch. The M3 AI scan writes descriptive metadata only, no roles; the AI suggests roles
+    when a figure is placed in a stage set or when it builds a stage set from an image.
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
