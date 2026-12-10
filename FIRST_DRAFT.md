@@ -354,6 +354,7 @@ on-device classifier is an evaluation (licences of small vision models to check)
 actions that depend on its class (head: turn/mirror; arm: raise, lower, reach; legs: walk, kick). Actions are fixed
 patterns per class that a script applies to the marked parts. Parts can be suggested by the AI scan (optional) with
 masks from CV or the family. Belongs to M6 (figure animation), together with the Animated Drawings evaluation.
+Refined on 2026-12-10, see "Figure parts and action effects".
 
 **7. AI cost, hosting and monetisation (evaluations, after the first AI story type works, repeated for each new story
 type or major feature).**
@@ -437,6 +438,46 @@ cue. Start simple and neutral so it fits drawings and stories of every style, ch
   narrator (later also the backdrop) speaks: a gentle vignette pulse for glow and spotlight, nothing for the motion
   styles. A per-story override comes with the next story or script format change (M4 story store); no format change
   in v1.
+
+### Figure parts and action effects (owner, 2026-12-10): **PLANNED, see TASKS.md**
+Owner request: use *part of* for animation, both for parts of things (a door, a gate) and for body parts (head, arms,
+legs); the AI scan should identify such parts; check how far we get without it. Three routes were named: (1) cut parts
+out as sub-figures (`partOf`), (2) note movable parts in the metadata and move them by transformation, (3) note them
+in the metadata first and, when needed, either cut them out as a sub-figure or animate them by transformation. Also
+whole-body transformations that express story actions, especially for AI scripts: the knight hits the dragon on the
+head with his sword, and the dragon's head bends down, or the whole dragon is briefly squashed flat.
+
+**Decision (owner, 2026-12-10): route 3.** A part is recorded once as figure metadata and used in two ways:
+- **Part description (metadata, `drawings`):** a label ("head", "arm", "gate"), a region (rough box from the AI
+  scan, refined to a mask on the device), a pivot or anchor point, and a motion class (bend, swing, open, slide,
+  wobble). It costs nothing until a story uses it, and it gives the AI the words to write with ("the gate opens").
+- **On demand, one of two renderings.** *In place by mesh deformation* (`drawVertices`; bend the head, swing an arm
+  a little, a gate that wobbles): no hole in the figure, the child's pixels stay as they are, best for small motions.
+  *Cut out as a sub-figure* (`partOf` with the anchor, ADR-0011's hook): for large motions or when something lies
+  behind (a gate that opens shows the dark inside; an arm lifted away leaves a gap that is filled with the figure's
+  own colour or the paper). The script addresses the part by label either way; the player picks the rendering.
+- **Whole-body action effects** are their own step, independent of parts: squash flat, stretch, tilt, bend, shake,
+  wobble, spin, hop, fall over, grow and shrink, anchored at the figure's feet. Most need only transforms (scale,
+  rotate, skew), which Flame does today, so they can come early (M4, with the script format change) and give AI
+  scripts a strong vocabulary at once. Bend needs the mesh (M6).
+- **Graceful fallback:** a script step aimed at a part the figure doesn't have falls back to a whole-body effect
+  ("hit on the head" → the head bends if a head is known, otherwise the whole dragon squashes). Scripts never fail
+  for a missing part, and the LLM format offers effects for whole figures from the start.
+
+**How far we get without the AI scan (assessment 2026-12-10; to measure in the parts spike):**
+- *Geometry finds candidate parts, not names.* Skeleton and distance transform of the figure's mask show thin
+  protrusions (arms, legs, tails, a sword) with their joints where they meet the body; a roundish blob on top of a
+  humanoid is a likely head; closed shapes inside a figure (contour hierarchy) are likely doors and windows. This
+  works on simple and stick figures with free limbs, and poorly on dresses, filled shapes and parts drawn over the
+  body. Names stay generic ("upper part", "protrusion", "inner shape"), which is enough for some motions (an upper
+  part that bends reads as a nodding head), but not for the AI to write with.
+- *Pose models for kids' drawings:* Animated Drawings (code MIT) finds the joints of humanoid drawings with trained
+  models; on the device that needs an ONNX export of its models (weight licences to check). Humanoids only.
+- *The family marks parts:* a tap on the part (with tap-to-segment or the seed taps it becomes a mask) and a tap on
+  the joint. Always works, and the tap-to-segment spike makes it cheap.
+- *Semantic labels* ("head", "sword", "gate") come from the AI scan (M3: label, rough box and pivot hint per part)
+  or from the family; masks always stay local. Without the AI scan, parts are a manual or semi-automatic feature,
+  which is fine for the family's own figures and a good offline fallback.
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
