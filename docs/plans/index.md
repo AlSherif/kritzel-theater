@@ -14,3 +14,11 @@
 * [Figure segmentation](figure-segmentation.md) - cut-out candidates with OpenCV, splitting touching figures, tested on synthetic drawings (M2).
 * [Figure review](figure-review.md) - merge, split, edge editing and role assignment after a scan (M2).
 * [Backdrops and stage preview](backdrops-and-preview.md) - drawing backdrops, actors removed, backdrop composer, try on stage (M2).
+* [Speaker cues v1](speaker-cues.md) - the speaking figure gets a cue (glow, wiggle, spotlight, breathing, hop) chosen in an app setting with a live preview; captions as a band or a speech bubble (M2.5).
+* [Review: removed parts become figures](review-removed-parts.md) - erased or lassoed-away parts become figures, unsaved-changes prompt, smooth sprite edges, cheaper canvas repaint (M2.5).
+* [Segmentation refinement](segmentation-refinement.md) - seed taps with a marker watershed, colour and stroke cues where they help, paper finding with table strips, page-filling figures kept, measured criteria on the real photos, then the tap-to-segment re-evaluation (M2.5).
+* [Everything cut out is a figure](figure-roles.md) - ADR-0011: the kind becomes a suggested role and a prominent input in the review, the script decides who acts, hooks for movable parts; drift schema v2 and migration tooling (M2.5).
+* [Orientation model](figure-orientation.md) - ADR-0012: view and heading replace left/right; the theater mirrors, rotates or keeps a figure by its view; schema v3 (M2.5).
+* [Backdrops as saved items](saved-backdrops.md) - ADR-0013: recipe plus flattened image, from a drawing with keep or remove per figure or from another backdrop; layouts migrate; hooks for live parts; schema v4 (M2.5).
+* [Tags and library views](tags-and-library-views.md) - user tags on figures and backdrops, library grouped by drawing or by tag; schema v5 (M2.5).
+* [Local metadata](local-metadata.md) - ADR-0014: measured colours, brightness and size per figure and drawing, stored where the M3 AI descriptions go; schema v6 (M2.5).
