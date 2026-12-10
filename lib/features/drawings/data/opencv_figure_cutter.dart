@@ -280,10 +280,7 @@ List<FigureCut?> cutOutSync(Uint8List drawing, List<Mask> workMasks) {
   final image = _decode(drawing);
   return [
     for (final work in workMasks)
-      if (smoothMaskToDrawing(work, image.cols, image.rows) ??
-              // A figure too thin to survive the smoothing keeps its plain scaling.
-              maskToDrawing(work, image.cols, image.rows)
-          case final cut?)
+      if (smoothMaskToDrawing(work, image.cols, image.rows) case final cut?)
         FigureCut(
           box: cut.box,
           spritePng: _spritePng(image, cut.box, softAlpha(cut.mask)),
@@ -297,8 +294,9 @@ List<FigureCut?> cutOutSync(Uint8List drawing, List<Mask> workMasks) {
 /// [work] (a mask of the whole drawing at working resolution) scaled to the drawing's
 /// [drawingWidth] × [drawingHeight] pixels with linear interpolation, smoothed with a Gaussian
 /// of σ = 0.7 working pixels when scaled up, and thresholded at 128, so the contour is smooth
-/// instead of stepping by the scale; trimmed to the figure's box in the drawing. Null if
-/// [work] is empty or nothing is left after the threshold (a figure of loose pixels).
+/// instead of stepping by the scale; trimmed to the figure's box in the drawing. Parts
+/// narrower than 3 working pixels (thin arms, pen lines, loose pixels), which the smoothing
+/// would wipe out, are added back at nearest-neighbour scale. Null only if [work] is empty.
 ({PixelBox box, Mask mask})? smoothMaskToDrawing(
     Mask work, int drawingWidth, int drawingHeight) {
   final bounds = work.bounds;
@@ -328,7 +326,8 @@ List<FigureCut?> cutOutSync(Uint8List drawing, List<Mask> workMasks) {
     sx, 0.0, sx * (cx0 + 0.5) - (x0 + 0.5), //
     0.0, sy, sy * (cy0 + 0.5) - (y0 + 0.5),
   ]);
-  var scaled = cv.warpAffine(_maskMat(crop, cw, ch), transform, (w, h),
+  final cropMat = _maskMat(crop, cw, ch);
+  var scaled = cv.warpAffine(cropMat, transform, (w, h),
       flags: cv.INTER_LINEAR, borderMode: cv.BORDER_REPLICATE);
   final scale = math.max(sx, sy);
   if (scale > 1) {
@@ -339,6 +338,28 @@ List<FigureCut?> cutOutSync(Uint8List drawing, List<Mask> workMasks) {
   for (var i = 0; i < pixels.length; i++) {
     pixels[i] = pixels[i] >= 128 ? 255 : 0;
   }
+  // The thin parts: what an opening with a 3 × 3 square takes away.
+  final opened = Uint8List.fromList(cv
+      .morphologyEx(cropMat, cv.MORPH_OPEN,
+          cv.getStructuringElement(cv.MORPH_RECT, (3, 3)))
+      .data);
+  final thin = Uint8List(crop.length);
+  var anyThin = false;
+  for (var i = 0; i < crop.length; i++) {
+    if (crop[i] != 0 && opened[i] == 0) {
+      thin[i] = 255;
+      anyThin = true;
+    }
+  }
+  if (anyThin) {
+    final thinScaled = Uint8List.fromList(cv
+        .warpAffine(_maskMat(thin, cw, ch), transform, (w, h),
+            flags: cv.INTER_NEAREST, borderMode: cv.BORDER_CONSTANT)
+        .data);
+    for (var i = 0; i < pixels.length; i++) {
+      if (thinScaled[i] != 0) pixels[i] = 255;
+    }
+  }
   final trimmed = Mask(w, h, pixels).trimmed();
   if (trimmed == null) return null;
   final b = trimmed.box;
@@ -348,15 +369,16 @@ List<FigureCut?> cutOutSync(Uint8List drawing, List<Mask> workMasks) {
   );
 }
 
-/// The sprite alpha of [mask]: the mask blurred with a Gaussian of σ = 0.7 px, so the edge is
-/// 1–2 px soft; outside the mask's box counts as transparent. Thresholded at 128 it gives the
-/// mask back except at single pixels (loose pixels and sharp tips fade, 1 px notches fill), so
-/// a sprite still stands in for a lost mask file ([readMaskSync]).
+/// The sprite alpha of [mask]: opaque inside the mask, and outside it the mask blurred with a
+/// Gaussian of σ = 0.7 px, a 1–2 px soft edge (thin lines stay opaque). The box stays the
+/// mask's tight box (the stage stands figures on its bottom), so the soft edge ends at the
+/// box's border. Thresholded at 128 it gives the mask back except that 1 px notches fill, so a
+/// sprite still stands in for a lost mask file ([readMaskSync]).
 Uint8List softAlpha(Mask mask) {
-  final blurred = cv.gaussianBlur(
-      _maskMat(mask.pixels, mask.width, mask.height), (0, 0), _spriteEdgeSigma,
+  final maskMat = _maskMat(mask.pixels, mask.width, mask.height);
+  final blurred = cv.gaussianBlur(maskMat, (0, 0), _spriteEdgeSigma,
       borderType: cv.BORDER_CONSTANT);
-  return Uint8List.fromList(blurred.data);
+  return Uint8List.fromList(cv.max(blurred, maskMat).data);
 }
 
 /// The RGBA PNG of [box] in [image] (BGR) with [alpha] (of [box]'s size).
