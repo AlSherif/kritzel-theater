@@ -1,0 +1,88 @@
+---
+type: Evaluation
+title: "Tap-to-segment model on the device (re-evaluation after segmentation-refinement)"
+description: What the local seed taps achieve on the six real photos after plan segmentation-refinement, where a learned tap-to-segment model (MobileSAM, EfficientSAM, SAM 2 tiny via ONNX Runtime; Apple Vision instance masks on iOS 17+) would help, the candidates' licences, sizes, runtime and F-Droid consequences from their public model cards, and a recommendation for the owner's decision against the guiding goal "Ease of Use".
+tags: [evaluation, drawings, segmentation, sam, mobilesam, efficientsam, onnx, licence, f-droid, ease-of-use]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T16:00:00Z }
+---
+
+# Tap-to-segment model on the device (re-evaluation)
+Status: written 2026-12-10 at the end of plan [segmentation-refinement](../plans/segmentation-refinement.md); the
+owner's decision is pending. No model was downloaded or run: the facts below come from the candidates' public
+repositories, model cards and licence files, and the size of ONNX Runtime from the
+[neural-voice](neural-voice.md) measurements.
+
+TASKS.md, M2.5: "Tap-to-segment model on the device"; Evaluations: "Tap-to-segment on device". The owner leans yes
+because of the guiding goal "Ease of Use" (2026-12-10) and decides with this plan's numbers.
+
+## Result in short
+- **The local pipeline with seed taps reaches *acceptable* for 2 of 18 actors** on the owner's photos (ideal 1/18).
+  Seed taps work where actors touch *each other* along an outline (the synthetic pairs, two squares, the frog and the
+  owl once they are in one figure), but most real misses are actors merged with *background* (sky scribble, ground,
+  fences, furniture, floor) or pencil figures over-split by the automatic watershed. One tap per actor can't fix
+  those by design: a seed alone in its figure changes nothing.
+- **A learned tap-to-segment model targets exactly that case:** one tap on the figure gives the figure's mask, with the
+  background and neighbours left out, independent of the CV pipeline's first cut.
+- **Licences are fine:** MobileSAM, EfficientSAM and SAM 2 are Apache-2.0 (code and the weights in the same
+  repositories); ONNX Runtime is MIT. All on the allowlist.
+- **Cost:** about 11 MB (Android arm64 download) to 28 MB (iOS installed) for ONNX Runtime, plus 25–45 MB for a
+  MobileSAM/EfficientSAM-Ti-class model in the app (SAM 2 tiny: about 150 MB at fp32); an F-Droid build needs ONNX
+  Runtime built from source (as for the neural voice).
+- **Recommendation:** yes, as an M3-preparing spike right after the M2.5 batch: MobileSAM or EfficientSAM-Ti, bundled
+  (no download), behind the existing `FigureCutter` port, measured on the six photos with the criteria this plan made.
+  Keep the local seed taps as the fallback and for the F-Droid build until ONNX Runtime builds from source there.
+
+## What seed taps achieve now (per photo)
+Criteria and ground truth: `test/fixtures/drawings/real/README.md` and `expected.json` (box IoU against approximate
+boxes, normalized to the straightened sheet). "Taps" = one seed per listed actor.
+
+| Photo | Ideal (auto) | Acceptable with taps | Taps | Still needed after taps | Where a learned model would help |
+| --- | --- | --- | --- | --- | --- |
+| family-on-meadow-sideways | 0/5 | 1/5 | 5 | four people merged with the blue sky scribble: erase or lasso per person | figure vs scribble touching every outline |
+| cat-by-tree-sideways | 0/1 | 0/1 | 1 | cat merged with the grey ground: one cut line (the integration test does this) | low-contrast pencil ground under the paws |
+| painted-owl-on-branch | 1/1 | 1/1 | 1 | none (heart and leaf edges: refine edge) | paint without outlines (wing–heart edge) |
+| pencil-princesses-sideways | 0/5 | 0/5 | 5 | three figures merged into one blob plus two over-split ones: merge, then separate, then lasso fixes | crossing thin pencil lines, open outlines |
+| animals-in-enclosures | 0/5 | 0/5 | 5 | animals merged with the fences: cut lines or erase per animal | fence lines passing behind the animals |
+| girl-in-her-room | 0/1 | 0/1 | 1 | girl merged with the TV stand and the toy: one cut or lasso | furniture touching the figure |
+| **Total** | **1/18** | **2/18** | 18 | 16 actors need further manual fixes | |
+
+The paper finding now passes on all six (corners within 3 %, full-frame sheets 4 % with the inset).
+
+## Candidates
+Facts from the public repositories (read 2026-12-10): GitHub README, `LICENSE`, file listings.
+
+| Candidate | Code / weights licence | Size | Runtime and native libraries | Notes |
+| --- | --- | --- | --- | --- |
+| [MobileSAM](https://github.com/ChaoningZhang/MobileSAM) | Apache-2.0 (repository `LICENSE`; weights `weights/mobile_sam.pt` in the same repository) | image encoder 5M parameters (TinyViT), mask decoder 3.876M; `mobile_sam.pt` 40.7 MB | ONNX export supported by the project; ONNX Runtime | "around 12 ms per image" on a GPU (8 ms encoder, 4 ms decoder); phone speed not published |
+| [EfficientSAM](https://github.com/yformer/EfficientSAM) (Ti) | Apache-2.0 (repository `LICENSE`; weights in the repository) | ONNX files in the repository: encoder 24.8 MB, decoder 16.6 MB (combined 41.4 MB); S variant 98 MB zipped | ONNX files ready (`export_to_onnx.py`); ONNX Runtime | separate encoder and decoder: encode once per drawing, decode per tap |
+| [SAM 2](https://github.com/facebookresearch/sam2) tiny (`sam2.1_hiera_tiny`) | Apache-2.0 (code and checkpoints; parts BSD-3-Clause) | 38.9M parameters, about 150 MB at fp32 | ONNX export by the community, not by the project; ONNX Runtime | 91.2 FPS on an A100; video features not needed here |
+| Apple Vision `VNGenerateForegroundInstanceMaskRequest` | system framework | 0 MB | iOS 17+ only, no Android | foreground instances, not tap-guided; a method channel; no equivalent on Android without Play Services (F-Droid rule) |
+
+**Runtime (from the neural-voice measurements):** ONNX Runtime (MIT) adds about 11 MB to an Android arm64 download
+(30.6 MB uncompressed per ABI; a universal APK carries all ABIs) and about 28 MB installed on iOS. If the theater later
+adopts `sherpa_onnx` for voices, the same ONNX Runtime serves both.
+
+**Expected app-size increase:** runtime 11–28 MB plus model 25–45 MB (MobileSAM or EfficientSAM-Ti, fp32; int8
+quantization would roughly quarter the model, quality to be measured) ≈ 40–75 MB. SAM 2 tiny: ≈ 160–180 MB, too large
+for the benefit.
+
+**F-Droid:** the Flutter ONNX Runtime packages ship prebuilt binaries, which F-Droid doesn't accept. The F-Droid build
+needs ONNX Runtime built from source (a CMake project, tens of minutes per ABI, cacheable like OpenCV in
+[ADR-0008](../architecture/adr/0008-opencv-from-source.md)) or a flavor without the model that keeps the seed taps.
+
+**Bundling versus download:** a download on first use would be a new network access and touch the hard rules (kids'
+privacy, no background network); bundling avoids that and keeps the app offline. Recommended: bundle.
+
+## Recommendation and the owner's options
+Measured against "Ease of Use": today a family needs, on 5 of 6 photos, more than one tap per actor (cut lines,
+erasing, lasso) to get clean figures. A learned model would make "one tap per figure" the whole job in most of these
+cases; the price is app size and an ONNX Runtime build for F-Droid.
+
+- **Option A (recommended): M2.5 follow-up spike, then decide on shipping.** Run MobileSAM and EfficientSAM-Ti on the
+  host and on the CI devices against `expected.json` (acceptable count, taps, time per tap, memory), behind
+  `FigureCutter` (a second implementation of `separate`/a new "tap to cut out" call), no change to stored data.
+  Needs the owner's go-ahead for the dependency (ONNX Runtime, MIT, allowlisted) and the model files in the repository
+  or a release asset.
+- **Option B: in M3**, together with the AI boxes (the LLM names figures; boxes could prompt the model).
+- **Option C: later**, after M4 (recorded lines), when ONNX Runtime may already be in the app for voices.
+- **Option D: no**; keep improving the local pipeline (the 16 known gaps are listed in the README).
