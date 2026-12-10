@@ -96,14 +96,15 @@ class TimelineRunner {
   }
 
   Future<void> _say(Speaker speaker, String text) async {
-    final (name, voice) = switch (speaker) {
-      Narrator() => (null, Voice.standard),
+    final (name, role, voice) = switch (speaker) {
+      Narrator() => (null, null, Voice.standard),
       RoleSpeaker(:final role) => (
           _cast[role]?.name ?? role.value,
+          role,
           _cast[role]?.voice ?? Voice.standard,
         ),
     };
-    _stage.showCaption(Caption(speakerName: name, text: text));
+    _stage.showCaption(Caption(speakerName: name, text: text, role: role));
     if (!_voiceFailed) {
       try {
         await _guard(_voice.speak(

@@ -88,9 +88,11 @@ void main() {
 
     expect(stage.captions, const [
       Caption(speakerName: null, text: 'Once upon a time'),
-      Caption(speakerName: 'Hedgehog', text: 'Hello from offstage'),
-      Caption(speakerName: 'Fox', text: 'Hi'),
+      Caption(
+          speakerName: 'Hedgehog', text: 'Hello from offstage', role: hedgehog),
+      Caption(speakerName: 'Fox', text: 'Hi', role: fox),
     ]);
+    expect(stage.captions.first.role, isNull);
     expect(
       [for (final l in voice.lines) (l.text, l.language, l.pitch, l.speed)],
       [
