@@ -449,10 +449,12 @@ void main() {
     // Edit: the same backdrop, its item keeps its id.
     await tapKey(tester, 'backdrop-${layout.id.value}');
     await tapKey(tester, 'backdropEdit');
+    await tapKey(tester, 'composerArrange');
     await tapKey(tester, 'fill-sky');
     await save(tester);
     final edited = (await tester.runAsync(() => library.backdrop(layout.id)))!;
-    expect(edited.items.single.id, layout.items.single.id);
+    expect(edited.items.single.id, layout.items.single.id,
+        reason: 'arranging keeps item ids');
     expect((edited.base as PaperBase).fill, isA<GradientLayoutFill>());
     expect(await tester.runAsync(library.backdrops), hasLength(2));
 

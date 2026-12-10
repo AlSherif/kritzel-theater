@@ -269,6 +269,8 @@ class _BackdropComposerScreenState
       _base = DrawingBase(base.drawing, {...base.choices, figure.id: next});
       _painting = true;
     });
+    // A paint still running shows the old choices: its result is dropped.
+    _paintRun++;
     _debounce?.cancel();
     _debounce = Timer(basePreviewDebounce, _paint);
   }
@@ -305,15 +307,29 @@ class _BackdropComposerScreenState
     if (data == null) return;
     final heights = {for (final d in data.drawings) d.id: d.heightPx};
     final figures = _figures;
+    final arranged = autoArrange([
+      for (final item in _items)
+        if (figures[item.figure] case final figure?)
+          (
+            figure: figure,
+            drawingHeightPx: heights[figure.drawing] ?? figure.box.height
+          ),
+    ]);
+    // Each placement goes back onto an item of its figure, so item ids stay (ADR-0013).
+    final unused = [..._items];
     setState(() {
-      _items = autoArrange([
-        for (final item in _items)
-          if (figures[item.figure] case final figure?)
-            (
-              figure: figure,
-              drawingHeightPx: heights[figure.drawing] ?? figure.box.height
-            ),
-      ]);
+      _items = [
+        for (final placed in arranged)
+          if (unused.indexWhere((i) => i.figure == placed.figure) case final at
+              when at >= 0)
+            unused.removeAt(at).withChanges(
+                x: placed.x,
+                y: placed.y,
+                scale: placed.scale,
+                facing: placed.facing)
+          else
+            placed,
+      ];
       _selected = null;
     });
   }
