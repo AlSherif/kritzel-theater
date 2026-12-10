@@ -14,7 +14,7 @@ baseline: 303046d
 
 Ticket: none. TASKS.md, M2.6: "Stage sets". Owner decisions 2026-12-10 (FIRST_DRAFT.md, "Library and stage sets",
 items 3, 6). Architecture: ADR-0015 (`docs/architecture/adr/0015-role-free-figures-and-stage-sets.md`) (written by
-[background-plates](background-plates.md)). Batch plan 3 of 7, after [library-tabs](library-tabs.md) (the shell's
+[background-plates](background-plates.md)). Batch plan 3 of 8, after [library-tabs](library-tabs.md) (the shell's
 Stage sets tab gets its content here). Mode **detailed**: moved data ownership across two databases, a new drift
 database with a versioned JSON column, a new port surface between `stories` and `drawings`.
 
@@ -56,20 +56,24 @@ Pure Dart; uses `story_script` types only (`FigureRef`, `Facing`, `Fill`/`SolidF
 enum StageRole { fixed, movable, actor }
 final class StageSet { StageSetId id; String? title; String? setting; List<StageScreen> screens;
   List<String> tags; DateTime createdAt, updatedAt; }
-final class StageScreen { ScreenId id; ScreenBase base; List<PlacedFigure> figures; StageTravel? travelIn; }
+final class StageScreen { ScreenId id; ScreenBase base; List<PlacedFigure> figures; ScreenWay? way; }
 sealed class ScreenBase {}            // PaperScreenBase(Fill fill) | PlateScreenBase(FigureRef plate)
-final class StageTravel { ScreenBase tile; int repeats; }   // only from the 2nd screen; used by wide-stage-sets
+enum ScreenDirection { left, right, up, down }
+final class ScreenWay { ScreenDirection toward; List<ScreenBase> loop; int loopScreens; }
+                                      // from the 2nd screen on; used by wide-stage-sets
 final class PlacedFigure { PlacedFigureId id; FigureRef figure; double x, y, scale; Facing facing;
   StageRole role; bool makesSounds; String? name; String? description; List<String> tags;
   bool get isLive => role != StageRole.fixed || makesSounds; }
 ```
-- **Limits (`StageSetLimits`):** screens 1..3 (= `ScriptLimits.maxScenes`, open question to the owner); this plan's
-  editor makes exactly one; figures per screen ≤ 24; scale 0.1..3.0 for flattened figures and
+- **Limits (`StageSetLimits`):** screens 1..6 (owner, 2026-12-10; the script's `maxScenes` becomes 6 in
+  [script-directions-and-loops](script-directions-and-loops.md)); this plan's editor makes exactly one; figures per screen ≤ 24; scale 0.1..3.0 for flattened figures and
   `ScriptLimits.minScale..maxScale` (0.5..2.0) for live ones (the editor clamps when a figure becomes live: a live
   figure reaches its size by a scale step, `Placement` has no scale); title and figure name ≤ 40 code points; setting
   ≤ 500; figure description ≤ 200; tags as drawings' rule (`TagLimits`: 30 chars, 20 per item) re-implemented in
-  `stories/domain` with a test that it matches `normalizeTags`; x, y in 0..1. `travelIn` must be null on the first
-  screen. Violations throw `ArgumentError`.
+  `stories/domain` with a test that it matches `normalizeTags`; x, y in 0..1. `way` is null on the first screen and
+  set on every later one; its `loop` holds 0..3 tile bases and `loopScreens` is 0 without a loop, else 1..8 (the
+  screens scrolled, the tiles repeating in order; `ScreenDirection` is the stage set's own enum, mapped to the script
+  at show time). Violations throw `ArgumentError`.
 - **Defaults:** a newly placed figure is an **actor** with `makesSounds = true`, except a background plate placed as
   a figure (fixed, silent); turning a figure into an actor switches `makesSounds` on, turning it into fixed or movable
   switches it off (the family may switch it back). Name starts as the library figure's name, description and tags
@@ -80,20 +84,20 @@ final class PlacedFigure { PlacedFigureId id; FigureRef figure; double x, y, sca
   `build.yaml` (`stories:`), dumps in `drift_schemas/stories/`, helpers in `test/features/stories/generated/`:
   `stage_sets(id PK, title NULL, setting NULL, screens_json, screens_version INT, created_at, updated_at)`;
   `stage_set_tags(stage_set_id → stage_sets ON DELETE CASCADE, tag, PK(stage_set_id, tag))`;
-  `stage_set_flats(id PK, stage_set_id → stage_sets ON DELETE CASCADE, screen_id, kind 'screen'|'tile', recipe_json,
-  UNIQUE(stage_set_id, screen_id, kind))`. Files: `<documents>/stories/flats/<flatId>.jpg`. Foreign keys on, as in
+  `stage_set_flats(id PK, stage_set_id → stage_sets ON DELETE CASCADE, screen_id, slot ('screen' or 'tile-0' … 'tile-2'),
+  recipe_json, UNIQUE(stage_set_id, screen_id, slot))`. Files: `<documents>/stories/flats/<flatId>.jpg`. Foreign keys on, as in
   `drawings`.
 - **`screens_json` version 1** (codec `data/stage_set_codec.dart`, like ADR-0006/0014: every key written, unknown
   or missing keys rejected, enums as fixed strings through one mapping, a newer version reads as an error): a list of
-  `{"id", "base", "figures", "travelIn"}`; base `{"type":"paper","fill":{…}}` or `{"type":"plate","figure":"<id>"}`;
+  `{"id", "base", "figures", "way"}`; base `{"type":"paper","fill":{…}}` or `{"type":"plate","figure":"<id>"}`;
   fill `{"type":"solid","argb":n}` or `{"type":"gradient","topArgb":n,"bottomArgb":n}`; figure `{"id", "figure",
   "x", "y", "scale", "facing":"left|right", "role":"fixed|movable|actor", "makesSounds", "name", "description",
-  "tags"}`; `travelIn` null or `{"tile": <base>, "repeats": n}`.
+  "tags"}`; `way` null or `{"toward":"left|right|up|down", "loop":[<base>…], "loopScreens": n}`.
 - **Port `StageSetLibrary`** (`domain/stage_set_library.dart`, drift implementation in `data/`): `changes`;
   `stageSets()` newest first; `stageSet(id)`; `save(StageSet)` (create or replace; keeps `createdAt`, sets
   `updatedAt`); `setTags(id, tags)`; `delete(id)` (with flats and files); `allTags()`; flat storage
-  `flatId(id, screenId, kind, recipeJson)` (null unless a flat for exactly this recipe exists), `storeFlat(id,
-  screenId, kind, recipeJson, jpeg)` (replaces the previous flat of that slot), `flatBytes(flatId)`; `deleteAll()`.
+  `flatId(id, screenId, slot, recipeJson)` (null unless a flat for exactly this recipe exists), `storeFlat(id,
+  screenId, slot, recipeJson, jpeg)` (replaces the previous flat of that slot), `flatBytes(flatId)`; `deleteAll()`.
   A flat survives edits that don't change its recipe (names, roles of live figures, tags, setting).
 
 ### Rendering and playing (binding)
@@ -177,9 +181,9 @@ plates, flat images, backdrop handover".
 | Owner of stage sets and flats | `stories` (own drift DB and folder) | ADR-0015; flats stored by `drawings` would keep story data there | owner item 6 |
 | Domain types | `story_script` types, own ids | keeps `stories/domain` free of the `drawings` barrel (Flutter widgets) | planner |
 | Live layers | live figures are cast members placed by `onStage`; fixed ones get no motion | speaker cues need a cast member; no script change | owner item 3, repo |
-| Live figure size | clamp to 0.5–2.0, start scale step | `Placement` has no scale; no format change in M2.6 (open question) | planner |
-| Cast overflow (> 4 live) | first four by role order cast, the rest painted still into a preview flat | Q8 caps the cast at four; no hard cap in the editor (open question) | planner |
-| Screens limit | 3 = `maxScenes` | one show visits every screen (open question) | Q8, planner |
+| Live figure size | clamp to 0.5–2.0, start scale step | `Placement` has no scale; `Placement.scale` comes with the M4 script format change | owner 2026-12-10 (planner's recommendation) |
+| Cast overflow (> 4 live) | no limit in the editor, a hint above four; the show casts the first four by role order, the rest painted still into a preview flat | Q8 caps the cast at four until M4 raises `maxCharacters` with its script format change | owner 2026-12-10 |
+| Screens limit | 6, arranged as a path (each way left, right, up or down) | the owner wants about six screens and upward movement; a path covers rows and columns with one rule | owner 2026-12-10; path: planner |
 | Default role | actor + makes sounds; plates fixed | kids place figures to play with them; M3's AI suggests roles later | planner |
 | Migration path | import through an exported handover, same ids, legacy tables kept empty | two databases can't migrate in one drift step; idempotent, crash-safe | planner |
 | Drawing bases | automatic plate + kept figures at their original places | same look, and kept figures get roles | owner item 6, planner |
@@ -193,8 +197,8 @@ plates, flat images, backdrop handover".
   (new), `build.yaml`, `drift_schemas/stories/drift_schema_v1.json`, `test/features/stories/generated/`,
   `presentation/stories_providers.dart` (new: `stageSetLibraryProvider` on `stories.sqlite` and
   `<documents>/stories/`).
-- Tests: model limits and defaults; codec round trip, rejects unknown/missing keys, unknown enums, `travelIn` on the
-  first screen, a newer version; library rules (save keeps `createdAt`, delete removes flats and files, flat slot
+- Tests: model limits and defaults; codec round trip, rejects unknown/missing keys, unknown enums, `way` on the
+  first screen or missing on a later one, a newer version; library rules (save keeps `createdAt`, delete removes flats and files, flat slot
   replace, recipe match, tags).
 - Stop if: drift can't host a second database in this layout (report; don't merge the databases).
 
@@ -254,8 +258,7 @@ Branch `feat/stage-sets`. CLAUDE.md batch pipeline; close-out onto `feat/role-fr
 ## Authority
 Edits to the paths in T1–T5, adjacent tests, generated files and l10n; the checks above. Agreed extensions: as in
 [background-plates](background-plates.md), for branch `feat/stage-sets`. No dependency changes (drift is already a
-dependency), no force push, no push to `main`, no repo settings. Blocking questions: none (the limits marked "open
-question" use the defaults above unless the owner decides otherwise at approval).
+dependency), no force push, no push to `main`, no repo settings. Blocking questions: none.
 
 ## Review
 Revision 1 — self-reviewed by the planning session; submitted for the owner's approval with the M2.6 batch.

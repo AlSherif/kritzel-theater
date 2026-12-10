@@ -14,7 +14,7 @@ baseline: 303046d
 
 Ticket: none. TASKS.md, M2.6: "Stage set from an image". Owner decision 2026-12-10 (FIRST_DRAFT.md, "Library and stage
 sets", item 4). Architecture: ADR-0015 (`docs/architecture/adr/0015-role-free-figures-and-stage-sets.md`) items 2 and 3.
-Batch plan 5 of 7, after [role-free-figures](role-free-figures.md). Mode **detailed**: a new flow across `drawings`
+Batch plan 5 of 8, after [role-free-figures](role-free-figures.md). Mode **detailed**: a new flow across `drawings`
 (plates, a new exported widget) and `stories` (editor entry), with plate lifetime rules.
 
 ## Outcome and scope
@@ -108,7 +108,7 @@ sequenceDiagram
   `docs/log.md`, `TASKS.md` (tick). `document-with-okf` impact check.
 
 ### T4 — Delivery
-Branch `feat/stage-set-from-image`. CLAUDE.md batch pipeline; close-out onto `feat/wide-stage-sets`.
+Branch `feat/stage-set-from-image`. CLAUDE.md batch pipeline; close-out onto `feat/script-directions-and-loops`.
 
 ## Verification
 - Local gates from CLAUDE.md "Build & test".

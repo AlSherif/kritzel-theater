@@ -191,6 +191,9 @@ Hardware and license claims below are from memory and **must be checked in the e
 - **Q7 AI data: only the cropped paper area is sent**, never the raw photo. One-time parent consent is required, plus a small
   notice on each scan. No automatic or background uploads.
 - **Q8 Story size: small and capped.** 1–3 scenes, 30–90 s, up to 4 characters + narrator. Hard cap in the schema and prompt.
+  *Changed by the owner on 2026-12-10:* up to **6 scenes** (a stage set has up to six screens, and a show visits each);
+  the length and the four characters stay; the character cap is raised with the M4 script format change (see
+  "Library and stage sets", "Owner answers").
 - **Q9 v1 users: private beta.** Owner + a few friendly families via TestFlight + Play internal testing. OpenRouter
   onboarding friction is acceptable there. Public release comes after the beta.
 - **Q10 Input: type or speak a prompt.** Text field + mic button (on-device speech-to-text, DE/EN). A simple script mode
@@ -511,9 +514,9 @@ set", code and docs `StageSet`). Plans: TASKS.md, M2.6; architecture: ADR-0015 (
    talking actor in the next); a role on the figure was either wrong for half the uses or had to be overridden.
 2. **The background plate is a figure.** Each extraction also saves the image's background with all cut figures
    removed and the holes filled believably, as a figure of its own. v1 fills holes with OpenCV's inpainting (already
-   used since M2: `cv.inpaint`, Telea, in the `photo` module of ADR-0008), blended toward the paper colour and given
-   the paper's grain in large holes. Learned inpainting (LaMa, MI-GAN) is a separate evaluation: licences of code and
-   weights, size, on-device speed, quality on the real photos. *Why:* a stage set is composed from figures, so the
+   used since M2: `cv.inpaint`, Telea, in the `photo` module of ADR-0008) combined with the paper colour and texture;
+   learned inpainting (LaMa, MI-GAN) is a separate evaluation. *Refined by the owner the same day, see "Hole filling"
+   below: the fill comes from the surroundings, not from the paper.* *Why:* a stage set is composed from figures, so the
    drawing's background must be one too; a believable fill matters because the actors move away from where they were
    drawn.
 3. **Stage sets.** A separate composition step: compose from any figures (background plates included), then place
@@ -527,7 +530,8 @@ set", code and docs `StageSet`). Plans: TASKS.md, M2.6; architecture: ADR-0015 (
    starts from, not to the drawing, and the AI writes better scripts from a described setting.
 4. **Stage set from an image directly:** mark the parts to take out; the rest becomes a fixed background plate (a
    figure) as the stage set's base. Builds on the M2.5 backdrop editor's keep/remove per figure (ADR-0013).
-5. **Wide stage sets in the first batch.** A stage set can be an ordered row of screens, each the size of the stage,
+5. **Wide stage sets in the first batch.** A stage set can be an ordered row of screens (refined by the owner the same
+   day: up to six screens on a path that may also go up and down, see "Owner answers" below), each the size of the stage,
    that figures move between. The script already has `Pan` (figures in both scenes glide across) and `Travel` (a
    repeating tile scrolls); a repeating tile between screens maps to `Travel`. Goal: no script format change (if one is
    needed, it is a storage format bump with migration). A play-through preview walks the screens with pans; a free,
@@ -551,6 +555,43 @@ set", code and docs `StageSet`). Plans: TASKS.md, M2.6; architecture: ADR-0015 (
 10. **Order.** M2.6 runs right after M2.5, before the tap-to-segment spike and M3; the usability review with agent
     tooling follows the M2.6 batch. The M3 AI scan writes descriptive metadata only, no roles; the AI suggests roles
     when a figure is placed in a stage set or when it builds a stage set from an image.
+
+**Owner answers to the M2.6 planning questions (2026-12-10):**
+- **Screens:** up to **six** per stage set, with **upward movement** too ("maybe 6 screens… also we need the option
+  to do upward movement through scenes"), and "a screen or set of screens which just keeps scrolling, repeating
+  itself for a while" (the script's `Travel`). Consequences: Q8's scene cap goes from 3 to 6 (product decision,
+  superseding the 3-scene part of Q8); the screens form a *path* in which each way goes left, right, up or down
+  (planner's recommendation); `Pan` and `Travel` learn up and down and a travel may loop a segment of up to three
+  tiles: a script and storage format change (v2 with migration), in M2.6 "as soon as possible".
+- **Cast cap:** raise it with M4. In M2.6 the editor shows no limit and a hint above four live figures; a show casts
+  the first four (actors, then fixed figures that make sounds, then movable props) and paints the rest still.
+- **Starting size:** no format change now; the editor keeps live figures within 0.5–2.0, and `Placement` gets a scale
+  with the M4 script format change.
+- **Order** of the batch: as planned (plates, tabs, stage sets, role-free figures, from an image, then the script
+  change and wide stage sets, then the evaluation).
+- **Evaluation downloads:** yes, local only: Python packages and model weights in a gitignored throwaway folder,
+  deleted afterwards; nothing enters the repository or the app.
+
+**Hole filling (owner, 2026-12-10):** "filling in the holes of the cutouts needs to get some attention: we can not just
+use paper style, who knows if the surrounding area looked like that? we need to find a better solution that blends
+colors and patterns from the surrounding area maybe? add an evaluation of the results of your new plan and a spike to
+research and test other options - later maybe we have the option to let the ai do it?" Decisions:
+- The plate's holes are filled **from the surrounding area**: colours and patterns that run into a hole (sky, grass, a
+  coloured wall, hatching) continue through it; paper colour or texture appears only where the surroundings are
+  paper. v1 (plan `background-plates`): OpenCV inpainting (Telea) for thin holes and a patch-based exemplar fill for
+  larger ones, because dartcv4 offers Telea and Navier–Stokes but no `xphoto` (FSR, shift-map), and an exemplar fill
+  reuses the drawing's own crayon pixels. *Why:* the paper blend invents a colour the drawing may never have had, and
+  a smeared or wrongly coloured hole shows exactly where an actor stood.
+- The plan **evaluates its own result** on the six real photos and synthetic cases (colour boundary, hatching, plain
+  paper) with before/after images and a short rubric (`docs/evaluations/background-fill.md`); the owner's visual
+  review is its acceptance.
+- A **spike "Hole filling: research and test"** (replacing the learned-inpainting evaluation) measures classical
+  methods (Telea, Navier–Stokes, FSR, exemplar/PatchMatch), learned on-device models (LaMa, MI-GAN and others, with
+  licences, size and speed) and describes AI image models through `ai_access` as a later option, on the same set and
+  rubric, with a recommendation.
+- **AI hole filling later** (after the AI is connected): only the cropped region around a hole, after parent consent,
+  never in the background, with `data_collection: deny`, only through `ai_access`; its cost per image counts toward the
+  monetisation evaluation; the spike decides whether it is worth doing.
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
