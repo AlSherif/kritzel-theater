@@ -391,6 +391,14 @@ cue. Start simple and neutral so it fits drawings and stories of every style, ch
 - First version as soon as possible: it needs no AI. `say` steps already name their speaker, so the cues can come as
   theater code with a story-wide style; a per-story field (and per-step effects for AI scripts) comes with the next
   script format change.
+- **Decision (owner, 2026-12-09; planned 2026-12-10 as `docs/plans/speaker-cues.md`):** v1 is an app setting for the
+  default cue style, "none" plus five styles (outline glow, wiggle, spotlight, breathing scale pulse, a small hop when
+  a line starts), with a live preview; the wiggle follows loudness only where real audio exists, otherwise a steady
+  speech rhythm. The caption style is a separate setting (bottom band or speech bubble with its tail pointing at the
+  speaker), because it combines with any cue. Both sit next to the voice settings, behind the parent gate. When the
+  narrator (later also the backdrop) speaks: a gentle vignette pulse for glow and spotlight, nothing for the motion
+  styles. A per-story override comes with the next story or script format change (M4 story store); no format change
+  in v1.
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
