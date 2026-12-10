@@ -110,7 +110,10 @@ class StagePoint {
   final double y;
 }
 
-/// The way a figure looks.
+/// The way a figure looks on stage ("looks left/right"), however its sprite is drawn: the theater
+/// turns the sprite by the orientation it gets with it (ADR-0012). Until 2026-12-10 it meant
+/// "sprite as is / mirrored"; both meanings agree for sprites drawn looking right, and no stored
+/// story existed then, so the storage format kept its version.
 enum Facing { left, right }
 
 /// A side of the stage (where a role enters from or exits to, a direction of motion).
