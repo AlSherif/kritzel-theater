@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'figure_orientation.dart';
 import 'ids.dart';
+import 'tags.dart';
 
 /// What the family (later the AI scan) marks a figure as: a suggestion that sorts, pre-selects
 /// and is input for the AI. It never limits where a figure is used; the story's script alone
@@ -85,7 +86,8 @@ final class PixelBox {
 
 /// A figure cut out of a drawing: its sprite and mask are stored next to it.
 final class Figure {
-  /// Normalizes [name] ([normalizeName]) and [speaks] ([normalizeSpeaks]).
+  /// Normalizes [name] ([normalizeName]), [speaks] ([normalizeSpeaks]) and [tags]
+  /// ([normalizeTags]).
   Figure({
     required this.id,
     required this.drawing,
@@ -95,8 +97,10 @@ final class Figure {
     this.orientation = FigureOrientation.sideRight,
     required this.box,
     required this.createdAt,
+    Iterable<String> tags = const [],
   })  : name = normalizeName(name),
-        speaks = normalizeSpeaks(role, speaks);
+        speaks = normalizeSpeaks(role, speaks),
+        tags = normalizeTags(tags);
 
   final FigureId id;
 
@@ -121,6 +125,9 @@ final class Figure {
 
   final DateTime createdAt;
 
+  /// The family's tags for organising, sorted case-insensitively (see `tags.dart`).
+  final List<String> tags;
+
   /// This figure with the given fields changed. A [name] of `''` clears the name; null keeps it.
   ///
   /// Suggesting a prop or background element as an actor lets it speak unless [speaks] says
@@ -130,6 +137,7 @@ final class Figure {
     String? name,
     bool? speaks,
     FigureOrientation? orientation,
+    Iterable<String>? tags,
   }) {
     final newRole = role ?? this.role;
     final keptSpeaks = this.role == SuggestedRole.actor ? this.speaks : null;
@@ -142,6 +150,7 @@ final class Figure {
       orientation: orientation ?? this.orientation,
       box: box,
       createdAt: createdAt,
+      tags: tags ?? this.tags,
     );
   }
 }

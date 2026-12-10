@@ -10,11 +10,13 @@ import 'figure_orientation.dart';
 import 'ids.dart';
 import 'scenery_layout.dart';
 import 'stage_layout.dart';
+import 'tags.dart';
 
 /// A backdrop the family made and kept (ADR-0013): a recipe ([base] plus [items], kept for
 /// editing) and a flattened image ([flat]) that the stage plays.
 final class SavedBackdrop {
-  /// Normalizes [name] like a figure name ([normalizeName]). Throws an [ArgumentError] for more
+  /// Normalizes [name] like a figure name ([normalizeName]) and [tags] ([normalizeTags]).
+  /// Throws an [ArgumentError] for more
   /// than [LayoutLimits.maxItems] items or two items with one id.
   SavedBackdrop({
     required this.id,
@@ -24,8 +26,10 @@ final class SavedBackdrop {
     this.flat,
     required this.createdAt,
     required this.updatedAt,
+    Iterable<String> tags = const [],
   })  : name = normalizeName(name),
-        items = List.unmodifiable(items) {
+        items = List.unmodifiable(items),
+        tags = normalizeTags(tags) {
     if (items.length > LayoutLimits.maxItems) {
       throw ArgumentError(
           'A backdrop has at most ${LayoutLimits.maxItems} items, got ${items.length}');
@@ -49,6 +53,24 @@ final class SavedBackdrop {
 
   /// When the recipe last changed; a flat image belongs to the recipe of this time.
   final DateTime updatedAt;
+
+  /// The family's tags for organising, sorted case-insensitively (see `tags.dart`); not part
+  /// of the recipe (changing them keeps [updatedAt] and [flat]).
+  final List<String> tags;
+
+  /// This backdrop with the given fields changed (the recipe stays). A [name] of `''` clears
+  /// the name; null keeps it.
+  SavedBackdrop withChanges({String? name, Iterable<String>? tags}) =>
+      SavedBackdrop(
+        id: id,
+        name: name ?? this.name,
+        base: base,
+        items: items,
+        flat: flat,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        tags: tags ?? this.tags,
+      );
 }
 
 /// What a saved backdrop is painted on.
