@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/theater/data/stage_preferences.dart';
+import 'package:kritzel_theater/features/theater/domain/stage_style.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  test('defaults to glow and the caption band', () async {
+    final preferences = StagePreferences();
+    expect(await preferences.cueStyle(), SpeakerCueStyle.glow);
+    expect(await preferences.captionStyle(), CaptionStyle.band);
+  });
+
+  test('stores both styles under theater keys', () async {
+    await StagePreferences().setCueStyle(SpeakerCueStyle.spotlight);
+    await StagePreferences().setCaptionStyle(CaptionStyle.bubble);
+
+    final again = StagePreferences();
+    expect(await again.cueStyle(), SpeakerCueStyle.spotlight);
+    expect(await again.captionStyle(), CaptionStyle.bubble);
+    final store = await SharedPreferences.getInstance();
+    expect(store.getString('theater.cue'), 'spotlight');
+    expect(store.getString('theater.caption'), 'bubble');
+  });
+
+  test('an unknown stored value gives the default', () async {
+    SharedPreferences.setMockInitialValues(
+        {'theater.cue': 'sparkle', 'theater.caption': 'marquee'});
+    final preferences = StagePreferences();
+    expect(await preferences.cueStyle(), SpeakerCueStyle.glow);
+    expect(await preferences.captionStyle(), CaptionStyle.band);
+  });
+
+  test('reads never fail when the store is unavailable', () async {
+    final preferences =
+        StagePreferences(() => Future.error(StateError('no store')));
+    expect(await preferences.cueStyle(), SpeakerCueStyle.glow);
+    expect(await preferences.captionStyle(), CaptionStyle.band);
+  });
+}

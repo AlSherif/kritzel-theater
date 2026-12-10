@@ -29,10 +29,13 @@ abstract interface class StagePort {
 
 /// A spoken line on screen.
 final class Caption {
-  const Caption({required this.speakerName, required this.text});
+  const Caption({required this.speakerName, required this.text, this.role});
 
   /// Cast name of the speaking role; null for the narrator.
   final String? speakerName;
+
+  /// The speaking role (its figure gets the speaker cue); null for the narrator.
+  final RoleId? role;
 
   final String text;
 
@@ -40,10 +43,11 @@ final class Caption {
   bool operator ==(Object other) =>
       other is Caption &&
       other.speakerName == speakerName &&
-      other.text == text;
+      other.text == text &&
+      other.role == role;
 
   @override
-  int get hashCode => Object.hash(speakerName, text);
+  int get hashCode => Object.hash(speakerName, text, role);
 
   @override
   String toString() => 'Caption(${speakerName ?? 'narrator'}: $text)';

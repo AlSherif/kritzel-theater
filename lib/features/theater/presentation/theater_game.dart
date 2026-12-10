@@ -12,6 +12,7 @@ import 'package:flutter/painting.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
 import '../domain/stage_port.dart';
+import '../domain/stage_style.dart';
 import '../domain/theater_images.dart';
 import 'backdrop_component.dart';
 import 'curtain_component.dart';
@@ -20,6 +21,7 @@ import 'placeholder_sprite.dart';
 import 'scene_drawings.dart';
 import 'stage_geometry.dart';
 import 'stage_tween.dart';
+import 'stage_vignette.dart';
 
 /// What the stage is busy with besides the roles: a scene transition, the travel scroll, or
 /// nothing.
@@ -31,7 +33,12 @@ enum StageActivity { idle, fade, curtain, pan, travel }
 /// Layers, back to front: the scenery (one [BackdropComponent] per view; several while a pan or a
 /// travel moves them), the roles, the curtain, the paper veil of a fade. Scene transitions and the
 /// travel scroll behave as `story_script` documents them (see docs/modules/theater.md, "Scenes").
-/// Captions are not drawn here: [caption] feeds the Flutter caption overlay.
+/// Captions are not drawn here: [caption] feeds the Flutter caption overlay, and [speakerHead]
+/// tells a speech bubble where the speaker's head is.
+///
+/// Speaker cues (see docs/modules/theater.md, "Speaker cues"): while a caption shows, its role's
+/// figure gets the [cueStyle] (spotlight dims the other figures); the narrator gets a vignette for
+/// glow and spotlight, nothing for the moving styles. The cue ends with the caption.
 ///
 /// Images (see docs/modules/theater.md, "Image lifecycle"): the cast sprites are decoded before
 /// the show and kept until the stage goes away. The scenery images (backdrop drawings, canvas item
@@ -43,7 +50,9 @@ class TheaterGame extends FlameGame implements StagePort {
     required List<CastMember> cast,
     required List<Scene> scenes,
     required TheaterImages images,
+    SpeakerCueStyle cueStyle = SpeakerCueStyle.none,
   })  : _cast = {for (final member in cast) member.id: member},
+        _cueStyle = cueStyle,
         _scenes = List.unmodifiable(scenes),
         _images = images,
         super(
@@ -66,6 +75,43 @@ class TheaterGame extends FlameGame implements StagePort {
 
   /// The caption on screen; null = none. Disposed by the screen that owns the game.
   final ValueNotifier<Caption?> caption = ValueNotifier(null);
+
+  /// The speaking figure's head point in stage units (top centre of its bounds), updated every
+  /// frame while a role on stage speaks; null otherwise. Disposed by the screen that owns the game.
+  final ValueNotifier<Offset?> speakerHead = ValueNotifier(null);
+
+  SpeakerCueStyle _cueStyle;
+  bool _reduceMotion = false;
+
+  /// The speaker cue style; a change applies at once to the line on screen (the settings preview).
+  SpeakerCueStyle get cueStyle => _cueStyle;
+  set cueStyle(SpeakerCueStyle style) {
+    if (style == _cueStyle) return;
+    _cueStyle = style;
+    _restartCue();
+  }
+
+  /// Whether the platform asks for reduced motion: moving cues are shown as glow.
+  bool get reduceMotion => _reduceMotion;
+  set reduceMotion(bool reduce) {
+    if (reduce == _reduceMotion) return;
+    _reduceMotion = reduce;
+    _restartCue();
+  }
+
+  /// The cue style actually shown (reduced motion applied).
+  SpeakerCueStyle get shownCueStyle =>
+      _cueStyle.shown(reduceMotion: _reduceMotion);
+
+  /// The line being spoken: its role (null = narrator) and the cue style shown; null when no line
+  /// plays.
+  ({RoleId? role, SpeakerCueStyle style})? get speakerCue {
+    final current = caption.value;
+    return current == null ? null : (role: current.role, style: shownCueStyle);
+  }
+
+  /// The narrator's vignette.
+  final StageVignette vignette = StageVignette(priority: 50);
 
   final Map<FigureRef, Sprite?> _sprites = {};
   late final SceneDrawings _drawings = SceneDrawings(_decodeScenery);
@@ -112,7 +158,7 @@ class TheaterGame extends FlameGame implements StagePort {
   @override
   Future<void> onLoad() async {
     camera.viewfinder.anchor = Anchor.topLeft;
-    world.addAll([_scenery, _curtain, _veil]);
+    world.addAll([_scenery, vignette, _curtain, _veil]);
     // The cast sprites and the first scene's images before the show starts; the second scene's
     // images are decoded while the first one plays.
     final first = _sceneryOf(_scenes.firstOrNull);
@@ -175,6 +221,19 @@ class TheaterGame extends FlameGame implements StagePort {
     processLifecycleEvents();
     _drawings.flushReleased();
     super.updateTree(dt);
+    _updateSpeakerHead();
+    _checkPause();
+  }
+
+  void _updateSpeakerHead() {
+    final role = caption.value?.role;
+    final figure = role == null ? null : _onStage[role];
+    if (figure == null || !figure.isMounted) {
+      speakerHead.value = null;
+    } else {
+      final head = figure.headPoint;
+      speakerHead.value = Offset(head.x, head.y);
+    }
   }
 
   /// Stores a decoded [sprite] through [store], unless the stage was removed meanwhile: then its
@@ -317,6 +376,13 @@ class TheaterGame extends FlameGame implements StagePort {
       }
     }
     _onStage.removeWhere((role, _) => !placements.containsKey(role));
+    // Figures leaving with the old view drop their part of the cue; a leaving speaker ends it.
+    for (final figure in leaving.keys) {
+      figure
+        ..endCue()
+        ..setDimmed(false);
+    }
+    _speakerLeft();
     final arriving = <FigureComponent, double>{};
     for (final placement in scene.onStage) {
       if (_onStage.containsKey(placement.role)) continue;
@@ -429,6 +495,10 @@ class TheaterGame extends FlameGame implements StagePort {
   void _setActivity(StageActivity activity, double progress) {
     _activity = activity;
     _progress = progress;
+    _checkPause();
+  }
+
+  void _checkPause() {
     final test = _pauseTest;
     if (test != null && test()) {
       _pauseTest = null;
@@ -437,8 +507,8 @@ class TheaterGame extends FlameGame implements StagePort {
     }
   }
 
-  /// Pauses the engine as soon as [test] holds after an activity update (for screenshots of a
-  /// moment mid-transition); the Future completes then. The caller resumes the engine. A new call
+  /// Pauses the engine as soon as [test] holds after an activity update or a frame (for
+  /// screenshots of a moment mid-transition or mid-line); the Future completes then. The caller resumes the engine. A new call
   /// replaces a pending one, whose Future then fails with a [StateError]. For tests (through
   /// `TheaterProbe`).
   Future<void> pauseWhen(bool Function() test) {
@@ -487,6 +557,7 @@ class TheaterGame extends FlameGame implements StagePort {
         return figure.walkTo(target, duration).then((_) {
           if (identical(_onStage[role], figure)) _onStage.remove(role);
           figure.removeFromParent();
+          _speakerLeft();
         });
       case MoveStep(:final role, :final to, :final duration):
         final figure = _onStage[role];
@@ -532,10 +603,70 @@ class TheaterGame extends FlameGame implements StagePort {
   }
 
   @override
-  void showCaption(Caption caption) => this.caption.value = caption;
+  void showCaption(Caption caption) {
+    this.caption.value = caption;
+    _restartCue();
+  }
 
   @override
-  void clearCaption() => caption.value = null;
+  void clearCaption() {
+    caption.value = null;
+    _endCue();
+  }
+
+  /// Ends any cue and starts the one for the caption on screen, if any.
+  void _restartCue() {
+    _endCue();
+    final current = caption.value;
+    if (current == null) return;
+    final style = shownCueStyle;
+    final role = current.role;
+    if (role == null) {
+      vignette.show(style.narratorVignette);
+      return;
+    }
+    // A role that is not on stage gets no figure cue (and no spotlight).
+    final speaker = _onStage[role];
+    if (speaker == null) return;
+    speaker.startCue(style);
+    if (style == SpeakerCueStyle.spotlight) {
+      for (final figure in _onStage.values) {
+        if (!identical(figure, speaker)) figure.setDimmed(true);
+      }
+    }
+  }
+
+  void _endCue() {
+    for (final figure in _onStage.values) {
+      figure
+        ..endCue()
+        ..setDimmed(false);
+    }
+    vignette.show(false);
+  }
+
+  /// After a role left the stage: if it is the one speaking, its cue ends (a spotlight no longer
+  /// dims the others; the narrator's rule doesn't apply to a role).
+  void _speakerLeft() {
+    final speaker = caption.value?.role;
+    if (speaker != null && !_onStage.containsKey(speaker)) _restartCue();
+  }
+
+  /// Gives a figure placed while a line plays its part of the cue (the speaker entering during
+  /// its own line, or another figure entering under a spotlight).
+  void _cueNewFigure(RoleId role, FigureComponent figure) {
+    final current = caption.value;
+    final speaker = current?.role;
+    if (current == null || speaker == null) return;
+    final style = shownCueStyle;
+    if (role == speaker) {
+      // The whole cue now has a figure: the speaker's own part and the spotlight on the others.
+      _restartCue();
+    } else if (style == SpeakerCueStyle.spotlight &&
+        _onStage.containsKey(speaker)) {
+      figure.setDimmed(true);
+    }
+  }
 
   FigureComponent _place(RoleId role, Vector2 foot, Facing facing) {
     final member = _cast[role];
@@ -563,6 +694,7 @@ class TheaterGame extends FlameGame implements StagePort {
     );
     _onStage[role] = figure;
     world.add(figure);
+    _cueNewFigure(role, figure);
     return figure;
   }
 

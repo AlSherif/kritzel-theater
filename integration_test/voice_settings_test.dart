@@ -11,8 +11,8 @@ import 'package:kritzel_theater/features/theater/domain/voice_choice.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The voice settings on a real device (iOS simulator, Android emulator), in English: open them
-/// from the start screen, see the voice lists, pick the slower tempo, go back and play the sample
+/// The voice part of the theater settings on a real device (iOS simulator, Android emulator), in
+/// English: open them from the start screen, see the voice lists, pick the slower tempo, go back and play the sample
 /// show to its end (spoken with that tempo by the device voice, or as timed captions at the normal
 /// pace when the device has no voice: the tempo applies to speech only). Screenshot `voice-settings-en`. The device's local voices per language and the
 /// automatic choice go into the job summary.
@@ -73,14 +73,19 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await hold.up();
-    await waitFor('voice settings',
+    await waitFor('theater settings',
         () => shows(find.byKey(const ValueKey('voiceSettingsList'))),
         limit: const Duration(seconds: 30));
-    await tester.pumpAndSettle();
+    // The stage preview on top runs continuously: pump frames instead of settling.
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text(l10n.theaterSettings), findsOneWidget);
     expect(find.text(l10n.voiceAutomatic), findsNWidgets(2));
 
-    await tester.tap(find.byKey(const ValueKey('tempo-slower')));
-    await tester.pumpAndSettle();
+    final slower = find.byKey(const ValueKey('tempo-slower'));
+    await tester.ensureVisible(slower);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(slower);
+    await tester.pump(const Duration(milliseconds: 500));
     expect(await VoicePreferences().tempo(), Tempo.slower);
     await tester.pump();
     await binding.takeScreenshot('voice-settings-${locale.languageCode}');

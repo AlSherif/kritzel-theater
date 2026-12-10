@@ -20,7 +20,11 @@ abstract interface class TheaterProbe {
   /// Opacity of the paper veil of a fade, 0..1.
   double get veilOpacity;
 
-  /// Pauses the stage as soon as [condition] holds after an activity update; the Future completes
+  /// The line being spoken: its role (null = narrator) and the speaker cue style shown; null
+  /// when no line plays.
+  ({RoleId? role, SpeakerCueStyle style})? get speakerCue;
+
+  /// Pauses the stage as soon as [condition] holds after an activity update or a frame; the Future completes
   /// then. The caller continues the show with [resume]. A new call replaces a pending one, whose
   /// Future then fails with a [StateError].
   Future<void> pauseWhen(bool Function(TheaterProbe probe) condition);
@@ -50,6 +54,9 @@ class _GameProbe implements TheaterProbe {
 
   @override
   double get veilOpacity => _game.veilOpacity;
+
+  @override
+  ({RoleId? role, SpeakerCueStyle style})? get speakerCue => _game.speakerCue;
 
   @override
   Future<void> pauseWhen(bool Function(TheaterProbe probe) condition) =>

@@ -7,22 +7,42 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/flutter_tts_voice.dart';
+import '../data/stage_preferences.dart';
 import '../data/voice_catalog.dart';
 import '../data/voice_preferences.dart';
+import '../domain/stage_style.dart';
 import '../domain/voice_choice.dart';
 import '../domain/voice_source.dart';
+import 'stage_preview.dart';
 
-/// The family's voice settings: the speaking tempo and, per app language (German, English), the
-/// voice ("Automatic: best voice" or one of the device's local voices, with quality labels), a
-/// preview of the choice, and how to install better free voices when the best installed one is
-/// below "enhanced". Network voices are never listed (ADR-0009). Choices are saved at once.
+/// The family's theater settings ("Theater settings").
+///
+/// *Stage* (on top): the speaker cue style (none plus five) and the caption style (band or
+/// bubble) as big choice tiles, with a live preview stage; phone portrait in one column, wider
+/// screens with tiles and preview side by side.
+///
+/// *Voice*: the speaking tempo, an always-shown short hint on installing premium or enhanced
+/// system voices ("How?" expands the steps) and, per app language (German, English), the voice
+/// ("Automatic: best voice" or one of the device's local voices, with quality labels), a preview
+/// of the choice, and the full install hint card when the best installed voice is below
+/// "enhanced". Network voices are never listed (ADR-0009). Choices are saved at once.
 class VoiceSettingsScreen extends StatefulWidget {
   const VoiceSettingsScreen({
     super.key,
     this.catalog,
     this.preferences,
     this.preview,
+    this.stagePreferences,
+    this.livePreview = true,
   });
+
+  /// Where the stage choices are saved; null = this device's settings store.
+  @visibleForTesting
+  final StagePreferences? stagePreferences;
+
+  /// Whether the stage preview runs; false keeps it still (widget tests that settle).
+  @visibleForTesting
+  final bool livePreview;
 
   /// The device's voices; null = the `flutter_tts` voice list (tests pass a fake).
   @visibleForTesting
@@ -51,10 +71,15 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       widget.preferences ?? VoicePreferences();
   late final VoiceSource _preview =
       widget.preview ?? FlutterTtsVoice(tts: _tts, preferences: _preferences);
+  late final StagePreferences _stagePreferences =
+      widget.stagePreferences ?? StagePreferences();
 
   List<VoiceOption>? _voices;
   final Map<String, String?> _preferred = {};
   var _tempo = Tempo.normal;
+  var _cueStyle = StagePreferences.defaultCueStyle;
+  var _captionStyle = StagePreferences.defaultCaptionStyle;
+  var _stageLoaded = false;
 
   /// The last save, so a preview waits until the choice it should speak with is stored.
   Future<void> _saving = Future.value();
@@ -66,6 +91,15 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
   }
 
   Future<void> _load() async {
+    // The stage choices first: they don't wait for the device's voice list.
+    final cueStyle = await _stagePreferences.cueStyle();
+    final captionStyle = await _stagePreferences.captionStyle();
+    if (!mounted) return;
+    setState(() {
+      _cueStyle = cueStyle;
+      _captionStyle = captionStyle;
+      _stageLoaded = true;
+    });
     final voices = await _catalog.voices();
     final tempo = await _preferences.tempo();
     final preferred = {
@@ -91,7 +125,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       FlutterError.reportError(FlutterErrorDetails(
         exception: error,
         library: 'theater',
-        context: ErrorDescription('while saving the voice settings'),
+        context: ErrorDescription('while saving the theater settings'),
       ));
     });
   }
@@ -99,6 +133,16 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
   void _chooseTempo(Tempo tempo) {
     setState(() => _tempo = tempo);
     _save(() => _preferences.setTempo(tempo));
+  }
+
+  void _chooseCue(SpeakerCueStyle style) {
+    setState(() => _cueStyle = style);
+    _save(() => _stagePreferences.setCueStyle(style));
+  }
+
+  void _chooseCaption(CaptionStyle style) {
+    setState(() => _captionStyle = style);
+    _save(() => _stagePreferences.setCaptionStyle(style));
   }
 
   void _chooseVoice(String code, String tag, String? voiceId) {
@@ -129,33 +173,60 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       ..._languages.where((l) => l.$1 != appLanguage),
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.voiceSettings)),
+      appBar: AppBar(title: Text(l10n.theaterSettings)),
       body: SafeArea(
-        child: voices == null
+        child: !_stageLoaded
             ? const Center(child: CircularProgressIndicator())
             // A column, not a lazy list: a few dozen voices at most.
             : SingleChildScrollView(
-                key: const ValueKey('voiceSettingsList'),
+                key: const ValueKey('theaterSettingsList'),
                 padding: const EdgeInsets.all(16),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 720),
+                    constraints: const BoxConstraints(maxWidth: 960),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _TempoChoice(tempo: _tempo, onChanged: _chooseTempo),
-                        for (final (code, tag) in languages) ...[
-                          const SizedBox(height: 16),
-                          _LanguageVoices(
-                            code: code,
-                            tag: tag,
-                            voices: localVoicesFor(voices, tag),
-                            automatic: chooseVoice(voices, tag),
-                            preferredId: _preferred[code],
-                            onChanged: (id) => _chooseVoice(code, tag, id),
-                            onPreview: () => _speakPreview(code, tag),
+                        // The stage part doesn't wait for the device's voice list.
+                        _StageSection(
+                          cueStyle: _cueStyle,
+                          captionStyle: _captionStyle,
+                          livePreview: widget.livePreview,
+                          onCue: _chooseCue,
+                          onCaption: _chooseCaption,
+                        ),
+                        const SizedBox(height: 24),
+                        if (voices == null)
+                          const Center(child: CircularProgressIndicator())
+                        else
+                          Column(
+                            key: const ValueKey('voiceSettingsList'),
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(l10n.voiceSettings,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineSmall),
+                              const SizedBox(height: 12),
+                              _TempoChoice(
+                                  tempo: _tempo, onChanged: _chooseTempo),
+                              const SizedBox(height: 12),
+                              const _PremiumHint(),
+                              for (final (code, tag) in languages) ...[
+                                const SizedBox(height: 16),
+                                _LanguageVoices(
+                                  code: code,
+                                  tag: tag,
+                                  voices: localVoicesFor(voices, tag),
+                                  automatic: chooseVoice(voices, tag),
+                                  preferredId: _preferred[code],
+                                  onChanged: (id) =>
+                                      _chooseVoice(code, tag, id),
+                                  onPreview: () => _speakPreview(code, tag),
+                                ),
+                              ],
+                            ],
                           ),
-                        ],
                       ],
                     ),
                   ),
@@ -354,6 +425,248 @@ class _InstallHint extends StatelessWidget {
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The stage part: the cue and caption choices and the live preview.
+class _StageSection extends StatelessWidget {
+  const _StageSection({
+    required this.cueStyle,
+    required this.captionStyle,
+    required this.livePreview,
+    required this.onCue,
+    required this.onCaption,
+  });
+
+  final SpeakerCueStyle cueStyle;
+  final CaptionStyle captionStyle;
+  final bool livePreview;
+  final ValueChanged<SpeakerCueStyle> onCue;
+  final ValueChanged<CaptionStyle> onCaption;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final choices = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.speakerCueTitle, style: textTheme.titleLarge),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final style in SpeakerCueStyle.values)
+              _ChoiceTile(
+                key: ValueKey('cue-${style.name}'),
+                icon: _cueIcon(style),
+                label: _cueLabel(l10n, style),
+                selected: style == cueStyle,
+                onTap: () => onCue(style),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(l10n.captionStyleTitle, style: textTheme.titleLarge),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (style, icon, label) in [
+              (CaptionStyle.band, Icons.subtitles_outlined, l10n.captionBand),
+              (
+                CaptionStyle.bubble,
+                Icons.chat_bubble_outline,
+                l10n.captionBubble
+              ),
+            ])
+              _ChoiceTile(
+                key: ValueKey('caption-${style.name}'),
+                icon: icon,
+                label: label,
+                selected: style == captionStyle,
+                onTap: () => onCaption(style),
+                wide: true,
+              ),
+          ],
+        ),
+      ],
+    );
+    final preview = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.stagePreview, style: textTheme.titleLarge),
+        const SizedBox(height: 8),
+        StagePreview(
+          cueStyle: cueStyle,
+          captionStyle: captionStyle,
+          animate: livePreview,
+        ),
+      ],
+    );
+    return Column(
+      key: const ValueKey('stageSection'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.stageSection, style: textTheme.headlineSmall),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, constraints) => constraints.maxWidth >= 640
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: choices),
+                    const SizedBox(width: 16),
+                    Expanded(child: preview),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [choices, const SizedBox(height: 16), preview],
+                ),
+        ),
+      ],
+    );
+  }
+
+  static IconData _cueIcon(SpeakerCueStyle style) => switch (style) {
+        SpeakerCueStyle.none => Icons.block,
+        SpeakerCueStyle.glow => Icons.auto_awesome,
+        SpeakerCueStyle.wiggle => Icons.vibration,
+        SpeakerCueStyle.spotlight => Icons.highlight,
+        SpeakerCueStyle.breathe => Icons.air,
+        SpeakerCueStyle.hop => Icons.arrow_upward,
+      };
+
+  static String _cueLabel(AppLocalizations l10n, SpeakerCueStyle style) =>
+      switch (style) {
+        SpeakerCueStyle.none => l10n.cueNone,
+        SpeakerCueStyle.glow => l10n.cueGlow,
+        SpeakerCueStyle.wiggle => l10n.cueWiggle,
+        SpeakerCueStyle.spotlight => l10n.cueSpotlight,
+        SpeakerCueStyle.breathe => l10n.cueBreathe,
+        SpeakerCueStyle.hop => l10n.cueHop,
+      };
+}
+
+/// A big choice tile: icon above the label, highlighted when selected.
+class _ChoiceTile extends StatelessWidget {
+  const _ChoiceTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.wide = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: SizedBox(
+        width: wide ? 156 : 96,
+        height: 88,
+        child: Material(
+          color: selected ? scheme.primaryContainer : scheme.surfaceContainer,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(
+                color: selected ? scheme.primary : scheme.outlineVariant,
+                width: selected ? 3 : 1),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon,
+                      size: 32,
+                      color: selected
+                          ? scheme.onPrimaryContainer
+                          : scheme.onSurface),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The always-shown short hint on installing premium or enhanced system voices; "How?" expands
+/// the steps for this platform.
+class _PremiumHint extends StatefulWidget {
+  const _PremiumHint();
+
+  @override
+  State<_PremiumHint> createState() => _PremiumHintState();
+}
+
+class _PremiumHintState extends State<_PremiumHint> {
+  var _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final steps = switch (theme.platform) {
+      TargetPlatform.iOS || TargetPlatform.macOS => l10n.voiceHintIos,
+      _ => l10n.voiceHintAndroid,
+    };
+    return Card(
+      key: const ValueKey('premiumHint'),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.tips_and_updates_outlined,
+                    color: theme.colorScheme.primary),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.voiceHintShort)),
+                TextButton(
+                  key: const ValueKey('premiumHintHow'),
+                  onPressed: () => setState(() => _open = !_open),
+                  style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
+                  child: Text(l10n.voiceHintHow),
+                ),
+              ],
+            ),
+            if (_open)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(steps, key: const ValueKey('premiumHintSteps')),
+              ),
           ],
         ),
       ),

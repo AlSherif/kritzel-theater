@@ -100,7 +100,7 @@ void main() {
     (Size(820, 1180), 'tablet portrait'),
     (Size(1366, 1024), 'tablet landscape'),
   ]) {
-    testWidgets('the settings button opens the voice settings on a $label',
+    testWidgets('the settings button opens the theater settings on a $label',
         (tester) async {
       SharedPreferences.setMockInitialValues({});
       // A text-to-speech engine without voices (unanswered platform calls never complete in
@@ -113,7 +113,7 @@ void main() {
       await pumpApp(tester, size: size);
       final button = find.byKey(const ValueKey('settings'));
       expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
-      expect(find.byTooltip('Voice and tempo'), findsOneWidget);
+      expect(find.byTooltip('Theater settings'), findsOneWidget);
       // It doesn't cover the start buttons.
       for (final key in ['playSampleShow', 'scanDrawing', 'myDrawings']) {
         expect(
@@ -136,7 +136,10 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       await gesture.up();
-      await tester.pumpAndSettle();
+      // The stage preview runs continuously: pump frames instead of settling.
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       expect(find.byType(VoiceSettingsScreen), findsOneWidget);
       // No voices: only "Automatic" per language.
       expect(find.text('Automatic: best voice'), findsNWidgets(2));

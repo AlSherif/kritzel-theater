@@ -53,7 +53,7 @@ class _StartScreen extends StatelessWidget {
             child: IconButton.filledTonal(
               key: const ValueKey('settings'),
               onPressed: () => _openSettings(context),
-              tooltip: l10n.voiceSettings,
+              tooltip: l10n.theaterSettings,
               iconSize: 36,
               constraints: const BoxConstraints(minWidth: 64, minHeight: 64),
               icon: const Icon(Icons.settings),
