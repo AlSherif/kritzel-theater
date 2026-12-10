@@ -56,11 +56,11 @@ void main() {
     root.deleteSync(recursive: true);
   });
 
-  FigureDraft draft(FigureKind kind, String name, int height) => FigureDraft(
+  FigureDraft draft(SuggestedRole role, String name, int height) => FigureDraft(
         spritePng: _png,
         maskPng: _png,
         box: PixelBox(x: 10, y: 10, width: 40, height: height),
-        kind: kind,
+        role: role,
         name: name,
       );
 
@@ -70,13 +70,13 @@ void main() {
       sheet = await library.addDrawing(_jpeg);
       final saved = [
         ...await library.saveFigures(room.id, [
-          draft(FigureKind.character, 'Mia', 120),
-          draft(FigureKind.scenery, 'Tree', 180),
-          draft(FigureKind.scenery, 'House', 100),
+          draft(SuggestedRole.actor, 'Mia', 120),
+          draft(SuggestedRole.scenery, 'Tree', 180),
+          draft(SuggestedRole.scenery, 'House', 100),
         ]),
         ...await library.saveFigures(sheet.id, [
-          draft(FigureKind.scenery, 'Sun', 60),
-          draft(FigureKind.prop, 'Ball', 30),
+          draft(SuggestedRole.scenery, 'Sun', 60),
+          draft(SuggestedRole.prop, 'Ball', 30),
         ]),
       ];
       figures = {for (final f in saved) f.name!: f};
@@ -162,7 +162,7 @@ void main() {
       expect(
           find.byKey(ValueKey('composerElement-${figures['Ball']!.id.value}')),
           findsNothing,
-          reason: 'props only with "Things too"');
+          reason: 'props only with the "Things" chip');
       await tapKey(tester, 'composerArrange');
       await tapKey(tester, 'fill-night');
 
@@ -234,6 +234,50 @@ void main() {
           {figures['Sun']!.id, figures['Tree']!.id});
       expect(layouts.first.items.first.figure, figures['Tree']!.id);
       expect(find.byKey(ValueKey('layout-${first.id.value}')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'the composer filters every figure by role chips and places a '
+        'suggested actor ($label)', (tester) async {
+      await fill(tester);
+      await pump(tester, size);
+      await tapKey(tester, 'libraryTab-backdrops');
+      await tapKey(tester, 'composeBackdrop');
+      String element(String name) =>
+          'composerElement-${figures[name]!.id.value}';
+      bool chip(String role) => tester
+          .widget<FilterChip>(find.byKey(ValueKey('composerRole-$role')))
+          .selected;
+
+      // Background elements by default.
+      expect(
+          (chip('scenery'), chip('prop'), chip('actor')), (true, false, false));
+      expect(find.byKey(ValueKey(element('Tree'))), findsOneWidget);
+      expect(find.byKey(ValueKey(element('Mia'))), findsNothing);
+      expect(find.byKey(ValueKey(element('Ball'))), findsNothing);
+
+      await tapKey(tester, 'composerRole-actor');
+      await tapKey(tester, 'composerRole-scenery');
+      expect(find.byKey(ValueKey(element('Tree'))), findsNothing);
+      await tapKey(tester, element('Mia'));
+      await tapKey(tester, 'composerRole-prop');
+      await tapKey(tester, element('Ball'));
+      await tapKey(tester, 'composerRole-actor');
+      await tapKey(tester, 'composerRole-prop');
+      expect(find.byKey(const ValueKey('composerNoElements')), findsOneWidget);
+      // Placed items stay on the stage whatever the chips show.
+      expect(find.byKey(const ValueKey('composerItem-1')), findsOneWidget);
+      expect(
+          tester
+              .getSize(find.byKey(const ValueKey('composerRole-actor')))
+              .height,
+          greaterThanOrEqualTo(32));
+      await tapKey(tester, 'composerSave');
+
+      final layout = (await tester.runAsync(library.layouts))!.single;
+      expect([for (final i in layout.items) i.figure],
+          [figures['Mia']!.id, figures['Ball']!.id]);
       expect(tester.takeException(), isNull);
     });
 

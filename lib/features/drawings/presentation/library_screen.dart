@@ -18,6 +18,7 @@ import 'drawing_thumbnail.dart';
 import 'drawings_providers.dart';
 import 'figure_sprite.dart';
 import 'review_screen.dart';
+import 'role_tiles.dart';
 
 /// Opens a show on the stage with [backdrop] (wired by the app: the stories module plays it).
 typedef TryOnStage = void Function(
@@ -159,7 +160,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       BuildContext context, Drawing drawing, _Contents contents) async {
     final l10n = AppLocalizations.of(context);
     final hasActors =
-        contents.figures.any((f) => f.drawing == drawing.id && f.kind.isActor);
+        contents.figures.any((f) => f.drawing == drawing.id && f.role.isActor);
     final action = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -264,10 +265,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               Row(
                 children: [
                   const SizedBox(width: 8),
-                  Icon(_kindIcon(figure.kind), size: 24),
+                  Icon(roleIcon(figure.role), size: 24),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: Text(figure.name ?? _kindLabel(l10n, figure.kind),
+                    child: Text(figure.name ?? roleLabel(l10n, figure.role),
                         overflow: TextOverflow.ellipsis),
                   ),
                   IconButton(
@@ -480,18 +481,6 @@ class _NameDialogState extends State<_NameDialog> {
     );
   }
 }
-
-IconData _kindIcon(FigureKind kind) => switch (kind) {
-      FigureKind.character => Icons.emoji_people,
-      FigureKind.prop => Icons.toys,
-      FigureKind.scenery => Icons.park,
-    };
-
-String _kindLabel(AppLocalizations l10n, FigureKind kind) => switch (kind) {
-      FigureKind.character => l10n.rolesActor,
-      FigureKind.prop => l10n.rolesProp,
-      FigureKind.scenery => l10n.rolesScenery,
-    };
 
 class _BackdropTile extends StatelessWidget {
   const _BackdropTile({

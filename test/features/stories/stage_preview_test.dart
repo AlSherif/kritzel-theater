@@ -28,17 +28,17 @@ List<TimelineStep> flat(List<TimelineStep> steps) => [
     ];
 
 Figure libFigure(String id,
-        {FigureKind kind = FigureKind.character,
+        {SuggestedRole role = SuggestedRole.actor,
         String? name,
-        bool? canSpeak,
+        bool? speaks,
         FigureFacing facing = FigureFacing.right,
         String drawing = 'd1'}) =>
     Figure(
       id: FigureId(id),
       drawing: DrawingId(drawing),
-      kind: kind,
+      role: role,
       name: name,
-      canSpeak: canSpeak,
+      speaks: speaks,
       facing: facing,
       box: PixelBox(x: 100, y: 100, width: 100, height: 200),
       createdAt: DateTime.utc(2026),
@@ -66,14 +66,14 @@ void main() {
         ),
         {
           for (var i = 0; i < 14; i++)
-            FigureId('tree$i'): libFigure('tree$i', kind: FigureKind.scenery)
+            FigureId('tree$i'): libFigure('tree$i', role: SuggestedRole.scenery)
         },
       ),
     };
 
-    for (final MapEntry(key: kind, value: backdrop) in backdrops.entries) {
+    for (final MapEntry(key: role, value: backdrop) in backdrops.entries) {
       for (var count = 1; count <= 4; count++) {
-        test('$count figures on a $kind backdrop make a valid script', () {
+        test('$count figures on a $role backdrop make a valid script', () {
           final figures = [
             for (var i = 0; i < count; i++)
               ShowFigure(
@@ -168,18 +168,26 @@ void main() {
   });
 
   group('showFigure', () {
-    test('maps kind, name, speech and facing', () {
+    test('maps role, name, speech and facing', () {
       final f = showFigure(
           libFigure('a', name: 'Lu', facing: FigureFacing.left),
           facing: FigureFacing.right);
       expect(f.figure, const FigureRef('a'));
       expect((f.name, f.speaks, f.acts, f.facing),
           ('Lu', true, true, Facing.left));
-      final prop = showFigure(libFigure('b', kind: FigureKind.prop));
+      // Any figure cast in the show acts (ADR-0011); a prop says nothing, so it wiggles.
+      final prop = showFigure(libFigure('b', role: SuggestedRole.prop));
       expect(
-          (prop.speaks, prop.acts, prop.facing), (false, false, Facing.right));
-      final silent = showFigure(libFigure('c', canSpeak: false));
+          (prop.speaks, prop.acts, prop.facing), (false, true, Facing.right));
+      final tree = showFigure(libFigure('t', role: SuggestedRole.scenery));
+      expect((tree.speaks, tree.acts), (false, true));
+      final silent = showFigure(libFigure('c', speaks: false));
       expect(silent.speaks, isFalse);
+      // In place of an original setup, only suggested actors act; props stand.
+      const at = StagePoint(0.5, 0.8);
+      expect(showFigure(libFigure('b', role: SuggestedRole.prop), at: at).acts,
+          isFalse);
+      expect(showFigure(libFigure('a'), at: at).acts, isTrue);
     });
   });
 

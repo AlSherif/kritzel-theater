@@ -221,9 +221,9 @@ class DriftDrawingLibrary implements DrawingLibrary {
             Figure(
               id: ids[i],
               drawing: drawing,
-              kind: drafts[i].kind,
+              role: drafts[i].role,
               name: drafts[i].name,
-              canSpeak: drafts[i].canSpeak,
+              speaks: drafts[i].speaks,
               facing: drafts[i].facing,
               box: drafts[i].box,
               createdAt: existing[ids[i]]?.createdAt ?? now,
@@ -237,11 +237,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
             .go();
         await _db.batch((batch) =>
             batch.insertAll(_db.figures, saved.map(figureToRow).toList()));
-        await _removeFromLayouts({
-          for (final id in removed) id.value,
-          for (final figure in saved)
-            if (!figure.kind.canBeScenery) figure.id.value,
-        });
+        await _removeFromLayouts({for (final id in removed) id.value});
         // Every save rewrites the masks, so the actor-free versions are out of date.
         derived = await _deleteActorFreeRows(drawing);
         return (saved, removed);
@@ -262,7 +258,8 @@ class DriftDrawingLibrary implements DrawingLibrary {
   }
 
   @override
-  Future<List<Figure>> figures({DrawingId? drawing, FigureKind? kind}) async {
+  Future<List<Figure>> figures(
+      {DrawingId? drawing, SuggestedRole? role}) async {
     final query = _db.select(_db.figures)
       ..orderBy([(t) => OrderingTerm.asc(t.rowId)]);
     if (drawing != null) {
@@ -270,7 +267,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
     }
     final rows = await query.get();
     final all = rows.map(figureFromRow);
-    return (kind == null ? all : all.where((f) => f.kind == kind)).toList();
+    return (role == null ? all : all.where((f) => f.role == role)).toList();
   }
 
   @override
@@ -291,20 +288,19 @@ class DriftDrawingLibrary implements DrawingLibrary {
 
   @override
   Future<Figure> updateFigure(FigureId id,
-      {FigureKind? kind,
+      {SuggestedRole? role,
       String? name,
-      bool? canSpeak,
+      bool? speaks,
       FigureFacing? facing}) async {
     var derived = <String>[];
     final updated = await _db.transaction(() async {
       final current = await figure(id);
       if (current == null) throw ArgumentError('Unknown figure: ${id.value}');
       final updated = current.withChanges(
-          kind: kind, name: name, canSpeak: canSpeak, facing: facing);
+          role: role, name: name, speaks: speaks, facing: facing);
       await (_db.update(_db.figures)..where((t) => t.id.equals(id.value)))
           .write(figureToRow(updated));
-      if (!updated.kind.canBeScenery) await _removeFromLayouts({id.value});
-      if (updated.kind.isActor != current.kind.isActor) {
+      if (updated.role.isActor != current.role.isActor) {
         derived = await _deleteActorFreeRows(current.drawing);
       }
       return updated;
@@ -322,7 +318,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
       if (current == null) return false;
       await (_db.delete(_db.figures)..where((t) => t.id.equals(id.value))).go();
       await _removeFromLayouts({id.value});
-      if (current.kind.isActor) {
+      if (current.role.isActor) {
         derived = await _deleteActorFreeRows(current.drawing);
       }
       return true;
@@ -344,21 +340,14 @@ class DriftDrawingLibrary implements DrawingLibrary {
   }) async {
     final saved = await _db.transaction(() async {
       final ids = {for (final item in items) item.figure.value};
-      final kinds = {
-        for (final figure in await (_db.select(_db.figures)
-              ..where((t) => t.id.isIn(ids)))
-            .map(figureFromRow)
-            .get())
-          figure.id: figure.kind,
-      };
+      final known = (await (_db.select(_db.figures)
+                ..where((t) => t.id.isIn(ids)))
+              .map((row) => row.id)
+              .get())
+          .toSet();
       for (final item in items) {
-        final kind = kinds[item.figure];
-        if (kind == null) {
+        if (!known.contains(item.figure.value)) {
           throw ArgumentError('Unknown figure: ${item.figure.value}');
-        }
-        if (!kind.canBeScenery) {
-          throw ArgumentError(
-              'Only props and scenery can be placed: ${item.figure.value}');
         }
       }
       final previous = id == null ? null : await layout(id);

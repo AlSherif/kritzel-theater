@@ -266,6 +266,18 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Taps "Save" (or "Next") and accepts "Check the roles" if it comes up (guessed roles).
+  Future<void> saveReview(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('reviewSave')));
+    // Not pumpAndSettle: without the overview the save's progress spinner never settles.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    if (find.byKey(const ValueKey('roleCheck')).evaluate().isNotEmpty) {
+      await tester.tap(find.byKey(const ValueKey('roleCheckAllFine')));
+    }
+    await settle(tester);
+  }
+
   /// Opens the roles: the side panel is always there except on phones in portrait.
   Future<void> openRoles(WidgetTester tester) async {
     if (find.byKey(const ValueKey('reviewRoles')).evaluate().isNotEmpty) {
@@ -532,11 +544,15 @@ void main() {
       expect(find.byType(FigureReviewScreen), findsNothing);
       expect(await tester.runAsync(() => library.figures()), isEmpty);
 
-      // "Save" saves and closes.
+      // "Save" checks the guessed roles first, then saves and closes.
       await openAndChange();
       await tester.tap(back);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('reviewLeaveSave')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byKey(const ValueKey('roleCheck')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('roleCheckAllFine')));
       await settle(tester);
       expect(find.byType(FigureReviewScreen), findsNothing);
       expect(await tester.runAsync(() => library.figures()), hasLength(2));
@@ -557,32 +573,57 @@ void main() {
     });
 
     testWidgets(
-        'the roles panel sets kind, can speak, name and facing ($label)',
+        'the role tiles stay in view; the panel sets can speak, name and facing ($label)',
         (tester) async {
       await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
       final controller = controllerOf(tester);
-      if (find.byKey(const ValueKey('reviewRoles')).evaluate().isEmpty) {
-        expect(find.byKey(const ValueKey('rolesNone')), findsOneWidget);
-      }
+      final phonePortrait =
+          find.byKey(const ValueKey('reviewRoles')).evaluate().isNotEmpty;
+      expect(find.byKey(ValueKey(phonePortrait ? 'roleRowNone' : 'rolesNone')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('roleRow')),
+          phonePortrait ? findsOneWidget : findsNothing);
       await tapImage(tester, 50, 75);
       final key = controller.session!.selectedFigure!.key;
-      await openRoles(tester);
-      expect(find.byKey(const ValueKey('kindSuggested')), findsOneWidget);
-      expect(controller.session!.figure(key)!.kind, FigureKind.character);
 
-      await tester.tap(find.byKey(const ValueKey('kind-scenery')));
+      // The role is a prominent input: its tiles are there without opening anything.
+      expect(find.byKey(const ValueKey('rolesHeading')), findsOneWidget);
+      expect(find.text('What is it in a story?'), findsOneWidget);
+      expect(find.byKey(const ValueKey('rolesHint')), findsOneWidget);
+      expect(
+          find.text('Stories may still use it differently.'), findsOneWidget);
+      // Wide enough for the longest label ("Hintergrund") in the real font; the test font
+      // is wider, so text overflow can't be checked here directly.
+      for (final role in ['actor', 'prop', 'scenery']) {
+        expect(tester.getSize(find.byKey(ValueKey('role-$role'))).width,
+            greaterThanOrEqualTo(80));
+      }
+      expect(controller.session!.figure(key)!.role, SuggestedRole.actor);
+      for (final role in ['actor', 'prop', 'scenery']) {
+        final tile = find.byKey(ValueKey('role-$role'));
+        expect(tile.hitTestable(), findsOneWidget);
+        expect(tester.getSize(tile).height, greaterThanOrEqualTo(56));
+      }
+
+      await tester.tap(find.byKey(const ValueKey('role-scenery')));
       await tester.pumpAndSettle();
       var figure = controller.session!.figure(key)!;
-      expect(figure.kind, FigureKind.scenery);
-      expect(figure.kindSuggested, isFalse);
+      expect(figure.role, SuggestedRole.scenery);
+      expect(figure.roleGuessed, isFalse);
       expect(figure.speaks, isFalse);
-      expect(find.byKey(const ValueKey('kindSuggested')), findsNothing);
-      expect(find.byKey(const ValueKey('canSpeak')), findsNothing);
+      expect(find.byKey(const ValueKey('roleGuessed')), findsNothing);
+      expect(find.byKey(const ValueKey('speaks')), findsNothing);
 
-      await tester.tap(find.byKey(const ValueKey('kind-character')));
+      await tester.tap(find.byKey(const ValueKey('role-actor')));
       await tester.pumpAndSettle();
       expect(controller.session!.figure(key)!.speaks, isTrue);
-      await tester.tap(find.byKey(const ValueKey('canSpeak')));
+
+      // Name, "can speak" and facing are in the panel (a sheet on phones in portrait, which
+      // leaves heading, hint and role tiles to the row).
+      await openRoles(tester);
+      expect(find.byKey(const ValueKey('rolesHint')), findsOneWidget);
+      expect(find.byKey(const ValueKey('role-actor')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('speaks')));
       await tester.pumpAndSettle();
       expect(controller.session!.figure(key)!.speaks, isFalse);
 
@@ -601,13 +642,83 @@ void main() {
       await tester.pumpAndSettle();
       figure = controller.session!.figure(key)!;
       expect(figure.facing, FigureFacing.left);
-      for (final kind in ['character', 'prop', 'scenery']) {
-        expect(tester.getSize(find.byKey(ValueKey('kind-$kind'))).height,
-            greaterThanOrEqualTo(72));
+      if (!phonePortrait) {
+        for (final role in ['actor', 'prop', 'scenery']) {
+          expect(tester.getSize(find.byKey(ValueKey('role-$role'))).height,
+              greaterThanOrEqualTo(72));
+        }
       }
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('"Check the roles" lists guessed roles before saving ($label)',
+        (tester) async {
+      await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
+      final controller = controllerOf(tester);
+      final figures = controller.session!.figures;
+      expect(figures.every((f) => f.roleGuessed), isTrue);
+      await tapImage(tester, 50, 75);
+      final chosen = controller.session!.selectedFigure!.key;
+      await tester.tap(find.byKey(const ValueKey('role-prop')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('reviewSave')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('roleCheck')), findsOneWidget);
+      expect(find.text('Check the roles'), findsOneWidget);
+      for (final f in figures) {
+        expect(
+            find.byKey(ValueKey('roleCheckFigure-${f.key}')), findsOneWidget);
+        expect(find.byKey(ValueKey('roleCheckGuessed-${f.key}')),
+            f.key == chosen ? findsNothing : findsOneWidget);
+      }
+
+      // Cancel keeps editing, nothing saved.
+      await tester.tap(find.byKey(const ValueKey('roleCheckBack')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('roleCheck')), findsNothing);
+      expect(await tester.runAsync(() => library.figures()), isEmpty);
+
+      // A tap in the overview changes that figure's role; "All fine" saves.
+      await tester.tap(find.byKey(const ValueKey('reviewSave')));
+      await tester.pumpAndSettle();
+      final other = figures.firstWhere((f) => f.key != chosen).key;
+      final tile = find.byKey(ValueKey('roleCheck-$other-scenery'));
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(controller.session!.figure(other)!.role, SuggestedRole.scenery);
+      expect(find.byKey(ValueKey('roleCheckGuessed-$other')), findsNothing);
+      expect(tester.getSize(tile).width, greaterThanOrEqualTo(80));
+      expect(tester.getSize(tile).height, greaterThanOrEqualTo(56));
+      await tester.tap(find.byKey(const ValueKey('roleCheckAllFine')));
+      await settle(tester);
+      expect(find.byType(FigureReviewScreen), findsNothing);
+      final saved = (await tester.runAsync(() => library.figures()))!;
+      expect(saved, hasLength(3));
+      expect(saved.where((f) => f.role == SuggestedRole.scenery), hasLength(1));
+      expect(tester.takeException(), isNull);
+    });
   }
+
+  testWidgets('"Check the roles" is skipped when every role was chosen',
+      (tester) async {
+    await pump(tester, FigureReviewScreen(drawings: [drawing]));
+    final controller = controllerOf(tester);
+    for (final f in controller.session!.figures) {
+      controller.setRole(f.key, SuggestedRole.prop);
+    }
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reviewSave')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const ValueKey('roleCheck')), findsNothing);
+    await settle(tester);
+    expect(find.byType(FigureReviewScreen), findsNothing);
+    final saved = (await tester.runAsync(() => library.figures()))!;
+    expect(saved.map((f) => f.role).toSet(), {SuggestedRole.prop});
+  });
 
   testWidgets('save writes sprites, masks and roles; re-opening loads them',
       (tester) async {
@@ -616,25 +727,24 @@ void main() {
     final controller = controllerOf(tester);
     await tapImage(tester, 50, 75);
     final key = controller.session!.selectedFigure!.key;
-    await tester.tap(find.byKey(const ValueKey('kind-prop')));
+    await tester.tap(find.byKey(const ValueKey('role-prop')));
     await tester.enterText(find.byKey(const ValueKey('figureName')), ' Ball ');
     await tester.pumpAndSettle();
-    expect(controller.session!.figure(key)!.kind, FigureKind.prop);
+    expect(controller.session!.figure(key)!.role, SuggestedRole.prop);
 
-    await tester.tap(find.byKey(const ValueKey('reviewSave')));
-    await settle(tester);
+    await saveReview(tester);
     expect(find.byType(FigureReviewScreen), findsNothing);
 
     final saved = (await tester.runAsync(() => library.figures()))!;
     expect(saved, hasLength(3));
     final ball = saved.singleWhere((f) => f.name == 'Ball');
-    expect(ball.kind, FigureKind.prop);
-    expect(ball.canSpeak, isFalse);
+    expect(ball.role, SuggestedRole.prop);
+    expect(ball.speaks, isFalse);
     expect(ball.box, PixelBox(x: 40, y: 60, width: 120, height: 180));
     final actor = saved.singleWhere((f) => f.box.x == 160);
-    expect(actor.kind, FigureKind.character);
-    expect(actor.canSpeak, isTrue);
-    expect(saved.where((f) => f.kind == FigureKind.prop), hasLength(2));
+    expect(actor.role, SuggestedRole.actor);
+    expect(actor.speaks, isTrue);
+    expect(saved.where((f) => f.role == SuggestedRole.prop), hasLength(2));
     final mask = (await tester.runAsync(() => library.maskBytes(ball.id)))!;
     expect(_decodeMask(mask).area, 120 * 180);
     final sprite = (await tester.runAsync(() => library.spriteBytes(ball.id)))!;
@@ -646,18 +756,16 @@ void main() {
     expect((segmenter as _FakeSegmenter).calls, 1);
     final reopened = controllerOf(tester).session!.figures;
     expect(reopened, hasLength(3));
-    expect(
-        reopened.every((f) => f.savedId != null && !f.kindSuggested), isTrue);
+    expect(reopened.every((f) => f.savedId != null && !f.roleGuessed), isTrue);
     final ballAgain = reopened.singleWhere((f) => f.name == 'Ball');
-    expect(ballAgain.kind, FigureKind.prop);
+    expect(ballAgain.role, SuggestedRole.prop);
     expect(ballAgain.mask.isSet(50, 75), isTrue);
 
     // Delete one and save: the library keeps the ids of the others.
     await tapImage(tester, 172, 22);
     await tester.tap(find.byKey(const ValueKey('reviewDelete')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('reviewSave')));
-    await settle(tester);
+    await saveReview(tester);
     final after = (await tester.runAsync(() => library.figures()))!;
     expect(after, hasLength(2));
     expect(after.map((f) => f.id).toSet(),
@@ -706,12 +814,10 @@ void main() {
         locale: const Locale('de'));
     expect(find.text('Figuren: Bild 1 von 2'), findsOneWidget);
     expect(find.text('Weiter'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('reviewSave')));
-    await settle(tester);
+    await saveReview(tester);
     expect(find.text('Figuren: Bild 2 von 2'), findsOneWidget);
     expect(find.text('Speichern'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('reviewSave')));
-    await settle(tester);
+    await saveReview(tester);
     expect(find.byType(FigureReviewScreen), findsNothing);
     expect(await tester.runAsync(() => library.figures(drawing: second.id)),
         hasLength(3));
@@ -741,8 +847,7 @@ void main() {
 
   Future<List<Figure>> saveOnce(WidgetTester tester) async {
     await pump(tester, FigureReviewScreen(drawings: [drawing]));
-    await tester.tap(find.byKey(const ValueKey('reviewSave')));
-    await settle(tester);
+    await saveReview(tester);
     return (await tester.runAsync(() => library.figures()))!;
   }
 
@@ -851,16 +956,16 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('reviewRefine')));
     await tester.pump();
     expect(controller.phase, ReviewPhase.busy);
-    await tester.tap(find.byKey(const ValueKey('kind-prop')),
+    await tester.tap(find.byKey(const ValueKey('role-prop')),
         warnIfMissed: false);
     await tester.pump();
-    expect(controller.session!.figure(key)!.kind, FigureKind.character);
+    expect(controller.session!.figure(key)!.role, SuggestedRole.actor);
     slow.release.complete();
     await settle(tester);
     expect(controller.phase, ReviewPhase.editing);
-    await tester.tap(find.byKey(const ValueKey('kind-prop')));
+    await tester.tap(find.byKey(const ValueKey('role-prop')));
     await tester.pumpAndSettle();
-    expect(controller.session!.figure(key)!.kind, FigureKind.prop);
+    expect(controller.session!.figure(key)!.role, SuggestedRole.prop);
   });
 
   testWidgets('back waits while the review is busy', (tester) async {

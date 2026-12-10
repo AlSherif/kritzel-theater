@@ -12,8 +12,9 @@ import 'scenery_layout.dart';
 /// `drawingLibraryProvider`.
 ///
 /// Bytes of a record whose file is missing read as null (show a placeholder), never as an error.
-/// Invalid input (an unknown id, a box outside its drawing, a character in a layout) throws an
-/// [ArgumentError].
+/// Invalid input (an unknown id, a box outside its drawing) throws an [ArgumentError]. A
+/// figure's suggested role never limits where it is used (ADR-0011): any figure may be placed in
+/// a layout.
 abstract interface class DrawingLibrary {
   /// Emits after every write, so screens can reload.
   Stream<void> get changes;
@@ -48,8 +49,9 @@ abstract interface class DrawingLibrary {
   /// versions ([WithoutActors]): its masks were rewritten.
   Future<List<Figure>> saveFigures(DrawingId drawing, List<FigureDraft> drafts);
 
-  /// Figures, optionally only of one [drawing] and/or one [kind], in the order they were saved.
-  Future<List<Figure>> figures({DrawingId? drawing, FigureKind? kind});
+  /// Figures, optionally only of one [drawing] and/or one suggested [role], in the order they
+  /// were saved.
+  Future<List<Figure>> figures({DrawingId? drawing, SuggestedRole? role});
 
   Future<Figure?> figure(FigureId id);
 
@@ -59,21 +61,21 @@ abstract interface class DrawingLibrary {
   /// The figure's mask (8-bit alpha PNG of its box size).
   Future<Uint8List?> maskBytes(FigureId id);
 
-  /// Changes a figure's fields ([Figure.withChanges]). Making it a character removes it from
-  /// every layout. Changing whether it is an actor ([FigureKind.isActor]) deletes its drawing's
-  /// actor-free versions. Throws an [ArgumentError] for an unknown id.
+  /// Changes a figure's fields ([Figure.withChanges]); layouts are never touched. Changing
+  /// whether it is an actor ([SuggestedRole.isActor]) deletes its drawing's actor-free versions.
+  /// Throws an [ArgumentError] for an unknown id.
   Future<Figure> updateFigure(FigureId id,
-      {FigureKind? kind, String? name, bool? canSpeak, FigureFacing? facing});
+      {SuggestedRole? role, String? name, bool? speaks, FigureFacing? facing});
 
   /// Deletes the figure and its files and removes it from every layout; deleting an actor
-  /// ([FigureKind.isActor]) also deletes its drawing's actor-free versions. Unknown ids are
+  /// ([SuggestedRole.isActor]) also deletes its drawing's actor-free versions. Unknown ids are
   /// ignored.
   Future<void> deleteFigure(FigureId id);
 
   // Scenery layouts.
 
   /// Stores a layout: a new one without [id], or replaces the layout with [id] (keeping its
-  /// creation time). Every item must refer to an existing prop or scenery figure.
+  /// creation time). Every item must refer to an existing figure, whatever its suggested role.
   Future<SceneryLayout> saveLayout({
     LayoutId? id,
     String? name,

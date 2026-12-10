@@ -67,7 +67,7 @@ final class ActorFreeBackdrops {
     final drawing = await _library.drawing(source);
     if (drawing == null || drawing.origin is! Scanned) return null;
     if (!(await _library.figures(drawing: source))
-        .any((figure) => figure.kind.isActor)) {
+        .any((figure) => figure.role.isActor)) {
       return null;
     }
     final found = await existing(source);
@@ -91,7 +91,7 @@ final class ActorFreeBackdrops {
   Future<List<ActorCutout>> _cutouts(DrawingId source) async {
     final cutouts = <ActorCutout>[];
     for (final figure in await _library.figures(drawing: source)) {
-      if (!figure.kind.isActor) continue;
+      if (!figure.role.isActor) continue;
       final mask = await _library.maskBytes(figure.id);
       if (mask != null) cutouts.add((box: figure.box, maskPng: mask));
     }
