@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +13,7 @@ import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
 import '../domain/figure_orientation.dart';
 import '../domain/ids.dart';
+import '../domain/saved_backdrop.dart';
 import '../domain/scenery_layout.dart';
 import '../domain/stage_layout.dart';
 import 'drawing_thumbnail.dart';
@@ -39,12 +42,13 @@ enum FillPreset {
       };
 }
 
-/// A layout's canvas: the fill with the items placed on it (16:9, the theater's proportions,
-/// ADR-0007). With [onItemTap] / [onItemTransform] the items can be edited.
+/// A backdrop's canvas: the fill (or a [base] layer) with the items placed on it (16:9, the
+/// theater's proportions, ADR-0007). With [onItemTap] / [onItemTransform] the items can be edited.
 class LayoutStage extends StatelessWidget {
   const LayoutStage({
     super.key,
     required this.fill,
+    this.base,
     required this.items,
     required this.figures,
     this.selected,
@@ -53,7 +57,11 @@ class LayoutStage extends StatelessWidget {
     this.onItemTransform,
   });
 
-  final LayoutFill fill;
+  /// Null: no fill (the [base] layer shows).
+  final LayoutFill? fill;
+
+  /// Painted under the items (a drawing base).
+  final Widget? base;
   final List<LayoutItem> items;
   final Map<FigureId, Figure> figures;
   final int? selected;
@@ -72,10 +80,10 @@ class LayoutStage extends StatelessWidget {
           decoration: BoxDecoration(
             color: switch (fill) {
               SolidLayoutFill(:final argb) => Color(argb),
-              GradientLayoutFill() => null,
+              GradientLayoutFill() || null => null,
             },
             gradient: switch (fill) {
-              SolidLayoutFill() => null,
+              SolidLayoutFill() || null => null,
               GradientLayoutFill(:final topArgb, :final bottomArgb) =>
                 LinearGradient(
                     begin: Alignment.topCenter,
@@ -86,6 +94,7 @@ class LayoutStage extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
+              if (base case final base?) Positioned.fill(child: base),
               for (var i = 0; i < items.length; i++)
                 if (figures[items[i].figure] case final figure?)
                   _placed(i, items[i], figure, w, h),
@@ -153,27 +162,42 @@ class LayoutStage extends StatelessWidget {
   }
 }
 
-/// Composes a backdrop (a [SceneryLayout]) from figures of any drawing: pick figures (filter
-/// chips by suggested role, background elements by default; any figure can be placed),
-/// "arrange" places them, then drag, pinch, tap to flip and order them; pick a fill
-/// and save. Editing an existing [layout] replaces it.
+/// The backdrop editor (ADR-0013): a saved backdrop's recipe. The base is empty paper with a
+/// fill, or a drawing whose figures are outlined (tap: keep ↔ paint out; the preview shows the
+/// painted-out drawing). Figures of any drawing are added as items (filter chips by suggested
+/// role, background elements by default; any figure can be placed); "arrange" places them, then
+/// drag, pinch, tap to flip and order them. Saving stores the recipe and renders its flat image.
+///
+/// [backdrop]: edit it (or, with [copy], start a new backdrop from its recipe). Otherwise a new
+/// backdrop on [base] (default: paper).
 class BackdropComposerScreen extends ConsumerStatefulWidget {
-  const BackdropComposerScreen({super.key, this.layout});
+  const BackdropComposerScreen(
+      {super.key, this.backdrop, this.copy = false, this.base});
 
-  final SceneryLayout? layout;
+  final SavedBackdrop? backdrop;
+  final bool copy;
+  final BackdropBase? base;
 
   @override
   ConsumerState<BackdropComposerScreen> createState() =>
       _BackdropComposerScreenState();
 }
 
+/// How long the preview waits after a keep/remove change before painting out (ms).
+const basePreviewDebounce = Duration(milliseconds: 500);
+
 class _BackdropComposerScreenState
     extends ConsumerState<BackdropComposerScreen> {
   late final DrawingLibrary _library = ref.read(drawingLibraryProvider);
   late final TextEditingController _name =
-      TextEditingController(text: widget.layout?.name ?? '');
-  late List<LayoutItem> _items = [...?widget.layout?.items];
-  late LayoutFill _fill = widget.layout?.fill ?? FillPreset.grass.fill;
+      TextEditingController(text: widget.backdrop?.name ?? '');
+  late List<LayoutItem> _items = [
+    for (final item in widget.backdrop?.items ?? const <LayoutItem>[])
+      widget.copy ? item.copied() : item,
+  ];
+  late BackdropBase _base = widget.backdrop?.base ??
+      widget.base ??
+      PaperBase(FillPreset.grass.fill);
   int? _selected;
   DrawingId? _filter;
 
@@ -182,6 +206,14 @@ class _BackdropComposerScreenState
   double _gestureStartScale = 1;
   bool _saving = false;
   ({List<Drawing> drawings, List<Figure> figures})? _data;
+
+  /// The drawing base's image as shown: the drawing, then its painted-out preview.
+  Uint8List? _baseImage;
+  bool _painting = false;
+  Timer? _debounce;
+  int _paintRun = 0;
+
+  bool get _editing => widget.backdrop != null && !widget.copy;
 
   @override
   void initState() {
@@ -192,13 +224,54 @@ class _BackdropComposerScreenState
   Future<void> _load() async {
     final drawings = await _library.drawings();
     final figures = await _library.figures();
-    if (mounted) setState(() => _data = (drawings: drawings, figures: figures));
+    if (!mounted) return;
+    setState(() => _data = (drawings: drawings, figures: figures));
+    if (_base case final DrawingBase base) {
+      final bytes = await _library.drawingBytes(base.drawing);
+      if (!mounted) return;
+      setState(() => _baseImage ??= bytes);
+      await _paint();
+    }
   }
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _name.dispose();
     super.dispose();
+  }
+
+  /// Paints the removed figures out of the base drawing for the preview.
+  Future<void> _paint() async {
+    final base = _base;
+    if (base is! DrawingBase) return;
+    final run = ++_paintRun;
+    setState(() => _painting = true);
+    Uint8List? painted;
+    try {
+      painted = await ref.read(backdropFlatsProvider).paintedBase(base);
+    } catch (_) {
+      painted = null;
+    }
+    if (!mounted || run != _paintRun) return;
+    setState(() {
+      _painting = false;
+      if (painted != null) _baseImage = painted;
+    });
+  }
+
+  void _toggleBaseFigure(Figure figure) {
+    final base = _base;
+    if (base is! DrawingBase) return;
+    final next = base.choiceFor(figure) == BaseFigureChoice.keep
+        ? BaseFigureChoice.remove
+        : BaseFigureChoice.keep;
+    setState(() {
+      _base = DrawingBase(base.drawing, {...base.choices, figure.id: next});
+      _painting = true;
+    });
+    _debounce?.cancel();
+    _debounce = Timer(basePreviewDebounce, _paint);
   }
 
   Map<FigureId, Figure> get _figures =>
@@ -256,28 +329,21 @@ class _BackdropComposerScreenState
   void _flip(int index) {
     _update(
         index,
-        (item) => LayoutItem(
-              figure: item.figure,
-              x: item.x,
-              y: item.y,
-              scale: item.scale,
-              facing: item.facing == StageFacing.left
-                  ? StageFacing.right
-                  : StageFacing.left,
-            ));
+        (item) => item.withChanges(
+            facing: item.facing == StageFacing.left
+                ? StageFacing.right
+                : StageFacing.left));
     setState(() => _selected = index);
   }
 
   void _transform(int index, Offset moved, double scale) {
     _update(
         index,
-        (item) => LayoutItem(
-              figure: item.figure,
+        (item) => item.withChanges(
               x: (item.x + moved.dx).clamp(0.0, 1.0),
               y: (item.y + moved.dy).clamp(0.0, 1.0),
               scale: (_gestureStartScale * scale)
                   .clamp(LayoutLimits.minScale, LayoutLimits.maxScale),
-              facing: item.facing,
             ));
   }
 
@@ -299,16 +365,27 @@ class _BackdropComposerScreenState
 
   Future<void> _save() async {
     setState(() => _saving = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    final SavedBackdrop saved;
     try {
-      await _library.saveLayout(
-          id: widget.layout?.id, name: _name.text, fill: _fill, items: _items);
+      saved = await _library.saveBackdrop(
+          id: _editing ? widget.backdrop!.id : null,
+          name: _name.text,
+          base: _base,
+          items: _items);
     } catch (_) {
-      // An element was deleted meanwhile (the library rejects unknown figures).
+      // A figure or the base drawing was deleted meanwhile (the library rejects it).
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
       return;
+    }
+    try {
+      await ref.read(backdropFlatsProvider).flatImage(saved.id);
+    } catch (_) {
+      // The recipe is saved; its flat image is rendered again on first use.
+      messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
     }
     if (mounted) Navigator.of(context).pop();
   }
@@ -317,19 +394,24 @@ class _BackdropComposerScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final data = _data;
+    final hasBase = _base is DrawingBase;
     return Scaffold(
       appBar: AppBar(
-        title:
-            Text(widget.layout == null ? l10n.composerNew : l10n.composerEdit),
+        title: Text(_editing ? l10n.composerEdit : l10n.composerNew),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: FilledButton.icon(
               key: const ValueKey('composerSave'),
               style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-              onPressed:
-                  data == null || _saving || _items.isEmpty ? null : _save,
-              icon: const Icon(Icons.check),
+              onPressed: data == null || _saving || (_items.isEmpty && !hasBase)
+                  ? null
+                  : _save,
+              icon: _saving
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.check),
               label: Text(l10n.composerSave),
             ),
           ),
@@ -339,7 +421,7 @@ class _BackdropComposerScreenState
         child: data == null
             ? const Center(child: CircularProgressIndicator())
             : LayoutBuilder(builder: (context, constraints) {
-                final stage = _stage();
+                final stage = _stage(data);
                 final panel = _panel(context, data);
                 if (constraints.maxWidth > constraints.maxHeight) {
                   return Row(
@@ -363,25 +445,62 @@ class _BackdropComposerScreenState
     );
   }
 
-  Widget _stage() => AspectRatio(
-        key: const ValueKey('composerStage'),
-        aspectRatio: StageFrame.aspectRatio,
-        child: GestureDetector(
-          onTap: () => setState(() => _selected = null),
-          child: LayoutStage(
-            fill: _fill,
-            items: _items,
-            figures: _figures,
-            selected: _selected,
-            onItemTap: _flip,
-            onItemTransformStart: (index) {
-              _gestureStartScale = _items[index].scale;
-              setState(() => _selected = index);
-            },
-            onItemTransform: _transform,
+  Widget _stage(({List<Drawing> drawings, List<Figure> figures}) data) {
+    final base = _base;
+    Drawing? drawing;
+    if (base case DrawingBase(drawing: final id)) {
+      for (final d in data.drawings) {
+        if (d.id == id) drawing = d;
+      }
+    }
+    return AspectRatio(
+      key: const ValueKey('composerStage'),
+      aspectRatio: StageFrame.aspectRatio,
+      child: GestureDetector(
+        onTap: () => setState(() => _selected = null),
+        child: Stack(children: [
+          Positioned.fill(
+            child: LayoutStage(
+              fill: switch (base) {
+                PaperBase(:final fill) => fill,
+                DrawingBase() => const SolidLayoutFill(paperArgbColour),
+              },
+              base: base is DrawingBase && drawing != null
+                  ? _DrawingBaseLayer(
+                      drawing: drawing,
+                      image: _baseImage,
+                      figures: [
+                        for (final f in data.figures)
+                          if (f.drawing == drawing.id) f
+                      ],
+                      base: base,
+                      onToggle: _toggleBaseFigure,
+                    )
+                  : null,
+              items: _items,
+              figures: _figures,
+              selected: _selected,
+              onItemTap: _flip,
+              onItemTransformStart: (index) {
+                _gestureStartScale = _items[index].scale;
+                setState(() => _selected = index);
+              },
+              onItemTransform: _transform,
+            ),
           ),
-        ),
-      );
+          if (_painting)
+            const Positioned(
+              right: 8,
+              top: 8,
+              child: SizedBox.square(
+                  key: ValueKey('composerPainting'),
+                  dimension: 28,
+                  child: CircularProgressIndicator(strokeWidth: 3)),
+            ),
+        ]),
+      ),
+    );
+  }
 
   Widget _panel(BuildContext context,
       ({List<Drawing> drawings, List<Figure> figures}) data) {
@@ -398,6 +517,7 @@ class _BackdropComposerScreenState
           f
     ];
     final selected = _selected;
+    final base = _base;
     // A column (not a lazy list): the panel is short and every element stays reachable.
     return SingleChildScrollView(
       key: const ValueKey('composerPanel'),
@@ -405,6 +525,12 @@ class _BackdropComposerScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (base is DrawingBase) ...[
+            Text(l10n.composerBaseHint,
+                key: const ValueKey('composerBaseHint'),
+                style: textTheme.bodyMedium),
+            const SizedBox(height: 4),
+          ],
           Text(l10n.composerHint, style: textTheme.bodyMedium),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -444,16 +570,19 @@ class _BackdropComposerScreenState
               label: Text(l10n.composerRemove),
             ),
           ]),
-          const SizedBox(height: 12),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final preset in FillPreset.values)
-              ChoiceChip(
-                key: ValueKey('fill-${preset.name}'),
-                label: Text(preset.label(l10n)),
-                selected: _fill == preset.fill,
-                onSelected: (_) => setState(() => _fill = preset.fill),
-              ),
-          ]),
+          if (base is PaperBase) ...[
+            const SizedBox(height: 12),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final preset in FillPreset.values)
+                ChoiceChip(
+                  key: ValueKey('fill-${preset.name}'),
+                  label: Text(preset.label(l10n)),
+                  selected: base.fill == preset.fill,
+                  onSelected: (_) =>
+                      setState(() => _base = PaperBase(preset.fill)),
+                ),
+            ]),
+          ],
           const SizedBox(height: 12),
           TextField(
             key: const ValueKey('composerName'),
@@ -517,6 +646,114 @@ class _BackdropComposerScreenState
       ),
     );
   }
+}
+
+/// A drawing base on the stage: the (painted-out) drawing contained and centred, each of its
+/// figures outlined; tap toggles keep ↔ remove (a removed one is hatched).
+class _DrawingBaseLayer extends StatelessWidget {
+  const _DrawingBaseLayer({
+    required this.drawing,
+    required this.image,
+    required this.figures,
+    required this.base,
+    required this.onToggle,
+  });
+
+  final Drawing drawing;
+  final Uint8List? image;
+  final List<Figure> figures;
+  final DrawingBase base;
+  final void Function(Figure figure) onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, constraints) {
+      final w = constraints.maxWidth, h = constraints.maxHeight;
+      final fit = math.min(w / drawing.widthPx, h / drawing.heightPx);
+      final left = (w - drawing.widthPx * fit) / 2;
+      final top = (h - drawing.heightPx * fit) / 2;
+      final bytes = image;
+      return Stack(children: [
+        Positioned(
+          left: left,
+          top: top,
+          width: drawing.widthPx * fit,
+          height: drawing.heightPx * fit,
+          child: bytes == null
+              ? const SizedBox.shrink()
+              : Image.memory(bytes,
+                  key: const ValueKey('composerBaseImage'),
+                  fit: BoxFit.fill,
+                  gaplessPlayback: true,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+        ),
+        for (final figure in figures)
+          Positioned(
+            key: ValueKey('baseFigure-${figure.id.value}'),
+            left: left + figure.box.x * fit,
+            top: top + figure.box.y * fit,
+            width: math.max(24, figure.box.width * fit),
+            height: math.max(24, figure.box.height * fit),
+            child: Semantics(
+              button: true,
+              selected: base.choiceFor(figure) == BaseFigureChoice.keep,
+              label: figure.name,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onToggle(figure),
+                child: CustomPaint(
+                  painter: _OutlinePainter(
+                      removed:
+                          base.choiceFor(figure) == BaseFigureChoice.remove),
+                ),
+              ),
+            ),
+          ),
+      ]);
+    });
+  }
+}
+
+/// A kept figure's outline (solid) or a removed one's (dashed red with hatching).
+class _OutlinePainter extends CustomPainter {
+  const _OutlinePainter({required this.removed});
+
+  final bool removed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(6));
+    if (!removed) {
+      canvas.drawRRect(
+          rrect,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2
+            ..color = const Color(0xCC2E7D32));
+      return;
+    }
+    canvas.save();
+    canvas.clipRRect(rrect);
+    canvas.drawRect(rect, Paint()..color = const Color(0x33FFFFFF));
+    final hatch = Paint()
+      ..strokeWidth = 2
+      ..color = const Color(0x99C62828);
+    for (var d = -size.height; d < size.width; d += 12) {
+      canvas.drawLine(
+          Offset(d, size.height), Offset(d + size.height, 0), hatch);
+    }
+    canvas.restore();
+    canvas.drawRRect(
+        rrect,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..color = const Color(0xFFC62828));
+  }
+
+  @override
+  bool shouldRepaint(_OutlinePainter old) => old.removed != removed;
 }
 
 class _ElementTile extends StatelessWidget {
