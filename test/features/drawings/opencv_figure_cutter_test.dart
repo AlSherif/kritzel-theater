@@ -250,7 +250,10 @@ void main() {
                 }
               }
             }
-            if (a > 0 && a < 255) {
+            if (mask.isSet(x, y)) {
+              // Opaque inside: thin lines don't fade.
+              expect(a, 255, reason: '($x, $y)');
+            } else if (a > 0 && a < 255) {
               soft++;
               expect(inside && outside, isTrue, reason: '($x, $y): $a');
             } else if (!(inside && outside)) {
@@ -261,18 +264,28 @@ void main() {
         expect(soft, greaterThan(2 * n));
       });
 
-      test('a figure too thin to survive the smoothing keeps its plain scaling',
-          () {
-        final drawing = cv
-            .imencode(
-                '.png',
-                cv.Mat.fromScalar(
-                    2 * n, 2 * n, cv.MatType.CV_8UC3, cv.Scalar.all(200)))
-            .$2;
-        final dot = rect(n, n, 50, 50, 51, 51);
-        expect(smoothMaskToDrawing(dot, 2 * n, 2 * n), isNull);
-        final cut = cutOutSync(drawing, [dot]).single!;
-        expect(cut.box, PixelBox(x: 100, y: 100, width: 2, height: 2));
+      test('thin parts and loose pixels survive the smoothing', () {
+        // A body with a 1 px arm, and a loose pixel.
+        final figure = rect(n, n, 20, 20, 40, 50)
+            .union(rect(n, n, 40, 30, 70, 31))
+            .union(rect(n, n, 80, 80, 81, 81));
+        for (final size in [2 * n, 137]) {
+          final s = size / n;
+          final cut = smoothMaskToDrawing(figure, size, size)!;
+          bool setAt(double x, double y) => cut.mask.isSet(
+              ((x + 0.5) * s).floor() - cut.box.x,
+              ((y + 0.5) * s).floor() - cut.box.y);
+          for (var x = 41; x < 70; x += 4) {
+            expect(setAt(x.toDouble(), 30), isTrue,
+                reason: 'arm at $x ($size)');
+          }
+          expect(setAt(80, 80), isTrue, reason: 'loose pixel ($size)');
+          expect(setAt(30, 35), isTrue, reason: 'body ($size)');
+        }
+        expect(
+            smoothMaskToDrawing(rect(n, n, 50, 50, 51, 51), 2 * n, 2 * n)!.box,
+            PixelBox(x: 100, y: 100, width: 2, height: 2));
+        expect(smoothMaskToDrawing(Mask.empty(n, n), 2 * n, 2 * n), isNull);
       });
     });
 
