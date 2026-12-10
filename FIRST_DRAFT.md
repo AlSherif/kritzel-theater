@@ -265,6 +265,10 @@ default (on iOS usually a "compact" voice). Decisions (2026-12-08):
   sound on every device, offline, helps per-character voices; costs app size, a native build for F-Droid, and maybe a
   voice download. It is decided before the recorded-lines ADR in M4, since both shape how the theater plays audio.
 - Cloud voices are not pursued (cost per story, network, the story text would go to another provider).
+- **Stage 2 evaluated (2026-12-10), owner decision pending:** [evaluation](docs/evaluations/neural-voice.md). The
+  runtime (sherpa-onnx, Apache-2.0) is fast and allowed, but there is no permissive German phonemizer (espeak-ng is GPL;
+  the English lexicon drops unknown words such as kids' names) and Thorsten and most voices are fine-tuned from a
+  research-only voice. Recommendation: no own voice yet; play lines as audio clips from M4 on (draft ADR-0010).
 
 ### Owner feedback after the M2 batch (2026-12-09): **PLANNED, see TASKS.md**
 Tested on an iPhone and the Android emulator: premium voices, choosing figures and backdrops and playing work well;

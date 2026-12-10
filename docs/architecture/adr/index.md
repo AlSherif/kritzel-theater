@@ -9,3 +9,4 @@
 * [ADR-0007: Theater stage: fixed 16:9, 1600 × 900, letterbox, landscape while playing](0007-theater-stage.md) - stage geometry that gives stored StagePoints their meaning, figure base height, captions as overlay, runner/port split.
 * [ADR-0008: OpenCV built from source with a module subset](0008-opencv-from-source.md) - dartcv4 compiles OpenCV (core, imgproc, imgcodecs, photo) from source for every target, no prebuilt binaries (F-Droid); hook output cached in CI.
 * [ADR-0009: Only on-device text-to-speech voices](0009-on-device-voices-only.md) - the theater never chooses or lists a voice that needs the network or isn't installed; story text stays on the device.
+* [ADR-0010: Lines play as audio clips with a known duration (proposed)](0010-lines-as-audio-clips.md) - a clip port next to TheaterImages and one playback adapter; recorded lines and a later own voice use it; TTS for lines without a clip.

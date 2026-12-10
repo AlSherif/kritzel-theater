@@ -1,0 +1,40 @@
+---
+type: Decision
+title: "ADR-0010: Lines play as audio clips with a known duration (proposed)"
+description: Proposed - the theater plays a line from an audio clip (bytes or file plus duration) when one exists, through a clip port next to TheaterImages and one audio playback adapter, and speaks it with text-to-speech otherwise; recorded lines (M4) and a later own neural voice use the same path.
+tags: [adr, theater, voice, audio, recorded-lines, proposed]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T01:30:00Z }
+---
+
+# ADR-0010: Lines play as audio clips with a known duration
+Status: **proposed** (from the evaluation [neural-voice](../../evaluations/neural-voice.md), 2026-12-10; the owner
+decides, and the M4 ADR on recorded lines and audio items builds on it or replaces it).
+
+## Context
+The theater speaks every line through the `VoiceSource` port; the `flutter_tts` adapter completes a line when the
+platform reports it spoken, with platform-specific workarounds (iOS never answers a stopped line, Android answers 0).
+M4 adds recorded lines (the child's voice, `.m4a` AAC mono, FIRST_DRAFT 2026-12-08) that play instead of TTS, and
+an own neural voice (evaluation neural-voice) would render each line to audio before playing it. Both produce a clip
+whose length is known before it plays.
+
+## Options
+1. **Keep only `VoiceSource`** and hide clips inside adapters: each source plays audio its own way; the stage never
+   knows a line's length in advance.
+2. **A clip port plus one playback adapter:** `theater/domain` gets `TheaterClips` (next to `TheaterImages`): the clip
+   for a line or null; and `AudioPlayback`: play a clip, complete at its end, stop. The runner plays the clip if there
+   is one, otherwise it calls `VoiceSource`.
+3. **Everything as clips**, TTS included (render system TTS to a file first): uniform, but the platform file
+   synthesis is less reliable than speaking, and system voices would no longer stream.
+
+## Decision (proposed)
+Option 2. A clip is bytes or a file reference, a format (AAC/m4a or PCM/WAV) and a duration. The runner uses the
+duration as the line's length (caption, animation, timeout) and the playback end as the normal completion. The
+provider of clips is the module that owns them (per the M4 audio-items ADR); the theater only reads through the port,
+as with images. An own neural voice would be a `VoiceSource` that renders a clip and plays it through the same
+`AudioPlayback`, so it needs no further port.
+
+## Consequences
+- One audio player dependency in `theater/data` (licence on the allowlist, to be chosen in the M4 plan).
+- The script needs a stable reference per line for a clip to attach to (a line id or the step index): part of the M4
+  ADR and a storage format version bump with migration.
+- Text-to-speech keeps working unchanged for lines without a clip; the voice failure fallback stays.
