@@ -7,11 +7,11 @@ import 'dart:typed_data';
 
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
+import '../domain/figure.dart';
 import '../domain/mask.dart';
 import '../domain/mask_ops.dart';
 import '../domain/review.dart';
 import '../domain/review_ports.dart';
-import 'opencv_segmenter.dart';
 
 /// "Refine edge": width of the uncertain band on each side of the mask's edge, as a share of
 /// the working image's long side (at least [_minBand] px). Inside the eroded mask is sure
@@ -21,6 +21,13 @@ const _minBand = 4;
 
 /// GrabCut iterations.
 const _grabCutIterations = 3;
+
+/// Saved sprites: σ of the Gaussian that softens the alpha's edge (a 1–2 px soft edge).
+const _spriteEdgeSigma = 0.7;
+
+/// Saving: σ of the Gaussian that smooths the scaled-up mask before the threshold, in working
+/// pixels. Linear interpolation alone keeps the working mask's stair steps at whole scales.
+const _contourSigma = 0.7;
 
 /// [FigureCutter] with OpenCV. Every call runs in a short-lived background isolate; images are
 /// never logged.
@@ -266,20 +273,108 @@ int _median(List<int> histogram, int count) {
   return histogram.length - 1;
 }
 
-/// [OpenCvFigureCutter.cutOut] on the calling isolate.
+/// [OpenCvFigureCutter.cutOut] on the calling isolate: each working mask scaled up smoothly
+/// ([smoothMaskToDrawing]); the mask PNG is binary, the sprite's alpha is the mask with a soft
+/// edge ([softAlpha]).
 List<FigureCut?> cutOutSync(Uint8List drawing, List<Mask> workMasks) {
   final image = _decode(drawing);
   return [
     for (final work in workMasks)
-      if (maskToDrawing(work, image.cols, image.rows) case final cut?)
+      if (smoothMaskToDrawing(work, image.cols, image.rows) ??
+              // A figure too thin to survive the smoothing keeps its plain scaling.
+              maskToDrawing(work, image.cols, image.rows)
+          case final cut?)
         FigureCut(
           box: cut.box,
-          spritePng: spritePngOf(image, cut.box, cut.mask),
+          spritePng: _spritePng(image, cut.box, softAlpha(cut.mask)),
           maskPng: _maskPng(cut.mask),
         )
       else
         null,
   ];
+}
+
+/// [work] (a mask of the whole drawing at working resolution) scaled to the drawing's
+/// [drawingWidth] × [drawingHeight] pixels with linear interpolation, smoothed with a Gaussian
+/// of σ = 0.7 working pixels when scaled up, and thresholded at 128, so the contour is smooth
+/// instead of stepping by the scale; trimmed to the figure's box in the drawing. Null if
+/// [work] is empty or nothing is left after the threshold (a figure of loose pixels).
+({PixelBox box, Mask mask})? smoothMaskToDrawing(
+    Mask work, int drawingWidth, int drawingHeight) {
+  final bounds = work.bounds;
+  if (bounds == null) return null;
+  final sx = drawingWidth / work.width, sy = drawingHeight / work.height;
+  // The figure's box in the working mask, two pixels wider on each side (interpolation and
+  // smoothing reach beyond the mask).
+  const pad = 2;
+  final cx0 = math.max(0, bounds.x - pad), cy0 = math.max(0, bounds.y - pad);
+  final cx1 = math.min(work.width, bounds.x + bounds.width + pad);
+  final cy1 = math.min(work.height, bounds.y + bounds.height + pad);
+  final cw = cx1 - cx0, ch = cy1 - cy0;
+  final crop = Uint8List(cw * ch);
+  for (var y = 0; y < ch; y++) {
+    crop.setRange(
+        y * cw, (y + 1) * cw, work.pixels, (cy0 + y) * work.width + cx0);
+  }
+  // The same area in the drawing.
+  final x0 = math.max(0, (cx0 * sx).floor());
+  final y0 = math.max(0, (cy0 * sy).floor());
+  final x1 = math.min(drawingWidth, (cx1 * sx).ceil());
+  final y1 = math.min(drawingHeight, (cy1 * sy).ceil());
+  final w = x1 - x0, h = y1 - y0;
+  // Pixel centres map onto pixel centres: drawing pixel x0 + x sits at working position
+  // (x0 + x + 0.5) / sx - 0.5, i.e. crop pixel x / sx + (x0 + 0.5) / sx - 0.5 - cx0.
+  final transform = cv.Mat.fromList(2, 3, cv.MatType.CV_64FC1, <double>[
+    sx, 0.0, sx * (cx0 + 0.5) - (x0 + 0.5), //
+    0.0, sy, sy * (cy0 + 0.5) - (y0 + 0.5),
+  ]);
+  var scaled = cv.warpAffine(_maskMat(crop, cw, ch), transform, (w, h),
+      flags: cv.INTER_LINEAR, borderMode: cv.BORDER_REPLICATE);
+  final scale = math.max(sx, sy);
+  if (scale > 1) {
+    scaled = cv.gaussianBlur(scaled, (0, 0), _contourSigma * scale,
+        borderType: cv.BORDER_REPLICATE);
+  }
+  final pixels = Uint8List.fromList(scaled.data);
+  for (var i = 0; i < pixels.length; i++) {
+    pixels[i] = pixels[i] >= 128 ? 255 : 0;
+  }
+  final trimmed = Mask(w, h, pixels).trimmed();
+  if (trimmed == null) return null;
+  final b = trimmed.box;
+  return (
+    box: PixelBox(x: x0 + b.x, y: y0 + b.y, width: b.width, height: b.height),
+    mask: trimmed.mask,
+  );
+}
+
+/// The sprite alpha of [mask]: the mask blurred with a Gaussian of σ = 0.7 px, so the edge is
+/// 1–2 px soft; outside the mask's box counts as transparent. Thresholded at 128 it gives the
+/// mask back except at single pixels (loose pixels and sharp tips fade, 1 px notches fill), so
+/// a sprite still stands in for a lost mask file ([readMaskSync]).
+Uint8List softAlpha(Mask mask) {
+  final blurred = cv.gaussianBlur(
+      _maskMat(mask.pixels, mask.width, mask.height), (0, 0), _spriteEdgeSigma,
+      borderType: cv.BORDER_CONSTANT);
+  return Uint8List.fromList(blurred.data);
+}
+
+/// The RGBA PNG of [box] in [image] (BGR) with [alpha] (of [box]'s size).
+Uint8List _spritePng(cv.Mat image, PixelBox box, Uint8List alpha) {
+  if (!box.fitsIn(image.cols, image.rows)) {
+    throw ArgumentError.value(box, 'box', 'outside the drawing');
+  }
+  final crop = image.region(cv.Rect(box.x, box.y, box.width, box.height));
+  final channels = cv.split(crop);
+  final rgba = cv.merge(cv.VecMat.fromList([
+    channels[0],
+    channels[1],
+    channels[2],
+    _maskMat(alpha, box.width, box.height),
+  ]));
+  final (ok, png) = cv.imencode('.png', rgba);
+  if (!ok) throw StateError('PNG encoding failed');
+  return png;
 }
 
 Uint8List _maskPng(Mask mask) {
