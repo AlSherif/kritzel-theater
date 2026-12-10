@@ -49,7 +49,7 @@ class RoleTiles extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: _RoleTile(
+              child: ChoiceTile(
                 key: ValueKey('$keyPrefix${value.name}'),
                 icon: roleIcon(value),
                 label: roleLabel(l10n, value),
@@ -64,8 +64,10 @@ class RoleTiles extends StatelessWidget {
   }
 }
 
-class _RoleTile extends StatelessWidget {
-  const _RoleTile({
+/// A big selectable tile with an icon over a label (role tiles, the view tiles of the roles
+/// panel).
+class ChoiceTile extends StatelessWidget {
+  const ChoiceTile({
     super.key,
     required this.icon,
     required this.label,

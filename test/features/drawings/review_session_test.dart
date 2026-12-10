@@ -2,6 +2,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/domain/figure.dart';
+import 'package:kritzel_theater/features/drawings/domain/figure_orientation.dart';
 import 'package:kritzel_theater/features/drawings/domain/ids.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask_ops.dart';
@@ -400,7 +401,7 @@ void main() {
 
       test('choosing a role it already has is no step', () {
         session.setRole(1, SuggestedRole.actor);
-        session.setFacing(1, FigureFacing.right);
+        session.setOrientation(1, FigureOrientation.sideRight);
         session.setSpeaks(1, true);
         expect(session.isDirty, isFalse);
         expect(session.canUndo, isFalse);
@@ -475,10 +476,10 @@ void main() {
       expect(s.figure(1)!.speaks, isTrue);
       s.setSpeaks(1, false);
       expect(s.figure(1)!.speaks, isFalse);
-      s.setFacing(1, FigureFacing.left);
-      expect(s.figure(1)!.facing, FigureFacing.left);
+      s.setOrientation(1, FigureOrientation.sideLeft);
+      expect(s.figure(1)!.orientation, FigureOrientation.sideLeft);
       s.undo();
-      expect(s.figure(1)!.facing, FigureFacing.right);
+      expect(s.figure(1)!.orientation, FigureOrientation.sideRight);
     });
 
     test('typing a name is one undo step per figure', () {
@@ -526,7 +527,7 @@ void main() {
         mask: rect(w, h, 10, 10, 40, 60),
         role: SuggestedRole.prop,
         name: 'Ball',
-        facing: FigureFacing.left,
+        orientation: FigureOrientation.top(45),
       );
       final other = ReviewFigure(
           key: 2,
@@ -541,7 +542,7 @@ void main() {
       expect(result[0].savedId, const FigureId('f1'));
       expect(result[0].role, SuggestedRole.prop);
       expect(result[0].name, 'Ball');
-      expect(result[0].facing, FigureFacing.left);
+      expect(result[0].orientation, FigureOrientation.top(45));
       expect(result[0].roleGuessed, isFalse);
       expect(result[0].fromSplit, isTrue);
       expect(result[0].mask.samePixels(fresh[0].mask), isTrue);
@@ -592,7 +593,7 @@ void main() {
         drawing: const DrawingId('d1'),
         role: SuggestedRole.prop,
         name: 'Ball',
-        facing: FigureFacing.left,
+        orientation: FigureOrientation.top(45),
         box: PixelBox(x: 40, y: 40, width: 20, height: 20),
         createdAt: DateTime(2026),
       );
@@ -602,7 +603,7 @@ void main() {
       expect(figure.role, SuggestedRole.prop);
       expect(figure.roleGuessed, isFalse);
       expect(figure.name, 'Ball');
-      expect(figure.facing, FigureFacing.left);
+      expect(figure.orientation, FigureOrientation.top(45));
       expect(figure.mask.bounds, PixelBox(x: 20, y: 20, width: 10, height: 10));
     });
   });

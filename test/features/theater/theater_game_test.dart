@@ -15,15 +15,25 @@ import 'package:kritzel_theater/features/theater/presentation/placeholder_sprite
 import 'package:kritzel_theater/features/theater/presentation/stage_geometry.dart';
 import 'package:kritzel_theater/features/theater/presentation/theater_game.dart';
 
-/// Images from maps; unknown figures and drawings are missing (null).
+/// Images from maps; unknown figures and drawings are missing (null). A figure is drawn as
+/// [orientations] says (default: from the side, looking right).
 class MapImages implements TheaterImages {
-  MapImages([this.figures = const {}, this.drawings = const {}]);
+  MapImages(
+      [this.figures = const {},
+      this.drawings = const {},
+      this.orientations = const {}]);
 
   final Map<FigureRef, Uint8List> figures;
   final Map<DrawingRef, Uint8List> drawings;
+  final Map<FigureRef, SpriteOrientation> orientations;
 
   @override
-  Future<Uint8List?> figure(FigureRef figure) async => figures[figure];
+  Future<FigureImage?> figure(FigureRef figure) async =>
+      switch (figures[figure]) {
+        final bytes? => FigureImage(bytes,
+            orientation: orientations[figure] ?? SpriteOrientation.sideRight),
+        null => null,
+      };
 
   @override
   Future<Uint8List?> drawing(DrawingRef drawing) async => drawings[drawing];

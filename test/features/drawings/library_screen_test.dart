@@ -212,7 +212,7 @@ void main() {
       // Arranged tallest first (tree, house); the tree was moved to the front.
       expect([for (final i in first.items) i.figure],
           [figures['House']!.id, figures['Tree']!.id]);
-      expect(first.items.last.facing, FigureFacing.left);
+      expect(first.items.last.facing, StageFacing.left);
       expect(first.items.last.scale, greaterThan(first.items.first.scale));
       expect(first.items.first.y, 0.8);
 

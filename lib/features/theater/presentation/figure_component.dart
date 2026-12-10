@@ -9,7 +9,9 @@ import 'package:flame/effects.dart';
 import 'package:flutter/animation.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
+import '../domain/sprite_turn.dart';
 import '../domain/stage_style.dart';
+import '../domain/theater_images.dart';
 import 'stage_geometry.dart';
 
 /// A role on stage: a paper puppet standing on its foot line.
@@ -17,9 +19,15 @@ import 'stage_geometry.dart';
 /// Its position is the foot point (bottom-center of the figure) in stage units; its scale is the
 /// figure's size factor (1.0 = [StageGeometry.figureHeight]), so scaling keeps the feet on the
 /// line. Inside, a hop layer lifts the figure (walk bob, bounce), a cue layer at the foot point
-/// carries the speaker cue (rock, breathing, hop), and a turn layer at the figure's center rotates
-/// it (wiggle, spin) and mirrors it (facing); the turn layer also holds the cue's glow behind the
-/// art and dims the art for a spotlight on another figure (`this → hop → cue → turn → art`).
+/// carries the speaker cue (rock, breathing, hop), a heading layer at the figure's center holds the
+/// rotation of a sprite drawn from above (ADR-0012), and a turn layer inside it rotates the figure
+/// (wiggle, spin, which keep the heading) and mirrors it (facing, flip); the turn layer also holds
+/// the cue's glow behind the art and dims the art for a spotlight on another figure
+/// (`this → hop → cue → heading → turn → art`).
+///
+/// How a [facing] is shown follows the display rule for the sprite's [orientation]
+/// ([spritePose]); a walk turns a side view to look along x and a top view to point along the
+/// move, and leaves front and undirected figures as they are.
 /// Every motion runs on the game clock and its Future completes when the motion has ended; the end
 /// state is set exactly. The speaker cue runs on the game clock too, independent of the motions,
 /// and always returns the cue layer to rest when it ends.
@@ -27,6 +35,7 @@ class FigureComponent extends PositionComponent {
   FigureComponent({
     required this.role,
     required Facing facing,
+    this.orientation = SpriteOrientation.sideRight,
     required Vector2 art,
     required PositionComponent artComponent,
     super.position,
@@ -39,28 +48,41 @@ class FigureComponent extends PositionComponent {
       ..size = artSize;
     _art = artComponent;
     _glow = _Glow(artComponent, artSize);
+    final pose = spritePose(orientation, facing);
+    _mirrored = pose.mirrored;
     _turn = _TurnLayer(
-      position: Vector2(0, -artSize.y / 2),
-      scale: Vector2(_facingSign(facing), 1),
+      scale: Vector2(pose.mirrored ? -1 : 1, 1),
       children: [_glow, artComponent],
     );
-    _cue = PositionComponent(children: [_turn]);
+    _heading = PositionComponent(
+      position: Vector2(0, -artSize.y / 2),
+      angle: _radians(pose.rotationDeg),
+      children: [_turn],
+    );
+    _cue = PositionComponent(children: [_heading]);
     _hop = PositionComponent(children: [_cue]);
     add(_hop);
   }
 
   final RoleId role;
 
+  /// How the sprite is drawn (a placeholder: a side view looking right).
+  final SpriteOrientation orientation;
+
   /// Size of the figure at scale 1.0 (stage units).
   final Vector2 artSize;
 
   late final PositionComponent _hop;
   late final PositionComponent _cue;
+  late final PositionComponent _heading;
   late final _TurnLayer _turn;
   late final _Glow _glow;
   late final PositionComponent _art;
 
   Facing _facing;
+  bool _mirrored = false;
+
+  /// The look on stage last set by a placement, a walk (side views) or a flip.
   Facing get facing => _facing;
 
   /// The size factor (1.0 = base size), kept until the next scale step.
@@ -72,9 +94,13 @@ class FigureComponent extends PositionComponent {
   /// The figure's rotation about its center (radians).
   double get turnAngle => _turn.angle;
 
-  /// Horizontal mirror factor of the turn layer: 1 facing right, -1 facing left, between while
+  /// Horizontal mirror factor of the turn layer: 1 as drawn, -1 mirrored, between while
   /// flipping.
   double get mirror => _turn.scale.x;
+
+  /// The heading layer's rotation, counter-clockwise in degrees (a sprite drawn from above
+  /// turned to its look or its motion; 0 for the other views).
+  double get headingRotationDeg => -_heading.angle * 180 / math.pi;
 
   /// Width of the figure at its current size (stage units).
   double get currentWidth => artSize.x * sizeFactor;
@@ -228,16 +254,43 @@ class FigureComponent extends PositionComponent {
 
   final Set<Completer<void>> _pending = {};
   double? _walkClock;
+  bool _bob = true;
+
+  /// The heading turn at the start of a top view's move: from and by (radians), clock and
+  /// length (seconds); null when none runs.
+  ({double from, double by, double seconds})? _headingTurn;
+  double _headingClock = 0;
 
   /// Steps per second of the walk bob, and its height (stage units).
   static const double _walkStepsPerSecond = 2.5;
   static const double _walkBob = StageGeometry.height * 0.02;
 
-  /// Walks to [target] (foot point) in [duration], with a puppet bob; faces the walking
-  /// direction if x changes.
+  /// Walks to [target] (foot point) in [duration]. A side view faces the walking direction if
+  /// x changes and bobs; a top view turns the shortest way to point along the move over
+  /// [turnDuration] at its start, keeps that heading and glides; front and undirected figures
+  /// keep their look and bob.
   Future<void> walkTo(Vector2 target, Duration duration) {
-    if (target.x > position.x) _setFacing(Facing.right);
-    if (target.x < position.x) _setFacing(Facing.left);
+    final dx = target.x - position.x, dy = target.y - position.y;
+    double? headingDeg;
+    switch (orientation.view) {
+      case SpriteView.side:
+        if (dx > 0) _setFacing(Facing.right);
+        if (dx < 0) _setFacing(Facing.left);
+      case SpriteView.top:
+        headingDeg = moveRotationDeg(orientation, dx, dy);
+        if (headingDeg != null) {
+          final from = _heading.angle;
+          final by = _radians(shortestTurnDeg(headingRotationDeg, headingDeg));
+          final seconds = _seconds(turnDuration(duration));
+          _headingClock = 0;
+          _headingTurn =
+              seconds > 0 ? (from: from, by: by, seconds: seconds) : null;
+          if (seconds <= 0) _heading.angle = _radians(headingDeg);
+        }
+      case SpriteView.front || SpriteView.none:
+        break;
+    }
+    _bob = bobsWhenWalking(orientation);
     _walkClock = 0;
     return _run(
       duration,
@@ -247,6 +300,10 @@ class FigureComponent extends PositionComponent {
         position.setFrom(target);
         _walkClock = null;
         _hop.position.y = 0;
+        if (headingDeg != null) {
+          _headingTurn = null;
+          _heading.angle = _radians(headingDeg);
+        }
       },
     );
   }
@@ -299,19 +356,25 @@ class FigureComponent extends PositionComponent {
         () => _turn.angle = 0,
       );
 
-  /// Turns to face the other way: the mirror factor runs through 0 in [duration].
+  /// Turns to face the other way: the mirror factor runs through 0 in [duration]. A mirror for
+  /// every view (a top view keeps its heading layer).
   Future<void> flip(Duration duration) {
     final target = _facing == Facing.right ? Facing.left : Facing.right;
+    final mirrored = !_mirrored;
     final half = _seconds(duration) / 2;
     return _run(
       duration,
       () => SequenceEffect([
         ScaleEffect.to(Vector2(0, 1), EffectController(duration: half)),
         ScaleEffect.to(
-            Vector2(_facingSign(target), 1), EffectController(duration: half)),
+            Vector2(mirrored ? -1 : 1, 1), EffectController(duration: half)),
       ]),
       _turn,
-      () => _setFacing(target),
+      () {
+        _facing = target;
+        _mirrored = mirrored;
+        _turn.scale.x = mirrored ? -1 : 1;
+      },
     );
   }
 
@@ -331,10 +394,19 @@ class FigureComponent extends PositionComponent {
     if (clock != null) {
       final next = clock + dt;
       _walkClock = next;
-      _hop.position.y =
-          -(math.sin(next * math.pi * _walkStepsPerSecond)).abs() *
-              _walkBob /
-              sizeFactor;
+      if (_bob) {
+        _hop.position.y =
+            -(math.sin(next * math.pi * _walkStepsPerSecond)).abs() *
+                _walkBob /
+                sizeFactor;
+      }
+    }
+    final turn = _headingTurn;
+    if (turn != null) {
+      _headingClock += dt;
+      final t = math.min(1.0, _headingClock / turn.seconds);
+      _heading.angle = turn.from + turn.by * Curves.easeOut.transform(t);
+      if (t >= 1) _headingTurn = null;
     }
     _updateCue(dt);
   }
@@ -352,12 +424,18 @@ class FigureComponent extends PositionComponent {
     super.onRemove();
   }
 
-  /// Turns to [facing] at once (a carried-over role at the start of a pan).
-  void face(Facing facing) => _setFacing(facing);
+  /// Turns to [facing] at once by the display rule (a carried-over role at the start of a pan).
+  void face(Facing facing) {
+    _headingTurn = null;
+    _setFacing(facing);
+  }
 
   void _setFacing(Facing facing) {
+    final pose = spritePose(orientation, facing);
     _facing = facing;
-    _turn.scale.x = _facingSign(facing);
+    _mirrored = pose.mirrored;
+    _turn.scale.x = pose.mirrored ? -1 : 1;
+    _heading.angle = _radians(pose.rotationDeg);
   }
 
   /// Runs the effect made by [effect] on [target]; [finish] sets the exact end state. A zero
@@ -384,12 +462,13 @@ class FigureComponent extends PositionComponent {
   static double _seconds(Duration duration) =>
       duration.inMicroseconds / Duration.microsecondsPerSecond;
 
-  static double _facingSign(Facing facing) => facing == Facing.left ? -1 : 1;
+  /// Counter-clockwise degrees as a Flame angle (clockwise radians, y down).
+  static double _radians(double deg) => -deg * math.pi / 180;
 }
 
 /// The turn layer; dims everything it draws while [brightness] is below 1.
 class _TurnLayer extends PositionComponent {
-  _TurnLayer({super.position, super.scale, super.children});
+  _TurnLayer({super.scale, super.children});
 
   /// 1 = normal; below 1 the art is darkened by this factor (a colour filter).
   double brightness = 1;

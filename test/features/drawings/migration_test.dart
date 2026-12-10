@@ -17,6 +17,7 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v3.dart' as v3;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -188,7 +189,7 @@ void main() {
       ]);
       expect([for (final f in figures) f.speaks], [false, false, false, true]);
       expect(figures.last.name, 'Knight');
-      expect(figures.last.facing, FigureFacing.left);
+      expect(figures.last.orientation, FigureOrientation.sideLeft);
       expect((await library.layouts()).single.items.single.figure,
           const FigureId('tree'));
 
@@ -197,6 +198,135 @@ void main() {
       await library.deleteDrawing(const DrawingId('d1'));
       expect(await library.figures(), isEmpty);
       expect(await library.drawings(), isEmpty);
+    });
+  });
+
+  group('v2 → v3 (ADR-0012: facing becomes view and heading)', () {
+    const created = '2026-12-10T10:00:00.000Z';
+    const drawing = v2.DrawingsData(
+      id: 'd1',
+      widthPx: 400,
+      heightPx: 300,
+      origin: 'scanned',
+      createdAt: created,
+    );
+    v2.FiguresData oldFigure(String id, String facing, {String? name}) =>
+        v2.FiguresData(
+          id: id,
+          drawingId: 'd1',
+          suggestedRole: 'actor',
+          name: name,
+          speaks: 1,
+          facing: facing,
+          boxX: 1,
+          boxY: 2,
+          boxW: 30,
+          boxH: 40,
+          createdAt: created,
+        );
+    v3.FiguresData newFigure(String id, int heading, {String? name}) =>
+        v3.FiguresData(
+          id: id,
+          drawingId: 'd1',
+          suggestedRole: 'actor',
+          name: name,
+          speaks: 1,
+          view: 'side',
+          headingDeg: heading,
+          boxX: 1,
+          boxY: 2,
+          boxW: 30,
+          boxH: 40,
+          createdAt: created,
+        );
+    final oldFigures = [
+      oldFigure('knight', 'right', name: 'Knight'),
+      oldFigure('dragon', 'left', name: 'Dragon'),
+    ];
+    const layout = v2.SceneryLayoutsData(
+      id: 'l1',
+      name: 'Castle',
+      fillJson: '{"type":"solid","argb":4294967295}',
+      itemsJson:
+          '[{"figure":"dragon","x":0.5,"y":0.6,"scale":1.0,"facing":"left"}]',
+      createdAt: created,
+    );
+
+    test('right becomes side/0, left side/180; layouts keep their facing',
+        () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 2,
+        newVersion: 3,
+        createOld: v2.DatabaseAtV2.new,
+        createNew: v3.DatabaseAtV3.new,
+        openTestedDatabase: DrawingsDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.drawings, [drawing]);
+          batch.insertAll(oldDb.figures, oldFigures);
+          batch.insertAll(oldDb.sceneryLayouts, [layout]);
+        },
+        validateItems: (newDb) async {
+          expect(await newDb.select(newDb.drawings).get(), [
+            const v3.DrawingsData(
+              id: 'd1',
+              widthPx: 400,
+              heightPx: 300,
+              origin: 'scanned',
+              createdAt: created,
+            ),
+          ]);
+          expect(await newDb.select(newDb.figures).get(), [
+            newFigure('knight', 0, name: 'Knight'),
+            newFigure('dragon', 180, name: 'Dragon'),
+          ]);
+          expect(await newDb.select(newDb.sceneryLayouts).get(), [
+            v3.SceneryLayoutsData(
+              id: layout.id,
+              name: layout.name,
+              fillJson: layout.fillJson,
+              itemsJson: layout.itemsJson,
+              createdAt: layout.createdAt,
+            ),
+          ]);
+        },
+      );
+    });
+
+    test('the library reads the upgraded orientations and layout facings',
+        () async {
+      final schema = await verifier.schemaAt(2);
+      final old = v2.DatabaseAtV2(schema.newConnection());
+      await old.batch((batch) {
+        batch.insertAll(old.drawings, [drawing]);
+        batch.insertAll(old.figures, oldFigures);
+        batch.insertAll(old.sceneryLayouts, [layout]);
+      });
+      await old.close();
+
+      final temp = await Directory.systemTemp.createTemp('drawings_migration');
+      addTearDown(() => temp.delete(recursive: true));
+      final library = DriftDrawingLibrary(
+        DrawingsDatabase(schema.newConnection()),
+        DrawingFiles(() async => Directory('${temp.path}/drawings')),
+      );
+      addTearDown(library.close);
+
+      final figures = await library.figures();
+      expect([for (final f in figures) f.id.value], ['knight', 'dragon']);
+      expect([for (final f in figures) f.orientation],
+          [FigureOrientation.sideRight, FigureOrientation.sideLeft]);
+      expect((await library.layouts()).single.items.single.facing,
+          StageFacing.left);
+
+      // A figure drawn from above is stored and read back.
+      final dragon = await library.updateFigure(const FigureId('dragon'),
+          orientation: FigureOrientation.top(45));
+      expect(dragon.orientation, FigureOrientation.top(45));
+      expect((await library.figure(const FigureId('dragon')))!.orientation,
+          FigureOrientation.top(45));
+
+      await library.deleteDrawing(const DrawingId('d1'));
+      expect(await library.figures(), isEmpty);
     });
   });
 }

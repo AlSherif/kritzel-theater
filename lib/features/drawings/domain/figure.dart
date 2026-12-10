@@ -2,6 +2,7 @@
 
 import 'dart:typed_data';
 
+import 'figure_orientation.dart';
 import 'ids.dart';
 
 /// What the family (later the AI scan) marks a figure as: a suggestion that sorts, pre-selects
@@ -21,9 +22,6 @@ enum SuggestedRole {
   /// (actors and props; background elements stay part of the backdrop).
   bool get isActor => this != scenery;
 }
-
-/// The side a figure looks to, as drawn.
-enum FigureFacing { left, right }
 
 /// Limits for figure data.
 abstract final class FigureLimits {
@@ -94,7 +92,7 @@ final class Figure {
     required this.role,
     String? name,
     bool? speaks,
-    this.facing = FigureFacing.right,
+    this.orientation = FigureOrientation.sideRight,
     required this.box,
     required this.createdAt,
   })  : name = normalizeName(name),
@@ -115,7 +113,8 @@ final class Figure {
   /// [SuggestedRole.actor]; any cast member may still speak.
   final bool speaks;
 
-  final FigureFacing facing;
+  /// How it is drawn: its view and heading (ADR-0012).
+  final FigureOrientation orientation;
 
   /// Where it sits in [drawing], in the drawing's pixels; its sprite and mask have this size.
   final PixelBox box;
@@ -130,7 +129,7 @@ final class Figure {
     SuggestedRole? role,
     String? name,
     bool? speaks,
-    FigureFacing? facing,
+    FigureOrientation? orientation,
   }) {
     final newRole = role ?? this.role;
     final keptSpeaks = this.role == SuggestedRole.actor ? this.speaks : null;
@@ -140,7 +139,7 @@ final class Figure {
       role: newRole,
       name: name ?? this.name,
       speaks: speaks ?? keptSpeaks,
-      facing: facing ?? this.facing,
+      orientation: orientation ?? this.orientation,
       box: box,
       createdAt: createdAt,
     );
@@ -157,7 +156,7 @@ final class FigureDraft {
     required this.role,
     this.name,
     this.speaks,
-    this.facing = FigureFacing.right,
+    this.orientation = FigureOrientation.sideRight,
   });
 
   /// The id of an existing figure of the same drawing to keep, or null for a new figure.
@@ -176,5 +175,5 @@ final class FigureDraft {
   /// Null: the default (a suggested actor speaks).
   final bool? speaks;
 
-  final FigureFacing facing;
+  final FigureOrientation orientation;
 }

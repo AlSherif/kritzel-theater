@@ -84,9 +84,9 @@ void main() {
   group('withChanges', () {
     test('keeps fields that are not given and clears the name with ""', () {
       final fox = figure(SuggestedRole.actor, name: 'Fred');
-      final turned = fox.withChanges(facing: FigureFacing.left);
+      final turned = fox.withChanges(orientation: FigureOrientation.top(90));
       expect(turned.name, 'Fred');
-      expect(turned.facing, FigureFacing.left);
+      expect(turned.orientation, FigureOrientation.top(90));
       expect(turned.role, SuggestedRole.actor);
       expect(turned.box, box);
       expect(fox.withChanges(name: '').name, isNull);

@@ -9,12 +9,12 @@ Figure fig(String id,
         int w = 50,
         required int h,
         SuggestedRole role = SuggestedRole.scenery,
-        FigureFacing facing = FigureFacing.right}) =>
+        FigureOrientation orientation = FigureOrientation.sideRight}) =>
     Figure(
       id: FigureId(id),
       drawing: const DrawingId('d'),
       role: role,
-      facing: facing,
+      orientation: orientation,
       box: PixelBox(x: x, y: y, width: w, height: h),
       createdAt: DateTime.utc(2026),
     );
@@ -32,7 +32,7 @@ void main() {
         (figure: fig('bush', h: 100), drawingHeightPx: 1000),
         (figure: fig('tree', h: 400), drawingHeightPx: 1000),
         (
-          figure: fig('house', h: 300, facing: FigureFacing.left),
+          figure: fig('house', h: 300, orientation: FigureOrientation.sideLeft),
           drawingHeightPx: 1000
         ),
       ]);
@@ -45,7 +45,27 @@ void main() {
       expect(xs.last, lessThanOrEqualTo(0.9));
       // As tall on the stage as on the sheet: 40 % of the stage = 0.4 / 0.35.
       expect(items.first.scale, closeTo(0.4 / 0.35, 1e-9));
-      expect(items[1].facing, FigureFacing.left);
+      expect(items[1].facing, StageFacing.left);
+    });
+
+    test('each item keeps its drawn look: side from the heading, others right',
+        () {
+      final items = autoArrange([
+        (
+          figure: fig('boat', h: 400, orientation: FigureOrientation.top(180)),
+          drawingHeightPx: 1000
+        ),
+        (
+          figure: fig('sun', h: 300, orientation: FigureOrientation.front),
+          drawingHeightPx: 1000
+        ),
+        (
+          figure: fig('dog', h: 200, orientation: FigureOrientation.sideLeft),
+          drawingHeightPx: 1000
+        ),
+      ]);
+      expect([for (final i in items) i.facing],
+          [StageFacing.right, StageFacing.right, StageFacing.left]);
     });
 
     test('sizes compare across drawings by their share of the sheet', () {
@@ -112,14 +132,16 @@ void main() {
           fig('tree', h: 400),
           fig('gone', h: 400, role: SuggestedRole.actor),
           fig('huge',
-              h: 900, role: SuggestedRole.actor, facing: FigureFacing.left),
+              h: 900,
+              role: SuggestedRole.actor,
+              orientation: FigureOrientation.sideLeft),
         ],
         available: (f) => f.id.value != 'gone',
       );
       expect([for (final s in setup) s.figure.value], ['tiny', 'huge']);
       expect(setup[0].scale, LayoutLimits.minScale);
       expect(setup[1].scale, closeTo(1 / 0.35, 1e-9));
-      expect(setup[1].facing, FigureFacing.left);
+      expect(setup[1].facing, StageFacing.left);
       final big = originalSetup(drawing(100, 100), [
         fig('max', h: 100, w: 10, role: SuggestedRole.actor),
       ]);

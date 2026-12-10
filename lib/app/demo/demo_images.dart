@@ -9,8 +9,8 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'demo_art.dart';
 
 /// Images for the sample show: crayon drawings painted in code (`demo_art.dart`), rendered to
-/// PNG on first request and kept for the app's lifetime. Unknown refs give null, so the stage shows
-/// its placeholder.
+/// PNG on first request and kept for the app's lifetime; every figure is drawn from the side,
+/// looking right. Unknown refs give null, so the stage shows its placeholder.
 class DemoImages implements TheaterImages {
   const DemoImages();
 
@@ -38,16 +38,17 @@ class DemoImages implements TheaterImages {
   static final Map<String, Uint8List> _cache = {};
 
   @override
-  Future<Uint8List?> figure(FigureRef figure) async {
+  Future<FigureImage?> figure(FigureRef figure) async {
     final subject = _figures[figure.id];
     if (subject == null) return null;
     final (paint, aspectRatio) = subject;
-    return _cached(
+    final png = await _cached(
         'figure:${figure.id}',
         () => renderPng(
             paint,
             ui.Size((figureHeight * aspectRatio).roundToDouble(),
                 figureHeight.toDouble())));
+    return FigureImage(png);
   }
 
   @override
