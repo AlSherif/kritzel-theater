@@ -167,3 +167,6 @@ branch and PR, `gh run download` of its artifacts; **VCS and remote:** branch `f
 PR to `main`, CI status reads, merge with a merge commit after green `checks` and `platform`, local branch deletion,
 `main` pull, prune, creating the next plan's local branch for the close-out; **judgement** as in the batch pipeline.
 No force push, no push to `main`, no repo settings. Blocking questions: none.
+
+## Review
+Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-0011 to ADR-0014 included).

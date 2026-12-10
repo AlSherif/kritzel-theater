@@ -142,3 +142,6 @@ Edits to the paths in T1–T4, adjacent tests and generated files; the checks ab
 approval): **no dependency changes**; **external runs** and **VCS and remote** as in [speaker-cues](speaker-cues.md)
 for branch `feat/local-metadata`, plus the local close-out branch `docs/close-m2.5-batch`; **judgement** as in the
 CLAUDE.md batch pipeline. No force push, no push to `main`, no repo settings. Blocking questions: none.
+
+## Review
+Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-0011 to ADR-0014 included).
