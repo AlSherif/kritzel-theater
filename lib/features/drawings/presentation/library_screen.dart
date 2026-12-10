@@ -11,6 +11,7 @@ import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
 import '../domain/ids.dart';
+import '../domain/metadata.dart';
 import '../domain/saved_backdrop.dart';
 import '../domain/stage_layout.dart';
 import '../domain/tags.dart';
@@ -447,6 +448,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   /// The figure's sheet: name and tags (no parent gate: organising).
   Future<void> _figureSheet(
       BuildContext context, Figure figure, _Contents contents) async {
+    // Read once, not at every rebuild of the sheet (the keyboard resizes it).
+    // A failed read only means no swatches.
+    final metadata = _library
+        .figureMetadata(figure.id)
+        .then<FigureMetadata?>((m) => m, onError: (Object _) => null);
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -467,6 +473,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             },
             onTags: (tags) async =>
                 (await _library.setFigureTags(figure.id, tags)).tags,
+            metadata: metadata,
           ),
         ),
       ),

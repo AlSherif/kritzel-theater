@@ -27,6 +27,14 @@ export 'domain/figure_orientation.dart'
 export 'domain/ids.dart'
     show BackdropId, BackdropItemId, DrawingId, FigureId, newRandomId;
 export 'domain/mask.dart' show Candidate, Mask;
+export 'domain/metadata.dart'
+    show
+        ColourShare,
+        ColourWord,
+        DrawingMetadata,
+        FigureMetadata,
+        MeasuredDrawing,
+        MeasuredLook;
 export 'domain/stage_layout.dart'
     show
         DrawingStageBackdrop,
