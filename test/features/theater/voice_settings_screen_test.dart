@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/theater/data/stage_preferences.dart';
@@ -294,6 +296,32 @@ void main() {
       }
     }
 
+    testWidgets('the stage section does not wait for the voice list',
+        (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: VoiceSettingsScreen(
+          catalog: _SilentCatalog(),
+          preferences: VoicePreferences(),
+          preview: preview,
+          livePreview: false,
+        ),
+      ));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byKey(const ValueKey('cue-glow')), findsOneWidget);
+      expect(find.byKey(const ValueKey('voiceSettingsList')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('cue-hop')));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(await StagePreferences().cueStyle(), SpeakerCueStyle.hop);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('shows the saved stage choices', (tester) async {
       SharedPreferences.setMockInitialValues(
           {'theater.cue': 'hop', 'theater.caption': 'bubble'});
@@ -410,4 +438,10 @@ class _SavedVoiceRecorder implements VoiceSource {
 
   @override
   Future<void> stop() async {}
+}
+
+/// A device whose text-to-speech never answers the voice list.
+class _SilentCatalog implements VoiceCatalog {
+  @override
+  Future<List<VoiceOption>> voices() => Completer<List<VoiceOption>>().future;
 }

@@ -46,6 +46,9 @@ class _StagePreviewState extends State<StagePreview> {
   TheaterGame? _game;
   var _disposed = false;
 
+  /// The figures' names as the game was built with them (the placeholder labels).
+  var _names = ('', '');
+
   final _scene = Scene(
     id: 'preview',
     transition: const Cut(),
@@ -56,6 +59,7 @@ class _StagePreviewState extends State<StagePreview> {
   );
 
   TheaterGame _gameFor(AppLocalizations l10n) => _game ??= () {
+        _names = (l10n.stagePreviewFirstName, l10n.stagePreviewSecondName);
         final game = TheaterGame(
           cast: [
             CastMember(
@@ -84,11 +88,11 @@ class _StagePreviewState extends State<StagePreview> {
       final l10n = AppLocalizations.of(context);
       game.showCaption(first
           ? Caption(
-              speakerName: l10n.stagePreviewFirstName,
+              speakerName: _names.$1,
               text: l10n.stagePreviewFirstLine,
               role: _first)
           : Caption(
-              speakerName: l10n.stagePreviewSecondName,
+              speakerName: _names.$2,
               text: l10n.stagePreviewSecondLine,
               role: _second));
       await game.wait(_lineTime);

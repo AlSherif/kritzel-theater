@@ -79,6 +79,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
   var _tempo = Tempo.normal;
   var _cueStyle = StagePreferences.defaultCueStyle;
   var _captionStyle = StagePreferences.defaultCaptionStyle;
+  var _stageLoaded = false;
 
   /// The last save, so a preview waits until the choice it should speak with is stored.
   Future<void> _saving = Future.value();
@@ -90,10 +91,17 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
   }
 
   Future<void> _load() async {
-    final voices = await _catalog.voices();
-    final tempo = await _preferences.tempo();
+    // The stage choices first: they don't wait for the device's voice list.
     final cueStyle = await _stagePreferences.cueStyle();
     final captionStyle = await _stagePreferences.captionStyle();
+    if (!mounted) return;
+    setState(() {
+      _cueStyle = cueStyle;
+      _captionStyle = captionStyle;
+      _stageLoaded = true;
+    });
+    final voices = await _catalog.voices();
+    final tempo = await _preferences.tempo();
     final preferred = {
       for (final (code, tag) in _languages)
         code: await _preferences.voiceFor(tag),
@@ -102,8 +110,6 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
     setState(() {
       _voices = voices;
       _tempo = tempo;
-      _cueStyle = cueStyle;
-      _captionStyle = captionStyle;
       _preferred.addAll(preferred);
     });
   }
@@ -169,11 +175,11 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.theaterSettings)),
       body: SafeArea(
-        child: voices == null
+        child: !_stageLoaded
             ? const Center(child: CircularProgressIndicator())
             // A column, not a lazy list: a few dozen voices at most.
             : SingleChildScrollView(
-                key: const ValueKey('voiceSettingsList'),
+                key: const ValueKey('theaterSettingsList'),
                 padding: const EdgeInsets.all(16),
                 child: Center(
                   child: ConstrainedBox(
@@ -181,6 +187,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        // The stage part doesn't wait for the device's voice list.
                         _StageSection(
                           cueStyle: _cueStyle,
                           captionStyle: _captionStyle,
@@ -189,24 +196,37 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                           onCaption: _chooseCaption,
                         ),
                         const SizedBox(height: 24),
-                        Text(l10n.voiceSettings,
-                            style: Theme.of(context).textTheme.headlineSmall),
-                        const SizedBox(height: 12),
-                        _TempoChoice(tempo: _tempo, onChanged: _chooseTempo),
-                        const SizedBox(height: 12),
-                        const _PremiumHint(),
-                        for (final (code, tag) in languages) ...[
-                          const SizedBox(height: 16),
-                          _LanguageVoices(
-                            code: code,
-                            tag: tag,
-                            voices: localVoicesFor(voices, tag),
-                            automatic: chooseVoice(voices, tag),
-                            preferredId: _preferred[code],
-                            onChanged: (id) => _chooseVoice(code, tag, id),
-                            onPreview: () => _speakPreview(code, tag),
+                        if (voices == null)
+                          const Center(child: CircularProgressIndicator())
+                        else
+                          Column(
+                            key: const ValueKey('voiceSettingsList'),
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(l10n.voiceSettings,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineSmall),
+                              const SizedBox(height: 12),
+                              _TempoChoice(
+                                  tempo: _tempo, onChanged: _chooseTempo),
+                              const SizedBox(height: 12),
+                              const _PremiumHint(),
+                              for (final (code, tag) in languages) ...[
+                                const SizedBox(height: 16),
+                                _LanguageVoices(
+                                  code: code,
+                                  tag: tag,
+                                  voices: localVoicesFor(voices, tag),
+                                  automatic: chooseVoice(voices, tag),
+                                  preferredId: _preferred[code],
+                                  onChanged: (id) =>
+                                      _chooseVoice(code, tag, id),
+                                  onPreview: () => _speakPreview(code, tag),
+                                ),
+                              ],
+                            ],
                           ),
-                        ],
                       ],
                     ),
                   ),
