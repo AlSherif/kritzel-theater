@@ -82,6 +82,18 @@ element** (scenery for backdrops). Where a kind is a judgement call, both are ac
   build two different rooms from subsets of the furniture.
 - **Acceptable:** touching furniture pieces come out as one element (the composer still works with groups).
 
+## Ground truth: expected.json
+`expected.json` holds per photo, written by the refinement plan (`docs/plans/segmentation-refinement.md`) from the
+straightened sheets and **to be confirmed by the owner**:
+- `quarterTurns`: counter-clockwise quarter turns that stand the drawing upright (1 for the sideways photos);
+- `fullFrame`: the sheet fills the frame, so the 3 % inset fallback is the expected crop;
+- `corners`: the four paper corners in normalized photo coordinates (0..1; top left, top right, bottom right, bottom
+  left of the photo as stored), where the sheet's edge meets the photo border if a corner lies outside the photo;
+- `actors`: per listed actor a `name`, an approximate `box` `[x0, y0, x1, y1]` and one `seed` point `[x, y]` inside
+  the figure, both normalized (0..1) to the straightened, upright sheet, so small crop differences don't matter.
+
+`test/support/real_photos.dart` loads it and computes the criteria below.
+
 ## How the tests use these files
 - **In the M2 batch (automatic):** the capture and segmentation code runs on every file without errors and within
   its time bound; candidate counts stay in a plausible range (at least the number of actors listed above, at most

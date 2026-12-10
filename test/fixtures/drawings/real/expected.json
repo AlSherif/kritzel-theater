@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "description": "Ground truth for the real photos, see README.md (section 'Ground truth: expected.json'). Corners: normalized photo coordinates (top left, top right, bottom right, bottom left of the photo as stored). Boxes [x0, y0, x1, y1] and seeds [x, y]: normalized to the straightened sheet after quarterTurns counter-clockwise turns.",
+  "photos": {
+    "family-on-meadow-sideways": {
+      "quarterTurns": 1,
+      "fullFrame": true,
+      "corners": [[0, 0], [1, 0], [1, 1], [0, 1]],
+      "actors": [
+        {"name": "tallest person", "box": [0.06, 0.16, 0.21, 0.59], "seed": [0.12, 0.38]},
+        {"name": "person in blue", "box": [0.23, 0.15, 0.38, 0.53], "seed": [0.28, 0.35]},
+        {"name": "middle person", "box": [0.40, 0.15, 0.545, 0.51], "seed": [0.47, 0.37]},
+        {"name": "second smallest", "box": [0.56, 0.24, 0.655, 0.49], "seed": [0.61, 0.40]},
+        {"name": "smallest", "box": [0.66, 0.28, 0.755, 0.505], "seed": [0.70, 0.42]}
+      ]
+    },
+    "cat-by-tree-sideways": {
+      "quarterTurns": 1,
+      "fullFrame": true,
+      "corners": [[0, 0], [1, 0], [1, 1], [0, 1]],
+      "actors": [
+        {"name": "cat", "box": [0.59, 0.225, 0.815, 0.62], "seed": [0.68, 0.38]}
+      ]
+    },
+    "painted-owl-on-branch": {
+      "quarterTurns": 0,
+      "fullFrame": false,
+      "corners": [[0.01, 0.01], [1, 0.01], [0.962, 0.99], [0.01, 1]],
+      "actors": [
+        {"name": "owl", "box": [0.03, 0.05, 0.955, 0.92], "seed": [0.45, 0.60]}
+      ]
+    },
+    "pencil-princesses-sideways": {
+      "quarterTurns": 1,
+      "fullFrame": false,
+      "corners": [[0, 0], [1, 0.049], [0.96, 0.97], [0, 1]],
+      "actors": [
+        {"name": "princess left", "box": [0.03, 0.50, 0.19, 0.97], "seed": [0.08, 0.62]},
+        {"name": "princess with star", "box": [0.155, 0.44, 0.37, 0.97], "seed": [0.28, 0.66]},
+        {"name": "child", "box": [0.38, 0.69, 0.46, 0.96], "seed": [0.43, 0.77]},
+        {"name": "large princess", "box": [0.455, 0.25, 0.745, 1.0], "seed": [0.60, 0.42]},
+        {"name": "princess with glasses", "box": [0.70, 0.16, 1.0, 0.97], "seed": [0.80, 0.33]}
+      ]
+    },
+    "animals-in-enclosures": {
+      "quarterTurns": 0,
+      "fullFrame": false,
+      "corners": [[0, 0], [1, 0.052], [1, 0.985], [0, 1]],
+      "actors": [
+        {"name": "bunny", "box": [0.205, 0.245, 0.30, 0.355], "seed": [0.25, 0.31]},
+        {"name": "frog", "box": [0.34, 0.255, 0.435, 0.44], "seed": [0.385, 0.31]},
+        {"name": "owl", "box": [0.495, 0.235, 0.625, 0.45], "seed": [0.535, 0.30]},
+        {"name": "red bird left", "box": [0.74, 0.46, 0.80, 0.59], "seed": [0.77, 0.52]},
+        {"name": "red bird right", "box": [0.865, 0.47, 0.91, 0.60], "seed": [0.887, 0.53]}
+      ]
+    },
+    "girl-in-her-room": {
+      "quarterTurns": 0,
+      "fullFrame": true,
+      "corners": [[0, 0], [1, 0], [1, 1], [0, 1]],
+      "actors": [
+        {"name": "girl", "box": [0.45, 0.375, 0.61, 0.635], "seed": [0.52, 0.55]}
+      ]
+    }
+  }
+}
