@@ -17,7 +17,9 @@ vision LLM → generate a short story script from a prompt or the user's own lin
   Follow-up work found along the way goes into `TASKS.md` under the right milestone.
 - The global "push before ending a session" rule applies only once a git repo with a remote exists (see `TASKS.md`, M0).
   Never create or publish the GitHub repo without the owner's go-ahead (visibility still open).
-- **Commits: Conventional Commits**, in English: `type(scope): description`. No `Co-Authored-By` trailer (owner, 2026-12-08: the CLA check maps it to an unsigned GitHub user).
+- **Commits: Conventional Commits**, in English: `type(scope): description`. No `Co-Authored-By` trailer (owner,
+  2026-12-08: the CLA check maps it to an unsigned GitHub user), no `Claude-Session` line, and no "Generated with
+  Claude Code" line in PR descriptions (owner, 2026-12-10).
   - Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build`; breaking change with `!` / `BREAKING CHANGE:`.
   - Scopes: one per top-level module as named in "Project specifics", plus `docs`, `ci`, `deps`; no scope for repo-wide changes.
   - One concern per commit. Not enforced yet; with outside PRs: squash merge + PR title check in CI.
@@ -43,7 +45,11 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Batches:** no batch is in progress. The M2 batch (approved 2026-12-08: demo-drawings → drawing-library →
+- **Batches:** current batch **M2.5 "Figure model & library"** (approved by the owner 2026-12-10, revision 1 of each plan),
+  in order: `docs/plans/speaker-cues.md` → `review-removed-parts.md` → `segmentation-refinement.md` →
+  `figure-roles.md` → `figure-orientation.md` → `saved-backdrops.md` → `tags-and-library-views.md` →
+  `local-metadata.md`; the last closes on a local `docs/close-m2.5-batch` branch. The M2 batch (approved 2026-12-08:
+  demo-drawings → drawing-library →
   theater-hardening → drawing-capture → voice-quality → figure-segmentation → figure-review → backdrops-and-preview)
   is done, merged as PRs #9, #11, #12, #13, #18, #21, #22 and #23; the M1 batch (platform-ci → timeline-runner →
   flame-player → player-scenery) is done, merged as PRs #3–#6. **To resume after an interruption:** the first plan in the current batch whose

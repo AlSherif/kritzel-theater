@@ -1,0 +1,84 @@
+---
+type: Plan
+title: "Review: removed parts become figures, plus review fixes (unsaved changes, smooth edges, repaint)"
+description: Pixels erased or lassoed away from a figure in the review become figures of their own above a minimum size instead of being thrown away; leaving the review with unsaved changes asks first; saved sprite edges are smoothed instead of stepping; the review canvas stops repainting every outline on every rebuild.
+tags: [plan, drawings, review, mask-editing, m2.5]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T10:00:00Z }
+contract_version: 3
+plan_id: review-removed-parts
+revision: 1
+mode: compact
+baseline: df69b84
+---
+# Review: removed parts become figures, plus review fixes
+
+Ticket: none. TASKS.md, M2.5: "Review: a part erased or cut away from a figure becomes a figure of its own"; with the
+M2 follow-ups that touch the same code: "Review: leaving with unsaved changes asks first", "Review: masks are edited at
+≤ 1024 px and scaled up nearest-neighbour on save … smooth the edge", "Review canvas repaints every outline on every
+rebuild". Batch plan 2 of 8. Mode **compact**: changes inside the review of `drawings` (domain rules, controller,
+save path); no persisted format, interface or dependency changes.
+
+## Change
+**Goal.** Owner, 2026-12-09 (FIRST_DRAFT.md, "Owner feedback, part 2"): erasing or cutting a part away should not
+throw the pixels away; the part becomes a figure (so it can be merged with other parts, e.g. into a background
+element); small specks are still dropped.
+
+**Rules (binding, `lib/features/drawings/domain/review.dart`, `mask_ops.dart`):**
+- *Erase* (`ReviewSession.brush(add: false)`) and *Lasso −* (`lasso(add: false)`): the removed pixels (`old mask
+  minus new mask`) fall into 8-connected components (`MaskOps.components`); each component with at least
+  `minKeptPartShare = 0.002` of the working image area (the segmenter's minimum component share, `_minComponentShare`
+  in `opencv_segmenter.dart`) becomes a new `ReviewFigure.suggested` (pre-sorted like any new figure), added after
+  the edited figure. Smaller components are dropped. The edit and its new figures are one undo step. The edited
+  figure stays selected; the hint line says how many parts were kept ("1 removed part kept as a new figure" /
+  "2 removed parts …", localized). Erasing a figure away entirely keeps today's rule (the figure is deleted), and
+  its removed pixels are not kept (that is a delete, not a cut).
+- *Cut* already keeps every part as a figure (parts below 1 % of the figure merge back); unchanged. *Remove* stays a
+  delete.
+- The removed pixels of a brush stroke are what the stroke covered inside the figure, so a long erase across a
+  scribble may give one thin figure: that is intended (the family deletes or merges it).
+
+**Unsaved changes:** `ReviewSession` gets `isDirty` (the history index differs from the index at load or last save;
+`markSaved()` after a successful save). Back, the app-bar close and system back (`PopScope` in `review_screen.dart`)
+ask when dirty: "Save", "Discard", "Cancel" (big buttons, localized). "Next" already saves.
+
+**Smooth sprite edges on save (`lib/features/drawings/data/opencv_figure_cutter.dart`, `cutOutSync` and
+`maskToDrawing` or a sibling):** the working mask is scaled to the drawing's size with linear interpolation and
+thresholded at 128 (a smooth binary contour instead of 2 px steps); the stored mask PNG stays binary; the sprite's
+alpha is that mask blurred with a Gaussian of σ = 0.7 px (a 1–2 px soft edge). `readMaskSync` already thresholds a
+sprite's alpha at 128, so reloading is unchanged.
+
+**Repaint:** `_FiguresPainter.shouldRepaint` in `review_canvas.dart` compares `selected` with `setEquals` (and
+`figures` by identity, as today), so a rebuild without changes doesn't repaint every outline.
+
+**Files:** `lib/features/drawings/domain/review.dart`, `mask_ops.dart` (if a helper is needed),
+`lib/features/drawings/presentation/review_controller.dart`, `review_screen.dart`, `review_canvas.dart`,
+`lib/features/drawings/data/opencv_figure_cutter.dart`, `lib/core/l10n/app_en.arb` + `app_de.arb`; tests in
+`test/features/drawings/review_session_test.dart`, `review_screen_test.dart`, `opencv_figure_cutter_test.dart`,
+`mask_ops_test.dart`; `integration_test/review_test.dart` (one erase that keeps a part, then a merge); docs
+`docs/modules/drawings.md` ("Reviewing figures": tools and save), `docs/log.md`, `TASKS.md` (tick the M2.5 line and
+the three M2 follow-ups).
+
+## Check
+- Unit: erase across a figure's thin neck keeps the cut-off part as a new figure, a speck-sized erase keeps none, a
+  lasso − keeps its area as a figure, one undo restores the original figure and removes the new ones, erasing a figure
+  away keeps nothing; `isDirty` after an edit, clean after undo back to the start and after `markSaved`.
+- Cutter: a working mask with a diagonal edge, scaled 2×, has no 2-pixel stair steps (the contour's run lengths
+  alternate 1/1 instead of 2/2) and the sprite alpha has values strictly between 0 and 255 only on the edge band.
+- Widget (phone and tablet, portrait and landscape): back with changes shows the dialog; "Discard" closes, "Cancel"
+  stays, "Save" saves and closes; back without changes closes at once; the kept-parts hint appears.
+- Local gates (CLAUDE.md "Build & test"); CI `checks` and `platform` (Android phone + tablet on the PR; iOS in the
+  next nightly, reported as pending).
+
+## Delivery
+Branch `feat/review-removed-parts` (prepared by the previous close-out). CLAUDE.md batch pipeline: gates,
+`/code-review` medium, push, PR, `checks` and `platform` green, merge commit, close-out onto
+`feat/segmentation-refinement`.
+
+## Authority
+Edits to the files above and adjacent tests and generated l10n; the checks above. Agreed extensions (owner batch
+approval): **no dependency changes**; **external runs** and **VCS and remote** as in [speaker-cues](speaker-cues.md)
+for branch `feat/review-removed-parts`; **judgement** as in the CLAUDE.md batch pipeline. No force push, no push to
+`main`, no repo settings. Blocking questions: none.
+
+## Review
+Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-0011 to ADR-0014 included).

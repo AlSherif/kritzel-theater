@@ -1,14 +1,14 @@
 ---
 type: Decision
-title: "ADR-0010: Lines play as audio clips with a known duration (proposed)"
-description: Proposed - the theater plays a line from an audio clip (bytes or file plus duration) when one exists, through a clip port next to TheaterImages and one audio playback adapter, and speaks it with text-to-speech otherwise; recorded lines (M4) and a later own neural voice use the same path.
-tags: [adr, theater, voice, audio, recorded-lines, proposed]
+title: "ADR-0010: Lines play as audio clips with a known duration"
+description: Accepted - the theater plays a line from an audio clip (bytes or file plus duration) when one exists, through a clip port next to TheaterImages and one audio playback adapter, and speaks it with text-to-speech otherwise; recorded lines (M4) and a later own neural voice use the same path.
+tags: [adr, theater, voice, audio, recorded-lines, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T01:30:00Z }
 ---
 
 # ADR-0010: Lines play as audio clips with a known duration
-Status: **proposed** (from the evaluation [neural-voice](../../evaluations/neural-voice.md), 2026-12-10; the owner
-decides, and the M4 ADR on recorded lines and audio items builds on it or replaces it).
+Status: **accepted** by the owner on 2026-12-10 (from the evaluation [neural-voice](../../evaluations/neural-voice.md));
+the M4 ADR on recorded lines and audio items builds on it.
 
 ## Context
 The theater speaks every line through the `VoiceSource` port; the `flutter_tts` adapter completes a line when the
@@ -26,7 +26,7 @@ whose length is known before it plays.
 3. **Everything as clips**, TTS included (render system TTS to a file first): uniform, but the platform file
    synthesis is less reliable than speaking, and system voices would no longer stream.
 
-## Decision (proposed)
+## Decision
 Option 2. A clip is bytes or a file reference, a format (AAC/m4a or PCM/WAV) and a duration. The runner uses the
 duration as the line's length (caption, animation, timeout) and the playback end as the normal completion. The
 provider of clips is the module that owns them (per the M4 audio-items ADR); the theater only reads through the port,
