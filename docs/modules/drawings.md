@@ -31,7 +31,8 @@ a prop or background element clears the flag (suggesting one as an actor lets it
 **Tags** are the family's own words for organising figures and saved backdrops ("knights", "Oma's visit"), kept
 apart from descriptive metadata (M3) and never sent anywhere. Rules (domain, `tags.dart`): a tag is trimmed, inner
 whitespace collapsed to one space, cut to 30 code points, an empty one dropped; an item's tags are unique
-case-insensitively (the first spelling wins), at most 20 (the first ones), and read back sorted case-insensitively.
+case-insensitively (the first spelling wins), at most 20 (the first ones), and read back sorted alphabetically
+(case-insensitive, a letter with a diacritic next to its base letter: Äpfel before Oma).
 Across items, tags that differ only by case count as one (`allTags`, the view by tag), named by the spelling that sorts
 first. `setFigureTags` / `setBackdropTags` replace an item's tags (an unknown id throws); a backdrop's tags are not
 part of its recipe (`updatedAt` and the flat image stay), an edit keeps them and a copy starts without. Deleting an item
@@ -339,7 +340,9 @@ its whole-drawing tile and the backdrops based on it, and paper backdrops follow
 section per tag (alphabetical, case-insensitive), an item under every tag it has, "No tag" last; the Backdrops tab
 lists only saved backdrops there (whole drawings carry no tags). Sections are headed grids (two columns on a phone in
 portrait, more by width). The tag editor (`TagEditor`) shows the tags as big chips with ✕, an "Add tag" field and the
-library's tags as suggestion chips (most used first, filtered by what is typed); every change is written at once.
+library's tags as suggestion chips (most used first, filtered by what is typed); every change is written at once
+(only the newest write's result is shown; a failed write shows the stored tags again), and a tag typed but not added
+is kept when the sheet closes, like a typed name.
 Editing names and tags needs no parent gate (organising). A view by story comes with the M4 story store. Deleting a drawing, a figure or a backdrop is behind the
 parent gate (`confirmByParent` in `lib/core`: hold a button for 2 s). Plans
 [backdrops-and-preview](../plans/backdrops-and-preview.md), [saved-backdrops](../plans/saved-backdrops.md), [tags-and-library-views](../plans/tags-and-library-views.md).

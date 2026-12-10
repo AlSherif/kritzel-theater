@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
@@ -32,6 +33,13 @@ class TagEditor extends StatefulWidget {
 
 class _TagEditorState extends State<TagEditor> {
   late List<String> _tags = widget.tags;
+
+  /// The tags as last stored (shown again if a write fails).
+  late List<String> _stored = widget.tags;
+
+  /// Counts writes, so only the newest one's result is shown.
+  var _writes = 0;
+
   final _controller = TextEditingController();
   final _focus = FocusNode();
 
@@ -43,6 +51,12 @@ class _TagEditorState extends State<TagEditor> {
 
   @override
   void dispose() {
+    // Closing keeps a typed tag, like a typed name.
+    if (normalizeTag(_controller.text) != null && !_full) {
+      widget.onChanged(normalizeTags([..._tags, _controller.text])).catchError(
+          (Object _) => const <String>[],
+          test: (error) => error is ArgumentError);
+    }
     _controller.dispose();
     _focus.dispose();
     super.dispose();
@@ -51,10 +65,16 @@ class _TagEditorState extends State<TagEditor> {
   bool get _full => _tags.length >= TagLimits.maxPerItem;
 
   Future<void> _write(List<String> tags) async {
-    // Shown at once, so a quick second change builds on this one.
+    // Shown at once, so a quick second change builds on this one; an older write's result
+    // never replaces a newer change.
+    final write = ++_writes;
     setState(() => _tags = normalizeTags(tags));
-    final stored = await widget.onChanged(_tags);
-    if (mounted) setState(() => _tags = stored);
+    try {
+      _stored = await widget.onChanged(_tags);
+    } on ArgumentError {
+      // The item is gone (deleted elsewhere): show what was stored.
+    }
+    if (mounted && write == _writes) setState(() => _tags = _stored);
   }
 
   Future<void> _add(String text) async {
@@ -117,13 +137,13 @@ class _TagEditorState extends State<TagEditor> {
                 controller: _controller,
                 focusNode: _focus,
                 enabled: !_full,
-                maxLength: TagLimits.maxLength,
+                // Counted in code points, like the domain cuts.
+                inputFormatters: const [_CodePointLimit(TagLimits.maxLength)],
                 textInputAction: TextInputAction.done,
                 decoration: InputDecoration(
                   labelText: l10n.tagAddHint,
                   helperText:
                       _full ? l10n.tagsLimit(TagLimits.maxPerItem) : null,
-                  counterText: '',
                   prefixIcon: const Icon(Icons.sell_outlined),
                 ),
                 onSubmitted: (text) async {
@@ -167,4 +187,19 @@ class _TagEditorState extends State<TagEditor> {
       ],
     );
   }
+}
+
+/// Rejects an edit that makes the text longer than [max] Unicode code points.
+class _CodePointLimit extends TextInputFormatter {
+  const _CodePointLimit(this.max);
+
+  final int max;
+
+  @override
+  TextEditingValue formatEditUpdate(
+          TextEditingValue oldValue, TextEditingValue newValue) =>
+      newValue.text.runes.length <= max ||
+              newValue.text.runes.length <= oldValue.text.runes.length
+          ? newValue
+          : oldValue;
 }

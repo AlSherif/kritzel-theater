@@ -24,10 +24,32 @@ String? normalizeTag(String tag) {
 /// The key two tags are the same by: tags differ only by case are one tag.
 String tagKey(String tag) => tag.toLowerCase();
 
-/// Orders tags case-insensitively (ties by their exact spelling, so the order is stable).
+/// Orders tags alphabetically: case-insensitively, a letter with a diacritic next to its base
+/// letter (Ä with A, ß as ss), ties by their exact spelling, so the order is stable.
 int compareTags(String a, String b) {
+  final folded = _sortKey(a).compareTo(_sortKey(b));
+  if (folded != 0) return folded;
   final byKey = tagKey(a).compareTo(tagKey(b));
   return byKey != 0 ? byKey : a.compareTo(b);
+}
+
+const _folds = {
+  'ä': 'a', 'à': 'a', 'á': 'a', 'â': 'a', 'å': 'a', 'ã': 'a', 'æ': 'ae', //
+  'ç': 'c', 'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'í': 'i', 'ì': 'i',
+  'î': 'i', 'ï': 'i', 'ñ': 'n', 'ö': 'o', 'ó': 'o', 'ò': 'o', 'ô': 'o',
+  'õ': 'o', 'ø': 'o', 'œ': 'oe', 'ß': 'ss', 'ü': 'u', 'ú': 'u', 'ù': 'u',
+  'û': 'u', 'ý': 'y', 'ÿ': 'y',
+};
+
+/// [tag] lowercased with common Latin diacritics folded to their base letters, for sorting.
+String _sortKey(String tag) {
+  final lower = tagKey(tag);
+  final buffer = StringBuffer();
+  for (final rune in lower.runes) {
+    final char = String.fromCharCode(rune);
+    buffer.write(_folds[char] ?? char);
+  }
+  return buffer.toString();
 }
 
 /// The tags of one item as stored: each normalized ([normalizeTag]), empty ones dropped,
