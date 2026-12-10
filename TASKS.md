@@ -109,7 +109,7 @@ Details and reasons: FIRST_DRAFT.md, "Owner feedback after the M2 batch" and "Ow
 - [x] Backdrops as saved items: from a drawing with per-figure keep/remove; from an existing backdrop plus more figures → a new backdrop; saved and marked as backdrops, recipe kept for editing plus a flattened image; hooks for live parts (owner, 2026-12-10) — [plan](docs/plans/saved-backdrops.md) (ADR-0013)
 - [x] User tags on figures and backdrops; library views by drawing and by tag (by story comes with the M4 story store) — [plan](docs/plans/tags-and-library-views.md)
 - [x] Local metadata: colours, brightness, size per figure and drawing (OpenCV), stored next to the descriptive metadata the AI scan adds in M3 — [plan](docs/plans/local-metadata.md) (ADR-0014)
-- [ ] Native crash (SIGSEGV in a DartWorker isolate) once during scan/cut-out in `stage_preview_test` on the Android phone emulator (Platform run 48569669104, attempt 1; passed on rerun): find the cause in the OpenCV/FFI path (Mat lifetimes and finalizers across isolates, buffers freed while native code still reads them), add a stress test if possible
+- [ ] Native crash (SIGSEGV in a DartWorker isolate) once during scan/cut-out in `stage_preview_test` on the Android phone emulator (Platform run 48569669104, attempt 1; passed on rerun): find the cause in the OpenCV/FFI path (Mat lifetimes and finalizers across isolates, buffers freed while native code still reads them), add a stress test if possible; lead (code review of local-metadata): `_spritePng` and `softAlpha` leave temporary OpenCV Mats to Dart's garbage collector instead of disposing them in `finally`
 
 ## M3 OpenRouter + AI scan
 - [ ] Connect OpenRouter (OAuth PKCE, paste-a-key fallback, secure storage)
