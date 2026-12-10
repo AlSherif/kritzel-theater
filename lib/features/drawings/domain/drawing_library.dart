@@ -8,6 +8,7 @@ import 'figure_orientation.dart';
 import 'ids.dart';
 import 'saved_backdrop.dart';
 import 'scenery_layout.dart';
+import 'tags.dart';
 
 /// The family's library: drawings, the figures cut out of them and saved backdrops, kept on the
 /// device. Implemented in `data/` (drift database plus files); screens and tests reach it through
@@ -75,7 +76,7 @@ abstract interface class DrawingLibrary {
       bool? speaks,
       FigureOrientation? orientation});
 
-  /// Deletes the figure and its files and removes it from every backdrop's items (flat images
+  /// Deletes the figure, its tags and its files and removes it from every backdrop's items (flat images
   /// stay as they are: a snapshot); deleting an actor
   /// ([SuggestedRole.isActor]) also deletes its drawing's actor-free versions. Unknown ids are
   /// ignored.
@@ -112,8 +113,22 @@ abstract interface class DrawingLibrary {
   Future<Drawing?> storeFlatImage(BackdropId id, Uint8List jpeg,
       {required DateTime recipeOf});
 
-  /// Deletes the backdrop and its flat image. Unknown ids are ignored.
+  /// Deletes the backdrop, its tags and its flat image. Unknown ids are ignored.
   Future<void> deleteBackdrop(BackdropId id);
+
+  // Tags: the family's words for organising, never sent anywhere.
+
+  /// Replaces the tags of figure [id] with [tags] (normalized, [normalizeTags]). Throws an
+  /// [ArgumentError] for an unknown id.
+  Future<Figure> setFigureTags(FigureId id, List<String> tags);
+
+  /// Replaces the tags of backdrop [id] with [tags] (normalized, [normalizeTags]); its recipe,
+  /// [SavedBackdrop.updatedAt] and flat image stay. Throws an [ArgumentError] for an unknown id.
+  Future<SavedBackdrop> setBackdropTags(BackdropId id, List<String> tags);
+
+  /// Every tag in use on figures and saved backdrops, with how many items carry it
+  /// ([countTags]): for suggestions.
+  Future<List<TagCount>> allTags();
 
   // Everything.
 

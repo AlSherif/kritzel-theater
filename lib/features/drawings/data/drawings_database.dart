@@ -74,15 +74,38 @@ class Backdrops extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// The family's tags on figures (schema v5), normalized by the domain (`tags.dart`): unique per
+/// figure case-insensitively, so the primary key only guards against exact duplicates.
+@DataClassName('FigureTagRow')
+class FigureTags extends Table {
+  TextColumn get figureId =>
+      text().references(Figures, #id, onDelete: KeyAction.cascade)();
+  TextColumn get tag => text()();
+
+  @override
+  Set<Column> get primaryKey => {figureId, tag};
+}
+
+/// The family's tags on saved backdrops (schema v5), like [FigureTags].
+@DataClassName('BackdropTagRow')
+class BackdropTags extends Table {
+  TextColumn get backdropId =>
+      text().references(Backdrops, #id, onDelete: KeyAction.cascade)();
+  TextColumn get tag => text()();
+
+  @override
+  Set<Column> get primaryKey => {backdropId, tag};
+}
+
 /// `drawings.sqlite`, owned by the drawings module (ADR-0004).
-@DriftDatabase(tables: [Drawings, Figures, Backdrops])
+@DriftDatabase(tables: [Drawings, Figures, Backdrops, FigureTags, BackdropTags])
 class DrawingsDatabase extends _$DrawingsDatabase {
   DrawingsDatabase(super.executor);
 
   /// Raise it with a new step in [migration], then run `dart run drift_dev make-migrations`
   /// (schema dump in `drift_schemas/drawings/`, helpers for the migration test).
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -147,6 +170,11 @@ class DrawingsDatabase extends _$DrawingsDatabase {
         );
       }
       await m.deleteTable('scenery_layouts');
+    },
+    // v5: the family's tags on figures and saved backdrops, in a join table per item type.
+    from4To5: (m, schema) async {
+      await m.createTable(schema.figureTags);
+      await m.createTable(schema.backdropTags);
     },
   );
 }

@@ -57,6 +57,7 @@ export 'domain/paper_corners.dart'
 export 'domain/scan_ports.dart'
     show PaperScanner, PhotoSource, PickedPhoto, maxPhotosPerSession;
 export 'domain/segmenter.dart' show Segmenter, maxCandidates;
+export 'domain/tags.dart' show TagCount, TagLimits;
 export 'presentation/drawings_providers.dart'
     show
         actorFreeBackdropsProvider,

@@ -86,7 +86,7 @@ FigureOrientation _orientation(String view, int? headingDeg) {
   }
 }
 
-Figure figureFromRow(FigureRow row) => Figure(
+Figure figureFromRow(FigureRow row, {List<String> tags = const []}) => Figure(
       id: FigureId(row.id),
       drawing: DrawingId(row.drawingId),
       role: _role(row.suggestedRole),
@@ -96,6 +96,7 @@ Figure figureFromRow(FigureRow row) => Figure(
       box:
           PixelBox(x: row.boxX, y: row.boxY, width: row.boxW, height: row.boxH),
       createdAt: row.createdAt,
+      tags: tags,
     );
 
 FiguresCompanion figureToRow(Figure figure) => FiguresCompanion.insert(
@@ -126,7 +127,9 @@ BaseFigureChoice choiceFromStored(String stored) => _choices.entries
         orElse: () => throw FormatException('Unknown figure choice', stored))
     .key;
 
-SavedBackdrop backdropFromRow(BackdropRow row) => SavedBackdrop(
+SavedBackdrop backdropFromRow(BackdropRow row,
+        {List<String> tags = const []}) =>
+    SavedBackdrop(
       id: BackdropId(row.id),
       name: row.name,
       base: baseFromJson(jsonDecode(row.baseJson) as Map<String, Object?>),
@@ -137,6 +140,7 @@ SavedBackdrop backdropFromRow(BackdropRow row) => SavedBackdrop(
       flat: row.flatDrawingId == null ? null : DrawingId(row.flatDrawingId!),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
+      tags: tags,
     );
 
 BackdropsCompanion backdropToRow(SavedBackdrop backdrop) =>

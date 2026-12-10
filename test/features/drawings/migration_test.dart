@@ -20,6 +20,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -459,6 +460,93 @@ void main() {
       ], [
         'tree'
       ]);
+    });
+  });
+
+  group('v4 → v5 (tags on figures and saved backdrops)', () {
+    const created = '2026-12-10T12:00:00.000Z';
+    const drawing = v4.DrawingsData(
+      id: 'd1',
+      widthPx: 400,
+      heightPx: 300,
+      origin: 'scanned',
+      createdAt: created,
+    );
+    const figure = v4.FiguresData(
+      id: 'fox',
+      drawingId: 'd1',
+      suggestedRole: 'actor',
+      name: 'Fox',
+      speaks: 1,
+      view: 'side',
+      headingDeg: 0,
+      boxX: 1,
+      boxY: 2,
+      boxW: 30,
+      boxH: 40,
+      createdAt: created,
+    );
+    const backdrop = v4.BackdropsData(
+      id: 'b1',
+      name: 'Forest',
+      baseJson: '{"type":"paper","fill":{"type":"solid","argb":4294967295}}',
+      itemsJson: '[{"id":"i1","figure":"fox","x":0.5,"y":0.9,"scale":1.0,'
+          '"facing":"right"}]',
+      createdAt: created,
+      updatedAt: created,
+    );
+
+    test('keeps every row and adds empty tag tables', () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 4,
+        newVersion: 5,
+        createOld: v4.DatabaseAtV4.new,
+        createNew: v5.DatabaseAtV5.new,
+        openTestedDatabase: DrawingsDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.drawings, [drawing]);
+          batch.insertAll(oldDb.figures, [figure]);
+          batch.insertAll(oldDb.backdrops, [backdrop]);
+        },
+        validateItems: (newDb) async {
+          expect(await newDb.select(newDb.figures).get(), hasLength(1));
+          expect((await newDb.select(newDb.backdrops).get()).single.itemsJson,
+              backdrop.itemsJson);
+          expect(await newDb.select(newDb.figureTags).get(), isEmpty);
+          expect(await newDb.select(newDb.backdropTags).get(), isEmpty);
+        },
+      );
+    });
+
+    test('the library tags the upgraded items; tags go with them', () async {
+      final schema = await verifier.schemaAt(4);
+      final old = v4.DatabaseAtV4(schema.newConnection());
+      await old.batch((batch) {
+        batch.insertAll(old.drawings, [drawing]);
+        batch.insertAll(old.figures, [figure]);
+        batch.insertAll(old.backdrops, [backdrop]);
+      });
+      await old.close();
+
+      final temp = await Directory.systemTemp.createTemp('drawings_migration');
+      addTearDown(() => temp.delete(recursive: true));
+      final library = DriftDrawingLibrary(
+        DrawingsDatabase(schema.newConnection()),
+        DrawingFiles(() async => Directory('${temp.path}/drawings')),
+      );
+      addTearDown(library.close);
+
+      expect((await library.figure(const FigureId('fox')))!.tags, isEmpty);
+      await library.setFigureTags(const FigureId('fox'), ['knights']);
+      await library.setBackdropTags(const BackdropId('b1'), ['forest']);
+      expect(await library.allTags(), [
+        (tag: 'forest', count: 1),
+        (tag: 'knights', count: 1),
+      ]);
+      await library.deleteDrawing(const DrawingId('d1'));
+      expect(await library.allTags(), [(tag: 'forest', count: 1)]);
+      await library.deleteBackdrop(const BackdropId('b1'));
+      expect(await library.allTags(), isEmpty);
     });
   });
 }

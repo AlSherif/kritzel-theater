@@ -595,6 +595,110 @@ void main() {
     });
   });
 
+  group('tags', () {
+    late Drawing drawing;
+    late Figure fox, tree;
+    late SavedBackdrop forest;
+
+    setUp(() async {
+      drawing = await library.addDrawing(jpeg([1]));
+      [fox, tree] = await library.saveFigures(drawing.id, [
+        draft(name: 'Fox'),
+        draft(role: SuggestedRole.scenery, name: 'Tree'),
+      ]);
+      forest = await library.saveBackdrop(
+          base: const PaperBase(SolidLayoutFill(0)),
+          items: [LayoutItem(figure: tree.id, x: 0.5, y: 1)]);
+    });
+
+    test('are set, normalized, read back sorted and counted', () async {
+      final tagged = await library.setFigureTags(
+          fox.id, ['  knights ', 'Oma\'s   visit', 'Knights', '']);
+      expect(tagged.tags, ['knights', "Oma's visit"]);
+      expect((await library.figure(fox.id))!.tags, ['knights', "Oma's visit"]);
+      expect((await library.figures()).first.tags, ['knights', "Oma's visit"]);
+      expect((await library.figures(drawing: drawing.id)).last.tags, isEmpty);
+      await library.setFigureTags(tree.id, ['Forest', 'KNIGHTS']);
+      final backdrop =
+          await library.setBackdropTags(forest.id, ['forest', 'zoo']);
+      expect(backdrop.tags, ['forest', 'zoo']);
+      expect((await library.backdrop(forest.id))!.tags, ['forest', 'zoo']);
+      expect((await library.backdrops()).single.tags, ['forest', 'zoo']);
+
+      expect(await library.allTags(), [
+        (tag: 'Forest', count: 2),
+        (tag: 'KNIGHTS', count: 2),
+        (tag: "Oma's visit", count: 1),
+        (tag: 'zoo', count: 1),
+      ]);
+
+      // Replacing drops the old ones.
+      await library.setFigureTags(fox.id, const []);
+      expect((await library.figure(fox.id))!.tags, isEmpty);
+    });
+
+    test('stay when a figure is updated, saved again or a backdrop edited',
+        () async {
+      await library.setFigureTags(fox.id, ['knights']);
+      await library.setBackdropTags(forest.id, ['forest']);
+      await library.updateFigure(fox.id, name: 'Foxy');
+      expect((await library.figure(fox.id))!.tags, ['knights']);
+      final [kept] = await library
+          .saveFigures(drawing.id, [draft(id: fox.id, name: 'Foxy')]);
+      expect(kept.tags, ['knights']);
+      expect((await library.figure(fox.id))!.tags, ['knights']);
+
+      final before = (await library.backdrop(forest.id))!;
+      final edited = await library.saveBackdrop(
+          id: forest.id,
+          name: 'Woods',
+          base: const PaperBase(SolidLayoutFill(1)),
+          items: const []);
+      expect(edited.tags, ['forest']);
+      expect((await library.backdrop(forest.id))!.tags, ['forest']);
+      await library.renameBackdrop(forest.id, 'Wood');
+      expect((await library.backdrop(forest.id))!.tags, ['forest']);
+      // Tags aren't the recipe: setting them keeps its time.
+      final retagged = await library.setBackdropTags(forest.id, ['wood']);
+      expect(retagged.updatedAt, edited.updatedAt);
+      expect(edited.updatedAt.isAfter(before.updatedAt), isTrue);
+      // A copy starts without tags.
+      final copy =
+          await library.saveBackdrop(base: edited.base, items: edited.items);
+      expect(copy.tags, isEmpty);
+    });
+
+    test('go with their item', () async {
+      await library.setFigureTags(fox.id, ['knights']);
+      await library.setFigureTags(tree.id, ['forest']);
+      await library.setBackdropTags(forest.id, ['forest']);
+      await library.deleteFigure(fox.id);
+      expect(await library.allTags(), [(tag: 'forest', count: 2)]);
+      await library.deleteBackdrop(forest.id);
+      expect(await library.allTags(), [(tag: 'forest', count: 1)]);
+      await library.deleteDrawing(drawing.id);
+      expect(await library.allTags(), isEmpty);
+    });
+
+    test('need a known item', () async {
+      expect(() => library.setFigureTags(const FigureId('nope'), ['a']),
+          throwsArgumentError);
+      expect(() => library.setBackdropTags(const BackdropId('nope'), ['a']),
+          throwsArgumentError);
+    });
+
+    test('a write emits on changes', () async {
+      var count = 0;
+      final subscription = library.changes.listen((_) => count++);
+      addTearDown(subscription.cancel);
+      await library.setFigureTags(fox.id, ['a']);
+      await library.setBackdropTags(forest.id, ['b']);
+      await library.allTags(); // reads don't emit
+      await pumpEventQueue();
+      expect(count, 2);
+    });
+  });
+
   test('changes emits after every write', () async {
     var count = 0;
     final subscription = library.changes.listen((_) => count++);
