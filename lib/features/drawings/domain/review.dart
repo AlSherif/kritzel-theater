@@ -342,24 +342,51 @@ final class ReviewSession {
     return null;
   }
 
-  /// "Tap figures": the seeds per figure key, for every figure holding two or more of them.
-  /// Seeds on paper, or alone in their figure, are left out.
-  Map<int, List<MaskPoint>> seedsToSeparate(List<MaskPoint> seeds) {
+  /// "Tap figures": the seeds per figure key, for every figure holding at least [minSeeds].
+  /// A seed belongs to the figure a tap there selects ([figureAt]); one on paper within
+  /// [snapRadius] (working pixels, a finger's reach) of a figure goes to the nearest figure
+  /// pixel. Seeds on paper are left out. A seed alone in its figure counts too: it separates
+  /// the tapped part from the rest (`FigureCutter.separate`).
+  Map<int, List<MaskPoint>> seedsToSeparate(List<MaskPoint> seeds,
+      {double snapRadius = 0, int minSeeds = 1}) {
     final byFigure = <int, List<MaskPoint>>{};
     for (final seed in seeds) {
-      final x = seed.x.floor(), y = seed.y.floor();
-      // The topmost figure (painted last) under the seed.
-      for (final f in figures.reversed) {
-        if (x < 0 || y < 0 || x >= f.mask.width || y >= f.mask.height) break;
-        if (!f.mask.isSet(x, y)) continue;
-        byFigure.putIfAbsent(f.key, () => []).add(seed);
-        break;
-      }
+      final snapped = _snapToFigure(seed, snapRadius);
+      if (snapped == null) continue;
+      final (figure, point) = snapped;
+      byFigure.putIfAbsent(figure.key, () => []).add(point);
     }
     return {
       for (final MapEntry(:key, :value) in byFigure.entries)
-        if (value.length >= 2) key: value,
+        if (value.length >= minSeeds) key: value,
     };
+  }
+
+  /// The figure under [seed], or else the nearest figure pixel within [radius], with the point.
+  (ReviewFigure, MaskPoint)? _snapToFigure(MaskPoint seed, double radius) {
+    if (figures.isEmpty) return null;
+    final x = seed.x.floor(), y = seed.y.floor();
+    final width = figures.first.mask.width, height = figures.first.mask.height;
+    bool inside(int px, int py) =>
+        px >= 0 && py >= 0 && px < width && py < height;
+    if (inside(x, y)) {
+      if (figureAt(x, y) case final f?) return (f, seed);
+    }
+    final r = radius.floor();
+    (ReviewFigure, MaskPoint)? best;
+    var bestDistance = radius * radius;
+    for (var py = y - r; py <= y + r; py++) {
+      for (var px = x - r; px <= x + r; px++) {
+        if (!inside(px, py)) continue;
+        final d = ((px - x) * (px - x) + (py - y) * (py - y)).toDouble();
+        if (d > bestDistance) continue;
+        if (figureAt(px, py) case final f?) {
+          best = (f, (x: px + 0.5, y: py + 0.5));
+          bestDistance = d;
+        }
+      }
+    }
+    return best;
   }
 
   /// Replaces each figure in [parts] (by key) with its parts (from `FigureCutter.separate`),

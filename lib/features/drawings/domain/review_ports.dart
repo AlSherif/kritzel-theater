@@ -43,8 +43,10 @@ abstract interface class FigureCutter {
   Future<Mask> refineEdge(ReviewImage image, Mask mask);
 
   /// "Tap figures": splits [figure] (of [image]'s size) into one part per seed with a marker
-  /// watershed restricted to the figure, on the outline relief. Every pixel of [figure] ends in
-  /// exactly one part; parts are returned largest first, without empty ones.
+  /// watershed restricted to the figure, on the outline relief; a single seed separates the
+  /// tapped part from the rest of the figure (seeded automatically far from the tap). Every
+  /// pixel of [figure] ends in exactly one part; parts are returned largest first, without
+  /// empty ones; [figure] alone if nothing could be separated.
   Future<List<Mask>> separate(
       ReviewImage image, Mask figure, List<MaskPoint> seeds);
 

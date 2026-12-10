@@ -213,7 +213,8 @@ List<Candidate> segmentSync(Uint8List drawingJpeg) {
   final borderMargin = closeSize ~/ 2 + 1;
   regions.removeWhere((r) =>
       _bordersTouched(r, width, height, borderMargin) >= 3 &&
-      _isEdgeShaped(r, labels, width, height));
+      _isEdgeShaped(r, labels, width, height,
+          touches: _bordersTouched(r, width, height, 0) >= 3));
   _mergeSmall(regions, labels, width, height, area, longSide);
 
   // 5. Split touching figures.
@@ -350,9 +351,12 @@ int _bordersTouched(_Region r, int width, int height, int margin) =>
     (r.y1 >= height - margin ? 1 : 0);
 
 /// Whether [r] looks like the paper's edge or a frame rather than a figure: most of it lies in
-/// the band along the borders, or it fills little of its box.
-bool _isEdgeShaped(_Region r, Int32List labels, int width, int height) {
-  if (r.area < _edgeMaxFill * r.width * r.height) return true;
+/// the band along the borders, or it fills little of its box. The fill test applies only to a
+/// region that really [touches] three borders: a sparse figure (a stick figure with spread
+/// arms) that merely comes close to them is kept.
+bool _isEdgeShaped(_Region r, Int32List labels, int width, int height,
+    {required bool touches}) {
+  if (touches && r.area < _edgeMaxFill * r.width * r.height) return true;
   final band = (_borderBandShare * math.max(width, height)).round();
   var inBand = 0;
   for (var y = r.y0; y < r.y1; y++) {
@@ -402,7 +406,8 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
   final diagonal = math.sqrt(
       region.width * region.width + region.height * region.height.toDouble());
   final separation = _peakSeparationShare * diagonal;
-  final peaks = _peaks(distMat, dist, w, h, maxDist * _peakShare, separation);
+  final peaks =
+      distancePeaks(distMat, dist, w, h, maxDist * _peakShare, separation);
   if (peaks.length < 2) return [whole()];
 
   // Watershed on the inverted distance, seeded with a disc per peak; outside is background.
@@ -713,55 +718,6 @@ void _fillUnassigned(Int32List part, int w, int h) {
   for (var p = 0; p < part.length; p++) {
     if (part[p] == -2) part[p] = math.max(0, nearest[p]);
   }
-}
-
-/// Distance-transform peaks: local maxima above [minDist], at least [separation] apart
-/// (strongest first), as (x, y, distance).
-List<(double, double, double)> _peaks(cv.Mat distMat, Float32List dist, int w,
-    int h, double minDist, double separation) {
-  final window = math.max(3, (separation / 2).round()) | 1;
-  final local = _floats(cv.dilate(distMat, _ellipse(window)));
-  final candidates = <(double, double, double)>[];
-  final seen = Uint8List(w * h);
-  for (var p = 0; p < dist.length; p++) {
-    if (seen[p] != 0 || dist[p] < minDist || dist[p] < local[p] - 1e-3) {
-      continue;
-    }
-    // A plateau of equal maxima counts once: its centre.
-    final stack = [p];
-    seen[p] = 1;
-    var sx = 0.0, sy = 0.0, n = 0;
-    while (stack.isNotEmpty) {
-      final q = stack.removeLast();
-      sx += q % w;
-      sy += q ~/ w;
-      n++;
-      final x = q % w, y = q ~/ w;
-      for (var dy = -1; dy <= 1; dy++) {
-        for (var dx = -1; dx <= 1; dx++) {
-          final nx = x + dx, ny = y + dy;
-          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-          final r = ny * w + nx;
-          if (seen[r] != 0 || dist[r] < minDist || dist[r] < local[r] - 1e-3) {
-            continue;
-          }
-          seen[r] = 1;
-          stack.add(r);
-        }
-      }
-    }
-    candidates.add((sx / n, sy / n, dist[p]));
-  }
-  candidates.sort((a, b) => b.$3.compareTo(a.$3));
-  final peaks = <(double, double, double)>[];
-  for (final c in candidates) {
-    final farEnough = peaks.every((p) =>
-        math.sqrt(
-            (p.$1 - c.$1) * (p.$1 - c.$1) + (p.$2 - c.$2) * (p.$2 - c.$2)) >=
-        separation);
-    if (farEnough) peaks.add(c);
-  }
-  return peaks;
 }
 
 /// [mask] (w × h, its top left at [left], [top] in the working image) cut to its set pixels.

@@ -89,6 +89,91 @@ ReviewImage prepareSync(Uint8List drawing, {int maxLongSide = reviewLongSide}) {
 /// side (at least 2 px).
 const _seedRadiusShare = 0.006;
 
+/// One seed alone: cost of a step across the relief's highest ridge, in steps on flat ground.
+const _ridgeCost = 48;
+
+/// ...pixels whose geodesic cost from the tap is above the cost split (Otsu) times this are the
+/// rest of the figure.
+const _restCostFactor = 1.5;
+
+/// One seed alone: marks as [rest] the figure pixels far from the tap at ([tx], [ty]) along the
+/// relief (geodesic cost: one per step plus up to [_ridgeCost] for crossing an outline), split
+/// at the cost distribution's Otsu level. False if nothing is far enough.
+bool _markRest(Int32List markers, Uint8List mask, Uint8List relief, int w,
+    int h, int tx, int ty, int rest) {
+  if (tx < 0 || ty < 0 || tx >= w || ty >= h || mask[ty * w + tx] == 0) {
+    return false;
+  }
+  const unreached = 1 << 30;
+  final cost = Int32List(w * h)..fillRange(0, w * h, unreached);
+  // Bucket queue: step costs are small integers.
+  final buckets = <int, List<int>>{};
+  final start = ty * w + tx;
+  cost[start] = 0;
+  buckets[0] = [start];
+  var current = 0, pending = 1, maxCost = 0;
+  while (pending > 0) {
+    final bucket = buckets.remove(current);
+    if (bucket == null) {
+      current++;
+      continue;
+    }
+    for (var i = 0; i < bucket.length; i++) {
+      final p = bucket[i];
+      pending--;
+      if (cost[p] != current) continue;
+      maxCost = math.max(maxCost, current);
+      final x = p % w;
+      for (final q in [if (x > 0) p - 1, if (x + 1 < w) p + 1, p - w, p + w]) {
+        if (q < 0 || q >= mask.length || mask[q] == 0) continue;
+        final c = current + 1 + relief[q] * _ridgeCost ~/ 255;
+        if (c >= cost[q]) continue;
+        cost[q] = c;
+        (buckets[c] ??= []).add(q);
+        pending++;
+      }
+    }
+    current++;
+  }
+  if (maxCost == 0) return false;
+  // Otsu over the reached costs.
+  final histogram = List.filled(256, 0);
+  var total = 0;
+  for (var p = 0; p < cost.length; p++) {
+    if (cost[p] == unreached) continue;
+    histogram[cost[p] * 255 ~/ maxCost]++;
+    total++;
+  }
+  var sum = 0.0;
+  for (var t = 0; t < 256; t++) {
+    sum += t * histogram[t];
+  }
+  var sumB = 0.0, weightB = 0, best = 0.0, level = 0;
+  for (var t = 0; t < 256; t++) {
+    weightB += histogram[t];
+    if (weightB == 0) continue;
+    final weightF = total - weightB;
+    if (weightF == 0) break;
+    sumB += t * histogram[t];
+    final mB = sumB / weightB, mF = (sum - sumB) / weightF;
+    final between = weightB * weightF * (mB - mF) * (mB - mF);
+    if (between > best) {
+      best = between;
+      level = t;
+    }
+  }
+  final threshold = level * maxCost / 255 * _restCostFactor;
+  var any = false;
+  for (var p = 0; p < cost.length; p++) {
+    if (cost[p] == unreached || cost[p] <= threshold || markers[p] >= 2) {
+      continue;
+    }
+    markers[p] = rest;
+    any = true;
+  }
+  return any;
+}
+
 /// [OpenCvFigureCutter.separate] on the calling isolate. Markers: a small disc per seed (inside
 /// the figure) and the outside of the figure; relief: the segmenter's outline relief. Pixels
 /// the watershed leaves on its lines go to the nearest part.
@@ -99,7 +184,7 @@ List<Mask> separateSync(ReviewImage image, Mask figure, List<MaskPoint> seeds) {
         'have the image\'s size (${picture.cols} × ${picture.rows})');
   }
   final bounds = figure.bounds;
-  if (bounds == null || seeds.length < 2) return [figure];
+  if (bounds == null || seeds.isEmpty) return [figure];
   const pad = 2;
   final x0 = math.max(0, bounds.x - pad), y0 = math.max(0, bounds.y - pad);
   final x1 = math.min(figure.width, bounds.x + bounds.width + pad);
@@ -134,24 +219,42 @@ List<Mask> separateSync(ReviewImage image, Mask figure, List<MaskPoint> seeds) {
   }
   final radius =
       math.max(2.0, _seedRadiusShare * math.max(figure.width, figure.height));
-  var placed = 0;
+  // Each seed's own pixel first, then its disc where no other seed has claimed a pixel, so
+  // seeds tapped close together keep a marker each.
+  for (var i = 0; i < seeds.length; i++) {
+    final x = (seeds[i].x - x0).floor(), y = (seeds[i].y - y0).floor();
+    if (x < 0 || y < 0 || x >= w || y >= h || mask[y * w + x] == 0) continue;
+    if (markers[y * w + x] < 2) markers[y * w + x] = i + 2;
+  }
   for (var i = 0; i < seeds.length; i++) {
     final sx = seeds[i].x - x0, sy = seeds[i].y - y0;
-    var any = false;
     for (var y = (sy - radius).floor(); y <= (sy + radius).ceil(); y++) {
       for (var x = (sx - radius).floor(); x <= (sx + radius).ceil(); x++) {
         if (x < 0 || y < 0 || x >= w || y >= h) continue;
         if ((x - sx) * (x - sx) + (y - sy) * (y - sy) > radius * radius) {
           continue;
         }
-        if (mask[y * w + x] == 0) continue;
+        if (mask[y * w + x] == 0 || markers[y * w + x] >= 2) continue;
         markers[y * w + x] = i + 2;
-        any = true;
       }
     }
-    if (any) placed++;
   }
-  if (placed < 2) return [figure];
+  final placed = {
+    for (final m in markers)
+      if (m >= 2) m
+  };
+  if (placed.isEmpty) return [figure];
+  // One seed alone: the rest of the figure is seeded automatically at its distance peaks far
+  // from the tap (where the automatic split would put its markers), so the tapped part comes
+  // off the scribble or neighbour it is stuck to.
+  final rest = seeds.length + 2;
+  if (placed.length == 1) {
+    final tap = seeds[placed.single - 2];
+    if (!_markRest(markers, mask, relief, w, h, (tap.x - x0).floor(),
+        (tap.y - y0).floor(), rest)) {
+      return [figure];
+    }
+  }
   final markerMat = cv.Mat.zeros(h, w, cv.MatType.CV_32SC1);
   markerMat.dataPtr.cast<ffi.Int32>().asTypedList(w * h).setAll(0, markers);
   cv.watershed(
@@ -170,6 +273,15 @@ List<Mask> separateSync(ReviewImage image, Mask figure, List<MaskPoint> seeds) {
       queue.add(p);
     }
   }
+  // A seed whose whole region is stroke (a stick figure) starts from its outline pixels.
+  final started = {for (final p in queue) part[p]};
+  for (var p = 0; p < part.length; p++) {
+    final label = flooded[p] - 2;
+    if (mask[p] != 0 && label >= 0 && !started.contains(label)) {
+      part[p] = label;
+      queue.add(p);
+    }
+  }
   for (var i = 0; i < queue.length; i++) {
     final p = queue[i];
     final x = p % w;
@@ -180,7 +292,7 @@ List<Mask> separateSync(ReviewImage image, Mask figure, List<MaskPoint> seeds) {
     }
   }
   final parts = [
-    for (var i = 0; i < seeds.length; i++)
+    for (var i = 0; i <= seeds.length; i++)
       Mask.empty(figure.width, figure.height)
   ];
   for (var y = 0; y < h; y++) {

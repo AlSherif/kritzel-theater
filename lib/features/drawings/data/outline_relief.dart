@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:ffi' as ffi;
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:opencv_dart/opencv_dart.dart' as cv;
@@ -55,6 +57,60 @@ Uint8List outlineRelief(
     relief[p] = (reliefInk * ridges[p] + (1 - reliefInk) * inward).round();
   }
   return relief;
+}
+
+/// Distance-transform peaks: local maxima above [minDist], at least [separation] apart
+/// (strongest first), as (x, y, distance).
+List<(double, double, double)> distancePeaks(cv.Mat distMat, Float32List dist,
+    int w, int h, double minDist, double separation) {
+  final window = math.max(3, (separation / 2).round()) | 1;
+  final local = Float32List.fromList(cv
+      .dilate(
+          distMat, cv.getStructuringElement(cv.MORPH_ELLIPSE, (window, window)))
+      .dataPtr
+      .cast<ffi.Float>()
+      .asTypedList(distMat.total));
+  final candidates = <(double, double, double)>[];
+  final seen = Uint8List(w * h);
+  for (var p = 0; p < dist.length; p++) {
+    if (seen[p] != 0 || dist[p] < minDist || dist[p] < local[p] - 1e-3) {
+      continue;
+    }
+    // A plateau of equal maxima counts once: its centre.
+    final stack = [p];
+    seen[p] = 1;
+    var sx = 0.0, sy = 0.0, n = 0;
+    while (stack.isNotEmpty) {
+      final q = stack.removeLast();
+      sx += q % w;
+      sy += q ~/ w;
+      n++;
+      final x = q % w, y = q ~/ w;
+      for (var dy = -1; dy <= 1; dy++) {
+        for (var dx = -1; dx <= 1; dx++) {
+          final nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          final r = ny * w + nx;
+          if (seen[r] != 0 || dist[r] < minDist || dist[r] < local[r] - 1e-3) {
+            continue;
+          }
+          seen[r] = 1;
+          stack.add(r);
+        }
+      }
+    }
+    candidates.add((sx / n, sy / n, dist[p]));
+  }
+  candidates.sort((a, b) => b.$3.compareTo(a.$3));
+  final peaks = <(double, double, double)>[];
+  for (final c in candidates) {
+    final farEnough = peaks.every((p) =>
+        math.sqrt(
+            (p.$1 - c.$1) * (p.$1 - c.$1) + (p.$2 - c.$2) * (p.$2 - c.$2)) >=
+        separation);
+    if (farEnough) peaks.add(c);
+  }
+  return peaks;
 }
 
 cv.Mat _matOf(Uint8List pixels, int width, int height) {

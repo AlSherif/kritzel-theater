@@ -99,6 +99,10 @@ class ReviewController extends ChangeNotifier {
 
   List<MaskPoint> _seeds = const [];
 
+  /// A finger's reach in working pixels (from the last tap): a seed this close to a figure
+  /// counts for it.
+  double _seedHitRadius = 0;
+
   /// "Tap figures": the seeds tapped so far, in working pixels (numbered from 1 on screen).
   List<MaskPoint> get seeds => _seeds;
 
@@ -226,6 +230,7 @@ class ReviewController extends ChangeNotifier {
     final session = _session;
     if (!_editing || session == null) return;
     if (_tool == ReviewTool.tapFigures) {
+      _seedHitRadius = seedHitRadius;
       final near = _seeds.indexWhere((s) =>
           (s.x - x) * (s.x - x) + (s.y - y) * (s.y - y) <=
           seedHitRadius * seedHitRadius);
@@ -299,13 +304,13 @@ class ReviewController extends ChangeNotifier {
     _changed();
   }
 
-  /// "Separate": splits every figure holding two or more [seeds] into one part per seed
-  /// ([FigureCutter.separate], one undo step) and clears the seeds. Seeds on paper or alone in
-  /// their figure change nothing ([ReviewNote.seedsMissed] if nothing is separated).
+  /// "Separate": splits every figure holding [seeds] into one part per seed, or a single seed's
+  /// part from the rest ([FigureCutter.separate], one undo step), and clears the seeds. Seeds on
+  /// paper change nothing ([ReviewNote.seedsMissed] if nothing is separated).
   Future<void> separateSeeds() async {
     final session = _session, image = _image;
     if (!_editing || session == null || image == null) return;
-    final groups = session.seedsToSeparate(_seeds);
+    final groups = session.seedsToSeparate(_seeds, snapRadius: _seedHitRadius);
     if (groups.isEmpty) {
       _note = ReviewNote.seedsMissed;
       _changed();
@@ -323,7 +328,7 @@ class ReviewController extends ChangeNotifier {
       _note = _noteOf(session.separate(parts));
       if (_note == null) _seeds = const [];
     } on Object {
-      _note = ReviewNote.seedsMissed;
+      _note = ReviewNote.noChange;
     }
     _phase = ReviewPhase.editing;
     _changed();
