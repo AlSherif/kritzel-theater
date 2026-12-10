@@ -103,8 +103,9 @@ cv.Mat _decode(Uint8List bytes, int flags) {
 Sheet sheetOf(cv.Mat image) {
   final scale = math.min(1.0, _workLongSide / math.max(image.cols, image.rows));
   cv.Mat? small, gray, ink;
+  final owned = scale < 1;
   try {
-    small = scale < 1
+    small = owned
         ? cv.resize(
             image,
             (
@@ -112,7 +113,7 @@ Sheet sheetOf(cv.Mat image) {
               math.max(1, (image.rows * scale).round())
             ),
             interpolation: cv.INTER_AREA)
-        : image.clone();
+        : image;
     gray = cv.cvtColor(small, cv.COLOR_BGR2GRAY);
     final grayBytes = Uint8List.fromList(gray.data);
     final w = small.cols, h = small.rows;
@@ -120,7 +121,7 @@ Sheet sheetOf(cv.Mat image) {
     return Sheet(
         w, h, Uint8List.fromList(small.data), Uint8List.fromList(ink.data));
   } finally {
-    small?.dispose();
+    if (owned) small?.dispose();
     gray?.dispose();
     ink?.dispose();
   }
@@ -154,20 +155,18 @@ MeasuredDrawing measureSheet(Sheet sheet) {
     if (v != 0) inkCount++;
   }
   final inkStep = math.max(1, (inkCount / _maxColourSamples).ceil());
-  final samples = BytesBuilder(copy: false);
-  final rgb = Uint8List(3);
-  var seen = 0;
+  final samples = Uint8List(3 * ((inkCount + inkStep - 1) ~/ inkStep));
+  var seen = 0, taken = 0;
   for (var p = 0; p < n; p++) {
     if (sheet.ink[p] == 0) continue;
     if (seen++ % inkStep != 0) continue;
-    rgb[0] = bgr[3 * p + 2];
-    rgb[1] = bgr[3 * p + 1];
-    rgb[2] = bgr[3 * p];
-    samples.add(Uint8List.fromList(rgb));
+    samples[taken++] = bgr[3 * p + 2];
+    samples[taken++] = bgr[3 * p + 1];
+    samples[taken++] = bgr[3 * p];
   }
   final (pr, pg, pb) = sheet.paper;
   return MeasuredDrawing(
-    colours: mainColours(samples.takeBytes()),
+    colours: mainColours(Uint8List.sublistView(samples, 0, taken)),
     brightness: _clampBrightness(lightness / counted),
     paperArgb: argbOf(pr, pg, pb),
     inkShare: inkCount / n,
@@ -192,7 +191,9 @@ MeasuredLook measureLook(Uint8List bgra, PixelBox box, Lab paper,
   }
   final step = math.max(1, (opaque / _maxSamples).ceil());
   var lightness = 0.0, counted = 0, seen = 0;
-  final colourPixels = BytesBuilder(copy: false);
+  // Every sampled pixel may count for the colours: one buffer, trimmed and thinned below.
+  final colourPixels = Uint8List(3 * ((opaque + step - 1) ~/ step));
+  var colourCount = 0;
   for (var p = 0; p < n; p++) {
     if (bgra[4 * p + 3] < opaqueAlpha) continue;
     if (seen++ % step != 0) continue;
@@ -201,17 +202,16 @@ MeasuredLook measureLook(Uint8List bgra, PixelBox box, Lab paper,
     lightness += lab.l;
     counted++;
     if (labDistance(lab, paper) < paperDistance) continue;
-    colourPixels.add(Uint8List.fromList([r, g, b]));
+    colourPixels[3 * colourCount] = r;
+    colourPixels[3 * colourCount + 1] = g;
+    colourPixels[3 * colourCount + 2] = b;
+    colourCount++;
   }
-  var colourBytes = colourPixels.takeBytes();
-  final colourCount = colourBytes.length ~/ 3;
-  if (colourCount > _maxColourSamples) {
-    final keepEvery = (colourCount / _maxColourSamples).ceil();
-    final thinned = BytesBuilder(copy: false);
-    for (var i = 0; i < colourCount; i += keepEvery) {
-      thinned.add(Uint8List.sublistView(colourBytes, 3 * i, 3 * i + 3));
-    }
-    colourBytes = thinned.takeBytes();
+  final keepEvery = math.max(1, (colourCount / _maxColourSamples).ceil());
+  final colourBytes =
+      Uint8List(3 * ((colourCount + keepEvery - 1) ~/ keepEvery));
+  for (var i = 0, j = 0; i < colourCount; i += keepEvery, j++) {
+    colourBytes.setRange(3 * j, 3 * j + 3, colourPixels, 3 * i);
   }
   return MeasuredLook(
     colours: mainColours(colourBytes),

@@ -189,6 +189,6 @@ final class FigureDraft {
   final FigureOrientation orientation;
 
   /// The cut's measured look (ADR-0014), if it was measured with the cut-out; null leaves the
-  /// figure for the background measuring.
+  /// figure for the background measuring at the next start.
   final MeasuredLook? measured;
 }

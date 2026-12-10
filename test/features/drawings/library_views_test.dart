@@ -367,18 +367,23 @@ void main() {
         await fill(tester);
         await tester
             .runAsync(() => library.storeMeasurements(room.id, figures: {
-                  figures['Mia']!.id: MeasuredLook(
-                    colours: [
-                      ColourShare(
-                          argb: 0xFFF08C1E,
-                          share: 0.6,
-                          word: ColourWord.orange),
-                      ColourShare(
-                          argb: 0xFF825028, share: 0.3, word: ColourWord.brown),
-                    ],
-                    brightness: 60,
-                    areaShare: 0.1,
-                    heightShare: 0.5,
+                  figures['Mia']!.id: (
+                    box: figures['Mia']!.box,
+                    look: MeasuredLook(
+                      colours: [
+                        ColourShare(
+                            argb: 0xFFF08C1E,
+                            share: 0.6,
+                            word: ColourWord.orange),
+                        ColourShare(
+                            argb: 0xFF825028,
+                            share: 0.3,
+                            word: ColourWord.brown),
+                      ],
+                      brightness: 60,
+                      areaShare: 0.1,
+                      heightShare: 0.5,
+                    ),
                   ),
                 }));
         await pump(tester, size, locale: locale);

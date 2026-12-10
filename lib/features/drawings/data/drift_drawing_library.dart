@@ -99,9 +99,9 @@ class DriftDrawingLibrary implements DrawingLibrary {
         throw ArgumentError('Unknown source drawing: ${source.value}');
       }
     }
-    final measuring = _measureOrNull(jpeg);
     final drawing = await _insertDrawing(jpeg, origin, (drawing) async {
-      final measured = await measuring;
+      // After the inspection, not beside it: one full decode at a time.
+      final measured = await _measureOrNull(jpeg);
       await _db.transaction(() async {
         await _db.into(_db.drawings).insert(drawingToRow(drawing));
         if (measured != null) {
@@ -764,10 +764,11 @@ class DriftDrawingLibrary implements DrawingLibrary {
 
   /// Stores background measurements of [drawing] and of its [figures], each only if it still
   /// has no measurement of the current rules (a save or add meanwhile wrote a newer one) and
-  /// still exists; a stored description is kept.
+  /// still exists; a figure's only if its box is still the measured cut's (a re-cut figure is
+  /// measured again); a stored description is kept.
   Future<void> storeMeasurements(DrawingId drawing,
       {MeasuredDrawing? measured,
-      Map<FigureId, MeasuredLook> figures = const {}}) async {
+      Map<FigureId, MeasuredCut> figures = const {}}) async {
     var wrote = false;
     await _db.transaction(() async {
       final now = _now();
@@ -794,20 +795,22 @@ class DriftDrawingLibrary implements DrawingLibrary {
         }
       }
       if (figures.isEmpty) return;
-      final existing = (await (_db.select(_db.figures)
-                ..where((t) =>
-                    t.drawingId.equals(drawing.value) &
-                    t.id.isIn([for (final id in figures.keys) id.value])))
-              .map((row) => row.id)
-              .get())
-          .toSet();
+      // A figure re-cut since it was measured has another box: its old look is not stored.
+      final existing = {
+        for (final row in await (_db.select(_db.figures)
+              ..where((t) =>
+                  t.drawingId.equals(drawing.value) &
+                  t.id.isIn([for (final id in figures.keys) id.value])))
+            .get())
+          if (figureFromRow(row).box == figures[FigureId(row.id)]?.box) row.id,
+      };
       final rows = {
         for (final row in await (_db.select(_db.figureMetadataEntries)
               ..where((t) => t.figureId.isIn(existing)))
             .get())
           row.figureId: row,
       };
-      for (final MapEntry(key: id, value: look) in figures.entries) {
+      for (final MapEntry(key: id, value: (:look, box: _)) in figures.entries) {
         if (!existing.contains(id.value)) continue;
         final row = rows[id.value];
         if (row != null &&
@@ -908,6 +911,9 @@ class DriftDrawingLibrary implements DrawingLibrary {
     }
   }
 }
+
+/// A figure's background measurement and the box of the cut it measured.
+typedef MeasuredCut = ({MeasuredLook look, PixelBox box});
 
 /// A drawing with something to measure ([DriftDrawingLibrary.pendingMeasuring]).
 typedef PendingMeasuring = ({

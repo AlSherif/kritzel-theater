@@ -176,8 +176,8 @@ void main() {
           .saveFigures(drawing.id, [draft(measured: _look(ColourWord.orange))]);
       await library
           .storeMeasurements(drawing.id, measured: _drawing(0.3), figures: {
-        fox.id: _look(ColourWord.grey),
-        const FigureId('gone'): _look(ColourWord.grey),
+        fox.id: (look: _look(ColourWord.grey), box: fox.box),
+        const FigureId('gone'): (look: _look(ColourWord.grey), box: fox.box),
       });
       expect((await library.figureMetadata(fox.id))!.measured,
           _look(ColourWord.orange));
@@ -187,6 +187,21 @@ void main() {
       expect(
           (await library.drawingMetadata(drawing.id))!.measured, _drawing(0.3));
     });
+  });
+
+  test('a figure re-cut since it was measured keeps no old look', () async {
+    final drawing = await library.addDrawing(_jpeg(1));
+    final [fox] = await library.saveFigures(drawing.id, [draft()]);
+    // Re-cut with another box (and no measurement) while the old cut was being measured.
+    await library.saveFigures(drawing.id, [draft(id: fox.id, x: 60)]);
+    await library.storeMeasurements(drawing.id,
+        figures: {fox.id: (look: _look(ColourWord.grey), box: fox.box)});
+    expect(await library.figureMetadata(fox.id), isNull);
+    final moved = (await library.figure(fox.id))!;
+    await library.storeMeasurements(drawing.id,
+        figures: {fox.id: (look: _look(ColourWord.grey), box: moved.box)});
+    expect((await library.figureMetadata(fox.id))!.measured,
+        _look(ColourWord.grey));
   });
 
   group('backfill', () {
@@ -260,6 +275,33 @@ void main() {
       failing = false;
       expect(await backfill.run(), 1);
       expect(await library.pendingMeasuring(), isEmpty);
+    });
+
+    test('a sprite replaced while it was measured is not stored', () async {
+      final ids = await fill();
+      final backfill = MetadataBackfill(library, measure: (request) async {
+        if (request.jpeg[3] == 0) {
+          // The family re-saves the first drawing's figures meanwhile (same boxes, new sprites).
+          final figures = await library.figures(drawing: ids.first);
+          await library.saveFigures(ids.first, [
+            for (final f in figures)
+              FigureDraft(
+                  id: f.id,
+                  spritePng: Uint8List.fromList([9, 9]),
+                  maskPng: Uint8List.fromList([9, 0]),
+                  box: f.box,
+                  role: f.role),
+          ]);
+        }
+        return result(request);
+      });
+      await backfill.run();
+      for (final f in await library.figures(drawing: ids.first)) {
+        expect(await library.figureMetadata(f.id), isNull);
+      }
+      expect((await library.drawingMetadata(ids.first))!.measured, isNotNull);
+      expect([for (final p in await library.pendingMeasuring()) p.drawing],
+          [ids.first]);
     });
 
     test('a closed library ends the run quietly', () async {

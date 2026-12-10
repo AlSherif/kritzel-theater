@@ -5,7 +5,6 @@ import 'dart:typed_data';
 
 import '../domain/figure.dart';
 import '../domain/ids.dart';
-import '../domain/metadata.dart';
 import 'drift_drawing_library.dart';
 import 'opencv_metadata.dart';
 
@@ -64,14 +63,26 @@ class MetadataBackfill {
     if (!item.measureDrawing && sprites.isEmpty) return false;
     final result = await _measure(
         (jpeg: jpeg, drawing: item.measureDrawing, sprites: sprites));
-    await _library.storeMeasurements(
-      item.drawing,
-      measured: result.drawing,
-      figures: <FigureId, MeasuredLook>{
-        for (var i = 0; i < figures.length; i++)
-          if (result.figures[i] case final look?) figures[i].id: look,
-      },
-    );
+    // A figure re-cut meanwhile (new sprite) keeps its old look out; the library also checks
+    // its box when storing.
+    final measuredCuts = <FigureId, MeasuredCut>{};
+    for (var i = 0; i < figures.length; i++) {
+      final look = result.figures[i];
+      if (look == null) continue;
+      final now = await _library.spriteBytes(figures[i].id);
+      if (now == null || !_same(now, sprites[i].$2)) continue;
+      measuredCuts[figures[i].id] = (look: look, box: figures[i].box);
+    }
+    await _library.storeMeasurements(item.drawing,
+        measured: result.drawing, figures: measuredCuts);
     return true;
   }
+}
+
+bool _same(Uint8List a, Uint8List b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }
