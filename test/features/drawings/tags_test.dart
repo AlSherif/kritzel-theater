@@ -25,6 +25,11 @@ void main() {
           ['apple', 'knights', 'Zoo']);
     });
 
+    test('sorts letters with diacritics next to their base letter', () {
+      expect(normalizeTags(['Zoo', 'Oma', 'Äpfel', 'apfel', 'Straße', 'Stroh']),
+          ['apfel', 'Äpfel', 'Oma', 'Straße', 'Stroh', 'Zoo']);
+    });
+
     test('keeps at most 20 tags', () {
       final tags = normalizeTags([for (var i = 0; i < 25; i++) 'tag $i']);
       expect(tags, hasLength(TagLimits.maxPerItem));
