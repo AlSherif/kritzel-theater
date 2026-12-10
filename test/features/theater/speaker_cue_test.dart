@@ -306,4 +306,81 @@ void main() {
     expect(game.figures[hedgehog]!.brightness, lessThan(1));
     expect(game.vignette.opacity, greaterThan(0));
   });
+
+  testWithGame<TheaterGame>(
+      'spotlight: a speaker entering during its line dims the others',
+      () => newGame(SpeakerCueStyle.spotlight), (game) async {
+    await twoOnStage(game);
+    game.showCaption(const Caption(speakerName: 'Owl', text: 'Hoo', role: owl));
+    await advance(game, ms * 300);
+    expect(game.figures[fox]!.brightness, 1);
+    final entering = game.animate(const EnterStep(owl, StagePoint(0.5, 0.8),
+        from: StageSide.left, duration: Duration(milliseconds: 300)));
+    await advance(game, ms * 400);
+    await entering;
+    expect(game.figures[fox]!.brightness, closeTo(0.7, 1e-9));
+    expect(game.figures[hedgehog]!.brightness, closeTo(0.7, 1e-9));
+    expect(game.figures[owl]!.brightness, 1);
+  });
+
+  testWithGame<TheaterGame>(
+      'spotlight: the others brighten again when the speaker leaves mid-line',
+      () => newGame(SpeakerCueStyle.spotlight), (game) async {
+    await twoOnStage(game);
+    game.showCaption(foxLine);
+    await advance(game, ms * 300);
+    final other = game.figures[hedgehog]!;
+    expect(other.brightness, closeTo(0.7, 1e-9));
+    final exit = game.animate(const ExitStep(fox,
+        toward: StageSide.left, duration: Duration(milliseconds: 200)));
+    await advance(game, ms * 600);
+    await exit;
+    expect(other.brightness, 1);
+    expect(game.caption.value, foxLine);
+  });
+
+  testWithGame<TheaterGame>('a pan ends the cue of a speaker that stays behind',
+      () => newGame(SpeakerCueStyle.spotlight), (game) async {
+    await twoOnStage(game);
+    game.showCaption(foxLine);
+    await advance(game, ms * 300);
+    final other = game.figures[hedgehog]!;
+    final pan = game.beginScene(
+      1,
+      Scene(
+          id: 'p',
+          transition: const Pan(
+              toward: StageSide.right, duration: Duration(milliseconds: 400)),
+          onStage: const [
+            Placement(role: hedgehog, at: StagePoint(0.5, 0.8)),
+          ]),
+    );
+    await advance(game, ms * 700);
+    await pan;
+    expect(game.figures.containsKey(fox), isFalse);
+    expect(other.brightness, 1);
+  });
+
+  testWithGame<TheaterGame>(
+      'the hop of a speaker entering during its line comes after it arrived',
+      () => newGame(SpeakerCueStyle.hop), (game) async {
+    await twoOnStage(game);
+    game.showCaption(const Caption(speakerName: 'Owl', text: 'Hoo', role: owl));
+    final entering = game.animate(const EnterStep(owl, StagePoint(0.5, 0.8),
+        from: StageSide.left, duration: Duration(milliseconds: 600)));
+    var liftWhileWalking = 0.0;
+    var walked = false;
+    entering.then((_) => walked = true);
+    while (!walked) {
+      await advance(game, ms * 16);
+      liftWhileWalking = math.max(liftWhileWalking, game.figures[owl]!.cueLift);
+    }
+    expect(liftWhileWalking, 0);
+    var top = 0.0;
+    for (var i = 0; i < 30; i++) {
+      await advance(game, ms * 10);
+      top = math.max(top, game.figures[owl]!.cueLift);
+    }
+    expect(top, greaterThan(StageGeometry.height * 0.03));
+  });
 }

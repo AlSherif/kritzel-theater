@@ -138,7 +138,8 @@ class FigureComponent extends PositionComponent {
   static const double _dimmed = 0.7;
   static const double _dimSeconds = 0.25;
 
-  /// Starts the speaker cue [style] (glow, wiggle, breathe or hop; [SpeakerCueStyle.none] and
+  /// Starts the speaker cue [style] (glow, wiggle, breathe or hop, which waits until a walk has
+  /// ended; [SpeakerCueStyle.none] and
   /// [SpeakerCueStyle.spotlight] show nothing on the speaker itself). A running cue is replaced.
   void startCue(SpeakerCueStyle style) {
     _resetCue();
@@ -163,7 +164,11 @@ class FigureComponent extends PositionComponent {
   void _updateCue(double dt) {
     final style = _cueStyle;
     if (style != null) {
-      _cueClock += dt;
+      // The hop waits while the figure walks (a speaker entering during its own line hops once
+      // it has arrived, not off stage).
+      if (style != SpeakerCueStyle.hop || _walkClock == null || _cueEnding) {
+        _cueClock += dt;
+      }
       _cueLevel = _cueEnding
           ? math.max(0, _cueLevel - dt / _cueFade)
           : math.min(1, _cueLevel + dt / _cueFade);

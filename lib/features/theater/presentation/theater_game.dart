@@ -376,6 +376,13 @@ class TheaterGame extends FlameGame implements StagePort {
       }
     }
     _onStage.removeWhere((role, _) => !placements.containsKey(role));
+    // Figures leaving with the old view drop their part of the cue; a leaving speaker ends it.
+    for (final figure in leaving.keys) {
+      figure
+        ..endCue()
+        ..setDimmed(false);
+    }
+    _speakerLeft();
     final arriving = <FigureComponent, double>{};
     for (final placement in scene.onStage) {
       if (_onStage.containsKey(placement.role)) continue;
@@ -550,6 +557,7 @@ class TheaterGame extends FlameGame implements StagePort {
         return figure.walkTo(target, duration).then((_) {
           if (identical(_onStage[role], figure)) _onStage.remove(role);
           figure.removeFromParent();
+          _speakerLeft();
         });
       case MoveStep(:final role, :final to, :final duration):
         final figure = _onStage[role];
@@ -637,6 +645,13 @@ class TheaterGame extends FlameGame implements StagePort {
     vignette.show(false);
   }
 
+  /// After a role left the stage: if it is the one speaking, its cue ends (a spotlight no longer
+  /// dims the others; the narrator's rule doesn't apply to a role).
+  void _speakerLeft() {
+    final speaker = caption.value?.role;
+    if (speaker != null && !_onStage.containsKey(speaker)) _restartCue();
+  }
+
   /// Gives a figure placed while a line plays its part of the cue (the speaker entering during
   /// its own line, or another figure entering under a spotlight).
   void _cueNewFigure(RoleId role, FigureComponent figure) {
@@ -645,7 +660,8 @@ class TheaterGame extends FlameGame implements StagePort {
     if (current == null || speaker == null) return;
     final style = shownCueStyle;
     if (role == speaker) {
-      figure.startCue(style);
+      // The whole cue now has a figure: the speaker's own part and the spotlight on the others.
+      _restartCue();
     } else if (style == SpeakerCueStyle.spotlight &&
         _onStage.containsKey(speaker)) {
       figure.setDimmed(true);

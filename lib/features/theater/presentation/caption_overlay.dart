@@ -19,8 +19,8 @@ import 'stage_geometry.dart';
 /// is italic, without a name.
 ///
 /// *Bubble*: a paper speech bubble above the speaker's head (same font rules, at most three
-/// lines, at most 45 % of the stage wide), its tail pointing at the head point; kept inside the
-/// stage box (clamped sideways; below the head when there is no room above). It follows the
+/// lines, at most 45 % of the stage wide; a line that doesn't fit uses the band), its tail
+/// pointing at the head point; kept inside the stage box (clamped sideways; below the head when there is no room above). It follows the
 /// figure. No name: the tail says who speaks.
 class CaptionOverlay extends StatelessWidget {
   const CaptionOverlay({
@@ -58,15 +58,34 @@ class CaptionOverlay extends StatelessWidget {
             head != null) {
           return ValueListenableBuilder<Offset?>(
             valueListenable: head,
-            builder: (context, point, _) => point == null
-                ? _band(context, current, fontSize)
-                : _bubble(context, current, fontSize,
-                    point * (stageHeight / StageGeometry.height)),
+            builder: (context, point, _) =>
+                point == null || !_fitsBubble(context, current.text, fontSize)
+                    ? _band(context, current, fontSize)
+                    : _bubble(context, current, fontSize,
+                        point * (stageHeight / StageGeometry.height)),
           );
         }
         return _band(context, current, fontSize);
       },
     );
+  }
+
+  double get _bubbleWidth => stageHeight * StageGeometry.aspectRatio * 0.45;
+
+  /// Whether [text] fits into the bubble's three lines; a longer line uses the band, so no text
+  /// is cut off.
+  bool _fitsBubble(BuildContext context, String text, double fontSize) {
+    final painter = TextPainter(
+      text: TextSpan(
+          text: text, style: TextStyle(fontSize: fontSize, height: 1.25)),
+      maxLines: 3,
+      textAlign: TextAlign.center,
+      textDirection: Directionality.of(context),
+      textScaler: _textScaler(context),
+    )..layout(maxWidth: math.max(0, _bubbleWidth - fontSize * 1.4));
+    final fits = !painter.didExceedMaxLines;
+    painter.dispose();
+    return fits;
   }
 
   TextScaler _textScaler(BuildContext context) =>
@@ -79,7 +98,7 @@ class CaptionOverlay extends StatelessWidget {
     return SpeechBubble(
       key: const ValueKey('speechBubble'),
       head: head,
-      maxWidth: stageHeight * StageGeometry.aspectRatio * 0.45,
+      maxWidth: _bubbleWidth,
       fontSize: fontSize,
       child: Padding(
         padding: EdgeInsets.symmetric(

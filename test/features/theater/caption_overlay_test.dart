@@ -194,6 +194,16 @@ void main() {
       expect(render.bubble.bottom, lessThanOrEqualTo(box.height));
     });
 
+    testWidgets('a line too long for the bubble uses the band', (tester) async {
+      await pumpBubble(tester, const Size(844, 390));
+      head.value = const Offset(800, 450);
+      caption.value = Caption(
+          speakerName: 'Fox', text: 'word ' * 40, role: const RoleId('fox'));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('speechBubble')), findsNothing);
+      expect(find.byKey(const ValueKey('caption')), findsOneWidget);
+    });
+
     testWidgets('uses the band while the head is unknown', (tester) async {
       await pumpBubble(tester, const Size(844, 390));
       caption.value = foxLine;
