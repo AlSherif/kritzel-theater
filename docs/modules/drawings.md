@@ -273,12 +273,13 @@ selection is not part of the history).
 
 **Roles.** The suggested role is the main input for the AI (ADR-0011), so the selected figure's three role tiles
 (actor, prop, background element) under "What is it in a story?" are always in view without opening anything: in the
-side panel in landscape and on tablets, as a row of three big tiles above the tools on phones in portrait. The panel
-(a bottom sheet from "Role" on phones in portrait) adds the hint "Stories may still use it differently", "can speak"
+side panel in landscape and on tablets, as a row of three big tiles above the tools on phones in portrait, each with
+the hint "Stories may still use it differently". The panel (a bottom sheet from "Role" on phones in portrait) adds "can speak"
 for actors, an optional name (40 characters, normalized on save) and the facing; panel and row are inert while the
 review is busy. While some figure's role is still only guessed, "Save"/"Next" first opens **"Check the roles"**: every
 figure of the drawing as a thumbnail with its three tiles, guessed ones marked; a tap changes a role, "All fine" saves,
-"Cancel" keeps editing; it is skipped when every role was chosen (the leave dialog's "Save" skips it). **Offline
+"Cancel" keeps editing; it is skipped when every role was chosen, and the leave dialog's "Save" shows it too. On
+narrow screens its tiles sit under the thumbnail. **Offline
 pre-sort**, marked "guessed" until the family chooses: taller than 60 % of the drawing, wider than
 70 %, or touching the bottom edge and at least a third as wide (ground) → background element; smaller than 2 % of the
 area → prop; else actor (can speak). AI suggestions replace it in M3.

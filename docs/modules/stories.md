@@ -59,7 +59,8 @@ script, checks it with `validateScript` and plays it in `TheaterScreen`. Plan
   clamped to 0.25–4.0, facing mirrored where the wanted side differs from the drawn one); an original setup becomes the
   drawing's actor-free version (made if needed) with its suggested actors and props in place.
 - The cast choice offers every figure ([ADR-0011](../architecture/adr/0011-figures-with-suggested-roles.md): the
-  script decides who acts): an original setup's figures first (preselected), then suggested actors, then the rest.
+  script decides who acts): an original setup's figures first (preselected), then suggested actors, then the rest;
+  figures painted into the chosen composed backdrop are left out, so none shows twice.
 - `buildPreviewScript` (pure): curtain, a narrator line, figures in place start there (a 400 ms `ScaleStep` takes them
   to their mapped size, as `Placement` has no scale; clamped to 0.5–2.0), the others enter from alternating sides;
   each cast figure says a localized hello with its name ("Hi, I'm {name}!", a fallback without a name) if it `speaks`,
