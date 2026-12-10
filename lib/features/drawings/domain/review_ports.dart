@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'figure.dart';
 import 'mask.dart';
+import 'mask_ops.dart';
 import 'review.dart';
 
 /// A drawing at the review's working resolution, for edge refinement.
@@ -40,6 +41,12 @@ abstract interface class FigureCutter {
   /// "Refine edge": snaps [mask] (of [image]'s size) to the drawing's real edge with GrabCut.
   /// Returns [mask] unchanged if it can't be refined (empty, or the whole image).
   Future<Mask> refineEdge(ReviewImage image, Mask mask);
+
+  /// "Tap figures": splits [figure] (of [image]'s size) into one part per seed with a marker
+  /// watershed restricted to the figure, on the outline relief. Every pixel of [figure] ends in
+  /// exactly one part; parts are returned largest first, without empty ones.
+  Future<List<Mask>> separate(
+      ReviewImage image, Mask figure, List<MaskPoint> seeds);
 
   /// Each of [workMasks] (the whole drawing at working resolution) scaled up to [drawing]'s
   /// size: box, sprite and mask, in the same order; null for an empty mask.

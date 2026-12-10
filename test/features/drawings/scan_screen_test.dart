@@ -11,6 +11,7 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/domain/mask_ops.dart';
 import 'package:kritzel_theater/features/drawings/domain/review.dart';
 import 'package:kritzel_theater/features/drawings/domain/review_ports.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
@@ -105,6 +106,11 @@ class _NoFigures implements Segmenter, FigureCutter {
   Future<List<FigureCut?>> cutOut(
           Uint8List drawing, List<Mask> workMasks) async =>
       [for (final _ in workMasks) null];
+
+  @override
+  Future<List<Mask>> separate(
+          ReviewImage image, Mask figure, List<MaskPoint> seeds) async =>
+      [figure];
 
   @override
   Future<Mask> readMask(Uint8List maskPng) async => throw UnimplementedError();

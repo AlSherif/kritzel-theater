@@ -27,8 +27,8 @@ final class TruthActor {
 }
 
 final class TruthPhoto {
-  TruthPhoto(this.name, this.quarterTurns, this.fullFrame, this.corners,
-      this.actors);
+  TruthPhoto(
+      this.name, this.quarterTurns, this.fullFrame, this.corners, this.actors);
 
   final String name;
 
@@ -132,3 +132,19 @@ Map<String, double> idealScores(
 /// The ideal threshold and the acceptable one (after seed taps).
 const idealIou = 0.7;
 const acceptableIou = 0.6;
+
+/// The "acceptable" criterion per actor, after seed taps: among [masks] (whole-image masks of
+/// one size), the best box IoU of a mask that holds no other actor's seed.
+Map<String, double> acceptableScores(TruthPhoto truth, List<Mask> masks) {
+  return {
+    for (final actor in truth.actors)
+      actor.name: masks
+          .where((m) => m.bounds != null)
+          .where((m) => !truth.actors.any((other) =>
+              other != actor &&
+              holdsSeed(m, 0, 0, other.seed, m.width, m.height)))
+          .map((m) =>
+              boxIou(normalized(m.bounds!, m.width, m.height), actor.box))
+          .fold(0.0, math.max),
+  };
+}

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/data/opencv_figure_cutter.dart';
+import 'package:kritzel_theater/features/drawings/data/opencv_segmenter.dart';
 import 'package:kritzel_theater/features/drawings/domain/figure.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask_ops.dart';
@@ -12,6 +13,7 @@ import 'package:kritzel_theater/features/drawings/domain/review_ports.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../../fixtures/drawings/synthetic.dart';
+import '../../support/real_photos.dart';
 import '../../support/masks.dart';
 
 double iou(Mask a, Mask b) {
@@ -292,5 +294,88 @@ void main() {
     test('readMask refuses unreadable bytes', () {
       expect(() => readMaskSync(Uint8List(0)), throwsArgumentError);
     });
+  });
+
+  group('separate (seed taps)', () {
+    test('splits two touching squares along the outline between them', () {
+      // Two grey squares with dark outlines sharing an edge, one figure mask.
+      final picture = cv.Mat.fromScalar(
+          100, 160, cv.MatType.CV_8UC3, cv.Scalar(240, 240, 240));
+      cv.rectangle(picture, cv.Rect(20, 20, 60, 60), cv.Scalar(30, 30, 30),
+          thickness: 3);
+      cv.rectangle(picture, cv.Rect(80, 20, 60, 60), cv.Scalar(30, 30, 30),
+          thickness: 3);
+      final (_, png) = cv.imencode('.png', picture);
+      final image = ReviewImage(width: 160, height: 100, bytes: png);
+      final figure = Mask.empty(160, 100);
+      for (var y = 18; y < 83; y++) {
+        for (var x = 18; x < 143; x++) {
+          figure.pixels[y * 160 + x] = 255;
+        }
+      }
+      final parts = separateSync(
+          image, figure, [(x: 50.0, y: 50.0), (x: 110.0, y: 50.0)]);
+      expect(parts, hasLength(2));
+      // Every pixel of the figure in exactly one part.
+      expect(parts[0].overlap(parts[1]), 0);
+      expect(parts[0].union(parts[1]).samePixels(figure), isTrue);
+      for (final part in parts) {
+        final box = part.bounds!;
+        expect(box.width, inInclusiveRange(55, 70));
+      }
+    });
+
+    test('fewer than two seeds on the figure leave it whole', () {
+      final (_, png) = cv.imencode('.png',
+          cv.Mat.fromScalar(40, 40, cv.MatType.CV_8UC3, cv.Scalar(255)));
+      final image = ReviewImage(width: 40, height: 40, bytes: png);
+      final figure = Mask.empty(40, 40)..pixels.fillRange(0, 400, 255);
+      expect(separateSync(image, figure, [(x: 5.0, y: 5.0)]), [figure]);
+      // The second seed lies outside the figure.
+      final parts =
+          separateSync(image, figure, [(x: 5.0, y: 5.0), (x: 30.0, y: 30.0)]);
+      expect(parts, hasLength(1));
+    });
+
+    // The "acceptable" criterion (test/fixtures/drawings/real/README.md): after one seed per
+    // listed actor, a part with box IoU >= 0.6 holding only its own seed, for every actor.
+    // Known gaps (README.md, with their numbers) are skipped by name.
+    const knownGaps = <String, String>{};
+    for (final truth in loadTruth()) {
+      test('${truth.name}: every actor acceptable after seed taps', () {
+        final drawing = truth.straightened();
+        final size = cv.imdecode(drawing, cv.IMREAD_COLOR);
+        final image = prepareSync(drawing);
+        final session = ReviewSession(figuresFromCandidates(
+            segmentSync(drawing),
+            drawingWidth: size.cols,
+            drawingHeight: size.rows,
+            width: image.width,
+            height: image.height));
+        final seeds = [
+          for (final a in truth.actors)
+            (x: a.seed.x * image.width, y: a.seed.y * image.height)
+        ];
+        final groups = session.seedsToSeparate(seeds);
+        session.separate({
+          for (final MapEntry(:key, :value) in groups.entries)
+            key: separateSync(image, session.figure(key)!.mask, value),
+        });
+        final scores =
+            acceptableScores(truth, [for (final f in session.figures) f.mask]);
+        final acceptable =
+            scores.values.where((s) => s >= acceptableIou).length;
+        // ignore: avoid_print
+        print('${truth.name}: acceptable $acceptable/${truth.actors.length} '
+            'with ${seeds.length} taps '
+            '${scores.map((k, v) => MapEntry(k, v.toStringAsFixed(2)))}');
+        for (final actor in truth.actors) {
+          final gap = knownGaps['${truth.name}/${actor.name}'];
+          if (gap != null) continue;
+          expect(scores[actor.name], greaterThanOrEqualTo(acceptableIou),
+              reason: '${truth.name}/${actor.name}');
+        }
+      });
+    }
   });
 }

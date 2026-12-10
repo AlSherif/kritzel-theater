@@ -44,6 +44,9 @@ class ReviewCanvas extends StatefulWidget {
   State<ReviewCanvas> createState() => _ReviewCanvasState();
 }
 
+/// Radius of a seed dot of "tap figures", in logical pixels.
+const _seedRadius = 14.0;
+
 class _ReviewCanvasState extends State<ReviewCanvas> {
   final _transform = TransformationController();
   final _stroke = ValueNotifier<List<MaskPoint>>(const []);
@@ -69,7 +72,7 @@ class _ReviewCanvasState extends State<ReviewCanvas> {
   void _down(PointerDownEvent event) {
     _pointers.add(event.pointer);
     final tool = widget.controller.tool;
-    if (_pointers.length == 1 && tool != ReviewTool.select) {
+    if (_pointers.length == 1 && !tool.takesTaps) {
       _drawingPointer = event.pointer;
       _strokeTool = tool;
       _stroke.value = [_toImage(event.localPosition)];
@@ -160,6 +163,22 @@ class _ReviewCanvasState extends State<ReviewCanvas> {
                     ),
                   ),
                 ),
+          // "Tap figures": numbered dots; a tap on a dot removes it (ReviewController.tapAt).
+          for (final (i, seed) in controller.seeds.indexed)
+            Positioned(
+              left: seed.x * _fit - _seedRadius,
+              top: seed.y * _fit - _seedRadius,
+              child: IgnorePointer(
+                child: CircleAvatar(
+                  key: ValueKey('seed-$i'),
+                  radius: _seedRadius,
+                  backgroundColor: reviewColorOf(i),
+                  child: Text('${i + 1}',
+                      style: const TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.bold)),
+                ),
+              ),
+            ),
         ],
       );
       final Widget input = Listener(
@@ -168,12 +187,13 @@ class _ReviewCanvasState extends State<ReviewCanvas> {
         onPointerMove: _move,
         onPointerUp: _up,
         onPointerCancel: _cancel,
-        child: tool == ReviewTool.select
+        child: tool.takesTaps
             ? GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTapUp: (details) {
                   final p = _toImage(details.localPosition);
-                  controller.tapAt(p.x, p.y);
+                  controller.tapAt(p.x, p.y,
+                      seedHitRadius: _seedRadius / (_fit * _zoom));
                 },
                 child: drawing,
               )
@@ -183,7 +203,7 @@ class _ReviewCanvasState extends State<ReviewCanvas> {
         child: InteractiveViewer(
           transformationController: _transform,
           maxScale: reviewMaxZoom,
-          panEnabled: tool == ReviewTool.select,
+          panEnabled: tool.takesTaps,
           child: Center(
             child: SizedBox(
               key: const ValueKey('reviewCanvas'),

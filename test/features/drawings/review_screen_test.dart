@@ -80,6 +80,7 @@ Mask _decodeMask(Uint8List bytes) {
 class _FakeCutter implements FigureCutter {
   Mask? refined;
   final refinedInputs = <Mask>[];
+  final separated = <List<MaskPoint>>[];
 
   @override
   Future<ReviewImage> prepare(Uint8List drawing,
@@ -106,6 +107,23 @@ class _FakeCutter implements FigureCutter {
           else
             null,
       ];
+
+  @override
+  Future<List<Mask>> separate(
+      ReviewImage image, Mask figure, List<MaskPoint> seeds) async {
+    separated.add(seeds);
+    // Splits the figure at the middle between the first two seeds' x.
+    final cut = (seeds[0].x + seeds[1].x) / 2;
+    final left = Mask.empty(figure.width, figure.height),
+        right = Mask.empty(figure.width, figure.height);
+    for (var y = 0; y < figure.height; y++) {
+      for (var x = 0; x < figure.width; x++) {
+        if (!figure.isSet(x, y)) continue;
+        (x < cut ? left : right).pixels[y * figure.width + x] = 255;
+      }
+    }
+    return [left, right]..sort((a, b) => b.area.compareTo(a.area));
+  }
 
   @override
   Future<Mask> readMask(Uint8List maskPng) async => _decodeMask(maskPng);
