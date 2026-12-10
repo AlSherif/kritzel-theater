@@ -322,6 +322,20 @@ void main() {
         expect(session.isDirty, isTrue);
       });
 
+      test('choosing a role it already has is no step', () {
+        session.setKind(1, FigureKind.character);
+        session.setFacing(1, FigureFacing.right);
+        session.setCanSpeak(1, true);
+        expect(session.isDirty, isFalse);
+        expect(session.canUndo, isFalse);
+        // Confirming a suggested kind is a change.
+        final s = ReviewSession(
+            [ReviewFigure.suggested(1, rect(w, h, 10, 10, 40, 50))]);
+        s.setKind(1, s.figure(1)!.kind);
+        expect(s.figure(1)!.kindSuggested, isFalse);
+        expect(s.isDirty, isTrue);
+      });
+
       test('typing on after a save is dirty', () {
         session.setName(1, 'Mi');
         session.markSaved();

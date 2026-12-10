@@ -144,9 +144,13 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
             ? l10n.reviewStep(_index + 1, widget.drawings.length)
             : l10n.reviewTitle;
         return PopScope<Object?>(
-          canPop: !controller.isDirty,
+          // While saving, refining or finding figures, back waits: the work's end may close
+          // the screen or change the figures.
+          canPop: !controller.isDirty && controller.phase != ReviewPhase.busy,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) _confirmLeave();
+            if (!didPop && controller.phase == ReviewPhase.editing) {
+              _confirmLeave();
+            }
           },
           child: Scaffold(
             appBar: AppBar(

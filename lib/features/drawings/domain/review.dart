@@ -505,8 +505,15 @@ final class ReviewSession {
   void _role(int key, ReviewFigure Function(ReviewFigure) change) {
     final target = figure(key);
     if (target == null) return;
+    final changed = change(target);
+    if (changed.kind == target.kind &&
+        changed.kindSuggested == target.kindSuggested &&
+        changed.canSpeak == target.canSpeak &&
+        changed.facing == target.facing) {
+      return; // nothing changed: no undo step, still clean
+    }
     _commit([
-      for (final f in figures) f.key == key ? change(f) : f,
+      for (final f in figures) f.key == key ? changed : f,
     ]);
   }
 
