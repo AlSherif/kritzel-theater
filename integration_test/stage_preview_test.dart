@@ -26,14 +26,17 @@ import 'fixtures/real_photos.dart';
 
 /// The whole M2 loop on a real device with the real OpenCV, in English: the owner's real
 /// photo `girl-in-her-room.jpg` and a synthetic sheet (fox, owl, tree) are scanned; in the
-/// review the room's largest figure becomes the actor "Mia" and the next three background
-/// elements (the rest too), the sheet's fox and owl actors and its tree a background element.
-/// Two backdrops are composed from different subsets, the room gets an actor-free version, the
-/// room is opened as a scene with the fox added from the sheet, and each backdrop is tried on
-/// stage until the show ends; the tree isn't offered on the layout it is painted into, and on
-/// the actor-free room it plays along and wiggles, since any figure can be cast (ADR-0011). The
-/// owl is drawn from above (ADR-0012) and turns round on stage. Screenshots `composer-en`,
-/// `actors-removed-en`, `original-setup-en`, `try-on-stage-en`, `top-view-turn-en`.
+/// review the room's largest figure becomes the actor "Mia" and the rest background elements,
+/// the sheet's fox and owl actors and its tree a background element. A paper backdrop is
+/// composed from two of the room's elements; a saved backdrop is built from the room (Mia
+/// painted out by default, its smallest element painted out by a tap, the rest kept) plus the
+/// sheet's tree, then duplicated with the painted-out element added back as an item
+/// (ADR-0013). The room is opened as a scene with the fox added, and each saved backdrop is
+/// tried on stage until the show ends: the tree isn't offered on the backdrops it is painted
+/// into, and on the paper backdrop it plays along and wiggles, since any figure can be cast
+/// (ADR-0011); there the owl, drawn from above (ADR-0012), turns round on stage. Screenshots
+/// `composer-en`, `backdrop-editor-en`, `original-setup-en`, `try-on-stage-en`,
+/// `saved-backdrop-stage-en`, `top-view-turn-en`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -198,33 +201,55 @@ void main() {
     }
     await tapKey(tester, 'myDrawings');
 
-    // Two backdrops from different subsets.
+    // A paper backdrop from two of the room's elements.
     await tapKey(tester, 'libraryTab-backdrops');
     await tapKey(tester, 'composeBackdrop');
+    await tapKey(tester, 'newBackdropPaper');
     await tapKey(tester, 'composerElement-${roomScenery[0].id.value}');
     await tapKey(tester, 'composerElement-${roomScenery[1].id.value}');
     await tapKey(tester, 'composerArrange');
     await tapKey(tester, 'fill-sky');
     await takeScreenshot(tester, 'composer-en');
     await tapKey(tester, 'composerSave');
-    await tapKey(tester, 'composeBackdrop');
-    await tapKey(tester, 'composerElement-${roomScenery[2].id.value}');
-    await tapKey(tester, 'composerElement-${tree.id.value}');
-    await tapKey(tester, 'composerArrange');
-    await tapKey(tester, 'fill-night');
-    await tapKey(tester, 'composerSave');
-    final layouts = await library.layouts();
-    expect(layouts, hasLength(2));
+    final paper = (await library.backdrops()).single;
+    expect(paper.base, isA<PaperBase>());
 
-    // The room without its actor.
-    await tapKey(tester, 'libraryTab-drawings');
-    await tapKey(tester, 'openDrawing-${room.id.value}');
-    await tapKey(tester, 'drawingRemoveActors');
-    final free = (await library.drawings())
-        .singleWhere((d) => d.origin == WithoutActors(room.id));
-    await tapKey(tester, 'libraryTab-backdrops');
-    expect(find.byKey(ValueKey('actorFree-${room.id.value}')), findsOneWidget);
-    await takeScreenshot(tester, 'actors-removed-en');
+    // A saved backdrop from the room: Mia is painted out by default; the smallest element
+    // (drawn on top, so its outline takes the tap) is painted out too; plus the sheet's tree.
+    final bySize = [...roomScenery]..sort((a, b) =>
+        (a.box.width * a.box.height).compareTo(b.box.width * b.box.height));
+    final removed = bySize.first;
+    await tapKey(tester, 'composeBackdrop');
+    await tapKey(tester, 'newBackdropFromDrawing');
+    await tapKey(tester, 'newBackdropDrawing-${room.id.value}');
+    await tapKey(tester, 'baseFigure-${removed.id.value}');
+    await tapKey(tester, 'composerFilter-${sheet.id.value}');
+    await tapKey(tester, 'composerElement-${tree.id.value}');
+    await settle(tester);
+    await takeScreenshot(tester, 'backdrop-editor-en');
+    await tapKey(tester, 'composerSave');
+    final fromRoom =
+        (await library.backdrops()).singleWhere((b) => b.base is DrawingBase);
+    final roomBase = fromRoom.base as DrawingBase;
+    expect(roomBase.drawing, room.id);
+    expect(roomBase.choices, {removed.id: BaseFigureChoice.remove});
+    expect([for (final i in fromRoom.items) i.figure], [tree.id]);
+    expect(fromRoom.flat, isNotNull, reason: 'saving renders the flat image');
+
+    // Duplicate and edit: the painted-out element comes back as an item.
+    await tapKey(tester, 'backdrop-${fromRoom.id.value}');
+    await tapKey(tester, 'backdropDuplicate');
+    await tapKey(tester, 'composerFilter-${room.id.value}');
+    await tapKey(tester, 'composerElement-${removed.id.value}');
+    await tapKey(tester, 'composerSave');
+    final backdrops = await library.backdrops();
+    expect(backdrops, hasLength(3));
+    final copy =
+        backdrops.singleWhere((b) => b.id != fromRoom.id && b.id != paper.id);
+    expect([for (final i in copy.items) i.figure], [tree.id, removed.id]);
+    expect(copy.flat, isNotNull);
+    expect((await library.backdrop(fromRoom.id))!.items, hasLength(1),
+        reason: 'the original is unchanged');
 
     // The room as a scene, with the fox from the sheet.
     await tapKey(tester, 'libraryTab-drawings');
@@ -267,22 +292,16 @@ void main() {
       probe.resume();
     }
 
-    final treeLayout =
-        layouts.singleWhere((l) => l.items.any((i) => i.figure == tree.id));
     final treeTile = find.byKey(ValueKey('tryFigure-${tree.id.value}'));
-    for (final backdrop in [
-      for (final l in layouts) 'tryBackdrop-layout-${l.id.value}',
-      'tryBackdrop-drawing-${free.id.value}',
-    ]) {
-      await tapKey(tester, backdrop);
+    for (final backdrop in [paper, fromRoom, copy]) {
+      await tapKey(tester, 'tryBackdrop-saved-${backdrop.id.value}');
       await tapKey(tester, 'tryFigure-${fox.id.value}');
-      final castTree = backdrop == 'tryBackdrop-drawing-${free.id.value}';
-      // On the first layout the owl (drawn from above) joins: it enters from the right and
-      // exits to the right, turning round at the start of its exit.
-      final withOwl =
-          backdrop == 'tryBackdrop-layout-${layouts.first.id.value}';
+      // On the paper backdrop the tree is cast, and the owl (drawn from above) joins: it
+      // enters from the right and exits to the right, turning round at the start of its exit.
+      final castTree = backdrop == paper;
+      final withOwl = backdrop == paper;
       if (withOwl) await tapKey(tester, 'tryFigure-${owl.id.value}');
-      if (backdrop == 'tryBackdrop-layout-${treeLayout.id.value}') {
+      if (!castTree) {
         expect(treeTile, findsNothing, reason: 'the tree is in this backdrop');
       }
       if (castTree) {
@@ -298,22 +317,36 @@ void main() {
             reason: 'a background element is cast');
         await takeScreenshot(tester, 'try-on-stage-en');
       }
+      Future<void> savedStage(TheaterProbe probe) async {
+        // The stage plays the flat image as an image backdrop.
+        await tester.pump(const Duration(milliseconds: 500));
+        await binding.takeScreenshot('saved-backdrop-stage-en');
+      }
+
       await playToEnd(tester,
-          whileRunning: withOwl ? topViewTurn : null,
-          check: castTree
-              ? (script) {
-                  final treeRole = script.cast
-                      .singleWhere((m) => m.figure == FigureRef(tree.id.value))
-                      .id;
-                  final steps = [
-                    for (final step in script.scenes.single.timeline)
-                      if (step is TogetherStep) ...step.steps else step
-                  ];
-                  expect(steps.whereType<WiggleStep>().map((s) => s.role),
-                      contains(treeRole),
-                      reason: 'the silent tree wiggles');
-                }
-              : null);
+          whileRunning: withOwl
+              ? topViewTurn
+              : backdrop == fromRoom
+                  ? savedStage
+                  : null, check: (script) {
+        final played = script.scenes.single.backdrop;
+        expect(played, isA<ImageBackdrop>());
+        expect(
+            (played as ImageBackdrop).drawing, DrawingRef(backdrop.flat!.value),
+            reason: 'a saved backdrop plays its flat image');
+        if (castTree) {
+          final treeRole = script.cast
+              .singleWhere((m) => m.figure == FigureRef(tree.id.value))
+              .id;
+          final steps = [
+            for (final step in script.scenes.single.timeline)
+              if (step is TogetherStep) ...step.steps else step
+          ];
+          expect(steps.whereType<WiggleStep>().map((s) => s.role),
+              contains(treeRole),
+              reason: 'the silent tree wiggles');
+        }
+      });
     }
     expect(tester.takeException(), isNull);
   });
