@@ -8,8 +8,12 @@ extension type const DrawingId(String value) {}
 /// Id of a stored figure. `stories` maps it to a `FigureRef` with the same string.
 extension type const FigureId(String value) {}
 
-/// Id of a stored scenery layout.
-extension type const LayoutId(String value) {}
+/// Id of a saved backdrop (ADR-0013).
+extension type const BackdropId(String value) {}
+
+/// Id of an item in a saved backdrop: random, kept across edits, new in a copy (ADR-0013), so a
+/// later script step can address one item (live layers, M6).
+extension type const BackdropItemId(String value) {}
 
 /// A new 128-bit random id as 32 lowercase hex characters, from [random] (default
 /// `Random.secure()`). No uuid dependency: the ids only need to be unique on this device and

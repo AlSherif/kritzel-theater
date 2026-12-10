@@ -1,47 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'figure.dart';
 import 'figure_orientation.dart';
 import 'ids.dart';
 
-/// Limits for scenery layouts.
+/// Limits for the placed figures of a saved backdrop.
 abstract final class LayoutLimits {
   static const maxItems = 24;
   static const minScale = 0.1;
   static const maxScale = 3.0;
 }
 
-/// One composed backdrop: a fill with background elements placed on it, kept in the library and
-/// reusable across stories (`stories` turns it into a `CanvasBackdrop`).
-final class SceneryLayout {
-  /// Normalizes [name] like a figure name ([normalizeName]). Throws an [ArgumentError] for more
-  /// than [LayoutLimits.maxItems] items.
-  SceneryLayout({
-    required this.id,
-    String? name,
-    required this.fill,
-    required List<LayoutItem> items,
-    required this.createdAt,
-  })  : name = normalizeName(name),
-        items = List.unmodifiable(items) {
-    if (items.length > LayoutLimits.maxItems) {
-      throw ArgumentError(
-          'A layout has at most ${LayoutLimits.maxItems} items, got ${items.length}');
-    }
-  }
-
-  final LayoutId id;
-  final String? name;
-  final LayoutFill fill;
-
-  /// Placed figures, painted in list order (back to front). Each refers to a prop or scenery
-  /// figure; the library checks that when saving.
-  final List<LayoutItem> items;
-
-  final DateTime createdAt;
-}
-
-/// How a layout's canvas is filled. Colors are ARGB ints.
+/// How a paper backdrop's canvas is filled. Colors are ARGB ints.
 sealed class LayoutFill {
   const LayoutFill();
 }
@@ -77,18 +46,19 @@ final class GradientLayoutFill extends LayoutFill {
   int get hashCode => Object.hash(topArgb, bottomArgb);
 }
 
-/// A figure placed in a layout, with the conventions of story_script's `BackdropItem` and
-/// `StagePoint`: [x] is the figure's centre and [y] its foot line, both 0..1 of the stage.
+/// A figure placed in a saved backdrop, with the conventions of story_script's `BackdropItem`
+/// and `StagePoint`: [x] is the figure's centre and [y] its foot line, both 0..1 of the stage.
 final class LayoutItem {
-  /// Throws an [ArgumentError] when [x] or [y] is outside 0..1 or [scale] outside
-  /// [LayoutLimits.minScale]..[LayoutLimits.maxScale].
+  /// A new item gets a random [id]. Throws an [ArgumentError] when [x] or [y] is outside 0..1 or
+  /// [scale] outside [LayoutLimits.minScale]..[LayoutLimits.maxScale].
   LayoutItem({
+    BackdropItemId? id,
     required this.figure,
     required this.x,
     required this.y,
     this.scale = 1.0,
     this.facing = StageFacing.right,
-  }) {
+  }) : id = id ?? BackdropItemId(newRandomId()) {
     if (!(x >= 0 && x <= 1) || !(y >= 0 && y <= 1)) {
       throw ArgumentError('A layout item lies on the stage (0..1): ($x, $y)');
     }
@@ -98,6 +68,9 @@ final class LayoutItem {
     }
   }
 
+  /// Stable across edits ([withChanges]); a copy gets a new one ([copied]).
+  final BackdropItemId id;
+
   final FigureId figure;
   final double x;
   final double y;
@@ -105,4 +78,20 @@ final class LayoutItem {
 
   /// The look wanted on stage (the script's `Facing`); the display rule turns the sprite.
   final StageFacing facing;
+
+  /// This item with the given fields changed, keeping its [id].
+  LayoutItem withChanges(
+          {double? x, double? y, double? scale, StageFacing? facing}) =>
+      LayoutItem(
+        id: id,
+        figure: figure,
+        x: x ?? this.x,
+        y: y ?? this.y,
+        scale: scale ?? this.scale,
+        facing: facing ?? this.facing,
+      );
+
+  /// The same placement under a new id (for a copied backdrop).
+  LayoutItem copied() =>
+      LayoutItem(figure: figure, x: x, y: y, scale: scale, facing: facing);
 }

@@ -11,7 +11,7 @@ import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
 import '../domain/ids.dart';
-import '../domain/scenery_layout.dart';
+import '../domain/saved_backdrop.dart';
 import '../domain/stage_layout.dart';
 import 'backdrop_composer_screen.dart';
 import 'drawing_thumbnail.dart';
@@ -25,7 +25,7 @@ typedef TryOnStage = void Function(
     BuildContext context, StageBackdrop backdrop);
 
 /// The family's library: tabs for the scanned drawings, the cut-out figures and the backdrops
-/// (whole drawings, actor-free drawings, composed layouts). Deleting is behind the parent gate.
+/// (saved backdrops, whole drawings; ADR-0013). Deleting is behind the parent gate.
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key, this.onTryOnStage});
 
@@ -39,7 +39,7 @@ class LibraryScreen extends ConsumerStatefulWidget {
 typedef _Contents = ({
   List<Drawing> drawings,
   List<Figure> figures,
-  List<SceneryLayout> layouts,
+  List<SavedBackdrop> backdrops,
 });
 
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
@@ -68,7 +68,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   Future<_Contents> _load() async => (
         drawings: await _library.drawings(),
         figures: await _library.figures(),
-        layouts: await _library.layouts(),
+        backdrops: await _library.backdrops(),
       );
 
   @override
@@ -194,7 +194,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         await Navigator.of(context).push(MaterialPageRoute<void>(
             builder: (_) => FigureReviewScreen(drawings: [drawing])));
       case 'drawingRemoveActors':
-        await _removeActors(context, drawing);
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) =>
+                BackdropComposerScreen(base: DrawingBase(drawing.id))));
       case 'drawingTryOnStage':
         widget.onTryOnStage?.call(context, DrawingStageBackdrop(drawing.id));
       case 'drawingOpenAsScene':
@@ -216,27 +218,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         title: Text(label, style: Theme.of(context).textTheme.titleMedium),
         onTap: () => Navigator.of(context).pop(key),
       );
-
-  Future<void> _removeActors(BuildContext context, Drawing drawing) async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.showSnackBar(SnackBar(content: Text(l10n.actorsRemoving)));
-    Drawing? made;
-    try {
-      made = await ref.read(actorFreeBackdropsProvider).forDrawing(drawing.id);
-    } catch (_) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
-      return;
-    }
-    messenger.hideCurrentSnackBar();
-    if (made == null) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.actorsNone)));
-    } else if (context.mounted) {
-      DefaultTabController.of(context).animateTo(2);
-    }
-  }
 
   Widget _figuresTab(BuildContext context, _Contents contents) {
     final l10n = AppLocalizations.of(context);
@@ -299,33 +280,19 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       for (final d in contents.drawings)
         if (d.origin is Scanned) d
     ];
-    final actorFree = {
-      for (final d in contents.drawings)
-        if (d.origin case WithoutActors(:final source)) source: d
-    };
+    final byId = {for (final d in contents.drawings) d.id: d};
+    final figures = {for (final f in contents.figures) f.id: f};
     final tiles = <Widget>[
-      for (final layout in contents.layouts)
+      for (final backdrop in contents.backdrops)
         _BackdropTile(
-          key: ValueKey('layout-${layout.id.value}'),
-          label: layout.name ?? l10n.layoutUnnamed,
+          key: ValueKey('backdrop-${backdrop.id.value}'),
+          label: backdrop.name ?? l10n.layoutUnnamed,
           icon: Icons.dashboard_customize,
-          preview: _LayoutPreview(
-              layout: layout,
-              figures: {for (final f in contents.figures) f.id: f}),
-          onTap: () => _layoutActions(context, layout),
+          preview: _BackdropPreview(
+              backdrop: backdrop, drawings: byId, figures: figures),
+          onTap: () => _backdropActions(context, backdrop),
         ),
-      for (final drawing in scanned) ...[
-        if (actorFree[drawing.id] case final free?)
-          _BackdropTile(
-            key: ValueKey('actorFree-${drawing.id.value}'),
-            label: l10n.backdropWithoutActors,
-            icon: Icons.auto_fix_high,
-            preview: DrawingThumbnail(drawing: free),
-            onTap: widget.onTryOnStage == null
-                ? null
-                : () => widget.onTryOnStage!(
-                    context, DrawingStageBackdrop(free.id)),
-          ),
+      for (final drawing in scanned)
         _BackdropTile(
           key: ValueKey('wholeDrawing-${drawing.id.value}'),
           label: l10n.backdropWholeDrawing,
@@ -336,7 +303,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               : () => widget.onTryOnStage!(
                   context, DrawingStageBackdrop(drawing.id)),
         ),
-      ],
     ];
     return CustomScrollView(
       key: const ValueKey('libraryBackdrops'),
@@ -349,9 +315,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               child: FilledButton.icon(
                 key: const ValueKey('composeBackdrop'),
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 64)),
-                onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                        builder: (_) => const BackdropComposerScreen())),
+                onPressed: () => _newBackdrop(context, scanned),
                 icon: const Icon(Icons.add, size: 32),
                 label: Text(l10n.composerNew),
               ),
@@ -381,8 +345,70 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
   }
 
-  Future<void> _layoutActions(
-      BuildContext context, SceneryLayout layout) async {
+  /// "New backdrop": empty paper, or a drawing (then: which one).
+  Future<void> _newBackdrop(BuildContext context, List<Drawing> scanned) async {
+    final l10n = AppLocalizations.of(context);
+    final kind = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _actionTile(context, 'newBackdropPaper', Icons.crop_landscape,
+                l10n.newBackdropPaper),
+            if (scanned.isNotEmpty)
+              _actionTile(context, 'newBackdropFromDrawing', Icons.image,
+                  l10n.newBackdropFromDrawing),
+          ],
+        ),
+      ),
+    );
+    if (!context.mounted || kind == null) return;
+    BackdropBase? base;
+    if (kind == 'newBackdropFromDrawing') {
+      final drawing = await showModalBottomSheet<Drawing>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (context) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.newBackdropPickDrawing,
+                    style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 8),
+                Flexible(
+                  child: GridView.builder(
+                    shrinkWrap: true,
+                    gridDelegate: _grid,
+                    itemCount: scanned.length,
+                    itemBuilder: (context, index) => InkWell(
+                      key: ValueKey(
+                          'newBackdropDrawing-${scanned[index].id.value}'),
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => Navigator.of(context).pop(scanned[index]),
+                      child: DrawingThumbnail(drawing: scanned[index]),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      if (!context.mounted || drawing == null) return;
+      base = DrawingBase(drawing.id);
+    }
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => BackdropComposerScreen(base: base)));
+  }
+
+  Future<void> _backdropActions(
+      BuildContext context, SavedBackdrop backdrop) async {
     final l10n = AppLocalizations.of(context);
     final action = await showModalBottomSheet<String>(
       context: context,
@@ -394,14 +420,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             children: [
               if (widget.onTryOnStage != null)
                 _actionTile(
-                    context, 'layoutTry', Icons.theaters, l10n.tryOnStage),
-              _actionTile(context, 'layoutEdit', Icons.edit, l10n.layoutEdit),
-              _actionTile(context, 'layoutRename',
+                    context, 'backdropTry', Icons.theaters, l10n.tryOnStage),
+              _actionTile(context, 'backdropEdit', Icons.edit, l10n.layoutEdit),
+              _actionTile(context, 'backdropDuplicate', Icons.copy,
+                  l10n.layoutDuplicate),
+              _actionTile(context, 'backdropRename',
                   Icons.drive_file_rename_outline, l10n.layoutRename),
               _actionTile(
-                  context, 'layoutDuplicate', Icons.copy, l10n.layoutDuplicate),
-              _actionTile(
-                  context, 'layoutDelete', Icons.delete_outline, l10n.delete),
+                  context, 'backdropDelete', Icons.delete_outline, l10n.delete),
             ],
           ),
         ),
@@ -409,26 +435,21 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
     if (!context.mounted) return;
     switch (action) {
-      case 'layoutTry':
-        widget.onTryOnStage?.call(context, LayoutStageBackdrop(layout.id));
-      case 'layoutEdit':
+      case 'backdropTry':
+        widget.onTryOnStage?.call(context, SavedStageBackdrop(backdrop.id));
+      case 'backdropEdit':
         await Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => BackdropComposerScreen(layout: layout)));
-      case 'layoutRename':
-        final name = await _askName(context, layout.name ?? '');
-        if (name != null) {
-          await _library.saveLayout(
-              id: layout.id,
-              name: name,
-              fill: layout.fill,
-              items: layout.items);
-        }
-      case 'layoutDuplicate':
-        await _library.saveLayout(
-            name: layout.name, fill: layout.fill, items: layout.items);
-      case 'layoutDelete':
+            builder: (_) => BackdropComposerScreen(backdrop: backdrop)));
+      case 'backdropDuplicate':
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) =>
+                BackdropComposerScreen(backdrop: backdrop, copy: true)));
+      case 'backdropRename':
+        final name = await _askName(context, backdrop.name ?? '');
+        if (name != null) await _library.renameBackdrop(backdrop.id, name);
+      case 'backdropDelete':
         if (await confirmByParent(context, action: l10n.deleteLayoutQuestion)) {
-          await _library.deleteLayout(layout.id);
+          await _library.deleteBackdrop(backdrop.id);
         }
     }
   }
@@ -522,18 +543,33 @@ class _BackdropTile extends StatelessWidget {
   }
 }
 
-class _LayoutPreview extends StatelessWidget {
-  const _LayoutPreview({required this.layout, required this.figures});
+/// A saved backdrop's flat image; before it is rendered, a paper backdrop's live preview or the
+/// base drawing.
+class _BackdropPreview extends StatelessWidget {
+  const _BackdropPreview(
+      {required this.backdrop, required this.drawings, required this.figures});
 
-  final SceneryLayout layout;
+  final SavedBackdrop backdrop;
+  final Map<DrawingId, Drawing> drawings;
   final Map<FigureId, Figure> figures;
 
   @override
-  Widget build(BuildContext context) => Center(
-        child: AspectRatio(
-          aspectRatio: StageFrame.aspectRatio,
-          child: LayoutStage(
-              fill: layout.fill, items: layout.items, figures: figures),
+  Widget build(BuildContext context) {
+    if (drawings[backdrop.flat] case final flat?) {
+      return DrawingThumbnail(drawing: flat);
+    }
+    return switch (backdrop.base) {
+      PaperBase(:final fill) => Center(
+          child: AspectRatio(
+            aspectRatio: StageFrame.aspectRatio,
+            child: LayoutStage(
+                fill: fill, items: backdrop.items, figures: figures),
+          ),
         ),
-      );
+      DrawingBase(:final drawing) => switch (drawings[drawing]) {
+          final source? => DrawingThumbnail(drawing: source),
+          null => const Icon(Icons.dashboard_customize, size: 48),
+        },
+    };
+  }
 }

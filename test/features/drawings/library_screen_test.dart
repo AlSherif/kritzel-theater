@@ -12,7 +12,10 @@ import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/domain/actor_free.dart';
+import 'package:kritzel_theater/features/drawings/domain/saved_backdrop.dart';
 import 'package:kritzel_theater/features/drawings/presentation/backdrop_composer_screen.dart';
+import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A 1×1 transparent PNG.
@@ -28,6 +31,29 @@ final _png = Uint8List.fromList(const [
 final _jpeg =
     Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, ...List.filled(16, 0)]);
 
+/// Renders every flat image as the same small "JPEG".
+class _FakeRenderer implements BackdropRenderer {
+  int calls = 0;
+
+  @override
+  Future<Uint8List> render(FlatBase base, List<FlatItem> items) async {
+    calls++;
+    return _jpeg;
+  }
+}
+
+/// Paints nothing out; remembers what it was asked to remove.
+class _FakeRemover implements ActorRemover {
+  List<ActorCutout> last = const [];
+
+  @override
+  Future<Uint8List> removeActors(
+      Uint8List drawingJpeg, List<ActorCutout> actors) async {
+    last = actors;
+    return drawingJpeg;
+  }
+}
+
 const _sizes = [
   (Size(390, 844), 'phone portrait'),
   (Size(844, 390), 'phone landscape'),
@@ -42,8 +68,12 @@ void main() {
   late DriftDrawingLibrary library;
   late Drawing room, sheet;
   late Map<String, Figure> figures;
+  late _FakeRenderer renderer;
+  late _FakeRemover remover;
 
   setUp(() {
+    renderer = _FakeRenderer();
+    remover = _FakeRemover();
     root = Directory.systemTemp.createTempSync('library_test');
     library = DriftDrawingLibrary(
       DrawingsDatabase(NativeDatabase.memory()),
@@ -57,10 +87,12 @@ void main() {
     root.deleteSync(recursive: true);
   });
 
-  FigureDraft draft(SuggestedRole role, String name, int height) => FigureDraft(
+  FigureDraft draft(SuggestedRole role, String name, int height,
+          {int x = 10}) =>
+      FigureDraft(
         spritePng: _png,
         maskPng: _png,
-        box: PixelBox(x: 10, y: 10, width: 40, height: height),
+        box: PixelBox(x: x, y: 10, width: 40, height: height),
         role: role,
         name: name,
       );
@@ -72,8 +104,8 @@ void main() {
       final saved = [
         ...await library.saveFigures(room.id, [
           draft(SuggestedRole.actor, 'Mia', 120),
-          draft(SuggestedRole.scenery, 'Tree', 180),
-          draft(SuggestedRole.scenery, 'House', 100),
+          draft(SuggestedRole.scenery, 'Tree', 180, x: 80),
+          draft(SuggestedRole.scenery, 'House', 100, x: 160),
         ]),
         ...await library.saveFigures(sheet.id, [
           draft(SuggestedRole.scenery, 'Sun', 60),
@@ -86,7 +118,11 @@ void main() {
 
   /// Lets real I/O (database, files) finish, then settles the UI.
   Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 10; i++) {
+    // The editor's preview spinner turns until its painting (real I/O) is done.
+    final painting = find.byKey(const ValueKey('composerPainting'));
+    for (var i = 0;
+        i < 10 || (i < 200 && painting.evaluate().isNotEmpty);
+        i++) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump(const Duration(milliseconds: 50));
@@ -100,7 +136,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
-      overrides: [drawingLibraryProvider.overrideWithValue(library)],
+      overrides: [
+        drawingLibraryProvider.overrideWithValue(library),
+        backdropRendererProvider.overrideWithValue(renderer),
+        actorRemoverProvider.overrideWithValue(remover),
+      ],
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -115,6 +155,21 @@ void main() {
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
+    await settle(tester);
+  }
+
+  /// Taps the editor's save and waits (real I/O: saving, rendering the flat image) until the
+  /// editor has closed.
+  Future<void> save(WidgetTester tester) async {
+    final finder = find.byKey(const ValueKey('composerSave'));
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    for (var i = 0; i < 200 && finder.evaluate().isNotEmpty; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
     await settle(tester);
   }
 
@@ -156,6 +211,7 @@ void main() {
       await pump(tester, size);
       await tapKey(tester, 'libraryTab-backdrops');
       await tapKey(tester, 'composeBackdrop');
+      await tapKey(tester, 'newBackdropPaper');
 
       // First backdrop: tree and house from the room, arranged.
       await tapKey(tester, 'composerElement-${figures['Tree']!.id.value}');
@@ -201,15 +257,18 @@ void main() {
       await tapKey(tester, 'composerFront');
       await tester.enterText(
           find.byKey(const ValueKey('composerName')), 'Night');
-      await tapKey(tester, 'composerSave');
+      await save(tester);
 
-      var layouts = await tester.runAsync(library.layouts);
+      var layouts = await tester.runAsync(library.backdrops);
       expect(layouts!.single.name, 'Night');
       final first = layouts.single;
       expect(
-          first.fill,
-          const GradientLayoutFill(
-              topArgb: 0xFF0E1A3A, bottomArgb: 0xFF2E3F72));
+          first.base,
+          const PaperBase(
+              GradientLayoutFill(topArgb: 0xFF0E1A3A, bottomArgb: 0xFF2E3F72)));
+      // Saving rendered its flat image.
+      expect(first.flat, isNotNull);
+      expect(renderer.calls, 1);
       // Arranged tallest first (tree, house); the tree was moved to the front.
       expect([for (final i in first.items) i.figure],
           [figures['House']!.id, figures['Tree']!.id]);
@@ -219,6 +278,7 @@ void main() {
 
       // Second backdrop: the tree again plus the sun from the other drawing.
       await tapKey(tester, 'composeBackdrop');
+      await tapKey(tester, 'newBackdropPaper');
       await tapKey(tester, 'composerFilter-${sheet.id.value}');
       expect(
           find.byKey(ValueKey('composerElement-${figures['Tree']!.id.value}')),
@@ -228,13 +288,14 @@ void main() {
       await tapKey(tester, 'composerElement-${figures['Tree']!.id.value}');
       await tapKey(tester, 'composerBack');
       await tapKey(tester, 'fill-sand');
-      await tapKey(tester, 'composerSave');
-      layouts = await tester.runAsync(library.layouts);
+      await save(tester);
+      layouts = await tester.runAsync(library.backdrops);
       expect(layouts, hasLength(2));
       expect({for (final i in layouts!.first.items) i.figure},
           {figures['Sun']!.id, figures['Tree']!.id});
       expect(layouts.first.items.first.figure, figures['Tree']!.id);
-      expect(find.byKey(ValueKey('layout-${first.id.value}')), findsOneWidget);
+      expect(
+          find.byKey(ValueKey('backdrop-${first.id.value}')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -245,6 +306,7 @@ void main() {
       await pump(tester, size);
       await tapKey(tester, 'libraryTab-backdrops');
       await tapKey(tester, 'composeBackdrop');
+      await tapKey(tester, 'newBackdropPaper');
       String element(String name) =>
           'composerElement-${figures[name]!.id.value}';
       bool chip(String role) => tester
@@ -274,9 +336,9 @@ void main() {
               .getSize(find.byKey(const ValueKey('composerRole-actor')))
               .height,
           greaterThanOrEqualTo(32));
-      await tapKey(tester, 'composerSave');
+      await save(tester);
 
-      final layout = (await tester.runAsync(library.layouts))!.single;
+      final layout = (await tester.runAsync(library.backdrops))!.single;
       expect([for (final i in layout.items) i.figure],
           [figures['Mia']!.id, figures['Ball']!.id]);
       expect(tester.takeException(), isNull);
@@ -352,33 +414,121 @@ void main() {
     expect(taps, [0]);
   });
 
-  testWidgets('a layout is renamed, duplicated and deleted behind the gate',
-      (tester) async {
+  testWidgets(
+      'a saved backdrop is renamed, duplicated and edited, and deleted '
+      'behind the gate', (tester) async {
     await fill(tester);
-    final layout = (await tester.runAsync(() => library.saveLayout(
+    final layout = (await tester.runAsync(() => library.saveBackdrop(
         name: 'Garden',
-        fill: const SolidLayoutFill(0xFFFFFFFF),
+        base: const PaperBase(SolidLayoutFill(0xFFFFFFFF)),
         items: [LayoutItem(figure: figures['Tree']!.id, x: 0.5, y: 0.8)])))!;
     await pump(tester, const Size(390, 844));
     await tapKey(tester, 'libraryTab-backdrops');
-    await tapKey(tester, 'layout-${layout.id.value}');
-    await tapKey(tester, 'layoutRename');
+    await tapKey(tester, 'backdrop-${layout.id.value}');
+    await tapKey(tester, 'backdropRename');
     await tester.enterText(
         find.byKey(const ValueKey('layoutNameField')), 'Park');
     await tapKey(tester, 'layoutNameOk');
-    expect(
-        (await tester.runAsync(() => library.layout(layout.id)))!.name, 'Park');
-    await tapKey(tester, 'layout-${layout.id.value}');
-    await tapKey(tester, 'layoutDuplicate');
-    expect(await tester.runAsync(library.layouts), hasLength(2));
-    await tapKey(tester, 'layout-${layout.id.value}');
-    await tapKey(tester, 'layoutDelete');
+    expect((await tester.runAsync(() => library.backdrop(layout.id)))!.name,
+        'Park');
+    // Duplicate and edit: a new backdrop from the copied recipe, plus the sun.
+    await tapKey(tester, 'backdrop-${layout.id.value}');
+    await tapKey(tester, 'backdropDuplicate');
+    await tapKey(tester, 'composerFilter-${sheet.id.value}');
+    await tapKey(tester, 'composerElement-${figures['Sun']!.id.value}');
+    await save(tester);
+    final all = (await tester.runAsync(library.backdrops))!;
+    expect(all, hasLength(2));
+    final copy = all.firstWhere((b) => b.id != layout.id);
+    expect([for (final i in copy.items) i.figure],
+        [figures['Tree']!.id, figures['Sun']!.id]);
+    expect(copy.items.first.id, isNot(layout.items.single.id));
+    expect((await tester.runAsync(() => library.backdrop(layout.id)))!.items,
+        hasLength(1),
+        reason: 'the original is unchanged');
+    // Edit: the same backdrop, its item keeps its id.
+    await tapKey(tester, 'backdrop-${layout.id.value}');
+    await tapKey(tester, 'backdropEdit');
+    await tapKey(tester, 'composerArrange');
+    await tapKey(tester, 'fill-sky');
+    await save(tester);
+    final edited = (await tester.runAsync(() => library.backdrop(layout.id)))!;
+    expect(edited.items.single.id, layout.items.single.id,
+        reason: 'arranging keeps item ids');
+    expect((edited.base as PaperBase).fill, isA<GradientLayoutFill>());
+    expect(await tester.runAsync(library.backdrops), hasLength(2));
+
+    await tapKey(tester, 'backdrop-${layout.id.value}');
+    await tapKey(tester, 'backdropDelete');
     await tapKey(tester, 'parentGateCancel');
-    expect(await tester.runAsync(library.layouts), hasLength(2));
-    await tapKey(tester, 'layout-${layout.id.value}');
-    await tapKey(tester, 'layoutDelete');
+    expect(await tester.runAsync(library.backdrops), hasLength(2));
+    await tapKey(tester, 'backdrop-${layout.id.value}');
+    await tapKey(tester, 'backdropDelete');
     await holdGate(tester, const Duration(milliseconds: 2200));
-    expect(await tester.runAsync(() => library.layout(layout.id)), isNull);
+    expect(await tester.runAsync(() => library.backdrop(layout.id)), isNull);
+  });
+
+  for (final (size, label) in _sizes) {
+    testWidgets(
+        'a backdrop from a drawing keeps or paints out each figure '
+        '($label)', (tester) async {
+      await fill(tester);
+      await pump(tester, size);
+      await tapKey(tester, 'libraryTab-backdrops');
+      await tapKey(tester, 'composeBackdrop');
+      await tapKey(tester, 'newBackdropFromDrawing');
+      await tapKey(tester, 'newBackdropDrawing-${room.id.value}');
+      expect(find.byKey(const ValueKey('composerBaseHint')), findsOneWidget);
+      expect(find.byKey(const ValueKey('fill-grass')), findsNothing);
+      // Default: the actor Mia is painted out, the scenery stays.
+      final mia = figures['Mia']!, tree = figures['Tree']!;
+      expect(remover.last.map((c) => c.box), [mia.box]);
+      bool? kept(Figure f) => tester
+          .widget<Semantics>(find
+              .descendant(
+                  of: find.byKey(ValueKey('baseFigure-${f.id.value}')),
+                  matching: find.byType(Semantics))
+              .first)
+          .properties
+          .selected;
+      expect((kept(mia), kept(tree)), (false, true));
+      // Tap toggles: Mia stays, the tree goes; the preview is painted again after a pause.
+      await tapKey(tester, 'baseFigure-${mia.id.value}');
+      await tapKey(tester, 'baseFigure-${tree.id.value}');
+      await tester.pump(basePreviewDebounce);
+      await settle(tester);
+      expect((kept(mia), kept(tree)), (true, false));
+      expect(remover.last.map((c) => c.box), [tree.box]);
+      // Plus a figure from the other drawing.
+      await tapKey(tester, 'composerFilter-${sheet.id.value}');
+      await tapKey(tester, 'composerElement-${figures['Sun']!.id.value}');
+      await save(tester);
+
+      final saved = (await tester.runAsync(library.backdrops))!.single;
+      final base = saved.base as DrawingBase;
+      expect(base.drawing, room.id);
+      expect(base.choices, {
+        mia.id: BaseFigureChoice.keep,
+        tree.id: BaseFigureChoice.remove,
+      });
+      expect([for (final i in saved.items) i.figure], [figures['Sun']!.id]);
+      expect(saved.flat, isNotNull);
+      expect(
+          find.byKey(ValueKey('backdrop-${saved.id.value}')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('"Backdrop without actors" opens the editor on the drawing',
+      (tester) async {
+    await fill(tester);
+    await pump(tester, const Size(390, 844));
+    await tapKey(tester, 'openDrawing-${room.id.value}');
+    await tapKey(tester, 'drawingRemoveActors');
+    expect(find.byKey(const ValueKey('composerBaseHint')), findsOneWidget);
+    expect(find.byKey(ValueKey('baseFigure-${figures['Mia']!.id.value}')),
+        findsOneWidget);
+    expect(remover.last.map((c) => c.box), [figures['Mia']!.box]);
   });
 
   testWidgets('deleting a drawing is behind the parent gate (German)',

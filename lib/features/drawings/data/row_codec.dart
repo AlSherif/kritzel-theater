@@ -8,6 +8,7 @@ import '../domain/drawing.dart';
 import '../domain/figure.dart';
 import '../domain/figure_orientation.dart';
 import '../domain/ids.dart';
+import '../domain/saved_backdrop.dart';
 import '../domain/scenery_layout.dart';
 import 'drawings_database.dart';
 
@@ -16,14 +17,19 @@ import 'drawings_database.dart';
 
 const _scanned = 'scanned';
 const _withoutActors = 'without_actors';
+const _backdropImage = 'backdrop_image';
 
-Drawing drawingFromRow(DrawingRow row) => Drawing(
+/// The drawing of [row]; [flatOf] is the backdrop whose flat image it is, if its origin is
+/// `backdrop_image` (the link lives in `backdrops.flat_drawing_id`; an unlinked flat image reads
+/// as one of an unknown backdrop).
+Drawing drawingFromRow(DrawingRow row, {BackdropId? flatOf}) => Drawing(
       id: DrawingId(row.id),
       createdAt: row.createdAt,
       widthPx: row.widthPx,
       heightPx: row.heightPx,
       origin: switch (row.origin) {
         _withoutActors => WithoutActors(DrawingId(row.sourceId!)),
+        _backdropImage => BackdropImage(flatOf ?? const BackdropId('')),
         _ => const Scanned(),
       },
     );
@@ -35,9 +41,10 @@ DrawingsCompanion drawingToRow(Drawing drawing) => DrawingsCompanion.insert(
       origin: switch (drawing.origin) {
         Scanned() => _scanned,
         WithoutActors() => _withoutActors,
+        BackdropImage() => _backdropImage,
       },
       sourceId: Value(switch (drawing.origin) {
-        Scanned() => null,
+        Scanned() || BackdropImage() => null,
         WithoutActors(:final source) => source.value,
       }),
       createdAt: drawing.createdAt,
@@ -106,26 +113,80 @@ FiguresCompanion figureToRow(Figure figure) => FiguresCompanion.insert(
       createdAt: figure.createdAt,
     );
 
-SceneryLayout layoutFromRow(LayoutRow row) => SceneryLayout(
-      id: LayoutId(row.id),
+// Saved backdrops (ADR-0013). Choices are stored as fixed strings; an unknown one is rejected
+// (a later version may add `live`), never read as a default.
+const _choices = {
+  BaseFigureChoice.keep: 'keep',
+  BaseFigureChoice.remove: 'remove',
+};
+
+/// The stored choice [stored]. Throws a [FormatException] for an unknown value.
+BaseFigureChoice choiceFromStored(String stored) => _choices.entries
+    .firstWhere((e) => e.value == stored,
+        orElse: () => throw FormatException('Unknown figure choice', stored))
+    .key;
+
+SavedBackdrop backdropFromRow(BackdropRow row) => SavedBackdrop(
+      id: BackdropId(row.id),
       name: row.name,
-      fill: _fillFromJson(jsonDecode(row.fillJson) as Map<String, Object?>),
+      base: baseFromJson(jsonDecode(row.baseJson) as Map<String, Object?>),
       items: [
         for (final item in jsonDecode(row.itemsJson) as List<Object?>)
           _itemFromJson(item as Map<String, Object?>),
       ],
+      flat: row.flatDrawingId == null ? null : DrawingId(row.flatDrawingId!),
       createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
     );
 
-SceneryLayoutsCompanion layoutToRow(SceneryLayout layout) =>
-    SceneryLayoutsCompanion.insert(
-      id: layout.id.value,
-      name: Value(layout.name),
-      fillJson: jsonEncode(_fillToJson(layout.fill)),
+BackdropsCompanion backdropToRow(SavedBackdrop backdrop) =>
+    BackdropsCompanion.insert(
+      id: backdrop.id.value,
+      name: Value(backdrop.name),
+      baseJson: jsonEncode(baseToJson(backdrop.base)),
       itemsJson:
-          jsonEncode([for (final item in layout.items) _itemToJson(item)]),
-      createdAt: layout.createdAt,
+          jsonEncode([for (final item in backdrop.items) _itemToJson(item)]),
+      flatDrawingId: Value(backdrop.flat?.value),
+      sourceDrawingId: Value(switch (backdrop.base) {
+        PaperBase() => null,
+        DrawingBase(:final drawing) => drawing.value,
+      }),
+      createdAt: backdrop.createdAt,
+      updatedAt: backdrop.updatedAt,
     );
+
+Map<String, Object?> baseToJson(BackdropBase base) => switch (base) {
+      PaperBase(:final fill) => {'type': 'paper', 'fill': _fillToJson(fill)},
+      DrawingBase(:final drawing, :final choices) => {
+          'type': 'drawing',
+          'drawing': drawing.value,
+          'choices': {
+            for (final MapEntry(:key, :value) in choices.entries)
+              key.value: _choices[value],
+          },
+        },
+    };
+
+/// Throws a [FormatException] for an unknown base type or choice.
+BackdropBase baseFromJson(Map<String, Object?> json) => switch (json['type']) {
+      'paper' => PaperBase(_fillFromJson(json['fill'] as Map<String, Object?>)),
+      'drawing' => DrawingBase(DrawingId(json['drawing'] as String), {
+          for (final MapEntry(:key, :value)
+              in (json['choices'] as Map<String, Object?>).entries)
+            FigureId(key): choiceFromStored(value as String),
+        }),
+      final type => throw FormatException('Unknown backdrop base', type),
+    };
+
+/// Schema v3 → v4: a layout's `fill_json` as the `base_json` of a paper base.
+String paperBaseJsonFromLayoutFill(String fillJson) =>
+    jsonEncode({'type': 'paper', 'fill': jsonDecode(fillJson)});
+
+/// Schema v3 → v4: a layout's `items_json` with a new stable id per item.
+String itemsJsonWithIds(String itemsJson) => jsonEncode([
+      for (final item in jsonDecode(itemsJson) as List<Object?>)
+        {'id': newRandomId(), ...(item as Map<String, Object?>)},
+    ]);
 
 Map<String, Object?> _fillToJson(LayoutFill fill) => switch (fill) {
       SolidLayoutFill(:final argb) => {'type': 'solid', 'argb': argb},
@@ -145,6 +206,7 @@ LayoutFill _fillFromJson(Map<String, Object?> json) => switch (json['type']) {
     };
 
 Map<String, Object?> _itemToJson(LayoutItem item) => {
+      'id': item.id.value,
       'figure': item.figure.value,
       'x': item.x,
       'y': item.y,
@@ -153,6 +215,7 @@ Map<String, Object?> _itemToJson(LayoutItem item) => {
     };
 
 LayoutItem _itemFromJson(Map<String, Object?> json) => LayoutItem(
+      id: BackdropItemId(json['id'] as String),
       figure: FigureId(json['figure'] as String),
       x: (json['x'] as num).toDouble(),
       y: (json['y'] as num).toDouble(),

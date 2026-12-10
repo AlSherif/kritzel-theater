@@ -185,3 +185,6 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
      approved ADR-0012 (no stored stories exist yet); the exemption is now in `Facing`'s Dart doc as well.
   Gates rerun: format, analyze, boundaries, SPDX, `flutter test` 711 passed. Intent: push the fixes to
   `feat/figure-orientation` (PR #37).
+- Pushed 7effb8b (review fixes); PR body refreshed. CI runs on 7effb8b: CI 48569669081, Platform 48569669104, CLA 48569663170 (success). Earlier run on ef080d8: CI 48568413517 success, Platform 48568413461 superseded. Next: wait for green, merge with a merge commit, close-out onto `feat/saved-backdrops`.
+- CI on 7effb8b green: CI 48569669081 success; Platform 48569669104 success after one rerun (attempt 1: android-test phone, native SIGSEGV in a DartWorker isolate during scan/cut-out in `stage_preview_test`, unrelated to this PR, tracked in TASKS.md); CLA 48569663170 success. Intent: merge PR #37 with a merge commit, --match-head-commit 7effb8b.
+- Done: PR #37 merged 2026-12-10 as 855877f (merge commit); `checks` and `platform` green (Platform after one infrastructure-like rerun, crash tracked in TASKS.md); review findings fixed; iOS nightly run and the owner's phone check of a figure drawn from above pending. Not to be resumed.

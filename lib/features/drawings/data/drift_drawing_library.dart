@@ -13,6 +13,7 @@ import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
 import '../domain/figure_orientation.dart';
 import '../domain/ids.dart';
+import '../domain/saved_backdrop.dart';
 import '../domain/scenery_layout.dart';
 import 'drawing_files.dart';
 import 'drawing_images.dart';
@@ -80,11 +81,24 @@ class DriftDrawingLibrary implements DrawingLibrary {
   Future<Drawing> addDrawing(Uint8List jpeg,
       {DrawingOrigin origin = const Scanned()}) async {
     if (!_isJpeg(jpeg)) throw ArgumentError('Not a JPEG image');
+    if (origin is BackdropImage) {
+      throw ArgumentError('A flat image is stored with storeFlatImage');
+    }
     if (origin case WithoutActors(:final source)) {
       if (await this.drawing(source) == null) {
         throw ArgumentError('Unknown source drawing: ${source.value}');
       }
     }
+    final drawing = await _insertDrawing(jpeg, origin,
+        (drawing) => _db.into(_db.drawings).insert(drawingToRow(drawing)));
+    _changed();
+    return drawing;
+  }
+
+  /// Writes [jpeg] and its thumbnail, then [insert]s the row (deleting the files if that
+  /// fails).
+  Future<Drawing> _insertDrawing(Uint8List jpeg, DrawingOrigin origin,
+      Future<void> Function(Drawing drawing) insert) async {
     final inspected = await _inspect(jpeg);
     final drawing = Drawing(
       id: DrawingId(newRandomId(_random)),
@@ -98,14 +112,21 @@ class DriftDrawingLibrary implements DrawingLibrary {
     await _files.write(image, jpeg);
     await _files.write(thumbnail, inspected.thumbnailPng);
     try {
-      await _db.into(_db.drawings).insert(drawingToRow(drawing));
+      await insert(drawing);
     } catch (_) {
       await _files.delete([image, thumbnail]);
       rethrow;
     }
-    _changed();
     return drawing;
   }
+
+  /// The backdrop each flat image belongs to.
+  Future<Map<String, BackdropId>> _flatOwners() async => {
+        for (final row in await (_db.select(_db.backdrops)
+              ..where((t) => t.flatDrawingId.isNotNull()))
+            .get())
+          row.flatDrawingId!: BackdropId(row.id),
+      };
 
   @override
   Future<List<Drawing>> drawings() async {
@@ -115,7 +136,10 @@ class DriftDrawingLibrary implements DrawingLibrary {
             (t) => OrderingTerm.desc(t.rowId),
           ]))
         .get();
-    return rows.map(drawingFromRow).toList();
+    final owners = await _flatOwners();
+    return [
+      for (final row in rows) drawingFromRow(row, flatOf: owners[row.id]),
+    ];
   }
 
   @override
@@ -123,7 +147,12 @@ class DriftDrawingLibrary implements DrawingLibrary {
     final row = await (_db.select(_db.drawings)
           ..where((t) => t.id.equals(id.value)))
         .getSingleOrNull();
-    return row == null ? null : drawingFromRow(row);
+    if (row == null) return null;
+    final owner = await (_db.select(_db.backdrops)
+          ..where((t) => t.flatDrawingId.equals(id.value)))
+        .getSingleOrNull();
+    return drawingFromRow(row,
+        flatOf: owner == null ? null : BackdropId(owner.id));
   }
 
   @override
@@ -150,6 +179,15 @@ class DriftDrawingLibrary implements DrawingLibrary {
             .map((row) => row.id)
             .get();
       }
+      // Backdrops based on these drawings go with them (by cascade), and so do their flat
+      // images.
+      final flats = await (_db.select(_db.backdrops)
+            ..where((t) =>
+                t.sourceDrawingId.isIn(drawingIds) &
+                t.flatDrawingId.isNotNull()))
+          .map((row) => row.flatDrawingId!)
+          .get();
+      drawingIds.addAll(flats.where((f) => !drawingIds.contains(f)));
       final figureIds = await (_db.select(_db.figures)
             ..where((t) => t.drawingId.isIn(drawingIds)))
           .map((row) => row.id)
@@ -157,7 +195,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
       // Figures go with their drawings (and derived drawings with their source) by cascade.
       await (_db.delete(_db.drawings)..where((t) => t.id.isIn(drawingIds)))
           .go();
-      await _removeFromLayouts(figureIds.toSet());
+      await _removeFromBackdrops(figureIds.toSet());
       return (drawingIds, figureIds);
     });
     if (drawingIds.isEmpty) return;
@@ -238,7 +276,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
             .go();
         await _db.batch((batch) =>
             batch.insertAll(_db.figures, saved.map(figureToRow).toList()));
-        await _removeFromLayouts({for (final id in removed) id.value});
+        await _removeFromBackdrops({for (final id in removed) id.value});
         // Every save rewrites the masks, so the actor-free versions are out of date.
         derived = await _deleteActorFreeRows(drawing);
         return (saved, removed);
@@ -318,7 +356,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
       final current = await figure(id);
       if (current == null) return false;
       await (_db.delete(_db.figures)..where((t) => t.id.equals(id.value))).go();
-      await _removeFromLayouts({id.value});
+      await _removeFromBackdrops({id.value});
       if (current.role.isActor) {
         derived = await _deleteActorFreeRows(current.drawing);
       }
@@ -330,15 +368,16 @@ class DriftDrawingLibrary implements DrawingLibrary {
     _changed();
   }
 
-  // Scenery layouts.
+  // Saved backdrops.
 
   @override
-  Future<SceneryLayout> saveLayout({
-    LayoutId? id,
+  Future<SavedBackdrop> saveBackdrop({
+    BackdropId? id,
     String? name,
-    required LayoutFill fill,
+    required BackdropBase base,
     required List<LayoutItem> items,
   }) async {
+    var oldFlat = <String>[];
     final saved = await _db.transaction(() async {
       final ids = {for (final item in items) item.figure.value};
       final known = (await (_db.select(_db.figures)
@@ -351,48 +390,163 @@ class DriftDrawingLibrary implements DrawingLibrary {
           throw ArgumentError('Unknown figure: ${item.figure.value}');
         }
       }
-      final previous = id == null ? null : await layout(id);
-      final saved = SceneryLayout(
-        id: id ?? LayoutId(newRandomId(_random)),
+      var stored = base;
+      if (base case DrawingBase(:final drawing, :final choices)) {
+        final source = await this.drawing(drawing);
+        if (source == null || source.origin is! Scanned) {
+          throw ArgumentError('Not a scanned drawing: ${drawing.value}');
+        }
+        final own = {
+          for (final f in await figures(drawing: drawing)) f.id,
+        };
+        final existing = (await (_db.select(_db.figures)
+                  ..where((t) => t.id.isIn([
+                        for (final f in choices.keys) f.value,
+                      ])))
+                .map((row) => row.id)
+                .get())
+            .toSet();
+        for (final figure in choices.keys) {
+          if (!own.contains(figure) && existing.contains(figure.value)) {
+            throw ArgumentError('Not a figure of the base: ${figure.value}');
+          }
+        }
+        // A choice for a figure deleted meanwhile is dropped (the editor may hold it).
+        stored = DrawingBase(drawing, {
+          for (final MapEntry(:key, :value) in choices.entries)
+            if (own.contains(key)) key: value,
+        });
+      }
+      final previous = id == null ? null : await backdrop(id);
+      if (id != null && previous == null) {
+        throw ArgumentError('Unknown backdrop: ${id.value}');
+      }
+      final now = _now();
+      final saved = SavedBackdrop(
+        id: id ?? BackdropId(newRandomId(_random)),
         name: name,
-        fill: fill,
-        items: items,
-        createdAt: previous?.createdAt ?? _now(),
+        base: stored,
+        // A new backdrop gets new item ids, so a copied recipe shares none with its source.
+        items: previous == null
+            ? [for (final item in items) item.copied()]
+            : items,
+        createdAt: previous?.createdAt ?? now,
+        updatedAt: _later(now, previous?.updatedAt),
       );
       await _db
-          .into(_db.sceneryLayouts)
-          .insertOnConflictUpdate(layoutToRow(saved));
+          .into(_db.backdrops)
+          .insertOnConflictUpdate(backdropToRow(saved));
+      if (previous?.flat case final flat?) {
+        oldFlat = [flat.value];
+        await (_db.delete(_db.drawings)..where((t) => t.id.equals(flat.value)))
+            .go();
+      }
       return saved;
     });
+    await _deleteDrawingFiles(oldFlat);
     _changed();
     return saved;
   }
 
+  /// [now], or just after [previous] if the clock didn't move on, so every recipe change has
+  /// its own time ([storeFlatImage] compares it).
+  DateTime _later(DateTime now, DateTime? previous) =>
+      previous == null || now.isAfter(previous)
+          ? now
+          : previous.add(const Duration(milliseconds: 1));
+
   @override
-  Future<List<SceneryLayout>> layouts() async {
-    final rows = await (_db.select(_db.sceneryLayouts)
+  Future<SavedBackdrop> renameBackdrop(BackdropId id, String? name) async {
+    final renamed = await _db.transaction(() async {
+      final current = await backdrop(id);
+      if (current == null) throw ArgumentError('Unknown backdrop: ${id.value}');
+      final renamed = SavedBackdrop(
+        id: current.id,
+        name: name,
+        base: current.base,
+        items: current.items,
+        flat: current.flat,
+        createdAt: current.createdAt,
+        updatedAt: current.updatedAt,
+      );
+      await (_db.update(_db.backdrops)..where((t) => t.id.equals(id.value)))
+          .write(BackdropsCompanion(name: Value(renamed.name)));
+      return renamed;
+    });
+    _changed();
+    return renamed;
+  }
+
+  @override
+  Future<List<SavedBackdrop>> backdrops() async {
+    final rows = await (_db.select(_db.backdrops)
           ..orderBy([
             (t) => OrderingTerm.desc(t.createdAt),
             (t) => OrderingTerm.desc(t.rowId),
           ]))
         .get();
-    return rows.map(layoutFromRow).toList();
+    return rows.map(backdropFromRow).toList();
   }
 
   @override
-  Future<SceneryLayout?> layout(LayoutId id) async {
-    final row = await (_db.select(_db.sceneryLayouts)
+  Future<SavedBackdrop?> backdrop(BackdropId id) async {
+    final row = await (_db.select(_db.backdrops)
           ..where((t) => t.id.equals(id.value)))
         .getSingleOrNull();
-    return row == null ? null : layoutFromRow(row);
+    return row == null ? null : backdropFromRow(row);
   }
 
   @override
-  Future<void> deleteLayout(LayoutId id) async {
-    final deleted = await (_db.delete(_db.sceneryLayouts)
-          ..where((t) => t.id.equals(id.value)))
-        .go();
-    if (deleted > 0) _changed();
+  Future<Drawing?> storeFlatImage(BackdropId id, Uint8List jpeg,
+      {required DateTime recipeOf}) async {
+    if (!_isJpeg(jpeg)) throw ArgumentError('Not a JPEG image');
+    var oldFlat = <String>[];
+    final Drawing stored;
+    try {
+      stored = await _insertDrawing(jpeg, BackdropImage(id), (drawing) async {
+        await _db.transaction(() async {
+          final current = await backdrop(id);
+          if (current == null ||
+              !current.updatedAt.isAtSameMomentAs(recipeOf)) {
+            throw const _Stale();
+          }
+          await _db.into(_db.drawings).insert(drawingToRow(drawing));
+          await (_db.update(_db.backdrops)..where((t) => t.id.equals(id.value)))
+              .write(
+                  BackdropsCompanion(flatDrawingId: Value(drawing.id.value)));
+          if (current.flat case final flat?) {
+            oldFlat = [flat.value];
+            await (_db.delete(_db.drawings)
+                  ..where((t) => t.id.equals(flat.value)))
+                .go();
+          }
+        });
+      });
+    } on _Stale {
+      return null;
+    }
+    await _deleteDrawingFiles(oldFlat);
+    _changed();
+    return stored;
+  }
+
+  @override
+  Future<void> deleteBackdrop(BackdropId id) async {
+    final flat = await _db.transaction(() async {
+      final current = await backdrop(id);
+      if (current == null) return null;
+      await (_db.delete(_db.backdrops)..where((t) => t.id.equals(id.value)))
+          .go();
+      if (current.flat case final flat?) {
+        await (_db.delete(_db.drawings)..where((t) => t.id.equals(flat.value)))
+            .go();
+        return [flat.value];
+      }
+      return <String>[];
+    });
+    if (flat == null) return;
+    await _deleteDrawingFiles(flat);
+    _changed();
   }
 
   // Everything.
@@ -400,7 +554,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
   @override
   Future<void> deleteAll() async {
     await _db.transaction(() async {
-      await _db.delete(_db.sceneryLayouts).go();
+      await _db.delete(_db.backdrops).go();
       await _db.delete(_db.figures).go();
       await _db.delete(_db.drawings).go();
     });
@@ -427,27 +581,48 @@ class DriftDrawingLibrary implements DrawingLibrary {
     }
   }
 
-  /// Removes the items showing [figureIds] from every layout.
-  Future<void> _removeFromLayouts(Set<String> figureIds) async {
+  /// Removes the items showing [figureIds] from every backdrop's recipe. Its flat image (a
+  /// snapshot) and recipe time stay.
+  Future<void> _removeFromBackdrops(Set<String> figureIds) async {
     if (figureIds.isEmpty) return;
-    for (final row in await _db.select(_db.sceneryLayouts).get()) {
-      final layout = layoutFromRow(row);
+    for (final row in await _db.select(_db.backdrops).get()) {
+      final backdrop = backdropFromRow(row);
       final kept = [
-        for (final item in layout.items)
+        for (final item in backdrop.items)
           if (!figureIds.contains(item.figure.value)) item,
       ];
-      if (kept.length == layout.items.length) continue;
-      final changed = SceneryLayout(
-        id: layout.id,
-        name: layout.name,
-        fill: layout.fill,
+      // A deleted figure's keep/remove choice goes too.
+      final base = switch (backdrop.base) {
+        DrawingBase(:final drawing, :final choices)
+            when choices.keys.any((f) => figureIds.contains(f.value)) =>
+          DrawingBase(drawing, {
+            for (final MapEntry(:key, :value) in choices.entries)
+              if (!figureIds.contains(key.value)) key: value,
+          }),
+        final unchanged => unchanged,
+      };
+      if (kept.length == backdrop.items.length &&
+          identical(base, backdrop.base)) {
+        continue;
+      }
+      final changed = SavedBackdrop(
+        id: backdrop.id,
+        name: backdrop.name,
+        base: base,
         items: kept,
-        createdAt: layout.createdAt,
+        flat: backdrop.flat,
+        createdAt: backdrop.createdAt,
+        updatedAt: backdrop.updatedAt,
       );
-      await (_db.update(_db.sceneryLayouts)..where((t) => t.id.equals(row.id)))
-          .write(layoutToRow(changed));
+      await (_db.update(_db.backdrops)..where((t) => t.id.equals(row.id)))
+          .write(backdropToRow(changed));
     }
   }
+}
+
+/// Thrown inside [DriftDrawingLibrary.storeFlatImage]'s transaction when the recipe changed.
+final class _Stale implements Exception {
+  const _Stale();
 }
 
 /// Whether [bytes] start like a JPEG file (SOI marker).
