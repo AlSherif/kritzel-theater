@@ -185,3 +185,4 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
      approved ADR-0012 (no stored stories exist yet); the exemption is now in `Facing`'s Dart doc as well.
   Gates rerun: format, analyze, boundaries, SPDX, `flutter test` 711 passed. Intent: push the fixes to
   `feat/figure-orientation` (PR #37).
+- Pushed 7effb8b (review fixes); PR body refreshed. CI runs on 7effb8b: CI 48569669081, Platform 48569669104, CLA 48569663170 (success). Earlier run on ef080d8: CI 48568413517 success, Platform 48568413461 superseded. Next: wait for green, merge with a merge commit, close-out onto `feat/saved-backdrops`.
