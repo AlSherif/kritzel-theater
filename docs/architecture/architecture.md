@@ -137,7 +137,8 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 - **Database migrations:** a module's drift schema change raises `schemaVersion`, adds a `stepByStep` migration step and
   runs `dart run drift_dev make-migrations` (configured per database in `build.yaml`): schema dumps in
   `drift_schemas/<database>/`, generated test helpers, and a migration test that upgrades data from every old version
-  (first used by `drawings` schema v2, [ADR-0011](adr/0011-figures-with-suggested-roles.md)).
+  (first used by `drawings` schema v2, [ADR-0011](adr/0011-figures-with-suggested-roles.md); v3 in
+  [ADR-0012](adr/0012-figure-orientation.md)).
 - **Licensing:** SPDX header `AGPL-3.0-or-later` in every source file; new dependencies are licence-checked before they are added.
 - **Testing:** unit tests for domain and data code, widget tests at phone and tablet sizes (`ci.yml`), and integration
   tests in `integration_test/` that run on an iOS simulator and an Android emulator, each as phone and tablet, in
@@ -160,6 +161,7 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 - [ADR-0009](adr/0009-on-device-voices-only.md): only on-device text-to-speech voices; network voices are never chosen or listed.
 - [ADR-0010](adr/0010-lines-as-audio-clips.md): lines play as audio clips with a known duration when one exists (clip port + one playback adapter), TTS otherwise.
 - [ADR-0011](adr/0011-figures-with-suggested-roles.md): every cut-out is a figure; `drawings` keeps a suggested role (actor, prop, background element) and `speaks` as figure data and AI input; the story's script alone decides who acts.
+- [ADR-0012](adr/0012-figure-orientation.md): a figure's orientation is a view (side, top, front, none) and a heading in degrees, owned by `drawings`; the theater learns it through `TheaterImages` and mirrors, rotates or keeps a figure by view; the script's `Facing` means the look on stage.
 
 ## 11. Risks and technical debt
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask
@@ -189,7 +191,8 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 | Drawing | The photographed paper, cropped to the sheet (`drawings`). |
 | Speaker cue | How the stage shows who is speaking while a line plays (glow, wiggle, spotlight, breathe, hop or none; the narrator gets a vignette); an app setting of `theater`. |
 | Candidate | A cut-out the segmenter found but the family hasn't confirmed yet (`drawings`). |
-| Figure | Any confirmed cut-out, with a sprite (transparent PNG), mask, name, suggested role and facing, kept in the library (`drawings`); any story may use it in any part. |
+| Figure | Any confirmed cut-out, with a sprite (transparent PNG), mask, name, suggested role and orientation, kept in the library (`drawings`); any story may use it in any part. |
+| Orientation | How a figure is drawn: a view (from the side, from above, from the front, no direction) and, for side and top views, the heading in degrees it points at (`drawings`, ADR-0012); the theater mirrors, rotates or keeps a figure by view. |
 | Suggested role | What the family (later the AI scan) marks a figure as: actor, prop or background element, plus whether an actor speaks; sorts, pre-selects and is input for the AI, but never limits use (`drawings`, ADR-0011). |
 | Cast member / role | A part in one story, played by any figure; refers to it by id. Being in the cast is what makes a figure act (`story_script`). |
 | Backdrop | The static background of a scene: a whole scanned drawing or a canvas (paper, color or gradient, optionally with placed figures) (`story_script`). |

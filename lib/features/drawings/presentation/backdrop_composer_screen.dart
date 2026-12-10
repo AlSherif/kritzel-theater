@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +9,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
+import '../domain/figure_orientation.dart';
 import '../domain/ids.dart';
 import '../domain/scenery_layout.dart';
 import '../domain/stage_layout.dart';
@@ -97,12 +100,40 @@ class LayoutStage extends StatelessWidget {
       int index, LayoutItem item, Figure figure, double w, double h) {
     final height = h * StageFrame.figureHeightShare * item.scale;
     final width = height * figure.box.width / figure.box.height;
+    final pose = displayPose(figure.orientation, item.facing);
+    Widget art = DecoratedBox(
+      decoration: BoxDecoration(
+        border: selected == index
+            ? Border.all(color: const Color(0xFFFFB300), width: 3)
+            : null,
+      ),
+      child: FigureSprite(
+          figure: figure.id,
+          pose: (mirrored: pose.mirrored, rotationDeg: 0),
+          fit: BoxFit.fill),
+    );
+    // A figure drawn from above turns about its centre (as on stage); the touch area is its
+    // turned bounds, so every visible part can be tapped and dragged, and drags stay unturned.
+    var boxWidth = width, boxHeight = height;
+    if (pose.rotationDeg != 0) {
+      final angle = pose.rotationDeg * math.pi / 180;
+      final cos = math.cos(angle).abs(), sin = math.sin(angle).abs();
+      boxWidth = width * cos + height * sin;
+      boxHeight = width * sin + height * cos;
+      art = OverflowBox(
+        minWidth: width,
+        maxWidth: width,
+        minHeight: height,
+        maxHeight: height,
+        child: Transform.rotate(angle: -angle, child: art),
+      );
+    }
     return Positioned(
       key: ValueKey('composerItem-$index'),
-      left: item.x * w - width / 2,
-      top: item.y * h - height,
-      width: width,
-      height: height,
+      left: item.x * w - boxWidth / 2,
+      top: item.y * h - height / 2 - boxHeight / 2,
+      width: boxWidth,
+      height: boxHeight,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onItemTap == null ? null : () => onItemTap!(index),
@@ -116,17 +147,7 @@ class LayoutStage extends StatelessWidget {
                 Offset(details.focalPointDelta.dx / w,
                     details.focalPointDelta.dy / h),
                 details.scale),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: selected == index
-                ? Border.all(color: const Color(0xFFFFB300), width: 3)
-                : null,
-          ),
-          child: FigureSprite(
-              figure: figure.id,
-              flipped: item.facing != figure.facing,
-              fit: BoxFit.fill),
-        ),
+        child: art,
       ),
     );
   }
@@ -200,7 +221,7 @@ class _BackdropComposerScreenState
               figure: figure.id,
               x: 0.5,
               y: arrangeGroundLine,
-              facing: figure.facing),
+              facing: figure.orientation.drawnLook),
         ];
         _selected = _items.length - 1;
       }
@@ -240,9 +261,9 @@ class _BackdropComposerScreenState
               x: item.x,
               y: item.y,
               scale: item.scale,
-              facing: item.facing == FigureFacing.left
-                  ? FigureFacing.right
-                  : FigureFacing.left,
+              facing: item.facing == StageFacing.left
+                  ? StageFacing.right
+                  : StageFacing.left,
             ));
     setState(() => _selected = index);
   }

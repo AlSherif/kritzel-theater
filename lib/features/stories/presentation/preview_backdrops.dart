@@ -4,15 +4,11 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
 import '../domain/stage_preview.dart';
+import 'library_theater_images.dart';
 
 /// A backdrop picked in the library, resolved for the show: the scene backdrop plus the
 /// figures that start in place (an original setup's suggested actors and props).
 typedef ResolvedBackdrop = ({Backdrop backdrop, List<ShowFigure> inPlace});
-
-/// The script facing that shows a figure drawn looking to [drawn] looking to [wanted] (the
-/// theater mirrors a sprite that faces left).
-Facing stageFacing(FigureFacing drawn, FigureFacing wanted) =>
-    drawn == wanted ? Facing.right : Facing.left;
 
 /// A scenery layout as a canvas backdrop: the fill, and the items back to front. A canvas
 /// holds at most [ScriptLimits.maxBackdropItems] items; extra ones at the back are left out.
@@ -20,13 +16,13 @@ CanvasBackdrop layoutBackdrop(
     SceneryLayout layout, Map<FigureId, Figure> figures) {
   final items = [
     for (final item in layout.items)
-      if (figures[item.figure] case final figure?)
+      if (figures.containsKey(item.figure))
         BackdropItem(
           figure: FigureRef(item.figure.value),
           at: StagePoint(item.x, item.y),
           scale: item.scale
               .clamp(ScriptLimits.minItemScale, ScriptLimits.maxItemScale),
-          facing: stageFacing(figure.facing, item.facing),
+          facing: scriptFacing(item.facing),
         ),
   ];
   final kept = items.length > ScriptLimits.maxBackdropItems
@@ -47,7 +43,7 @@ CanvasBackdrop layoutBackdrop(
 /// wiggles); one in place of an original setup acts only if it is a suggested actor, so its
 /// props just stand and bounce along.
 ShowFigure showFigure(Figure figure,
-        {StagePoint? at, double scale = 1.0, FigureFacing? facing}) =>
+        {StagePoint? at, double scale = 1.0, StageFacing? facing}) =>
     ShowFigure(
       figure: FigureRef(figure.id.value),
       name: figure.name,
@@ -55,7 +51,7 @@ ShowFigure showFigure(Figure figure,
       acts: at == null || figure.role == SuggestedRole.actor,
       at: at,
       scale: scale,
-      facing: stageFacing(figure.facing, facing ?? figure.facing),
+      facing: scriptFacing(facing ?? figure.orientation.drawnLook),
     );
 
 /// Resolves [choice] with the library: a drawing becomes an image backdrop, a layout a

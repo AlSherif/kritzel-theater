@@ -17,12 +17,13 @@ export 'domain/figure.dart'
     show
         Figure,
         FigureDraft,
-        FigureFacing,
         FigureLimits,
         PixelBox,
         SuggestedRole,
         normalizeName,
         normalizeSpeaks;
+export 'domain/figure_orientation.dart'
+    show DisplayPose, FigureOrientation, FigureView, StageFacing, displayPose;
 export 'domain/ids.dart' show DrawingId, FigureId, LayoutId, newRandomId;
 export 'domain/mask.dart' show Candidate, Mask;
 export 'domain/stage_layout.dart'

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'figure.dart';
+import 'figure_orientation.dart';
 import 'ids.dart';
 
 /// Limits for scenery layouts.
@@ -86,7 +87,7 @@ final class LayoutItem {
     required this.x,
     required this.y,
     this.scale = 1.0,
-    this.facing = FigureFacing.right,
+    this.facing = StageFacing.right,
   }) {
     if (!(x >= 0 && x <= 1) || !(y >= 0 && y <= 1)) {
       throw ArgumentError('A layout item lies on the stage (0..1): ($x, $y)');
@@ -101,5 +102,7 @@ final class LayoutItem {
   final double x;
   final double y;
   final double scale;
-  final FigureFacing facing;
+
+  /// The look wanted on stage (the script's `Facing`); the display rule turns the sprite.
+  final StageFacing facing;
 }

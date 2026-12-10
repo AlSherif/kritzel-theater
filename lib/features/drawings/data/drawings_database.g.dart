@@ -391,11 +391,17 @@ class $FiguresTable extends Figures with TableInfo<$FiguresTable, FigureRow> {
       requiredDuringInsert: true,
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('CHECK ("speaks" IN (0, 1))'));
-  static const VerificationMeta _facingMeta = const VerificationMeta('facing');
+  static const VerificationMeta _viewMeta = const VerificationMeta('view');
   @override
-  late final GeneratedColumn<String> facing = GeneratedColumn<String>(
-      'facing', aliasedName, false,
+  late final GeneratedColumn<String> view = GeneratedColumn<String>(
+      'view', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _headingDegMeta =
+      const VerificationMeta('headingDeg');
+  @override
+  late final GeneratedColumn<int> headingDeg = GeneratedColumn<int>(
+      'heading_deg', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _boxXMeta = const VerificationMeta('boxX');
   @override
   late final GeneratedColumn<int> boxX = GeneratedColumn<int>(
@@ -429,7 +435,8 @@ class $FiguresTable extends Figures with TableInfo<$FiguresTable, FigureRow> {
         suggestedRole,
         name,
         speaks,
-        facing,
+        view,
+        headingDeg,
         boxX,
         boxY,
         boxW,
@@ -475,11 +482,17 @@ class $FiguresTable extends Figures with TableInfo<$FiguresTable, FigureRow> {
     } else if (isInserting) {
       context.missing(_speaksMeta);
     }
-    if (data.containsKey('facing')) {
-      context.handle(_facingMeta,
-          facing.isAcceptableOrUnknown(data['facing']!, _facingMeta));
+    if (data.containsKey('view')) {
+      context.handle(
+          _viewMeta, view.isAcceptableOrUnknown(data['view']!, _viewMeta));
     } else if (isInserting) {
-      context.missing(_facingMeta);
+      context.missing(_viewMeta);
+    }
+    if (data.containsKey('heading_deg')) {
+      context.handle(
+          _headingDegMeta,
+          headingDeg.isAcceptableOrUnknown(
+              data['heading_deg']!, _headingDegMeta));
     }
     if (data.containsKey('box_x')) {
       context.handle(
@@ -530,8 +543,10 @@ class $FiguresTable extends Figures with TableInfo<$FiguresTable, FigureRow> {
           .read(DriftSqlType.string, data['${effectivePrefix}name']),
       speaks: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}speaks'])!,
-      facing: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}facing'])!,
+      view: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}view'])!,
+      headingDeg: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}heading_deg']),
       boxX: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}box_x'])!,
       boxY: attachedDatabase.typeMapping
@@ -557,7 +572,8 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
   final String suggestedRole;
   final String? name;
   final bool speaks;
-  final String facing;
+  final String view;
+  final int? headingDeg;
   final int boxX;
   final int boxY;
   final int boxW;
@@ -569,7 +585,8 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
       required this.suggestedRole,
       this.name,
       required this.speaks,
-      required this.facing,
+      required this.view,
+      this.headingDeg,
       required this.boxX,
       required this.boxY,
       required this.boxW,
@@ -585,7 +602,10 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
       map['name'] = Variable<String>(name);
     }
     map['speaks'] = Variable<bool>(speaks);
-    map['facing'] = Variable<String>(facing);
+    map['view'] = Variable<String>(view);
+    if (!nullToAbsent || headingDeg != null) {
+      map['heading_deg'] = Variable<int>(headingDeg);
+    }
     map['box_x'] = Variable<int>(boxX);
     map['box_y'] = Variable<int>(boxY);
     map['box_w'] = Variable<int>(boxW);
@@ -601,7 +621,10 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
       suggestedRole: Value(suggestedRole),
       name: name == null && nullToAbsent ? const Value.absent() : Value(name),
       speaks: Value(speaks),
-      facing: Value(facing),
+      view: Value(view),
+      headingDeg: headingDeg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(headingDeg),
       boxX: Value(boxX),
       boxY: Value(boxY),
       boxW: Value(boxW),
@@ -619,7 +642,8 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
       suggestedRole: serializer.fromJson<String>(json['suggestedRole']),
       name: serializer.fromJson<String?>(json['name']),
       speaks: serializer.fromJson<bool>(json['speaks']),
-      facing: serializer.fromJson<String>(json['facing']),
+      view: serializer.fromJson<String>(json['view']),
+      headingDeg: serializer.fromJson<int?>(json['headingDeg']),
       boxX: serializer.fromJson<int>(json['boxX']),
       boxY: serializer.fromJson<int>(json['boxY']),
       boxW: serializer.fromJson<int>(json['boxW']),
@@ -636,7 +660,8 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
       'suggestedRole': serializer.toJson<String>(suggestedRole),
       'name': serializer.toJson<String?>(name),
       'speaks': serializer.toJson<bool>(speaks),
-      'facing': serializer.toJson<String>(facing),
+      'view': serializer.toJson<String>(view),
+      'headingDeg': serializer.toJson<int?>(headingDeg),
       'boxX': serializer.toJson<int>(boxX),
       'boxY': serializer.toJson<int>(boxY),
       'boxW': serializer.toJson<int>(boxW),
@@ -651,7 +676,8 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
           String? suggestedRole,
           Value<String?> name = const Value.absent(),
           bool? speaks,
-          String? facing,
+          String? view,
+          Value<int?> headingDeg = const Value.absent(),
           int? boxX,
           int? boxY,
           int? boxW,
@@ -663,7 +689,8 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
         suggestedRole: suggestedRole ?? this.suggestedRole,
         name: name.present ? name.value : this.name,
         speaks: speaks ?? this.speaks,
-        facing: facing ?? this.facing,
+        view: view ?? this.view,
+        headingDeg: headingDeg.present ? headingDeg.value : this.headingDeg,
         boxX: boxX ?? this.boxX,
         boxY: boxY ?? this.boxY,
         boxW: boxW ?? this.boxW,
@@ -679,7 +706,9 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
           : this.suggestedRole,
       name: data.name.present ? data.name.value : this.name,
       speaks: data.speaks.present ? data.speaks.value : this.speaks,
-      facing: data.facing.present ? data.facing.value : this.facing,
+      view: data.view.present ? data.view.value : this.view,
+      headingDeg:
+          data.headingDeg.present ? data.headingDeg.value : this.headingDeg,
       boxX: data.boxX.present ? data.boxX.value : this.boxX,
       boxY: data.boxY.present ? data.boxY.value : this.boxY,
       boxW: data.boxW.present ? data.boxW.value : this.boxW,
@@ -696,7 +725,8 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
           ..write('suggestedRole: $suggestedRole, ')
           ..write('name: $name, ')
           ..write('speaks: $speaks, ')
-          ..write('facing: $facing, ')
+          ..write('view: $view, ')
+          ..write('headingDeg: $headingDeg, ')
           ..write('boxX: $boxX, ')
           ..write('boxY: $boxY, ')
           ..write('boxW: $boxW, ')
@@ -708,7 +738,7 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
 
   @override
   int get hashCode => Object.hash(id, drawingId, suggestedRole, name, speaks,
-      facing, boxX, boxY, boxW, boxH, createdAt);
+      view, headingDeg, boxX, boxY, boxW, boxH, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -718,7 +748,8 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
           other.suggestedRole == this.suggestedRole &&
           other.name == this.name &&
           other.speaks == this.speaks &&
-          other.facing == this.facing &&
+          other.view == this.view &&
+          other.headingDeg == this.headingDeg &&
           other.boxX == this.boxX &&
           other.boxY == this.boxY &&
           other.boxW == this.boxW &&
@@ -732,7 +763,8 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
   final Value<String> suggestedRole;
   final Value<String?> name;
   final Value<bool> speaks;
-  final Value<String> facing;
+  final Value<String> view;
+  final Value<int?> headingDeg;
   final Value<int> boxX;
   final Value<int> boxY;
   final Value<int> boxW;
@@ -745,7 +777,8 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
     this.suggestedRole = const Value.absent(),
     this.name = const Value.absent(),
     this.speaks = const Value.absent(),
-    this.facing = const Value.absent(),
+    this.view = const Value.absent(),
+    this.headingDeg = const Value.absent(),
     this.boxX = const Value.absent(),
     this.boxY = const Value.absent(),
     this.boxW = const Value.absent(),
@@ -759,7 +792,8 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
     required String suggestedRole,
     this.name = const Value.absent(),
     required bool speaks,
-    required String facing,
+    required String view,
+    this.headingDeg = const Value.absent(),
     required int boxX,
     required int boxY,
     required int boxW,
@@ -770,7 +804,7 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
         drawingId = Value(drawingId),
         suggestedRole = Value(suggestedRole),
         speaks = Value(speaks),
-        facing = Value(facing),
+        view = Value(view),
         boxX = Value(boxX),
         boxY = Value(boxY),
         boxW = Value(boxW),
@@ -782,7 +816,8 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
     Expression<String>? suggestedRole,
     Expression<String>? name,
     Expression<bool>? speaks,
-    Expression<String>? facing,
+    Expression<String>? view,
+    Expression<int>? headingDeg,
     Expression<int>? boxX,
     Expression<int>? boxY,
     Expression<int>? boxW,
@@ -796,7 +831,8 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
       if (suggestedRole != null) 'suggested_role': suggestedRole,
       if (name != null) 'name': name,
       if (speaks != null) 'speaks': speaks,
-      if (facing != null) 'facing': facing,
+      if (view != null) 'view': view,
+      if (headingDeg != null) 'heading_deg': headingDeg,
       if (boxX != null) 'box_x': boxX,
       if (boxY != null) 'box_y': boxY,
       if (boxW != null) 'box_w': boxW,
@@ -812,7 +848,8 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
       Value<String>? suggestedRole,
       Value<String?>? name,
       Value<bool>? speaks,
-      Value<String>? facing,
+      Value<String>? view,
+      Value<int?>? headingDeg,
       Value<int>? boxX,
       Value<int>? boxY,
       Value<int>? boxW,
@@ -825,7 +862,8 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
       suggestedRole: suggestedRole ?? this.suggestedRole,
       name: name ?? this.name,
       speaks: speaks ?? this.speaks,
-      facing: facing ?? this.facing,
+      view: view ?? this.view,
+      headingDeg: headingDeg ?? this.headingDeg,
       boxX: boxX ?? this.boxX,
       boxY: boxY ?? this.boxY,
       boxW: boxW ?? this.boxW,
@@ -853,8 +891,11 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
     if (speaks.present) {
       map['speaks'] = Variable<bool>(speaks.value);
     }
-    if (facing.present) {
-      map['facing'] = Variable<String>(facing.value);
+    if (view.present) {
+      map['view'] = Variable<String>(view.value);
+    }
+    if (headingDeg.present) {
+      map['heading_deg'] = Variable<int>(headingDeg.value);
     }
     if (boxX.present) {
       map['box_x'] = Variable<int>(boxX.value);
@@ -885,7 +926,8 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
           ..write('suggestedRole: $suggestedRole, ')
           ..write('name: $name, ')
           ..write('speaks: $speaks, ')
-          ..write('facing: $facing, ')
+          ..write('view: $view, ')
+          ..write('headingDeg: $headingDeg, ')
           ..write('boxX: $boxX, ')
           ..write('boxY: $boxY, ')
           ..write('boxW: $boxW, ')
@@ -1602,7 +1644,8 @@ typedef $$FiguresTableCreateCompanionBuilder = FiguresCompanion Function({
   required String suggestedRole,
   Value<String?> name,
   required bool speaks,
-  required String facing,
+  required String view,
+  Value<int?> headingDeg,
   required int boxX,
   required int boxY,
   required int boxW,
@@ -1616,7 +1659,8 @@ typedef $$FiguresTableUpdateCompanionBuilder = FiguresCompanion Function({
   Value<String> suggestedRole,
   Value<String?> name,
   Value<bool> speaks,
-  Value<String> facing,
+  Value<String> view,
+  Value<int?> headingDeg,
   Value<int> boxX,
   Value<int> boxY,
   Value<int> boxW,
@@ -1665,8 +1709,11 @@ class $$FiguresTableFilterComposer
   ColumnFilters<bool> get speaks => $composableBuilder(
       column: $table.speaks, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get facing => $composableBuilder(
-      column: $table.facing, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get view => $composableBuilder(
+      column: $table.view, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get headingDeg => $composableBuilder(
+      column: $table.headingDeg, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get boxX => $composableBuilder(
       column: $table.boxX, builder: (column) => ColumnFilters(column));
@@ -1726,8 +1773,11 @@ class $$FiguresTableOrderingComposer
   ColumnOrderings<bool> get speaks => $composableBuilder(
       column: $table.speaks, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get facing => $composableBuilder(
-      column: $table.facing, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get view => $composableBuilder(
+      column: $table.view, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get headingDeg => $composableBuilder(
+      column: $table.headingDeg, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<int> get boxX => $composableBuilder(
       column: $table.boxX, builder: (column) => ColumnOrderings(column));
@@ -1786,8 +1836,11 @@ class $$FiguresTableAnnotationComposer
   GeneratedColumn<bool> get speaks =>
       $composableBuilder(column: $table.speaks, builder: (column) => column);
 
-  GeneratedColumn<String> get facing =>
-      $composableBuilder(column: $table.facing, builder: (column) => column);
+  GeneratedColumn<String> get view =>
+      $composableBuilder(column: $table.view, builder: (column) => column);
+
+  GeneratedColumn<int> get headingDeg => $composableBuilder(
+      column: $table.headingDeg, builder: (column) => column);
 
   GeneratedColumn<int> get boxX =>
       $composableBuilder(column: $table.boxX, builder: (column) => column);
@@ -1853,7 +1906,8 @@ class $$FiguresTableTableManager extends RootTableManager<
             Value<String> suggestedRole = const Value.absent(),
             Value<String?> name = const Value.absent(),
             Value<bool> speaks = const Value.absent(),
-            Value<String> facing = const Value.absent(),
+            Value<String> view = const Value.absent(),
+            Value<int?> headingDeg = const Value.absent(),
             Value<int> boxX = const Value.absent(),
             Value<int> boxY = const Value.absent(),
             Value<int> boxW = const Value.absent(),
@@ -1867,7 +1921,8 @@ class $$FiguresTableTableManager extends RootTableManager<
             suggestedRole: suggestedRole,
             name: name,
             speaks: speaks,
-            facing: facing,
+            view: view,
+            headingDeg: headingDeg,
             boxX: boxX,
             boxY: boxY,
             boxW: boxW,
@@ -1881,7 +1936,8 @@ class $$FiguresTableTableManager extends RootTableManager<
             required String suggestedRole,
             Value<String?> name = const Value.absent(),
             required bool speaks,
-            required String facing,
+            required String view,
+            Value<int?> headingDeg = const Value.absent(),
             required int boxX,
             required int boxY,
             required int boxW,
@@ -1895,7 +1951,8 @@ class $$FiguresTableTableManager extends RootTableManager<
             suggestedRole: suggestedRole,
             name: name,
             speaks: speaks,
-            facing: facing,
+            view: view,
+            headingDeg: headingDeg,
             boxX: boxX,
             boxY: boxY,
             boxW: boxW,

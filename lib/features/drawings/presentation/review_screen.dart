@@ -7,6 +7,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../domain/drawing.dart';
 import '../domain/review.dart';
 import 'drawings_providers.dart';
+import 'figure_thumb.dart';
 import 'review_canvas.dart';
 import 'review_controller.dart';
 import 'roles_panel.dart';
@@ -537,7 +538,7 @@ class _RoleCheckRow extends StatelessWidget {
       compact: true,
       onChanged: (role) => controller.setRole(figure.key, role),
     );
-    final thumb = _FigureThumb(controller: controller, figure: figure);
+    final thumb = ReviewFigureThumb(controller: controller, figure: figure);
     return LayoutBuilder(builder: (context, constraints) {
       if (constraints.maxWidth < 420) {
         return Column(
@@ -562,64 +563,6 @@ class _RoleCheckRow extends StatelessWidget {
         Expanded(child: tiles),
       ]);
     });
-  }
-}
-
-/// The part of the drawing a review figure covers, framed in the figure's colour.
-class _FigureThumb extends StatelessWidget {
-  const _FigureThumb({required this.controller, required this.figure});
-
-  final ReviewController controller;
-  final ReviewFigure figure;
-
-  static const _size = 64.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final image = controller.image;
-    final bytes = controller.drawingBytes;
-    final box = figure.mask.bounds;
-    Widget content = const SizedBox.shrink();
-    if (image != null && bytes != null && box != null) {
-      content = FittedBox(
-        child: SizedBox(
-          width: box.width.toDouble(),
-          height: box.height.toDouble(),
-          child: ClipRect(
-            child: OverflowBox(
-              alignment: Alignment.topLeft,
-              minWidth: 0,
-              minHeight: 0,
-              maxWidth: double.infinity,
-              maxHeight: double.infinity,
-              child: Transform.translate(
-                offset: Offset(-box.x.toDouble(), -box.y.toDouble()),
-                child: SizedBox(
-                  width: image.width.toDouble(),
-                  height: image.height.toDouble(),
-                  child: Image.memory(bytes,
-                      fit: BoxFit.fill,
-                      gaplessPlayback: true,
-                      errorBuilder: (_, __, ___) =>
-                          const ColoredBox(color: Colors.white)),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    return Container(
-      width: _size,
-      height: _size,
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: reviewColorOf(figure.key), width: 3),
-      ),
-      child: content,
-    );
   }
 }
 

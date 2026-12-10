@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'drawing.dart';
 import 'figure.dart';
+import 'figure_orientation.dart';
 import 'ids.dart';
 import 'scenery_layout.dart';
 
@@ -33,7 +34,9 @@ typedef ArrangeElement = ({Figure figure, int drawingHeightPx});
 /// height), all scaled down together if the tallest would exceed [arrangeMaxHeightShare] of
 /// the stage. Sorted by height, tallest first (painted at the back); spread evenly along the
 /// stage at the ground line [arrangeGroundLine]. Scales are clamped to the layout limits; at
-/// most [LayoutLimits.maxItems] elements are placed (the tallest ones).
+/// most [LayoutLimits.maxItems] elements are placed (the tallest ones). Each gets its drawn look
+/// ([FigureOrientation.drawnLook]: a side view's own, right for the others, so a figure drawn from
+/// above is shown pointing right; layouts have no "as drawn" look, see ADR-0012).
 List<LayoutItem> autoArrange(List<ArrangeElement> elements) {
   if (elements.isEmpty) return const [];
   double share(ArrangeElement e) =>
@@ -51,7 +54,7 @@ List<LayoutItem> autoArrange(List<ArrangeElement> elements) {
         y: arrangeGroundLine,
         scale: (share(placed[i]) * shrink / StageFrame.figureHeightShare)
             .clamp(LayoutLimits.minScale, LayoutLimits.maxScale),
-        facing: placed[i].figure.facing,
+        facing: placed[i].figure.orientation.drawnLook,
       ),
   ];
 }
@@ -64,7 +67,7 @@ typedef SetupFigure = ({
   double x,
   double y,
   double scale,
-  FigureFacing facing,
+  StageFacing facing,
 });
 
 /// The original setup of [drawing]: its characters and props at their places, for a stage
@@ -74,7 +77,8 @@ typedef SetupFigure = ({
 /// height on the stage relative to the base figure height ([StageFrame.figureHeightShare]),
 /// clamped to [LayoutLimits.minScale]..[LayoutLimits.maxScale]. Scenery is part of the
 /// backdrop and left out, and so are figures for which [available] is false (their sprite file
-/// is missing). Figures keep their order.
+/// is missing). Figures keep their order and get their drawn look ([FigureOrientation.drawnLook]; a
+/// figure drawn from above points right until it moves, see ADR-0012).
 List<SetupFigure> originalSetup(Drawing drawing, Iterable<Figure> figures,
     {bool Function(Figure figure)? available}) {
   // The stage in units of its height: StageFrame.aspectRatio × 1.
@@ -93,7 +97,7 @@ List<SetupFigure> originalSetup(Drawing drawing, Iterable<Figure> figures,
           y: (top + (figure.box.y + figure.box.height) * fit).clamp(0.0, 1.0),
           scale: (figure.box.height * fit / StageFrame.figureHeightShare)
               .clamp(LayoutLimits.minScale, LayoutLimits.maxScale),
-          facing: figure.facing,
+          facing: figure.orientation.drawnLook,
         ),
   ];
 }

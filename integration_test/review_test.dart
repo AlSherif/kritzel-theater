@@ -245,8 +245,8 @@ void main() {
       await tester.pumpAndSettle();
       await hideKeyboard(tester);
       await tapKey(tester, 'facing-left');
-      expect(controllerOf(tester).session!.selectedFigure!.facing,
-          FigureFacing.left);
+      expect(controllerOf(tester).session!.selectedFigure!.orientation,
+          FigureOrientation.sideLeft);
       await takeScreenshot(tester, 'review-roles-${locale.languageCode}');
       await closeRoles(tester, opened);
 
@@ -274,7 +274,7 @@ void main() {
       expect(saved, hasLength(2));
       final actor = saved.singleWhere((f) => f.role == SuggestedRole.actor);
       expect(actor.name, 'Pair');
-      expect(actor.facing, FigureFacing.left);
+      expect(actor.orientation, FigureOrientation.sideLeft);
       expect(actor.speaks, isTrue);
       expect(saved.where((f) => f.role == SuggestedRole.prop), hasLength(1));
       for (final figure in saved) {

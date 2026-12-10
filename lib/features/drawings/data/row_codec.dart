@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 
 import '../domain/drawing.dart';
 import '../domain/figure.dart';
+import '../domain/figure_orientation.dart';
 import '../domain/ids.dart';
 import '../domain/scenery_layout.dart';
 import 'drawings_database.dart';
@@ -48,7 +49,16 @@ const _roles = {
   SuggestedRole.prop: 'prop',
   SuggestedRole.scenery: 'scenery',
 };
-const _facings = {FigureFacing.left: 'left', FigureFacing.right: 'right'};
+// Layout items store the wanted look on stage (ADR-0012).
+const _facings = {StageFacing.left: 'left', StageFacing.right: 'right'};
+
+// The one mapping of figure views (ADR-0012); schema v2 stored `facing` (`left`/`right`).
+const _views = {
+  FigureView.side: 'side',
+  FigureView.top: 'top',
+  FigureView.front: 'front',
+  FigureView.none: 'none',
+};
 
 T _decode<T>(Map<T, String> names, String stored, T fallback) => names.entries
     .firstWhere((e) => e.value == stored, orElse: () => MapEntry(fallback, ''))
@@ -56,8 +66,18 @@ T _decode<T>(Map<T, String> names, String stored, T fallback) => names.entries
 
 SuggestedRole _role(String stored) =>
     _decode(_roles, stored, SuggestedRole.actor);
-FigureFacing _facing(String stored) =>
-    _decode(_facings, stored, FigureFacing.right);
+StageFacing _facing(String stored) =>
+    _decode(_facings, stored, StageFacing.right);
+
+/// A stored orientation; a combination the model doesn't allow reads as side/right.
+FigureOrientation _orientation(String view, int? headingDeg) {
+  try {
+    return FigureOrientation.of(
+        _decode(_views, view, FigureView.side), headingDeg);
+  } on ArgumentError {
+    return FigureOrientation.sideRight;
+  }
+}
 
 Figure figureFromRow(FigureRow row) => Figure(
       id: FigureId(row.id),
@@ -65,7 +85,7 @@ Figure figureFromRow(FigureRow row) => Figure(
       role: _role(row.suggestedRole),
       name: row.name,
       speaks: row.speaks,
-      facing: _facing(row.facing),
+      orientation: _orientation(row.view, row.headingDeg),
       box:
           PixelBox(x: row.boxX, y: row.boxY, width: row.boxW, height: row.boxH),
       createdAt: row.createdAt,
@@ -77,7 +97,8 @@ FiguresCompanion figureToRow(Figure figure) => FiguresCompanion.insert(
       suggestedRole: _roles[figure.role]!,
       name: Value(figure.name),
       speaks: figure.speaks,
-      facing: _facings[figure.facing]!,
+      view: _views[figure.orientation.view]!,
+      headingDeg: Value(figure.orientation.headingDeg),
       boxX: figure.box.x,
       boxY: figure.box.y,
       boxW: figure.box.width,

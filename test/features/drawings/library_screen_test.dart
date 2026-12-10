@@ -12,6 +12,7 @@ import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/presentation/backdrop_composer_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A 1×1 transparent PNG.
@@ -212,7 +213,7 @@ void main() {
       // Arranged tallest first (tree, house); the tree was moved to the front.
       expect([for (final i in first.items) i.figure],
           [figures['House']!.id, figures['Tree']!.id]);
-      expect(first.items.last.facing, FigureFacing.left);
+      expect(first.items.last.facing, StageFacing.left);
       expect(first.items.last.scale, greaterThan(first.items.first.scale));
       expect(first.items.first.y, 0.8);
 
@@ -300,6 +301,56 @@ void main() {
       expect(find.text('Mia'), findsNothing);
     });
   }
+
+  testWidgets(
+      'a figure drawn from above turns in the composer and is touched over its '
+      'turned bounds', (tester) async {
+    tester.view.physicalSize = const Size(1600, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // Drawn pointing up, 100 × 300: wanted right, so turned 90° clockwise and 300 wide.
+    final boat = Figure(
+      id: const FigureId('boat'),
+      drawing: const DrawingId('d'),
+      role: SuggestedRole.prop,
+      orientation: FigureOrientation.top(90),
+      box: PixelBox(x: 0, y: 0, width: 100, height: 300),
+      createdAt: DateTime.utc(2026),
+    );
+    final taps = <int>[];
+    await tester.pumpWidget(ProviderScope(
+      overrides: [drawingLibraryProvider.overrideWithValue(library)],
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: SizedBox(
+          width: 1600,
+          height: 900,
+          child: LayoutStage(
+            fill: const SolidLayoutFill(0xFFFFFFFF),
+            items: [
+              LayoutItem(figure: boat.id, x: 0.5, y: 0.8, scale: 300 / 315),
+            ],
+            figures: {boat.id: boat},
+            onItemTap: taps.add,
+          ),
+        ),
+      ),
+    ));
+    await tester.pump();
+    final item = find.byKey(const ValueKey('composerItem-0'));
+    // 300 tall at this scale, 100 wide: the turned bounds are 300 × 100 around the centre,
+    // which stays 150 above the foot point (720).
+    expect(tester.getSize(item),
+        within(distance: 0.5, from: const Size(300, 100)));
+    expect(tester.getCenter(item),
+        within(distance: 0.5, from: const Offset(800, 570)));
+    final turned = tester.widget<Transform>(
+        find.descendant(of: item, matching: find.byType(Transform)).first);
+    expect(turned.transform.getRotation().entry(0, 1), closeTo(-1, 1e-9));
+    // A tap on a visible end of the turned figure selects it.
+    await tester.tapAt(const Offset(800 + 140, 570));
+    expect(taps, [0]);
+  });
 
   testWidgets('a layout is renamed, duplicated and deleted behind the gate',
       (tester) async {

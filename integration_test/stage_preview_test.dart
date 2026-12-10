@@ -31,8 +31,9 @@ import 'fixtures/real_photos.dart';
 /// Two backdrops are composed from different subsets, the room gets an actor-free version, the
 /// room is opened as a scene with the fox added from the sheet, and each backdrop is tried on
 /// stage until the show ends; the tree isn't offered on the layout it is painted into, and on
-/// the actor-free room it plays along and wiggles, since any figure can be cast (ADR-0011). Screenshots `composer-en`, `actors-removed-en`,
-/// `original-setup-en`, `try-on-stage-en`.
+/// the actor-free room it plays along and wiggles, since any figure can be cast (ADR-0011). The
+/// owl is drawn from above (ADR-0012) and turns round on stage. Screenshots `composer-en`,
+/// `actors-removed-en`, `original-setup-en`, `try-on-stage-en`, `top-view-turn-en`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -70,9 +71,11 @@ void main() {
       .controller;
 
   /// Plays the show on the theater screen to its end (never pumpAndSettle while it runs);
-  /// [check] reads the played script once the theater is open.
+  /// [check] reads the played script once the theater is open, [whileRunning] gets the stage's
+  /// probe once it has loaded.
   Future<void> playToEnd(WidgetTester tester,
-      {void Function(StoryScript script)? check}) async {
+      {void Function(StoryScript script)? check,
+      Future<void> Function(TheaterProbe probe)? whileRunning}) async {
     await tester.tap(find.byKey(const ValueKey('tryPlay')));
     final clock = Stopwatch()..start();
     if (check != null) {
@@ -84,6 +87,18 @@ void main() {
           .widget<TheaterScreen>(find.byType(TheaterScreen))
           .script
           .script);
+    }
+    if (whileRunning != null) {
+      TheaterProbe? probe;
+      while (probe == null) {
+        if (clock.elapsed > const Duration(seconds: 30)) fail('no stage');
+        await tester.pump(const Duration(milliseconds: 100));
+        if (shows(find.byType(TheaterScreen))) {
+          probe =
+              TheaterScreen.probeOf(tester.element(find.byType(TheaterScreen)));
+        }
+      }
+      await whileRunning(probe);
     }
     while (!shows(find.byKey(const ValueKey('replay')))) {
       if (clock.elapsed > const Duration(minutes: 2)) fail('show not ended');
@@ -156,6 +171,9 @@ void main() {
     controller.setName(byX[0].key, 'Fox');
     controller.setRole(byX[1].key, SuggestedRole.actor);
     controller.setName(byX[1].key, 'Owl');
+    // The owl is drawn from above, pointing up (ADR-0012): on stage it turns to point where
+    // it moves.
+    controller.setOrientation(byX[1].key, FigureOrientation.top(90));
     controller.setRole(byX[2].key, SuggestedRole.scenery);
     await tester.pumpAndSettle();
     await tapKey(tester, 'reviewSave');
@@ -168,6 +186,9 @@ void main() {
             .single;
     final fox = (await library.figures(drawing: sheet.id))
         .firstWhere((f) => f.name == 'Fox');
+    final owl = (await library.figures(drawing: sheet.id))
+        .firstWhere((f) => f.name == 'Owl');
+    expect(owl.orientation, FigureOrientation.top(90));
     expect(roomScenery.length, greaterThanOrEqualTo(3));
 
     // Back to the start screen, into the library.
@@ -217,6 +238,35 @@ void main() {
     // Each other backdrop with the fox. A figure painted into a composed backdrop isn't offered
     // as cast there; on the actor-free room the sheet's tree (a background element, silent)
     // plays along and wiggles, since any figure can be cast (ADR-0011).
+    /// Freezes the stage shortly after the closing narrator line, while everyone exits and the
+    /// owl turns, for the screenshot `top-view-turn-en`.
+    Future<void> topViewTurn(TheaterProbe probe) async {
+      var narratorLines = 0;
+      var narrating = false;
+      Stopwatch? exiting;
+      var paused = false;
+      probe.pauseWhen((p) {
+        final cue = p.speakerCue;
+        final isNarrator = cue != null && cue.role == null;
+        if (isNarrator && !narrating) narratorLines++;
+        narrating = isNarrator;
+        if (narratorLines >= 2 && cue == null) {
+          exiting ??= Stopwatch()..start();
+        }
+        // About halfway through the 250 ms turn (later on a slow device: still mid-exit).
+        return exiting != null &&
+            exiting!.elapsed >= const Duration(milliseconds: 120);
+      }).then((_) => paused = true);
+      final clock = Stopwatch()..start();
+      while (!paused) {
+        if (clock.elapsed > const Duration(minutes: 2)) fail('no exit');
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      await tester.pump();
+      await binding.takeScreenshot('top-view-turn-en');
+      probe.resume();
+    }
+
     final treeLayout =
         layouts.singleWhere((l) => l.items.any((i) => i.figure == tree.id));
     final treeTile = find.byKey(ValueKey('tryFigure-${tree.id.value}'));
@@ -227,6 +277,11 @@ void main() {
       await tapKey(tester, backdrop);
       await tapKey(tester, 'tryFigure-${fox.id.value}');
       final castTree = backdrop == 'tryBackdrop-drawing-${free.id.value}';
+      // On the first layout the owl (drawn from above) joins: it enters from the right and
+      // exits to the right, turning round at the start of its exit.
+      final withOwl =
+          backdrop == 'tryBackdrop-layout-${layouts.first.id.value}';
+      if (withOwl) await tapKey(tester, 'tryFigure-${owl.id.value}');
       if (backdrop == 'tryBackdrop-layout-${treeLayout.id.value}') {
         expect(treeTile, findsNothing, reason: 'the tree is in this backdrop');
       }
@@ -244,6 +299,7 @@ void main() {
         await takeScreenshot(tester, 'try-on-stage-en');
       }
       await playToEnd(tester,
+          whileRunning: withOwl ? topViewTurn : null,
           check: castTree
               ? (script) {
                   final treeRole = script.cast
