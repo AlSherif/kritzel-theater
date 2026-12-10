@@ -195,9 +195,8 @@ class _BackdropComposerScreenState
     for (final item in widget.backdrop?.items ?? const <LayoutItem>[])
       widget.copy ? item.copied() : item,
   ];
-  late BackdropBase _base = widget.backdrop?.base ??
-      widget.base ??
-      PaperBase(FillPreset.grass.fill);
+  late BackdropBase _base =
+      widget.backdrop?.base ?? widget.base ?? PaperBase(FillPreset.grass.fill);
   int? _selected;
   DrawingId? _filter;
 

@@ -72,7 +72,8 @@ final class PaperBase extends BackdropBase {
 /// A scanned [drawing] with some of its figures painted out: [choices] holds the family's
 /// choice per figure; a figure without an entry takes [defaultChoice].
 final class DrawingBase extends BackdropBase {
-  DrawingBase(this.drawing, [Map<FigureId, BaseFigureChoice> choices = const {}])
+  DrawingBase(this.drawing,
+      [Map<FigureId, BaseFigureChoice> choices = const {}])
       : choices = Map.unmodifiable(choices);
 
   final DrawingId drawing;
@@ -186,8 +187,8 @@ final class BackdropFlats {
       };
       if (base == null) return null;
       final jpeg = await _renderer.render(base, await _flatItems(backdrop));
-      final stored = await _library.storeFlatImage(id, jpeg,
-          recipeOf: backdrop.updatedAt);
+      final stored =
+          await _library.storeFlatImage(id, jpeg, recipeOf: backdrop.updatedAt);
       if (stored != null) return stored;
     }
     return null;

@@ -183,7 +183,8 @@ class DriftDrawingLibrary implements DrawingLibrary {
       // images.
       final flats = await (_db.select(_db.backdrops)
             ..where((t) =>
-                t.sourceDrawingId.isIn(drawingIds) & t.flatDrawingId.isNotNull()))
+                t.sourceDrawingId.isIn(drawingIds) &
+                t.flatDrawingId.isNotNull()))
           .map((row) => row.flatDrawingId!)
           .get();
       drawingIds.addAll(flats.where((f) => !drawingIds.contains(f)));
@@ -413,7 +414,9 @@ class DriftDrawingLibrary implements DrawingLibrary {
         name: name,
         base: base,
         // A new backdrop gets new item ids, so a copied recipe shares none with its source.
-        items: previous == null ? [for (final item in items) item.copied()] : items,
+        items: previous == null
+            ? [for (final item in items) item.copied()]
+            : items,
         createdAt: previous?.createdAt ?? now,
         updatedAt: _later(now, previous?.updatedAt),
       );
@@ -496,7 +499,8 @@ class DriftDrawingLibrary implements DrawingLibrary {
           }
           await _db.into(_db.drawings).insert(drawingToRow(drawing));
           await (_db.update(_db.backdrops)..where((t) => t.id.equals(id.value)))
-              .write(BackdropsCompanion(flatDrawingId: Value(drawing.id.value)));
+              .write(
+                  BackdropsCompanion(flatDrawingId: Value(drawing.id.value)));
           if (current.flat case final flat?) {
             oldFlat = [flat.value];
             await (_db.delete(_db.drawings)

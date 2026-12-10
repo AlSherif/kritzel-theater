@@ -71,8 +71,11 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
     ResolvedBackdrop? resolved;
     var failed = false;
     try {
-      resolved = await resolveBackdrop(backdrop, _library,
-          ref.read(actorFreeBackdropsProvider), ref.read(backdropFlatsProvider));
+      resolved = await resolveBackdrop(
+          backdrop,
+          _library,
+          ref.read(actorFreeBackdropsProvider),
+          ref.read(backdropFlatsProvider));
     } catch (_) {
       // Making the actor-free drawing failed (an unreadable file): tell, stay usable.
       failed = true;
