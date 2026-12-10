@@ -120,7 +120,9 @@ void main() {
   Future<void> settle(WidgetTester tester) async {
     // The editor's preview spinner turns until its painting (real I/O) is done.
     final painting = find.byKey(const ValueKey('composerPainting'));
-    for (var i = 0; i < 10 || (i < 200 && painting.evaluate().isNotEmpty); i++) {
+    for (var i = 0;
+        i < 10 || (i < 200 && painting.evaluate().isNotEmpty);
+        i++) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump(const Duration(milliseconds: 50));
@@ -262,8 +264,8 @@ void main() {
       final first = layouts.single;
       expect(
           first.base,
-          const PaperBase(GradientLayoutFill(
-              topArgb: 0xFF0E1A3A, bottomArgb: 0xFF2E3F72)));
+          const PaperBase(
+              GradientLayoutFill(topArgb: 0xFF0E1A3A, bottomArgb: 0xFF2E3F72)));
       // Saving rendered its flat image.
       expect(first.flat, isNotNull);
       expect(renderer.calls, 1);
@@ -292,7 +294,8 @@ void main() {
       expect({for (final i in layouts!.first.items) i.figure},
           {figures['Sun']!.id, figures['Tree']!.id});
       expect(layouts.first.items.first.figure, figures['Tree']!.id);
-      expect(find.byKey(ValueKey('backdrop-${first.id.value}')), findsOneWidget);
+      expect(
+          find.byKey(ValueKey('backdrop-${first.id.value}')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -508,7 +511,8 @@ void main() {
       });
       expect([for (final i in saved.items) i.figure], [figures['Sun']!.id]);
       expect(saved.flat, isNotNull);
-      expect(find.byKey(ValueKey('backdrop-${saved.id.value}')), findsOneWidget);
+      expect(
+          find.byKey(ValueKey('backdrop-${saved.id.value}')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

@@ -107,7 +107,8 @@ void main() {
 
     test('paints a solid fill and a vertical gradient', () {
       final solid = render(const FillFlatBase(SolidLayoutFill(0xFF3366CC)), []);
-      expect(near(pixel(solid, 10, 10), argb(0xFF3366CC), tolerance: 4), isTrue);
+      expect(
+          near(pixel(solid, 10, 10), argb(0xFF3366CC), tolerance: 4), isTrue);
       expect(near(pixel(solid, 2000, 1100), argb(0xFF3366CC), tolerance: 4),
           isTrue);
 
@@ -135,8 +136,8 @@ void main() {
     });
 
     test('places an item at its foot point, as drawn', () {
-      final image = render(
-          const FillFlatBase(SolidLayoutFill(0xFFFFFFFF)), [item()]);
+      final image =
+          render(const FillFlatBase(SolidLayoutFill(0xFFFFFFFF)), [item()]);
       expect(near(pixel(image, 1024 - 50, centreY), _red), isTrue);
       expect(near(pixel(image, 1024 + 50, centreY), _green), isTrue);
       expect(near(pixel(image, 1024 - 50, footY - 5), _red), isTrue);
@@ -185,8 +186,8 @@ void main() {
     });
 
     test('bases round-trip', () {
-      final base = DrawingBase(const DrawingId('d1'),
-          {const FigureId('f1'): BaseFigureChoice.keep});
+      final base = DrawingBase(
+          const DrawingId('d1'), {const FigureId('f1'): BaseFigureChoice.keep});
       final read = baseFromJson(baseToJson(base)) as DrawingBase;
       expect(read.drawing, base.drawing);
       expect(read.choices, base.choices);
@@ -252,8 +253,8 @@ void main() {
           Uint8List.fromList([0xFF, 0xD8, 0xFF, 42]));
       // The item shows the display rule: drawn looking left, wanted right → mirrored.
       final [flatItem] = renderer.items;
-      expect((flatItem.x, flatItem.y, flatItem.pose.mirrored),
-          (0.3, 0.8, true));
+      expect(
+          (flatItem.x, flatItem.y, flatItem.pose.mirrored), (0.3, 0.8, true));
 
       // Stored: no second render.
       expect((await flats.flatImage(backdrop.id))!.id, a.id);
@@ -279,8 +280,8 @@ void main() {
     test('a paper base renders its fill', () async {
       final drawing =
           await library.addDrawing(Uint8List.fromList([0xFF, 0xD8, 0xFF, 1]));
-      final [tree] = await library
-          .saveFigures(drawing.id, [draft(SuggestedRole.scenery)]);
+      final [tree] =
+          await library.saveFigures(drawing.id, [draft(SuggestedRole.scenery)]);
       final backdrop = await library.saveBackdrop(
           base: const PaperBase(SolidLayoutFill(0xFF123456)),
           items: [LayoutItem(figure: tree.id, x: 0.5, y: 0.9)]);
@@ -335,13 +336,13 @@ void main() {
         draft(SuggestedRole.actor, box: girl.box, mask: girl.maskPng),
         draft(SuggestedRole.scenery, box: bed.box, mask: bed.maskPng),
       ]);
-      final backdrop = await library.saveBackdrop(
-          base: DrawingBase(drawing.id), items: const []);
+      final backdrop = await library
+          .saveBackdrop(base: DrawingBase(drawing.id), items: const []);
       final flat = await BackdropFlats(library, const OpenCvActorRemover(),
               const OpenCvBackdropRenderer())
           .flatImage(backdrop.id);
-      final image = cv.imdecode(
-          (await library.drawingBytes(flat!.id))!, cv.IMREAD_COLOR);
+      final image =
+          cv.imdecode((await library.drawingBytes(flat!.id))!, cv.IMREAD_COLOR);
       // 1000 × 700 fits at 1152 / 700: from x 201.
       final fit = math.min(flatWidthPx / 1000, flatHeightPx / 700);
       final left = (flatWidthPx - 1000 * fit) / 2;
@@ -352,8 +353,8 @@ void main() {
         g: (paper.g * 255).round(),
         r: (paper.r * 255).round()
       );
-      expect(near(pixel(image, px(260), py(330)), paperBgr, tolerance: 12),
-          isTrue,
+      expect(
+          near(pixel(image, px(260), py(330)), paperBgr, tolerance: 12), isTrue,
           reason: '${pixel(image, px(260), py(330))}');
       expect(
           near(pixel(image, px(800), py(475)), (b: 0x48, g: 0x9A, r: 0x3C),

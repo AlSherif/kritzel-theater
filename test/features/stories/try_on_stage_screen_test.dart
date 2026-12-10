@@ -223,7 +223,8 @@ void main() {
         find.byKey(ValueKey('tryFigure-${figures[name]!.id.value}'));
     expect(offered('Fox'), findsOneWidget);
     await tapKey(tester, 'tryBackdrop-saved-${paper.id.value}');
-    expect(renderer.calls, 1, reason: 'the flat image is rendered on first use');
+    expect(renderer.calls, 1,
+        reason: 'the flat image is rendered on first use');
     expect(offered('Fox'), findsNothing);
     expect(offered('Tree'), findsOneWidget);
 

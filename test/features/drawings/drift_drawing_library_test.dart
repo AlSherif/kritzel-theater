@@ -278,12 +278,12 @@ void main() {
     test('are saved, listed newest first and replaced by id', () async {
       final forest = await library.saveBackdrop(
         name: 'Forest',
-        base: const PaperBase(GradientLayoutFill(
-            topArgb: 0xFF87CEEB, bottomArgb: 0xFF228B22)),
+        base: const PaperBase(
+            GradientLayoutFill(topArgb: 0xFF87CEEB, bottomArgb: 0xFF228B22)),
         items: [at(tree, x: 0.2), at(ball)],
       );
-      final empty = await library
-          .saveBackdrop(base: const PaperBase(SolidLayoutFill(0xFFFFF8E7)), items: const []);
+      final empty = await library.saveBackdrop(
+          base: const PaperBase(SolidLayoutFill(0xFFFFF8E7)), items: const []);
 
       expect([for (final l in await library.backdrops()) l.id],
           [empty.id, forest.id]);
@@ -291,8 +291,8 @@ void main() {
       expect(stored.name, 'Forest');
       expect(
           stored.base,
-          const PaperBase(GradientLayoutFill(
-              topArgb: 0xFF87CEEB, bottomArgb: 0xFF228B22)));
+          const PaperBase(
+              GradientLayoutFill(topArgb: 0xFF87CEEB, bottomArgb: 0xFF228B22)));
       expect([
         for (final i in stored.items) (i.figure, i.x, i.y, i.scale)
       ], [
@@ -319,14 +319,20 @@ void main() {
     test('take any existing figure, a suggested actor too (ADR-0011)',
         () async {
       final layout = await library.saveBackdrop(
-          base: const PaperBase(SolidLayoutFill(0)), items: [at(tree), at(fox)]);
-      expect(
-          [for (final i in (await library.backdrop(layout.id))!.items) i.figure],
-          [tree.id, fox.id]);
+          base: const PaperBase(SolidLayoutFill(0)),
+          items: [at(tree), at(fox)]);
+      expect([
+        for (final i in (await library.backdrop(layout.id))!.items) i.figure
+      ], [
+        tree.id,
+        fox.id
+      ]);
       await expectLater(
-          library.saveBackdrop(base: const PaperBase(SolidLayoutFill(0)), items: [
-            LayoutItem(figure: const FigureId('nope'), x: 0.5, y: 0.5)
-          ]),
+          library.saveBackdrop(
+              base: const PaperBase(SolidLayoutFill(0)),
+              items: [
+                LayoutItem(figure: const FigureId('nope'), x: 0.5, y: 0.5)
+              ]),
           throwsArgumentError);
       expect(await library.backdrops(), hasLength(1));
     });
@@ -339,23 +345,34 @@ void main() {
 
       await library.updateFigure(ball.id, role: SuggestedRole.actor);
       await library.updateFigure(fox.id, role: SuggestedRole.scenery);
-      expect(
-          [for (final i in (await library.backdrop(layout.id))!.items) i.figure],
-          [tree.id, ball.id, fox.id, tree.id]);
+      expect([
+        for (final i in (await library.backdrop(layout.id))!.items) i.figure
+      ], [
+        tree.id,
+        ball.id,
+        fox.id,
+        tree.id
+      ]);
 
       // A re-save that changes roles keeps the items; figures left out are removed.
       await library.saveFigures(drawing.id, [
         draft(id: tree.id, role: SuggestedRole.actor),
         draft(id: ball.id, role: SuggestedRole.prop),
       ]);
-      expect(
-          [for (final i in (await library.backdrop(layout.id))!.items) i.figure],
-          [tree.id, ball.id, tree.id]);
+      expect([
+        for (final i in (await library.backdrop(layout.id))!.items) i.figure
+      ], [
+        tree.id,
+        ball.id,
+        tree.id
+      ]);
 
       await library.deleteFigure(tree.id);
-      expect(
-          [for (final i in (await library.backdrop(layout.id))!.items) i.figure],
-          [ball.id]);
+      expect([
+        for (final i in (await library.backdrop(layout.id))!.items) i.figure
+      ], [
+        ball.id
+      ]);
     });
 
     test('keep item ids across edits; a new or copied backdrop gets new ids',
@@ -427,8 +444,8 @@ void main() {
       final flat = (await library.storeFlatImage(backdrop.id, jpeg([9]),
           recipeOf: backdrop.updatedAt))!;
       expect(flat.origin, BackdropImage(backdrop.id));
-      expect((await library.drawing(flat.id))!.origin,
-          BackdropImage(backdrop.id));
+      expect(
+          (await library.drawing(flat.id))!.origin, BackdropImage(backdrop.id));
       expect((await library.backdrop(backdrop.id))!.flat, flat.id);
       expect(await library.drawingBytes(flat.id), jpeg([9]));
 
@@ -484,8 +501,8 @@ void main() {
       final other = await library.addDrawing(jpeg([2]));
       final [house] = await library
           .saveFigures(other.id, [draft(role: SuggestedRole.scenery)]);
-      final room = await library.saveBackdrop(
-          base: DrawingBase(drawing.id), items: [at(house)]);
+      final room = await library
+          .saveBackdrop(base: DrawingBase(drawing.id), items: [at(house)]);
       final paper = await library.saveBackdrop(
           base: const PaperBase(SolidLayoutFill(0)), items: [at(house)]);
       final flat = await library.storeFlatImage(room.id, jpeg([9]),
@@ -513,8 +530,8 @@ void main() {
           .saveFigures(derived.id, [draft(role: SuggestedRole.scenery)]);
       final [house] = await library
           .saveFigures(other.id, [draft(role: SuggestedRole.scenery)]);
-      final layout =
-          await library.saveBackdrop(base: const PaperBase(SolidLayoutFill(0)), items: [
+      final layout = await library
+          .saveBackdrop(base: const PaperBase(SolidLayoutFill(0)), items: [
         for (final f in [tree, bush, house])
           LayoutItem(figure: f.id, x: 0.5, y: 1)
       ]);
@@ -523,9 +540,11 @@ void main() {
 
       expect([for (final d in await library.drawings()) d.id], [other.id]);
       expect([for (final f in await library.figures()) f.id], [house.id]);
-      expect(
-          [for (final i in (await library.backdrop(layout.id))!.items) i.figure],
-          [house.id]);
+      expect([
+        for (final i in (await library.backdrop(layout.id))!.items) i.figure
+      ], [
+        house.id
+      ]);
       expect(await library.drawingBytes(derived.id), isNull);
       expect(await library.spriteBytes(tree.id), isNull);
       expect(await library.maskBytes(bush.id), isNull);

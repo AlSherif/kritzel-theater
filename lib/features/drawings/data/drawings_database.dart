@@ -138,7 +138,8 @@ class DrawingsDatabase extends _$DrawingsDatabase {
           variables: [
             Variable<String>(row.read<String>('id')),
             Variable<String>(row.readNullable<String>('name')),
-            Variable<String>(paperBaseJsonFromLayoutFill(row.read<String>('fill_json'))),
+            Variable<String>(
+                paperBaseJsonFromLayoutFill(row.read<String>('fill_json'))),
             Variable<String>(itemsJsonWithIds(row.read<String>('items_json'))),
             Variable<String>(createdAt),
             Variable<String>(createdAt),

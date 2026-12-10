@@ -404,7 +404,9 @@ void main() {
               item as Map<String, Object?>
           ];
           final old = jsonDecode(castle.itemsJson) as List<Object?>;
-          expect([for (final i in items) {...i}..remove('id')], old);
+          expect([
+            for (final i in items) {...i}..remove('id')
+          ], old);
           expect({for (final i in items) i['id']}, hasLength(2));
           expect(l2.itemsJson, '[]');
         },
@@ -435,8 +437,8 @@ void main() {
       expect(castleBackdrop.name, 'Castle');
       expect(
           castleBackdrop.base,
-          const PaperBase(GradientLayoutFill(
-              topArgb: 4287090411, bottomArgb: 4280453922)));
+          const PaperBase(
+              GradientLayoutFill(topArgb: 4287090411, bottomArgb: 4280453922)));
       expect(castleBackdrop.flat, isNull);
       expect([
         for (final i in castleBackdrop.items) (i.figure.value, i.x, i.facing)
@@ -451,12 +453,12 @@ void main() {
 
       // Deleting a figure still removes its items.
       await library.deleteFigure(const FigureId('dragon'));
-      expect(
-          [
-            for (final i in (await library.backdrop(castleBackdrop.id))!.items)
-              i.figure.value
-          ],
-          ['tree']);
+      expect([
+        for (final i in (await library.backdrop(castleBackdrop.id))!.items)
+          i.figure.value
+      ], [
+        'tree'
+      ]);
     });
   });
 }
