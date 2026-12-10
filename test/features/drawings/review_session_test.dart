@@ -169,6 +169,66 @@ void main() {
       expect(s.figures, hasLength(2));
     });
 
+    group('seed taps', () {
+      test('seeds group per figure; seeds on paper or alone are left out', () {
+        final a = rect(w, h, 0, 0, 40, 40), b = rect(w, h, 50, 0, 90, 40);
+        final s = ReviewSession([fig(1, a), fig(2, b)]);
+        final groups = s.seedsToSeparate(
+            [p(10, 10), p(30, 30), p(60, 10), p(95, 70), p(-5, 3)]);
+        expect(groups.keys, [1]);
+        expect(groups[1], [p(10, 10), p(30, 30)]);
+      });
+
+      test('separate replaces a figure with its parts like a cut', () {
+        final whole = rect(w, h, 10, 10, 90, 60);
+        final left = rect(w, h, 10, 10, 60, 60),
+            right = rect(w, h, 60, 10, 90, 60);
+        final s = ReviewSession([
+          ReviewFigure(
+              key: 7,
+              mask: whole,
+              kind: FigureKind.scenery,
+              savedId: const FigureId('lib-7')),
+          fig(8, rect(w, h, 0, 70, 20, 80)),
+        ]);
+        // Smaller part first: the largest still keeps the key, role and library id.
+        expect(
+            s.separate({
+              7: [right, left]
+            }),
+            isNull);
+        expect(s.figures, hasLength(3));
+        final kept = s.figure(7)!;
+        expect(kept.mask.samePixels(left), isTrue);
+        expect(kept.savedId, const FigureId('lib-7'));
+        final added = s.figures.firstWhere((f) => f.key > 8);
+        expect(added.mask.samePixels(right), isTrue);
+        expect(added.kind, FigureKind.scenery);
+        expect(added.savedId, isNull);
+        expect(s.selected, {7, added.key});
+        // One undo step.
+        s.undo();
+        expect(s.figures, hasLength(2));
+        expect(s.figure(7)!.mask.samePixels(whole), isTrue);
+      });
+
+      test('nothing to divide is a miss and no step', () {
+        final s = ReviewSession([fig(1, rect(w, h, 0, 0, 40, 40))]);
+        expect(s.separate({}), ReviewMiss.seedsMissed);
+        expect(
+            s.separate({
+              1: [rect(w, h, 0, 0, 40, 40)]
+            }),
+            ReviewMiss.seedsMissed);
+        expect(
+            s.separate({
+              9: [rect(w, h, 0, 0, 10, 10), rect(w, h, 20, 0, 30, 10)]
+            }),
+            ReviewMiss.seedsMissed);
+        expect(s.canUndo, isFalse);
+      });
+    });
+
     test('a cut line that divides nothing is a miss and no step', () {
       expect(session.cut([p(45, 0), p(45, 80)]), ReviewMiss.cutMissed);
       expect(session.cut([p(20, 0), p(20, 30)]), ReviewMiss.cutMissed);
