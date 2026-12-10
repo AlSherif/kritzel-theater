@@ -712,8 +712,8 @@ void main() {
       expect(find.byKey(const ValueKey('facing-left')), findsNothing);
       expect(find.byKey(const ValueKey('heading-0')), findsNothing);
       await tapIn('view-none');
-      expect(controller.session!.figure(key)!.orientation,
-          FigureOrientation.none);
+      expect(
+          controller.session!.figure(key)!.orientation, FigureOrientation.none);
 
       // One undo step per choice.
       controller.undo();
