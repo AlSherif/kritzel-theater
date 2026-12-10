@@ -193,3 +193,4 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
 - Owner's decision recorded (2026-12-10): tap-to-segment spike right after the M2.5 batch, before M3 (TASKS.md one line in M2.5 with scope, F-Droid and licence points; the evaluation's "Decision"; FIRST_DRAFT.md; log).
 - Local gates: format, analyze, `flutter test` (642 passed), boundaries, SPDX, licences, docs validator, build_runner (no diff): all pass. Intent: push `feat/segmentation-refinement` (carries 24e71c9) and update the PR #34 body.
 - Pushed `feat/segmentation-refinement` (head 595950d), PR #34 body updated. Runs: CI 48521174425, Platform 48521174440, CLA 48521172066 (completed). This notes commit stays local (no notes-only push).
+- Intent: merge PR #34 with a merge commit (head 595950d, checks and platform green).
