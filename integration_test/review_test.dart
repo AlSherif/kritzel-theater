@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
 import 'fixtures/real_photos.dart';
+import 'fixtures/real_truth.dart';
 
 /// The figure review on a real device with the real OpenCV (segmentation, GrabCut, sprites):
 /// (a) a synthetic sheet with a touching pair is scanned; the review shows the split, the two
@@ -31,7 +32,7 @@ import 'fixtures/real_photos.dart';
 /// ground scribble it merged with, marked as actor, the ground as background element, saved.
 /// (c) An erase keeps the erased part as a new figure, which is merged back; leaving with
 /// unsaved changes asks, and "Discard" saves nothing. Screenshots `review-tools-<locale>` and
-/// `review-roles-<locale>`.
+/// `review-roles-<locale>`; seed taps on the real animals photo with `seed-taps-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -340,6 +341,58 @@ void main() {
     final drawing = (await library.drawings()).single;
     expect(await library.figures(drawing: drawing.id), isEmpty);
   });
+
+  for (final locale in const [Locale('en'), Locale('de')]) {
+    testWidgets(
+        'real animals photo: tap the frog and the owl, separate them '
+        '(${locale.languageCode})', (tester) async {
+      await startApp(tester, locale, [realPhotos['animals-in-enclosures']!]);
+      await scanIntoReview(tester);
+      final controller = controllerOf(tester);
+      final image = controller.image!;
+      final truth =
+          realTruth.singleWhere((t) => t.name == 'animals-in-enclosures');
+      (int, int) seedOf(String actor) {
+        final seed = truth.actors.singleWhere((a) => a.name == actor).seed;
+        return (
+          (seed.x * image.width).floor(),
+          (seed.y * image.height).floor()
+        );
+      }
+
+      final frog = seedOf('frog'), owl = seedOf('owl');
+      ReviewFigure? under((int, int) p) =>
+          controllerOf(tester).session!.figureAt(p.$1, p.$2);
+      expect(under(frog), isNotNull);
+      expect(under(owl), isNotNull);
+
+      await tapKey(tester, 'tool-tapFigures');
+      for (final (x, y) in [frog, owl]) {
+        await tester.tapAt(at(tester, x.toDouble(), y.toDouble()));
+        await tester.pumpAndSettle();
+      }
+      expect(controllerOf(tester).seeds, hasLength(2));
+      expect(find.byKey(const ValueKey('seed-1')), findsOneWidget);
+      await takeScreenshot(tester, 'seed-taps-${locale.languageCode}');
+
+      final merged = under(frog)!.key == under(owl)!.key;
+      await tapKey(tester, 'reviewSeparate');
+      await settle(tester);
+      // The frog and the owl end in different figures (if the app had already separated them,
+      // "Separate" says there is nothing to do).
+      expect(under(frog)!.key, isNot(under(owl)!.key));
+      expect(
+          controllerOf(tester).note, merged ? isNull : ReviewNote.seedsMissed);
+      binding.reportData = {
+        ...?binding.reportData,
+        'summary': [
+          'seed taps animals (${locale.languageCode}): '
+              '${merged ? 'frog and owl separated' : 'already separate'}, '
+              '${controllerOf(tester).session!.figures.length} figures',
+        ],
+      };
+    });
+  }
 
   testWidgets('real cat photo: cut the cat off the ground, set roles, save',
       (tester) async {

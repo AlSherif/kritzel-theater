@@ -12,7 +12,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/candidate_outlines.dart';
+import '../test/support/real_photos.dart';
 import 'fixtures/real_photos.dart';
+import 'fixtures/real_truth.dart';
 
 /// Segmentation on the device with the real OpenCV: two synthetic 2048 px sheets (counts and the
 /// time bound: under 3 s expected, above 10 s fails) and the owner's six real photos (turned
@@ -76,16 +78,10 @@ void main() {
     }
   });
 
-  // Actors per photo (test/fixtures/drawings/real/README.md).
-  const actors = {
-    'family-on-meadow-sideways': 5,
-    'cat-by-tree-sideways': 1,
-    'painted-owl-on-branch': 1,
-    'pencil-princesses-sideways': 5,
-    'animals-in-enclosures': 5,
-    'girl-in-her-room': 1,
-  };
-  for (final MapEntry(key: name, value: actorCount) in actors.entries) {
+  // Actors per photo and their ground truth (test/fixtures/drawings/real/README.md and
+  // expected.json); the "ideal" count is measured and reported, not asserted.
+  for (final truth in realTruth) {
+    final name = truth.name, actorCount = truth.actors.length;
     testWidgets('$name: at least $actorCount candidates, at most 24',
         (tester) async {
       await binding.convertFlutterSurfaceToImage();
@@ -94,13 +90,21 @@ void main() {
         final photo = realPhotos[name]!;
         final detection = await scanner.findPaper(photo);
         // Sideways photos: "up" is the photo's right side, one tap on "Turn".
-        final corners = name.endsWith('-sideways')
-            ? detection.corners.rotatedCounterClockwise()
-            : detection.corners;
+        var corners = detection.corners;
+        for (var i = 0; i < truth.quarterTurns; i++) {
+          corners = corners.rotatedCounterClockwise();
+        }
         return scanner.straighten(photo, corners);
       }))!;
       final candidates = await segmentAndShow(tester, name, drawing);
       expect(candidates.length, inInclusiveRange(actorCount, maxCandidates));
+      final size = (await tester.runAsync(() async {
+        final image = await decodeImageFromList(drawing);
+        return (image.width, image.height);
+      }))!;
+      final scores = idealScores(truth, candidates, size.$1, size.$2);
+      report('ideal $name: '
+          '${scores.values.where((s) => s >= idealIou).length}/$actorCount');
     });
   }
 }
