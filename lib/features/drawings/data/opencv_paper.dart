@@ -179,7 +179,8 @@ bool _isPaperEdge(cv.Mat paperness, List<({double x, double y})> quad) {
 /// normalized to the photo (top left, top right, bottom right, bottom left), or null if no side
 /// has a strip.
 List<({double x, double y})>? _trimTableStrips(cv.Mat saturation) {
-  final sat = cv.gaussianBlur(saturation, (9, 9), 0).data;
+  // A copy: a view of a Mat's buffer dangles once the Mat is collected.
+  final sat = Uint8List.fromList(cv.gaussianBlur(saturation, (9, 9), 0).data);
   final w = saturation.cols, h = saturation.rows;
   final maxDepth = (_maxStripShare * math.max(w, h)).round();
 
