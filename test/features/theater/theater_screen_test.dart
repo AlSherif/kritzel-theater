@@ -4,9 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/theater/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'stage_geometry_test.dart' show screens;
 import 'theater_fakes.dart';
@@ -66,11 +68,13 @@ void main() {
     voice = FakeVoice(log);
     platformCalls = [];
     probes = [];
+    SharedPreferences.setMockInitialValues({});
   });
 
   Future<void> pumpHome(WidgetTester tester,
       {Size size = const Size(844, 390),
-      Locale locale = const Locale('en')}) async {
+      Locale locale = const Locale('en'),
+      SpeakerCueStyle? cueStyle}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -96,6 +100,7 @@ void main() {
                   language: 'en-US',
                   images: const NoImages(),
                   voice: voice,
+                  cueStyle: cueStyle,
                   onProbe: probes.add,
                 ),
               )),
@@ -299,4 +304,46 @@ void main() {
     expect(probe.activityProgress, greaterThan(progress));
     expect(probes, hasLength(1));
   });
+
+  group('stage settings', () {
+    /// Plays up to the fox's line (the narrator's line is spoken at once).
+    Future<void> toFoxLine(WidgetTester tester) async {
+      voice = FakeVoice(log, manual: true);
+      await openTheater(tester);
+      expect(probes.single.speakerCue, (role: null, style: anyStyle));
+      voice.lines.single.done.complete();
+      await pumpUntil(
+          tester, find.textContaining('Hello!', findRichText: true));
+    }
+
+    testWidgets('the stored cue and caption styles are used', (tester) async {
+      SharedPreferences.setMockInitialValues(
+          {'theater.cue': 'spotlight', 'theater.caption': 'bubble'});
+      anyStyle = SpeakerCueStyle.spotlight;
+      await pumpHome(tester);
+      await toFoxLine(tester);
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(probes.single.speakerCue,
+          (role: fox, style: SpeakerCueStyle.spotlight));
+      expect(find.byKey(const ValueKey('speechBubble')), findsOneWidget);
+      voice.lines.last.done.complete();
+      await pumpUntil(tester, find.byKey(const ValueKey('replay')));
+    });
+
+    testWidgets(
+        'the constructor overrides the cue; the caption defaults to the band',
+        (tester) async {
+      anyStyle = SpeakerCueStyle.hop;
+      await pumpHome(tester, cueStyle: SpeakerCueStyle.hop);
+      await toFoxLine(tester);
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(probes.single.speakerCue, (role: fox, style: SpeakerCueStyle.hop));
+      expect(find.byKey(const ValueKey('speechBubble')), findsNothing);
+      voice.lines.last.done.complete();
+      await pumpUntil(tester, find.byKey(const ValueKey('replay')));
+    });
+  });
 }
+
+/// The cue style a stage-settings test expects.
+var anyStyle = SpeakerCueStyle.glow;
