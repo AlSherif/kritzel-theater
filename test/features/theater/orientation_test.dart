@@ -133,6 +133,35 @@ void main() {
     expect(figure.headingRotationDeg, closeTo(-45, 1e-6));
   });
 
+  test('a flipped top figure points along its next move and looks that way',
+      () async {
+    final game = await orientedGame(
+        foxDrawn: const SpriteOrientation(SpriteView.top, 0));
+    final figure = await place(game, fox, facing: Facing.left, x: 0.7);
+    expect(figure.headingRotationDeg, closeTo(180, 1e-9));
+    final flip = Tracked(game.animate(const FlipStep(fox)));
+    await advance(game, const Duration(milliseconds: 400));
+    expect(flip.done, isTrue);
+    expect((figure.facing, figure.mirror), (Facing.right, -1));
+
+    // Moving right: the mirror is dropped and the heading points right.
+    final move = Tracked(game.animate(const MoveStep(fox, StagePoint(0.9, 0.8),
+        duration: Duration(milliseconds: 400))));
+    game.update(0);
+    expect(figure.mirror, 1);
+    await advance(game, const Duration(milliseconds: 450));
+    expect(move.done, isTrue);
+    expect(figure.headingRotationDeg, closeTo(0, 1e-6));
+    expect(figure.facing, Facing.right);
+
+    // Moving left: the look follows; a flip now starts from it.
+    game.animate(const MoveStep(fox, StagePoint(0.2, 0.8),
+        duration: Duration(milliseconds: 400)));
+    await advance(game, const Duration(milliseconds: 450));
+    expect(figure.facing, Facing.left);
+    expect(figure.headingRotationDeg, closeTo(180, 1e-6));
+  });
+
   test('a front figure never turns: not on entering, walking or a pan',
       () async {
     final game =
