@@ -36,7 +36,7 @@ import 'fixtures/real_photos.dart';
 /// into, and on the paper backdrop it plays along and wiggles, since any figure can be cast
 /// (ADR-0011); there the owl, drawn from above (ADR-0012), turns round on stage. Screenshots
 /// `composer-en`, `backdrop-editor-en`, `original-setup-en`, `try-on-stage-en`,
-/// `saved-backdrop-stage-en`, `top-view-turn-en`.
+/// `saved-backdrop-stage-en`, `top-view-turn-en`. Every saved cut is measured (ADR-0014).
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -63,6 +63,20 @@ void main() {
 
   Future<void> tapKey(WidgetTester tester, String key) async {
     final finder = find.byKey(ValueKey(key));
+    if (finder.evaluate().isEmpty) {
+      // A lazy list (the try-on-stage screen's) drops children far above the spot it was
+      // scrolled to, and `ensureVisible` needs a built element: back to the top of each
+      // vertical list first (nightly iOS phone run, issue #40).
+      for (final list in find
+          .byWidgetPredicate(
+              (w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+          .evaluate()) {
+        final position =
+            ((list as StatefulElement).state as ScrollableState).position;
+        position.jumpTo(position.minScrollExtent);
+      }
+      await tester.pumpAndSettle();
+    }
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
@@ -193,6 +207,16 @@ void main() {
         .firstWhere((f) => f.name == 'Owl');
     expect(owl.orientation, FigureOrientation.top(90));
     expect(roomScenery.length, greaterThanOrEqualTo(3));
+    // Each cut was measured on the device while it was saved (ADR-0014).
+    for (final figure in [fox, owl, tree, ...roomScenery]) {
+      final look = (await library.figureMetadata(figure.id))?.measured;
+      expect(look, isNotNull, reason: '${figure.name} measured');
+      expect(look!.heightShare, greaterThan(0));
+      // The sheet's crayon figures have colours; a real photo's pale scenery may have none.
+      if (figure.drawing == sheet.id) {
+        expect(look.colours, isNotEmpty, reason: '${figure.name} colours');
+      }
+    }
 
     // Back to the start screen, into the library.
     while (!shows(find.byKey(const ValueKey('myDrawings')))) {

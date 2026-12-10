@@ -108,13 +108,14 @@ Details and reasons: FIRST_DRAFT.md, "Owner feedback after the M2 batch" and "Ow
 - [x] ADR + plan: orientation model: view (side / top / front / none) + heading in degrees replaces `FigureFacing.left/right` (migration: side 0°/180°); the theater turns figures towards their motion by view (mirror, rotate, none); covers figures drawn facing left (replaces the M2 follow-ups on facing) — [plan](docs/plans/figure-orientation.md) (ADR-0012)
 - [x] Backdrops as saved items: from a drawing with per-figure keep/remove; from an existing backdrop plus more figures → a new backdrop; saved and marked as backdrops, recipe kept for editing plus a flattened image; hooks for live parts (owner, 2026-12-10) — [plan](docs/plans/saved-backdrops.md) (ADR-0013)
 - [x] User tags on figures and backdrops; library views by drawing and by tag (by story comes with the M4 story store) — [plan](docs/plans/tags-and-library-views.md)
-- [ ] Local metadata: colours, brightness, size per figure and drawing (OpenCV), stored next to the descriptive metadata the AI scan adds in M3 — [plan](docs/plans/local-metadata.md) (ADR-0014)
+- [x] Local metadata: colours, brightness, size per figure and drawing (OpenCV), stored next to the descriptive metadata the AI scan adds in M3 — [plan](docs/plans/local-metadata.md) (ADR-0014)
 - [ ] Native crash (SIGSEGV in a DartWorker isolate) once during scan/cut-out in `stage_preview_test` on the Android phone emulator (Platform run 48569669104, attempt 1; passed on rerun): find the cause in the OpenCV/FFI path (Mat lifetimes and finalizers across isolates, buffers freed while native code still reads them), add a stress test if possible
 
 ## M3 OpenRouter + AI scan
 - [ ] Connect OpenRouter (OAuth PKCE, paste-a-key fallback, secure storage)
 - [ ] Parent consent before first upload; `data_collection: deny`
 - [ ] AI scan: one vision call per drawing with structured JSON: per figure a name, descriptive tags (what, category, attributes, colours), orientation (view + heading) and a suggested role; per drawing a title, theme(s), style, mood; all editable, stored as metadata
+- [ ] The AI scan writes the `description` section of `figure_metadata` / `drawing_metadata` through ADR-0014 (codec version bump for new fields, `setDescription` on the port, `editedByFamily` keeps the family's corrections); the measured colour words may go along as text, never image data
 - [ ] AI scan returns a rough box per figure as a seed for the local cut (masks stay local)
 - [ ] The AI scan's JSON schema and the metadata store leave room for parts per figure (label, rough box, pivot hint), filled from M6 on (owner, 2026-12-10; FIRST_DRAFT.md, "Figure parts and action effects")
 - [ ] Own AI endpoint: an OpenAI-compatible base URL (local or self-hosted model) next to OpenRouter in `ai_access`, same consent rules; whether it is a paid feature is decided in the monetisation evaluation
@@ -152,6 +153,7 @@ Details and reasons: FIRST_DRAFT.md, "Owner feedback after the M2 batch" and "Ow
 - [ ] Audio items with metadata (owner, 2026-12-09): recordings and imports are library items without a fixed role (lines, music, sound effects), metadata by hand or automatic (transcript from on-device speech-to-text); searchable for story types b and c
 - [ ] Background music v1: assign music to the whole story, start, end, a scene or a scene transition; changeable after generation
 - [ ] Sound effects as timeline steps with an actor
+- [ ] Speaker cue glow in the figure's main colour (from its measured look, ADR-0014) instead of one fixed colour (found in local-metadata)
 - [ ] Speaker cues, wider range for AI scripts: tints, colour shifts, flashes (e.g. thunder → the backdrop flashes), chosen from the metadata of sound and actor
 - [ ] Audio snippets: a story's (or family's) list of recorded snippets; use an existing snippet for a line or add a line that is only a snippet ("actor 1 plays snippet xyz, then actor 2 says …"); record a snippet with or without a text
 - [ ] Import audio files (e.g. m4a, mp3, wav, ogg/opus) as snippets, converted to the internal format with the platform's own decoders (AVFoundation, MediaCodec); no ffmpeg (LGPL/GPL builds conflict with the licence rules)

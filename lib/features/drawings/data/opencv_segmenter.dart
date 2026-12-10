@@ -190,7 +190,7 @@ List<Candidate> segmentSync(Uint8List drawingJpeg) {
   final gray = _bytes(grayMat);
   final paperLevel = paperLevelOf(gray);
   final lab = _bytes(cv.cvtColor(small, cv.COLOR_BGR2Lab));
-  final ink = _inkMap(small, grayMat, paperLevel, area, longSide);
+  final ink = inkMap(small, grayMat, paperLevel, area, longSide);
   final closeSize = math.max(3, (longSide * _closeShare).round()) | 1;
   final closed = cv.morphologyEx(ink, cv.MORPH_CLOSE, _ellipse(closeSize));
   final silhouettes = _fillHoles(closed, area);
@@ -233,32 +233,58 @@ List<Candidate> segmentSync(Uint8List drawingJpeg) {
 }
 
 /// Strokes and paint: darker than the neighbourhood (adaptive threshold), coloured (saturation)
-/// or clearly darker than the paper, without specks.
-cv.Mat _inkMap(
+/// or clearly darker than the paper, without specks. Shared with the measured metadata
+/// (`opencv_metadata.dart`, ADR-0014). Every intermediate Mat stays referenced until its pixels
+/// are copied and is disposed at the end.
+cv.Mat inkMap(
     cv.Mat small, cv.Mat gray, int paperLevel, int area, int longSide) {
   final block = math.max(3, (longSide * _adaptiveBlockShare).round()) | 1;
-  final strokes = cv.adaptiveThreshold(gray, 255, cv.ADAPTIVE_THRESH_MEAN_C,
-      cv.THRESH_BINARY_INV, block, _adaptiveOffset);
-  final saturation = cv.split(cv.cvtColor(small, cv.COLOR_BGR2HSV))[1];
-  final (_, coloured) =
-      cv.threshold(saturation, _minSaturation, 255, cv.THRESH_BINARY);
-  final (_, dark) = cv.threshold(gray,
-      (paperLevel - _darkBelowPaper).toDouble(), 255, cv.THRESH_BINARY_INV);
-  final ink = cv.bitwiseOR(cv.bitwiseOR(strokes, coloured), dark);
+  final temps = <cv.Mat>[];
+  cv.Mat keep(cv.Mat mat) {
+    temps.add(mat);
+    return mat;
+  }
 
-  final labelMat = cv.Mat.empty(), stats = cv.Mat.empty();
-  final count = cv.connectedComponentsWithStats(ink, labelMat, stats,
-      cv.Mat.empty(), 8, cv.MatType.CV_32S, cv.CCL_DEFAULT);
-  final keep = Uint8List(count);
-  for (var i = 1; i < count; i++) {
-    if (stats.at<int>(i, 4) >= _speckShare * area) keep[i] = 255;
+  cv.VecMat? channels;
+  try {
+    final strokes = keep(cv.adaptiveThreshold(
+        gray,
+        255,
+        cv.ADAPTIVE_THRESH_MEAN_C,
+        cv.THRESH_BINARY_INV,
+        block,
+        _adaptiveOffset));
+    final hsv = keep(cv.cvtColor(small, cv.COLOR_BGR2HSV));
+    channels = cv.split(hsv);
+    final saturation = keep(channels[1]);
+    final (_, coloured) =
+        cv.threshold(saturation, _minSaturation, 255, cv.THRESH_BINARY);
+    keep(coloured);
+    final (_, dark) = cv.threshold(gray,
+        (paperLevel - _darkBelowPaper).toDouble(), 255, cv.THRESH_BINARY_INV);
+    keep(dark);
+    final ink = keep(cv.bitwiseOR(keep(cv.bitwiseOR(strokes, coloured)), dark));
+
+    final labelMat = keep(cv.Mat.empty()), stats = keep(cv.Mat.empty());
+    final none = keep(cv.Mat.empty());
+    final count = cv.connectedComponentsWithStats(
+        ink, labelMat, stats, none, 8, cv.MatType.CV_32S, cv.CCL_DEFAULT);
+    final keepLabel = Uint8List(count);
+    for (var i = 1; i < count; i++) {
+      if (stats.at<int>(i, 4) >= _speckShare * area) keepLabel[i] = 255;
+    }
+    final labels = _int32s(labelMat);
+    final pixels = Uint8List(labels.length);
+    for (var p = 0; p < pixels.length; p++) {
+      pixels[p] = keepLabel[labels[p]];
+    }
+    return _matOf(pixels, ink.cols, ink.rows);
+  } finally {
+    for (final mat in temps) {
+      mat.dispose();
+    }
+    channels?.dispose();
   }
-  final labels = _int32s(labelMat);
-  final pixels = Uint8List(labels.length);
-  for (var p = 0; p < pixels.length; p++) {
-    pixels[p] = keep[labels[p]];
-  }
-  return _matOf(pixels, ink.cols, ink.rows);
 }
 
 /// Fills every hole of the silhouettes (an outlined figure with an unpainted inside becomes

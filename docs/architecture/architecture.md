@@ -163,6 +163,7 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 - [ADR-0011](adr/0011-figures-with-suggested-roles.md): every cut-out is a figure; `drawings` keeps a suggested role (actor, prop, background element) and `speaks` as figure data and AI input; the story's script alone decides who acts.
 - [ADR-0012](adr/0012-figure-orientation.md): a figure's orientation is a view (side, top, front, none) and a heading in degrees, owned by `drawings`; the theater learns it through `TheaterImages` and mirrors, rotates or keeps a figure by view; the script's `Facing` means the look on stage.
 - [ADR-0013](adr/0013-saved-backdrops.md): a saved backdrop is a recipe (paper or drawing base with per-figure keep or remove, placed figures with stable ids) plus a flattened 16:9 image the stage plays, owned by `drawings`; scenery layouts migrate into it; parts can later stay live layers instead of being flattened.
+- [ADR-0014](adr/0014-figure-and-drawing-metadata.md): figure knowledge comes in three kinds kept apart: fields the app acts on, user tags for organising and metadata that only describes; metadata is one row per figure and drawing with a `measured` section (colours, brightness, size; OpenCV on the device, recomputable) and a `description` section (M3 AI scan or the family), versioned JSON behind a typed codec; part descriptions later become a section.
 
 ## 11. Risks and technical debt
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask
@@ -198,6 +199,8 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 | Cast member / role | A part in one story, played by any figure; refers to it by id. Being in the cast is what makes a figure act (`story_script`). |
 | Backdrop | The static background of a scene: a whole scanned drawing or a canvas (paper, color or gradient, optionally with placed figures) (`story_script`); the library's backdrops are played as an image (a drawing or a saved backdrop's flat image). |
 | Saved backdrop | A backdrop the family made and kept: a recipe (a paper fill, or a drawing with chosen figures painted out, plus placed figures) and a flattened image the stage plays (`drawings`, ADR-0013). |
+| Tag | A word the family gives a figure or saved backdrop to organise the library (by tag); never acted on by the app's rules and never sent anywhere (`drawings`). |
+| Metadata | What the app knows to describe a figure or drawing, apart from its fields and tags: measured locally (main colours with colour words, brightness, size) and, from M3, a description by the AI scan or the family; no app rule acts on it (`drawings`, ADR-0014). |
 | Scene transition | How a scene is entered: cut, fade, curtain or pan; in a pan, roles in both scenes glide to their new places (`story_script`). |
 | Travel | Optional opening of a scene: a repeating tile scrolls for a number of screens and stops on the scene's backdrop (`story_script`). |
 | Narrator | The voice telling the story; not a cast member. |

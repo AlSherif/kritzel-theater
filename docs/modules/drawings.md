@@ -9,7 +9,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T18:00:00Z }
 
 # drawings
 **Responsibility:** Turns a photo of a drawing into named, cut-out figures and keeps them as the family's figure library.
-**Owns data:** `drawings.sqlite` (drift, schema v5: drawings, figures with suggested role, name, speaks, orientation (view and heading) and box, saved backdrops, the family's tags on figures and backdrops) and `<app documents>/drawings/` (cropped drawings, thumbnails, sprite PNGs, masks) ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
+**Owns data:** `drawings.sqlite` (drift, schema v6: drawings, figures with suggested role, name, speaks, orientation (view and heading) and box, saved backdrops, the family's tags on figures and backdrops, metadata of figures and drawings) and `<app documents>/drawings/` (cropped drawings, thumbnails, sprite PNGs, masks) ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
 **Public interface:** `lib/features/drawings/drawings.dart`: the `DrawingLibrary` port (drawings, figures, saved backdrops and their flat images, tags (`setFigureTags`, `setBackdropTags`, `allTags` with `TagCount`, `TagLimits`), bytes, deletes, a `changes` stream) reached through `drawingLibraryProvider` (Riverpod); the domain types `Drawing` (`DrawingOrigin`: `Scanned`, `WithoutActors`, `BackdropImage`), `Figure`, `FigureDraft`, `SuggestedRole` (actor, prop, scenery; with `normalizeSpeaks`), `FigureOrientation` (`FigureView` side/top/front/none plus a heading in degrees, [ADR-0012](../architecture/adr/0012-figure-orientation.md)), `StageFacing` (the look wanted on stage) with the display rule `displayPose` (`DisplayPose`), `PixelBox`, `SavedBackdrop` (`BackdropBase`: `PaperBase`, `DrawingBase` with `BaseFigureChoice`), `LayoutItem`, `LayoutFill`; the ids `DrawingId`, `FigureId`, `BackdropId`, `BackdropItemId` (`stories` maps them to `DrawingRef`/`FigureRef` with the same string, as `drawings` must not import `story_script`); the scan flow: `ScanScreen` and `LibraryScreen` (opened by the app shell, which passes a `TryOnStage` callback so the library can open a show in `stories` without depending on it), the ports `PhotoSource`/`PickedPhoto` and `PaperScanner` with `photoSourceProvider` and `paperScannerProvider` (tests override them), `PaperCorners`, `PaperPoint`, `PaperDetection`; segmentation: the `Segmenter` port with `segmenterProvider`, `Candidate`, `Mask` and `maxCandidates`; backdrops: `ActorFreeBackdrops` (`actorFreeBackdropsProvider`), `BackdropFlats` (`backdropFlatsProvider`, [ADR-0013](../architecture/adr/0013-saved-backdrops.md)), `StageBackdrop` (`DrawingStageBackdrop`, `SavedStageBackdrop`, `OriginalSetupBackdrop`), `originalSetup` with `SetupFigure`, `autoArrange`, `StageFrame`; widgets `FigureSprite` and `DrawingThumbnail` for other modules' screens. The figure review (`FigureReviewScreen`) and the backdrop editor are internal: the scan summary and the library open them. The `.story` figure import comes with M5.
 **Depends on:** `ai_access` (naming figures, through its own `FigureNamer` port); device camera and photo picker (`image_picker`); OpenCV (`opencv_dart`, built from source, [ADR-0008](../architecture/adr/0008-opencv-from-source.md)).
 **Invariants:** masks always come from on-device CV, never from the LLM; only the cropped paper area is sent for naming, never the raw photo (Q7); the uncropped photo is never stored: it is read once and its temporary file deleted when its crop step ends; the family can edit every name and suggested role; a scanned drawing is never overwritten, and each figure keeps its box in the drawing's pixels plus its mask, so the original setup can always be rebuilt; the suggested role and `speaks` are suggestions that never limit where a figure is used: the story's script decides who acts, and saved backdrops take any figure ([ADR-0011](../architecture/adr/0011-figures-with-suggested-roles.md)); only a suggested actor speaks; a saved backdrop's flat image is a snapshot of its recipe, and the stage plays only that image ([ADR-0013](../architecture/adr/0013-saved-backdrops.md)).
@@ -38,6 +38,36 @@ first. `setFigureTags` / `setBackdropTags` replace an item's tags (an unknown id
 part of its recipe (`updatedAt` and the flat image stay), an edit keeps them and a copy starts without. Deleting an item
 deletes its tags. Drawings have no tags.
 
+**Metadata** ([ADR-0014](../architecture/adr/0014-figure-and-drawing-metadata.md)) describes a figure or drawing; no app
+rule acts on it, and it is kept apart from the fields (name, suggested role, `speaks`, orientation, box) and from the
+tags. `figureMetadata(id)` / `drawingMetadata(id)` return a `FigureMetadata` / `DrawingMetadata` (null until something is
+stored) with two sections: `measured`, measured on the device and recomputable, and `description` (`FigureDescription`:
+what, category, attributes, colour words; `DrawingDescription`: title, themes, style, mood; each with `source` ai or
+family and `editedByFamily`), declared for the M3 AI scan and written by nothing yet (no setter before M3).
+- **Measured look** (`MeasuredLook`): up to three main colours (`ColourShare`: ARGB, share 0..1, `ColourWord`), the
+  brightness (mean CIE L*, 0..100) and the size (`areaShare`: opaque area / drawing area; `heightShare`: box height /
+  drawing height). A drawing's `MeasuredDrawing` has the colours of its ink, the brightness of the whole sheet, the
+  paper colour (`paperArgb`) and `inkShare`.
+- **Rules** (`domain/colours.dart`, `data/opencv_metadata.dart`): a figure's colours come from its sprite's opaque
+  pixels (alpha ≥ 128) except those within CIE76 12 of the paper colour; the paper colour is the median of each channel
+  over the pixels outside the segmenter's ink map, on a copy of the drawing with a long side of 1024 px; a drawing's
+  colours come from its ink pixels. Colours are a deterministic k-means in Lab (k = 3, seeded with the fullest 12-unit
+  Lab cells at least 20 apart, fewer for fewer distinct colours, at most 12 rounds) on at most 40 000 sampled pixels;
+  a cluster below 8 % is dropped, the rest sorted by share, each shown as its mean sRGB. A colour word is the word of
+  the nearest of a few reference shades per word in Lab (eleven words: red, orange, yellow, green, blue, purple, pink,
+  brown, black, grey, white), localized only for display. Metadata holds no image data.
+- **When:** in the cutter's isolate run when figures are saved (`FigureCut.look` → `FigureDraft.measured`), when a
+  drawing is added (`DriftDrawingLibrary.onDevice` passes the OpenCV measurer; a failed measurement stores nothing),
+  and by `MetadataBackfill`, which `drawingLibraryProvider` starts when the library is first used: per drawing (oldest
+  first, never a flat image) it measures the drawing and those of its figures (from their stored sprites) without a
+  measurement of the current rules (`measuredVersion`) in one background isolate run, stores each drawing's results on
+  their own and only where still missing and only for a figure whose box and sprite are still the measured cut's (so a
+  newer save or re-cut is never overwritten), skips a drawing that fails (tried again at the next start) and stops
+  between drawings when the library closes. Raising `measuredVersion` re-measures everything.
+- **Kept across saves:** `saveFigures` re-inserts the kept figures' descriptions (its delete takes them along by
+  cascade) and writes each draft's measurement; a draft without one is measured by the backfill at the next start.
+- **Shown:** the figure sheet shows up to three swatches with their colour words.
+
 `saveFigures(drawing, drafts)` replaces that drawing's figures in draft order; a draft with an id keeps that figure
 (and its creation time), the others are deleted with their files; `deleteFigure(id)` deletes one. Deleting a figure
 removes it from every saved backdrop's items (the flat image stays: a snapshot); changing a figure's suggested role never touches backdrops. Saving a drawing's figures,
@@ -53,6 +83,8 @@ erDiagram
   BACKDROPS }o--o{ FIGURES : "items (JSON) refer to"
   FIGURES ||--o{ FIGURE_TAGS : "tagged"
   BACKDROPS ||--o{ BACKDROP_TAGS : "tagged"
+  FIGURES ||--o| FIGURE_METADATA : "described by"
+  DRAWINGS ||--o| DRAWING_METADATA : "described by"
   DRAWINGS |o--o{ BACKDROPS : "drawing base (source_drawing_id)"
   BACKDROPS |o--o| DRAWINGS : "flat image (flat_drawing_id)"
   DRAWINGS {
@@ -95,8 +127,24 @@ erDiagram
     string backdrop_id PK
     string tag PK
   }
+  FIGURE_METADATA {
+    string figure_id PK
+    string measured_json
+    int measured_version
+    string description_json
+    string description_source
+    datetime updated_at
+  }
+  DRAWING_METADATA {
+    string drawing_id PK
+    string measured_json
+    int measured_version
+    string description_json
+    string description_source
+    datetime updated_at
+  }
 ```
-`figures.drawing_id`, `drawings.source_id`, `backdrops.source_drawing_id`, `figure_tags.figure_id` and `backdrop_tags.backdrop_id` cascade on delete (so `saveFigures`, which deletes and re-inserts a drawing's figures, writes the kept figures' tags again, and a backdrop's recipe is saved with an upsert, not a replace), `backdrops.flat_drawing_id` is set null (foreign keys are switched on when the database
+`figures.drawing_id`, `drawings.source_id`, `backdrops.source_drawing_id`, `figure_tags.figure_id`, `backdrop_tags.backdrop_id`, `figure_metadata.figure_id` and `drawing_metadata.drawing_id` cascade on delete (so `saveFigures`, which deletes and re-inserts a drawing's figures, writes the kept figures' tags and descriptions again, and a backdrop's recipe is saved with an upsert, not a replace), `backdrops.flat_drawing_id` is set null (foreign keys are switched on when the database
 opens). Stored strings are fixed names, not Dart identifiers: origin `scanned`/`without_actors`/`backdrop_image`, suggested role
 `actor`/`prop`/`scenery` (through one mapping in `row_codec.dart`, so a value can be added), view `side`/`top`/`front`/`none` with `heading_deg` (side 0 or 180, top 0..359, else null; one mapping, a combination the model doesn't allow reads as side/0), a backdrop's base JSON (`paper` with its fill, or `drawing` with `choices` `keep`/`remove` per figure id; an unknown choice is rejected, not read as a default), an item's `id` and `facing` `left`/`right` (the look wanted on stage); times are ISO-8601 text in UTC. Figures list in save order,
 drawings and backdrops newest first.
@@ -122,7 +170,10 @@ dumps and checks the data of each step. v1 → v2 (ADR-0011): the `figures` tabl
 side/180); layout items keep their `facing`. v3 → v4 (ADR-0013): every `scenery_layouts` row becomes a `backdrops` row
 with a paper base (its fill), the same id, name, items (each given a new item id) and creation time, no flat image yet
 (rendered on first use); the old table is dropped. v4 → v5: the empty tables `figure_tags` and `backdrop_tags` are
-created.
+created. v5 → v6 (ADR-0014): the empty tables `figure_metadata` and `drawing_metadata` are created; the backfill fills
+them. Metadata sections are versioned JSON read by `metadata_codec.dart` (every key written, unknown or missing keys
+rejected; `measured` by `measured_version`, `description` by its `version` key); a section it can't read (newer) reads
+as absent and is not overwritten.
 
 ## Scanning drawings
 The start screen opens `ScanScreen`: "Take a photo" (system camera) or "Choose photos" (system photo picker, up to 10

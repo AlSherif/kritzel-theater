@@ -17,7 +17,10 @@ import 'drawings_database.dart';
 
 const _scanned = 'scanned';
 const _withoutActors = 'without_actors';
-const _backdropImage = 'backdrop_image';
+
+/// The stored origin of a saved backdrop's flat image.
+const backdropImageOrigin = 'backdrop_image';
+const _backdropImage = backdropImageOrigin;
 
 /// The drawing of [row]; [flatOf] is the backdrop whose flat image it is, if its origin is
 /// `backdrop_image` (the link lives in `backdrops.flat_drawing_id`; an unlinked flat image reads
