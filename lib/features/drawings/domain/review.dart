@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'figure.dart';
+import 'figure_orientation.dart';
 import 'ids.dart';
 import 'mask.dart';
 import 'mask_ops.dart';
@@ -68,7 +69,7 @@ final class ReviewFigure {
     this.roleGuessed = false,
     this.speaksChoice = true,
     this.name = '',
-    this.facing = FigureFacing.right,
+    this.orientation = FigureOrientation.sideRight,
     this.fromSplit = false,
   });
 
@@ -114,7 +115,8 @@ final class ReviewFigure {
   /// As typed; normalized ([normalizeName]) on save.
   final String name;
 
-  final FigureFacing facing;
+  /// How it is drawn (ADR-0012).
+  final FigureOrientation orientation;
 
   /// Whether it came from an automatic split and wasn't edited since ("check the cut").
   final bool fromSplit;
@@ -128,7 +130,7 @@ final class ReviewFigure {
     bool? roleGuessed,
     bool? speaksChoice,
     String? name,
-    FigureFacing? facing,
+    FigureOrientation? orientation,
     bool? fromSplit,
   }) =>
       ReviewFigure(
@@ -139,7 +141,7 @@ final class ReviewFigure {
         roleGuessed: roleGuessed ?? this.roleGuessed,
         speaksChoice: speaksChoice ?? this.speaksChoice,
         name: name ?? this.name,
-        facing: facing ?? this.facing,
+        orientation: orientation ?? this.orientation,
         fromSplit: fromSplit ?? this.fromSplit,
       );
 }
@@ -425,7 +427,7 @@ final class ReviewSession {
           role: target.role,
           roleGuessed: target.roleGuessed,
           speaksChoice: target.speaksChoice,
-          facing: target.facing,
+          orientation: target.orientation,
         );
         added.add(f);
         keys.add(f.key);
@@ -568,8 +570,8 @@ final class ReviewSession {
   void setSpeaks(int key, bool speaks) =>
       _role(key, (f) => f.copyWith(speaksChoice: speaks, roleGuessed: false));
 
-  void setFacing(int key, FigureFacing facing) =>
-      _role(key, (f) => f.copyWith(facing: facing));
+  void setOrientation(int key, FigureOrientation orientation) =>
+      _role(key, (f) => f.copyWith(orientation: orientation));
 
   /// Sets the name as typed; consecutive edits of one figure's name are one undo step.
   void setName(int key, String name) {
@@ -593,7 +595,7 @@ final class ReviewSession {
     if (changed.role == target.role &&
         changed.roleGuessed == target.roleGuessed &&
         changed.speaksChoice == target.speaksChoice &&
-        changed.facing == target.facing) {
+        changed.orientation == target.orientation) {
       return; // nothing changed: no undo step, still clean
     }
     _commit([
@@ -656,7 +658,7 @@ List<ReviewFigure> carryOver(
           roleGuessed: old.roleGuessed,
           speaksChoice: old.speaksChoice,
           name: old.name,
-          facing: old.facing,
+          orientation: old.orientation,
           fromSplit: fresh[i].fromSplit,
         )
       else
@@ -709,5 +711,5 @@ ReviewFigure reviewFigureFromSaved(
       role: figure.role,
       speaksChoice: figure.role == SuggestedRole.actor ? figure.speaks : true,
       name: figure.name ?? '',
-      facing: figure.facing,
+      orientation: figure.orientation,
     );

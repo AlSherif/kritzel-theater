@@ -8,6 +8,7 @@ import 'package:kritzel_theater/app/demo/demo_art.dart';
 import 'package:kritzel_theater/app/demo/demo_images.dart';
 import 'package:kritzel_theater/app/demo/sample_show.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/theater/theater.dart';
 
 /// The decoded [png] and its raw RGBA pixels.
 Future<(ui.Image, ByteData)> decode(Uint8List png) async {
@@ -57,9 +58,11 @@ void main() {
           containsAll(['demo-fox', 'demo-hedgehog', 'demo-owl', 'demo-tree']));
       expect(drawings, contains(const DrawingRef('demo-meadow')));
       for (final figure in figures) {
-        final png = await images.figure(figure);
-        expect(png, isNotNull, reason: figure.id);
-        final (image, _) = await decode(png!);
+        final sprite = await images.figure(figure);
+        expect(sprite, isNotNull, reason: figure.id);
+        // Every demo figure is drawn from the side, looking right.
+        expect(sprite!.orientation, SpriteOrientation.sideRight);
+        final (image, _) = await decode(sprite.bytes);
         expect(image.height, DemoImages.figureHeight, reason: figure.id);
         image.dispose();
       }
@@ -80,7 +83,7 @@ void main() {
   ]) {
     test('$id has a transparent border and an opaque centre', () async {
       final (image, pixels) =
-          await decode((await images.figure(FigureRef(id)))!);
+          await decode((await images.figure(FigureRef(id)))!.bytes);
       final w = image.width;
       final h = image.height;
       // The whole outermost pixel ring is empty: nothing of the figure is cut off at an edge.
@@ -127,7 +130,7 @@ void main() {
   test('repeated requests return the cached bytes', () async {
     final a = await images.figure(const FigureRef('demo-owl'));
     final b = await const DemoImages().figure(const FigureRef('demo-owl'));
-    expect(identical(a, b), isTrue);
+    expect(identical(a!.bytes, b!.bytes), isTrue);
   });
 
   test('an unknown ref gives null', () async {

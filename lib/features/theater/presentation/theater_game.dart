@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
+import '../domain/sprite_turn.dart';
 import '../domain/stage_port.dart';
 import '../domain/stage_style.dart';
 import '../domain/theater_images.dart';
@@ -114,6 +115,10 @@ class TheaterGame extends FlameGame implements StagePort {
   final StageVignette vignette = StageVignette(priority: 50);
 
   final Map<FigureRef, Sprite?> _sprites = {};
+
+  /// How each figure's sprite is drawn, as the image port reported it (small; kept for the
+  /// stage's lifetime, also for scenery figures whose images come and go).
+  final Map<FigureRef, SpriteOrientation> _orientations = {};
   late final SceneDrawings _drawings = SceneDrawings(_decodeScenery);
   final Map<RoleId, FigureComponent> _onStage = {};
   final PositionComponent _scenery = PositionComponent(priority: -1);
@@ -165,7 +170,7 @@ class TheaterGame extends FlameGame implements StagePort {
     _drawings.request(first);
     await Future.wait([
       for (final figure in {for (final member in _cast.values) member.figure})
-        _loadSprite(() => _images.figure(figure))
+        _loadSprite(() => _figureBytes(figure))
             .then((sprite) => _keep(sprite, () => _sprites[figure] = sprite)),
       _drawings.ready(first),
     ]);
@@ -200,7 +205,20 @@ class TheaterGame extends FlameGame implements StagePort {
   Future<Sprite?> _decodeScenery(SceneryImage image) => image.drawing
       ? _loadSprite(() => _images.drawing(DrawingRef(image.id)),
           maxSide: maxDrawingSide)
-      : _loadSprite(() => _images.figure(FigureRef(image.id)));
+      : _loadSprite(() => _figureBytes(FigureRef(image.id)));
+
+  /// The sprite bytes of [figure]; notes its orientation.
+  Future<Uint8List?> _figureBytes(FigureRef figure) async {
+    final image = await _images.figure(figure);
+    if (image != null) _orientations[figure] = image.orientation;
+    return image?.bytes;
+  }
+
+  /// How [figure]'s decoded [sprite] is drawn; a placeholder (no sprite) looks right.
+  SpriteOrientation _orientationOf(FigureRef figure, Sprite? sprite) =>
+      sprite == null
+          ? SpriteOrientation.sideRight
+          : _orientations[figure] ?? SpriteOrientation.sideRight;
 
   /// Completes when [images] are decoded, or after [sceneImageWait] of game time.
   Future<void> _awaitScenery(Set<SceneryImage> images) {
@@ -537,6 +555,8 @@ class TheaterGame extends FlameGame implements StagePort {
         backdrop: backdrop,
         figureSprite: (figure) =>
             _sprites[figure] ?? _drawings.sprite(figureImage(figure)),
+        figureOrientation: (figure) =>
+            _orientations[figure] ?? SpriteOrientation.sideRight,
         drawingSprite: (drawing) => _drawings.sprite(drawingImage(drawing)),
       );
 
@@ -546,8 +566,8 @@ class TheaterGame extends FlameGame implements StagePort {
       case EnterStep(:final role, :final to, :final from, :final duration):
         final target = StageGeometry.position(to);
         _onStage.remove(role)?.removeFromParent();
-        final figure = _place(
-            role, target, from == StageSide.left ? Facing.right : Facing.left);
+        final figure =
+            _place(role, target, enterFacing(_orientationFor(role), from));
         figure.position.x = _offstageX(figure, from);
         return figure.walkTo(target, duration);
       case ExitStep(:final role, :final toward, :final duration):
@@ -668,6 +688,12 @@ class TheaterGame extends FlameGame implements StagePort {
     }
   }
 
+  /// How the sprite [role] is played with is drawn.
+  SpriteOrientation _orientationFor(RoleId role) {
+    final figureRef = _cast[role]?.figure ?? FigureRef(role.value);
+    return _orientationOf(figureRef, _sprites[figureRef]);
+  }
+
   FigureComponent _place(RoleId role, Vector2 foot, Facing facing) {
     final member = _cast[role];
     final figureRef = member?.figure ?? FigureRef(role.value);
@@ -688,6 +714,7 @@ class TheaterGame extends FlameGame implements StagePort {
     final figure = FigureComponent(
       role: role,
       facing: facing,
+      orientation: _orientationOf(figureRef, sprite),
       art: size,
       artComponent: art,
       position: foot.clone(),

@@ -26,7 +26,10 @@ class CountingImages implements TheaterImages {
   final Map<String, int> requests = {};
 
   @override
-  Future<Uint8List?> figure(FigureRef figure) => _get('figure:${figure.id}');
+  Future<FigureImage?> figure(FigureRef figure) async {
+    final bytes = await _get('figure:${figure.id}');
+    return bytes == null ? null : FigureImage(bytes);
+  }
 
   @override
   Future<Uint8List?> drawing(DrawingRef drawing) =>

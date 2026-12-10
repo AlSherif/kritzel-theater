@@ -641,13 +641,85 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('facing-left')));
       await tester.pumpAndSettle();
       figure = controller.session!.figure(key)!;
-      expect(figure.facing, FigureFacing.left);
+      expect(figure.orientation, FigureOrientation.sideLeft);
       if (!phonePortrait) {
         for (final role in ['actor', 'prop', 'scenery']) {
           expect(tester.getSize(find.byKey(ValueKey('role-$role'))).height,
               greaterThanOrEqualTo(72));
         }
       }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'how it is drawn: view tiles, the side toggle and eight arrows ($label)',
+        (tester) async {
+      await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
+      final controller = controllerOf(tester);
+      await tapImage(tester, 50, 75);
+      final key = controller.session!.selectedFigure!.key;
+      await openRoles(tester);
+      Future<void> tapIn(String id) async {
+        final target = find.byKey(ValueKey(id));
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      // A new figure is drawn from the side, looking right.
+      expect(find.text('How is it drawn?'), findsOneWidget);
+      for (final view in ['side', 'top', 'front', 'none']) {
+        final tile = find.byKey(ValueKey('view-$view'));
+        expect(tile, findsOneWidget);
+        expect(tester.getSize(tile).height, greaterThanOrEqualTo(56));
+      }
+      expect(find.byKey(const ValueKey('facing-left')), findsOneWidget);
+      expect(find.byKey(const ValueKey('heading-0')), findsNothing);
+
+      // From above: eight big arrows around the thumbnail; it starts pointing right.
+      await tapIn('view-top');
+      expect(controller.session!.figure(key)!.orientation,
+          FigureOrientation.top(0));
+      expect(find.byKey(const ValueKey('facing-left')), findsNothing);
+      for (var heading = 0; heading < 360; heading += 45) {
+        final arrow = find.byKey(ValueKey('heading-$heading'));
+        expect(arrow, findsOneWidget);
+        expect(tester.getSize(arrow).width, greaterThanOrEqualTo(48));
+      }
+      // Arrows sit where they point: up is above right, up-left left of up.
+      final centre = tester.getCenter(find.byKey(const ValueKey('heading-0')));
+      final up = tester.getCenter(find.byKey(const ValueKey('heading-90')));
+      final upLeft =
+          tester.getCenter(find.byKey(const ValueKey('heading-135')));
+      expect(up.dy, lessThan(centre.dy));
+      expect(upLeft.dx, lessThan(up.dx));
+      await tapIn('heading-135');
+      expect(controller.session!.figure(key)!.orientation,
+          FigureOrientation.top(135));
+
+      // Back to the side: the nearer look (135° points left).
+      await tapIn('view-side');
+      expect(controller.session!.figure(key)!.orientation,
+          FigureOrientation.sideLeft);
+      await tapIn('facing-right');
+      expect(controller.session!.figure(key)!.orientation,
+          FigureOrientation.sideRight);
+
+      await tapIn('view-front');
+      expect(controller.session!.figure(key)!.orientation,
+          FigureOrientation.front);
+      expect(find.byKey(const ValueKey('facing-left')), findsNothing);
+      expect(find.byKey(const ValueKey('heading-0')), findsNothing);
+      await tapIn('view-none');
+      expect(controller.session!.figure(key)!.orientation,
+          FigureOrientation.none);
+
+      // One undo step per choice.
+      controller.undo();
+      await tester.pumpAndSettle();
+      expect(controller.session!.figure(key)!.orientation,
+          FigureOrientation.front);
       expect(tester.takeException(), isNull);
     });
 

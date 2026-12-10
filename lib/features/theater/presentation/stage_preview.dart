@@ -150,7 +150,7 @@ class _NoImages implements TheaterImages {
   const _NoImages();
 
   @override
-  Future<Uint8List?> figure(FigureRef figure) async => null;
+  Future<FigureImage?> figure(FigureRef figure) async => null;
 
   @override
   Future<Uint8List?> drawing(DrawingRef drawing) async => null;

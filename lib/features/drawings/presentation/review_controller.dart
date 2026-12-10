@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
+import '../domain/figure_orientation.dart';
 import '../domain/mask.dart';
 import '../domain/mask_ops.dart';
 import '../domain/review.dart';
@@ -374,8 +375,8 @@ class ReviewController extends ChangeNotifier {
         return null;
       });
 
-  void setFacing(int key, FigureFacing facing) => _act((s) {
-        s.setFacing(key, facing);
+  void setOrientation(int key, FigureOrientation orientation) => _act((s) {
+        s.setOrientation(key, orientation);
         return null;
       });
 
@@ -404,7 +405,7 @@ class ReviewController extends ChangeNotifier {
               speaks: figures[i].role == SuggestedRole.actor
                   ? figures[i].speaksChoice
                   : null,
-              facing: figures[i].facing,
+              orientation: figures[i].orientation,
             ),
       ];
       await _library.saveFigures(drawing.id, drafts);

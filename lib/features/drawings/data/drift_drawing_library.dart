@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
+import '../domain/figure_orientation.dart';
 import '../domain/ids.dart';
 import '../domain/scenery_layout.dart';
 import 'drawing_files.dart';
@@ -224,7 +225,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
               role: drafts[i].role,
               name: drafts[i].name,
               speaks: drafts[i].speaks,
-              facing: drafts[i].facing,
+              orientation: drafts[i].orientation,
               box: drafts[i].box,
               createdAt: existing[ids[i]]?.createdAt ?? now,
             ),
@@ -291,13 +292,13 @@ class DriftDrawingLibrary implements DrawingLibrary {
       {SuggestedRole? role,
       String? name,
       bool? speaks,
-      FigureFacing? facing}) async {
+      FigureOrientation? orientation}) async {
     var derived = <String>[];
     final updated = await _db.transaction(() async {
       final current = await figure(id);
       if (current == null) throw ArgumentError('Unknown figure: ${id.value}');
       final updated = current.withChanges(
-          role: role, name: name, speaks: speaks, facing: facing);
+          role: role, name: name, speaks: speaks, orientation: orientation);
       await (_db.update(_db.figures)..where((t) => t.id.equals(id.value)))
           .write(figureToRow(updated));
       if (updated.role.isActor != current.role.isActor) {

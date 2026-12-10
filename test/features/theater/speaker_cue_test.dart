@@ -16,7 +16,7 @@ import 'package:kritzel_theater/features/theater/presentation/theater_game.dart'
 
 class NoImages implements TheaterImages {
   @override
-  Future<Uint8List?> figure(FigureRef figure) async => null;
+  Future<FigureImage?> figure(FigureRef figure) async => null;
 
   @override
   Future<Uint8List?> drawing(DrawingRef drawing) async => null;

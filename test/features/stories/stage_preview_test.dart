@@ -8,6 +8,7 @@ import 'package:kritzel_theater/features/stories/domain/stage_preview.dart';
 import 'package:kritzel_theater/features/stories/presentation/library_theater_images.dart';
 import 'package:kritzel_theater/features/stories/presentation/preview_backdrops.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/theater/theater.dart';
 
 final ShowTexts texts = (
   opening: 'Welcome!',
@@ -31,7 +32,7 @@ Figure libFigure(String id,
         {SuggestedRole role = SuggestedRole.actor,
         String? name,
         bool? speaks,
-        FigureFacing facing = FigureFacing.right,
+        FigureOrientation orientation = FigureOrientation.sideRight,
         String drawing = 'd1'}) =>
     Figure(
       id: FigureId(id),
@@ -39,7 +40,7 @@ Figure libFigure(String id,
       role: role,
       name: name,
       speaks: speaks,
-      facing: facing,
+      orientation: orientation,
       box: PixelBox(x: 100, y: 100, width: 100, height: 200),
       createdAt: DateTime.utc(2026),
     );
@@ -60,7 +61,7 @@ void main() {
                   x: i / 14,
                   y: 0.8,
                   scale: 0.1,
-                  facing: FigureFacing.left),
+                  facing: StageFacing.left),
           ],
           createdAt: DateTime.utc(2026),
         ),
@@ -113,7 +114,7 @@ void main() {
       expect(canvas.items, hasLength(ScriptLimits.maxBackdropItems));
       expect(canvas.items.first.figure, const FigureRef('tree2'));
       expect(canvas.items.first.scale, ScriptLimits.minItemScale);
-      // Drawn facing right, wanted left: mirrored.
+      // The wanted look goes into the script as is; the theater turns the sprite (ADR-0012).
       expect(canvas.items.first.facing, Facing.left);
       expect(canvas.fill, isA<GradientFill>());
     });
@@ -170,11 +171,21 @@ void main() {
   group('showFigure', () {
     test('maps role, name, speech and facing', () {
       final f = showFigure(
-          libFigure('a', name: 'Lu', facing: FigureFacing.left),
-          facing: FigureFacing.right);
+          libFigure('a', name: 'Lu', orientation: FigureOrientation.sideLeft),
+          facing: StageFacing.right);
       expect(f.figure, const FigureRef('a'));
+      // The wanted look as is, however the figure is drawn.
       expect((f.name, f.speaks, f.acts, f.facing),
-          ('Lu', true, true, Facing.left));
+          ('Lu', true, true, Facing.right));
+      // Without a wanted look: its drawn look (side: from the heading; others: right).
+      expect(
+          showFigure(libFigure('l', orientation: FigureOrientation.sideLeft))
+              .facing,
+          Facing.left);
+      expect(
+          showFigure(libFigure('t', orientation: FigureOrientation.top(180)))
+              .facing,
+          Facing.right);
       // Any figure cast in the show acts (ADR-0011); a prop says nothing, so it wiggles.
       final prop = showFigure(libFigure('b', role: SuggestedRole.prop));
       expect(
@@ -192,10 +203,13 @@ void main() {
   });
 
   group('LibraryTheaterImages', () {
-    test('returns sprite and drawing bytes by id, null for missing ones',
-        () async {
+    test(
+        'returns sprites with their orientation and drawing bytes by id, null '
+        'for missing ones', () async {
       final images = LibraryTheaterImages(_FakeLibrary());
-      expect(await images.figure(const FigureRef('f')), [1]);
+      final sprite = (await images.figure(const FigureRef('f')))!;
+      expect(sprite.bytes, [1]);
+      expect(sprite.orientation, const SpriteOrientation(SpriteView.top, 135));
       expect(await images.drawing(const DrawingRef('d')), [2]);
       expect(await images.figure(const FigureRef('x')), isNull);
       expect(await images.drawing(const DrawingRef('x')), isNull);
@@ -207,6 +221,11 @@ class _FakeLibrary implements DrawingLibrary {
   @override
   Future<Uint8List?> spriteBytes(FigureId id) async =>
       id.value == 'f' ? Uint8List.fromList([1]) : null;
+
+  @override
+  Future<Figure?> figure(FigureId id) async => id.value == 'f'
+      ? libFigure('f', orientation: FigureOrientation.top(135))
+      : null;
 
   @override
   Future<Uint8List?> drawingBytes(DrawingId id) async =>

@@ -7,6 +7,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
+import '../domain/figure_orientation.dart';
 import '../domain/ids.dart';
 import '../domain/scenery_layout.dart';
 import '../domain/stage_layout.dart';
@@ -124,7 +125,7 @@ class LayoutStage extends StatelessWidget {
           ),
           child: FigureSprite(
               figure: figure.id,
-              flipped: item.facing != figure.facing,
+              pose: displayPose(figure.orientation, item.facing),
               fit: BoxFit.fill),
         ),
       ),
@@ -200,7 +201,7 @@ class _BackdropComposerScreenState
               figure: figure.id,
               x: 0.5,
               y: arrangeGroundLine,
-              facing: figure.facing),
+              facing: figure.orientation.drawnLook),
         ];
         _selected = _items.length - 1;
       }
@@ -240,9 +241,9 @@ class _BackdropComposerScreenState
               x: item.x,
               y: item.y,
               scale: item.scale,
-              facing: item.facing == FigureFacing.left
-                  ? FigureFacing.right
-                  : FigureFacing.left,
+              facing: item.facing == StageFacing.left
+                  ? StageFacing.right
+                  : StageFacing.left,
             ));
     setState(() => _selected = index);
   }

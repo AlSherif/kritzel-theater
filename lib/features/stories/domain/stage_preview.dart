@@ -39,7 +39,8 @@ final class ShowFigure {
   /// scale range when played).
   final double scale;
 
-  /// The side it looks to on the stage, as the theater shows it (right = the sprite as is).
+  /// The side it looks to on the stage (the script's `Facing`); the theater turns the sprite by
+  /// how it is drawn (ADR-0012).
   final Facing facing;
 }
 

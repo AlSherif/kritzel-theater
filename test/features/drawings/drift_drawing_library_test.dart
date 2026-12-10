@@ -238,9 +238,9 @@ void main() {
       final [fox] = await library.saveFigures(drawing.id, [draft(name: 'Fox')]);
 
       final prop = await library.updateFigure(fox.id,
-          role: SuggestedRole.prop, facing: FigureFacing.left);
+          role: SuggestedRole.prop, orientation: FigureOrientation.top(225));
       expect(prop.speaks, isFalse);
-      expect(prop.facing, FigureFacing.left);
+      expect(prop.orientation, FigureOrientation.top(225));
       expect(prop.name, 'Fox');
 
       final renamed = await library.updateFigure(fox.id, name: '  ');
@@ -250,7 +250,7 @@ void main() {
       expect(stored.role, SuggestedRole.prop);
       expect(stored.speaks, isFalse);
       expect(stored.name, isNull);
-      expect(stored.facing, FigureFacing.left);
+      expect(stored.orientation, FigureOrientation.top(225));
 
       await expectLater(library.updateFigure(const FigureId('nope'), name: 'x'),
           throwsArgumentError);
