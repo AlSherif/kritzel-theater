@@ -166,3 +166,4 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
 - T2/T3/T4 lib code committed (domain, renderer, schema v4, editor, library tab, stories); tests not yet updated (next).
 - T2 tests done: library rules, migration v3→v4, renderer (real OpenCV), BackdropFlats, codec; all pass.
 - T3 widget tests (editor keep/remove, duplicate and edit, rename, gate delete, four sizes) and stories tests pass; next: integration test + docs.
+- T4 integration test adapted (paper backdrop, room-based backdrop with a tapped removal plus the sheet's tree, duplicate with the element added back; all three played); running local gates next.
