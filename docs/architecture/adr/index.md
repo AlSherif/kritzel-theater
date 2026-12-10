@@ -10,3 +10,4 @@
 * [ADR-0008: OpenCV built from source with a module subset](0008-opencv-from-source.md) - dartcv4 compiles OpenCV (core, imgproc, imgcodecs, photo) from source for every target, no prebuilt binaries (F-Droid); hook output cached in CI.
 * [ADR-0009: Only on-device text-to-speech voices](0009-on-device-voices-only.md) - the theater never chooses or lists a voice that needs the network or isn't installed; story text stays on the device.
 * [ADR-0010: Lines play as audio clips with a known duration](0010-lines-as-audio-clips.md) - a clip port next to TheaterImages and one playback adapter; recorded lines and a later own voice use it; TTS for lines without a clip.
+* [ADR-0011: Every cut-out is a figure with a suggested role; the script decides who acts](0011-figures-with-suggested-roles.md) - drawings keeps a suggested role and a speech suggestion as figure data and AI input; layouts, cast and backdrops accept any figure; hooks for parts of figures or backdrops.

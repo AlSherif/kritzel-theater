@@ -172,3 +172,10 @@ questions: none.
 
 ## Review
 Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-0011 to ADR-0014 included).
+
+## Execution notes (nonbinding)
+- Start 2026-12-10 in worktree `kritzel-theater-next`, branch `feat/figure-roles` at 475653a (origin/main 3877797 + 3
+  segmentation-refinement close-out notes commits); clean tree, no pre-existing changes; no open nightly issue.
+  Baseline df69b84 → main adds speaker-cues, review-removed-parts, segmentation-refinement (review tool
+  `tapFigures`, `FigureCutter.separate`); nothing the plan relies on changed shape.
+- T1 done: ADR-0011 (accepted), ADR index, architecture §9 (also added the missing ADR-0010 line) and §12 glossary.
