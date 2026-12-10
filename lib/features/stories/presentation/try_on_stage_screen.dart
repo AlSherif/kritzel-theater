@@ -185,10 +185,13 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
           for (final b in data.backdrops)
             if (b.id == backdrop) ...{
               for (final item in b.items) item.figure,
+              // Only figures that existed when the flat image was rendered are in it.
               if (b.base case final DrawingBase base)
                 for (final f in data.figures)
                   if (f.drawing == base.drawing &&
-                      base.choiceFor(f) == BaseFigureChoice.keep)
+                      base.choiceFor(f) == BaseFigureChoice.keep &&
+                      !f.createdAt.isAfter(
+                          byDrawing[b.flat]?.createdAt ?? DateTime.now()))
                     f.id,
             },
         },
