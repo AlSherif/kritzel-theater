@@ -56,7 +56,8 @@ script, checks it with `validateScript` and plays it in `TheaterScreen`. Plan
 [backdrops-and-preview](../plans/backdrops-and-preview.md).
 - `resolveBackdrop` turns the library's `StageBackdrop` into a scene backdrop: a drawing becomes an `ImageBackdrop`, a
   layout a `CanvasBackdrop` (fill and items back to front; the front 12 items when there are more, item scales
-  clamped to 0.25–4.0, facing mirrored where the wanted side differs from the drawn one); an original setup becomes the
+  clamped to 0.25–4.0, the item's wanted look passed straight into `Facing`; the theater turns the sprite by how it is
+  drawn, [ADR-0012](../architecture/adr/0012-figure-orientation.md)); an original setup becomes the
   drawing's actor-free version (made if needed) with its suggested actors and props in place.
 - The cast choice offers every figure ([ADR-0011](../architecture/adr/0011-figures-with-suggested-roles.md): the
   script decides who acts): an original setup's figures first (preselected), then suggested actors, then the rest;
@@ -67,5 +68,8 @@ script, checks it with `validateScript` and plays it in `TheaterScreen`. Plan
   otherwise it wiggles; an original setup's props (figures in place that aren't suggested actors) only stand; all
   bounce together, the narrator ends, everyone exits. The cast is at most `ScriptLimits.maxCharacters` (4).
 - `LibraryTheaterImages` implements the theater's `TheaterImages` on the `DrawingLibrary`: `FigureRef(id)` /
-  `DrawingRef(id)` name `FigureId(id)` / `DrawingId(id)`; missing files read as null (the theater shows placeholders).
+  `DrawingRef(id)` name `FigureId(id)` / `DrawingId(id)`; a sprite comes as `FigureImage` with the figure's orientation
+  mapped to the theater's `SpriteOrientation` (`spriteOrientation`); missing files read as null (the theater shows
+  placeholders). Show figures carry their wanted look (`scriptFacing`; a figure in place of an original setup: its
+  drawn look).
 

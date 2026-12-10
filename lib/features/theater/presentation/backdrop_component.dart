@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 import 'package:flutter/painting.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
+import '../domain/sprite_turn.dart';
+import '../domain/theater_images.dart';
 import 'placeholder_sprite.dart';
 import 'stage_geometry.dart';
 
@@ -14,12 +17,15 @@ import 'stage_geometry.dart';
 /// [ImageBackdrop]: the drawing scaled to fit inside the stage (contain), centered, on paper color;
 /// a missing or undecodable drawing shows plain paper. [CanvasBackdrop]: the fill (solid, or a
 /// vertical gradient top → bottom) plus its items as static figures (placeholder if the sprite is
-/// missing) standing on their foot point, `scale` × the figure base height, mirrored when facing
-/// left, painted in list order back to front. Nothing in a backdrop animates.
+/// missing) standing on their foot point, `scale` × the figure base height, turned to their
+/// `facing` by the display rule for the sprite's orientation ([spritePose]: mirrored, or a
+/// sprite drawn from above rotated about its centre), painted in list order back to front.
+/// Nothing in a backdrop animates.
 class BackdropComponent extends PositionComponent {
   BackdropComponent({
     required this.backdrop,
     required Sprite? Function(FigureRef figure) figureSprite,
+    SpriteOrientation Function(FigureRef figure)? figureOrientation,
     required Sprite? Function(DrawingRef drawing) drawingSprite,
     super.position,
   })  : topColor = _fillColors(backdrop).$1,
@@ -39,8 +45,12 @@ class BackdropComponent extends PositionComponent {
         }
       case CanvasBackdrop(:final items):
         for (final (index, item) in items.indexed) {
-          final component = _item(item, figureSprite(item.figure))
-            ..priority = index;
+          final sprite = figureSprite(item.figure);
+          final orientation = sprite == null
+              ? SpriteOrientation.sideRight
+              : figureOrientation?.call(item.figure) ??
+                  SpriteOrientation.sideRight;
+          final component = _item(item, sprite, orientation)..priority = index;
           this.items.add(component);
           add(component);
         }
@@ -94,7 +104,8 @@ class BackdropComponent extends PositionComponent {
         (StageGeometry.height - height) / 2, width, height);
   }
 
-  static PositionComponent _item(BackdropItem item, Sprite? sprite) {
+  static PositionComponent _item(
+      BackdropItem item, Sprite? sprite, SpriteOrientation orientation) {
     final height = StageGeometry.figureHeight * item.scale;
     final PositionComponent art;
     final double width;
@@ -106,10 +117,20 @@ class BackdropComponent extends PositionComponent {
       art =
           PlaceholderSprite(figure: item.figure, size: Vector2(width, height));
     }
+    final pose = spritePose(orientation, item.facing);
+    final foot = StageGeometry.position(item.at);
+    art
+      ..size = Vector2(width, height)
+      ..scale = Vector2(pose.mirrored ? -1 : 1, 1);
+    if (orientation.view == SpriteView.top) {
+      // Seen from above: turned about its centre, which stays above the foot point.
+      return art
+        ..anchor = Anchor.center
+        ..position = foot - Vector2(0, height / 2)
+        ..angle = -pose.rotationDeg * math.pi / 180;
+    }
     return art
       ..anchor = Anchor.bottomCenter
-      ..position = StageGeometry.position(item.at)
-      ..size = Vector2(width, height)
-      ..scale = Vector2(item.facing == Facing.left ? -1 : 1, 1);
+      ..position = foot;
   }
 }

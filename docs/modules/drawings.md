@@ -9,11 +9,11 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T18:00:00Z }
 
 # drawings
 **Responsibility:** Turns a photo of a drawing into named, cut-out figures and keeps them as the family's figure library.
-**Owns data:** `drawings.sqlite` (drift, schema v2: drawings, figures with suggested role, name, speaks, facing and box, scenery layouts) and `<app documents>/drawings/` (cropped drawings, thumbnails, sprite PNGs, masks) ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
-**Public interface:** `lib/features/drawings/drawings.dart`: the `DrawingLibrary` port (drawings, figures, scenery layouts, bytes, deletes, a `changes` stream) reached through `drawingLibraryProvider` (Riverpod); the domain types `Drawing` (`DrawingOrigin`: `Scanned`, `WithoutActors`), `Figure`, `FigureDraft`, `SuggestedRole` (actor, prop, scenery; with `normalizeSpeaks`), `FigureFacing`, `PixelBox`, `SceneryLayout`, `LayoutItem`, `LayoutFill`; the ids `DrawingId`, `FigureId`, `LayoutId` (`stories` maps them to `DrawingRef`/`FigureRef` with the same string, as `drawings` must not import `story_script`); the scan flow: `ScanScreen` and `LibraryScreen` (opened by the app shell, which passes a `TryOnStage` callback so the library can open a show in `stories` without depending on it), the ports `PhotoSource`/`PickedPhoto` and `PaperScanner` with `photoSourceProvider` and `paperScannerProvider` (tests override them), `PaperCorners`, `PaperPoint`, `PaperDetection`; segmentation: the `Segmenter` port with `segmenterProvider`, `Candidate`, `Mask` and `maxCandidates`; backdrops: `ActorFreeBackdrops` (`actorFreeBackdropsProvider`), `StageBackdrop` (`DrawingStageBackdrop`, `LayoutStageBackdrop`, `OriginalSetupBackdrop`), `originalSetup` with `SetupFigure`, `autoArrange`, `StageFrame`; widgets `FigureSprite` and `DrawingThumbnail` for other modules' screens. The figure review (`FigureReviewScreen`) and the backdrop composer are internal: the scan summary and the library open them. The `.story` figure import comes with M5.
+**Owns data:** `drawings.sqlite` (drift, schema v3: drawings, figures with suggested role, name, speaks, orientation (view and heading) and box, scenery layouts) and `<app documents>/drawings/` (cropped drawings, thumbnails, sprite PNGs, masks) ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
+**Public interface:** `lib/features/drawings/drawings.dart`: the `DrawingLibrary` port (drawings, figures, scenery layouts, bytes, deletes, a `changes` stream) reached through `drawingLibraryProvider` (Riverpod); the domain types `Drawing` (`DrawingOrigin`: `Scanned`, `WithoutActors`), `Figure`, `FigureDraft`, `SuggestedRole` (actor, prop, scenery; with `normalizeSpeaks`), `FigureOrientation` (`FigureView` side/top/front/none plus a heading in degrees, [ADR-0012](../architecture/adr/0012-figure-orientation.md)), `StageFacing` (the look wanted on stage) with the display rule `displayPose` (`DisplayPose`), `PixelBox`, `SceneryLayout`, `LayoutItem`, `LayoutFill`; the ids `DrawingId`, `FigureId`, `LayoutId` (`stories` maps them to `DrawingRef`/`FigureRef` with the same string, as `drawings` must not import `story_script`); the scan flow: `ScanScreen` and `LibraryScreen` (opened by the app shell, which passes a `TryOnStage` callback so the library can open a show in `stories` without depending on it), the ports `PhotoSource`/`PickedPhoto` and `PaperScanner` with `photoSourceProvider` and `paperScannerProvider` (tests override them), `PaperCorners`, `PaperPoint`, `PaperDetection`; segmentation: the `Segmenter` port with `segmenterProvider`, `Candidate`, `Mask` and `maxCandidates`; backdrops: `ActorFreeBackdrops` (`actorFreeBackdropsProvider`), `StageBackdrop` (`DrawingStageBackdrop`, `LayoutStageBackdrop`, `OriginalSetupBackdrop`), `originalSetup` with `SetupFigure`, `autoArrange`, `StageFrame`; widgets `FigureSprite` and `DrawingThumbnail` for other modules' screens. The figure review (`FigureReviewScreen`) and the backdrop composer are internal: the scan summary and the library open them. The `.story` figure import comes with M5.
 **Depends on:** `ai_access` (naming figures, through its own `FigureNamer` port); device camera and photo picker (`image_picker`); OpenCV (`opencv_dart`, built from source, [ADR-0008](../architecture/adr/0008-opencv-from-source.md)).
 **Invariants:** masks always come from on-device CV, never from the LLM; only the cropped paper area is sent for naming, never the raw photo (Q7); the uncropped photo is never stored: it is read once and its temporary file deleted when its crop step ends; the family can edit every name and suggested role; a scanned drawing is never overwritten, and each figure keeps its box in the drawing's pixels plus its mask, so the original setup can always be rebuilt; the suggested role and `speaks` are suggestions that never limit where a figure is used: the story's script decides who acts, and layouts take any figure ([ADR-0011](../architecture/adr/0011-figures-with-suggested-roles.md)); only a suggested actor speaks.
-**Internal layout:** `domain/` ids, `Drawing`, `Figure` with the name and speaks rules, `SceneryLayout` with its limits, the `DrawingLibrary` port, `PaperCorners` (ordering, convexity, inset fallback, quarter turns, straightened size) the scan ports in `scan_ports.dart`, `Mask` and `Candidate` (`mask.dart`), the `Segmenter` port, the review's mask rules (`mask_ops.dart`), pre-sort, `ReviewSession` with undo/redo (`review.dart`), the `FigureCutter` port (`review_ports.dart`), the `ActorRemover` port and `ActorFreeBackdrops` (`actor_free.dart`), auto-arrange, original setup and `StageBackdrop` (`stage_layout.dart`) (later: port `FigureNamer`); `data/` `DrawingsDatabase` (drift tables and migrations, generated `drawings_database.g.dart` and `drawings_database.steps.dart`, committed), `DrawingFiles`, `inspectDrawing` (size and thumbnail with the engine's codecs), `row_codec.dart` (rows ↔ domain, layout JSON), `DriftDrawingLibrary`, `PickerPhotoSource` (`image_picker`), `OpenCvPaper` (paper finding and straightening in `Isolate.run`), `OpenCvSegmenter` and `spriteFor` (segmentation and sprites in `Isolate.run`), `OpenCvFigureCutter` (working image, GrabCut, sprites and mask PNGs for the review, in `Isolate.run`), `OpenCvActorRemover` (inpaint, in `Isolate.run`) (later: AI namer on top of `ai_access`); `presentation/` the providers (also `figureCutterProvider`, `actorRemoverProvider`), `ScanScreen`, `CornerEditor`, `LibraryScreen`, `BackdropComposerScreen` with `LayoutStage`, `DrawingThumbnail`, `FigureSprite`, the review: `FigureReviewScreen`, `ReviewController`, `ReviewCanvas`, `RolesPanel`, `RoleTiles` (`role_tiles.dart`, with the role icons and labels).
+**Internal layout:** `domain/` ids, `Drawing`, `Figure` with the name and speaks rules, `SceneryLayout` with its limits, the `DrawingLibrary` port, `PaperCorners` (ordering, convexity, inset fallback, quarter turns, straightened size) the scan ports in `scan_ports.dart`, `Mask` and `Candidate` (`mask.dart`), the `Segmenter` port, the review's mask rules (`mask_ops.dart`), pre-sort, `ReviewSession` with undo/redo (`review.dart`), the `FigureCutter` port (`review_ports.dart`), the `ActorRemover` port and `ActorFreeBackdrops` (`actor_free.dart`), `FigureOrientation`, `StageFacing` and the display rule (`figure_orientation.dart`), auto-arrange, original setup and `StageBackdrop` (`stage_layout.dart`) (later: port `FigureNamer`); `data/` `DrawingsDatabase` (drift tables and migrations, generated `drawings_database.g.dart` and `drawings_database.steps.dart`, committed), `DrawingFiles`, `inspectDrawing` (size and thumbnail with the engine's codecs), `row_codec.dart` (rows ↔ domain, layout JSON), `DriftDrawingLibrary`, `PickerPhotoSource` (`image_picker`), `OpenCvPaper` (paper finding and straightening in `Isolate.run`), `OpenCvSegmenter` and `spriteFor` (segmentation and sprites in `Isolate.run`), `OpenCvFigureCutter` (working image, GrabCut, sprites and mask PNGs for the review, in `Isolate.run`), `OpenCvActorRemover` (inpaint, in `Isolate.run`) (later: AI namer on top of `ai_access`); `presentation/` the providers (also `figureCutterProvider`, `actorRemoverProvider`), `ScanScreen`, `CornerEditor`, `LibraryScreen`, `BackdropComposerScreen` with `LayoutStage`, `DrawingThumbnail`, `FigureSprite`, the review: `FigureReviewScreen`, `ReviewController`, `ReviewCanvas`, `RolesPanel` (with `OrientationChoice`), `RoleTiles` and `ChoiceTile` (`role_tiles.dart`, with the role icons and labels), `ReviewFigureThumb` (`figure_thumb.dart`).
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).
 
@@ -55,7 +55,8 @@ erDiagram
     string suggested_role
     string name
     bool speaks
-    string facing
+    string view
+    int heading_deg
     int box_x
     int box_y
     int box_w
@@ -72,7 +73,7 @@ erDiagram
 ```
 `figures.drawing_id` and `drawings.source_id` cascade on delete (foreign keys are switched on when the database
 opens). Stored strings are fixed names, not Dart identifiers: origin `scanned`/`without_actors`, suggested role
-`actor`/`prop`/`scenery` (through one mapping in `row_codec.dart`, so a value can be added), facing `left`/`right`; times are ISO-8601 text in UTC. Figures list in save order,
+`actor`/`prop`/`scenery` (through one mapping in `row_codec.dart`, so a value can be added), view `side`/`top`/`front`/`none` with `heading_deg` (side 0 or 180, top 0..359, else null; one mapping, a combination the model doesn't allow reads as side/0), a layout item's `facing` `left`/`right` (the look wanted on stage); times are ISO-8601 text in UTC. Figures list in save order,
 drawings and layouts newest first.
 
 Files under `<app documents>/drawings/`: `drawings/<id>.jpg` (the cropped, straightened drawing, JPEG q90, long side ≤ 2048 px),
@@ -91,7 +92,9 @@ stale.
 `drift_schemas/drawings/drift_schema_v<n>.json` and regenerates `drawings_database.steps.dart` and the test helpers in
 `test/features/drawings/generated/`. `test/features/drawings/migration_test.dart` validates every upgrade against the
 dumps and checks the data of each step. v1 → v2 (ADR-0011): the `figures` table is rebuilt; `kind` becomes
-`suggested_role` (`character` → `actor`) and `can_speak` becomes `speaks`; rows and their save order are kept.
+`suggested_role` (`character` → `actor`) and `can_speak` becomes `speaks`; rows and their save order are kept. v2 → v3
+(ADR-0012): the `figures` table is rebuilt; `facing` becomes `view` + `heading_deg` (`right` → side/0, `left` →
+side/180); layout items keep their `facing`.
 
 ## Scanning drawings
 The start screen opens `ScanScreen`: "Take a photo" (system camera) or "Choose photos" (system photo picker, up to 10
@@ -275,7 +278,11 @@ selection is not part of the history).
 (actor, prop, background element) under "What is it in a story?" are always in view without opening anything: in the
 side panel in landscape and on tablets, as a row of three big tiles above the tools on phones in portrait, each with
 the hint "Stories may still use it differently". The panel (a bottom sheet from "Role" on phones in portrait) adds "can speak"
-for actors, an optional name (40 characters, normalized on save) and the facing; panel and row are inert while the
+for actors, an optional name (40 characters, normalized on save) and **"How is it drawn?"**: four big view tiles
+(from the side, from above, from the front, no direction; [ADR-0012](../architecture/adr/0012-figure-orientation.md));
+a side view shows the left/right toggle, a view from above eight arrow buttons (45° steps) around the figure's
+thumbnail; switching to a side view keeps the nearer look, to a view from above the current heading; new figures are
+side/right. Panel and row are inert while the
 review is busy. While some figure's role is still only guessed, "Save"/"Next" first opens **"Check the roles"**: every
 figure of the drawing as a thumbnail with its three tiles, guessed ones marked; a tap changes a role, "All fine" saves,
 "Cancel" keeps editing; it is skipped when every role was chosen, and the leave dialog's "Save" shows it too. On
@@ -311,7 +318,9 @@ each drawing as a whole and its actor-free version). Deleting a drawing, a figur
   default; things; actors) only narrow the picker, placed items stay;
   "Arrange" (`autoArrange`) sorts them by their height share of their sheet, tallest at the back, spreads them along a
   ground line at y = 0.8 and scales them as tall on the stage as on their sheet, all shrunk together if the tallest
-  would exceed 80 % of the stage (at most 24 items, scales 0.1–3.0). Then drag to move, pinch to scale, tap to flip,
+  would exceed 80 % of the stage (at most 24 items, scales 0.1–3.0); each item starts with its figure's drawn look (a
+  side view's own, right for the others). Then drag to move, pinch to scale, tap to flip (the wanted look on stage;
+  the preview turns the sprite by the display rule `displayPose`, as the theater will),
   "To front"/"To back"/"Remove"; fill presets paper, sky, night, meadow, sand; preview in a 16:9 frame with the
   theater's base figure height (35 %, ADR-0007). Saved as a `SceneryLayout`; layouts can use any subsets, and are
   edited, renamed, duplicated and deleted from the Backdrops tab.

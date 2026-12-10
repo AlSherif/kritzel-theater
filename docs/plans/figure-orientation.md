@@ -151,3 +151,37 @@ for branch `feat/figure-orientation`; **judgement** as in the CLAUDE.md batch pi
 
 ## Review
 Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-0011 to ADR-0014 included).
+
+## Execution notes (nonbinding)
+- Start 2026-12-10: worktree `kritzel-theater-next`, branch `feat/figure-orientation` at a31f62d (origin/main 3e0a230
+  + 2 figure-roles close-out notes commits); clean tree, no user changes; no open "Nightly platform run failed" issue.
+  Baseline df69b84 → main 3e0a230 brought schema v2 (figure-roles), so the migration is v2 → v3 as planned.
+- T1 done: ADR-0012 (accepted), ADR index, architecture §9.
+- T2 + T3 done (one commit, the modules change together): `FigureOrientation`/`StageFacing` + display rule in
+  `drawings/domain/figure_orientation.dart`; schema v3 (`view`, `heading_deg`) with `from2To3`, dump v3, generated
+  helpers, v2→v3 migration tests; roles panel "How is it drawn?" (`view-*` tiles, `facing-*` toggle kept,
+  `heading-<deg>` arrows around the thumbnail, now `ReviewFigureThumb` in `figure_thumb.dart`); theater
+  `FigureImage`/`SpriteOrientation` port, `sprite_turn.dart` rules, heading layer in `FigureComponent`, backdrop
+  items by rule; shared case table `test/support/orientation_cases.dart`. Decisions: front/none figures enter as
+  drawn (they never turn, `enterFacing`); top-view backdrop items rotate about their centre above the foot point;
+  theater tests live in `orientation_test.dart` + `sprite_turn_test.dart` and reuse `theater_game_test.dart`'s
+  fakes (repo practice) instead of a new `theater_fakes.dart`.
+- T4 integration test: `stage_preview_test.dart` sets the sheet's owl to top/90 in the review (controller, like the other role settings there), casts it on the first layout and freezes the stage 120 ms after the closing narrator line (exit turn) for `top-view-turn-en`; the flow is English only, so one screenshot instead of one per locale. Not run locally (needs a device); CI runs it.
+- T4 docs done: drawings (schema v3, roles panel, composer, public interface), theater (port, "Orientation", layers, backdrop items, pan), story_script (`Facing` = look on stage), stories, architecture §8/§12, log, TASKS (line ticked, M2 follow-up reworded to the starting size, new follow-up: a top-view figure placed without a move points right/left, not as drawn). Impact check done by hand (grep for facing/mirror/TheaterImages across docs) instead of a document-with-okf run; validator conformant (2 known warnings).
+- Local gates on 0c-head: build_runner current, format, analyze, boundaries, SPDX, licences, `flutter test` 709 passed. Intent: first push `git push -u origin feat/figure-orientation` (carries the 2 figure-roles close-out notes commits), then open the PR to `main`.
+- Pushed ef080d8 (upstream set). Intent: open the PR `feat: orient figures by view and heading (ADR-0012)` to main.
+- PR #37 opened: https://github.com/AlSherif/kritzel-theater/pull/37 (head ef080d8). CI runs: CI 48568413517, Platform 48568413461, CLA 48568413706. `/code-review` medium on origin/main...feat/figure-orientation started in the background; next: fix confirmed findings, push, wait for green, merge.
+- `/code-review` medium (5 findings, unverified at that level) checked and handled:
+  1. *important, confirmed:* a flipped top-view figure kept the flip's mirror on its next move, so it moved
+     backwards → `walkTo` for top views drops the mirror; test added.
+  2. *important, confirmed:* a top-view figure's `facing` went stale after a move (flip worked from the old look)
+     → the look follows the move's horizontal direction; same test.
+  3. *nit, partly confirmed:* top views in the original setup and auto-arrange point right, not as drawn. That is
+     the binding display rule and already in ADR-0012 + a TASKS follow-up; doc comments in `stage_layout.dart`
+     made explicit.
+  4. *nit, confirmed:* the composer drew a turned top-view item outside its border and touch area → the item turns
+     about its centre inside its turned bounds (drags stay unturned); widget test added.
+  5. *nit, not a format change:* the meaning of `Facing` changed without a storage version bump. Deliberate per the
+     approved ADR-0012 (no stored stories exist yet); the exemption is now in `Facing`'s Dart doc as well.
+  Gates rerun: format, analyze, boundaries, SPDX, `flutter test` 711 passed. Intent: push the fixes to
+  `feat/figure-orientation` (PR #37).

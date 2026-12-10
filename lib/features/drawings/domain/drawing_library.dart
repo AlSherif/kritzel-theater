@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'drawing.dart';
 import 'figure.dart';
+import 'figure_orientation.dart';
 import 'ids.dart';
 import 'scenery_layout.dart';
 
@@ -65,7 +66,10 @@ abstract interface class DrawingLibrary {
   /// whether it is an actor ([SuggestedRole.isActor]) deletes its drawing's actor-free versions.
   /// Throws an [ArgumentError] for an unknown id.
   Future<Figure> updateFigure(FigureId id,
-      {SuggestedRole? role, String? name, bool? speaks, FigureFacing? facing});
+      {SuggestedRole? role,
+      String? name,
+      bool? speaks,
+      FigureOrientation? orientation});
 
   /// Deletes the figure and its files and removes it from every layout; deleting an actor
   /// ([SuggestedRole.isActor]) also deletes its drawing's actor-free versions. Unknown ids are

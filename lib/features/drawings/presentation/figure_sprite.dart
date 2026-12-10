@@ -1,24 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/figure_orientation.dart';
 import '../domain/ids.dart';
 import 'drawings_providers.dart';
 
 /// A figure's cut-out sprite from the library (a placeholder icon while loading or if the file
 /// is missing).
 class FigureSprite extends ConsumerStatefulWidget {
-  const FigureSprite(
-      {super.key, required this.figure, this.flipped = false, this.fit});
+  const FigureSprite({super.key, required this.figure, this.pose, this.fit});
 
   final FigureId figure;
 
-  /// Mirrored horizontally.
-  final bool flipped;
+  /// How it is turned (the display rule, ADR-0012): mirrored, then rotated; null = as drawn.
+  final DisplayPose? pose;
 
   final BoxFit? fit;
 
@@ -71,9 +72,16 @@ class _FigureSpriteState extends ConsumerState<FigureSprite> {
         }
         final image = Image.memory(bytes,
             fit: widget.fit ?? BoxFit.contain, gaplessPlayback: true);
-        return widget.flipped
-            ? Transform.flip(flipX: true, child: image)
-            : image;
+        final pose = widget.pose;
+        if (pose == null) return image;
+        Widget turned =
+            pose.mirrored ? Transform.flip(flipX: true, child: image) : image;
+        if (pose.rotationDeg != 0) {
+          // Counter-clockwise in degrees; Flutter turns clockwise in radians.
+          turned = Transform.rotate(
+              angle: -pose.rotationDeg * math.pi / 180, child: turned);
+        }
+        return turned;
       },
     );
   }
