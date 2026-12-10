@@ -97,6 +97,9 @@ class ReviewController extends ChangeNotifier {
   /// With [ReviewNote.keptParts]: how many removed parts the last stroke kept as figures.
   int get keptParts => _session?.keptParts ?? 0;
 
+  /// Whether the figures changed since they were loaded or last saved.
+  bool get isDirty => _session?.isDirty ?? false;
+
   bool _disposed = false;
 
   @override
@@ -342,6 +345,7 @@ class ReviewController extends ChangeNotifier {
             ),
       ];
       await _library.saveFigures(drawing.id, drafts);
+      session.markSaved();
       _phase = ReviewPhase.editing;
       _changed();
       return true;

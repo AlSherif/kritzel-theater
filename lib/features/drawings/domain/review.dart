@@ -200,7 +200,9 @@ enum ReviewMiss {
 final class ReviewSession {
   ReviewSession(List<ReviewFigure> figures)
       : _history = ReviewHistory(List.unmodifiable(_largestFirst(figures))),
-        _nextKey = figures.fold(0, (k, f) => f.key >= k ? f.key + 1 : k);
+        _nextKey = figures.fold(0, (k, f) => f.key >= k ? f.key + 1 : k) {
+    _saved = _history.current;
+  }
 
   /// Figures from the segmenter's [candidates] (in a [drawingWidth] × [drawingHeight] drawing),
   /// placed at the working size [width] × [height] and pre-sorted.
@@ -221,6 +223,10 @@ final class ReviewSession {
   int _nextKey;
   Set<int> _selected = {};
 
+  /// The figures as loaded or last saved ([markSaved]); compared by identity, so undoing back
+  /// to them makes the session clean again.
+  late List<ReviewFigure> _saved;
+
   int _keptParts = 0;
 
   /// The figure whose name was edited last, so a run of typing is one undo step.
@@ -233,6 +239,13 @@ final class ReviewSession {
 
   bool get canUndo => _history.canUndo;
   bool get canRedo => _history.canRedo;
+
+  /// Whether the figures differ from the state at load or at the last [markSaved] (the history
+  /// step differs; leaving asks first).
+  bool get isDirty => !identical(_history.current, _saved);
+
+  /// Marks the current figures as saved.
+  void markSaved() => _saved = _history.current;
 
   /// How many removed parts the last edit kept as new figures (erase or lasso −; 0 for any
   /// other edit).
