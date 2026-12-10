@@ -193,7 +193,8 @@ class _ReviewCanvasState extends State<ReviewCanvas> {
                 onTapUp: (details) {
                   final p = _toImage(details.localPosition);
                   controller.tapAt(p.x, p.y,
-                      seedHitRadius: _seedRadius / (_fit * _zoom));
+                      // The dots are drawn on the canvas, so they grow with the zoom.
+                      seedHitRadius: _seedRadius / _fit);
                 },
                 child: drawing,
               )
