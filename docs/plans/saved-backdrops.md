@@ -176,3 +176,5 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
 - Intent: push the review fixes to `feat/saved-backdrops`.
 - Pushed review fixes at e1d3045; runs on e1d3045: CI 48585370532, Platform 48585370372, CLA 48585362476 (a2061b0: CI 48584258483 success, Platform 48584258553 cancelled by the new push).
 - CI green on e1d3045 (checks incl. full flutter test; platform: Android phone, tablet, android-build); PR #39 CLEAN. Intent: merge PR #39 with a merge commit (--match-head-commit e1d3045).
+- Merged PR #39 as cddbe59 (merge commit, head e1d3045); remote branch deleted, fetched and pruned; close-out on local `feat/tags-and-library-views` from origin/main.
+- Done: ready-for-review, merged 2026-12-10 (PR #39, cddbe59); pending: iOS nightly run, owner's manual phone acceptance. Not to be resumed.
