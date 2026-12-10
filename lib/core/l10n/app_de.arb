@@ -195,5 +195,20 @@
   "composerBaseHint": "Tippe auf eine Figur im Bild: Sie bleibt oder wird übermalt.",
   "newBackdropPaper": "Leeres Papier",
   "newBackdropFromDrawing": "Aus einem Bild",
-  "newBackdropPickDrawing": "Welches Bild?"
+  "newBackdropPickDrawing": "Welches Bild?",
+  "libraryViewAll": "Alle",
+  "libraryViewByDrawing": "Nach Bild",
+  "libraryViewByTag": "Nach Tag",
+  "libraryNoTag": "Ohne Tag",
+  "libraryEmptyPaper": "Leeres Papier",
+  "libraryOtherDrawing": "Andere",
+  "libraryNoTaggedBackdrops": "Noch keine gespeicherten Kulissen. Baue eine mit „Neue Kulisse“!",
+  "figureNameLabel": "Name",
+  "tagsTitle": "Tags",
+  "tagAddHint": "Tag hinzufügen",
+  "tagAdd": "Hinzufügen",
+  "tagSuggestions": "Schon benutzt",
+  "libraryDrawingFrom": "Bild vom {date}",
+  "tagRemove": "{tag} entfernen",
+  "tagsLimit": "Höchstens {count} Tags"
 }
