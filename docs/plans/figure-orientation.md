@@ -166,3 +166,4 @@ Approved by the owner: revision 1, 2026-12-10, as part of the M2.5 batch (ADR-00
   drawn (they never turn, `enterFacing`); top-view backdrop items rotate about their centre above the foot point;
   theater tests live in `orientation_test.dart` + `sprite_turn_test.dart` and reuse `theater_game_test.dart`'s
   fakes (repo practice) instead of a new `theater_fakes.dart`.
+- T4 integration test: `stage_preview_test.dart` sets the sheet's owl to top/90 in the review (controller, like the other role settings there), casts it on the first layout and freezes the stage 120 ms after the closing narrator line (exit turn) for `top-view-turn-en`; the flow is English only, so one screenshot instead of one per locale. Not run locally (needs a device); CI runs it.
