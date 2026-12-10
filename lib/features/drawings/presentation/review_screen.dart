@@ -430,7 +430,7 @@ class _ToolBar extends StatelessWidget {
           icon: Icons.call_split,
           label: l10n.reviewSeparate,
           onPressed:
-              controller.seeds.length >= 2 ? controller.separateSeeds : null,
+              controller.seeds.isNotEmpty ? controller.separateSeeds : null,
         ),
       toolButton(ReviewTool.brushAdd, Icons.brush, l10n.reviewToolBrushAdd),
       toolButton(ReviewTool.brushErase, Icons.auto_fix_normal,

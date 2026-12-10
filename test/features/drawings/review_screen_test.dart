@@ -112,8 +112,9 @@ class _FakeCutter implements FigureCutter {
   Future<List<Mask>> separate(
       ReviewImage image, Mask figure, List<MaskPoint> seeds) async {
     separated.add(seeds);
-    // Splits the figure at the middle between the first two seeds' x.
-    final cut = (seeds[0].x + seeds[1].x) / 2;
+    // Splits the figure at the middle between the first two seeds' x (one seed: at the seed).
+    final cut =
+        seeds.length >= 2 ? (seeds[0].x + seeds[1].x) / 2 : seeds[0].x + 1;
     final left = Mask.empty(figure.width, figure.height),
         right = Mask.empty(figure.width, figure.height);
     for (var y = 0; y < figure.height; y++) {
@@ -346,9 +347,10 @@ void main() {
 
       await tapTool(tester, 'tool-tapFigures');
       expect(controller.tool, ReviewTool.tapFigures);
-      expect(find.textContaining('Tap once on each figure'), findsOneWidget);
+      expect(
+          find.textContaining('Tap each figure that is stuck'), findsOneWidget);
       final separate = find.byKey(const ValueKey('reviewSeparate'));
-      // Disabled until two dots are placed.
+      // Disabled until a dot is placed.
       await tapTool(tester, 'reviewSeparate');
       expect(cutter.separated, isEmpty);
       final big = tester.getSize(separate);

@@ -170,13 +170,28 @@ void main() {
     });
 
     group('seed taps', () {
-      test('seeds group per figure; seeds on paper or alone are left out', () {
+      test('seeds group per figure; seeds on paper are left out', () {
         final a = rect(w, h, 0, 0, 40, 40), b = rect(w, h, 50, 0, 90, 40);
         final s = ReviewSession([fig(1, a), fig(2, b)]);
         final groups = s.seedsToSeparate(
             [p(10, 10), p(30, 30), p(60, 10), p(95, 70), p(-5, 3)]);
-        expect(groups.keys, [1]);
+        expect(groups.keys, unorderedEquals([1, 2]));
         expect(groups[1], [p(10, 10), p(30, 30)]);
+        expect(groups[2], [p(60, 10)]);
+        expect(s.seedsToSeparate([p(10, 10), p(60, 10)], minSeeds: 2), isEmpty);
+      });
+
+      test('a seed goes to the figure a tap selects; near misses snap', () {
+        final big = rect(w, h, 0, 0, 60, 60),
+            small = rect(w, h, 10, 10, 20, 20);
+        // The small figure first in the list: the seed still goes to it (the smallest).
+        final s = ReviewSession([fig(2, small), fig(1, big)]);
+        expect(s.seedsToSeparate([p(15, 15)]).keys, [2]);
+        // Just off the big figure's right edge: nothing without a snap radius.
+        expect(s.seedsToSeparate([p(63, 30)]), isEmpty);
+        final snapped = s.seedsToSeparate([p(63, 30)], snapRadius: 4);
+        expect(snapped.keys, [1]);
+        expect(snapped[1]!.single.x, lessThan(60));
       });
 
       test('separate replaces a figure with its parts like a cut', () {
