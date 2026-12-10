@@ -9,6 +9,7 @@ Architecture and code documentation of Kritzel-Theater. Start with the architect
 * [Architecture](architecture/) - lean arc42 description and architecture decisions (ADRs).
 * [Modules](modules/) - one page per top-level module.
 * [Plans](plans/) - implementation plans, kept as a record.
+* [Evaluations](evaluations/) - research and measured spikes that prepare an owner decision.
 
 ## Sources
 
