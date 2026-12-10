@@ -40,6 +40,15 @@ const _minComponentShare = 0.002;
 const _smallShare = 0.01;
 const _mergeDistanceShare = 0.02;
 
+/// Border junk: a component touching three or more borders is dropped only if at least this
+/// share of it lies in the band of [_borderBandShare] along the borders...
+const _edgeBandAreaShare = 0.6;
+const _borderBandShare = 0.05;
+
+/// ...or it fills less than this share of its box (a frame, a table edge). A large figure
+/// filling the page is kept.
+const _edgeMaxFill = 0.15;
+
 /// Splitting: distance peaks above this share of the component's largest distance...
 const _peakShare = 0.45;
 
@@ -206,7 +215,11 @@ List<Candidate> segmentSync(Uint8List drawingJpeg) {
     regions.add(_Region({i}, x, y, x + w, y + h, a));
   }
   // Border junk first, so no small figure is merged into it and dropped with it.
-  regions.removeWhere((r) => _bordersTouched(r, width, height) >= 3);
+  // The closing erodes up to its radius along the image border, so "touching" allows for that.
+  final borderMargin = closeSize ~/ 2 + 1;
+  regions.removeWhere((r) =>
+      _bordersTouched(r, width, height, borderMargin) >= 3 &&
+      _isEdgeShaped(r, labels, width, height));
   _mergeSmall(regions, labels, width, height, area, longSide);
 
   // 5. Split touching figures.
@@ -351,11 +364,28 @@ void _mergeSmall(List<_Region> regions, Int32List labels, int width, int height,
   }
 }
 
-int _bordersTouched(_Region r, int width, int height) =>
-    (r.x0 <= 0 ? 1 : 0) +
-    (r.y0 <= 0 ? 1 : 0) +
-    (r.x1 >= width ? 1 : 0) +
-    (r.y1 >= height ? 1 : 0);
+int _bordersTouched(_Region r, int width, int height, int margin) =>
+    (r.x0 <= margin ? 1 : 0) +
+    (r.y0 <= margin ? 1 : 0) +
+    (r.x1 >= width - margin ? 1 : 0) +
+    (r.y1 >= height - margin ? 1 : 0);
+
+/// Whether [r] looks like the paper's edge or a frame rather than a figure: most of it lies in
+/// the band along the borders, or it fills little of its box.
+bool _isEdgeShaped(_Region r, Int32List labels, int width, int height) {
+  if (r.area < _edgeMaxFill * r.width * r.height) return true;
+  final band = (_borderBandShare * math.max(width, height)).round();
+  var inBand = 0;
+  for (var y = r.y0; y < r.y1; y++) {
+    for (var x = r.x0; x < r.x1; x++) {
+      if (!r.labels.contains(labels[y * width + x])) continue;
+      if (x < band || y < band || x >= width - band || y >= height - band) {
+        inBand++;
+      }
+    }
+  }
+  return inBand >= _edgeBandAreaShare * r.area;
+}
 
 /// The region as one part, or as several if it looks like touching figures: two or more
 /// distance-transform peaks far enough apart, low solidity, and narrow necks between the

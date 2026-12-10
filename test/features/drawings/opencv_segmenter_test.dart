@@ -4,13 +4,13 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/drawings/data/opencv_paper.dart';
 import 'package:kritzel_theater/features/drawings/data/opencv_segmenter.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../../fixtures/drawings/synthetic.dart';
 import '../../support/candidate_outlines.dart';
+import '../../support/real_photos.dart';
 
 /// Segmentation with the real OpenCV (built from source by the dartcv4 hook for the test host)
 /// against the synthetic set with known masks (quality bar of plan figure-segmentation) and the
@@ -74,6 +74,25 @@ void main() {
   group('behaviour', () {
     test('an empty sheet gives no candidates', () async {
       expect(segmentSync((await blankSheet()).jpeg), isEmpty);
+    });
+
+    test('a large figure running off three borders is kept', () async {
+      final sheet = await pageFillingFigureSheet();
+      final candidates = segmentSync(sheet.jpeg);
+      expect(candidates, hasLength(2));
+      for (final figure in sheet.figures) {
+        expect(bestIou(candidates, figure.mask), greaterThanOrEqualTo(0.85),
+            reason: figure.name);
+      }
+    });
+
+    test('a band along three borders is dropped as the paper\'s edge',
+        () async {
+      final sheet = await borderFrameSheet();
+      final candidates = segmentSync(sheet.jpeg);
+      expect(candidates, hasLength(1));
+      expect(bestIou(candidates, sheet.figures.last.mask),
+          greaterThanOrEqualTo(0.85));
     });
 
     test('at most 24 candidates, largest first', () async {
@@ -149,34 +168,28 @@ void main() {
     });
   });
 
-  group('real photos (test/fixtures/drawings/real, README.md: automatic part)',
+  group(
+      'real photos (test/fixtures/drawings/real, README.md and expected.json)',
       () {
-    // Actors per photo (README); sideways photos are turned upright like the family would.
-    const actors = {
-      'family-on-meadow-sideways': 5,
-      'cat-by-tree-sideways': 1,
-      'painted-owl-on-branch': 1,
-      'pencil-princesses-sideways': 5,
-      'animals-in-enclosures': 5,
-      'girl-in-her-room': 1,
-    };
-    for (final MapEntry(key: name, value: actorCount) in actors.entries) {
+    for (final truth in loadTruth()) {
+      final actorCount = truth.actors.length;
       test(
-          '$name: at least $actorCount candidates, at most 24, within the time bound',
-          () {
-        final photo =
-            File('test/fixtures/drawings/real/$name.jpg').readAsBytesSync();
-        final detection = findPaperSync(photo);
-        final corners = name.endsWith('-sideways')
-            ? detection.corners.rotatedCounterClockwise()
-            : detection.corners;
-        final drawing = straightenSync(photo, corners);
+          '${truth.name}: at least $actorCount candidates, at most 24, within the '
+          'time bound; ideal count measured', () {
+        final drawing = truth.straightened();
+        final image = cv.imdecode(drawing, cv.IMREAD_COLOR);
         final watch = Stopwatch()..start();
         final candidates = segmentSync(drawing);
         expect(watch.elapsed, lessThan(const Duration(seconds: 10)));
         expect(candidates.length, inInclusiveRange(actorCount, maxCandidates));
+        // "Ideal" (README.md) is measured and reported, not asserted.
+        final scores = idealScores(truth, candidates, image.cols, image.rows);
+        final ideal = scores.values.where((s) => s >= idealIou).length;
+        // ignore: avoid_print
+        print('${truth.name}: ideal $ideal/$actorCount '
+            '${scores.map((k, v) => MapEntry(k, v.toStringAsFixed(2)))}');
         // Outline image to judge the result by eye (not checked in).
-        File('build/segmentation/$name.png')
+        File('build/segmentation/${truth.name}.png')
           ..createSync(recursive: true)
           ..writeAsBytesSync(candidateOutlines(drawing, candidates));
       });
