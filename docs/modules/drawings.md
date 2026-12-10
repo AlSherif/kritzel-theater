@@ -186,7 +186,9 @@ figures loads them for editing (masks from their PNGs) instead of segmenting aga
 replaces them with fresh candidates (one undo step); a fresh figure that overlaps one already there by half or more
 (IoU) keeps its library id and role. A saved figure whose mask file is missing is rebuilt from its sprite's alpha; if
 neither can be read, the drawing doesn't open (rather than dropping that figure on save) and offers "Try again" and
-"Skip" (on to the next drawing). Plan [figure-review](../plans/figure-review.md).
+"Skip" (on to the next drawing). Leaving with unsaved changes (back, system back) asks "Save", "Discard" or "Cancel";
+the session is clean when its history step is the one loaded or last saved, so undoing back to it counts as no change.
+Plans [figure-review](../plans/figure-review.md), [review-removed-parts](../plans/review-removed-parts.md).
 
 ```mermaid
 stateDiagram-v2
@@ -224,7 +226,10 @@ side is removed, the rest falls into connected parts, the removed pixels go back
 1 % of the figure merge back; it acts on the selected figure or else on the one the line covers most, and a line that
 divides nothing changes nothing and says so), *Paint* / *Erase* (brush in three sizes, 6, 14 or 28 screen points, so
 finer when zoomed; erasing a figure away removes it), *Lasso +* / *Lasso −* (a closed freehand area added to or taken
-from the selected figure), *New figure* (a lasso area becomes a new figure), *Refine edge* (GrabCut on the selected
+from the selected figure; what *Erase* or *Lasso −* takes away is not thrown away: each 8-connected part of the removed
+pixels with at least 0.2 % of the image (`minKeptPartShare`, the segmenter's speck limit) becomes a new pre-sorted
+figure in the same undo step, the edited figure stays selected and the hint line says how many parts were kept;
+smaller parts are dropped, and erasing a figure away entirely keeps nothing), *New figure* (a lasso area becomes a new figure), *Refine edge* (GrabCut on the selected
 figure: eroded mask = sure foreground, outside the dilated mask = sure background, the band of 1 % of the long side
 between = probable; 3 iterations, on the mask's box plus a margin, off the UI isolate; then paper-coloured pixels (Lab
 distance < 20 to the sure background's median) outside the sure foreground are peeled from the result's edge as far as
@@ -239,9 +244,13 @@ facing; the panel is inert while the review is busy. **Offline pre-sort**, marke
 70 %, or touching the bottom edge and at least a third as wide (ground) → background element; smaller than 2 % of the
 area → prop; else actor (can speak). AI suggestions replace it in M3.
 
-**Save** cuts every figure out at the drawing's size in one background isolate (`FigureCutter.cutOut`: box, RGBA sprite
-with the mask as alpha, 8-bit mask PNG) and replaces the drawing's figures through `DrawingLibrary.saveFigures`;
-figures loaded from the library keep their ids, removed ones are deleted. No image is logged.
+**Save** cuts every figure out at the drawing's size in one background isolate (`FigureCutter.cutOut`: box, RGBA sprite,
+8-bit mask PNG) and replaces the drawing's figures through `DrawingLibrary.saveFigures`; figures loaded from the
+library keep their ids, removed ones are deleted. No image is logged. The working mask is scaled up with linear
+interpolation, smoothed with a Gaussian of σ = 0.7 working pixels and thresholded at 128 (`smoothMaskToDrawing`), so
+edges don't step by the scale; a figure too thin for that keeps the nearest-neighbour scaling. The stored mask is
+binary; the sprite's alpha is the mask blurred with σ = 0.7 px (a 1–2 px soft edge), and reading a sprite back as a
+mask thresholds it at 128.
 
 ## Backdrops and the library screen
 The library screen (`LibraryScreen`, "My drawings" on the start screen) has three tabs: **Drawings** (scanned drawings;
