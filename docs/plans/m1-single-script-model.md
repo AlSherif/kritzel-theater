@@ -1,16 +1,18 @@
 ---
 type: Plan
-title: "Script model in story_script"
+title: "M1 · Single plan · Script model in story_script"
 description: Full story script model (cast, scenes with backdrops, transitions and scrolling travel, sealed timeline steps, media references) plus validation with a compiler-enforced ValidScript gate, in the pure story_script module.
 tags: [plan, story-script, story-model, m1]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T00:00:00Z }
 contract_version: 3
 plan_id: script-model
+milestone: M1
+batch: "none (single plan)"
 revision: 3
 mode: detailed
 baseline: 41761f273bab0541db6badd7d342f37dbc3edeef
 ---
-# Script model in story_script
+# M1 · Single plan · Script model in story_script
 
 Ticket: none (the project uses no ticket system). TASKS.md, M1, first task: "Script model in `story_script` (cast,
 scenes, sealed timeline steps, media references) + validation (caps from Q8, role references)", extended by the owner on

@@ -1,16 +1,18 @@
 ---
 type: Plan
-title: "Story model and storage format v1 in stories"
+title: "M1 · Single plan · Story model and storage format v1 in stories"
 description: Story with metadata and sealed StoryContent (ScriptedStory) in stories/domain, plus the versioned storage format v1 (codec, JSON Schema, good and bad fixtures) in stories/data.
 tags: [plan, stories, story-model, storage-format, m1]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T13:00:00Z }
 contract_version: 3
 plan_id: story-storage-format
+milestone: M1
+batch: "none (single plan)"
 revision: 1
 mode: detailed
 baseline: 7da60919040a92b9771e547e3c32b54f49cf7193
 ---
-# Story model and storage format v1 in stories
+# M1 · Single plan · Story model and storage format v1 in stories
 
 Ticket: none (the project uses no ticket system). TASKS.md, M1, second task: "`Story` + sealed `StoryContent`
 (`ScriptedStory`) in `stories`; storage format v1 codec + JSON Schema + good/bad fixtures". Mode **detailed**: this

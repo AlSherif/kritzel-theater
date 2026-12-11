@@ -1,20 +1,22 @@
 ---
 type: Plan
-title: "Platform tests in GitHub Actions: iOS simulator and Android emulator"
+title: "M1 · Script + player · 1/4 · Platform tests in GitHub Actions: iOS simulator and Android emulator"
 description: Integration tests with screenshots on an iOS simulator and an Android emulator (phone and tablet each) plus iOS-simulator and Android debug builds as artifacts, in a GitHub Actions workflow next to ci.yml.
 tags: [plan, ci, integration-test, ios, android, m1]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T17:00:00Z }
 contract_version: 3
 plan_id: platform-ci
+milestone: M1
+batch: "Script + player"
 revision: 1
 mode: detailed
 baseline: d031f1eb43c75aca689cad48609377511d67b181
 ---
-# Platform tests in GitHub Actions: iOS simulator and Android emulator
+# M1 · Script + player · 1/4 · Platform tests in GitHub Actions: iOS simulator and Android emulator
 
 Ticket: none. New M1 task (owner, 2026-12-08: "everything is tested, the UI too, on Android and iOS; use GitHub for
 platform tests and everything it offers"; see the CLAUDE.md "Targets" and "Build & test" rules). Batch plan 1 of 4
-(then [timeline-runner](timeline-runner.md), [flame-player](flame-player.md), [player-scenery](player-scenery.md)).
+(then [timeline-runner](m1-script-player-2-timeline-runner.md), [flame-player](m1-script-player-3-flame-player.md), [player-scenery](m1-script-player-4-player-scenery.md)).
 Executed under the CLAUDE.md "Batch pipeline" rule. Mode **detailed**: new CI workflow on external runners, a new
 dev dependency, and every later plan relies on it. It is also the fastest path to the app running on a simulator: the
 owner's local Xcode is not installed yet, the GitHub macOS runner has it.
@@ -124,7 +126,7 @@ architecture §8 (crosscutting) in T4.
 ### T4 — Delivery (batch pipeline)
 - Branch `ci/platform-tests` from current `main`. **First commit**, staged by path, before anything else:
   `docs: add M1 plans and testing and batch pipeline rules` with `CLAUDE.md` (owner-approved working-tree edits) and
-  the four plan files `docs/plans/platform-ci.md`, `timeline-runner.md`, `flame-player.md`, `player-scenery.md`.
+  the four plan files `docs/plans/m1-script-player-1-platform-ci.md`, `m1-script-player-2-timeline-runner.md`, `m1-script-player-3-flame-player.md`, `m1-script-player-4-player-scenery.md`.
 - Commits: `build(deps): add integration_test`, `test: add app integration test with screenshots`,
   `ci: add iOS and Android platform tests and debug builds`, `docs: …`, final execution-notes commit.
 - Push early: the workflow can only be verified on GitHub. Repair failing CI runs with further commits on the branch

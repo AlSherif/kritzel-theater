@@ -1,20 +1,22 @@
 ---
 type: Plan
-title: "Figure review: merge, split, detailed edge editing and role assignment"
+title: "M2 · Capture & extract · 7/8 · Figure review: merge, split, detailed edge editing and role assignment"
 description: The review screen in drawings after a scan - candidates over the drawing, merge and split (incl. a cut line), zoom, brush, lasso and GrabCut edge refinement, undo, and the role of each figure (actor, prop or background element, can speak, name, facing), saved to the library.
 tags: [plan, drawings, review, mask-editing, ui, m2]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T09:30:00Z }
 contract_version: 3
 plan_id: figure-review
+milestone: M2
+batch: "Capture & extract"
 revision: 1
 mode: detailed
 baseline: 7e5240ef0f160863b9920721ce1540038281b53c
 ---
-# Figure review: merge, split, detailed edge editing and role assignment
+# M2 · Capture & extract · 7/8 · Figure review: merge, split, detailed edge editing and role assignment
 
 Ticket: none. TASKS.md, M2: "Review screen: merge/split candidates, brush/lasso mask fixes", "Detailed edge editing in
 the review", "Role assignment UI", "Save sprites to library (drift)". Batch plan 5 of 6 (after
-[figure-segmentation](figure-segmentation.md)). Mode **detailed**: the largest UI of M2, used by parent and kid
+[figure-segmentation](m2-capture-extract-6-figure-segmentation.md)). Mode **detailed**: the largest UI of M2, used by parent and kid
 together on phones and tablets, with editing rules that must be exact (undo, mask maths).
 
 ## Outcome and scope

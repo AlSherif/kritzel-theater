@@ -11,10 +11,18 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 
 ## Workflow (overrides `~/CLAUDE.md`)
 - **No beads (`bd`) in this project.** Plans, decisions and tasks live in readable Markdown files in the repo.
-- **No ticket system (no Jira).** Plans are named after the task slug in `TASKS.md` and record `Ticket: none`.
+- **No ticket system (no Jira).** Plans are named after the task slug in `TASKS.md` (with the prefix below) and record `Ticket: none`.
 - **Tasks:** `TASKS.md` is the roadmap (one line per task, ticked when done). A task that gets a plan keeps it in
-  `docs/plans/<task-slug>.md`; the task line links to the plan once it exists and is ticked when the plan is done.
+  `docs/plans/`; the task line links to the plan once it exists and is ticked when the plan is done.
   Follow-up work found along the way goes into `TASKS.md` under the right milestone.
+- **Plan names (owner, 2026-12-11), always:** every plan's file name and title start with its milestone and batch.
+  - File: `docs/plans/<milestone>-<batch-slug>-<n>-<task-slug>.md`, `<n>` being its place in the batch, e.g.
+    `m2.6-library-stage-sets-1-background-plates.md`. A plan outside a batch uses `single` and no number:
+    `m1-single-script-model.md`.
+  - Title (frontmatter and heading): `M2.6 · Library & stage sets · 1/6 · <title>`, or `M1 · Single plan · <title>`.
+  - Frontmatter `milestone` and `batch`; `plan_id` stays the task slug (branch `feat/<plan_id>`). The milestone is the
+    batch's, even when the plan's task line sits under another milestone. If a batch's order or size changes before it
+    runs, rename its plans and update the links.
 - The global "push before ending a session" rule applies only once a git repo with a remote exists (see `TASKS.md`, M0).
   Never create or publish the GitHub repo without the owner's go-ahead (visibility still open).
 - **Commits: Conventional Commits**, in English: `type(scope): description`. No `Co-Authored-By` trailer (owner,
@@ -45,7 +53,10 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Batches:** no batch is running. The M2.5 batch "Figure model & library" (approved by the owner 2026-12-10, revision 1
+- **Batches:** the current batch is M2.6 "Library & stage sets" (approved by the owner 2026-12-11, revision 1 of each
+  plan: background-plates → library-tabs → stage-sets → role-free-figures → stage-set-from-image → wide-stage-sets;
+  files `docs/plans/m2.6-library-stage-sets-<n>-<plan-id>.md`, branches `feat/<plan-id>`; the last one closes on a local
+  `docs/close-m2.6-batch` branch). The M2.5 batch "Figure model & library" (approved by the owner 2026-12-10, revision 1
   of each plan: speaker-cues → review-removed-parts → segmentation-refinement → figure-roles → figure-orientation →
   saved-backdrops → tags-and-library-views → local-metadata) is done, merged as PRs #32, #33, #34, #35, #37, #39, #42
   and #43; the M2 batch (approved 2026-12-08: demo-drawings → drawing-library →
@@ -68,6 +79,10 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 - **Documentation:** after an increment is implemented, run `document-with-okf` as an impact check on the change and apply the targeted updates it finds.
 - **Reviews:** `architecture-review` for an in-depth architecture review; Claude Code's `/code-review` for the code.
 - **Commits and PRs:** commit messages and PR titles follow the Conventional Commits rules under "Workflow"; PR descriptions come from `pr-summary`.
+  Whenever a PR description mentions a file or plan, link it to that file in the PR's branch so a reviewer can open it
+  in one click (owner, 2026-12-11). Use the head-commit form `https://github.com/AlSherif/kritzel-theater/blob/<head-sha>/<path>`:
+  it shows the branch's version and keeps working after the branch is deleted on merge. Refresh the links when the body
+  is updated after a new push.
 
 ## Hard rules
 - **License AGPL-3.0.** SPDX header (`// SPDX-License-Identifier: AGPL-3.0-or-later`) in every source file.
@@ -99,7 +114,7 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 - All architecture and code documentation is one OKF bundle in `docs/`. If it doesn't exist yet, the first skill that writes documentation starts it. The root files (`CLAUDE.md`, `TASKS.md`, `FIRST_DRAFT.md`, `BRAINSTORM.md`) stay outside the bundle. For a new task, read the bundle's `index.md` and the relevant concepts first, then the code. Code is authoritative for implemented behaviour; fix documentation that disagrees with it.
 - **Architecture:** lean arc42 in `docs/architecture/architecture.md`, with at least the context view (§3) and the level-1 building block view (§5) as Mermaid diagrams. ADRs in `docs/architecture/adr/`, one page per module in `docs/modules/`.
 - **Decisions:** architecture decisions (structure, technology, contracts, data, privacy mechanics) become ADRs; product decisions (scope, audience, business, naming) go into `FIRST_DRAFT.md` with a date.
-- **Plans are kept** as a record in `docs/plans/`, named after the task's slug in `TASKS.md`. They carry `type: Plan` in their frontmatter, like every concept in the bundle.
+- **Plans are kept** as a record in `docs/plans/`, named by milestone, batch and the task's slug in `TASKS.md` (see "Plan names"). They carry `type: Plan` in their frontmatter, like every concept in the bundle.
 - **Sources:** the requirements source is `FIRST_DRAFT.md` (product decisions and research); related repositories: none. Record this in the `## Sources` section of `docs/index.md` when the bundle is created.
 
 ## Architecture

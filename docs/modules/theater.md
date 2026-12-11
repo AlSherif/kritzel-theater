@@ -140,7 +140,7 @@ font of 5 % of the stage box height, at most three lines: a role's name in bold 
 italics without a name; or the speech bubble (see "Speaker cues").
 
 ## Speaker cues
-While a line plays, the stage shows who speaks (plan [speaker-cues](../plans/speaker-cues.md)). The runner puts the
+While a line plays, the stage shows who speaks (plan [speaker-cues](../plans/m2.5-figure-model-library-1-speaker-cues.md)). The runner puts the
 speaking role into `Caption.role` (null for the narrator); `TheaterGame.showCaption` starts the cue, `clearCaption`
 ends it (it fades out over 200 ms; the cue layer then rests at angle 0, scale 1, no offset). All cues run on the game
 clock in `FigureComponent.update`, independent of the step effects, so they compose with any gesture or move of a
@@ -190,7 +190,7 @@ flowchart LR
 The world has four layers, back to front: the scenery (one `BackdropComponent` per stage-sized view; several while a pan
 or a travel moves them), the roles, the curtain (`CurtainComponent`) and the paper veil of a fade. The behaviour follows
 the `story_script` documentation of `Backdrop`, `SceneTransition` and `Travel` (plan
-[player-scenery](../plans/player-scenery.md)):
+[player-scenery](../plans/m1-script-player-4-player-scenery.md)):
 - **Backdrops.** `ImageBackdrop`: the drawing scaled to fit inside the stage (contain), centered on paper color; a
   missing or undecodable drawing shows plain paper. `CanvasBackdrop`: the fill (solid, or a vertical gradient top →
   bottom) plus its items as static figures (placeholder if the sprite is missing) on their foot point, `scale` × the
@@ -230,7 +230,7 @@ stateDiagram-v2
 
 ## Image lifecycle
 Family drawings are up to 2048 px each, so the stage doesn't hold every drawing of a show (plan
-[theater-hardening](../plans/theater-hardening.md)):
+[theater-hardening](../plans/m2-capture-extract-3-theater-hardening.md)):
 - **Cast sprites** (the roles' figures) are decoded in `onLoad` and kept until the stage is removed.
 - **Scenery images** of a scene are the drawing of an image backdrop and the sprites of canvas items whose figure is not
   a cast figure, for the backdrop and the travel tile. `SceneDrawings` holds them for the current scene and the next

@@ -7,7 +7,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T20:00:00Z }
 ---
 
 # ADR-0009: Only on-device text-to-speech voices
-Status: accepted (approved by the owner with the plan [voice-quality](../../plans/voice-quality.md), 2026-12-08).
+Status: accepted (approved by the owner with the plan [voice-quality](../../plans/m2-capture-extract-5-voice-quality.md), 2026-12-08).
 
 ## Context
 The theater speaks every line with the platform's text-to-speech (`FlutterTtsVoice`, `flutter_tts`). Until now it set
