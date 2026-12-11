@@ -34,15 +34,18 @@ void main() {
 
     testWidgets('the drawing sheet offers the drawing actions ($label)',
         (tester) async {
-      StageBackdrop? tried;
+      (DrawingId, bool)? tried;
       await h.fill(tester);
-      await h.pump(tester, size,
-          ImagesTab(onTryOnStage: (_, backdrop) => tried = backdrop));
+      await h.pump(
+          tester,
+          size,
+          ImagesTab(
+              onTryOnStage: (_, drawing, {originalSetup = false}) =>
+                  tried = (drawing, originalSetup)));
       await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
       for (final key in [
         'drawingCutMore',
         'drawingReview',
-        'drawingRemoveActors',
         'drawingTryOnStage',
         'drawingOpenAsScene',
         'drawingDelete',
@@ -50,7 +53,10 @@ void main() {
         expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
       }
       await h.tapKey(tester, 'drawingTryOnStage');
-      expect(tried, DrawingStageBackdrop(h.room.id));
+      expect(tried, (h.room.id, false));
+      await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+      await h.tapKey(tester, 'drawingOpenAsScene');
+      expect(tried, (h.room.id, true));
       expect(tester.takeException(), isNull);
     });
   }
@@ -64,12 +70,11 @@ void main() {
           .saveFigures(drawing.id, [h.draft(SuggestedRole.scenery, 'Hill')]);
       return drawing;
     }))!;
-    await h.pump(
-        tester, const Size(390, 844), ImagesTab(onTryOnStage: (_, __) {}));
+    await h.pump(tester, const Size(390, 844),
+        ImagesTab(onTryOnStage: (_, __, {originalSetup = false}) {}));
     await h.tapKey(tester, 'openDrawing-${only.id.value}');
     expect(find.byKey(const ValueKey('drawingTryOnStage')), findsOneWidget);
     expect(find.byKey(const ValueKey('drawingOpenAsScene')), findsNothing);
-    expect(find.byKey(const ValueKey('drawingRemoveActors')), findsNothing);
   });
 
   testWidgets('the scan tile opens the scan flow', (tester) async {
@@ -84,18 +89,6 @@ void main() {
     expect(find.byKey(const ValueKey('imagesScan')), findsOneWidget);
     expect(find.text('Bild scannen'), findsOneWidget);
     expect(find.text('Noch keine Bilder. Scanne eins!'), findsOneWidget);
-  });
-
-  testWidgets('"Backdrop without actors" opens the editor on the drawing',
-      (tester) async {
-    await h.fill(tester);
-    await h.pump(tester, const Size(390, 844), const ImagesTab());
-    await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
-    await h.tapKey(tester, 'drawingRemoveActors');
-    expect(find.byKey(const ValueKey('composerBaseHint')), findsOneWidget);
-    expect(find.byKey(ValueKey('baseFigure-${h.figures['Mia']!.id.value}')),
-        findsOneWidget);
-    expect(h.remover.last.map((c) => c.box), [h.figures['Mia']!.box]);
   });
 
   testWidgets('deleting a drawing is behind the parent gate (German)',

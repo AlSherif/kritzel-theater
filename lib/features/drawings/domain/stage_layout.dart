@@ -8,8 +8,8 @@ import 'figure_orientation.dart';
 import 'ids.dart';
 import 'scenery_layout.dart';
 
-/// The theater's stage proportions and base figure height (ADR-0007), as the composer and the
-/// original setup use them. Mirrors the theater's stage geometry; drawings can't depend on the
+/// The theater's stage proportions and base figure height (ADR-0007), as the original setup and
+/// the stage set editor use them. Mirrors the theater's stage geometry; drawings can't depend on the
 /// theater module.
 abstract final class StageFrame {
   /// Width / height of the stage (16:9).
@@ -17,46 +17,6 @@ abstract final class StageFrame {
 
   /// A figure at scale 1 is this share of the stage height tall.
   static const figureHeightShare = 0.35;
-}
-
-/// Where the composer's "arrange" puts the feet of the elements (share of the stage height).
-const arrangeGroundLine = 0.8;
-
-/// The tallest arranged element is at most this share of the stage height.
-const arrangeMaxHeightShare = 0.8;
-
-/// A background element to arrange: a figure and the height of the drawing it was cut out of.
-typedef ArrangeElement = ({Figure figure, int drawingHeightPx});
-
-/// The composer's "arrange": places [elements] on a ground line.
-///
-/// Each element is as tall on the stage as on its sheet (its box height / its drawing's
-/// height), all scaled down together if the tallest would exceed [arrangeMaxHeightShare] of
-/// the stage. Sorted by height, tallest first (painted at the back); spread evenly along the
-/// stage at the ground line [arrangeGroundLine]. Scales are clamped to the layout limits; at
-/// most [LayoutLimits.maxItems] elements are placed (the tallest ones). Each gets its drawn look
-/// ([FigureOrientation.drawnLook]: a side view's own, right for the others, so a figure drawn from
-/// above is shown pointing right; layouts have no "as drawn" look, see ADR-0012).
-List<LayoutItem> autoArrange(List<ArrangeElement> elements) {
-  if (elements.isEmpty) return const [];
-  double share(ArrangeElement e) =>
-      e.figure.box.height / math.max(1, e.drawingHeightPx);
-  final sorted = [...elements]..sort((a, b) => share(b).compareTo(share(a)));
-  final placed = sorted.take(LayoutLimits.maxItems).toList();
-  final tallest = share(placed.first);
-  final shrink =
-      tallest > arrangeMaxHeightShare ? arrangeMaxHeightShare / tallest : 1.0;
-  return [
-    for (var i = 0; i < placed.length; i++)
-      LayoutItem(
-        figure: placed[i].figure.id,
-        x: 0.1 + 0.8 * (i + 0.5) / placed.length,
-        y: arrangeGroundLine,
-        scale: (share(placed[i]) * shrink / StageFrame.figureHeightShare)
-            .clamp(LayoutLimits.minScale, LayoutLimits.maxScale),
-        facing: placed[i].figure.orientation.drawnLook,
-      ),
-  ];
 }
 
 /// A figure of a drawing's original setup, at its place on the stage: [x] is its centre and

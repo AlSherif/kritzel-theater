@@ -156,10 +156,10 @@ void main() {
               measuredJson: Value(encodeMeasuredLook(_look(ColourWord.blue))),
               measuredVersion: const Value(measuredVersion - 1),
               updatedAt: DateTime.utc(2026, 12, 10)));
-      final backdrop = await library.saveBackdrop(
-          base: PaperBase(const SolidLayoutFill(0xFFFFFFFF)), items: []);
-      await library.storeFlatImage(backdrop.id, _jpeg(3),
-          recipeOf: backdrop.updatedAt);
+      // A legacy saved backdrop's flat image (M2.5) is never measured.
+      await db.customInsert(
+          "INSERT INTO drawings (id, width_px, height_px, origin, source_id, created_at) "
+          "VALUES ('flat', 2048, 1152, 'backdrop_image', NULL, '2026-12-10T12:00:00.000Z')");
 
       final pending = await library.pendingMeasuring();
       expect([for (final p in pending) p.drawing], [a.id, b.id]);
