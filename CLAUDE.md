@@ -68,6 +68,10 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 - **Documentation:** after an increment is implemented, run `document-with-okf` as an impact check on the change and apply the targeted updates it finds.
 - **Reviews:** `architecture-review` for an in-depth architecture review; Claude Code's `/code-review` for the code.
 - **Commits and PRs:** commit messages and PR titles follow the Conventional Commits rules under "Workflow"; PR descriptions come from `pr-summary`.
+  Whenever a PR description mentions a file or plan, link it to that file in the PR's branch so a reviewer can open it
+  in one click (owner, 2026-12-11). Use the head-commit form `https://github.com/AlSherif/kritzel-theater/blob/<head-sha>/<path>`:
+  it shows the branch's version and keeps working after the branch is deleted on merge. Refresh the links when the body
+  is updated after a new push.
 
 ## Hard rules
 - **License AGPL-3.0.** SPDX header (`// SPDX-License-Identifier: AGPL-3.0-or-later`) in every source file.
