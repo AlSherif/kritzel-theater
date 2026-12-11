@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
@@ -15,11 +16,14 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/domain/actor_free.dart';
 import 'package:kritzel_theater/features/drawings/domain/flat_images.dart';
 import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
+import 'package:kritzel_theater/features/stories/data/drift_stage_set_library.dart';
+import 'package:kritzel_theater/features/stories/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/presentation/stories_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shared setup of the library tab tests (`figures_tab_test.dart`, `images_tab_test.dart`,
-/// `backdrops_tab_test.dart`): an in-memory library with fake renderer and remover, a pumped
-/// tab body inside a minimal Scaffold, and the waits and taps the tests use.
+/// `stage_sets_tab_test.dart`): in-memory drawing and stage set libraries with fake renderer and
+/// remover, a pumped tab body inside a minimal Scaffold, and the waits and taps the tests use.
 
 /// A 1×1 transparent PNG.
 final libraryTestPng = Uint8List.fromList(const [
@@ -72,6 +76,7 @@ class LibraryTabHarness {
 
   late Directory _root;
   late DriftDrawingLibrary library;
+  late DriftStageSetLibrary stageSets;
   late FakeRenderer renderer;
   late FakeRemover remover;
   late Drawing room, sheet;
@@ -96,8 +101,15 @@ class LibraryTabHarness {
         clock: () =>
             DateTime.utc(2026, 12, 10).add(Duration(minutes: harness._tick++)),
       );
+      harness.stageSets = DriftStageSetLibrary(
+        StoriesDatabase(NativeDatabase.memory()),
+        () async => Directory('${harness._root.path}/stories'),
+        clock: () =>
+            DateTime.utc(2026, 12, 10).add(Duration(minutes: harness._tick++)),
+      );
     });
     tearDown(() async {
+      await harness.stageSets.close();
       await harness.library.close();
       harness._root.deleteSync(recursive: true);
     });
@@ -155,6 +167,14 @@ class LibraryTabHarness {
     });
   }
 
+  /// The provider overrides of a pumped tab.
+  List<Override> get overrides => [
+        drawingLibraryProvider.overrideWithValue(library),
+        stageSetLibraryProvider.overrideWithValue(stageSets),
+        backdropRendererProvider.overrideWithValue(renderer),
+        actorRemoverProvider.overrideWithValue(remover),
+      ];
+
   /// Pumps [tab] (a tab body) inside a minimal Scaffold at [size].
   Future<void> pump(WidgetTester tester, Size size, Widget tab,
       {String? locale}) async {
@@ -163,9 +183,7 @@ class LibraryTabHarness {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
       overrides: [
-        drawingLibraryProvider.overrideWithValue(library),
-        backdropRendererProvider.overrideWithValue(renderer),
-        actorRemoverProvider.overrideWithValue(remover),
+        ...overrides,
       ],
       child: MaterialApp(
         locale: locale == null ? null : Locale(locale),
