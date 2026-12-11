@@ -198,7 +198,7 @@ class LibraryTabHarness {
   /// Lets real I/O (database, files) finish, then settles the UI.
   Future<void> settle(WidgetTester tester) async {
     // The editor's preview spinner turns until its painting (real I/O) is done.
-    final painting = find.byKey(const ValueKey('composerPainting'));
+    final painting = find.byKey(const ValueKey('stageSetSaving'));
     for (var i = 0;
         i < 10 || (i < 200 && painting.evaluate().isNotEmpty);
         i++) {
@@ -220,7 +220,7 @@ class LibraryTabHarness {
   /// Taps the editor's save and waits (real I/O: saving, rendering the flat image) until the
   /// editor has closed.
   Future<void> save(WidgetTester tester) async {
-    final finder = find.byKey(const ValueKey('composerSave'));
+    final finder = find.byKey(const ValueKey('stageSetSave'));
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
