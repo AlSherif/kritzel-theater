@@ -437,7 +437,7 @@ void main() {
       'family-on-meadow-sideways/middle person': background,
       'family-on-meadow-sideways/second smallest': background,
       'cat-by-tree-sideways/cat':
-          'the ground tap makes a two-seed split that cuts the paws worse than one tap',
+          'the ground tap\'s two-seed split still loses the tail and paws',
       'pencil-princesses-sideways/princess left': merged,
       'pencil-princesses-sideways/princess with star': merged,
       'pencil-princesses-sideways/child': merged,
