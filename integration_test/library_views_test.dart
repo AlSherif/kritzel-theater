@@ -19,10 +19,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
 
-/// The library's tags and views on a real device, in English and German: two drawings with
-/// figures (crayon demo art) are in the library; the fox gets a tag in its sheet, the owl the
-/// same tag from the suggestions, a saved backdrop a tag in its action sheet. The Figures tab
-/// switches to "by drawing" and "by tag", the Backdrops tab to "by tag". Screenshots
+/// The library's tabs, tags and views on a real device, in English and German: two drawings
+/// with figures (crayon demo art) are in the library; "Library" on the home opens it on
+/// Figures, and each of the five tabs is visited once. The fox gets a tag in its sheet, the
+/// owl the same tag from the suggestions, a saved backdrop a tag in its action sheet. The
+/// Figures tab switches to "by drawing" and "by tag", the Stage sets tab (saved backdrops for
+/// now) to "by tag". Screenshots `library-tabs-<locale>`, `library-tab-<tab>-<locale>`,
 /// `library-by-drawing-<locale>`, `library-by-tag-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -124,7 +126,16 @@ void main() {
         child: const KritzelTheaterApp(),
       ));
       await tester.pumpAndSettle();
-      await tapKey(tester, 'myDrawings');
+      await tapKey(tester, 'library');
+      // The library opens on Figures; each tab once (screenshots `library-tabs-<locale>` on
+      // Figures and `library-tab-<tab>-<locale>`).
+      expect(find.byType(FiguresTab), findsOneWidget);
+      await binding.takeScreenshot('library-tabs-$locale');
+      for (final tab in ['stories', 'stageSets', 'images', 'sounds']) {
+        await tapKey(tester, 'libraryTab-$tab');
+        await binding.takeScreenshot('library-tab-$tab-$locale');
+      }
+      expect(find.byKey(const ValueKey('soundsPlaceholder')), findsOneWidget);
       await tapKey(tester, 'libraryTab-figures');
 
       // The fox gets a tag in its sheet, the owl the same tag from the suggestions.
@@ -162,7 +173,7 @@ void main() {
       await binding.takeScreenshot('library-by-tag-$locale');
 
       // A saved backdrop gets a tag in its action sheet and shows under it.
-      await tapKey(tester, 'libraryTab-backdrops');
+      await tapKey(tester, 'libraryTab-stageSets');
       await tapKey(tester, 'backdrop-${meadow.id.value}');
       await tester.enterText(find.byKey(const ValueKey('tagAddField')), summer);
       await tapKey(tester, 'tagAddButton');

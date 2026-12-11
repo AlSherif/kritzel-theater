@@ -1,0 +1,239 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n/app_localizations.dart';
+import '../../../core/widgets/parent_gate.dart';
+import '../domain/background_plates.dart';
+import '../domain/drawing.dart';
+import '../domain/drawing_library.dart';
+import '../domain/figure.dart';
+import '../domain/metadata.dart';
+import '../domain/tags.dart';
+import 'drawings_providers.dart';
+import 'figure_sheet.dart';
+import 'figure_sprite.dart';
+import 'library_widgets.dart';
+import 'role_tiles.dart';
+
+typedef _Contents = ({
+  List<Drawing> drawings,
+  List<Figure> figures,
+  List<TagCount> tags,
+});
+
+/// The library's Figures tab (a body without a Scaffold; the app shell hosts it): every
+/// cut-out and background plate (plates first in their drawing), all together, by drawing or
+/// by tag. Tapping a figure opens its sheet (name, tags; no parent gate); deleting is behind
+/// the parent gate, and the automatic plate goes only with its drawing.
+class FiguresTab extends ConsumerWidget {
+  const FiguresTab({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Watched here, in build, and handed to the body.
+    final view = ref.watch(figuresViewProvider);
+    return LibraryLoader<_Contents>(
+      load: (library) async => (
+        drawings: await library.drawings(),
+        figures: platesFirst(await library.figures(withPlates: true)),
+        tags: await library.allTags(),
+      ),
+      builder: (context, contents) => _body(context, ref, view, contents),
+    );
+  }
+
+  Widget _body(BuildContext context, WidgetRef ref, LibraryView view,
+      _Contents contents) {
+    final l10n = AppLocalizations.of(context);
+    if (contents.figures.isEmpty) {
+      return libraryEmpty(
+          context, l10n.libraryNoFigures, const ValueKey('libraryNoFigures'));
+    }
+    Widget tile(Figure figure) => _figureTile(context, ref, figure, contents);
+    List<Widget> tiles(List<Figure> figures) => [
+          for (final figure in figures) tile(figure),
+        ];
+    final sections = switch (view) {
+      LibraryView.all => [
+          SliverPadding(
+            padding: const EdgeInsets.all(12),
+            sliver: SliverGrid.builder(
+              gridDelegate: libraryGrid,
+              itemCount: contents.figures.length,
+              itemBuilder: (context, index) => tile(contents.figures[index]),
+            ),
+          ),
+        ],
+      LibraryView.byDrawing => [
+          for (final (:key, :items) in groupByDrawing(
+              scannedDrawings(contents.drawings),
+              contents.figures,
+              (f) => _drawingOf(f, contents)))
+            ...librarySection(
+                'figureSection-${key?.id.value ?? 'other'}',
+                key == null
+                    ? libraryLabelHeader(
+                        context, Icons.help_outline, l10n.libraryOtherDrawing)
+                    : libraryDrawingHeader(context, key),
+                tiles(items),
+                libraryGrid),
+        ],
+      LibraryView.byTag => [
+          for (final (:key, :items)
+              in groupByTag(contents.figures, (f) => f.tags))
+            ...librarySection(
+                key == null ? 'figureSection-noTag' : 'figureSection-tag-$key',
+                libraryLabelHeader(
+                    context,
+                    key == null ? Icons.label_off : Icons.sell,
+                    key ?? l10n.libraryNoTag),
+                tiles(items),
+                libraryGrid),
+        ],
+    };
+    return CustomScrollView(
+      key: const ValueKey('libraryFigures'),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+          sliver: SliverToBoxAdapter(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: LibraryViewChooser(
+                  tab: 'figures', provider: figuresViewProvider),
+            ),
+          ),
+        ),
+        ...sections,
+      ],
+    );
+  }
+
+  /// The drawing a figure was cut out of, if it is listed.
+  Drawing? _drawingOf(Figure figure, _Contents contents) {
+    for (final d in contents.drawings) {
+      if (d.id == figure.drawing) return d;
+    }
+    return null;
+  }
+
+  Widget _figureTile(
+      BuildContext context, WidgetRef ref, Figure figure, _Contents contents) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      key: ValueKey('figure-${figure.id.value}'),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _figureSheet(context, ref, figure, contents),
+        child: Column(
+          children: [
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: FigureSprite(figure: figure.id),
+                    ),
+                  ),
+                  if (figure.isPlate)
+                    Positioned(
+                      left: 8,
+                      top: 8,
+                      child: Chip(
+                        key: ValueKey('plateBadge-${figure.id.value}'),
+                        avatar: const Icon(Icons.wallpaper, size: 18),
+                        label: Text(l10n.figureBackgroundBadge),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Row(
+              children: [
+                const SizedBox(width: 8),
+                Icon(figure.isPlate ? Icons.wallpaper : roleIcon(figure.role),
+                    size: 24),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                      figure.name ??
+                          (figure.isPlate
+                              ? l10n.figureBackgroundBadge
+                              : roleLabel(l10n, figure.role)),
+                      overflow: TextOverflow.ellipsis),
+                ),
+                // The automatic plate goes only with its drawing.
+                if (!figure.isAutomaticPlate)
+                  IconButton(
+                    key: ValueKey('deleteFigure-${figure.id.value}'),
+                    constraints:
+                        const BoxConstraints(minWidth: 48, minHeight: 48),
+                    tooltip: l10n.delete,
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => _delete(context, ref, figure),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _delete(
+      BuildContext context, WidgetRef ref, Figure figure) async {
+    final l10n = AppLocalizations.of(context);
+    // Read before waiting: the tab may be gone once the gate is passed.
+    final library = ref.read(drawingLibraryProvider);
+    final plates = ref.read(backgroundPlatesProvider);
+    if (await confirmByParent(context, action: l10n.deleteFigureQuestion)) {
+      await library.deleteFigure(figure.id);
+      // The automatic plate shows every cut-out painted out: one fewer now.
+      if (!figure.isPlate) {
+        unawaited(plates.refresh(figure.drawing).then((_) {}, onError: (_) {}));
+      }
+    }
+  }
+
+  /// The figure's sheet: name and tags (no parent gate: organising).
+  Future<void> _figureSheet(BuildContext context, WidgetRef ref, Figure figure,
+      _Contents contents) async {
+    final DrawingLibrary library = ref.read(drawingLibraryProvider);
+    // Read once, not at every rebuild of the sheet (the keyboard resizes it).
+    // A failed read only means no swatches.
+    final metadata = library
+        .figureMetadata(figure.id)
+        .then<FigureMetadata?>((m) => m, onError: (Object _) => null);
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => Padding(
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: SafeArea(
+          child: FigureSheet(
+            figure: figure,
+            suggestions: contents.tags,
+            onRename: (name) async {
+              try {
+                await library.updateFigure(figure.id, name: name);
+              } on ArgumentError {
+                // Deleted meanwhile: nothing to rename.
+              }
+            },
+            onTags: (tags) async =>
+                (await library.setFigureTags(figure.id, tags)).tags,
+            metadata: metadata,
+          ),
+        ),
+      ),
+    );
+  }
+}
