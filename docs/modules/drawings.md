@@ -318,8 +318,9 @@ real photos (`test/fixtures/drawings/real/`, ground truth in `expected.json`, pl
 long side (full-frame sheets 4 % with the inset), *ideal* (a candidate with box IoU ≥ 0.7 holding no other actor's
 seed) reported per photo, *acceptable* (after seed taps, a part with box IoU ≥ 0.6 holding only its own seed) asserted
 for every actor except the known gaps listed with their numbers in the photos' README, measured with one tap per actor
-(A) and with an extra tap on each background element merged with an actor (B). At the time of writing: ideal 1/18,
-acceptable A 5/18, B 6/18. Colour and
+(A) and with an extra tap on each background element merged with an actor (B). With the boxes widened to the whole
+figures (owner, 2026-12-11): ideal 2/18, acceptable A 3/18, B 7/18 (with the earlier, too tight boxes 1/18, 5/18,
+6/18). Colour and
 stroke-width cues were measured and left out (they raised no count).
 **Time bound:** a 2048 px drawing should segment in under 3 s on the CI simulators and emulators; the integration
 test fails above 10 s and reports the measured time.
