@@ -591,12 +591,12 @@ class StageSetTagsCompanion extends UpdateCompanion<StageSetTagRow> {
   }
 }
 
-class $StageSetFlatsTable extends StageSetFlats
-    with TableInfo<$StageSetFlatsTable, StageSetFlatRow> {
+class $StageSetFlatEntriesTable extends StageSetFlatEntries
+    with TableInfo<$StageSetFlatEntriesTable, StageSetFlatRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $StageSetFlatsTable(this.attachedDatabase, [this._alias]);
+  $StageSetFlatEntriesTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -701,8 +701,8 @@ class $StageSetFlatsTable extends StageSetFlats
   }
 
   @override
-  $StageSetFlatsTable createAlias(String alias) {
-    return $StageSetFlatsTable(attachedDatabase, alias);
+  $StageSetFlatEntriesTable createAlias(String alias) {
+    return $StageSetFlatEntriesTable(attachedDatabase, alias);
   }
 }
 
@@ -729,8 +729,8 @@ class StageSetFlatRow extends DataClass implements Insertable<StageSetFlatRow> {
     return map;
   }
 
-  StageSetFlatsCompanion toCompanion(bool nullToAbsent) {
-    return StageSetFlatsCompanion(
+  StageSetFlatEntriesCompanion toCompanion(bool nullToAbsent) {
+    return StageSetFlatEntriesCompanion(
       id: Value(id),
       stageSetId: Value(stageSetId),
       screenId: Value(screenId),
@@ -775,7 +775,7 @@ class StageSetFlatRow extends DataClass implements Insertable<StageSetFlatRow> {
         slot: slot ?? this.slot,
         recipeJson: recipeJson ?? this.recipeJson,
       );
-  StageSetFlatRow copyWithCompanion(StageSetFlatsCompanion data) {
+  StageSetFlatRow copyWithCompanion(StageSetFlatEntriesCompanion data) {
     return StageSetFlatRow(
       id: data.id.present ? data.id.value : this.id,
       stageSetId:
@@ -812,14 +812,14 @@ class StageSetFlatRow extends DataClass implements Insertable<StageSetFlatRow> {
           other.recipeJson == this.recipeJson);
 }
 
-class StageSetFlatsCompanion extends UpdateCompanion<StageSetFlatRow> {
+class StageSetFlatEntriesCompanion extends UpdateCompanion<StageSetFlatRow> {
   final Value<String> id;
   final Value<String> stageSetId;
   final Value<String> screenId;
   final Value<String> slot;
   final Value<String> recipeJson;
   final Value<int> rowid;
-  const StageSetFlatsCompanion({
+  const StageSetFlatEntriesCompanion({
     this.id = const Value.absent(),
     this.stageSetId = const Value.absent(),
     this.screenId = const Value.absent(),
@@ -827,7 +827,7 @@ class StageSetFlatsCompanion extends UpdateCompanion<StageSetFlatRow> {
     this.recipeJson = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  StageSetFlatsCompanion.insert({
+  StageSetFlatEntriesCompanion.insert({
     required String id,
     required String stageSetId,
     required String screenId,
@@ -857,14 +857,14 @@ class StageSetFlatsCompanion extends UpdateCompanion<StageSetFlatRow> {
     });
   }
 
-  StageSetFlatsCompanion copyWith(
+  StageSetFlatEntriesCompanion copyWith(
       {Value<String>? id,
       Value<String>? stageSetId,
       Value<String>? screenId,
       Value<String>? slot,
       Value<String>? recipeJson,
       Value<int>? rowid}) {
-    return StageSetFlatsCompanion(
+    return StageSetFlatEntriesCompanion(
       id: id ?? this.id,
       stageSetId: stageSetId ?? this.stageSetId,
       screenId: screenId ?? this.screenId,
@@ -900,7 +900,7 @@ class StageSetFlatsCompanion extends UpdateCompanion<StageSetFlatRow> {
 
   @override
   String toString() {
-    return (StringBuffer('StageSetFlatsCompanion(')
+    return (StringBuffer('StageSetFlatEntriesCompanion(')
           ..write('id: $id, ')
           ..write('stageSetId: $stageSetId, ')
           ..write('screenId: $screenId, ')
@@ -917,13 +917,14 @@ abstract class _$StoriesDatabase extends GeneratedDatabase {
   $StoriesDatabaseManager get managers => $StoriesDatabaseManager(this);
   late final $StageSetsTable stageSets = $StageSetsTable(this);
   late final $StageSetTagsTable stageSetTags = $StageSetTagsTable(this);
-  late final $StageSetFlatsTable stageSetFlats = $StageSetFlatsTable(this);
+  late final $StageSetFlatEntriesTable stageSetFlatEntries =
+      $StageSetFlatEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [stageSets, stageSetTags, stageSetFlats];
+      [stageSets, stageSetTags, stageSetFlatEntries];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
         [
@@ -987,16 +988,18 @@ final class $$StageSetsTableReferences
         manager.$state.copyWith(prefetchedData: cache));
   }
 
-  static MultiTypedResultKey<$StageSetFlatsTable, List<StageSetFlatRow>>
-      _stageSetFlatsRefsTable(_$StoriesDatabase db) =>
-          MultiTypedResultKey.fromTable(db.stageSetFlats,
+  static MultiTypedResultKey<$StageSetFlatEntriesTable, List<StageSetFlatRow>>
+      _stageSetFlatEntriesRefsTable(_$StoriesDatabase db) =>
+          MultiTypedResultKey.fromTable(db.stageSetFlatEntries,
               aliasName: 'stage_sets__id__stage_set_flats__stage_set_id');
 
-  $$StageSetFlatsTableProcessedTableManager get stageSetFlatsRefs {
-    final manager = $$StageSetFlatsTableTableManager($_db, $_db.stageSetFlats)
+  $$StageSetFlatEntriesTableProcessedTableManager get stageSetFlatEntriesRefs {
+    final manager = $$StageSetFlatEntriesTableTableManager(
+            $_db, $_db.stageSetFlatEntries)
         .filter((f) => f.stageSetId.id.sqlEquals($_itemColumn<String>('id')!));
 
-    final cache = $_typedResult.readTableOrNull(_stageSetFlatsRefsTable($_db));
+    final cache =
+        $_typedResult.readTableOrNull(_stageSetFlatEntriesRefsTable($_db));
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
@@ -1054,19 +1057,19 @@ class $$StageSetsTableFilterComposer
     return f(composer);
   }
 
-  Expression<bool> stageSetFlatsRefs(
-      Expression<bool> Function($$StageSetFlatsTableFilterComposer f) f) {
-    final $$StageSetFlatsTableFilterComposer composer = $composerBuilder(
+  Expression<bool> stageSetFlatEntriesRefs(
+      Expression<bool> Function($$StageSetFlatEntriesTableFilterComposer f) f) {
+    final $$StageSetFlatEntriesTableFilterComposer composer = $composerBuilder(
         composer: this,
         getCurrentColumn: (t) => t.id,
-        referencedTable: $db.stageSetFlats,
+        referencedTable: $db.stageSetFlatEntries,
         getReferencedColumn: (t) => t.stageSetId,
         builder: (joinBuilder,
                 {$addJoinBuilderToRootComposer,
                 $removeJoinBuilderFromRootComposer}) =>
-            $$StageSetFlatsTableFilterComposer(
+            $$StageSetFlatEntriesTableFilterComposer(
               $db: $db,
-              $table: $db.stageSetFlats,
+              $table: $db.stageSetFlatEntries,
               $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
               joinBuilder: joinBuilder,
               $removeJoinBuilderFromRootComposer:
@@ -1159,24 +1162,26 @@ class $$StageSetsTableAnnotationComposer
     return f(composer);
   }
 
-  Expression<T> stageSetFlatsRefs<T extends Object>(
-      Expression<T> Function($$StageSetFlatsTableAnnotationComposer a) f) {
-    final $$StageSetFlatsTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.stageSetFlats,
-        getReferencedColumn: (t) => t.stageSetId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$StageSetFlatsTableAnnotationComposer(
-              $db: $db,
-              $table: $db.stageSetFlats,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+  Expression<T> stageSetFlatEntriesRefs<T extends Object>(
+      Expression<T> Function($$StageSetFlatEntriesTableAnnotationComposer a)
+          f) {
+    final $$StageSetFlatEntriesTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.stageSetFlatEntries,
+            getReferencedColumn: (t) => t.stageSetId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$StageSetFlatEntriesTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.stageSetFlatEntries,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
     return f(composer);
   }
 }
@@ -1192,7 +1197,8 @@ class $$StageSetsTableTableManager extends RootTableManager<
     $$StageSetsTableUpdateCompanionBuilder,
     (StageSetRow, $$StageSetsTableReferences),
     StageSetRow,
-    PrefetchHooks Function({bool stageSetTagsRefs, bool stageSetFlatsRefs})> {
+    PrefetchHooks Function(
+        {bool stageSetTagsRefs, bool stageSetFlatEntriesRefs})> {
   $$StageSetsTableTableManager(_$StoriesDatabase db, $StageSetsTable table)
       : super(TableManagerState(
           db: db,
@@ -1250,12 +1256,12 @@ class $$StageSetsTableTableManager extends RootTableManager<
                   ))
               .toList(),
           prefetchHooksCallback: (
-              {stageSetTagsRefs = false, stageSetFlatsRefs = false}) {
+              {stageSetTagsRefs = false, stageSetFlatEntriesRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
                 if (stageSetTagsRefs) db.stageSetTags,
-                if (stageSetFlatsRefs) db.stageSetFlats
+                if (stageSetFlatEntriesRefs) db.stageSetFlatEntries
               ],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
@@ -1275,18 +1281,18 @@ class $$StageSetsTableTableManager extends RootTableManager<
                         currentColumn: 'id',
                         referencedColumn: 'stage_set_id',
                         typedResults: items),
-                  if (stageSetFlatsRefs)
+                  if (stageSetFlatEntriesRefs)
                     await $_getPrefetchedDataByColumns<
                             StageSetRow,
                             $StageSetsTable,
                             StageSetFlatRow,
-                            $StageSetFlatsTable>(
+                            $StageSetFlatEntriesTable>(
                         currentTable: table,
                         referencedTable: $$StageSetsTableReferences
-                            ._stageSetFlatsRefsTable(db),
+                            ._stageSetFlatEntriesRefsTable(db),
                         managerFromTypedResult: (p0) =>
                             $$StageSetsTableReferences(db, table, p0)
-                                .stageSetFlatsRefs,
+                                .stageSetFlatEntriesRefs,
                         currentColumn: 'id',
                         referencedColumn: 'stage_set_id',
                         typedResults: items)
@@ -1308,7 +1314,8 @@ typedef $$StageSetsTableProcessedTableManager = ProcessedTableManager<
     $$StageSetsTableUpdateCompanionBuilder,
     (StageSetRow, $$StageSetsTableReferences),
     StageSetRow,
-    PrefetchHooks Function({bool stageSetTagsRefs, bool stageSetFlatsRefs})>;
+    PrefetchHooks Function(
+        {bool stageSetTagsRefs, bool stageSetFlatEntriesRefs})>;
 typedef $$StageSetTagsTableCreateCompanionBuilder = StageSetTagsCompanion
     Function({
   required String stageSetId,
@@ -1539,8 +1546,8 @@ typedef $$StageSetTagsTableProcessedTableManager = ProcessedTableManager<
     (StageSetTagRow, $$StageSetTagsTableReferences),
     StageSetTagRow,
     PrefetchHooks Function({bool stageSetId})>;
-typedef $$StageSetFlatsTableCreateCompanionBuilder = StageSetFlatsCompanion
-    Function({
+typedef $$StageSetFlatEntriesTableCreateCompanionBuilder
+    = StageSetFlatEntriesCompanion Function({
   required String id,
   required String stageSetId,
   required String screenId,
@@ -1548,8 +1555,8 @@ typedef $$StageSetFlatsTableCreateCompanionBuilder = StageSetFlatsCompanion
   required String recipeJson,
   Value<int> rowid,
 });
-typedef $$StageSetFlatsTableUpdateCompanionBuilder = StageSetFlatsCompanion
-    Function({
+typedef $$StageSetFlatEntriesTableUpdateCompanionBuilder
+    = StageSetFlatEntriesCompanion Function({
   Value<String> id,
   Value<String> stageSetId,
   Value<String> screenId,
@@ -1558,9 +1565,9 @@ typedef $$StageSetFlatsTableUpdateCompanionBuilder = StageSetFlatsCompanion
   Value<int> rowid,
 });
 
-final class $$StageSetFlatsTableReferences extends BaseReferences<
-    _$StoriesDatabase, $StageSetFlatsTable, StageSetFlatRow> {
-  $$StageSetFlatsTableReferences(
+final class $$StageSetFlatEntriesTableReferences extends BaseReferences<
+    _$StoriesDatabase, $StageSetFlatEntriesTable, StageSetFlatRow> {
+  $$StageSetFlatEntriesTableReferences(
       super.$_db, super.$_table, super.$_typedResult);
 
   static $StageSetsTable _stageSetIdTable(_$StoriesDatabase db) =>
@@ -1578,9 +1585,9 @@ final class $$StageSetFlatsTableReferences extends BaseReferences<
   }
 }
 
-class $$StageSetFlatsTableFilterComposer
-    extends Composer<_$StoriesDatabase, $StageSetFlatsTable> {
-  $$StageSetFlatsTableFilterComposer({
+class $$StageSetFlatEntriesTableFilterComposer
+    extends Composer<_$StoriesDatabase, $StageSetFlatEntriesTable> {
+  $$StageSetFlatEntriesTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -1620,9 +1627,9 @@ class $$StageSetFlatsTableFilterComposer
   }
 }
 
-class $$StageSetFlatsTableOrderingComposer
-    extends Composer<_$StoriesDatabase, $StageSetFlatsTable> {
-  $$StageSetFlatsTableOrderingComposer({
+class $$StageSetFlatEntriesTableOrderingComposer
+    extends Composer<_$StoriesDatabase, $StageSetFlatEntriesTable> {
+  $$StageSetFlatEntriesTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -1662,9 +1669,9 @@ class $$StageSetFlatsTableOrderingComposer
   }
 }
 
-class $$StageSetFlatsTableAnnotationComposer
-    extends Composer<_$StoriesDatabase, $StageSetFlatsTable> {
-  $$StageSetFlatsTableAnnotationComposer({
+class $$StageSetFlatEntriesTableAnnotationComposer
+    extends Composer<_$StoriesDatabase, $StageSetFlatEntriesTable> {
+  $$StageSetFlatEntriesTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -1704,29 +1711,31 @@ class $$StageSetFlatsTableAnnotationComposer
   }
 }
 
-class $$StageSetFlatsTableTableManager extends RootTableManager<
+class $$StageSetFlatEntriesTableTableManager extends RootTableManager<
     _$StoriesDatabase,
-    $StageSetFlatsTable,
+    $StageSetFlatEntriesTable,
     StageSetFlatRow,
-    $$StageSetFlatsTableFilterComposer,
-    $$StageSetFlatsTableOrderingComposer,
-    $$StageSetFlatsTableAnnotationComposer,
-    $$StageSetFlatsTableCreateCompanionBuilder,
-    $$StageSetFlatsTableUpdateCompanionBuilder,
-    (StageSetFlatRow, $$StageSetFlatsTableReferences),
+    $$StageSetFlatEntriesTableFilterComposer,
+    $$StageSetFlatEntriesTableOrderingComposer,
+    $$StageSetFlatEntriesTableAnnotationComposer,
+    $$StageSetFlatEntriesTableCreateCompanionBuilder,
+    $$StageSetFlatEntriesTableUpdateCompanionBuilder,
+    (StageSetFlatRow, $$StageSetFlatEntriesTableReferences),
     StageSetFlatRow,
     PrefetchHooks Function({bool stageSetId})> {
-  $$StageSetFlatsTableTableManager(
-      _$StoriesDatabase db, $StageSetFlatsTable table)
+  $$StageSetFlatEntriesTableTableManager(
+      _$StoriesDatabase db, $StageSetFlatEntriesTable table)
       : super(TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$StageSetFlatsTableFilterComposer($db: db, $table: table),
+              $$StageSetFlatEntriesTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$StageSetFlatsTableOrderingComposer($db: db, $table: table),
+              $$StageSetFlatEntriesTableOrderingComposer(
+                  $db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$StageSetFlatsTableAnnotationComposer($db: db, $table: table),
+              $$StageSetFlatEntriesTableAnnotationComposer(
+                  $db: db, $table: table),
           updateCompanionCallback: ({
             Value<String> id = const Value.absent(),
             Value<String> stageSetId = const Value.absent(),
@@ -1735,7 +1744,7 @@ class $$StageSetFlatsTableTableManager extends RootTableManager<
             Value<String> recipeJson = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
-              StageSetFlatsCompanion(
+              StageSetFlatEntriesCompanion(
             id: id,
             stageSetId: stageSetId,
             screenId: screenId,
@@ -1751,7 +1760,7 @@ class $$StageSetFlatsTableTableManager extends RootTableManager<
             required String recipeJson,
             Value<int> rowid = const Value.absent(),
           }) =>
-              StageSetFlatsCompanion.insert(
+              StageSetFlatEntriesCompanion.insert(
             id: id,
             stageSetId: stageSetId,
             screenId: screenId,
@@ -1761,8 +1770,9 @@ class $$StageSetFlatsTableTableManager extends RootTableManager<
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (
-                    e.readTable<$StageSetFlatsTable, StageSetFlatRow>(table),
-                    $$StageSetFlatsTableReferences(db, table, e)
+                    e.readTable<$StageSetFlatEntriesTable, StageSetFlatRow>(
+                        table),
+                    $$StageSetFlatEntriesTableReferences(db, table, e)
                   ))
               .toList(),
           prefetchHooksCallback: ({stageSetId = false}) {
@@ -1786,10 +1796,11 @@ class $$StageSetFlatsTableTableManager extends RootTableManager<
                   state = state.withJoin(
                     currentTable: table,
                     currentColumn: table.stageSetId,
-                    referencedTable:
-                        $$StageSetFlatsTableReferences._stageSetIdTable(db),
-                    referencedColumn:
-                        $$StageSetFlatsTableReferences._stageSetIdTable(db).id,
+                    referencedTable: $$StageSetFlatEntriesTableReferences
+                        ._stageSetIdTable(db),
+                    referencedColumn: $$StageSetFlatEntriesTableReferences
+                        ._stageSetIdTable(db)
+                        .id,
                   ) as T;
                 }
 
@@ -1803,16 +1814,16 @@ class $$StageSetFlatsTableTableManager extends RootTableManager<
         ));
 }
 
-typedef $$StageSetFlatsTableProcessedTableManager = ProcessedTableManager<
+typedef $$StageSetFlatEntriesTableProcessedTableManager = ProcessedTableManager<
     _$StoriesDatabase,
-    $StageSetFlatsTable,
+    $StageSetFlatEntriesTable,
     StageSetFlatRow,
-    $$StageSetFlatsTableFilterComposer,
-    $$StageSetFlatsTableOrderingComposer,
-    $$StageSetFlatsTableAnnotationComposer,
-    $$StageSetFlatsTableCreateCompanionBuilder,
-    $$StageSetFlatsTableUpdateCompanionBuilder,
-    (StageSetFlatRow, $$StageSetFlatsTableReferences),
+    $$StageSetFlatEntriesTableFilterComposer,
+    $$StageSetFlatEntriesTableOrderingComposer,
+    $$StageSetFlatEntriesTableAnnotationComposer,
+    $$StageSetFlatEntriesTableCreateCompanionBuilder,
+    $$StageSetFlatEntriesTableUpdateCompanionBuilder,
+    (StageSetFlatRow, $$StageSetFlatEntriesTableReferences),
     StageSetFlatRow,
     PrefetchHooks Function({bool stageSetId})>;
 
@@ -1823,6 +1834,6 @@ class $StoriesDatabaseManager {
       $$StageSetsTableTableManager(_db, _db.stageSets);
   $$StageSetTagsTableTableManager get stageSetTags =>
       $$StageSetTagsTableTableManager(_db, _db.stageSetTags);
-  $$StageSetFlatsTableTableManager get stageSetFlats =>
-      $$StageSetFlatsTableTableManager(_db, _db.stageSetFlats);
+  $$StageSetFlatEntriesTableTableManager get stageSetFlatEntries =>
+      $$StageSetFlatEntriesTableTableManager(_db, _db.stageSetFlatEntries);
 }

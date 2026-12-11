@@ -15,6 +15,7 @@ export 'domain/background_plates.dart'
 export 'domain/drawing.dart'
     show BackdropImage, Drawing, DrawingOrigin, Scanned, WithoutActors;
 export 'domain/drawing_library.dart' show DrawingLibrary;
+export 'domain/flat_images.dart' show FlatImageItem, FlatImages;
 export 'domain/figure.dart'
     show
         Figure,
@@ -74,6 +75,7 @@ export 'presentation/drawings_providers.dart'
         backdropFlatsProvider,
         backgroundPlatesProvider,
         drawingLibraryProvider,
+        flatImagesProvider,
         paperScannerProvider,
         photoSourceProvider,
         segmenterProvider;

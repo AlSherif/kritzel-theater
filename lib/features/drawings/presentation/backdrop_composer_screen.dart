@@ -13,6 +13,7 @@ import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
 import '../domain/figure_orientation.dart';
 import '../domain/ids.dart';
+import '../domain/flat_images.dart';
 import '../domain/saved_backdrop.dart';
 import '../domain/scenery_layout.dart';
 import '../domain/stage_layout.dart';

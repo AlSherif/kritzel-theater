@@ -4,7 +4,7 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
 import '../domain/stage_preview.dart';
-import 'library_theater_images.dart';
+import 'stage_theater_images.dart';
 
 /// A backdrop picked in the library, resolved for the show: the scene backdrop plus the
 /// figures that start in place (an original setup's suggested actors and props).
