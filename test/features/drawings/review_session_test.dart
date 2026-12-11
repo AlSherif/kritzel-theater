@@ -519,6 +519,53 @@ void main() {
     });
   });
 
+  group('cut more', () {
+    test('copyIn adds a new, unlinked figure with the reference\'s mask', () {
+      final reference = ReviewFigure(
+        key: 0,
+        savedId: const FigureId('fox'),
+        mask: rect(w, h, 10, 10, 40, 60),
+        role: SuggestedRole.prop,
+        name: 'Fox',
+        orientation: FigureOrientation.top(90),
+      );
+      final session = ReviewSession([fig(5, rect(w, h, 60, 10, 90, 60))]);
+      expect(session.copyIn(reference), isNull);
+      final copy = session.figures.last;
+      expect(copy.key, isNot(5));
+      expect(copy.savedId, isNull);
+      expect(copy.mask.samePixels(reference.mask), isTrue);
+      expect(copy.role, SuggestedRole.prop);
+      expect(copy.name, 'Fox');
+      expect(copy.orientation, FigureOrientation.top(90));
+      expect(session.selected, {copy.key});
+      expect(session.isDirty, isTrue);
+      // The copy merges with other parts; the reference stays as it was.
+      session.toggle(5);
+      expect(session.merge(), isNull);
+      expect(session.figures, hasLength(1));
+      expect(reference.mask.area, 30 * 50);
+      expect(reference.savedId, const FigureId('fox'));
+      session.undo();
+      session.undo();
+      expect(session.figures, hasLength(1));
+      expect(session.figures.single.key, 5);
+      expect(session.copyIn(fig(9, Mask.empty(w, h))), ReviewMiss.noChange);
+    });
+
+    test('withoutExisting drops fresh figures matching an existing one', () {
+      final existing = [fig(0, rect(w, h, 10, 10, 40, 60))];
+      final fresh = [
+        fig(10, rect(w, h, 11, 11, 40, 60)), // IoU ≈ 0.95
+        fig(11, rect(w, h, 10, 10, 40, 35)), // IoU 0.5: a part, kept
+        fig(12, rect(w, h, 60, 10, 90, 60)),
+      ];
+      expect(
+          [for (final f in withoutExisting(fresh, existing)) f.key], [11, 12]);
+      expect(withoutExisting(fresh, const []), hasLength(3));
+    });
+  });
+
   group('carryOver', () {
     test('fresh figures take the id and role of the figure they match', () {
       final saved = ReviewFigure(
