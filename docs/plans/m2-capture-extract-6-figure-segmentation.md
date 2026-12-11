@@ -1,20 +1,22 @@
 ---
 type: Plan
-title: "Figure segmentation: cut-out candidates with OpenCV, splitting touching figures"
+title: "M2 · Capture & extract · 6/8 · Figure segmentation: cut-out candidates with OpenCV, splitting touching figures"
 description: A Segmenter port in drawings with an on-device OpenCV implementation that finds figure candidates in a cropped drawing, splits touching or overlapping figures with distance transform and watershed, and produces sprites and masks; tested against synthetic drawings with known masks.
 tags: [plan, drawings, opencv, segmentation, m2]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T09:30:00Z }
 contract_version: 3
 plan_id: figure-segmentation
+milestone: M2
+batch: "Capture & extract"
 revision: 1
 mode: detailed
 baseline: 7e5240ef0f160863b9920721ce1540038281b53c
 ---
-# Figure segmentation: cut-out candidates with OpenCV, splitting touching figures
+# M2 · Capture & extract · 6/8 · Figure segmentation: cut-out candidates with OpenCV, splitting touching figures
 
 Ticket: none. TASKS.md, M2: "CV segmentation (opencv_dart) → transparent sprites + bounding boxes", "Split touching or
 overlapping figures automatically (distance transform + watershed)", "Segmentation tests on `test/fixtures/drawings/`".
-Batch plan 4 of 6 (after [drawing-capture](drawing-capture.md)). Mode **detailed**: the core image pipeline, its
+Batch plan 4 of 6 (after [drawing-capture](m2-capture-extract-4-drawing-capture.md)). Mode **detailed**: the core image pipeline, its
 quality bar and its test method; the review (next plan) builds on its output.
 
 ## Outcome and scope

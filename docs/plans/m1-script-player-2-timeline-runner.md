@@ -1,20 +1,22 @@
 ---
 type: Plan
-title: "Timeline runner synced to text-to-speech in theater"
+title: "M1 · Script + player · 2/4 · Timeline runner synced to text-to-speech in theater"
 description: Pure timeline runner in theater/domain that plays a ValidScript through a StagePort and a VoiceSource port (next step only after the line is spoken), plus the flutter_tts voice adapter in theater/data.
 tags: [plan, theater, timeline-runner, tts, m1]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T16:00:00Z }
 contract_version: 3
 plan_id: timeline-runner
+milestone: M1
+batch: "Script + player"
 revision: 1
 mode: detailed
 baseline: d031f1eb43c75aca689cad48609377511d67b181
 ---
-# Timeline runner synced to text-to-speech in theater
+# M1 · Script + player · 2/4 · Timeline runner synced to text-to-speech in theater
 
 Ticket: none (the project uses no ticket system). TASKS.md, M1: "Timeline runner synced to `flutter_tts` (unit tests
 with a fake TTS)". Batch plan 2 of 4 (owner-approved batch "rest of M1", 2026-12-08; after
-[platform-ci](platform-ci.md), then [flame-player](flame-player.md), then [player-scenery](player-scenery.md)); the
+[platform-ci](m1-script-player-1-platform-ci.md), then [flame-player](m1-script-player-3-flame-player.md), then [player-scenery](m1-script-player-4-player-scenery.md)); the
 platform workflow from platform-ci is on `main` when this starts (baseline is then that `main`). Executed under the CLAUDE.md
 "Batch pipeline" rule. Mode **detailed**: it adds a dependency, defines the ports the Flame stage (flame-player) implements,
 and fixes the playing semantics every later player feature builds on.
@@ -173,7 +175,7 @@ the level-1 diagram is unchanged. This sequence is copied without markings into 
 
 ### T5 — Delivery (batch pipeline)
 - Branch `feat/timeline-runner` from current `main` (the plan files and CLAUDE.md rules were committed by
-  [platform-ci](platform-ci.md)).
+  [platform-ci](m1-script-player-1-platform-ci.md)).
 - Commits (Conventional Commits, attribution as the session requires): `build(deps): add flutter_tts`,
   `feat(theater): add timeline runner with stage and voice ports` (domain, data adapter, manifest, unit and
   integration tests),
@@ -199,7 +201,7 @@ scripts/check_licenses.sh                                  # passes
 ```
 On GitHub: `ci.yml` and `platform.yml` green on the PR (the iOS and Android builds now include the `flutter_tts`
 plugin; `voice_test.dart` runs on all four devices). Deferred, manual (owner): hearing the voice on a real device
-happens with the sample show ([flame-player](flame-player.md)).
+happens with the sample show ([flame-player](m1-script-player-3-flame-player.md)).
 
 ## Authority
 Edits to the paths in T1–T4 and adjacent tests under `test/features/theater/`; the checks above and their ordinary

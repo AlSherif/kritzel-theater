@@ -7,7 +7,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T15:00:00Z }
 ---
 
 # ADR-0006: Story storage format: explicit fields, structural decoding, rules at save and play
-Status: accepted (approved by the owner with the plan [story-storage-format](../../plans/story-storage-format.md),
+Status: accepted (approved by the owner with the plan [story-storage-format](../../plans/m1-single-story-storage-format.md),
 2026-12-08). Refines [ADR-0003](0003-story-model-first.md).
 
 ## Context

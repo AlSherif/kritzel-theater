@@ -1,19 +1,21 @@
 ---
 type: Plan
-title: "Drawing library: drift store, files and public API of drawings"
+title: "M2 · Capture & extract · 2/8 · Drawing library: drift store, files and public API of drawings"
 description: The drawings module gets its domain model (drawings, figures with kind, name, can-speak and facing, scenery layouts), its own drift database and file folder, Riverpod wiring and the public API other modules use.
 tags: [plan, drawings, drift, riverpod, data, m2]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T09:30:00Z }
 contract_version: 3
 plan_id: drawing-library
+milestone: M2
+batch: "Capture & extract"
 revision: 1
 mode: detailed
 baseline: 7e5240ef0f160863b9920721ce1540038281b53c
 ---
-# Drawing library: drift store, files and public API of drawings
+# M2 · Capture & extract · 2/8 · Drawing library: drift store, files and public API of drawings
 
 Ticket: none. TASKS.md, M2: "Save sprites to library (drift)" (the store part), "Several drawings per session: … the
-library keeps the elements of all of them". Batch plan 2 of 6 (after [demo-drawings](demo-drawings.md); baseline is
+library keeps the elements of all of them". Batch plan 2 of 6 (after [demo-drawings](m2-capture-extract-1-demo-drawings.md); baseline is
 then that `main`). Executed under the CLAUDE.md "Batch pipeline". Mode **detailed**: the first persisted data of the
 app (a schema with migrations), the first Riverpod wiring, and the public API that capture, review, backdrops and
 `stories` build on.

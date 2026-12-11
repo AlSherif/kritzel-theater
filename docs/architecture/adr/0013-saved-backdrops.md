@@ -8,7 +8,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T18:00:00Z }
 
 # ADR-0013: A saved backdrop is a recipe plus a flattened image, owned by drawings
 Status: **accepted** by the owner on 2026-12-10 with the approval of the M2.5 batch (plan
-[saved-backdrops](../../plans/saved-backdrops.md)); owner request 2026-12-09 (FIRST_DRAFT.md, "Owner feedback after
+[saved-backdrops](../../plans/m2.5-figure-model-library-6-saved-backdrops.md)); owner request 2026-12-09 (FIRST_DRAFT.md, "Owner feedback after
 the M2 batch", item 3).
 
 ## Context

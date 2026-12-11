@@ -18,7 +18,7 @@ Background: [FIRST_DRAFT.md](../../FIRST_DRAFT.md) "Voice quality (owner feedbac
 and audio snippets"; [ADR-0009](../architecture/adr/0009-on-device-voices-only.md) (on-device voices only),
 [ADR-0007](../architecture/adr/0007-theater-stage.md) (runner/port split),
 [ADR-0005](../architecture/adr/0005-ai-behind-adapters.md) (only `ai_access` sends data off the device);
-stage 1: plan [voice-quality](../plans/voice-quality.md).
+stage 1: plan [voice-quality](../plans/m2-capture-extract-5-voice-quality.md).
 
 ## Result in short
 - **The runtime is fine:** `sherpa_onnx` 2.0.4 (Apache-2.0) with ONNX Runtime (MIT) is on the allowlist, fast

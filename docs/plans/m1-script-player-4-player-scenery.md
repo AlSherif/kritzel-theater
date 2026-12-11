@@ -1,20 +1,22 @@
 ---
 type: Plan
-title: "Player scenery: backdrops, scene transitions and scrolling travel"
+title: "M1 · Script + player · 4/4 · Player scenery: backdrops, scene transitions and scrolling travel"
 description: The theater stage renders image and canvas backdrops, performs cut, fade, curtain and pan transitions (with carry-over of shared roles) and the scrolling travel, as specified by the story_script model.
 tags: [plan, theater, flame, backdrops, transitions, travel, m1]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T16:00:00Z }
 contract_version: 3
 plan_id: player-scenery
+milestone: M1
+batch: "Script + player"
 revision: 1
 mode: detailed
 baseline: d031f1eb43c75aca689cad48609377511d67b181
 ---
-# Player scenery: backdrops, scene transitions and scrolling travel
+# M1 · Script + player · 4/4 · Player scenery: backdrops, scene transitions and scrolling travel
 
 Ticket: none. TASKS.md, M1: "Player: backdrops (image, canvas with items), scene transitions (cut, fade, curtain, pan
-with carry-over), scrolling travel". Batch plan 4 of 4; **builds on [platform-ci](platform-ci.md),
-[timeline-runner](timeline-runner.md) and [flame-player](flame-player.md)** (all merged before this starts; baseline is
+with carry-over), scrolling travel". Batch plan 4 of 4; **builds on [platform-ci](m1-script-player-1-platform-ci.md),
+[timeline-runner](m1-script-player-2-timeline-runner.md) and [flame-player](m1-script-player-3-flame-player.md)** (all merged before this starts; baseline is
 then that `main`). Executed under the
 CLAUDE.md "Batch pipeline" rule. Mode **detailed**: the visual semantics of transitions and travel are defined by the
 script model and must match it exactly; pan carry-over has tricky state.

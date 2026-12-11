@@ -1,16 +1,18 @@
 ---
 type: Plan
-title: "Theater hardening: per-scene image memory, a public test probe, the iOS launch hang"
+title: "M2 · Capture & extract · 3/8 · Theater hardening: per-scene image memory, a public test probe, the iOS launch hang"
 description: The stage decodes backdrop drawings per scene instead of all up front and skips off-screen travel views; integration tests observe the stage through a small test probe exported by the theater barrel; the intermittent iOS simulator launch hang in CI is investigated to a documented root cause.
 tags: [plan, theater, ci, performance, m2]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T15:30:00Z }
 contract_version: 3
 plan_id: theater-hardening
+milestone: M2
+batch: "Capture & extract"
 revision: 2
 mode: detailed
 baseline: 7e5240ef0f160863b9920721ce1540038281b53c
 ---
-# Theater hardening: per-scene image memory, a public test probe, the iOS launch hang
+# M2 · Capture & extract · 3/8 · Theater hardening: per-scene image memory, a public test probe, the iOS launch hang
 
 Ticket: none. TASKS.md, M1 follow-ups: "Theater memory: decode drawings per scene …", "Theater test hook
 (`@visibleForTesting`) through the barrel …", "Root cause of the intermittent iOS simulator launch hang in CI". Added
