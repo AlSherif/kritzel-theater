@@ -495,7 +495,7 @@ void main() {
           }
         });
       }
-      // Items (props and scenery, drafted ground truth, README.md): the same measure after one
+      // Items (props and scenery, confirmed ground truth, README.md): the same measure after one
       // tap per actor and per item (A) and also per merged background element (B), except the
       // background elements that are items themselves (a background seed within 3 % of an item's
       // seed: tapped once already); reported, not asserted.

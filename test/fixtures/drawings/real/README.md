@@ -99,7 +99,7 @@ figure (hair, head, fingers, toes, skirts, tails, a held object) with a margin o
 - `background`: one seed per background element that the pipeline merges with an actor (the B taps below).
 
 - `items`: per inanimate item or background element a `name`, a `kind` (`prop` or `scenery`), a `box` and a `seed`
-  on its own strokes, normalized like the actors (drafted, to be confirmed by the owner; see "Items" below).
+  on its own strokes, normalized like the actors (confirmed by the owner on 2026-12-11; see "Items" below).
 
 The actors' criteria are asserted; the items are measured and reported only.
 
@@ -155,7 +155,7 @@ Before this plan: ideal 1/18, corner errors up to 4.0 % (princesses, animals: in
 stroke-width cues were tried and removed: neither raised a count (numbers in the plan's execution notes).
 
 ## Items: props and scenery (expected.json `items`)
-**Drafted 2026-12-11, to be confirmed by the owner.** A second pass after the actors (owner, 2026-12-11: inanimate
+**Drafted and confirmed by the owner on 2026-12-11** ("the item pictures look very good"); still reported only, not asserted, until the tap-to-segment spike sets item criteria. A second pass after the actors (owner, 2026-12-11: inanimate
 items and background elements "should be cuttable for reuse in other scenes and for animation"): per photo, every
 distinct inanimate thing or background element a family would want as its own figure, with a `name`, a `kind`
 (`prop`: a small thing to hold or move; `scenery`: a background element), a `box` (the whole item with a margin of
@@ -190,4 +190,4 @@ the door and its cable), and the ceiling lamp's cord is a thin line.
   criteria above; the outline images per file are saved as CI artifacts so the results can be judged by eye in each
   PR.
 - **Manual (owner):** `expected.json` confirmed on 2026-12-11 (boxes widened to the whole figure); pending: the item
-  ground truth (drafted 2026-12-11), the cat description and the seed taps on a phone.
+  ground truth (confirmed 2026-12-11), the cat description and the seed taps on a phone.

@@ -27,7 +27,7 @@ final class TruthActor {
 }
 
 /// An inanimate item or background element a family would want as its own figure (props and
-/// scenery; drafted, to be confirmed by the owner). Measured like an actor, reported only.
+/// scenery; confirmed by the owner on 2026-12-11). Measured like an actor, reported only.
 final class TruthItem extends TruthActor {
   TruthItem(String name, this.kind, NormBox box, ({double x, double y}) seed)
       : super(name, box, seed) {
