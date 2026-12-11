@@ -34,8 +34,8 @@ surroundings ([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-se
 `PlateRecipe`: `AllCutOutsRemoved` (the drawing's *automatic* plate, exactly one per scanned drawing, re-rendered under
 the same id whenever the drawing's cut-outs are saved, deleted only with its drawing: `deleteFigure` throws) or
 `ChosenRemoved(ids)` (made on request, a snapshot, deletable). A plate's box is the whole drawing, its sprite an opaque
-JPEG (`sprites/<id>.jpg`, q92, no mask: `maskBytes` is null), its view `none`; until plan role-free-figures it is
-stored with the role `scenery` and `speaks = false`. `figures()` lists plates only with `withPlates: true`, so the
+JPEG (`sprites/<id>.jpg`, q92, no mask: `maskBytes` is null), its view `none`; until plan default-roles it is
+stored with the role `scenery` and `speaks = false` (then default role `fixed`, silent). `figures()` lists plates only with `withPlates: true`, so the
 review, actor-free backdrops, the composer, the original setup and try on stage keep seeing cut-outs only;
 `saveFigures` replaces cut-outs and keeps plates. `storePlate(drawing, jpeg, recipe, replace:)` stores a plate (an
 upsert: a replaced plate keeps its id, name, tags and description; an `AllCutOutsRemoved` plate without `replace`

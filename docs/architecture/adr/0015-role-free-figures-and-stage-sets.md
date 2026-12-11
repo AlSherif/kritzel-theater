@@ -10,6 +10,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-11T09:00:00Z }
 Status: **accepted** by the owner on 2026-12-11 with the approval of the M2.6 batch "Library & stage sets" (plan
 [background-plates](../../plans/m2.6-library-stage-sets-1-background-plates.md) writes it; the owner's decisions of
 2026-12-10 are in FIRST_DRAFT.md, "Library and stage sets").
+**Amended by the owner on 2026-12-11 (item 1):** figures keep a *default role* (fixed, movable or actor) and a
+default "makes sounds" as the starting values for placing them; see "Amendment" below.
 
 ## Context
 [ADR-0011](0011-figures-with-suggested-roles.md) made every cut-out a figure that any story may use, but kept a
@@ -37,7 +39,7 @@ Option 1.
 1. **Figures are role-free** (`drawings`): a figure has its sprite, mask, box, name, orientation
    ([ADR-0012](0012-figure-orientation.md)), tags and metadata ([ADR-0014](0014-figure-and-drawing-metadata.md)), plus
    an optional plate recipe (item 2). No suggested role, no `speaks`; the review has no role choice. Plan
-   [role-free-figures](../../plans/m2.6-library-stage-sets-4-role-free-figures.md) drops both (schema v8) after the
+   [role-free-figures](../../plans/m2.6-library-stage-sets-4-default-roles.md) (now default-roles, see the amendment) drops both (schema v8) after the
    handover (item 7) has taken them over.
 2. **A background plate is a figure:** `Figure.plate` is a `PlateRecipe?`: `AllCutOutsRemoved` (the drawing's
    *automatic* plate; exactly one per scanned drawing, re-rendered under the same id whenever the drawing's cut-outs are
@@ -83,13 +85,25 @@ Option 1.
    bases with per-figure choices). Kept: every cut-out is a figure and the script decides who acts (ADR-0011), the
    `partOf` hook, recipe plus flat image, stable item ids and the live-layer idea (ADR-0013).
 
+## Amendment (owner, 2026-12-11)
+Item 1 changes: instead of dropping the suggested role and `speaks`, figures keep them as a **default role**
+(`DefaultRole {fixed, movable, actor}`, mapped from the old suggestion: scenery → fixed, prop → movable, actor → actor)
+and a default **"makes sounds"** (from `speaks`). They are what a figure gets when it is placed in a stage set and no
+other information is available (the owner: "that's what they get when dropped into a scene"); the scan's offline
+pre-sort sets them silently, the family edits them in the figure sheet, M3's AI scan may fill them. The review no
+longer shows role tiles or asks "Check the roles". Plan
+[default-roles](../../plans/m2.6-library-stage-sets-4-default-roles.md) renames the columns in schema v8 (no snapshot
+table). This is not option 2: the default is copied once at placement, and the placed figure's `StageRole` stays the
+only role a story uses; changing a figure's default later changes no stage set.
+
 ## Consequences
 - `stories` grows: stage sets next to stories. §11 of the architecture document names the seam: a `stage_sets` module
   if it outgrows `stories`.
 - Two databases change in one release (`drawings.sqlite` v7 and v8, `stories.sqlite` v1), so the handover is
   idempotent and crash-safe: a legacy backdrop is deleted only after its stage set is stored under the same id.
-- M3's AI scan writes descriptions only; the AI suggests roles when a figure is placed in a stage set.
+- M3's AI scan writes descriptions and may fill a figure's default role (amendment); the AI suggests roles when a figure
+  is placed in a stage set.
 - Each scanned drawing costs one more JPEG (its automatic plate, about the size of the drawing) and a re-render after
   every save of its cut-outs (seconds on a phone, in a background isolate).
-- Until plan role-free-figures, a plate is stored with the role `scenery` and `speaks = false`, so code that still
-  reads roles treats it as background.
+- A plate is stored with the role `scenery` and `speaks = false` (from plan default-roles: `fixed`, silent), so code
+  that reads roles treats it as background.
