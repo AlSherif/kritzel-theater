@@ -61,8 +61,21 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Pumps until [finder] shows or [limit] of real time has passed.
+  Future<void> waitFor(WidgetTester tester, Finder finder,
+      {Duration limit = const Duration(seconds: 10)}) async {
+    final clock = Stopwatch()..start();
+    while (!shows(finder) && clock.elapsed < limit) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+    }
+  }
+
   Future<void> tapKey(WidgetTester tester, String key) async {
     final finder = find.byKey(ValueKey(key));
+    // A tile whose list is still loading (the try-on-stage screen's backdrops on a slow
+    // device; nightly iOS phone run 48589895585) appears a little later.
+    await waitFor(tester, finder);
     if (finder.evaluate().isEmpty) {
       // A lazy list (the try-on-stage screen's) drops children far above the spot it was
       // scrolled to, and `ensureVisible` needs a built element: back to the top of each
@@ -76,6 +89,7 @@ void main() {
         position.jumpTo(position.minScrollExtent);
       }
       await tester.pumpAndSettle();
+      await waitFor(tester, finder);
     }
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
@@ -219,14 +233,14 @@ void main() {
     }
 
     // Back to the start screen, into the library.
-    while (!shows(find.byKey(const ValueKey('myDrawings')))) {
+    while (!shows(find.byKey(const ValueKey('library')))) {
       await tester.pageBack();
       await tester.pumpAndSettle();
     }
-    await tapKey(tester, 'myDrawings');
+    await tapKey(tester, 'library');
 
     // A paper backdrop from two of the room's elements.
-    await tapKey(tester, 'libraryTab-backdrops');
+    await tapKey(tester, 'libraryTab-stageSets');
     await tapKey(tester, 'composeBackdrop');
     await tapKey(tester, 'newBackdropPaper');
     await tapKey(tester, 'composerElement-${roomScenery[0].id.value}');
@@ -276,7 +290,7 @@ void main() {
         reason: 'the original is unchanged');
 
     // The room as a scene, with the fox from the sheet.
-    await tapKey(tester, 'libraryTab-drawings');
+    await tapKey(tester, 'libraryTab-images');
     await tapKey(tester, 'openDrawing-${room.id.value}');
     await tapKey(tester, 'drawingOpenAsScene');
     expect(find.byType(TryOnStageScreen), findsOneWidget);
