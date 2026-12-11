@@ -123,6 +123,28 @@ void main() {
     expect(await tester.runAsync(() => h.stageSets.stageSets()), isEmpty);
   });
 
+  testWidgets('tags added in the sheet survive "Edit" from the same sheet',
+      (tester) async {
+    await h.fill(tester);
+    await saveSet(tester, 'a', title: 'Garden');
+    await h.pump(tester, const Size(390, 844), const StageSetsTab());
+    await h.tapKey(tester, 'stageSet-a');
+    await tester.enterText(
+        find.descendant(
+            of: find.byKey(const ValueKey('stageSetTags')),
+            matching: find.byType(TextField)),
+        'trees\n');
+    await h.settle(tester);
+    await h.tapKey(tester, 'stageSetEdit');
+    expect(find.byType(StageSetEditorScreen), findsOneWidget);
+    await h.save(tester);
+    expect(
+        (await tester
+                .runAsync(() => h.stageSets.stageSet(const StageSetId('a'))))!
+            .tags,
+        ['trees']);
+  });
+
   testWidgets('duplicate and edit saves a copy', (tester) async {
     await h.fill(tester);
     await saveSet(tester, 'a', title: 'Garden');
