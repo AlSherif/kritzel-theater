@@ -13,7 +13,7 @@ baseline: 303046d
 # The background plate as a figure filled from its surroundings, and cut more from an image
 
 Ticket: none. TASKS.md, M2.6: "Background plate as a figure" and "Cut more from this image". Owner decisions
-2026-12-10 (FIRST_DRAFT.md, "Library and stage sets", items 1, 2, 6, and "Hole filling"). Batch plan 1 of 8 (M2.6 "Library & stage
+2026-12-10 (FIRST_DRAFT.md, "Library and stage sets", items 1, 2, 6, and "Hole filling"). Batch plan 1 of 6 (M2.6 "Library & stage
 sets"). Mode **detailed**: a new kind of figure (persisted, drift schema v7 with migration), a new port surface used
 by later plans, and the batch's architecture decision (ADR-0015).
 
@@ -31,8 +31,8 @@ by later plans, and the batch's architecture decision (ADR-0015).
   "Cut more" round; `docs/evaluations/background-fill.md` with the fill's results per real photo and synthetic case;
   the owner's visual review of the before/after artefacts is pending acceptance.
 - **Non-goals:** no stage sets (plans 3, 5, 6), no removal of suggested roles (plan 4; a plate is stored with the
-  role `scenery` until then), no learned or AI fill (the spike [hole-filling-spike](hole-filling-spike.md) compares
-  them, M3/M4 may add AI filling), no change to "Edit cut-outs" (today's re-review that
+  role `scenery` until then), no learned or AI fill (the spike "Hole filling: research and test" in TASKS.md, Evaluations,
+  after M4, compares them and decides on AI filling), no change to "Edit cut-outs" (today's re-review that
   replaces the drawing's figures).
 
 ## Repository and architecture
@@ -70,12 +70,14 @@ see consequences). Decision (1):
    `ActorRemover`, which fills every hole from its surroundings (inpainting for thin holes, a patch-based exemplar
    fill for larger ones; never an assumed paper colour). Plates are listed only where asked for
    (`figures(withPlates: true)`). Other fills (classical, learned on-device, AI image models through `ai_access`) are
-   compared in plan [hole-filling-spike](hole-filling-spike.md).
+   compared by the spike "Hole filling: research and test" (TASKS.md, Evaluations, after M4).
 3. **Stage sets are owned by `stories`:** `StageSet(id, title, setting, screens, tags, createdAt, updatedAt)`; a
    `StageScreen` has a base (paper fill or a plate figure, shown contained and centred on paper like an image
    backdrop), placed figures (any figure, ≤ 24, conventions of the script's `BackdropItem`) and, from the second
-   screen on, the *way* in from the previous screen: a direction (left, right, up, down; the screens form a path)
-   and an optional looping segment of one to three tiles. A stage set has up to six screens (owner, 2026-12-10). Stored in `stories.sqlite` (the module's first drift
+   screen on, the *way* in from the previous screen: a direction (the screens form a path) and an optional looping
+   segment. A stage set has up to six screens (owner, 2026-12-10). The format holds directions left, right, up and
+   down and loops of up to three tiles; until the M4 script format change gives `Pan` and `Travel` up, down and
+   several tiles, only left, right and one tile are allowed (trimmed batch, owner 2026-12-10). Stored in `stories.sqlite` (the module's first drift
    database, schema v1; the M4 story store adds its tables there) and `<documents>/stories/` (flat images). The model
    uses `story_script` types (`FigureRef`, `Facing`, `Fill`), so `stories/domain` stays free of the `drawings` barrel.
 4. **Roles exist only on placed figures:** `StageRole {fixed, movable, actor}` plus `makesSounds` (on by default for
@@ -85,8 +87,8 @@ see consequences). Decision (1):
    figures. Actors, movable figures and fixed figures that make sounds are *live layers*: on stage they are cast
    members placed by the scene's `onStage`; a fixed one gets no motion steps, so speaker cues can highlight it while it
    stays put. This realises ADR-0013's live-layer hook for whole figures without a script change. Limits that follow
-   from the script rules: at most 6 scenes per show (Q8 changed by the owner on 2026-12-10, plan
-   [script-directions-and-loops](script-directions-and-loops.md)) and 4 cast members until M4 raises the cap; a live
+   from the script rules: at most 6 scenes per show (Q8 changed by the owner on 2026-12-10; `ScriptLimits.maxScenes`
+   3 → 6 in plan [wide-stage-sets](wide-stage-sets.md), a limit, not a format change) and 4 cast members until M4 raises the cap; a live
    figure's starting size is reached by a scale step within 0.5–2.0 (`Placement` gets a scale with the M4 script
    format change).
 6. **Rendering stays in `drawings`:** it needs OpenCV and the figures' sprites. `drawings` exports `FlatImages`
@@ -155,7 +157,7 @@ writes descriptions only, and the AI suggests roles when a figure is placed in a
     host measurements in T4, recorded in the plan's execution notes) falls back to Telea for that hole; results are
     deterministic (fixed tie-breaking).
   - *Stop if:* the exemplar fill can't beat Telea on the T4 rubric on most cases within the budget: keep Telea/NS per
-    hole by the rubric, record the measurements, and leave the exemplar fill to the spike.
+    hole by the rubric, record the measurements, and leave the exemplar fill to the hole-filling spike (after M4).
 - **When plates are made:** after every successful review save (both modes) the review controller calls
   `refresh(drawing)` without blocking the UI (a failure is swallowed; the backfill retries); `PlateBackfill`
   (`data/`, like `MetadataBackfill`, started by `drawingLibraryProvider`) makes the automatic plate of every scanned
@@ -189,7 +191,7 @@ No new module dependency; level-1 diagram unchanged in this plan.
 ## Decisions
 | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- |
-| Batch order | plates → tabs → stage sets → role-free → from image → script directions and loops → wide → hole-filling spike | the handover needs the roles and the plates; dropping roles first would need role-free stand-ins for the composer, actor-free backdrops and original setup, which plan 3 deletes anyway | planner; accepted by the owner 2026-12-10 (the script plan was inserted after the owner's answers on screens) |
+| Batch order | plates → tabs → stage sets → role-free → from image → wide (closes the batch) | the handover needs the roles and the plates; dropping roles first would need role-free stand-ins for the composer, actor-free backdrops and original setup, which plan 3 deletes anyway | planner; accepted by the owner 2026-12-10; trimmed by the owner the same day: the script plan moved into the M4 script format change, the hole-filling spike to after M4) |
 | ADR-0015 in this plan | one ADR for the whole batch, written first | every later plan cites it; the M2.5 pattern (ADR written by the plan that starts it) | owner item 6, planner |
 | Plate representation | figure with `plate` recipe, opaque JPEG sprite, no mask | a plate is a photo-sized opaque image; a PNG would be several MB | owner item 2, planner |
 | Automatic plate lifetime | one per scanned drawing, refreshed on save, not deletable alone | "each extraction also saves the background"; refreshing keeps stage sets pointing at one id | owner item 2, planner |

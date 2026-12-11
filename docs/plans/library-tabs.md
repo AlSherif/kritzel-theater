@@ -13,7 +13,7 @@ baseline: 303046d
 # Library tabs
 
 Ticket: none. TASKS.md, M2.6: "Library tabs". Owner decision 2026-12-10 (FIRST_DRAFT.md, "Library and stage sets",
-item 7). Batch plan 2 of 8, after [background-plates](background-plates.md) (the Figures tab shows plates). Mode
+item 7). Batch plan 2 of 6, after [background-plates](background-plates.md) (the Figures tab shows plates). Mode
 **detailed**: it moves a screen from a module into the composition root and changes two modules' public interfaces
 (barrel exports); no persisted data changes.
 
