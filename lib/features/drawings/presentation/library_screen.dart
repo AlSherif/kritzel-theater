@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/parent_gate.dart';
+import '../domain/background_plates.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
@@ -20,6 +21,7 @@ import 'drawing_thumbnail.dart';
 import 'drawings_providers.dart';
 import 'figure_sheet.dart';
 import 'figure_sprite.dart';
+import 'review_controller.dart' show ReviewMode;
 import 'review_screen.dart';
 import 'role_tiles.dart';
 import 'tag_editor.dart';
@@ -94,7 +96,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   Future<_Contents> _load() async => (
         drawings: await _library.drawings(),
-        figures: await _library.figures(),
+        figures: platesFirst(await _library.figures(withPlates: true)),
         backdrops: await _library.backdrops(),
         tags: await _library.allTags(),
       );
@@ -197,6 +199,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              _actionTile(context, 'drawingCutMore', Icons.library_add,
+                  l10n.drawingCutMore),
               _actionTile(context, 'drawingReview', Icons.content_cut,
                   l10n.drawingReview),
               if (hasActors)
@@ -218,6 +222,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
     if (!context.mounted) return;
     switch (action) {
+      case 'drawingCutMore':
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => FigureReviewScreen(
+                drawings: [drawing], mode: ReviewMode.more)));
       case 'drawingReview':
         await Navigator.of(context).push(MaterialPageRoute<void>(
             builder: (_) => FigureReviewScreen(drawings: [drawing])));
@@ -410,33 +418,57 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         child: Column(
           children: [
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: FigureSprite(figure: figure.id),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: FigureSprite(figure: figure.id),
+                    ),
+                  ),
+                  if (figure.isPlate)
+                    Positioned(
+                      left: 8,
+                      top: 8,
+                      child: Chip(
+                        key: ValueKey('plateBadge-${figure.id.value}'),
+                        avatar: const Icon(Icons.wallpaper, size: 18),
+                        label: Text(l10n.figureBackgroundBadge),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                ],
               ),
             ),
             Row(
               children: [
                 const SizedBox(width: 8),
-                Icon(roleIcon(figure.role), size: 24),
+                Icon(figure.isPlate ? Icons.wallpaper : roleIcon(figure.role),
+                    size: 24),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(figure.name ?? roleLabel(l10n, figure.role),
+                  child: Text(
+                      figure.name ??
+                          (figure.isPlate
+                              ? l10n.figureBackgroundBadge
+                              : roleLabel(l10n, figure.role)),
                       overflow: TextOverflow.ellipsis),
                 ),
-                IconButton(
-                  key: ValueKey('deleteFigure-${figure.id.value}'),
-                  constraints:
-                      const BoxConstraints(minWidth: 48, minHeight: 48),
-                  tooltip: l10n.delete,
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () async {
-                    if (await confirmByParent(context,
-                        action: l10n.deleteFigureQuestion)) {
-                      await _library.deleteFigure(figure.id);
-                    }
-                  },
-                ),
+                // The automatic plate goes only with its drawing.
+                if (!figure.isAutomaticPlate)
+                  IconButton(
+                    key: ValueKey('deleteFigure-${figure.id.value}'),
+                    constraints:
+                        const BoxConstraints(minWidth: 48, minHeight: 48),
+                    tooltip: l10n.delete,
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () async {
+                      if (await confirmByParent(context,
+                          action: l10n.deleteFigureQuestion)) {
+                        await _library.deleteFigure(figure.id);
+                      }
+                    },
+                  ),
               ],
             ),
           ],
