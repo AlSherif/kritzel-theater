@@ -1,0 +1,262 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n/app_localizations.dart';
+import '../domain/drawing.dart';
+import '../domain/drawing_library.dart';
+import '../domain/figure.dart';
+import '../domain/stage_layout.dart';
+import 'drawing_thumbnail.dart';
+import 'drawings_providers.dart';
+
+// Shared pieces of the library's tab bodies (`FiguresTab`, `ImagesTab`, `BackdropsTab`); the
+// app shell hosts the tabs (`LibraryHomeScreen`).
+
+/// Opens a show on the stage with [backdrop] (wired by the app: the stories module plays it).
+typedef TryOnStage = void Function(
+    BuildContext context, StageBackdrop backdrop);
+
+/// How the Figures or the Backdrops tab lists its items: all in one grid, grouped by source
+/// drawing, or grouped by the family's tags. A view, not storage.
+enum LibraryView { all, byDrawing, byTag }
+
+/// The chosen view of one tab, kept while the app runs.
+class LibraryViewNotifier extends Notifier<LibraryView> {
+  @override
+  LibraryView build() => LibraryView.all;
+
+  void choose(LibraryView view) => state = view;
+}
+
+/// The Figures tab's view.
+final figuresViewProvider =
+    NotifierProvider<LibraryViewNotifier, LibraryView>(LibraryViewNotifier.new);
+
+/// The Backdrops tab's view.
+final backdropsViewProvider =
+    NotifierProvider<LibraryViewNotifier, LibraryView>(LibraryViewNotifier.new);
+
+/// Loads a tab's contents from the library, and again after every change of the library.
+/// Shows a spinner until the first load is done (nothing if it failed).
+class LibraryLoader<T> extends ConsumerStatefulWidget {
+  const LibraryLoader({super.key, required this.load, required this.builder});
+
+  final Future<T> Function(DrawingLibrary library) load;
+  final Widget Function(BuildContext context, T contents) builder;
+
+  @override
+  ConsumerState<LibraryLoader<T>> createState() => _LibraryLoaderState<T>();
+}
+
+class _LibraryLoaderState<T> extends ConsumerState<LibraryLoader<T>> {
+  late final DrawingLibrary _library = ref.read(drawingLibraryProvider);
+  late Future<T> _contents = widget.load(_library);
+  StreamSubscription<void>? _changes;
+
+  @override
+  void initState() {
+    super.initState();
+    _changes = _library.changes.listen((_) {
+      if (!mounted) return;
+      final contents = widget.load(_library);
+      setState(() {
+        _contents = contents;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _changes?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<T>(
+      future: _contents,
+      builder: (context, snapshot) {
+        final contents = snapshot.data;
+        if (contents == null) {
+          return snapshot.hasError
+              ? const SizedBox.shrink()
+              : const Center(child: CircularProgressIndicator());
+        }
+        return widget.builder(context, contents);
+      },
+    );
+  }
+}
+
+/// The grid of drawing and figure tiles.
+const libraryGrid = SliverGridDelegateWithMaxCrossAxisExtent(
+  maxCrossAxisExtent: 220,
+  mainAxisSpacing: 12,
+  crossAxisSpacing: 12,
+);
+
+/// The scanned drawings, newest first (flat images and actor-free versions aren't listed).
+List<Drawing> scannedDrawings(List<Drawing> drawings) => [
+      for (final d in drawings)
+        if (d.origin is Scanned) d
+    ];
+
+/// A tab's empty state: [text], centred, keyed [key].
+Widget libraryEmpty(BuildContext context, String text, Key key) => Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(text,
+            key: key,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium),
+      ),
+    );
+
+/// A big entry of an action sheet; tapping it closes the sheet with [key].
+Widget libraryActionTile(
+        BuildContext context, String key, IconData icon, String label) =>
+    ListTile(
+      key: ValueKey(key),
+      minTileHeight: 64,
+      leading: Icon(icon, size: 32),
+      title: Text(label, style: Theme.of(context).textTheme.titleMedium),
+      onTap: () => Navigator.of(context).pop(key),
+    );
+
+/// The "All | By drawing | By tag" control of a tab (keys `libraryView-<tab>` and
+/// `libraryView-<tab>-<all|drawing|tag>`).
+class LibraryViewChooser extends ConsumerWidget {
+  const LibraryViewChooser(
+      {super.key, required this.tab, required this.provider});
+
+  final String tab;
+  final NotifierProvider<LibraryViewNotifier, LibraryView> provider;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    ButtonSegment<LibraryView> segment(
+            LibraryView view, String name, IconData icon, String label) =>
+        ButtonSegment(
+          value: view,
+          icon: Icon(icon),
+          label: Text(label, key: ValueKey('libraryView-$tab-$name')),
+        );
+    return SegmentedButton<LibraryView>(
+      key: ValueKey('libraryView-$tab'),
+      style: SegmentedButton.styleFrom(minimumSize: const Size(0, 48)),
+      showSelectedIcon: false,
+      segments: [
+        segment(LibraryView.all, 'all', Icons.apps, l10n.libraryViewAll),
+        segment(LibraryView.byDrawing, 'drawing', Icons.photo_library,
+            l10n.libraryViewByDrawing),
+        segment(LibraryView.byTag, 'tag', Icons.sell, l10n.libraryViewByTag),
+      ],
+      selected: {ref.watch(provider)},
+      onSelectionChanged: (views) =>
+          ref.read(provider.notifier).choose(views.single),
+    );
+  }
+}
+
+/// A section's header: a drawing's thumbnail and date.
+Widget libraryDrawingHeader(BuildContext context, Drawing drawing) {
+  final l10n = AppLocalizations.of(context);
+  final date = MaterialLocalizations.of(context)
+      .formatMediumDate(drawing.createdAt.toLocal());
+  return Row(
+    children: [
+      SizedBox.square(dimension: 56, child: DrawingThumbnail(drawing: drawing)),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Text(l10n.libraryDrawingFrom(date),
+            style: Theme.of(context).textTheme.titleMedium),
+      ),
+    ],
+  );
+}
+
+/// A section's header: an icon and a label.
+Widget libraryLabelHeader(BuildContext context, IconData icon, String label) =>
+    Row(
+      children: [
+        Icon(icon, size: 28),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(label, style: Theme.of(context).textTheme.titleMedium),
+        ),
+      ],
+    );
+
+/// A headed grid: [header] (keyed [id]) above [tiles] (keyed `<id>-items`).
+List<Widget> librarySection(String id, Widget header, List<Widget> tiles,
+        SliverGridDelegate grid) =>
+    [
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
+        sliver: SliverToBoxAdapter(
+            child: KeyedSubtree(key: ValueKey(id), child: header)),
+      ),
+      SliverPadding(
+        key: ValueKey('$id-items'),
+        padding: const EdgeInsets.all(12),
+        sliver: SliverGrid.builder(
+          gridDelegate: grid,
+          itemCount: tiles.length,
+          itemBuilder: (context, index) => tiles[index],
+        ),
+      ),
+    ];
+
+/// Asks for a new name, starting from [current]; null if cancelled.
+Future<String?> askLibraryName(BuildContext context, String current) =>
+    showDialog<String>(
+        context: context, builder: (_) => _NameDialog(current: current));
+
+/// Asks for a new layout name (owns its text controller, so it outlives the closing animation).
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({required this.current});
+
+  final String current;
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  late final _controller = TextEditingController(text: widget.current);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.layoutRename),
+      content: TextField(
+        key: const ValueKey('layoutNameField'),
+        controller: _controller,
+        autofocus: true,
+        maxLength: FigureLimits.maxNameLength,
+        decoration: InputDecoration(labelText: l10n.composerName),
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.cancel)),
+        FilledButton(
+            key: const ValueKey('layoutNameOk'),
+            onPressed: () => Navigator.of(context).pop(_controller.text),
+            child: Text(l10n.ok)),
+      ],
+    );
+  }
+}
