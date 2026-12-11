@@ -16,6 +16,7 @@ import '../data/picker_photo_source.dart';
 import '../domain/actor_free.dart';
 import '../domain/background_plates.dart';
 import '../domain/drawing_library.dart';
+import '../domain/flat_images.dart';
 import '../domain/review_ports.dart';
 import '../domain/saved_backdrop.dart';
 import '../domain/scan_ports.dart';
@@ -82,3 +83,7 @@ final backdropFlatsProvider = Provider<BackdropFlats>((ref) => BackdropFlats(
     ref.watch(drawingLibraryProvider),
     ref.watch(actorRemoverProvider),
     ref.watch(backdropRendererProvider)));
+
+/// Flat images from library figures, for the stage sets of `stories` (ADR-0015).
+final flatImagesProvider = Provider<FlatImages>((ref) => FlatImages(
+    ref.watch(drawingLibraryProvider), ref.watch(backdropRendererProvider)));

@@ -6,7 +6,7 @@ import 'dart:typed_data';
 
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../domain/saved_backdrop.dart';
+import '../domain/flat_images.dart';
 import '../domain/scenery_layout.dart';
 import '../domain/stage_layout.dart';
 

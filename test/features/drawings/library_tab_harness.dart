@@ -13,7 +13,7 @@ import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/domain/actor_free.dart';
-import 'package:kritzel_theater/features/drawings/domain/saved_backdrop.dart';
+import 'package:kritzel_theater/features/drawings/domain/flat_images.dart';
 import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
 import 'package:material_ui/material_ui.dart';
 

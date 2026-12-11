@@ -36,7 +36,10 @@ class StageSetTags extends Table {
 /// `tile-2`), rendered from `recipe_json` (canonical JSON, `stage_set_flats.dart`). The JPEG is
 /// `flats/<id>.jpg` in the stories folder.
 @DataClassName('StageSetFlatRow')
-class StageSetFlats extends Table {
+class StageSetFlatEntries extends Table {
+  @override
+  String get tableName => 'stage_set_flats';
+
   TextColumn get id => text()();
   TextColumn get stageSetId =>
       text().references(StageSets, #id, onDelete: KeyAction.cascade)();
@@ -55,7 +58,7 @@ class StageSetFlats extends Table {
 
 /// `stories.sqlite`, owned by the stories module (ADR-0004, ADR-0015); the M4 story store adds
 /// its tables here.
-@DriftDatabase(tables: [StageSets, StageSetTags, StageSetFlats])
+@DriftDatabase(tables: [StageSets, StageSetTags, StageSetFlatEntries])
 class StoriesDatabase extends _$StoriesDatabase {
   StoriesDatabase(super.executor);
 

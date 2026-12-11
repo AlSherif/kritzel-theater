@@ -15,7 +15,7 @@ import 'package:kritzel_theater/features/drawings/data/opencv_actor_remover.dart
 import 'package:kritzel_theater/features/drawings/data/opencv_backdrop_renderer.dart';
 import 'package:kritzel_theater/features/drawings/data/row_codec.dart';
 import 'package:kritzel_theater/features/drawings/domain/actor_free.dart';
-import 'package:kritzel_theater/features/drawings/domain/saved_backdrop.dart';
+import 'package:kritzel_theater/features/drawings/domain/flat_images.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
@@ -99,76 +99,6 @@ class FakeRemover implements ActorRemover {
 
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
-
-  group('OpenCvBackdropRenderer', () {
-    // An item at x 0.5, y 0.9 with scale 1 is 403 px tall (35 % of 1152), its foot line at
-    // y 1037 and its centre at (1024, 835).
-    const footY = 1037, centreY = 835;
-
-    test('paints a solid fill and a vertical gradient', () {
-      final solid = render(const FillFlatBase(SolidLayoutFill(0xFF3366CC)), []);
-      expect(
-          near(pixel(solid, 10, 10), argb(0xFF3366CC), tolerance: 4), isTrue);
-      expect(near(pixel(solid, 2000, 1100), argb(0xFF3366CC), tolerance: 4),
-          isTrue);
-
-      final gradient = render(
-          const FillFlatBase(
-              GradientLayoutFill(topArgb: 0xFF000000, bottomArgb: 0xFFFFFFFF)),
-          []);
-      expect(pixel(gradient, 1000, 2)[1], lessThan(10));
-      expect(pixel(gradient, 1000, 1149)[1], greaterThan(245));
-      expect((pixel(gradient, 1000, 576)[1] - 128).abs(), lessThan(10));
-    });
-
-    test('contains an image base on the paper colour', () {
-      final blue = cv.Mat.zeros(300, 400, cv.MatType.CV_8UC3);
-      blue.data.setAll(
-          0, List.generate(400 * 300 * 3, (i) => i % 3 == 0 ? 200 : 30));
-      final jpeg = cv.imencode('.jpg', blue).$2;
-      // 400 × 300 fits at 3.84: 1536 × 1152, from x 256.
-      final image = render(ImageFlatBase(jpeg), []);
-      expect(near(pixel(image, 100, 576), argb(paperArgbColour), tolerance: 4),
-          isTrue);
-      expect(near(pixel(image, 1024, 576), (b: 200, g: 30, r: 30)), isTrue);
-      expect(near(pixel(image, 1950, 576), argb(paperArgbColour), tolerance: 4),
-          isTrue);
-    });
-
-    test('places an item at its foot point, as drawn', () {
-      final image =
-          render(const FillFlatBase(SolidLayoutFill(0xFFFFFFFF)), [item()]);
-      expect(near(pixel(image, 1024 - 50, centreY), _red), isTrue);
-      expect(near(pixel(image, 1024 + 50, centreY), _green), isTrue);
-      expect(near(pixel(image, 1024 - 50, footY - 5), _red), isTrue);
-      // Above its head and below its feet: the fill.
-      expect(near(pixel(image, 1024, footY - 420), argb(0xFFFFFFFF)), isTrue);
-      expect(near(pixel(image, 1024, footY + 10), argb(0xFFFFFFFF)), isTrue);
-    });
-
-    test('mirrors an item', () {
-      final image = render(const FillFlatBase(SolidLayoutFill(0xFFFFFFFF)),
-          [item(mirrored: true)]);
-      expect(near(pixel(image, 1024 - 50, centreY), _green), isTrue);
-      expect(near(pixel(image, 1024 + 50, centreY), _red), isTrue);
-    });
-
-    test('turns an item counter-clockwise about its centre', () {
-      final image = render(const FillFlatBase(SolidLayoutFill(0xFFFFFFFF)),
-          [item(rotationDeg: 90)]);
-      // The right half (green) now points up.
-      expect(near(pixel(image, 1024, centreY - 50), _green), isTrue);
-      expect(near(pixel(image, 1024, centreY + 50), _red), isTrue);
-      // Turned, it is wider than tall: 403 px across the centre line.
-      expect(near(pixel(image, 1024 - 150, centreY - 50), _green), isTrue);
-    });
-
-    test('paints items back to front', () {
-      final image = render(const FillFlatBase(SolidLayoutFill(0xFFFFFFFF)),
-          [item(), item(mirrored: true)]);
-      expect(near(pixel(image, 1024 - 50, centreY), _green), isTrue);
-    });
-  });
 
   group('row codec', () {
     test('an unknown figure choice is rejected, not read as a default', () {

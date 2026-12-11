@@ -148,12 +148,13 @@ class DriftStageSetLibrary implements StageSetLibrary {
       await _writeTags(saved.id, saved.tags);
       // Flat images of screens that are gone go too.
       final screens = [for (final s in saved.screens) s.id.value];
-      final gone = _db.select(_db.stageSetFlats)
+      final gone = _db.select(_db.stageSetFlatEntries)
         ..where((t) =>
             t.stageSetId.equals(saved.id.value) & t.screenId.isNotIn(screens));
       oldFlats = await gone.map((row) => row.id).get();
       if (oldFlats.isNotEmpty) {
-        await (_db.delete(_db.stageSetFlats)..where((t) => t.id.isIn(oldFlats)))
+        await (_db.delete(_db.stageSetFlatEntries)
+              ..where((t) => t.id.isIn(oldFlats)))
             .go();
       }
       return saved;
@@ -191,7 +192,7 @@ class DriftStageSetLibrary implements StageSetLibrary {
   @override
   Future<void> delete(StageSetId id) async {
     final flats = await _db.transaction(() async {
-      final flats = await (_db.select(_db.stageSetFlats)
+      final flats = await (_db.select(_db.stageSetFlatEntries)
             ..where((t) => t.stageSetId.equals(id.value)))
           .map((row) => row.id)
           .get();
@@ -213,7 +214,7 @@ class DriftStageSetLibrary implements StageSetLibrary {
   @override
   Future<FlatId?> flatId(
       StageSetId id, ScreenId screen, FlatSlot slot, String recipeJson) async {
-    final row = await (_db.select(_db.stageSetFlats)
+    final row = await (_db.select(_db.stageSetFlatEntries)
           ..where((t) =>
               t.stageSetId.equals(id.value) &
               t.screenId.equals(screen.value) &
@@ -235,18 +236,20 @@ class DriftStageSetLibrary implements StageSetLibrary {
     await temp.rename(file.path);
     final old = await _db.transaction(() async {
       if (await stageSet(id) == null) return null;
-      final previous = await (_db.select(_db.stageSetFlats)
+      final previous = await (_db.select(_db.stageSetFlatEntries)
             ..where((t) =>
                 t.stageSetId.equals(id.value) &
                 t.screenId.equals(screen.value) &
                 t.slot.equals(slot.value)))
           .getSingleOrNull();
       if (previous != null) {
-        await (_db.delete(_db.stageSetFlats)
+        await (_db.delete(_db.stageSetFlatEntries)
               ..where((t) => t.id.equals(previous.id)))
             .go();
       }
-      await _db.into(_db.stageSetFlats).insert(StageSetFlatsCompanion.insert(
+      await _db
+          .into(_db.stageSetFlatEntries)
+          .insert(StageSetFlatEntriesCompanion.insert(
             id: flatId,
             stageSetId: id.value,
             screenId: screen.value,
@@ -278,7 +281,7 @@ class DriftStageSetLibrary implements StageSetLibrary {
   @override
   Future<void> deleteAll() async {
     await _db.transaction(() async {
-      await _db.delete(_db.stageSetFlats).go();
+      await _db.delete(_db.stageSetFlatEntries).go();
       await _db.delete(_db.stageSetTags).go();
       await _db.delete(_db.stageSets).go();
     });

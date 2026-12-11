@@ -8,7 +8,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../domain/stage_preview.dart';
-import 'library_theater_images.dart';
+import 'stage_theater_images.dart';
+import 'stories_providers.dart';
 import 'preview_backdrops.dart';
 
 /// "Try on stage": pick a backdrop (plain paper, a composed backdrop, a drawing, an actor-free
@@ -135,7 +136,8 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
           builder: (_) => TheaterScreen(
             script: valid,
             language: languageCode == 'de' ? 'de-DE' : 'en-US',
-            images: LibraryTheaterImages(_library),
+            images:
+                StageTheaterImages(_library, ref.read(stageSetLibraryProvider)),
             voice: widget.voice,
           ),
         ));
