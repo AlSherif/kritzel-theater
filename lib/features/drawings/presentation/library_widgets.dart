@@ -9,18 +9,19 @@ import '../../../core/l10n/app_localizations.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
-import '../domain/stage_layout.dart';
+import '../domain/ids.dart';
 import 'drawing_thumbnail.dart';
 import 'drawings_providers.dart';
 
-// Shared pieces of the library's tab bodies (`FiguresTab`, `ImagesTab`, `BackdropsTab`); the
+// Shared pieces of the library's tab bodies (`FiguresTab`, `ImagesTab`, stories' `StageSetsTab`); the
 // app shell hosts the tabs (`LibraryHomeScreen`).
 
-/// Opens a show on the stage with [backdrop] (wired by the app: the stories module plays it).
-typedef TryOnStage = void Function(
-    BuildContext context, StageBackdrop backdrop);
+/// Opens a show on the stage on [drawing], or on its original setup (wired by the app: the
+/// stories module plays it).
+typedef TryOnStage = void Function(BuildContext context, DrawingId drawing,
+    {bool originalSetup});
 
-/// How the Figures or the Backdrops tab lists its items: all in one grid, grouped by source
+/// How the Figures or the Stage sets tab lists its items: all in one grid, grouped by source
 /// drawing, or grouped by the family's tags. A view, not storage.
 enum LibraryView { all, byDrawing, byTag }
 
@@ -34,10 +35,6 @@ class LibraryViewNotifier extends Notifier<LibraryView> {
 
 /// The Figures tab's view.
 final figuresViewProvider =
-    NotifierProvider<LibraryViewNotifier, LibraryView>(LibraryViewNotifier.new);
-
-/// The Backdrops tab's view.
-final backdropsViewProvider =
     NotifierProvider<LibraryViewNotifier, LibraryView>(LibraryViewNotifier.new);
 
 /// Loads a tab's contents from the library, and again after every change of the library.
@@ -223,16 +220,23 @@ List<Widget> librarySection(String id, Widget header, List<Widget> tiles,
       ),
     ];
 
-/// Asks for a new name, starting from [current]; null if cancelled.
-Future<String?> askLibraryName(BuildContext context, String current) =>
+/// Asks for a new name (a field labelled [label], at most [maxLength] code points), starting
+/// from [current]; null if cancelled.
+Future<String?> askLibraryName(BuildContext context, String current,
+        {required String label, int maxLength = FigureLimits.maxNameLength}) =>
     showDialog<String>(
-        context: context, builder: (_) => _NameDialog(current: current));
+        context: context,
+        builder: (_) =>
+            _NameDialog(current: current, label: label, maxLength: maxLength));
 
-/// Asks for a new layout name (owns its text controller, so it outlives the closing animation).
+/// Asks for a new name (owns its text controller, so it outlives the closing animation).
 class _NameDialog extends StatefulWidget {
-  const _NameDialog({required this.current});
+  const _NameDialog(
+      {required this.current, required this.label, required this.maxLength});
 
   final String current;
+  final String label;
+  final int maxLength;
 
   @override
   State<_NameDialog> createState() => _NameDialogState();
@@ -256,8 +260,8 @@ class _NameDialogState extends State<_NameDialog> {
         key: const ValueKey('layoutNameField'),
         controller: _controller,
         autofocus: true,
-        maxLength: FigureLimits.maxNameLength,
-        decoration: InputDecoration(labelText: l10n.composerName),
+        maxLength: widget.maxLength,
+        decoration: InputDecoration(labelText: widget.label),
       ),
       actions: [
         TextButton(

@@ -195,7 +195,7 @@ void main() {
       expect([for (final f in figures) f.speaks], [false, false, false, true]);
       expect(figures.last.name, 'Knight');
       expect(figures.last.orientation, FigureOrientation.sideLeft);
-      expect((await library.backdrops()).single.items.single.figure,
+      expect((await library.pending()).single.items.single.figure,
           const FigureId('tree'));
 
       // Foreign keys still hold after the rebuild: deleting the drawing takes its figures and
@@ -320,7 +320,7 @@ void main() {
       expect([for (final f in figures) f.id.value], ['knight', 'dragon']);
       expect([for (final f in figures) f.orientation],
           [FigureOrientation.sideRight, FigureOrientation.sideLeft]);
-      expect((await library.backdrops()).single.items.single.facing,
+      expect((await library.pending()).single.items.single.facing,
           StageFacing.left);
 
       // A figure drawn from above is stored and read back.
@@ -434,15 +434,15 @@ void main() {
       );
       addTearDown(library.close);
 
-      final backdrops = await library.backdrops();
-      expect([for (final b in backdrops) b.id.value], ['l2', 'l1']);
-      final castleBackdrop = backdrops.last;
+      // Read through the handover to stories (ADR-0015), oldest first.
+      final backdrops = await library.pending();
+      expect([for (final b in backdrops) b.id.value], ['l1', 'l2']);
+      final castleBackdrop = backdrops.first;
       expect(castleBackdrop.name, 'Castle');
       expect(
-          castleBackdrop.base,
-          const PaperBase(
-              GradientLayoutFill(topArgb: 4287090411, bottomArgb: 4280453922)));
-      expect(castleBackdrop.flat, isNull);
+          (castleBackdrop.base as LegacyPaper).fill,
+          const GradientLayoutFill(
+              topArgb: 4287090411, bottomArgb: 4280453922));
       expect([
         for (final i in castleBackdrop.items) (i.figure.value, i.x, i.facing)
       ], [
@@ -450,15 +450,14 @@ void main() {
         ('dragon', 0.5, StageFacing.left),
       ]);
       // Item ids are kept from now on.
-      final again = await library.backdrop(castleBackdrop.id);
-      expect([for (final i in again!.items) i.id],
+      final again = (await library.pending()).first;
+      expect([for (final i in again.items) i.id],
           [for (final i in castleBackdrop.items) i.id]);
 
-      // Deleting a figure still removes its items.
+      // An item whose figure is deleted is left out of the handover.
       await library.deleteFigure(const FigureId('dragon'));
       expect([
-        for (final i in (await library.backdrop(castleBackdrop.id))!.items)
-          i.figure.value
+        for (final i in (await library.pending()).first.items) i.figure.value
       ], [
         'tree'
       ]);
@@ -540,15 +539,12 @@ void main() {
 
       expect((await library.figure(const FigureId('fox')))!.tags, isEmpty);
       await library.setFigureTags(const FigureId('fox'), ['knights']);
-      await library.setBackdropTags(const BackdropId('b1'), ['forest']);
-      expect(await library.allTags(), [
-        (tag: 'forest', count: 1),
-        (tag: 'knights', count: 1),
-      ]);
+      expect(await library.allTags(), [(tag: 'knights', count: 1)]);
+      expect((await library.pending()).single.tags, isEmpty);
       await library.deleteDrawing(const DrawingId('d1'));
-      expect(await library.allTags(), [(tag: 'forest', count: 1)]);
-      await library.deleteBackdrop(const BackdropId('b1'));
       expect(await library.allTags(), isEmpty);
+      await library.finish(const BackdropId('b1'));
+      expect(await library.pending(), isEmpty);
     });
   });
 
