@@ -12,9 +12,13 @@ import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/domain/actor_free.dart';
-import 'package:kritzel_theater/features/drawings/domain/saved_backdrop.dart';
+import 'package:kritzel_theater/features/drawings/domain/flat_images.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
+import 'package:kritzel_theater/features/stories/data/drift_stage_set_library.dart';
+import 'package:kritzel_theater/features/stories/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/domain/stage_set.dart';
+import 'package:kritzel_theater/features/stories/presentation/stories_providers.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
@@ -66,6 +70,7 @@ void main() {
 
   late Directory root;
   late DriftDrawingLibrary library;
+  late DriftStageSetLibrary stageSets;
   late _SameRemover remover;
   late _FakeRenderer renderer;
   late Drawing room;
@@ -78,11 +83,14 @@ void main() {
       DrawingFiles(() async => root),
       inspect: (_) async => (width: 300, height: 200, thumbnailPng: _png),
     );
+    stageSets = DriftStageSetLibrary(StoriesDatabase(NativeDatabase.memory()),
+        () async => Directory('${root.path}/stories'));
     remover = _SameRemover();
     renderer = _FakeRenderer();
   });
 
   tearDown(() async {
+    await stageSets.close();
     await library.close();
     root.deleteSync(recursive: true);
   });
@@ -133,20 +141,21 @@ void main() {
   }
 
   Future<void> pump(WidgetTester tester, Size size,
-      {StageBackdrop? backdrop}) async {
+      {ShowChoice? choice}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
       overrides: [
         drawingLibraryProvider.overrideWithValue(library),
+        stageSetLibraryProvider.overrideWithValue(stageSets),
         actorRemoverProvider.overrideWithValue(remover),
         backdropRendererProvider.overrideWithValue(renderer),
       ],
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: TryOnStageScreen(backdrop: backdrop),
+        home: TryOnStageScreen(choice: choice),
       ),
     ));
     await settle(tester);
@@ -207,38 +216,125 @@ void main() {
     });
   }
 
+  PlacedFigure placed(String name, StageRole role, {bool? sounds}) =>
+      PlacedFigure(
+        figure: FigureRef(figures[name]!.id.value),
+        x: 0.5,
+        y: 0.8,
+        role: role,
+        makesSounds: sounds ?? role == StageRole.actor,
+        name: name,
+      );
+
+  Future<StageSet> saveStageSet(WidgetTester tester, List<PlacedFigure> figures,
+          {String id = 'set'}) async =>
+      (await tester.runAsync(() => stageSets.save(StageSet(
+            id: StageSetId(id),
+            title: 'Garden',
+            screens: [
+              StageScreen(base: const PaperScreenBase(), figures: figures)
+            ],
+            createdAt: DateTime.utc(2026),
+            updatedAt: DateTime.utc(2026),
+          ))))!;
+
+  void mockTts(WidgetTester tester) {
+    const tts = MethodChannel('flutter_tts');
+    tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(tts, (_) async => null);
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(tts, null));
+  }
+
+  Future<StoryScript> playAndRead(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('tryPlay')));
+    for (var i = 0;
+        i < 20 && find.byType(TheaterScreen).evaluate().isEmpty;
+        i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pump(const Duration(milliseconds: 500));
+    return tester
+        .widget<TheaterScreen>(find.byType(TheaterScreen))
+        .script
+        .script;
+  }
+
+  Future<void> closeTheater(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('close')));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 11));
+  }
+
   testWidgets(
-      'a saved backdrop plays its flat image; figures painted into it are '
-      'not offered as cast again', (tester) async {
+      'a stage set plays its flat image with its live figures in place; its '
+      'figures are not offered again', (tester) async {
+    mockTts(tester);
     await fill(tester);
-    final paper = (await tester.runAsync(() => library.saveBackdrop(
-        base: const PaperBase(SolidLayoutFill(0xFFFFFFFF)),
-        items: [LayoutItem(figure: figures['Fox']!.id, x: 0.5, y: 0.8)])))!;
-    // On the room: Mia and the ball painted out (default), the tree kept, Mia kept back in.
-    final onRoom = (await tester.runAsync(() => library.saveBackdrop(
-        base: DrawingBase(room.id, {figures['Mia']!.id: BaseFigureChoice.keep}),
-        items: const [])))!;
+    final set = await saveStageSet(tester, [
+      placed('Tree', StageRole.fixed),
+      placed('Mia', StageRole.actor),
+      placed('Ball', StageRole.fixed, sounds: true),
+    ]);
     await pump(tester, const Size(390, 844));
     Finder offered(String name) =>
         find.byKey(ValueKey('tryFigure-${figures[name]!.id.value}'));
-    expect(offered('Fox'), findsOneWidget);
-    await tapKey(tester, 'tryBackdrop-saved-${paper.id.value}');
-    expect(renderer.calls, 1,
-        reason: 'the flat image is rendered on first use');
-    expect(offered('Fox'), findsNothing);
-    expect(offered('Tree'), findsOneWidget);
-
-    await tapKey(tester, 'tryBackdrop-saved-${onRoom.id.value}');
-    expect(renderer.calls, 2);
+    expect(offered('Mia'), findsOneWidget);
+    await tapKey(tester, 'tryBackdrop-stageSet-${set.id.value}');
     expect(offered('Mia'), findsNothing);
     expect(offered('Tree'), findsNothing);
-    expect(offered('Ball'), findsOneWidget);
     expect(offered('Fox'), findsOneWidget);
-    await tapKey(tester, 'tryBackdrop-paper');
-    expect(offered('Tree'), findsOneWidget);
-    // Rendered once: a second pick uses the stored image.
-    await tapKey(tester, 'tryBackdrop-saved-${paper.id.value}');
-    expect(renderer.calls, 2);
+    final mia = set.screens.single.figures[1];
+    expect(selected(tester, 'tryStageFigure-${mia.id.value}'), isTrue);
+    await tapKey(tester, 'tryFigure-${figures['Fox']!.id.value}');
+
+    final script = await playAndRead(tester);
+    expect(renderer.calls, 1, reason: 'the flat image is painted on first use');
+    final backdrop = script.scenes.single.backdrop as ImageBackdrop;
+    expect(backdrop.drawing.id, isNot(startsWith('preview-')));
+    expect([for (final c in script.cast) c.name], ['Mia', 'Ball', 'Fox']);
+    expect(script.scenes.single.onStage, hasLength(2));
+    final ballRole = script.cast[1].id;
+    final steps = [
+      for (final step in script.scenes.single.timeline)
+        if (step is TogetherStep) ...step.steps else step
+    ];
+    expect(
+        steps.whereType<SayStep>().where((s) =>
+            s.speaker is RoleSpeaker &&
+            (s.speaker as RoleSpeaker).role == ballRole),
+        hasLength(1));
+    expect(steps.whereType<BounceStep>().map((s) => s.role),
+        isNot(contains(ballRole)));
+    await closeTheater(tester);
+
+    // Played again: the stored flat image is used.
+    await tester.tap(find.byKey(const ValueKey('tryPlay')));
+    await playAndRead(tester);
+    expect(renderer.calls, 1);
+    await closeTheater(tester);
+  });
+
+  testWidgets('more than four live figures: the rest is painted still',
+      (tester) async {
+    mockTts(tester);
+    await fill(tester);
+    final set = await saveStageSet(tester, [
+      placed('Mia', StageRole.actor),
+      placed('Fox', StageRole.actor),
+      placed('Ball', StageRole.movable),
+      placed('Tree', StageRole.movable),
+      placed('Mia', StageRole.movable),
+    ]);
+    await pump(tester, const Size(1366, 1024), choice: StageSetShow(set.id));
+    final script = await playAndRead(tester);
+    expect(script.cast, hasLength(4));
+    final backdrop = script.scenes.single.backdrop as ImageBackdrop;
+    expect(backdrop.drawing.id, startsWith('preview-'));
+    expect(renderer.calls, 1);
+    await closeTheater(tester);
   });
 
   testWidgets('a background element cast in the show wiggles', (tester) async {
@@ -287,8 +383,7 @@ void main() {
     addTearDown(() => tester.binding.defaultBinaryMessenger
         .setMockMethodCallHandler(tts, null));
     await fill(tester);
-    await pump(tester, const Size(1366, 1024),
-        backdrop: DrawingStageBackdrop(room.id));
+    await pump(tester, const Size(1366, 1024), choice: ImageShow(room.id));
     expect(find.text('Auf der Bühne ausprobieren'), findsOneWidget);
     await tapKey(tester, 'tryFigure-${figures['Fox']!.id.value}');
     await tester.tap(find.byKey(const ValueKey('tryPlay')));

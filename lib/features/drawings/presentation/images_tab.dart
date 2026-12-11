@@ -7,9 +7,6 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/parent_gate.dart';
 import '../domain/drawing.dart';
 import '../domain/figure.dart';
-import '../domain/saved_backdrop.dart';
-import '../domain/stage_layout.dart';
-import 'backdrop_composer_screen.dart';
 import 'drawing_thumbnail.dart';
 import 'drawings_providers.dart';
 import 'library_widgets.dart';
@@ -91,9 +88,6 @@ class ImagesTab extends ConsumerWidget {
                   l10n.drawingCutMore),
               libraryActionTile(context, 'drawingReview', Icons.content_cut,
                   l10n.drawingReview),
-              if (hasActors)
-                libraryActionTile(context, 'drawingRemoveActors',
-                    Icons.auto_fix_high, l10n.drawingRemoveActors),
               if (onTryOnStage != null) ...[
                 libraryActionTile(context, 'drawingTryOnStage', Icons.theaters,
                     l10n.tryOnStage),
@@ -117,14 +111,10 @@ class ImagesTab extends ConsumerWidget {
       case 'drawingReview':
         await Navigator.of(context).push(MaterialPageRoute<void>(
             builder: (_) => FigureReviewScreen(drawings: [drawing])));
-      case 'drawingRemoveActors':
-        await Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) =>
-                BackdropComposerScreen(base: DrawingBase(drawing.id))));
       case 'drawingTryOnStage':
-        onTryOnStage?.call(context, DrawingStageBackdrop(drawing.id));
+        onTryOnStage?.call(context, drawing.id);
       case 'drawingOpenAsScene':
-        onTryOnStage?.call(context, OriginalSetupBackdrop(drawing.id));
+        onTryOnStage?.call(context, drawing.id, originalSetup: true);
       case 'drawingDelete':
         if (await confirmByParent(context,
             action: l10n.deleteDrawingQuestion)) {
