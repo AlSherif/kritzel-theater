@@ -1,24 +1,24 @@
 # Plans
 
-* [Script model in story_script](script-model.md) - full script model with backdrops, transitions and scrolling travel, sealed timeline steps, validation with a ValidScript gate (M1).
-* [Story model and storage format v1 in stories](story-storage-format.md) - Story with sealed StoryContent (ScriptedStory), storage format v1 codec, JSON Schema and good/bad fixtures (M1).
-* [Platform tests in GitHub Actions](platform-ci.md) - integration tests with screenshots on an iOS simulator and an Android emulator (phone and tablet each) plus iOS-simulator and Android debug builds as artifacts (M1).
-* [Timeline runner](timeline-runner.md) - pure timeline runner in theater/domain synced to text-to-speech, with the flutter_tts adapter (M1).
-* [Flame player](flame-player.md) - letterboxed 16:9 Flame stage with puppet figures, moves, captions and a hand-written sample show (M1).
-* [Player scenery](player-scenery.md) - image and canvas backdrops, scene transitions and scrolling travel on the stage (M1).
-* [Demo drawings](demo-drawings.md) - crayon-style drawings painted in code for the sample show, reusable as synthetic test drawings, plus the CI format check for integration_test/ and test_driver/ (M2).
-* [Drawing library](drawing-library.md) - domain model, drift store, files and public API of the drawings module (M2).
-* [Theater hardening](theater-hardening.md) - per-scene image memory, a public test probe for the stage, and the iOS simulator launch hang in CI (M2).
-* [Drawing capture](drawing-capture.md) - camera or gallery, paper crop with OpenCV, several drawings per session (M2).
-* [Voice quality](voice-quality.md) - the best installed on-device voice per language, a voice picker with preview and tempo, no network voices (M2).
-* [Figure segmentation](figure-segmentation.md) - cut-out candidates with OpenCV, splitting touching figures, tested on synthetic drawings (M2).
-* [Figure review](figure-review.md) - merge, split, edge editing and role assignment after a scan (M2).
-* [Backdrops and stage preview](backdrops-and-preview.md) - drawing backdrops, actors removed, backdrop composer, try on stage (M2).
-* [Speaker cues v1](speaker-cues.md) - the speaking figure gets a cue (glow, wiggle, spotlight, breathing, hop) chosen in an app setting with a live preview; captions as a band or a speech bubble (M2.5).
-* [Review: removed parts become figures](review-removed-parts.md) - erased or lassoed-away parts become figures, unsaved-changes prompt, smooth sprite edges, cheaper canvas repaint (M2.5).
-* [Segmentation refinement](segmentation-refinement.md) - seed taps with a marker watershed, colour and stroke cues where they help, paper finding with table strips, page-filling figures kept, measured criteria on the real photos, then the tap-to-segment re-evaluation (M2.5).
-* [Everything cut out is a figure](figure-roles.md) - ADR-0011: the kind becomes a suggested role and a prominent input in the review, the script decides who acts, hooks for movable parts; drift schema v2 and migration tooling (M2.5).
-* [Orientation model](figure-orientation.md) - ADR-0012: view and heading replace left/right; the theater mirrors, rotates or keeps a figure by its view; schema v3 (M2.5).
-* [Backdrops as saved items](saved-backdrops.md) - ADR-0013: recipe plus flattened image, from a drawing with keep or remove per figure or from another backdrop; layouts migrate; hooks for live parts; schema v4 (M2.5).
-* [Tags and library views](tags-and-library-views.md) - user tags on figures and backdrops, library grouped by drawing or by tag; schema v5 (M2.5).
-* [Local metadata](local-metadata.md) - ADR-0014: measured colours, brightness and size per figure and drawing, stored where the M3 AI descriptions go; schema v6 (M2.5).
+* [M1 · Script + player · 1/4 · Platform tests in GitHub Actions](m1-script-player-1-platform-ci.md) - integration tests with screenshots on an iOS simulator and an Android emulator (phone and tablet each) plus iOS-simulator and Android debug builds as artifacts (M1).
+* [M1 · Script + player · 2/4 · Timeline runner](m1-script-player-2-timeline-runner.md) - pure timeline runner in theater/domain synced to text-to-speech, with the flutter_tts adapter (M1).
+* [M1 · Script + player · 3/4 · Flame player](m1-script-player-3-flame-player.md) - letterboxed 16:9 Flame stage with puppet figures, moves, captions and a hand-written sample show (M1).
+* [M1 · Script + player · 4/4 · Player scenery](m1-script-player-4-player-scenery.md) - image and canvas backdrops, scene transitions and scrolling travel on the stage (M1).
+* [M1 · Single plan · Script model in story_script](m1-single-script-model.md) - full script model with backdrops, transitions and scrolling travel, sealed timeline steps, validation with a ValidScript gate (M1).
+* [M1 · Single plan · Story model and storage format v1 in stories](m1-single-story-storage-format.md) - Story with sealed StoryContent (ScriptedStory), storage format v1 codec, JSON Schema and good/bad fixtures (M1).
+* [M2 · Capture & extract · 1/8 · Demo drawings](m2-capture-extract-1-demo-drawings.md) - crayon-style drawings painted in code for the sample show, reusable as synthetic test drawings, plus the CI format check for integration_test/ and test_driver/ (M2).
+* [M2 · Capture & extract · 2/8 · Drawing library](m2-capture-extract-2-drawing-library.md) - domain model, drift store, files and public API of the drawings module (M2).
+* [M2 · Capture & extract · 3/8 · Theater hardening](m2-capture-extract-3-theater-hardening.md) - per-scene image memory, a public test probe for the stage, and the iOS simulator launch hang in CI (M2).
+* [M2 · Capture & extract · 4/8 · Drawing capture](m2-capture-extract-4-drawing-capture.md) - camera or gallery, paper crop with OpenCV, several drawings per session (M2).
+* [M2 · Capture & extract · 5/8 · Voice quality](m2-capture-extract-5-voice-quality.md) - the best installed on-device voice per language, a voice picker with preview and tempo, no network voices (M2).
+* [M2 · Capture & extract · 6/8 · Figure segmentation](m2-capture-extract-6-figure-segmentation.md) - cut-out candidates with OpenCV, splitting touching figures, tested on synthetic drawings (M2).
+* [M2 · Capture & extract · 7/8 · Figure review](m2-capture-extract-7-figure-review.md) - merge, split, edge editing and role assignment after a scan (M2).
+* [M2 · Capture & extract · 8/8 · Backdrops and stage preview](m2-capture-extract-8-backdrops-and-preview.md) - drawing backdrops, actors removed, backdrop composer, try on stage (M2).
+* [M2.5 · Figure model & library · 1/8 · Speaker cues v1](m2.5-figure-model-library-1-speaker-cues.md) - the speaking figure gets a cue (glow, wiggle, spotlight, breathing, hop) chosen in an app setting with a live preview; captions as a band or a speech bubble (M2.5).
+* [M2.5 · Figure model & library · 2/8 · Review: removed parts become figures](m2.5-figure-model-library-2-review-removed-parts.md) - erased or lassoed-away parts become figures, unsaved-changes prompt, smooth sprite edges, cheaper canvas repaint (M2.5).
+* [M2.5 · Figure model & library · 3/8 · Segmentation refinement](m2.5-figure-model-library-3-segmentation-refinement.md) - seed taps with a marker watershed, colour and stroke cues where they help, paper finding with table strips, page-filling figures kept, measured criteria on the real photos, then the tap-to-segment re-evaluation (M2.5).
+* [M2.5 · Figure model & library · 4/8 · Everything cut out is a figure](m2.5-figure-model-library-4-figure-roles.md) - ADR-0011: the kind becomes a suggested role and a prominent input in the review, the script decides who acts, hooks for movable parts; drift schema v2 and migration tooling (M2.5).
+* [M2.5 · Figure model & library · 5/8 · Orientation model](m2.5-figure-model-library-5-figure-orientation.md) - ADR-0012: view and heading replace left/right; the theater mirrors, rotates or keeps a figure by its view; schema v3 (M2.5).
+* [M2.5 · Figure model & library · 6/8 · Backdrops as saved items](m2.5-figure-model-library-6-saved-backdrops.md) - ADR-0013: recipe plus flattened image, from a drawing with keep or remove per figure or from another backdrop; layouts migrate; hooks for live parts; schema v4 (M2.5).
+* [M2.5 · Figure model & library · 7/8 · Tags and library views](m2.5-figure-model-library-7-tags-and-library-views.md) - user tags on figures and backdrops, library grouped by drawing or by tag; schema v5 (M2.5).
+* [M2.5 · Figure model & library · 8/8 · Local metadata](m2.5-figure-model-library-8-local-metadata.md) - ADR-0014: measured colours, brightness and size per figure and drawing, stored where the M3 AI descriptions go; schema v6 (M2.5).

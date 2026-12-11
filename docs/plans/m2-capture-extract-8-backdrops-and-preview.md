@@ -1,20 +1,22 @@
 ---
 type: Plan
-title: "Backdrops and stage preview: drawing backdrops, actors removed, backdrop composer, try on stage"
+title: "M2 · Capture & extract · 8/8 · Backdrops and stage preview: drawing backdrops, actors removed, backdrop composer, try on stage"
 description: Backdrops from the family's drawings (the whole drawing, or with the actors removed by inpainting), a composer that builds several backdrops from different subsets of background elements across drawings, a library screen with a simple parent gate for deleting, and a first stories screen that plays the family's own figures on a chosen backdrop.
 tags: [plan, drawings, stories, backdrops, opencv, ui, m2]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T09:30:00Z }
 contract_version: 3
 plan_id: backdrops-and-preview
+milestone: M2
+batch: "Capture & extract"
 revision: 1
 mode: detailed
 baseline: 7e5240ef0f160863b9920721ce1540038281b53c
 ---
-# Backdrops and stage preview: drawing backdrops, actors removed, backdrop composer, try on stage
+# M2 · Capture & extract · 8/8 · Backdrops and stage preview: drawing backdrops, actors removed, backdrop composer, try on stage
 
 Ticket: none. TASKS.md, M2: "Backdrop from a whole scanned drawing", "Backdrop with the actors removed", "Backdrop
 composer: several backdrops from different subsets of background elements". Batch plan 6 of 6 (after
-[figure-review](figure-review.md)). Mode **detailed**: derived images, a new editor screen, the first `stories` screen
+[figure-review](m2-capture-extract-7-figure-review.md)). Mode **detailed**: derived images, a new editor screen, the first `stories` screen
 and the first parent-gated action.
 
 ## Outcome and scope
@@ -143,7 +145,7 @@ drawing-capture, figure-segmentation, figure-review, backdrops-and-preview, incl
 drawings in `test/fixtures/drawings/real/`; executed under the CLAUDE.md "Batch pipeline").
 
 ## Execution notes (nonbinding)
-- Note from plan [voice-quality](voice-quality.md) (2026-12-08; not a start of this plan): the start screen's gear button (`ValueKey('settings')` in `lib/app/app.dart`) opens `VoiceSettingsScreen` directly. When T2 adds the parent gate, put that button's route behind it (CLAUDE.md: settings are gated) and update the app tests and `integration_test/voice_settings_test.dart`, which open the settings without a gate.
+- Note from plan [voice-quality](m2-capture-extract-5-voice-quality.md) (2026-12-08; not a start of this plan): the start screen's gear button (`ValueKey('settings')` in `lib/app/app.dart`) opens `VoiceSettingsScreen` directly. When T2 adds the parent gate, put that button's route behind it (CLAUDE.md: settings are gated) and update the app tests and `integration_test/voice_settings_test.dart`, which open the settings without a gate.
 - Start (2026-12-09, worktree `kritzel-theater-next`, branch `feat/backdrops-and-preview` = `main` 139ed47 + 3 close-out notes commits; baseline 7e5240e is older, adapted per the batch pipeline). No pre-existing working-tree changes.
 - T1 done: `ActorRemover` port + `ActorFreeBackdrops` (domain), `OpenCvActorRemover` (data: dilate 4 px, Telea r 5, holes > 3 % blended to the paper median over a 12 px ramp); tests `test/features/drawings/actor_free_test.dart`. Decision: stale detection by invalidation instead of timestamps: kept figures keep `createdAt` in the review (a kind change or a new mask wouldn't be seen), so `saveFigures` (every save rewrites the masks) and an actor/non-actor kind change in `updateFigure` delete the source's actor-free drawings; the next request makes a new one. No schema change. `FigureKind.isActor` (character or prop) is the rule.
 - T2/T3 code committed (84dcf9a..646d72a): parent gate `lib/core/widgets/parent_gate.dart` (`confirmByParent`), settings gated in `lib/app/app.dart` (app test + `integration_test/voice_settings_test.dart` hold the button); `LibraryScreen` (tabs, replaces `MyDrawingsScreen`; tapping a drawing opens an action sheet: cut out figures, backdrop without actors, try on stage, open as scene, delete), `BackdropComposerScreen`, `autoArrange`/`originalSetup` + `StageBackdrop` in `drawings/domain/stage_layout.dart`, `DrawingLibrary.deleteFigure` (compatible addition); `stories`: `buildPreviewScript` (domain), `resolveBackdrop`, `LibraryTheaterImages`, `TryOnStageScreen`. Decisions: the library reaches try-on-stage through a `TryOnStage` callback wired in `lib/app` (drawings may not depend on stories); `Placement` has no scale, so an original setup's figures grow/shrink to their mapped size with a 400 ms `ScaleStep` at the start (clamped to the script's 0.5–2.0); a layout with more than 12 items keeps its front 12 on the canvas (script limit); cast (characters plus an original setup's props) is capped at 4 (`ScriptLimits.maxCharacters`). Domain tests `stage_layout_test.dart`, `stage_preview_test.dart` pass. Next: gate and library/composer widget tests, try-on-stage widget test, then T4.

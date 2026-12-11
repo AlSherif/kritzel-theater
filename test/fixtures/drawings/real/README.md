@@ -84,7 +84,7 @@ element** (scenery for backdrops). Where a kind is a judgement call, both are ac
 - **Acceptable (prose):** touching furniture pieces come out as one element (the composer still works with groups).
 
 ## Ground truth: expected.json
-`expected.json` holds per photo, written by the refinement plan (`docs/plans/segmentation-refinement.md`) from the
+`expected.json` holds per photo, written by the refinement plan (`docs/plans/m2.5-figure-model-library-3-segmentation-refinement.md`) from the
 straightened sheets and **to be confirmed by the owner**:
 - `quarterTurns`: counter-clockwise quarter turns that stand the drawing upright (1 for the sideways photos);
 - `fullFrame`: the sheet fills the frame, so the 3 % inset fallback is the expected crop;
