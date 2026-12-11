@@ -298,6 +298,7 @@ final class PlacedFigure {
   /// A figure newly placed on a screen, with its starting [role] and [makesSounds] (the
   /// figure's default role, ADR-0015 amendment); [scale] is clamped to the range of the role.
   factory PlacedFigure.placed({
+    PlacedFigureId? id,
     required FigureRef figure,
     required double x,
     required double y,
@@ -310,6 +311,7 @@ final class PlacedFigure {
   }) {
     final (min, max) = scaleRange(role != StageRole.fixed || makesSounds);
     return PlacedFigure(
+      id: id,
       figure: figure,
       x: x,
       y: y,
