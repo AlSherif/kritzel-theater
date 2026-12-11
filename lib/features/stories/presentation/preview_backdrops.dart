@@ -4,6 +4,7 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
 import '../domain/stage_preview.dart';
+import '../domain/stage_set.dart';
 import 'stage_theater_images.dart';
 
 /// A backdrop picked in the library, resolved for the show: the scene backdrop plus the
@@ -26,30 +27,83 @@ ShowFigure showFigure(Figure figure,
       facing: scriptFacing(facing ?? figure.orientation.drawnLook),
     );
 
-/// Resolves [choice] with the library: a drawing becomes an image backdrop, a saved backdrop
-/// the image backdrop of its flat image (rendered now if missing, ADR-0013); an original setup becomes the drawing's actor-free version (made if needed; the
-/// drawing itself if it can't be made) with its suggested actors and props in place. Null if what
-/// it names is gone.
-Future<ResolvedBackdrop?> resolveBackdrop(
-    StageBackdrop choice,
-    DrawingLibrary library,
-    ActorFreeBackdrops actorFree,
-    BackdropFlats flats) async {
+/// What the family picked to play on in "try on stage".
+sealed class ShowChoice {
+  const ShowChoice();
+}
+
+/// Plain paper.
+final class PaperShow extends ShowChoice {
+  const PaperShow();
+
+  @override
+  bool operator ==(Object other) => other is PaperShow;
+
+  @override
+  int get hashCode => (PaperShow).hashCode;
+}
+
+/// A whole drawing (scanned or actor-free) as the backdrop.
+final class ImageShow extends ShowChoice {
+  const ImageShow(this.drawing);
+
+  final DrawingId drawing;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ImageShow && other.drawing == drawing;
+
+  @override
+  int get hashCode => drawing.hashCode;
+}
+
+/// A scanned drawing's original setup: its actor-free version as the backdrop and its
+/// characters and props at their places (kept until plan default-roles replaces it).
+final class OriginalSetupShow extends ShowChoice {
+  const OriginalSetupShow(this.drawing);
+
+  final DrawingId drawing;
+
+  @override
+  bool operator ==(Object other) =>
+      other is OriginalSetupShow && other.drawing == drawing;
+
+  @override
+  int get hashCode => drawing.hashCode;
+}
+
+/// A stage set (ADR-0015): its flat image with its live figures in place.
+final class StageSetShow extends ShowChoice {
+  const StageSetShow(this.stageSet);
+
+  final StageSetId stageSet;
+
+  @override
+  bool operator ==(Object other) =>
+      other is StageSetShow && other.stageSet == stageSet;
+
+  @override
+  int get hashCode => stageSet.hashCode;
+}
+
+/// Resolves an image or original-setup [choice] with the library: a drawing becomes an image
+/// backdrop; an original setup becomes the drawing's actor-free version (made if needed; the
+/// drawing itself if it can't be made) with its suggested actors and props in place. Null if
+/// what it names is gone.
+Future<ResolvedBackdrop?> resolveBackdrop(ShowChoice choice,
+    DrawingLibrary library, ActorFreeBackdrops actorFree) async {
   switch (choice) {
-    case DrawingStageBackdrop(:final drawing):
+    case PaperShow():
+      return (backdrop: Backdrop.paper, inPlace: const <ShowFigure>[]);
+    case StageSetShow():
+      throw ArgumentError('A stage set is resolved by its show builder');
+    case ImageShow(:final drawing):
       if (await library.drawing(drawing) == null) return null;
       return (
         backdrop: ImageBackdrop(DrawingRef(drawing.value)),
         inPlace: const <ShowFigure>[]
       );
-    case SavedStageBackdrop(:final backdrop):
-      final flat = await flats.flatImage(backdrop);
-      if (flat == null) return null;
-      return (
-        backdrop: ImageBackdrop(DrawingRef(flat.id.value)),
-        inPlace: const <ShowFigure>[]
-      );
-    case OriginalSetupBackdrop(:final drawing):
+    case OriginalSetupShow(:final drawing):
       final source = await library.drawing(drawing);
       if (source == null) return null;
       final free = await actorFree.forDrawing(drawing);

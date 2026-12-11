@@ -20,7 +20,6 @@ import '../domain/drawing_library.dart';
 import '../domain/ids.dart';
 import '../domain/flat_images.dart';
 import '../domain/review_ports.dart';
-import '../domain/saved_backdrop.dart';
 import '../domain/scan_ports.dart';
 import '../domain/segmenter.dart';
 
@@ -79,12 +78,6 @@ final actorFreeBackdropsProvider = Provider<ActorFreeBackdrops>((ref) =>
 /// Paints flattened backdrop images (tests override it with a fake).
 final backdropRendererProvider =
     Provider<BackdropRenderer>((ref) => const OpenCvBackdropRenderer());
-
-/// Flattened images of the saved backdrops (ADR-0013).
-final backdropFlatsProvider = Provider<BackdropFlats>((ref) => BackdropFlats(
-    ref.watch(drawingLibraryProvider),
-    ref.watch(actorRemoverProvider),
-    ref.watch(backdropRendererProvider)));
 
 /// Flat images from library figures, for the stage sets of `stories` (ADR-0015).
 final flatImagesProvider = Provider<FlatImages>((ref) => FlatImages(
