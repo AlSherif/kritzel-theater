@@ -283,9 +283,12 @@ void main() {
         expect(await library.maskBytes(figure.id), isNotNull);
       }
 
-      // "My drawings" opens the drawing with its saved figures (no new segmentation).
-      await tester.ensureVisible(find.byKey(const ValueKey('myDrawings')));
-      await tester.tap(find.byKey(const ValueKey('myDrawings')));
+      // The library's Images tab opens the drawing with its saved figures (no new
+      // segmentation).
+      await tester.ensureVisible(find.byKey(const ValueKey('library')));
+      await tester.tap(find.byKey(const ValueKey('library')));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('libraryTab-images')));
       await settle(tester);
       await tester.tap(find.byKey(ValueKey('openDrawing-${drawing.id.value}')));
       await settle(tester);

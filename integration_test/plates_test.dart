@@ -139,7 +139,7 @@ void main() {
       // The Figures tab lists the plate with its badge (a fresh app: back to the start).
       await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: app()));
       await tester.pumpAndSettle();
-      await tapKey(tester, 'myDrawings');
+      await tapKey(tester, 'library');
       await tapKey(tester, 'libraryTab-figures');
       await settle(tester);
       expect(
@@ -149,7 +149,7 @@ void main() {
       await takeScreenshot(tester, 'plate-figures-${locale.languageCode}');
 
       // "Cut more": references, copy in, add.
-      await tapKey(tester, 'libraryTab-drawings');
+      await tapKey(tester, 'libraryTab-images');
       await tapKey(tester, 'openDrawing-${drawing.id.value}');
       await tapKey(tester, 'drawingCutMore');
       await settle(tester);

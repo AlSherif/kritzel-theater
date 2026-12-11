@@ -1,13 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:io';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app.dart';
+import 'package:kritzel_theater/app/library_home_screen.dart';
+import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
   Future<void> pumpApp(WidgetTester tester,
       {required Size size, Locale? locale}) async {
     tester.view.physicalSize = size;
@@ -74,16 +86,52 @@ void main() {
     (Size(844, 390), 'phone landscape'),
     (Size(1366, 1024), 'tablet landscape'),
   ]) {
-    testWidgets('scan and My drawings buttons are big on a $label',
-        (tester) async {
+    testWidgets('scan and library buttons are big on a $label', (tester) async {
       await pumpApp(tester, size: size);
-      for (final key in ['scanDrawing', 'myDrawings']) {
+      for (final key in ['scanDrawing', 'library']) {
         final button = find.byKey(ValueKey(key));
         await tester.ensureVisible(button);
         expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
       }
       expect(find.text('Scan a drawing'), findsOneWidget);
-      expect(find.text('My drawings'), findsOneWidget);
+      expect(find.text('Library'), findsOneWidget);
+    });
+  }
+
+  for (final (size, label) in const [
+    (Size(390, 844), 'phone portrait'),
+    (Size(844, 390), 'phone landscape'),
+    (Size(1024, 1366), 'tablet portrait'),
+    (Size(1366, 1024), 'tablet landscape'),
+  ]) {
+    testWidgets('the library button opens the library on Figures on a $label',
+        (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final library = DriftDrawingLibrary(
+        DrawingsDatabase(NativeDatabase.memory()),
+        DrawingFiles(() async => Directory.systemTemp),
+      );
+      addTearDown(library.close);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [drawingLibraryProvider.overrideWithValue(library)],
+        child: const KritzelTheaterApp(),
+      ));
+      await tester.pumpAndSettle();
+      final button = find.byKey(const ValueKey('library'));
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pumpAndSettle();
+      expect(find.byType(LibraryHomeScreen), findsOneWidget);
+      expect(find.byType(FiguresTab), findsOneWidget);
+      expect(find.byKey(const ValueKey('libraryNoFigures')), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   }
 
@@ -115,7 +163,7 @@ void main() {
       expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
       expect(find.byTooltip('Theater settings'), findsOneWidget);
       // It doesn't cover the start buttons.
-      for (final key in ['playSampleShow', 'scanDrawing', 'myDrawings']) {
+      for (final key in ['playSampleShow', 'scanDrawing', 'library']) {
         expect(
             tester
                 .getRect(button)
