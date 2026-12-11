@@ -8,6 +8,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../domain/backdrop_handover.dart';
 import '../domain/background_plates.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
@@ -17,6 +18,7 @@ import '../domain/ids.dart';
 import '../domain/metadata.dart';
 import '../domain/saved_backdrop.dart';
 import '../domain/scenery_layout.dart';
+import '../domain/stage_layout.dart';
 import '../domain/tags.dart';
 import 'drawing_files.dart';
 import 'drawing_images.dart';
@@ -29,7 +31,7 @@ import 'row_codec.dart';
 ///
 /// Files are written before the rows that point to them and deleted after the rows are gone, so
 /// a crash leaves at most an unreferenced file, never a row pointing to a half file.
-class DriftDrawingLibrary implements DrawingLibrary {
+class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   DriftDrawingLibrary(
     this._db,
     this._files, {
@@ -852,6 +854,80 @@ class DriftDrawingLibrary implements DrawingLibrary {
     await _deleteDrawingFiles(flat);
     _changed();
   }
+
+  // Handover of saved backdrops to stories (ADR-0015).
+
+  @override
+  Future<List<LegacyBackdrop>> pending() async {
+    final pending = <LegacyBackdrop>[];
+    for (final backdrop in (await backdrops()).reversed) {
+      LegacyFigure? legacy(Figure? figure,
+              {BackdropItemId? id,
+              required double x,
+              required double y,
+              required double scale,
+              required StageFacing facing}) =>
+          figure == null
+              ? null
+              : (
+                  id: id,
+                  figure: figure.id,
+                  x: x,
+                  y: y,
+                  scale: scale,
+                  facing: facing,
+                  name: figure.name,
+                  role: switch (figure.role) {
+                    SuggestedRole.actor => StartingRole.actor,
+                    SuggestedRole.prop => StartingRole.prop,
+                    SuggestedRole.scenery => StartingRole.scenery,
+                  },
+                  speaks: figure.speaks,
+                );
+      final LegacyBase base;
+      switch (backdrop.base) {
+        case PaperBase(:final fill):
+          base = LegacyPaper(fill);
+        case final DrawingBase drawingBase:
+          final source = await drawing(drawingBase.drawing);
+          if (source == null) continue;
+          base = LegacyDrawing(drawingBase.drawing, [
+            for (final figure in await figures(drawing: drawingBase.drawing))
+              if (drawingBase.choiceFor(figure) == BaseFigureChoice.keep)
+                if (originalPlace(source, figure)
+                    case (:final x, :final y, :final scale))
+                  legacy(figure,
+                      x: x,
+                      y: y,
+                      scale: scale,
+                      facing: figure.orientation.drawnLook)!,
+          ]);
+      }
+      pending.add(LegacyBackdrop(
+        id: backdrop.id,
+        name: backdrop.name,
+        tags: backdrop.tags,
+        createdAt: backdrop.createdAt,
+        updatedAt: backdrop.updatedAt,
+        base: base,
+        items: [
+          for (final item in backdrop.items)
+            if (legacy(await figure(item.figure),
+                    id: item.id,
+                    x: item.x,
+                    y: item.y,
+                    scale: item.scale,
+                    facing: item.facing)
+                case final found?)
+              found,
+        ],
+      ));
+    }
+    return pending;
+  }
+
+  @override
+  Future<void> finish(BackdropId id) => deleteBackdrop(id);
 
   // Tags.
 

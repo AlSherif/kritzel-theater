@@ -10,6 +10,15 @@
 library;
 
 export 'domain/actor_free.dart' show ActorFreeBackdrops;
+export 'domain/backdrop_handover.dart'
+    show
+        BackdropHandover,
+        LegacyBackdrop,
+        LegacyBase,
+        LegacyDrawing,
+        LegacyFigure,
+        LegacyPaper,
+        StartingRole;
 export 'domain/background_plates.dart'
     show AllCutOutsRemoved, BackgroundPlates, ChosenRemoved, PlateRecipe;
 export 'domain/drawing.dart'
@@ -72,6 +81,7 @@ export 'domain/tags.dart' show TagCount, TagLimits;
 export 'presentation/drawings_providers.dart'
     show
         actorFreeBackdropsProvider,
+        backdropHandoverProvider,
         backdropFlatsProvider,
         backgroundPlatesProvider,
         drawingLibraryProvider,

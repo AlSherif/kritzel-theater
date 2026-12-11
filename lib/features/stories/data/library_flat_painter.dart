@@ -46,3 +46,10 @@ LayoutFill layoutFill(Fill fill) => switch (fill) {
       GradientFill(:final topArgb, :final bottomArgb) =>
         GradientLayoutFill(topArgb: topArgb, bottomArgb: bottomArgb),
     };
+
+/// A drawings layout fill as the script's fill.
+Fill scriptFill(LayoutFill fill) => switch (fill) {
+      SolidLayoutFill(:final argb) => SolidFill(argb),
+      GradientLayoutFill(:final topArgb, :final bottomArgb) =>
+        GradientFill(topArgb: topArgb, bottomArgb: bottomArgb),
+    };
