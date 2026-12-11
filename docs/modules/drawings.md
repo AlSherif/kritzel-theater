@@ -457,7 +457,9 @@ figure is behind it (`confirmByParent` in `lib/core`: hold a button for 2 s). Pl
   fill, or the plate's opaque image contained and centred on the paper colour; then the items back to front
   (`FlatImageItem`: figure, x (centre) and y (foot line) in 0..1, scale, wanted look) at their foot points with their
   scale × 35 % of the height, mirrored and turned by `displayPose`, alpha-blended, by `OpenCvBackdropRenderer` in an
-  isolate. Items whose figure or sprite is missing are skipped. Nothing is stored: `stories` keeps the bytes.
+  isolate; an image base with transparency (a cut-out chosen as base) is blended onto the paper. Items whose figure
+  or sprite is missing are skipped. Nothing is stored: `stories` keeps the bytes. `stamp(plate, figures)` tells what
+  `render` would read now (existence, orientation, an image hash), so `stories` knows when a stored one is stale.
 - **Handover** (`BackdropHandover`, implemented by `DriftDrawingLibrary`): `pending()` lists the saved backdrops of
   M2.5 not yet handed over, oldest first, as `LegacyBackdrop` (name, tags, times, a `LegacyPaper` fill or a
   `LegacyDrawing` base whose kept figures come with their original place from `originalPlace`, and the items whose

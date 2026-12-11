@@ -73,9 +73,12 @@ optional name (40) and description (200) that overrule the figure's for this set
   that keeps `createdAt`, sets `updatedAt`, replaces the tags and deletes the flat images of screens that are gone;
   deleting a stage set deletes its tags, flat rows and files.
 - **Flat images** (`StageSetFlats`): a screen's recipe is its base and its fixed silent figures in list order;
-  `flatOf(set, screen)` returns the stored flat image while the recipe JSON is unchanged, otherwise paints one through
+  `flatOf(set, screen)` returns the stored flat image while its key is unchanged, otherwise paints one through
   the `FlatPainter` port (`LibraryFlatPainter` on `FlatImages` of `drawings`) and stores it; concurrent requests for
-  the same recipe share one run. Names, tags, the setting and the live figures change no flat image. `previewFlat`
+  the same key share one run. The key is the recipe JSON plus the painter's *stamp* of it (`FlatImages.stamp`: per
+  figure and plate whether it exists, its orientation and an FNV-1a hash of its image), so a deleted or re-cut figure
+  or a refreshed automatic plate paints a new flat image. Names, tags, the setting and the live figures change none.
+  A flat image is stored only while its stage set still has that screen. `previewFlat`
   paints a screen with extra live figures painted in, without storing it.
 - **On stage** (`stage_set_show.dart`): the first screen plays as an `ImageBackdrop` of its flat image; the cast
   (`stageSetCast`) is the live figures in the order actors, fixed figures that make sounds, movable figures, at most
@@ -87,11 +90,11 @@ optional name (40) and description (200) that overrule the figure's for this set
 - **Handover** (`BackdropImport`, started by `stageSetLibraryProvider` without waiting): every saved backdrop
   `drawings` still has (`BackdropHandover.pending`) becomes a stage set with the same id, name and tags and one screen:
   a paper fill, or the automatic plate of its drawing (made by `BackgroundPlates.refresh` if missing) with the kept
-  figures as fixed placed figures behind its items; items keep their ids and map their starting role (actor → actor,
+  figures as fixed placed figures behind its items (paper if the plate can't be made, also on an error); items keep their ids and map their starting role (actor → actor,
   prop → movable, background element → fixed; makes sounds if an actor speaks), at most 24. Then `finish` deletes the
   backdrop in `drawings`. Idempotent (an upsert), stoppable, one at a time; a failure is retried at the next start.
 - **Library tab** (`StageSetsTab`, kept alive, loading again on changes of both libraries): "New stage set", then the
-  stage sets with their first screen's flat image and title; "All | By drawing | By tag" (*by drawing*: the drawing
+  stage sets with their first screen's live look (base and every placed figure) and title; "All | By drawing | By tag" (*by drawing*: the drawing
   of a screen's plate, paper sets under "Empty paper"). A tap opens the action sheet: tags, "Try on stage", "Edit",
   "Duplicate and edit", "Rename", "Delete" (behind the parent gate).
 - **Editor** (`StageSetEditorScreen`): a 16:9 canvas of the screen (`StageSetCanvas`, live figures marked) with drag,
@@ -99,7 +102,8 @@ optional name (40) and description (200) that overrule the figure's for this set
   description, its figure's tags), the set's title, setting and tags, the base (paper presets or a background plate),
   and the figure picker (filter by drawing or tag). Notes for a missing figure or plate (they are dropped on save) and
   a hint when more than four figures are live. "Save" stores the set and paints its flat images; the editor pops with
-  the saved `StageSet`. A copy gets a new id and new placed-figure ids.
+  the saved `StageSet` (keeping the tags stored meanwhile, e.g. from the tab's sheet). A copy gets a new id and new
+  placed-figure ids. A stored stage set whose screens can't be read (a newer version) is left out of the lists.
 
 ## Try on stage
 The first `stories` screen (M2, nothing is saved): the family picks a backdrop (`ShowChoice`: plain paper, a stage
