@@ -5,17 +5,18 @@ import 'package:material_ui/material_ui.dart';
 import '../core/l10n/app_localizations.dart';
 import '../core/widgets/parent_gate.dart';
 import '../features/drawings/drawings.dart';
-import '../features/stories/stories.dart';
 import '../features/story_script/story_script.dart';
 import '../features/theater/theater.dart';
 import 'demo/demo_images.dart';
 import 'demo/sample_show.dart';
+import 'library_home_screen.dart';
 
 /// App shell and composition root: the only place that may wire all feature modules together
 /// (router, home, settings hub, Riverpod overrides). See docs/architecture/architecture.md, section 5.
 ///
-/// For now a start screen that plays the sample show, scans drawings, shows the saved ones and
-/// opens the voice settings; the router and the story library arrive later (see TASKS.md).
+/// For now a start screen that plays the sample show, scans drawings, opens the library (tabs
+/// for stories, figures, stage sets, images and sounds) and the voice settings; the router
+/// arrives later (see TASKS.md).
 class KritzelTheaterApp extends StatelessWidget {
   const KritzelTheaterApp({super.key});
 
@@ -88,11 +89,10 @@ class _StartScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               FilledButton.tonalIcon(
-                key: const ValueKey('myDrawings'),
-                onPressed: () => _open(
-                    context, const LibraryScreen(onTryOnStage: _tryOnStage)),
-                icon: const Icon(Icons.photo_library, size: 36),
-                label: Text(l10n.myDrawings),
+                key: const ValueKey('library'),
+                onPressed: () => _open(context, const LibraryHomeScreen()),
+                icon: const Icon(Icons.collections, size: 36),
+                label: Text(l10n.library),
                 style: style,
               ),
             ],
@@ -115,9 +115,6 @@ Future<void> _openSettings(BuildContext context) async {
     _open(context, const VoiceSettingsScreen());
   }
 }
-
-void _tryOnStage(BuildContext context, StageBackdrop backdrop) =>
-    _open(context, TryOnStageScreen(backdrop: backdrop));
 
 /// Validates the sample show in the app's language and opens the theater with it.
 void _playSampleShow(BuildContext context) {

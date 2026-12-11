@@ -1,0 +1,171 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/l10n/app_localizations.dart';
+import '../features/drawings/drawings.dart';
+import '../features/stories/stories.dart';
+
+/// The library's tabs, in their order on screen.
+enum LibraryTab { stories, figures, stageSets, images, sounds }
+
+/// The library's last chosen tab, kept while the app runs (starts on Figures).
+class LibraryTabNotifier extends Notifier<LibraryTab> {
+  @override
+  LibraryTab build() => LibraryTab.figures;
+
+  void choose(LibraryTab tab) => state = tab;
+}
+
+final libraryTabProvider =
+    NotifierProvider<LibraryTabNotifier, LibraryTab>(LibraryTabNotifier.new);
+
+/// The family's library, opened from the home: one tab per kind of thing (stories, figures,
+/// stage sets, images, sounds). The modules provide the tab bodies; Stories and Sounds are
+/// placeholders until the story store and audio items arrive (M4), and the Stage sets tab shows
+/// the saved backdrops until stage sets replace them.
+class LibraryHomeScreen extends ConsumerStatefulWidget {
+  const LibraryHomeScreen({super.key, this.onTryOnStage = _tryOnStage});
+
+  /// Plays a show on a backdrop (the stories module's try-on-stage screen by default).
+  final TryOnStage onTryOnStage;
+
+  @override
+  ConsumerState<LibraryHomeScreen> createState() => _LibraryHomeScreenState();
+}
+
+void _tryOnStage(BuildContext context, StageBackdrop backdrop) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => TryOnStageScreen(backdrop: backdrop)));
+
+class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
+    with SingleTickerProviderStateMixin {
+  late final LibraryTabNotifier _remembered =
+      ref.read(libraryTabProvider.notifier);
+  late final TabController _controller = TabController(
+    length: LibraryTab.values.length,
+    initialIndex: ref.read(libraryTabProvider).index,
+    vsync: this,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_remember);
+  }
+
+  void _remember() => _remembered.choose(LibraryTab.values[_controller.index]);
+
+  @override
+  void dispose() {
+    _controller
+      ..removeListener(_remember)
+      ..dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tabs = [
+      for (final tab in LibraryTab.values)
+        switch (tab) {
+          LibraryTab.stories => (tab, Icons.auto_stories, l10n.tabStories),
+          LibraryTab.figures => (tab, Icons.emoji_people, l10n.tabFigures),
+          LibraryTab.stageSets => (tab, Icons.landscape, l10n.tabStageSets),
+          LibraryTab.images => (tab, Icons.photo_library, l10n.tabImages),
+          LibraryTab.sounds => (tab, Icons.music_note, l10n.tabSounds),
+        },
+    ];
+    final scrollable = !_labelsFit(context, [for (final t in tabs) t.$3]);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.library),
+        bottom: TabBar(
+          key: const ValueKey('libraryTabs'),
+          controller: _controller,
+          isScrollable: scrollable,
+          tabAlignment: scrollable ? TabAlignment.start : TabAlignment.fill,
+          tabs: [
+            for (final (tab, icon, label) in tabs)
+              Tab(
+                key: ValueKey('libraryTab-${tab.name}'),
+                icon: Icon(icon),
+                text: label,
+              ),
+          ],
+        ),
+      ),
+      body: SafeArea(
+        child: TabBarView(
+          controller: _controller,
+          children: [
+            for (final tab in LibraryTab.values)
+              switch (tab) {
+                LibraryTab.stories => const StoriesTab(),
+                LibraryTab.figures => const FiguresTab(),
+                LibraryTab.stageSets =>
+                  BackdropsTab(onTryOnStage: widget.onTryOnStage),
+                LibraryTab.images =>
+                  ImagesTab(onTryOnStage: widget.onTryOnStage),
+                LibraryTab.sounds => const _SoundsTab(),
+              },
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Whether every tab label fits into an equal share of the screen's width (else the tab bar
+  /// scrolls instead of cutting labels off).
+  bool _labelsFit(BuildContext context, List<String> labels) {
+    final style = TabBarTheme.of(context).labelStyle ??
+        Theme.of(context).textTheme.titleSmall;
+    final share = MediaQuery.sizeOf(context).width / labels.length;
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      // The tab's label padding is 16 on each side.
+      final width = math.max(painter.width, 24.0) + 32;
+      painter.dispose();
+      if (width > share) return false;
+    }
+    return true;
+  }
+}
+
+/// The library's Sounds tab: a placeholder until audio items arrive (M4; no module owns audio
+/// yet).
+class _SoundsTab extends StatelessWidget {
+  const _SoundsTab();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.music_note, size: 96, color: theme.colorScheme.primary),
+            const SizedBox(height: 16),
+            Text(
+              AppLocalizations.of(context).soundsPlaceholder,
+              key: const ValueKey('soundsPlaceholder'),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
