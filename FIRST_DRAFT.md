@@ -531,7 +531,7 @@ set", code and docs `StageSet`). Plans: TASKS.md, M2.6; architecture: ADR-0015 (
 4. **Stage set from an image directly:** mark the parts to take out; the rest becomes a fixed background plate (a
    figure) as the stage set's base. Builds on the M2.5 backdrop editor's keep/remove per figure (ADR-0013).
 5. **Wide stage sets in the first batch.** A stage set can be an ordered row of screens (refined by the owner the same
-   day: up to six screens on a path that may also go up and down, see "Owner answers" below), each the size of the stage,
+   day: up to six screens, see "Owner answers" and "Trimmed batch" below), each the size of the stage,
    that figures move between. The script already has `Pan` (figures in both scenes glide across) and `Travel` (a
    repeating tile scrolls); a repeating tile between screens maps to `Travel`. Goal: no script format change (if one is
    needed, it is a storage format bump with migration). A play-through preview walks the screens with pans; a free,
@@ -552,8 +552,8 @@ set", code and docs `StageSet`). Plans: TASKS.md, M2.6; architecture: ADR-0015 (
 9. **Vector graphics: no change.** Raster stays the source of truth; OpenCV contours are the vector outlines, as
    derived data. Full vectorisation (VTracer) stays in the animation research, for "turns into" morphing. *Why:*
    kids' crayon textures are the charm and survive only as pixels; outlines are enough for glow, hit areas and parts.
-10. **Order.** M2.6 runs right after M2.5, before the tap-to-segment spike and M3; the usability review with agent
-    tooling follows the M2.6 batch. The M3 AI scan writes descriptive metadata only, no roles; the AI suggests roles
+10. **Order.** M2.6 runs right after M2.5, before M3 (the tap-to-segment spike moved to after M3, see "Trimmed
+    batch"); the usability review with agent tooling follows the M2.6 batch. The M3 AI scan writes descriptive metadata only, no roles; the AI suggests roles
     when a figure is placed in a stage set or when it builds a stage set from an image.
 
 **Owner answers to the M2.6 planning questions (2026-12-10):**
@@ -562,13 +562,15 @@ set", code and docs `StageSet`). Plans: TASKS.md, M2.6; architecture: ADR-0015 (
   itself for a while" (the script's `Travel`). Consequences: Q8's scene cap goes from 3 to 6 (product decision,
   superseding the 3-scene part of Q8); the screens form a *path* in which each way goes left, right, up or down
   (planner's recommendation); `Pan` and `Travel` learn up and down and a travel may loop a segment of up to three
-  tiles: a script and storage format change (v2 with migration), in M2.6 "as soon as possible".
+  tiles: a script and storage format change (v2 with migration), in M2.6 "as soon as possible". *Changed by the
+  trimmed batch below:* M2.6 builds a horizontal path with one repeating tile; up, down and multi-tile loops come
+  with the M4 script format change.
 - **Cast cap:** raise it with M4. In M2.6 the editor shows no limit and a hint above four live figures; a show casts
   the first four (actors, then fixed figures that make sounds, then movable props) and paints the rest still.
 - **Starting size:** no format change now; the editor keeps live figures within 0.5–2.0, and `Placement` gets a scale
   with the M4 script format change.
 - **Order** of the batch: as planned (plates, tabs, stage sets, role-free figures, from an image, then the script
-  change and wide stage sets, then the evaluation).
+  change and wide stage sets, then the evaluation). *Changed by the trimmed batch below.*
 - **Evaluation downloads:** yes, local only: Python packages and model weights in a gitignored throwaway folder,
   deleted afterwards; nothing enters the repository or the app.
 
@@ -592,6 +594,27 @@ research and test other options - later maybe we have the option to let the ai d
 - **AI hole filling later** (after the AI is connected): only the cropped region around a hole, after parent consent,
   never in the background, with `data_collection: deny`, only through `ai_access`; its cost per image counts toward the
   monetisation evaluation; the spike decides whether it is worth doing.
+
+**Trimmed batch (owner, 2026-12-10):** the M2.6 batch keeps the data-model work and drops the polish. *Why:* "the core
+promise (photo → AI story → show) has never run end to end. The data-model work stays; polish waits until real AI
+stories show what matters." Decisions:
+- **Batch:** background plates (with the better fill and its evaluation) → library tabs → stage sets → role-free
+  figures → stage set from an image → wide stage sets, which closes the batch.
+- **No script format change in M2.6.** Vertical directions (`Pan` and `Travel` up and down) and travels that loop
+  several tiles move into the **M4 script format change**, which already bundles `Placement.scale`, the raised cast cap
+  and the speaker-cue style per story: one storage format bump, one migration. The planned script plan is dropped
+  (its scope is the M4 line in TASKS.md).
+- **Wide stage sets, smaller:** up to six screens (`ScriptLimits.maxScenes` 3 → 6: a limit, not a format change, so
+  Q8's six scenes still come in M2.6), a horizontal path (each way left or right), a way with one repeating tile
+  (`Travel`), a play-through with `Pan`. The stage-set format v1 keeps the general shape (ways up and down, loops of up
+  to three tiles), so M4 needs no stage-set format bump; until then the editor offers left and right and one tile,
+  and validation rejects the rest (planner's decision).
+- **Hole-filling spike after M4**, not in the batch: an Evaluations line in TASKS.md with its scope and the approved
+  local downloads (`opencv-contrib-python` included, for FSR and shift-map); it gets its plan when it is due, against
+  the code of that time.
+- **Tap-to-segment spike after M3:** re-evaluated once the AI scan's rough boxes can seed the cut.
+- **Afterwards:** after M2.6 straight to M3 and M4 story type a; the usability review with agent tooling runs after
+  M2.6.
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:

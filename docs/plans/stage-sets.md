@@ -14,7 +14,7 @@ baseline: 303046d
 
 Ticket: none. TASKS.md, M2.6: "Stage sets". Owner decisions 2026-12-10 (FIRST_DRAFT.md, "Library and stage sets",
 items 3, 6). Architecture: ADR-0015 (`docs/architecture/adr/0015-role-free-figures-and-stage-sets.md`) (written by
-[background-plates](background-plates.md)). Batch plan 3 of 8, after [library-tabs](library-tabs.md) (the shell's
+[background-plates](background-plates.md)). Batch plan 3 of 6, after [library-tabs](library-tabs.md) (the shell's
 Stage sets tab gets its content here). Mode **detailed**: moved data ownership across two databases, a new drift
 database with a versioned JSON column, a new port surface between `stories` and `drawings`.
 
@@ -66,14 +66,18 @@ final class PlacedFigure { PlacedFigureId id; FigureRef figure; double x, y, sca
   bool get isLive => role != StageRole.fixed || makesSounds; }
 ```
 - **Limits (`StageSetLimits`):** screens 1..6 (owner, 2026-12-10; the script's `maxScenes` becomes 6 in
-  [script-directions-and-loops](script-directions-and-loops.md)); this plan's editor makes exactly one; figures per screen ≤ 24; scale 0.1..3.0 for flattened figures and
+  [wide-stage-sets](wide-stage-sets.md)); this plan's editor makes exactly one; figures per screen ≤ 24; scale 0.1..3.0 for flattened figures and
   `ScriptLimits.minScale..maxScale` (0.5..2.0) for live ones (the editor clamps when a figure becomes live: a live
   figure reaches its size by a scale step, `Placement` has no scale); title and figure name ≤ 40 code points; setting
   ≤ 500; figure description ≤ 200; tags as drawings' rule (`TagLimits`: 30 chars, 20 per item) re-implemented in
   `stories/domain` with a test that it matches `normalizeTags`; x, y in 0..1. `way` is null on the first screen and
-  set on every later one; its `loop` holds 0..3 tile bases and `loopScreens` is 0 without a loop, else 1..8 (the
+  set on every later one; its `loop` holds tile bases and `loopScreens` is 0 without a loop, else 1..8 (the
   screens scrolled, the tiles repeating in order; `ScreenDirection` is the stage set's own enum, mapped to the script
-  at show time). Violations throw `ArgumentError`.
+  at show time). The model and format hold the general shape (directions up and down, loops of up to three tiles),
+  but until the M4 script format change the limits allow only `left` and `right` and at most **one** loop tile
+  (`StageSetLimits.wayDirections`, `maxLoopTiles = 1`; trimmed batch, owner 2026-12-10: the script has no vertical
+  `Pan`/`Travel` and one `Travel.tile`), so M4 widens two constants and needs no stage-set format bump. Violations
+  throw `ArgumentError` (a stored `up` or a second tile reads as an error until then).
 - **Defaults:** a newly placed figure is an **actor** with `makesSounds = true`, except a background plate placed as
   a figure (fixed, silent); turning a figure into an actor switches `makesSounds` on, turning it into fixed or movable
   switches it off (the family may switch it back). Name starts as the library figure's name, description and tags
@@ -183,7 +187,7 @@ plates, flat images, backdrop handover".
 | Live layers | live figures are cast members placed by `onStage`; fixed ones get no motion | speaker cues need a cast member; no script change | owner item 3, repo |
 | Live figure size | clamp to 0.5–2.0, start scale step | `Placement` has no scale; `Placement.scale` comes with the M4 script format change | owner 2026-12-10 (planner's recommendation) |
 | Cast overflow (> 4 live) | no limit in the editor, a hint above four; the show casts the first four by role order, the rest painted still into a preview flat | Q8 caps the cast at four until M4 raises `maxCharacters` with its script format change | owner 2026-12-10 |
-| Screens limit | 6, arranged as a path (each way left, right, up or down) | the owner wants about six screens and upward movement; a path covers rows and columns with one rule | owner 2026-12-10; path: planner |
+| Screens limit | 6, arranged as a path; the format holds ways left, right, up or down and loops of up to three tiles, the limits allow left/right and one tile until M4 | the owner wants about six screens and upward movement; a path covers rows and columns with one rule; vertical ways and multi-tile loops wait for the M4 script format change (trimmed batch), and a general format v1 spares a stage-set format bump then | owner 2026-12-10; path and general format: planner |
 | Default role | actor + makes sounds; plates fixed | kids place figures to play with them; M3's AI suggests roles later | planner |
 | Migration path | import through an exported handover, same ids, legacy tables kept empty | two databases can't migrate in one drift step; idempotent, crash-safe | planner |
 | Drawing bases | automatic plate + kept figures at their original places | same look, and kept figures get roles | owner item 6, planner |

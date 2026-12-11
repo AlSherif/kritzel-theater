@@ -27,6 +27,4 @@
 * [Stage sets](stage-sets.md) - stage sets owned by stories (`stories.sqlite` v1): title, setting, a plate or paper base and placed figures with role, speaks or makes sounds, name, description and tags; flat images rendered by drawings; live layers for speaking fixed figures; saved backdrops imported with their roles (M2.6).
 * [Role-free figures](role-free-figures.md) - schema v8 drops the suggested role and speech suggestion (snapshot for pending imports), the review without roles, actor-free backdrops and the original setup removed (M2.6).
 * [Stage set from an image](stage-set-from-image.md) - take parts out of an image, the rest becomes the plate of a new stage set with the parts as actors at their places (M2.6).
-* [Script directions and loops](script-directions-and-loops.md) - pans and travel up and down, a travel looping up to three tiles, up to six scenes; storage format v2 with migration (M2.6).
-* [Wide stage sets](wide-stage-sets.md) - a path of up to six screens, each way left, right, up or down with an optional looping segment, a play-through (M2.6).
-* [Hole filling spike](hole-filling-spike.md) - classical, learned on-device and AI options for filling plate holes, measured on the background-plates set and rubric, with a recommendation; closes the M2.6 batch (M2.6).
+* [Wide stage sets](wide-stage-sets.md) - up to six screens on a horizontal path (`maxScenes` 3 → 6, no format change), each way left or right with an optional repeating tile, a play-through; closes the M2.6 batch (M2.6).
