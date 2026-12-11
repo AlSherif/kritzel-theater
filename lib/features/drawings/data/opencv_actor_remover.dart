@@ -200,9 +200,10 @@ cv.Mat removeActorsMat(cv.Mat image, cv.Mat mask,
   try {
     filled = cv.Mat.zeros(height, width, cv.MatType.CV_8UC3);
     filled.data.setAll(0, out);
+    // Thin holes and leftovers first, so the seam pass reads no actor pixels.
     for (final (pass, radius) in [
-      (seam, _seamWidth),
       (telea, inpaintRadius),
+      (seam, _seamWidth),
     ]) {
       if (!pass.contains(255)) continue;
       maskMat = cv.Mat.zeros(height, width, cv.MatType.CV_8UC1);

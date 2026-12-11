@@ -97,6 +97,42 @@ void main() {
       expect(results[0]!.id, results[1]!.id);
     });
 
+    test('figures that change while the plate is stored are painted again',
+        () async {
+      final drawing = await scanned();
+      final [figure] = await library.saveFigures(drawing.id, [draft()]);
+      // A second save lands after the paint's check, while the first plate is stored: the run
+      // sees it after storing and paints again (also when a joined call waits for it).
+      final storing = _SavingLibrary(library, () async {
+        await library.saveFigures(drawing.id, [draft(id: figure.id, x: 17)]);
+      });
+      final plates = BackgroundPlates(storing, remover);
+      final results = await Future.wait(
+          [plates.refresh(drawing.id), plates.refresh(drawing.id)]);
+      expect(results[0]!.id, results[1]!.id);
+      expect(remover.calls, 2);
+      expect(remover.last.single.box.x, 17);
+      expect(await library.spriteBytes(results[0]!.id), [0xFF, 0xD8, 0xFF, 2]);
+    });
+
+    test('an older run storing late is corrected by its own check', () async {
+      final drawing = await scanned();
+      final [figure] = await library.saveFigures(drawing.id, [draft()]);
+      // Another instance (the backfill) stores the new plate while this run's older plate is
+      // on its way: this run stores last, sees the change and paints again.
+      final other = BackgroundPlates(library, CountingRemover());
+      final storing = _SavingLibrary(library, () async {
+        await library.saveFigures(drawing.id, [draft(id: figure.id, x: 19)]);
+        await other.refresh(drawing.id);
+      });
+      final plate =
+          await BackgroundPlates(storing, remover).refresh(drawing.id);
+      expect(remover.last.single.box.x, 19);
+      expect(await library.spriteBytes(plate!.id), [0xFF, 0xD8, 0xFF, 2]);
+      expect((await library.figures(withPlates: true)).where((f) => f.isPlate),
+          hasLength(1));
+    });
+
     test('figures that change while painting are read again', () async {
       final drawing = await scanned();
       final [figure] = await library.saveFigures(drawing.id, [draft()]);
@@ -127,6 +163,9 @@ void main() {
       final drawing = await scanned();
       final [a, b] =
           await library.saveFigures(drawing.id, [draft(x: 10), draft(x: 40)]);
+      expect(
+          await plates.makePlate(drawing.id, {const FigureId('other')}), isNull,
+          reason: 'nothing would be painted out');
       final chosen = (await plates
           .makePlate(drawing.id, {a.id, const FigureId('other')}))!;
       expect(chosen.plate, ChosenRemoved([a.id]));
@@ -176,4 +215,40 @@ void main() {
       );
     });
   });
+}
+
+/// The library, running [during] once just before the first plate is stored.
+class _SavingLibrary implements DrawingLibrary {
+  _SavingLibrary(this._library, this._during);
+
+  final DrawingLibrary _library;
+  Future<void> Function()? _during;
+
+  @override
+  Future<Figure> storePlate(
+      DrawingId drawing, Uint8List jpeg, PlateRecipe recipe,
+      {FigureId? replace}) async {
+    final during = _during;
+    _during = null;
+    await during?.call();
+    return _library.storePlate(drawing, jpeg, recipe, replace: replace);
+  }
+
+  @override
+  Future<Drawing?> drawing(DrawingId id) => _library.drawing(id);
+
+  @override
+  Future<Uint8List?> drawingBytes(DrawingId id) => _library.drawingBytes(id);
+
+  @override
+  Future<List<Figure>> figures(
+          {DrawingId? drawing, SuggestedRole? role, bool withPlates = false}) =>
+      _library.figures(drawing: drawing, role: role, withPlates: withPlates);
+
+  @override
+  Future<Uint8List?> maskBytes(FigureId id) => _library.maskBytes(id);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }

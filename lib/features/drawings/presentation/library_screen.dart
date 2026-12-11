@@ -466,6 +466,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       if (await confirmByParent(context,
                           action: l10n.deleteFigureQuestion)) {
                         await _library.deleteFigure(figure.id);
+                        // The automatic plate shows every cut-out painted out: one fewer now.
+                        if (!figure.isPlate) {
+                          unawaited(ref
+                              .read(backgroundPlatesProvider)
+                              .refresh(figure.drawing)
+                              .then((_) {}, onError: (_) {}));
+                        }
                       }
                     },
                   ),

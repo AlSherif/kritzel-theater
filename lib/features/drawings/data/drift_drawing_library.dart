@@ -530,7 +530,10 @@ class DriftDrawingLibrary implements DrawingLibrary {
       await _files.discard([staged]);
       rethrow;
     }
-    await _files.commit(staged, await _files.plateSprite(stored.id));
+    final file = await _files.plateSprite(stored.id);
+    await _files.commit(staged, file);
+    // Deleted between the transaction and the commit: no file without its row.
+    if (await figure(stored.id) == null) await _files.delete([file]);
     _changed();
     return stored;
   }
@@ -628,6 +631,10 @@ class DriftDrawingLibrary implements DrawingLibrary {
     final updated = await _db.transaction(() async {
       final current = await figure(id);
       if (current == null) throw ArgumentError('Unknown figure: ${id.value}');
+      if (current.isPlate &&
+          (role != null || speaks != null || orientation != null)) {
+        throw ArgumentError('A background plate keeps its role and view');
+      }
       final updated = current.withChanges(
           role: role, name: name, speaks: speaks, orientation: orientation);
       await (_db.update(_db.figures)..where((t) => t.id.equals(id.value)))

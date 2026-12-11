@@ -100,8 +100,10 @@ PlateRecipe? plateFromStored(String? plate, String? removedJson) =>
     switch (plate) {
       null => null,
       _allCutOutsRemoved => const AllCutOutsRemoved(),
-      _chosenRemoved when removedJson != null => ChosenRemoved([
-          for (final id in jsonDecode(removedJson) as List<Object?>)
+      _chosenRemoved when removedJson == null => throw const FormatException(
+          'A chosen plate without its removed figures'),
+      _chosenRemoved => ChosenRemoved([
+          for (final id in jsonDecode(removedJson!) as List<Object?>)
             FigureId(id as String),
         ]),
       final other => throw FormatException('Unknown plate recipe', other),

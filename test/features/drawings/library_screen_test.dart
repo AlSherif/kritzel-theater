@@ -415,6 +415,20 @@ void main() {
       expect(await tester.runAsync(() => library.figure(mia)), isNull);
       await settle(tester);
       expect(find.text('Mia'), findsNothing);
+      // The room's automatic plate follows (the two remaining cut-outs painted out).
+      Iterable<Figure> plates = const [];
+      final watch = Stopwatch()..start();
+      while (plates.isEmpty && watch.elapsed < const Duration(seconds: 10)) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        // The refresh runs in the test's zone: pumping lets it go on.
+        await tester.pump();
+        plates = (await tester.runAsync(
+                () => library.figures(drawing: room.id, withPlates: true)))!
+            .where((f) => f.isAutomaticPlate);
+      }
+      expect(plates, hasLength(1));
+      expect([for (final a in remover.last) a.box.x], [80, 160]);
     });
   }
 

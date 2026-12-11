@@ -42,9 +42,13 @@ upsert: a replaced plate keeps its id, name, tags and description; an `AllCutOut
 replaces the drawing's automatic one, so there is never a second) and measures it like a figure whose pixels are all
 opaque. `BackgroundPlates` (domain service) paints them with the `ActorRemover`: `refresh(drawing)` (the automatic
 plate; a drawing without cut-outs gets its image), `preview(drawing, removed)` (JPEG bytes, nothing stored) and
-`makePlate(drawing, removed)` (a `ChosenRemoved` plate, or the automatic one if every cut-out is removed); concurrent
-calls for the same drawing and figures share one run, figures that change while painting are read again (at most 3
-attempts). The review calls `refresh` after every save without waiting (a failure is left to the backfill);
+`makePlate(drawing, removed)` (a `ChosenRemoved` plate, or the automatic one if every cut-out is removed; null and
+nothing stored if none of `removed` would be painted out); concurrent calls for the same drawing and figures share one
+run; figures that change while painting are read again, and a run checks them once more *after* storing and paints and
+stores again if they changed (at most 3 attempts), so the plate stored last always matches the cut-outs, also when the
+backfill's instance stored an older one meanwhile. The review calls `refresh` after every save that changed something,
+and the library after deleting a cut-out, both without waiting (a failure is left to the backfill). A plate keeps its
+role, `speaks` and view: `updateFigure` changes only its name;
 `PlateBackfill` (started by `drawingLibraryProvider`, before the metadata backfill) makes the automatic plate of every
 scanned drawing that has none, one at a time, idempotent and stoppable.
 
@@ -55,7 +59,8 @@ fill (`exemplar_fill.dart`, after Criminisi): on a working copy of a window abou
 at most 768 px, hole at most 6000 px) it is filled from the rim inward with 9 × 9 patches in the order confidence ×
 strength of the edges running into the hole, each copied from the best-matching known patch in the window (masked
 `cv.matchTemplate`, `TM_SQDIFF`; never from a hole; first in scan order on ties); the source offsets are applied at
-full resolution and the rim is smoothed by a 2 px Telea pass. A hole that would exceed `exemplarWorkBudget` (compared
+full resolution; then the thin holes and any leftover pixels are inpainted by Telea, and last the rim is smoothed by a
+2 px Telea pass (so it reads no actor pixels). A hole that would exceed `exemplarWorkBudget` (compared
 candidate positions, deterministic, set from the host measurements) falls back to Telea. Pixels outside the dilated
 mask stay; the output is deterministic. Every Mat is disposed in a `finally` once its pixels are copied into Dart
 memory. Results and known failures: [background fill](../evaluations/background-fill.md).

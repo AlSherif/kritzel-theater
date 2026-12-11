@@ -249,6 +249,21 @@ void main() {
     expect(await library.addFigures(drawing.id, []), isEmpty);
   });
 
+  test('a plate keeps its role and view; its name changes', () async {
+    final drawing = await library.addDrawing(_jpeg([1]));
+    final plate = await library.storePlate(
+        drawing.id, _jpeg([2]), const AllCutOutsRemoved());
+    await expectLater(library.updateFigure(plate.id, role: SuggestedRole.actor),
+        throwsArgumentError);
+    await expectLater(
+        library.updateFigure(plate.id,
+            orientation: FigureOrientation.sideRight),
+        throwsArgumentError);
+    expect(
+        (await library.updateFigure(plate.id, name: 'Meadow')).name, 'Meadow');
+    expect((await library.figure(plate.id))!.role, SuggestedRole.scenery);
+  });
+
   test('the automatic plate is not deleted alone; a chosen one is', () async {
     final drawing = await library.addDrawing(_jpeg([1]));
     final automatic = await library.storePlate(
@@ -304,6 +319,9 @@ void main() {
         ('chosen', '["a","b"]'));
     expect(plateToStored(const AllCutOutsRemoved()), ('all', null));
     expect(() => plateFromStored('some', null), throwsFormatException);
-    expect(() => plateFromStored('chosen', null), throwsFormatException);
+    expect(
+        () => plateFromStored('chosen', null),
+        throwsA(isA<FormatException>().having((e) => e.message, 'message',
+            contains('without its removed figures'))));
   });
 }
