@@ -117,6 +117,26 @@ void main() {
         await library.storeFlat(
             const StageSetId('gone'), screen, FlatSlot.screen, 'r', jpeg([3])),
         isNull);
+    // A screen saved away while its flat was painted: nothing stored, no file left.
+    expect(
+        await library.storeFlat(
+            id, const ScreenId('goneScreen'), FlatSlot.screen, 'r', jpeg([4])),
+        isNull);
+    final files = Directory('${temp.path}/stories/flats').listSync();
+    expect(files, hasLength(1));
+  });
+
+  test('a row whose screens cannot be read hides only itself', () async {
+    final db = StoriesDatabase(NativeDatabase.memory());
+    final own = DriftStageSetLibrary(db, () async => temp);
+    addTearDown(own.close);
+    await own.save(stageSet('a', title: 'Readable'));
+    await own.save(stageSet('b'));
+    // Written by a newer app version.
+    await db.customStatement(
+        "UPDATE stage_sets SET screens_version = 99 WHERE id = 'b'");
+    expect([for (final s in await own.stageSets()) s.title], ['Readable']);
+    expect(await own.stageSet(const StageSetId('b')), isNull);
   });
 
   test('flats of screens that are gone are deleted on save', () async {
