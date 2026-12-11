@@ -5,7 +5,8 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/domain/stage_preview.dart';
-import 'package:kritzel_theater/features/stories/presentation/library_theater_images.dart';
+import 'package:kritzel_theater/features/stories/domain/stage_set_library.dart';
+import 'package:kritzel_theater/features/stories/presentation/stage_theater_images.dart';
 import 'package:kritzel_theater/features/stories/presentation/preview_backdrops.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
@@ -182,11 +183,11 @@ void main() {
     });
   });
 
-  group('LibraryTheaterImages', () {
+  group('StageTheaterImages', () {
     test(
         'returns sprites with their orientation and drawing bytes by id, null '
         'for missing ones', () async {
-      final images = LibraryTheaterImages(_FakeLibrary());
+      final images = StageTheaterImages(_FakeLibrary(), _FakeStageSets());
       final sprite = (await images.figure(const FigureRef('f')))!;
       expect(sprite.bytes, [1]);
       expect(sprite.orientation, const SpriteOrientation(SpriteView.top, 135));
@@ -194,7 +195,29 @@ void main() {
       expect(await images.figure(const FigureRef('x')), isNull);
       expect(await images.drawing(const DrawingRef('x')), isNull);
     });
+
+    test('resolves stage set flats first, then previews, then drawings',
+        () async {
+      final images =
+          StageTheaterImages(_FakeLibrary(), _FakeStageSets(), previews: {
+        'preview': Uint8List.fromList([4]),
+        'd': Uint8List.fromList([5]),
+      });
+      expect(await images.drawing(const DrawingRef('flat')), [3]);
+      expect(await images.drawing(const DrawingRef('preview')), [4]);
+      // A preview of the same name wins over a drawing.
+      expect(await images.drawing(const DrawingRef('d')), [5]);
+    });
   });
+}
+
+class _FakeStageSets implements StageSetLibrary {
+  @override
+  Future<Uint8List?> flatBytes(FlatId flat) async =>
+      flat.value == 'flat' ? Uint8List.fromList([3]) : null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _FakeLibrary implements DrawingLibrary {
