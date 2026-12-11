@@ -71,7 +71,12 @@ cv.Mat fadeFillTexture(cv.Mat filled, Uint8List holes) {
     final sw = math.max(1, width * _baseSide ~/ long);
     final sh = math.max(1, height * _baseSide ~/ long);
     small = cv.resize(filled, (sw, sh), interpolation: cv.INTER_AREA);
-    smallHoles = cv.resize(holeMat, (sw, sh), interpolation: cv.INTER_NEAREST);
+    // Every working pixel that covers any hole pixel counts as a hole (a nearest sample could
+    // miss a thin hole at a large scale), grown by one working pixel.
+    smallHoles = cv.resize(holeMat, (sw, sh), interpolation: cv.INTER_AREA);
+    final (_, anyHole) = cv.threshold(smallHoles, 0, 255, cv.THRESH_BINARY);
+    smallHoles.dispose();
+    smallHoles = anyHole;
     kernel = cv.getStructuringElement(cv.MORPH_RECT, (3, 3));
     grown = cv.dilate(smallHoles, kernel);
     inpainted = cv.inpaint(small, grown, _baseInpaintRadius, cv.INPAINT_TELEA);
@@ -93,8 +98,10 @@ cv.Mat fadeFillTexture(cv.Mat filled, Uint8List holes) {
     blurred = Float32List.fromList(
         blur.dataPtr.cast<ffi.Float>().asTypedList(3 * rw * rh));
 
-    // Distance of each hole pixel to the nearest pixel outside the holes (the region's border
-    // lies outside them unless it is the drawing's border).
+    // Distance of each hole pixel to the nearest pixel outside the holes. The region reaches
+    // past the holes by the margin, so its border lies outside them except where the region
+    // meets the drawing's border; there, as on the whole drawing, the distance is measured to
+    // the nearest non-hole pixel inside the drawing.
     regionMat = cv.Mat.zeros(rh, rw, cv.MatType.CV_8UC1);
     regionMat.data.setAll(0, regionHoles);
     final (d, l) = cv.distanceTransform(
