@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:drift/drift.dart';
+
+part 'stories_database.g.dart';
+
+/// Stage sets (ADR-0015). The screens are versioned JSON (`stage_set_codec.dart`; one owner,
+/// small lists, no joins needed); `screens_version` is the version they were written in.
+@DataClassName('StageSetRow')
+class StageSets extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text().nullable()();
+  TextColumn get setting => text().nullable()();
+  TextColumn get screensJson => text()();
+  IntColumn get screensVersion => integer()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// The family's tags on stage sets, normalized by the domain (`stage_set_tags.dart`): unique per
+/// stage set case-insensitively, so the primary key only guards against exact duplicates.
+@DataClassName('StageSetTagRow')
+class StageSetTags extends Table {
+  TextColumn get stageSetId =>
+      text().references(StageSets, #id, onDelete: KeyAction.cascade)();
+  TextColumn get tag => text()();
+
+  @override
+  Set<Column> get primaryKey => {stageSetId, tag};
+}
+
+/// Flat images of a stage set's screens: one per screen and slot (`screen` or `tile-0` …
+/// `tile-2`), rendered from `recipe_json` (canonical JSON, `stage_set_flats.dart`). The JPEG is
+/// `flats/<id>.jpg` in the stories folder.
+@DataClassName('StageSetFlatRow')
+class StageSetFlats extends Table {
+  TextColumn get id => text()();
+  TextColumn get stageSetId =>
+      text().references(StageSets, #id, onDelete: KeyAction.cascade)();
+  TextColumn get screenId => text()();
+  TextColumn get slot => text()();
+  TextColumn get recipeJson => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {stageSetId, screenId, slot},
+      ];
+}
+
+/// `stories.sqlite`, owned by the stories module (ADR-0004, ADR-0015); the M4 story store adds
+/// its tables here.
+@DriftDatabase(tables: [StageSets, StageSetTags, StageSetFlats])
+class StoriesDatabase extends _$StoriesDatabase {
+  StoriesDatabase(super.executor);
+
+  /// Raise it with a migration step, then run `dart run drift_dev make-migrations` (schema dump
+  /// in `drift_schemas/stories/`, helpers for the migration test).
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        beforeOpen: (details) async {
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
+      );
+}
