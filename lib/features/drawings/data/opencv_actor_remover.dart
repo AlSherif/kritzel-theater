@@ -9,6 +9,7 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../domain/actor_free.dart';
 import 'exemplar_fill.dart';
+import 'pale_fill.dart';
 
 /// JPEG quality of an actor-free drawing or plate (like a captured drawing).
 const _jpegQuality = 92;
@@ -95,9 +96,10 @@ cv.Mat actorMask(int width, int height, List<ActorCutout> actors) {
 /// their surroundings: the mask is dilated by [actorMaskDilation]; a thin hole (connected part
 /// whose distance-transform maximum is at most [thinHoleDepth]) is inpainted (Telea,
 /// [inpaintRadius]); a larger one gets the exemplar fill (`exemplar_fill.dart`) with its rim
-/// smoothed by a short Telea pass, or Telea if it exceeds the fill's work [budget]. Pixels
-/// outside the dilated mask stay as they are. Deterministic. The caller disposes the result;
-/// [report], if given, receives how each hole was filled.
+/// smoothed by a short Telea pass, or Telea if it exceeds the fill's work [budget]; last, every
+/// hole's texture is faded toward the smooth colour of its surroundings ([fadeFillTexture],
+/// `pale_fill.dart`). Pixels outside the dilated mask stay as they are. Deterministic. The
+/// caller disposes the result; [report], if given, receives how each hole was filled.
 cv.Mat removeActorsMat(cv.Mat image, cv.Mat mask,
     {void Function(List<HoleFill> holes)? report,
     int budget = exemplarWorkBudget}) {
@@ -215,8 +217,12 @@ cv.Mat removeActorsMat(cv.Mat image, cv.Mat mask,
       maskMat.dispose();
       maskMat = null;
     }
-    final result = filled!;
+    // Last, the copied texture fades into the surroundings' smooth colour.
+    next = fadeFillTexture(filled!, holes);
+    filled.dispose();
     filled = null;
+    final result = next;
+    next = null;
     return result;
   } finally {
     filled?.dispose();

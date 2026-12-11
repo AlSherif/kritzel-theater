@@ -1,0 +1,1839 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'stories_database.dart';
+
+// ignore_for_file: type=lint
+class $StageSetsTable extends StageSets
+    with TableInfo<$StageSetsTable, StageSetRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StageSetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _settingMeta =
+      const VerificationMeta('setting');
+  @override
+  late final GeneratedColumn<String> setting = GeneratedColumn<String>(
+      'setting', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _screensJsonMeta =
+      const VerificationMeta('screensJson');
+  @override
+  late final GeneratedColumn<String> screensJson = GeneratedColumn<String>(
+      'screens_json', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _screensVersionMeta =
+      const VerificationMeta('screensVersion');
+  @override
+  late final GeneratedColumn<int> screensVersion = GeneratedColumn<int>(
+      'screens_version', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, title, setting, screensJson, screensVersion, createdAt, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stage_sets';
+  @override
+  VerificationContext validateIntegrity(Insertable<StageSetRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    }
+    if (data.containsKey('setting')) {
+      context.handle(_settingMeta,
+          setting.isAcceptableOrUnknown(data['setting']!, _settingMeta));
+    }
+    if (data.containsKey('screens_json')) {
+      context.handle(
+          _screensJsonMeta,
+          screensJson.isAcceptableOrUnknown(
+              data['screens_json']!, _screensJsonMeta));
+    } else if (isInserting) {
+      context.missing(_screensJsonMeta);
+    }
+    if (data.containsKey('screens_version')) {
+      context.handle(
+          _screensVersionMeta,
+          screensVersion.isAcceptableOrUnknown(
+              data['screens_version']!, _screensVersionMeta));
+    } else if (isInserting) {
+      context.missing(_screensVersionMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StageSetRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StageSetRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title']),
+      setting: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}setting']),
+      screensJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}screens_json'])!,
+      screensVersion: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}screens_version'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $StageSetsTable createAlias(String alias) {
+    return $StageSetsTable(attachedDatabase, alias);
+  }
+}
+
+class StageSetRow extends DataClass implements Insertable<StageSetRow> {
+  final String id;
+  final String? title;
+  final String? setting;
+  final String screensJson;
+  final int screensVersion;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const StageSetRow(
+      {required this.id,
+      this.title,
+      this.setting,
+      required this.screensJson,
+      required this.screensVersion,
+      required this.createdAt,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    if (!nullToAbsent || setting != null) {
+      map['setting'] = Variable<String>(setting);
+    }
+    map['screens_json'] = Variable<String>(screensJson);
+    map['screens_version'] = Variable<int>(screensVersion);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  StageSetsCompanion toCompanion(bool nullToAbsent) {
+    return StageSetsCompanion(
+      id: Value(id),
+      title:
+          title == null && nullToAbsent ? const Value.absent() : Value(title),
+      setting: setting == null && nullToAbsent
+          ? const Value.absent()
+          : Value(setting),
+      screensJson: Value(screensJson),
+      screensVersion: Value(screensVersion),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory StageSetRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StageSetRow(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String?>(json['title']),
+      setting: serializer.fromJson<String?>(json['setting']),
+      screensJson: serializer.fromJson<String>(json['screensJson']),
+      screensVersion: serializer.fromJson<int>(json['screensVersion']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String?>(title),
+      'setting': serializer.toJson<String?>(setting),
+      'screensJson': serializer.toJson<String>(screensJson),
+      'screensVersion': serializer.toJson<int>(screensVersion),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  StageSetRow copyWith(
+          {String? id,
+          Value<String?> title = const Value.absent(),
+          Value<String?> setting = const Value.absent(),
+          String? screensJson,
+          int? screensVersion,
+          DateTime? createdAt,
+          DateTime? updatedAt}) =>
+      StageSetRow(
+        id: id ?? this.id,
+        title: title.present ? title.value : this.title,
+        setting: setting.present ? setting.value : this.setting,
+        screensJson: screensJson ?? this.screensJson,
+        screensVersion: screensVersion ?? this.screensVersion,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  StageSetRow copyWithCompanion(StageSetsCompanion data) {
+    return StageSetRow(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      setting: data.setting.present ? data.setting.value : this.setting,
+      screensJson:
+          data.screensJson.present ? data.screensJson.value : this.screensJson,
+      screensVersion: data.screensVersion.present
+          ? data.screensVersion.value
+          : this.screensVersion,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StageSetRow(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('setting: $setting, ')
+          ..write('screensJson: $screensJson, ')
+          ..write('screensVersion: $screensVersion, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id, title, setting, screensJson, screensVersion, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StageSetRow &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.setting == this.setting &&
+          other.screensJson == this.screensJson &&
+          other.screensVersion == this.screensVersion &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class StageSetsCompanion extends UpdateCompanion<StageSetRow> {
+  final Value<String> id;
+  final Value<String?> title;
+  final Value<String?> setting;
+  final Value<String> screensJson;
+  final Value<int> screensVersion;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const StageSetsCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.setting = const Value.absent(),
+    this.screensJson = const Value.absent(),
+    this.screensVersion = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StageSetsCompanion.insert({
+    required String id,
+    this.title = const Value.absent(),
+    this.setting = const Value.absent(),
+    required String screensJson,
+    required int screensVersion,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        screensJson = Value(screensJson),
+        screensVersion = Value(screensVersion),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<StageSetRow> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<String>? setting,
+    Expression<String>? screensJson,
+    Expression<int>? screensVersion,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (setting != null) 'setting': setting,
+      if (screensJson != null) 'screens_json': screensJson,
+      if (screensVersion != null) 'screens_version': screensVersion,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StageSetsCompanion copyWith(
+      {Value<String>? id,
+      Value<String?>? title,
+      Value<String?>? setting,
+      Value<String>? screensJson,
+      Value<int>? screensVersion,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<int>? rowid}) {
+    return StageSetsCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      setting: setting ?? this.setting,
+      screensJson: screensJson ?? this.screensJson,
+      screensVersion: screensVersion ?? this.screensVersion,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (setting.present) {
+      map['setting'] = Variable<String>(setting.value);
+    }
+    if (screensJson.present) {
+      map['screens_json'] = Variable<String>(screensJson.value);
+    }
+    if (screensVersion.present) {
+      map['screens_version'] = Variable<int>(screensVersion.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StageSetsCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('setting: $setting, ')
+          ..write('screensJson: $screensJson, ')
+          ..write('screensVersion: $screensVersion, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StageSetTagsTable extends StageSetTags
+    with TableInfo<$StageSetTagsTable, StageSetTagRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StageSetTagsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _stageSetIdMeta =
+      const VerificationMeta('stageSetId');
+  @override
+  late final GeneratedColumn<String> stageSetId = GeneratedColumn<String>(
+      'stage_set_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES stage_sets (id) ON DELETE CASCADE'));
+  static const VerificationMeta _tagMeta = const VerificationMeta('tag');
+  @override
+  late final GeneratedColumn<String> tag = GeneratedColumn<String>(
+      'tag', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [stageSetId, tag];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stage_set_tags';
+  @override
+  VerificationContext validateIntegrity(Insertable<StageSetTagRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('stage_set_id')) {
+      context.handle(
+          _stageSetIdMeta,
+          stageSetId.isAcceptableOrUnknown(
+              data['stage_set_id']!, _stageSetIdMeta));
+    } else if (isInserting) {
+      context.missing(_stageSetIdMeta);
+    }
+    if (data.containsKey('tag')) {
+      context.handle(
+          _tagMeta, tag.isAcceptableOrUnknown(data['tag']!, _tagMeta));
+    } else if (isInserting) {
+      context.missing(_tagMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {stageSetId, tag};
+  @override
+  StageSetTagRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StageSetTagRow(
+      stageSetId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}stage_set_id'])!,
+      tag: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tag'])!,
+    );
+  }
+
+  @override
+  $StageSetTagsTable createAlias(String alias) {
+    return $StageSetTagsTable(attachedDatabase, alias);
+  }
+}
+
+class StageSetTagRow extends DataClass implements Insertable<StageSetTagRow> {
+  final String stageSetId;
+  final String tag;
+  const StageSetTagRow({required this.stageSetId, required this.tag});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['stage_set_id'] = Variable<String>(stageSetId);
+    map['tag'] = Variable<String>(tag);
+    return map;
+  }
+
+  StageSetTagsCompanion toCompanion(bool nullToAbsent) {
+    return StageSetTagsCompanion(
+      stageSetId: Value(stageSetId),
+      tag: Value(tag),
+    );
+  }
+
+  factory StageSetTagRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StageSetTagRow(
+      stageSetId: serializer.fromJson<String>(json['stageSetId']),
+      tag: serializer.fromJson<String>(json['tag']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'stageSetId': serializer.toJson<String>(stageSetId),
+      'tag': serializer.toJson<String>(tag),
+    };
+  }
+
+  StageSetTagRow copyWith({String? stageSetId, String? tag}) => StageSetTagRow(
+        stageSetId: stageSetId ?? this.stageSetId,
+        tag: tag ?? this.tag,
+      );
+  StageSetTagRow copyWithCompanion(StageSetTagsCompanion data) {
+    return StageSetTagRow(
+      stageSetId:
+          data.stageSetId.present ? data.stageSetId.value : this.stageSetId,
+      tag: data.tag.present ? data.tag.value : this.tag,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StageSetTagRow(')
+          ..write('stageSetId: $stageSetId, ')
+          ..write('tag: $tag')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(stageSetId, tag);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StageSetTagRow &&
+          other.stageSetId == this.stageSetId &&
+          other.tag == this.tag);
+}
+
+class StageSetTagsCompanion extends UpdateCompanion<StageSetTagRow> {
+  final Value<String> stageSetId;
+  final Value<String> tag;
+  final Value<int> rowid;
+  const StageSetTagsCompanion({
+    this.stageSetId = const Value.absent(),
+    this.tag = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StageSetTagsCompanion.insert({
+    required String stageSetId,
+    required String tag,
+    this.rowid = const Value.absent(),
+  })  : stageSetId = Value(stageSetId),
+        tag = Value(tag);
+  static Insertable<StageSetTagRow> custom({
+    Expression<String>? stageSetId,
+    Expression<String>? tag,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (stageSetId != null) 'stage_set_id': stageSetId,
+      if (tag != null) 'tag': tag,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StageSetTagsCompanion copyWith(
+      {Value<String>? stageSetId, Value<String>? tag, Value<int>? rowid}) {
+    return StageSetTagsCompanion(
+      stageSetId: stageSetId ?? this.stageSetId,
+      tag: tag ?? this.tag,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (stageSetId.present) {
+      map['stage_set_id'] = Variable<String>(stageSetId.value);
+    }
+    if (tag.present) {
+      map['tag'] = Variable<String>(tag.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StageSetTagsCompanion(')
+          ..write('stageSetId: $stageSetId, ')
+          ..write('tag: $tag, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StageSetFlatEntriesTable extends StageSetFlatEntries
+    with TableInfo<$StageSetFlatEntriesTable, StageSetFlatRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StageSetFlatEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _stageSetIdMeta =
+      const VerificationMeta('stageSetId');
+  @override
+  late final GeneratedColumn<String> stageSetId = GeneratedColumn<String>(
+      'stage_set_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES stage_sets (id) ON DELETE CASCADE'));
+  static const VerificationMeta _screenIdMeta =
+      const VerificationMeta('screenId');
+  @override
+  late final GeneratedColumn<String> screenId = GeneratedColumn<String>(
+      'screen_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _slotMeta = const VerificationMeta('slot');
+  @override
+  late final GeneratedColumn<String> slot = GeneratedColumn<String>(
+      'slot', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _recipeJsonMeta =
+      const VerificationMeta('recipeJson');
+  @override
+  late final GeneratedColumn<String> recipeJson = GeneratedColumn<String>(
+      'recipe_json', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, stageSetId, screenId, slot, recipeJson];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stage_set_flats';
+  @override
+  VerificationContext validateIntegrity(Insertable<StageSetFlatRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('stage_set_id')) {
+      context.handle(
+          _stageSetIdMeta,
+          stageSetId.isAcceptableOrUnknown(
+              data['stage_set_id']!, _stageSetIdMeta));
+    } else if (isInserting) {
+      context.missing(_stageSetIdMeta);
+    }
+    if (data.containsKey('screen_id')) {
+      context.handle(_screenIdMeta,
+          screenId.isAcceptableOrUnknown(data['screen_id']!, _screenIdMeta));
+    } else if (isInserting) {
+      context.missing(_screenIdMeta);
+    }
+    if (data.containsKey('slot')) {
+      context.handle(
+          _slotMeta, slot.isAcceptableOrUnknown(data['slot']!, _slotMeta));
+    } else if (isInserting) {
+      context.missing(_slotMeta);
+    }
+    if (data.containsKey('recipe_json')) {
+      context.handle(
+          _recipeJsonMeta,
+          recipeJson.isAcceptableOrUnknown(
+              data['recipe_json']!, _recipeJsonMeta));
+    } else if (isInserting) {
+      context.missing(_recipeJsonMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+        {stageSetId, screenId, slot},
+      ];
+  @override
+  StageSetFlatRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StageSetFlatRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      stageSetId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}stage_set_id'])!,
+      screenId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}screen_id'])!,
+      slot: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}slot'])!,
+      recipeJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}recipe_json'])!,
+    );
+  }
+
+  @override
+  $StageSetFlatEntriesTable createAlias(String alias) {
+    return $StageSetFlatEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class StageSetFlatRow extends DataClass implements Insertable<StageSetFlatRow> {
+  final String id;
+  final String stageSetId;
+  final String screenId;
+  final String slot;
+  final String recipeJson;
+  const StageSetFlatRow(
+      {required this.id,
+      required this.stageSetId,
+      required this.screenId,
+      required this.slot,
+      required this.recipeJson});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['stage_set_id'] = Variable<String>(stageSetId);
+    map['screen_id'] = Variable<String>(screenId);
+    map['slot'] = Variable<String>(slot);
+    map['recipe_json'] = Variable<String>(recipeJson);
+    return map;
+  }
+
+  StageSetFlatEntriesCompanion toCompanion(bool nullToAbsent) {
+    return StageSetFlatEntriesCompanion(
+      id: Value(id),
+      stageSetId: Value(stageSetId),
+      screenId: Value(screenId),
+      slot: Value(slot),
+      recipeJson: Value(recipeJson),
+    );
+  }
+
+  factory StageSetFlatRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StageSetFlatRow(
+      id: serializer.fromJson<String>(json['id']),
+      stageSetId: serializer.fromJson<String>(json['stageSetId']),
+      screenId: serializer.fromJson<String>(json['screenId']),
+      slot: serializer.fromJson<String>(json['slot']),
+      recipeJson: serializer.fromJson<String>(json['recipeJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'stageSetId': serializer.toJson<String>(stageSetId),
+      'screenId': serializer.toJson<String>(screenId),
+      'slot': serializer.toJson<String>(slot),
+      'recipeJson': serializer.toJson<String>(recipeJson),
+    };
+  }
+
+  StageSetFlatRow copyWith(
+          {String? id,
+          String? stageSetId,
+          String? screenId,
+          String? slot,
+          String? recipeJson}) =>
+      StageSetFlatRow(
+        id: id ?? this.id,
+        stageSetId: stageSetId ?? this.stageSetId,
+        screenId: screenId ?? this.screenId,
+        slot: slot ?? this.slot,
+        recipeJson: recipeJson ?? this.recipeJson,
+      );
+  StageSetFlatRow copyWithCompanion(StageSetFlatEntriesCompanion data) {
+    return StageSetFlatRow(
+      id: data.id.present ? data.id.value : this.id,
+      stageSetId:
+          data.stageSetId.present ? data.stageSetId.value : this.stageSetId,
+      screenId: data.screenId.present ? data.screenId.value : this.screenId,
+      slot: data.slot.present ? data.slot.value : this.slot,
+      recipeJson:
+          data.recipeJson.present ? data.recipeJson.value : this.recipeJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StageSetFlatRow(')
+          ..write('id: $id, ')
+          ..write('stageSetId: $stageSetId, ')
+          ..write('screenId: $screenId, ')
+          ..write('slot: $slot, ')
+          ..write('recipeJson: $recipeJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, stageSetId, screenId, slot, recipeJson);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StageSetFlatRow &&
+          other.id == this.id &&
+          other.stageSetId == this.stageSetId &&
+          other.screenId == this.screenId &&
+          other.slot == this.slot &&
+          other.recipeJson == this.recipeJson);
+}
+
+class StageSetFlatEntriesCompanion extends UpdateCompanion<StageSetFlatRow> {
+  final Value<String> id;
+  final Value<String> stageSetId;
+  final Value<String> screenId;
+  final Value<String> slot;
+  final Value<String> recipeJson;
+  final Value<int> rowid;
+  const StageSetFlatEntriesCompanion({
+    this.id = const Value.absent(),
+    this.stageSetId = const Value.absent(),
+    this.screenId = const Value.absent(),
+    this.slot = const Value.absent(),
+    this.recipeJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StageSetFlatEntriesCompanion.insert({
+    required String id,
+    required String stageSetId,
+    required String screenId,
+    required String slot,
+    required String recipeJson,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        stageSetId = Value(stageSetId),
+        screenId = Value(screenId),
+        slot = Value(slot),
+        recipeJson = Value(recipeJson);
+  static Insertable<StageSetFlatRow> custom({
+    Expression<String>? id,
+    Expression<String>? stageSetId,
+    Expression<String>? screenId,
+    Expression<String>? slot,
+    Expression<String>? recipeJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (stageSetId != null) 'stage_set_id': stageSetId,
+      if (screenId != null) 'screen_id': screenId,
+      if (slot != null) 'slot': slot,
+      if (recipeJson != null) 'recipe_json': recipeJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StageSetFlatEntriesCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? stageSetId,
+      Value<String>? screenId,
+      Value<String>? slot,
+      Value<String>? recipeJson,
+      Value<int>? rowid}) {
+    return StageSetFlatEntriesCompanion(
+      id: id ?? this.id,
+      stageSetId: stageSetId ?? this.stageSetId,
+      screenId: screenId ?? this.screenId,
+      slot: slot ?? this.slot,
+      recipeJson: recipeJson ?? this.recipeJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (stageSetId.present) {
+      map['stage_set_id'] = Variable<String>(stageSetId.value);
+    }
+    if (screenId.present) {
+      map['screen_id'] = Variable<String>(screenId.value);
+    }
+    if (slot.present) {
+      map['slot'] = Variable<String>(slot.value);
+    }
+    if (recipeJson.present) {
+      map['recipe_json'] = Variable<String>(recipeJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StageSetFlatEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('stageSetId: $stageSetId, ')
+          ..write('screenId: $screenId, ')
+          ..write('slot: $slot, ')
+          ..write('recipeJson: $recipeJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$StoriesDatabase extends GeneratedDatabase {
+  _$StoriesDatabase(QueryExecutor e) : super(e);
+  $StoriesDatabaseManager get managers => $StoriesDatabaseManager(this);
+  late final $StageSetsTable stageSets = $StageSetsTable(this);
+  late final $StageSetTagsTable stageSetTags = $StageSetTagsTable(this);
+  late final $StageSetFlatEntriesTable stageSetFlatEntries =
+      $StageSetFlatEntriesTable(this);
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities =>
+      [stageSets, stageSetTags, stageSetFlatEntries];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
+        [
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('stage_sets',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('stage_set_tags', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('stage_sets',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('stage_set_flats', kind: UpdateKind.delete),
+            ],
+          ),
+        ],
+      );
+  @override
+  DriftDatabaseOptions get options =>
+      const DriftDatabaseOptions(storeDateTimeAsText: true);
+}
+
+typedef $$StageSetsTableCreateCompanionBuilder = StageSetsCompanion Function({
+  required String id,
+  Value<String?> title,
+  Value<String?> setting,
+  required String screensJson,
+  required int screensVersion,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$StageSetsTableUpdateCompanionBuilder = StageSetsCompanion Function({
+  Value<String> id,
+  Value<String?> title,
+  Value<String?> setting,
+  Value<String> screensJson,
+  Value<int> screensVersion,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+final class $$StageSetsTableReferences
+    extends BaseReferences<_$StoriesDatabase, $StageSetsTable, StageSetRow> {
+  $$StageSetsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$StageSetTagsTable, List<StageSetTagRow>>
+      _stageSetTagsRefsTable(_$StoriesDatabase db) =>
+          MultiTypedResultKey.fromTable(db.stageSetTags,
+              aliasName: 'stage_sets__id__stage_set_tags__stage_set_id');
+
+  $$StageSetTagsTableProcessedTableManager get stageSetTagsRefs {
+    final manager = $$StageSetTagsTableTableManager($_db, $_db.stageSetTags)
+        .filter((f) => f.stageSetId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_stageSetTagsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$StageSetFlatEntriesTable, List<StageSetFlatRow>>
+      _stageSetFlatEntriesRefsTable(_$StoriesDatabase db) =>
+          MultiTypedResultKey.fromTable(db.stageSetFlatEntries,
+              aliasName: 'stage_sets__id__stage_set_flats__stage_set_id');
+
+  $$StageSetFlatEntriesTableProcessedTableManager get stageSetFlatEntriesRefs {
+    final manager = $$StageSetFlatEntriesTableTableManager(
+            $_db, $_db.stageSetFlatEntries)
+        .filter((f) => f.stageSetId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_stageSetFlatEntriesRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$StageSetsTableFilterComposer
+    extends Composer<_$StoriesDatabase, $StageSetsTable> {
+  $$StageSetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get setting => $composableBuilder(
+      column: $table.setting, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get screensJson => $composableBuilder(
+      column: $table.screensJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get screensVersion => $composableBuilder(
+      column: $table.screensVersion,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> stageSetTagsRefs(
+      Expression<bool> Function($$StageSetTagsTableFilterComposer f) f) {
+    final $$StageSetTagsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.stageSetTags,
+        getReferencedColumn: (t) => t.stageSetId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StageSetTagsTableFilterComposer(
+              $db: $db,
+              $table: $db.stageSetTags,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<bool> stageSetFlatEntriesRefs(
+      Expression<bool> Function($$StageSetFlatEntriesTableFilterComposer f) f) {
+    final $$StageSetFlatEntriesTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.stageSetFlatEntries,
+        getReferencedColumn: (t) => t.stageSetId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StageSetFlatEntriesTableFilterComposer(
+              $db: $db,
+              $table: $db.stageSetFlatEntries,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$StageSetsTableOrderingComposer
+    extends Composer<_$StoriesDatabase, $StageSetsTable> {
+  $$StageSetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get setting => $composableBuilder(
+      column: $table.setting, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get screensJson => $composableBuilder(
+      column: $table.screensJson, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get screensVersion => $composableBuilder(
+      column: $table.screensVersion,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$StageSetsTableAnnotationComposer
+    extends Composer<_$StoriesDatabase, $StageSetsTable> {
+  $$StageSetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get setting =>
+      $composableBuilder(column: $table.setting, builder: (column) => column);
+
+  GeneratedColumn<String> get screensJson => $composableBuilder(
+      column: $table.screensJson, builder: (column) => column);
+
+  GeneratedColumn<int> get screensVersion => $composableBuilder(
+      column: $table.screensVersion, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  Expression<T> stageSetTagsRefs<T extends Object>(
+      Expression<T> Function($$StageSetTagsTableAnnotationComposer a) f) {
+    final $$StageSetTagsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.stageSetTags,
+        getReferencedColumn: (t) => t.stageSetId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StageSetTagsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.stageSetTags,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<T> stageSetFlatEntriesRefs<T extends Object>(
+      Expression<T> Function($$StageSetFlatEntriesTableAnnotationComposer a)
+          f) {
+    final $$StageSetFlatEntriesTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.stageSetFlatEntries,
+            getReferencedColumn: (t) => t.stageSetId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$StageSetFlatEntriesTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.stageSetFlatEntries,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+}
+
+class $$StageSetsTableTableManager extends RootTableManager<
+    _$StoriesDatabase,
+    $StageSetsTable,
+    StageSetRow,
+    $$StageSetsTableFilterComposer,
+    $$StageSetsTableOrderingComposer,
+    $$StageSetsTableAnnotationComposer,
+    $$StageSetsTableCreateCompanionBuilder,
+    $$StageSetsTableUpdateCompanionBuilder,
+    (StageSetRow, $$StageSetsTableReferences),
+    StageSetRow,
+    PrefetchHooks Function(
+        {bool stageSetTagsRefs, bool stageSetFlatEntriesRefs})> {
+  $$StageSetsTableTableManager(_$StoriesDatabase db, $StageSetsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StageSetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StageSetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StageSetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String?> title = const Value.absent(),
+            Value<String?> setting = const Value.absent(),
+            Value<String> screensJson = const Value.absent(),
+            Value<int> screensVersion = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              StageSetsCompanion(
+            id: id,
+            title: title,
+            setting: setting,
+            screensJson: screensJson,
+            screensVersion: screensVersion,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            Value<String?> title = const Value.absent(),
+            Value<String?> setting = const Value.absent(),
+            required String screensJson,
+            required int screensVersion,
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              StageSetsCompanion.insert(
+            id: id,
+            title: title,
+            setting: setting,
+            screensJson: screensJson,
+            screensVersion: screensVersion,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$StageSetsTable, StageSetRow>(table),
+                    $$StageSetsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: (
+              {stageSetTagsRefs = false, stageSetFlatEntriesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (stageSetTagsRefs) db.stageSetTags,
+                if (stageSetFlatEntriesRefs) db.stageSetFlatEntries
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (stageSetTagsRefs)
+                    await $_getPrefetchedDataByColumns<
+                            StageSetRow,
+                            $StageSetsTable,
+                            StageSetTagRow,
+                            $StageSetTagsTable>(
+                        currentTable: table,
+                        referencedTable: $$StageSetsTableReferences
+                            ._stageSetTagsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$StageSetsTableReferences(db, table, p0)
+                                .stageSetTagsRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'stage_set_id',
+                        typedResults: items),
+                  if (stageSetFlatEntriesRefs)
+                    await $_getPrefetchedDataByColumns<
+                            StageSetRow,
+                            $StageSetsTable,
+                            StageSetFlatRow,
+                            $StageSetFlatEntriesTable>(
+                        currentTable: table,
+                        referencedTable: $$StageSetsTableReferences
+                            ._stageSetFlatEntriesRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$StageSetsTableReferences(db, table, p0)
+                                .stageSetFlatEntriesRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'stage_set_id',
+                        typedResults: items)
+                ];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$StageSetsTableProcessedTableManager = ProcessedTableManager<
+    _$StoriesDatabase,
+    $StageSetsTable,
+    StageSetRow,
+    $$StageSetsTableFilterComposer,
+    $$StageSetsTableOrderingComposer,
+    $$StageSetsTableAnnotationComposer,
+    $$StageSetsTableCreateCompanionBuilder,
+    $$StageSetsTableUpdateCompanionBuilder,
+    (StageSetRow, $$StageSetsTableReferences),
+    StageSetRow,
+    PrefetchHooks Function(
+        {bool stageSetTagsRefs, bool stageSetFlatEntriesRefs})>;
+typedef $$StageSetTagsTableCreateCompanionBuilder = StageSetTagsCompanion
+    Function({
+  required String stageSetId,
+  required String tag,
+  Value<int> rowid,
+});
+typedef $$StageSetTagsTableUpdateCompanionBuilder = StageSetTagsCompanion
+    Function({
+  Value<String> stageSetId,
+  Value<String> tag,
+  Value<int> rowid,
+});
+
+final class $$StageSetTagsTableReferences extends BaseReferences<
+    _$StoriesDatabase, $StageSetTagsTable, StageSetTagRow> {
+  $$StageSetTagsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $StageSetsTable _stageSetIdTable(_$StoriesDatabase db) =>
+      db.stageSets.createAlias('stage_set_tags__stage_set_id__stage_sets__id');
+
+  $$StageSetsTableProcessedTableManager get stageSetId {
+    final $_column = $_itemColumn<String>('stage_set_id')!;
+
+    final manager = $$StageSetsTableTableManager($_db, $_db.stageSets)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_stageSetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$StageSetTagsTableFilterComposer
+    extends Composer<_$StoriesDatabase, $StageSetTagsTable> {
+  $$StageSetTagsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get tag => $composableBuilder(
+      column: $table.tag, builder: (column) => ColumnFilters(column));
+
+  $$StageSetsTableFilterComposer get stageSetId {
+    final $$StageSetsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.stageSetId,
+        referencedTable: $db.stageSets,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StageSetsTableFilterComposer(
+              $db: $db,
+              $table: $db.stageSets,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$StageSetTagsTableOrderingComposer
+    extends Composer<_$StoriesDatabase, $StageSetTagsTable> {
+  $$StageSetTagsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get tag => $composableBuilder(
+      column: $table.tag, builder: (column) => ColumnOrderings(column));
+
+  $$StageSetsTableOrderingComposer get stageSetId {
+    final $$StageSetsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.stageSetId,
+        referencedTable: $db.stageSets,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StageSetsTableOrderingComposer(
+              $db: $db,
+              $table: $db.stageSets,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$StageSetTagsTableAnnotationComposer
+    extends Composer<_$StoriesDatabase, $StageSetTagsTable> {
+  $$StageSetTagsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get tag =>
+      $composableBuilder(column: $table.tag, builder: (column) => column);
+
+  $$StageSetsTableAnnotationComposer get stageSetId {
+    final $$StageSetsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.stageSetId,
+        referencedTable: $db.stageSets,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StageSetsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.stageSets,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$StageSetTagsTableTableManager extends RootTableManager<
+    _$StoriesDatabase,
+    $StageSetTagsTable,
+    StageSetTagRow,
+    $$StageSetTagsTableFilterComposer,
+    $$StageSetTagsTableOrderingComposer,
+    $$StageSetTagsTableAnnotationComposer,
+    $$StageSetTagsTableCreateCompanionBuilder,
+    $$StageSetTagsTableUpdateCompanionBuilder,
+    (StageSetTagRow, $$StageSetTagsTableReferences),
+    StageSetTagRow,
+    PrefetchHooks Function({bool stageSetId})> {
+  $$StageSetTagsTableTableManager(
+      _$StoriesDatabase db, $StageSetTagsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StageSetTagsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StageSetTagsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StageSetTagsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> stageSetId = const Value.absent(),
+            Value<String> tag = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              StageSetTagsCompanion(
+            stageSetId: stageSetId,
+            tag: tag,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String stageSetId,
+            required String tag,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              StageSetTagsCompanion.insert(
+            stageSetId: stageSetId,
+            tag: tag,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$StageSetTagsTable, StageSetTagRow>(table),
+                    $$StageSetTagsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({stageSetId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (stageSetId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.stageSetId,
+                    referencedTable:
+                        $$StageSetTagsTableReferences._stageSetIdTable(db),
+                    referencedColumn:
+                        $$StageSetTagsTableReferences._stageSetIdTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$StageSetTagsTableProcessedTableManager = ProcessedTableManager<
+    _$StoriesDatabase,
+    $StageSetTagsTable,
+    StageSetTagRow,
+    $$StageSetTagsTableFilterComposer,
+    $$StageSetTagsTableOrderingComposer,
+    $$StageSetTagsTableAnnotationComposer,
+    $$StageSetTagsTableCreateCompanionBuilder,
+    $$StageSetTagsTableUpdateCompanionBuilder,
+    (StageSetTagRow, $$StageSetTagsTableReferences),
+    StageSetTagRow,
+    PrefetchHooks Function({bool stageSetId})>;
+typedef $$StageSetFlatEntriesTableCreateCompanionBuilder
+    = StageSetFlatEntriesCompanion Function({
+  required String id,
+  required String stageSetId,
+  required String screenId,
+  required String slot,
+  required String recipeJson,
+  Value<int> rowid,
+});
+typedef $$StageSetFlatEntriesTableUpdateCompanionBuilder
+    = StageSetFlatEntriesCompanion Function({
+  Value<String> id,
+  Value<String> stageSetId,
+  Value<String> screenId,
+  Value<String> slot,
+  Value<String> recipeJson,
+  Value<int> rowid,
+});
+
+final class $$StageSetFlatEntriesTableReferences extends BaseReferences<
+    _$StoriesDatabase, $StageSetFlatEntriesTable, StageSetFlatRow> {
+  $$StageSetFlatEntriesTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $StageSetsTable _stageSetIdTable(_$StoriesDatabase db) =>
+      db.stageSets.createAlias('stage_set_flats__stage_set_id__stage_sets__id');
+
+  $$StageSetsTableProcessedTableManager get stageSetId {
+    final $_column = $_itemColumn<String>('stage_set_id')!;
+
+    final manager = $$StageSetsTableTableManager($_db, $_db.stageSets)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_stageSetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$StageSetFlatEntriesTableFilterComposer
+    extends Composer<_$StoriesDatabase, $StageSetFlatEntriesTable> {
+  $$StageSetFlatEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get screenId => $composableBuilder(
+      column: $table.screenId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get slot => $composableBuilder(
+      column: $table.slot, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get recipeJson => $composableBuilder(
+      column: $table.recipeJson, builder: (column) => ColumnFilters(column));
+
+  $$StageSetsTableFilterComposer get stageSetId {
+    final $$StageSetsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.stageSetId,
+        referencedTable: $db.stageSets,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StageSetsTableFilterComposer(
+              $db: $db,
+              $table: $db.stageSets,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$StageSetFlatEntriesTableOrderingComposer
+    extends Composer<_$StoriesDatabase, $StageSetFlatEntriesTable> {
+  $$StageSetFlatEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get screenId => $composableBuilder(
+      column: $table.screenId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get slot => $composableBuilder(
+      column: $table.slot, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get recipeJson => $composableBuilder(
+      column: $table.recipeJson, builder: (column) => ColumnOrderings(column));
+
+  $$StageSetsTableOrderingComposer get stageSetId {
+    final $$StageSetsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.stageSetId,
+        referencedTable: $db.stageSets,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StageSetsTableOrderingComposer(
+              $db: $db,
+              $table: $db.stageSets,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$StageSetFlatEntriesTableAnnotationComposer
+    extends Composer<_$StoriesDatabase, $StageSetFlatEntriesTable> {
+  $$StageSetFlatEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get screenId =>
+      $composableBuilder(column: $table.screenId, builder: (column) => column);
+
+  GeneratedColumn<String> get slot =>
+      $composableBuilder(column: $table.slot, builder: (column) => column);
+
+  GeneratedColumn<String> get recipeJson => $composableBuilder(
+      column: $table.recipeJson, builder: (column) => column);
+
+  $$StageSetsTableAnnotationComposer get stageSetId {
+    final $$StageSetsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.stageSetId,
+        referencedTable: $db.stageSets,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StageSetsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.stageSets,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$StageSetFlatEntriesTableTableManager extends RootTableManager<
+    _$StoriesDatabase,
+    $StageSetFlatEntriesTable,
+    StageSetFlatRow,
+    $$StageSetFlatEntriesTableFilterComposer,
+    $$StageSetFlatEntriesTableOrderingComposer,
+    $$StageSetFlatEntriesTableAnnotationComposer,
+    $$StageSetFlatEntriesTableCreateCompanionBuilder,
+    $$StageSetFlatEntriesTableUpdateCompanionBuilder,
+    (StageSetFlatRow, $$StageSetFlatEntriesTableReferences),
+    StageSetFlatRow,
+    PrefetchHooks Function({bool stageSetId})> {
+  $$StageSetFlatEntriesTableTableManager(
+      _$StoriesDatabase db, $StageSetFlatEntriesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StageSetFlatEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StageSetFlatEntriesTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StageSetFlatEntriesTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> stageSetId = const Value.absent(),
+            Value<String> screenId = const Value.absent(),
+            Value<String> slot = const Value.absent(),
+            Value<String> recipeJson = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              StageSetFlatEntriesCompanion(
+            id: id,
+            stageSetId: stageSetId,
+            screenId: screenId,
+            slot: slot,
+            recipeJson: recipeJson,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String stageSetId,
+            required String screenId,
+            required String slot,
+            required String recipeJson,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              StageSetFlatEntriesCompanion.insert(
+            id: id,
+            stageSetId: stageSetId,
+            screenId: screenId,
+            slot: slot,
+            recipeJson: recipeJson,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$StageSetFlatEntriesTable, StageSetFlatRow>(
+                        table),
+                    $$StageSetFlatEntriesTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({stageSetId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (stageSetId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.stageSetId,
+                    referencedTable: $$StageSetFlatEntriesTableReferences
+                        ._stageSetIdTable(db),
+                    referencedColumn: $$StageSetFlatEntriesTableReferences
+                        ._stageSetIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$StageSetFlatEntriesTableProcessedTableManager = ProcessedTableManager<
+    _$StoriesDatabase,
+    $StageSetFlatEntriesTable,
+    StageSetFlatRow,
+    $$StageSetFlatEntriesTableFilterComposer,
+    $$StageSetFlatEntriesTableOrderingComposer,
+    $$StageSetFlatEntriesTableAnnotationComposer,
+    $$StageSetFlatEntriesTableCreateCompanionBuilder,
+    $$StageSetFlatEntriesTableUpdateCompanionBuilder,
+    (StageSetFlatRow, $$StageSetFlatEntriesTableReferences),
+    StageSetFlatRow,
+    PrefetchHooks Function({bool stageSetId})>;
+
+class $StoriesDatabaseManager {
+  final _$StoriesDatabase _db;
+  $StoriesDatabaseManager(this._db);
+  $$StageSetsTableTableManager get stageSets =>
+      $$StageSetsTableTableManager(_db, _db.stageSets);
+  $$StageSetTagsTableTableManager get stageSetTags =>
+      $$StageSetTagsTableTableManager(_db, _db.stageSetTags);
+  $$StageSetFlatEntriesTableTableManager get stageSetFlatEntries =>
+      $$StageSetFlatEntriesTableTableManager(_db, _db.stageSetFlatEntries);
+}

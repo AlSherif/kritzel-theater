@@ -94,7 +94,7 @@ flowchart LR
   end
   shell -- "routes, wiring, settings" --> stories
   stories -- "script model, validate" --> story_script
-  stories -- "cast figures, sprites, import/export" --> drawings
+  stories -- "figures, sprites, plates, flat images, backdrop handover" --> drawings
   stories -- "play" --> theater
   stories -- "LLM adapter: write script" --> ai_access
   drawings -- "LLM adapter: name figures" --> ai_access
@@ -111,8 +111,8 @@ it uses no module.
 |---|---|---|---|
 | [`story_script`](../modules/story_script.md) | Defines the story script model and validates scripts (no wire format). | none | `story_script.dart`: script model (cast, scenes with backdrops, transitions and travel, sealed steps), `validateScript` → `ValidScript` |
 | [`theater`](../modules/theater.md) | Performs a story script as a paper-puppet show with captions and voices. | voice settings (preferred voice per language, tempo) | `theater.dart`: `TheaterScreen` (a `ValidScript`, the story language, `TheaterImages` for sprites and drawings, optional `VoiceSource`), `VoiceSettingsScreen` |
-| [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and keeps them. | drawings, figure sprites and masks, names, kinds | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`, `BackdropsTab`), figure lookup, sprite bytes, figure import |
-| [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories; owns `Story` and the story formats. | stories with metadata, scripts in the storage format, attachments | `stories.dart`: Story model (`Story`, sealed `StoryContent`, `ScriptedStory`); `TryOnStageScreen`, the library's `StoriesTab` (placeholder); story screens, story list (M4) |
+| [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata (`drawings.sqlite`) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, figure lookup, sprite bytes, `FlatImages` (paints a fill or plate with placed figures), `BackdropHandover` (old saved backdrops, read once), figure import |
+| [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories; owns `Story` and the story formats. | stage sets with their tags and flat images (`stories.sqlite`, ADR-0015); stories with metadata, scripts in the storage format, attachments (M4) | `stories.dart`: Story model (`Story`, sealed `StoryContent`, `ScriptedStory`); `TryOnStageScreen` with `ShowChoice`, the library's `StageSetsTab` and `StoriesTab` (placeholder); story screens, story list (M4) |
 | [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per task | `ai_access.dart`: structured completion per task, connect and consent screens |
 | `app shell` (`lib/app`, `lib/main.dart`) | Composition root: router, home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), settings hub, about, wiring. | app settings (language), the library's last tab (in memory) | none |
 | `core` (`lib/core`) | Technical helpers without business rules: storage paths, theme, l10n, parent gate. | none | imported directly |
@@ -131,14 +131,17 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   aspect ratio (16:9) with letterboxing ([ADR-0007](adr/0007-theater-stage.md)); touch targets are large enough for kids.
 - **Parent gate:** settings, OpenRouter connection, costs, sharing and deleting sit behind the parent gate from `lib/core`.
   Now a minimal one (`confirmByParent` in `lib/core/widgets/parent_gate.dart`): a dialog with an adult wording and a
-  button held for 2 s with a progress ring; it guards the voice settings and deleting drawings, figures and backdrops.
+  button held for 2 s with a progress ring; it guards the voice settings and deleting drawings, figures and stage sets.
   The full gate design is an M5 task.
 - **State:** Riverpod providers in each module's `presentation/`, overridden in tests; `ProviderScope` in `lib/main.dart`.
 - **Database migrations:** a module's drift schema change raises `schemaVersion`, adds a `stepByStep` migration step and
   runs `dart run drift_dev make-migrations` (configured per database in `build.yaml`): schema dumps in
   `drift_schemas/<database>/`, generated test helpers, and a migration test that upgrades data from every old version
   (first used by `drawings` schema v2, [ADR-0011](adr/0011-figures-with-suggested-roles.md); v3 in
-  [ADR-0012](adr/0012-figure-orientation.md)).
+  [ADR-0012](adr/0012-figure-orientation.md)). Two databases so far: `drawings.sqlite` (`drawings`) and `stories.sqlite`
+  (`stories`, v1 since stage sets). Data that changes owner moves through a port of the old owner, never by reading its
+  tables: saved backdrops reach `stories` through `drawings`' `BackdropHandover` (pending, then finished per item;
+  idempotent, run once at start), and the legacy rows are dropped before the beta.
 - **Licensing:** SPDX header `AGPL-3.0-or-later` in every source file; new dependencies are licence-checked before they are added.
 - **Testing:** unit tests for domain and data code, widget tests at phone and tablet sizes (`ci.yml`), and integration
   tests in `integration_test/` that run on an iOS simulator and an Android emulator, each as phone and tablet, in
@@ -186,7 +189,9 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   service line, so `flutter drive` waits forever (a tool race, not app code; plan
   [theater-hardening](../plans/m2-capture-extract-3-theater-hardening.md)). The platform runner's guard kills such an attempt, resets the
   simulator and retries (a failing test is never retried), and saves evidence in the drive logs.
-- **`stories` is the busiest module** (depends on four others). Seam if it grows: split `.story` sharing into its own module.
+- **`stories` is the busiest module** (depends on four others, and owns stage sets since ADR-0015). Seams if it grows:
+  split `.story` sharing into its own module, or stage sets (editor, library tab, database) into a `stage` module that
+  `stories` uses.
 
 ## 12. Glossary
 | Term | Meaning |
@@ -199,9 +204,14 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 | Orientation | How a figure is drawn: a view (from the side, from above, from the front, no direction) and, for side and top views, the heading in degrees it points at (`drawings`, ADR-0012); the theater mirrors, rotates or keeps a figure by view. |
 | Suggested role | What the family (later the AI scan) marks a figure as: actor, prop or background element, plus whether an actor speaks; sorts, pre-selects and is input for the AI, but never limits use (`drawings`, ADR-0011). |
 | Cast member / role | A part in one story, played by any figure; refers to it by id. Being in the cast is what makes a figure act (`story_script`). |
-| Backdrop | The static background of a scene: a whole scanned drawing or a canvas (paper, color or gradient, optionally with placed figures) (`story_script`); the library's backdrops are played as an image (a drawing or a saved backdrop's flat image). |
-| Saved backdrop | A backdrop the family made and kept: a recipe (a paper fill, or a drawing with chosen figures painted out, plus placed figures) and a flattened image the stage plays (`drawings`, ADR-0013). |
-| Tag | A word the family gives a figure or saved backdrop to organise the library (by tag); never acted on by the app's rules and never sent anywhere (`drawings`). |
+| Backdrop | The static background of a scene: a whole scanned drawing or a canvas (paper, color or gradient, optionally with placed figures) (`story_script`); the library's backdrops are played as an image (a drawing or a stage set screen's flat image). |
+| Saved backdrop | The old, single-screen form of a stage set (recipe plus flat image, ADR-0013); handed over to `stories` as stage sets once and no longer made (ADR-0015). |
+| Stage set | A set the family builds and keeps for its stories: a title, a setting text, tags and one or more screens (`stories`, ADR-0015). |
+| Screen | One 16:9 view of a stage set: a base (paper fill or background plate), placed figures, and the way to the next screen (`stories`). |
+| Placed figure | A library figure put on a screen with position, scale, facing, a stage role, "makes sounds" and an optional name and description; it starts with its figure's default role (`stories`). |
+| Stage role | What a placed figure does on stage: fixed (painted into the flat image, or a still live layer if it makes sounds), movable (a live prop) or actor (`stories`). |
+| Live layer | A placed figure that stays a cast member on stage instead of being painted into the flat image: actors, movable figures and fixed figures that make sounds (these speak but never move); at most four per show, the rest is painted in (`stories`). |
+| Tag | A word the family gives a figure or stage set to organise the library (by tag); never acted on by the app's rules and never sent anywhere (`drawings` for figures, `stories` for stage sets). |
 | Metadata | What the app knows to describe a figure or drawing, apart from its fields and tags: measured locally (main colours with colour words, brightness, size) and, from M3, a description by the AI scan or the family; no app rule acts on it (`drawings`, ADR-0014). |
 | Scene transition | How a scene is entered: cut, fade, curtain or pan; in a pan, roles in both scenes glide to their new places (`story_script`). |
 | Travel | Optional opening of a scene: a repeating tile scrolls for a number of screens and stops on the scene's backdrop (`story_script`). |

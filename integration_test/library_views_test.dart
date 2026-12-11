@@ -15,6 +15,11 @@ import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/stories/data/drift_stage_set_library.dart';
+import 'package:kritzel_theater/features/stories/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/domain/stage_set.dart';
+import 'package:kritzel_theater/features/stories/presentation/stories_providers.dart';
+import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
@@ -22,9 +27,8 @@ import '../test/fixtures/drawings/synthetic.dart';
 /// The library's tabs, tags and views on a real device, in English and German: two drawings
 /// with figures (crayon demo art) are in the library; "Library" on the home opens it on
 /// Figures, and each of the five tabs is visited once. The fox gets a tag in its sheet, the
-/// owl the same tag from the suggestions, a saved backdrop a tag in its action sheet. The
-/// Figures tab switches to "by drawing" and "by tag", the Stage sets tab (saved backdrops for
-/// now) to "by tag". Screenshots `library-tabs-<locale>`, `library-tab-<tab>-<locale>`,
+/// owl the same tag from the suggestions, a stage set a tag in its action sheet. The Figures
+/// tab switches to "by drawing" and "by tag", the Stage sets tab to "by tag". Screenshots `library-tabs-<locale>`, `library-tab-<tab>-<locale>`,
 /// `library-by-drawing-<locale>`, `library-by-tag-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -76,7 +80,7 @@ void main() {
     ('en', 'Forest friends', 'Summer'),
     ('de', 'Waldfreunde', 'Sommer'),
   ]) {
-    testWidgets('tag figures and a backdrop, group the library ($locale)',
+    testWidgets('tag figures and a stage set, group the library ($locale)',
         (tester) async {
       tester.platformDispatcher.localesTestValue = [Locale(locale)];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -86,6 +90,10 @@ void main() {
           DrawingsDatabase(NativeDatabase.memory()),
           DrawingFiles(() async => root));
       addTearDown(library.close);
+      final stageSets = DriftStageSetLibrary(
+          StoriesDatabase(NativeDatabase.memory()),
+          () async => Directory('${root.path}/stories'));
+      addTearDown(stageSets.close);
 
       // Two drawings (synthetic sheets) with demo figures as sprites (dart:ui work, so in
       // runAsync).
@@ -113,16 +121,33 @@ void main() {
           await draft(paintOwl, SuggestedRole.actor, 'Owl', 50),
           await draft(paintHedgehog, SuggestedRole.prop, 'Hedgehog', 400),
         ]);
-        final meadow = await library.saveBackdrop(
-            name: 'Meadow',
-            base: const PaperBase(SolidLayoutFill(0xFFB5E3A1)),
-            items: [LayoutItem(figure: tree.id, x: 0.5, y: 0.9)]);
+        final meadow = await stageSets.save(StageSet(
+          id: const StageSetId('meadow'),
+          title: 'Meadow',
+          screens: [
+            StageScreen(
+                base: const PaperScreenBase(SolidFill(0xFFB5E3A1)),
+                figures: [
+                  PlacedFigure(
+                      figure: FigureRef(tree.id.value),
+                      x: 0.5,
+                      y: 0.9,
+                      role: StageRole.fixed,
+                      makesSounds: false),
+                ]),
+          ],
+          createdAt: DateTime.utc(2026, 12, 11),
+          updatedAt: DateTime.utc(2026, 12, 11),
+        ));
         return (first, second, fox, owl, meadow);
       }))!;
 
       await binding.convertFlutterSurfaceToImage();
       await tester.pumpWidget(ProviderScope(
-        overrides: [drawingLibraryProvider.overrideWithValue(library)],
+        overrides: [
+          drawingLibraryProvider.overrideWithValue(library),
+          stageSetLibraryProvider.overrideWithValue(stageSets),
+        ],
         child: const KritzelTheaterApp(),
       ));
       await tester.pumpAndSettle();
@@ -172,19 +197,19 @@ void main() {
           findsOneWidget);
       await binding.takeScreenshot('library-by-tag-$locale');
 
-      // A saved backdrop gets a tag in its action sheet and shows under it.
+      // A stage set gets a tag in its action sheet and shows under it.
       await tapKey(tester, 'libraryTab-stageSets');
-      await tapKey(tester, 'backdrop-${meadow.id.value}');
+      await tapKey(tester, 'stageSet-${meadow.id.value}');
       await tester.enterText(find.byKey(const ValueKey('tagAddField')), summer);
       await tapKey(tester, 'tagAddButton');
       await closeSheet(tester);
-      expect((await library.backdrop(meadow.id))!.tags, [summer]);
-      await scrollToTop(tester, 'libraryBackdrops');
-      await tapKey(tester, 'libraryView-backdrops-tag');
+      expect((await stageSets.stageSet(meadow.id))!.tags, [summer]);
+      await scrollToTop(tester, 'libraryStageSets');
+      await tapKey(tester, 'libraryView-stageSets-tag');
       expect(
           find.descendant(
-              of: find.byKey(ValueKey('backdropSection-tag-$summer-items')),
-              matching: find.byKey(ValueKey('backdrop-${meadow.id.value}'))),
+              of: find.byKey(ValueKey('stageSetSection-tag-$summer-items')),
+              matching: find.byKey(ValueKey('stageSet-${meadow.id.value}'))),
           findsOneWidget);
     });
   }

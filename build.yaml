@@ -11,5 +11,6 @@ targets:
           store_date_time_values_as_text: true
           databases:
             drawings: lib/features/drawings/data/drawings_database.dart
+            stories: lib/features/stories/data/stories_database.dart
           schema_dir: drift_schemas/
           test_dir: test/features/

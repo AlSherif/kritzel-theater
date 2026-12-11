@@ -9,24 +9,24 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T18:00:00Z }
 
 # drawings
 **Responsibility:** Turns a photo of a drawing into named, cut-out figures and keeps them as the family's figure library.
-**Owns data:** `drawings.sqlite` (drift, schema v7: drawings, figures with suggested role, name, speaks, orientation (view and heading), box and plate recipe (background plates, ADR-0015), saved backdrops, the family's tags on figures and backdrops, metadata of figures and drawings) and `<app documents>/drawings/` (cropped drawings, thumbnails, sprite PNGs, masks, background plate JPEGs) ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
-**Public interface:** `lib/features/drawings/drawings.dart`: the `DrawingLibrary` port (drawings, figures, saved backdrops and their flat images, tags (`setFigureTags`, `setBackdropTags`, `allTags` with `TagCount`, `TagLimits`), bytes, deletes, a `changes` stream) reached through `drawingLibraryProvider` (Riverpod); the domain types `Drawing` (`DrawingOrigin`: `Scanned`, `WithoutActors`, `BackdropImage`), `Figure`, `FigureDraft`, `SuggestedRole` (actor, prop, scenery; with `normalizeSpeaks`), `FigureOrientation` (`FigureView` side/top/front/none plus a heading in degrees, [ADR-0012](../architecture/adr/0012-figure-orientation.md)), `StageFacing` (the look wanted on stage) with the display rule `displayPose` (`DisplayPose`), `PixelBox`, `SavedBackdrop` (`BackdropBase`: `PaperBase`, `DrawingBase` with `BaseFigureChoice`), `LayoutItem`, `LayoutFill`; the ids `DrawingId`, `FigureId`, `BackdropId`, `BackdropItemId` (`stories` maps them to `DrawingRef`/`FigureRef` with the same string, as `drawings` must not import `story_script`); the scan flow: `ScanScreen`; the library's tab bodies `FiguresTab`, `ImagesTab` and `BackdropsTab` (hosted by the app shell's `LibraryHomeScreen`, which passes a `TryOnStage` callback so a tab can open a show in `stories` without depending on it), the ports `PhotoSource`/`PickedPhoto` and `PaperScanner` with `photoSourceProvider` and `paperScannerProvider` (tests override them), `PaperCorners`, `PaperPoint`, `PaperDetection`; segmentation: the `Segmenter` port with `segmenterProvider`, `Candidate`, `Mask` and `maxCandidates`; backdrops: `ActorFreeBackdrops` (`actorFreeBackdropsProvider`), `BackdropFlats` (`backdropFlatsProvider`, [ADR-0013](../architecture/adr/0013-saved-backdrops.md)), `StageBackdrop` (`DrawingStageBackdrop`, `SavedStageBackdrop`, `OriginalSetupBackdrop`), `originalSetup` with `SetupFigure`, `autoArrange`, `StageFrame`; widgets `FigureSprite` and `DrawingThumbnail` for other modules' screens. The figure review (`FigureReviewScreen`) and the backdrop editor are internal: the scan summary and the library open them. The `.story` figure import comes with M5.
+**Owns data:** `drawings.sqlite` (drift, schema v7: drawings, figures with suggested role, name, speaks, orientation (view and heading), box and plate recipe (background plates, ADR-0015), the family's tags on figures, metadata of figures and drawings; the legacy tables `backdrops` and `backdrop_tags` are only read by the handover to `stories` and dropped before the beta) and `<app documents>/drawings/` (cropped drawings, thumbnails, sprite PNGs, masks, background plate JPEGs) ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
+**Public interface:** `lib/features/drawings/drawings.dart`: the `DrawingLibrary` port (drawings, figures and background plates, figure tags (`setFigureTags`, `allTags` with `TagCount`, `TagLimits`), bytes, deletes, a `changes` stream) reached through `drawingLibraryProvider` (Riverpod); the domain types `Drawing` (`DrawingOrigin`: `Scanned`, `WithoutActors`, `BackdropImage` (legacy flat images)), `Figure`, `FigureDraft`, `SuggestedRole` (actor, prop, scenery; with `normalizeSpeaks`), `PlateRecipe` (`AllCutOutsRemoved`, `ChosenRemoved`) and `BackgroundPlates` (`backgroundPlatesProvider`), `FigureOrientation` (`FigureView` side/top/front/none plus a heading in degrees, [ADR-0012](../architecture/adr/0012-figure-orientation.md)), `StageFacing` (the look wanted on stage) with the display rule `displayPose` (`DisplayPose`), `PixelBox`, `LayoutFill` (`SolidLayoutFill`, `GradientLayoutFill`), `LayoutItem`, `LayoutLimits`; the ids `DrawingId`, `FigureId`, `BackdropId`, `BackdropItemId` (`stories` maps them to `DrawingRef`/`FigureRef` with the same string, as `drawings` must not import `story_script`); flat images: `FlatImages` with `FlatImageItem` (`flatImagesProvider`); the handover of saved backdrops: `BackdropHandover` with `LegacyBackdrop`, `LegacyBase` (`LegacyPaper`, `LegacyDrawing`), `LegacyFigure`, `StartingRole` (`backdropHandoverProvider`); the scan flow: `ScanScreen`; the library's tab bodies `FiguresTab` and `ImagesTab` (hosted by the app shell's `LibraryHomeScreen`, which passes a `TryOnStage` callback so a tab can open a show in `stories` without depending on it) and the shared library widgets other modules' tabs use (`LibraryView`, `LibraryViewChooser`, `LibraryViewNotifier`, `libraryGrid`, `librarySection`, `libraryDrawingHeader`, `libraryLabelHeader`, `libraryEmpty`, `libraryActionTile`, `scannedDrawings`, `askLibraryName`, `TagEditor`, `ChoiceTile`, `LibrarySection` with `groupByDrawing` and `groupByTag`); the ports `PhotoSource`/`PickedPhoto` and `PaperScanner` with `photoSourceProvider` and `paperScannerProvider` (tests override them), `PaperCorners`, `PaperPoint`, `PaperDetection`; segmentation: the `Segmenter` port with `segmenterProvider`, `Candidate`, `Mask` and `maxCandidates`; `ActorFreeBackdrops` (`actorFreeBackdropsProvider`), `originalSetup` with `SetupFigure`, `originalPlace`, `StageFrame`; widgets `FigureSprite` and `DrawingThumbnail` for other modules' screens. The figure review (`FigureReviewScreen`) is internal: the scan summary and the library open it. The `.story` figure import comes with M5.
 **Depends on:** `ai_access` (naming figures, through its own `FigureNamer` port); device camera and photo picker (`image_picker`); OpenCV (`opencv_dart`, built from source, [ADR-0008](../architecture/adr/0008-opencv-from-source.md)).
-**Invariants:** masks always come from on-device CV, never from the LLM; only the cropped paper area is sent for naming, never the raw photo (Q7); the uncropped photo is never stored: it is read once and its temporary file deleted when its crop step ends; the family can edit every name and suggested role; a scanned drawing is never overwritten, and each figure keeps its box in the drawing's pixels plus its mask, so the original setup can always be rebuilt; the suggested role and `speaks` are suggestions that never limit where a figure is used: the story's script decides who acts, and saved backdrops take any figure ([ADR-0011](../architecture/adr/0011-figures-with-suggested-roles.md)); only a suggested actor speaks; a saved backdrop's flat image is a snapshot of its recipe, and the stage plays only that image ([ADR-0013](../architecture/adr/0013-saved-backdrops.md)).
-**Internal layout:** `domain/` ids, `Drawing`, `Figure` with the name and speaks rules, `LayoutItem`/`LayoutFill` with their limits (`scenery_layout.dart`), `SavedBackdrop`, `BackdropBase`, the `BackdropRenderer` port and `BackdropFlats` (`saved_backdrop.dart`), the `DrawingLibrary` port, `PaperCorners` (ordering, convexity, inset fallback, quarter turns, straightened size) the scan ports in `scan_ports.dart`, `Mask` and `Candidate` (`mask.dart`), the `Segmenter` port, the review's mask rules (`mask_ops.dart`), pre-sort, `ReviewSession` with undo/redo (`review.dart`), the `FigureCutter` port (`review_ports.dart`), the `ActorRemover` port and `ActorFreeBackdrops` (`actor_free.dart`), `PlateRecipe`, `BackgroundPlates` and `platesFirst` (`background_plates.dart`), the tag rules and the library views' grouping (`tags.dart`: `normalizeTags`, `countTags`, `groupByTag`, `groupByDrawing`), `FigureOrientation`, `StageFacing` and the display rule (`figure_orientation.dart`), auto-arrange, original setup and `StageBackdrop` (`stage_layout.dart`) (later: port `FigureNamer`); `data/` `DrawingsDatabase` (drift tables and migrations, generated `drawings_database.g.dart` and `drawings_database.steps.dart`, committed), `DrawingFiles`, `inspectDrawing` (size and thumbnail with the engine's codecs), `row_codec.dart` (rows ↔ domain, backdrop base and item JSON), `DriftDrawingLibrary`, `PickerPhotoSource` (`image_picker`), `OpenCvPaper` (paper finding and straightening in `Isolate.run`), `OpenCvSegmenter` and `spriteFor` (segmentation and sprites in `Isolate.run`), `OpenCvFigureCutter` (working image, GrabCut, sprites and mask PNGs for the review, in `Isolate.run`), `OpenCvActorRemover` (hole filling: Telea and the exemplar fill of `exemplar_fill.dart`, in `Isolate.run`), `PlateBackfill`, `MetadataBackfill`, `OpenCvBackdropRenderer` (flat images, in `Isolate.run`) (later: AI namer on top of `ai_access`); `presentation/` the providers (also `figureCutterProvider`, `actorRemoverProvider`, `backdropRendererProvider`), `ScanScreen`, `CornerEditor`, the library tab bodies `FiguresTab`, `ImagesTab`, `BackdropsTab` and their shared pieces `library_widgets.dart` (`LibraryLoader`, `LibraryView` with the per-tab view providers, view chooser, section helpers, `TryOnStage`), `FigureSheet`, `TagEditor`, `BackdropComposerScreen` (the backdrop editor) with `LayoutStage`, `DrawingThumbnail`, `FigureSprite`, the review: `FigureReviewScreen`, `ReviewController`, `ReviewCanvas`, `RolesPanel` (with `OrientationChoice`), `RoleTiles` and `ChoiceTile` (`role_tiles.dart`, with the role icons and labels), `ReviewFigureThumb` (`figure_thumb.dart`).
+**Invariants:** masks always come from on-device CV, never from the LLM; only the cropped paper area is sent for naming, never the raw photo (Q7); the uncropped photo is never stored: it is read once and its temporary file deleted when its crop step ends; the family can edit every name and suggested role; a scanned drawing is never overwritten, and each figure keeps its box in the drawing's pixels plus its mask, so the original setup can always be rebuilt; the suggested role and `speaks` are suggestions that never limit where a figure is used: the story's script decides who acts, and stage sets take any figure ([ADR-0011](../architecture/adr/0011-figures-with-suggested-roles.md), [ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md)); only a suggested actor speaks; `drawings` keeps no stage sets: it paints flat images on request and stores none of them.
+**Internal layout:** `domain/` ids, `Drawing`, `Figure` with the name and speaks rules, `LayoutItem`/`LayoutFill` with their limits (`scenery_layout.dart`), the legacy `SavedBackdrop` model read by the handover (`saved_backdrop.dart`), `BackdropHandover` and its types (`backdrop_handover.dart`), `FlatBase`, the `BackdropRenderer` port and `FlatImages` (`flat_images.dart`), the `DrawingLibrary` port, `PaperCorners` (ordering, convexity, inset fallback, quarter turns, straightened size) the scan ports in `scan_ports.dart`, `Mask` and `Candidate` (`mask.dart`), the `Segmenter` port, the review's mask rules (`mask_ops.dart`), pre-sort, `ReviewSession` with undo/redo (`review.dart`), the `FigureCutter` port (`review_ports.dart`), the `ActorRemover` port and `ActorFreeBackdrops` (`actor_free.dart`), `PlateRecipe`, `BackgroundPlates` and `platesFirst` (`background_plates.dart`), the tag rules and the library views' grouping (`tags.dart`: `normalizeTags`, `countTags`, `groupByTag`, `groupByDrawing`), `FigureOrientation`, `StageFacing` and the display rule (`figure_orientation.dart`), original setup and `originalPlace` (`stage_layout.dart`) (later: port `FigureNamer`); `data/` `DrawingsDatabase` (drift tables and migrations, generated `drawings_database.g.dart` and `drawings_database.steps.dart`, committed), `DrawingFiles`, `inspectDrawing` (size and thumbnail with the engine's codecs), `row_codec.dart` (rows ↔ domain, reading the legacy backdrop base and item JSON), `DriftDrawingLibrary` (also the `BackdropHandover`), `PickerPhotoSource` (`image_picker`), `OpenCvPaper` (paper finding and straightening in `Isolate.run`), `OpenCvSegmenter` and `spriteFor` (segmentation and sprites in `Isolate.run`), `OpenCvFigureCutter` (working image, GrabCut, sprites and mask PNGs for the review, in `Isolate.run`), `OpenCvActorRemover` (hole filling: Telea, the exemplar fill of `exemplar_fill.dart` and the fade of `pale_fill.dart`, in `Isolate.run`), `PlateBackfill`, `MetadataBackfill`, `OpenCvBackdropRenderer` (flat images, in `Isolate.run`) (later: AI namer on top of `ai_access`); `presentation/` the providers (also `figureCutterProvider`, `actorRemoverProvider`, `backdropRendererProvider`), `ScanScreen`, `CornerEditor`, the library tab bodies `FiguresTab`, `ImagesTab` and their shared pieces `library_widgets.dart` (`LibraryLoader`, `LibraryView` with the per-tab view providers, view chooser, section helpers, `TryOnStage`, `askLibraryName`), `FigureSheet`, `TagEditor`, `DrawingThumbnail`, `FigureSprite`, the review: `FigureReviewScreen`, `ReviewController`, `ReviewCanvas`, `RolesPanel` (with `OrientationChoice`), `RoleTiles` and `ChoiceTile` (`role_tiles.dart`, with the role icons and labels), `ReviewFigureThumb` (`figure_thumb.dart`).
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).
 
 ## The library
-`DrawingLibrary` keeps any number of drawings, the figures cut out of them and saved backdrops, and survives app
-restarts. Every cut-out is a figure ([ADR-0011](../architecture/adr/0011-figures-with-suggested-roles.md)): its
+`DrawingLibrary` keeps any number of drawings and the figures cut out of them (with their background plates), and
+survives app restarts. Every cut-out is a figure ([ADR-0011](../architecture/adr/0011-figures-with-suggested-roles.md)): its
 `SuggestedRole` (actor, prop, background element) and `speaks` are what the family (later the AI scan) marks it as,
 input for pre-sorting, pre-selection, the default actor-free backdrop and the AI, never a limit on where it is used;
 the story's script alone decides who acts. Rules (domain): a figure name is trimmed, empty becomes null, and it is cut
 to 40 code points; only a suggested actor speaks, a new actor speaks unless told otherwise, and suggesting a figure as
-a prop or background element clears the flag (suggesting one as an actor lets it speak again, like a new one); a saved backdrop has at most 24 items, each with a stable id, x
-(centre) and y (foot line) in 0..1 and a scale of 0.1–3.0, the conventions of `story_script`'s `BackdropItem`; ids are
-128-bit random hex strings from `Random.secure()`.
+a prop or background element clears the flag (suggesting one as an actor lets it speak again, like a new one); ids
+are 128-bit random hex strings from `Random.secure()`. Stage sets, which place figures on screens, belong to `stories`
+([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md)).
 
 ### Background plates (ADR-0015)
 A *background plate* is a figure showing its whole drawing with figures painted out and the holes filled from their
@@ -36,7 +36,8 @@ the same id whenever the drawing's cut-outs are saved, deleted only with its dra
 `ChosenRemoved(ids)` (made on request, a snapshot, deletable). A plate's box is the whole drawing, its sprite an opaque
 JPEG (`sprites/<id>.jpg`, q92, no mask: `maskBytes` is null), its view `none`; until plan default-roles it is
 stored with the role `scenery` and `speaks = false` (then default role `fixed`, silent). `figures()` lists plates only with `withPlates: true`, so the
-review, actor-free backdrops, the composer, the original setup and try on stage keep seeing cut-outs only;
+review, actor-free backdrops, the original setup and try on stage keep seeing cut-outs only (the stage set editor asks
+for plates as bases);
 `saveFigures` replaces cut-outs and keeps plates. `storePlate(drawing, jpeg, recipe, replace:)` stores a plate (an
 upsert: a replaced plate keeps its id, name, tags and description; an `AllCutOutsRemoved` plate without `replace`
 replaces the drawing's automatic one, so there is never a second) and measures it like a figure whose pixels are all
@@ -61,19 +62,22 @@ strength of the edges running into the hole, each copied from the best-matching 
 `cv.matchTemplate`, `TM_SQDIFF`; never from a hole; first in scan order on ties); the source offsets are applied at
 full resolution; then the thin holes and any leftover pixels are inpainted by Telea, and last the rim is smoothed by a
 2 px Telea pass (so it reads no actor pixels). A hole that would exceed `exemplarWorkBudget` (compared
-candidate positions, deterministic, set from the host measurements) falls back to Telea. Pixels outside the dilated
-mask stay; the output is deterministic. Every Mat is disposed in a `finally` once its pixels are copied into Dart
+candidate positions, deterministic, set from the host measurements) falls back to Telea. Last, every hole (thin ones
+too) is faded (`pale_fill.dart`, owner 2026-12-11): deep inside, a pixel is the smooth colour of the surroundings (the
+holes inpainted by Telea on a copy with a long side of 256 px, blurred and scaled back) plus `keptFillTexture` (35 %)
+of the fill's detail (the fill minus its Gaussian blur, sigma 0.4 % of the long side); toward the rim it ramps back
+to the plain fill over 1.2 % of the long side (at least 6 px), so copied line snippets fade into a soft background
+without a seam. Pixels outside the dilated mask stay; the output is deterministic. Every Mat is disposed in a `finally` once its pixels are copied into Dart
 memory. Results and known failures: [background fill](../evaluations/background-fill.md).
 
-**Tags** are the family's own words for organising figures and saved backdrops ("knights", "Oma's visit"), kept
+**Tags** are the family's own words for organising figures ("knights", "Oma's visit"), kept
 apart from descriptive metadata (M3) and never sent anywhere. Rules (domain, `tags.dart`): a tag is trimmed, inner
 whitespace collapsed to one space, cut to 30 code points, an empty one dropped; an item's tags are unique
 case-insensitively (the first spelling wins), at most 20 (the first ones), and read back sorted alphabetically
 (case-insensitive, a letter with a diacritic next to its base letter: Äpfel before Oma).
 Across items, tags that differ only by case count as one (`allTags`, the view by tag), named by the spelling that sorts
-first. `setFigureTags` / `setBackdropTags` replace an item's tags (an unknown id throws); a backdrop's tags are not
-part of its recipe (`updatedAt` and the flat image stay), an edit keeps them and a copy starts without. Deleting an item
-deletes its tags. Drawings have no tags.
+first. `setFigureTags` replaces a figure's tags (an unknown id throws). Deleting a figure deletes its tags. Drawings
+have no tags; stage sets have their own tags in `stories` under the same rules.
 
 **Metadata** ([ADR-0014](../architecture/adr/0014-figure-and-drawing-metadata.md)) describes a figure or drawing; no app
 rule acts on it, and it is kept apart from the fields (name, suggested role, `speaks`, orientation, box) and from the
@@ -106,11 +110,11 @@ family and `editedByFamily`), declared for the M3 AI scan and written by nothing
 - **Shown:** the figure sheet shows up to three swatches with their colour words.
 
 `saveFigures(drawing, drafts)` replaces that drawing's figures in draft order; a draft with an id keeps that figure
-(and its creation time), the others are deleted with their files; `deleteFigure(id)` deletes one. Deleting a figure
-removes it from every saved backdrop's items (the flat image stays: a snapshot); changing a figure's suggested role never touches backdrops. Saving a drawing's figures,
+(and its creation time), the others are deleted with their files; `deleteFigure(id)` deletes one. A stage set that
+places a deleted figure shows it as missing (`stories`). Saving a drawing's figures,
 deleting one of its actors or changing whether a figure is an actor (`SuggestedRole.isActor`: actor or prop) deletes the drawing's actor-free versions (see Backdrops). Deleting a drawing deletes its figures and every `WithoutActors` drawing derived from it (with
-their figures), and the saved backdrops based on it with their flat images. `deleteAll()` empties the database and the folder. Every write emits on `changes`. Invalid input (an
-unknown id, a box outside its drawing, a backdrop item of an unknown figure, a drawing base that is not a scanned drawing, bytes that are not a readable JPEG) throws an `ArgumentError`.
+their figures), and the legacy saved backdrops based on it. `deleteAll()` empties the database and the folder. Every write emits on `changes`. Invalid input (an
+unknown id, a box outside its drawing, bytes that are not a readable JPEG) throws an `ArgumentError`.
 
 ### Data model
 ```mermaid
@@ -181,10 +185,11 @@ erDiagram
     datetime updated_at
   }
 ```
-`figures.drawing_id`, `drawings.source_id`, `backdrops.source_drawing_id`, `figure_tags.figure_id`, `backdrop_tags.backdrop_id`, `figure_metadata.figure_id` and `drawing_metadata.drawing_id` cascade on delete (so `saveFigures`, which deletes and re-inserts a drawing's figures, writes the kept figures' tags and descriptions again, and a backdrop's recipe is saved with an upsert, not a replace), `backdrops.flat_drawing_id` is set null (foreign keys are switched on when the database
+`figures.drawing_id`, `drawings.source_id`, `backdrops.source_drawing_id`, `figure_tags.figure_id`, `backdrop_tags.backdrop_id`, `figure_metadata.figure_id` and `drawing_metadata.drawing_id` cascade on delete (so `saveFigures`, which deletes and re-inserts a drawing's figures, writes the kept figures' tags and descriptions again; rows with dependants are written with an upsert, never a replace), `backdrops.flat_drawing_id` is set null (foreign keys are switched on when the database
 opens). Stored strings are fixed names, not Dart identifiers: origin `scanned`/`without_actors`/`backdrop_image`, suggested role
 `actor`/`prop`/`scenery` (through one mapping in `row_codec.dart`, so a value can be added), view `side`/`top`/`front`/`none` with `heading_deg` (side 0 or 180, top 0..359, else null; one mapping, a combination the model doesn't allow reads as side/0), a backdrop's base JSON (`paper` with its fill, or `drawing` with `choices` `keep`/`remove` per figure id; an unknown choice is rejected, not read as a default), an item's `id` and `facing` `left`/`right` (the look wanted on stage); times are ISO-8601 text in UTC. Figures list in save order,
-drawings and backdrops newest first.
+drawings newest first. `backdrops` and `backdrop_tags` are legacy (ADR-0013): no longer written, read only by
+the handover (oldest first) and dropped before the beta.
 
 Files under `<app documents>/drawings/`: `drawings/<id>.jpg` (the cropped, straightened drawing, JPEG q90, long side ≤ 2048 px),
 `thumbs/<id>.png` (long side 512 px, PNG because `dart:ui` has no JPEG encoder), `sprites/<id>.png` (RGBA, box size)
@@ -431,77 +436,59 @@ wipe out, are added back at nearest-neighbour scale. The stored mask is binary a
 alpha is opaque inside the mask and outside it the mask blurred with σ = 0.7 px (a 1–2 px soft edge), and reading a
 sprite back as a mask thresholds it at 128. Back is held while the review is busy (saving, refining, finding figures).
 
-## Backdrops and the library tabs
+## Library tabs, flat images and the handover
 The library is a screen of the app shell (`LibraryHomeScreen` in `lib/app`, "Library" on the start screen) with the
-tabs Stories, Figures, Stage sets, Images and Sounds; this module provides three of the tab bodies (widgets without a
+tabs Stories, Figures, Stage sets, Images and Sounds; this module provides two of the tab bodies (widgets without a
 Scaffold, each loading its own data through `LibraryLoader` and loading again on every `DrawingLibrary.changes`, kept
-alive while off screen so switching tabs keeps the scroll position, a failed reload keeping what was shown; shared
-pieces in `presentation/library_widgets.dart`):
+alive while off screen so switching tabs keeps the scroll position, a failed reload keeping what was shown) and the
+shared pieces in `presentation/library_widgets.dart`, which the Stage sets tab of `stories` uses too:
 **`ImagesTab`** (a big "Scan a drawing" tile that opens `ScanScreen`, then the scanned drawings; a tap offers "Cut more
-from this image", "Edit cut-outs", "Backdrop without actors", "Try on stage", "Open as scene" and "Delete drawing"),
-**`FiguresTab`** (every figure with its role icon and its name; a drawing's background plates come first within its
-figures, with a "Background" badge, and the automatic plate has no delete; a tap opens its sheet: sprite, role icon,
-name field, tags) and **`BackdropsTab`**, shown as the Stage sets tab until plan
-[stage-sets](../plans/m2.6-library-stage-sets-3-stage-sets.md) replaces it ("New backdrop", the saved backdrops with
-their flat images, then each scanned drawing as a whole; a saved backdrop's action sheet starts with its tags).
-`ImagesTab` and `BackdropsTab` take an optional `TryOnStage` callback (wired by the shell to the stories module's
-try-on-stage screen). The Figures and Backdrops (Stage sets) tabs have a segmented control "All | By
-drawing | By tag" (`LibraryView`, kept per tab while the app runs): *by drawing* is one section per scanned drawing
-(thumbnail and date), newest first, sections without items left out; in the Backdrops tab a drawing's section holds
-its whole-drawing tile and the backdrops based on it, and paper backdrops follow under "Empty paper". *By tag* is one
-section per tag (alphabetical, case-insensitive), an item under every tag it has, "No tag" last; the Backdrops tab
-lists only saved backdrops there (whole drawings carry no tags). Sections are headed grids (two columns on a phone in
-portrait, more by width). The tag editor (`TagEditor`) shows the tags as big chips with ✕, an "Add tag" field and the
-library's tags as suggestion chips (most used first, filtered by what is typed); every change is written at once
-(only the newest write's result is shown; a failed write shows the stored tags again), and a tag typed but not added
-is kept when the sheet closes, like a typed name.
-Editing names and tags needs no parent gate (organising). A view by story comes with the M4 story store. Deleting a drawing, a figure or a backdrop is behind the
-parent gate (`confirmByParent` in `lib/core`: hold a button for 2 s). Plans
-[backdrops-and-preview](../plans/m2-capture-extract-8-backdrops-and-preview.md), [saved-backdrops](../plans/m2.5-figure-model-library-6-saved-backdrops.md), [tags-and-library-views](../plans/m2.5-figure-model-library-7-tags-and-library-views.md), [library-tabs](../plans/m2.6-library-stage-sets-2-library-tabs.md).
+from this image", "Edit cut-outs", "Try on stage", "Open as scene" and "Delete drawing") and **`FiguresTab`** (every
+figure with its role icon and its name; a drawing's background plates come first within its figures, with a
+"Background" badge, and the automatic plate has no delete; a tap opens its sheet: sprite, role icon, name field, tags).
+`ImagesTab` takes an optional `TryOnStage` callback (wired by the shell to the stories module's try-on-stage screen,
+`originalSetup: true` for "Open as scene"). The Figures tab has a segmented control "All | By drawing | By tag"
+(`LibraryView`, kept per tab while the app runs): *by drawing* is one section per scanned drawing (thumbnail and date),
+newest first, sections without items left out; *by tag* is one section per tag (alphabetical, case-insensitive), an
+item under every tag it has, "No tag" last. Sections are headed grids (two columns on a phone in portrait, more by
+width). The tag editor (`TagEditor`) shows the tags as big chips with ✕, an "Add tag" field and the library's tags as
+suggestion chips (most used first, filtered by what is typed); every change is written at once (only the newest
+write's result is shown; a failed write shows the stored tags again), and a tag typed but not added is kept when the
+sheet closes, like a typed name. Editing names and tags needs no parent gate (organising); deleting a drawing or a
+figure is behind it (`confirmByParent` in `lib/core`: hold a button for 2 s). Plans
+[backdrops-and-preview](../plans/m2-capture-extract-8-backdrops-and-preview.md), [tags-and-library-views](../plans/m2.5-figure-model-library-7-tags-and-library-views.md), [library-tabs](../plans/m2.6-library-stage-sets-2-library-tabs.md), [stage-sets](../plans/m2.6-library-stage-sets-3-stage-sets.md).
 
-- **Whole drawing:** any scanned drawing is a backdrop as it is.
-- **Saved backdrops** ([ADR-0013](../architecture/adr/0013-saved-backdrops.md)): a `SavedBackdrop` is a recipe (a
-  `PaperBase` with a fill, or a `DrawingBase`: a scanned drawing with a keep/remove choice per figure, default: suggested
-  actors and props removed, scenery kept; plus up to 24 placed items, each with a stable `BackdropItemId`) and a flat
-  image: a 2048 × 1152 JPEG (q90) drawing with origin `BackdropImage`, painted by `OpenCvBackdropRenderer` (the base:
-  the fill, or the drawing with its removed figures painted out by the `ActorRemover`, contained and centred on the
-  paper colour; then the items back to front at their foot points with their scale × 35 % of the height, mirrored and
-  turned by `displayPose`, alpha-blended). `BackdropFlats.flatImage` renders a missing one (concurrent requests share
-  one run; a recipe that changed meanwhile is rendered again) and `storeFlatImage` links it only if the recipe is
-  still the one it was rendered from. Saving an edited recipe deletes the flat image; a rename keeps it. A copy ("Duplicate
-  and edit") is a new backdrop with new item ids, no link to its source. Deleting the base drawing deletes the
-  backdrops on it. Live layers for movable parts are a hook only (ADR-0013): items keep their ids, the choice is text,
-  the renderer takes the list of what to flatten.
-- **Editor** (`BackdropComposerScreen`): "New backdrop" offers *Empty paper* or *From a drawing* (pick the drawing);
-  "Backdrop without actors" on a drawing opens it with that drawing's default removal. On a drawing base each figure
-  of the drawing is outlined (larger ones below smaller ones): a tap toggles keep ↔ remove (removed ones hatched in
-  red); the preview paints the removed figures out 500 ms after the last change, with a spinner. Figures from any
-  drawing are added as items: filter chips by suggested role (background elements, on by default; things; actors)
-  only narrow the picker, placed items stay; "Arrange" (`autoArrange`) sorts them by their height share of their
-  sheet, tallest at the back, spreads them along a ground line at y = 0.8 and scales them as tall on the stage as on
-  their sheet, all shrunk together if the tallest would exceed 80 % of the stage (at most 24 items, scales 0.1–3.0);
-  each item starts with its figure's drawn look. Then drag to move, pinch to scale, tap to flip (the wanted look on
-  stage; the preview turns the sprite by `displayPose`, as the theater and the flat image do), "To front"/"To
-  back"/"Remove"; fill presets (paper bases only) paper, sky, night, meadow, sand; an optional name; preview in a 16:9
-  frame with the theater's base figure height (35 %, ADR-0007). "Save" stores the recipe and renders the flat image.
-  Saved backdrops are tried on stage, edited, duplicated and edited, renamed and deleted from the Backdrops tab.
+- **Flat images** (`FlatImages`, [ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md)):
+  `render(fill | plate, items)` paints a 2048 × 1152 JPEG (q90) for a stage set screen of `stories`: the base is the
+  fill, or the plate's opaque image contained and centred on the paper colour; then the items back to front
+  (`FlatImageItem`: figure, x (centre) and y (foot line) in 0..1, scale, wanted look) at their foot points with their
+  scale × 35 % of the height, mirrored and turned by `displayPose`, alpha-blended, by `OpenCvBackdropRenderer` in an
+  isolate; an image base with transparency (a cut-out chosen as base) is blended onto the paper. Items whose figure
+  or sprite is missing are skipped. Nothing is stored: `stories` keeps the bytes. `stamp(plate, figures)` tells what
+  `render` would read now (existence, orientation, an image hash), so `stories` knows when a stored one is stale.
+- **Handover** (`BackdropHandover`, implemented by `DriftDrawingLibrary`): `pending()` lists the saved backdrops of
+  M2.5 not yet handed over, oldest first, as `LegacyBackdrop` (name, tags, times, a `LegacyPaper` fill or a
+  `LegacyDrawing` base whose kept figures come with their original place from `originalPlace`, and the items whose
+  figure still exists, each with its `StartingRole` from the figure's suggested role and `speaks`); `finish(id)`
+  deletes the backdrop, its tags and its flat image (`BackdropImage` drawing). `stories` imports each one before it
+  finishes it, so a crash in between imports it again under the same id (an upsert).
 - **Actors removed (internal):** `ActorFreeBackdrops.forDrawing(source)` paints the drawing's suggested actors and
   props out (`OpenCvActorRemover`, holes filled from their surroundings, see "Background plates") and stores the result as a `WithoutActors(source)` drawing, used by the original setup and no
   longer listed. It is made on first request and reused; the library deletes it whenever the source's actors may have
   changed (every `saveFigures`, deleting an actor, an actor/non-actor role change). It goes with its source.
 - **Original setup:** `originalSetup(drawing, figures)` maps a drawing's suggested actors and props to the stage: the drawing
   is fitted like an image backdrop (contain, centred); a figure stands at the centre-bottom of its box through that fit,
-  its scale is its box height there relative to the base figure height, clamped to 0.1–3.0; background elements stay in the
-  backdrop and figures without a sprite file are skipped. Nothing new is stored: the setup is rebuilt each time.
+  its scale is its box height there relative to the base figure height, clamped to 0.1–3.0 (`originalPlace` does this
+  for one figure); background elements stay in the backdrop and figures without a sprite file are skipped. Nothing new
+  is stored: the setup is rebuilt each time.
 
 ```mermaid
 flowchart LR
-  lib["BackdropsTab / ImagesTab (hosted by lib/app: LibraryHomeScreen)"] --> editor["BackdropComposerScreen (editor)"] --> saved[("SavedBackdrop: recipe")]
-  editor --> flats["BackdropFlats"] --> renderer["OpenCvBackdropRenderer"]
-  flats --> remover["OpenCvActorRemover (fill from the surroundings)"]
-  flats --> flat[("Drawing, BackdropImage")]
-  lib -- "TryOnStage(StageBackdrop), wired in lib/app" --> stories["stories: TryOnStageScreen"]
+  lib["FiguresTab / ImagesTab (hosted by lib/app: LibraryHomeScreen)"] -- "TryOnStage(drawing), wired in lib/app" --> stories["stories: TryOnStageScreen"]
+  stories -- "stage set screens" --> flats["FlatImages"] --> renderer["OpenCvBackdropRenderer"]
+  stories -- "pending / finish, once at start" --> handover["BackdropHandover (DriftDrawingLibrary)"] --> legacy[("backdrops, backdrop_tags (legacy)")]
   stories -. "original setup" .-> free["ActorFreeBackdrops"] --> wa[("Drawing, WithoutActors")]
+  free --> remover["OpenCvActorRemover (fill from the surroundings)"]
   lib --> gate["lib/core: parent gate"]
 ```
 
