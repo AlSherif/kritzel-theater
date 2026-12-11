@@ -22,6 +22,7 @@ import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
+import 'generated/schema_v7.dart' as v7;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -641,6 +642,94 @@ void main() {
       await library.deleteDrawing(const DrawingId('d1'));
       expect(await library.figureMetadata(const FigureId('fox')), isNull);
       expect(await library.pendingMeasuring(), isEmpty);
+    });
+  });
+
+  group('v6 → v7 (ADR-0015: background plates are figures)', () {
+    const created = '2026-12-11T09:00:00.000Z';
+    const drawing = v6.DrawingsData(
+      id: 'd1',
+      widthPx: 400,
+      heightPx: 300,
+      origin: 'scanned',
+      createdAt: created,
+    );
+    const figure = v6.FiguresData(
+      id: 'fox',
+      drawingId: 'd1',
+      suggestedRole: 'actor',
+      name: 'Fox',
+      speaks: 1,
+      view: 'side',
+      headingDeg: 0,
+      boxX: 1,
+      boxY: 2,
+      boxW: 30,
+      boxH: 40,
+      createdAt: created,
+    );
+    const tag = v6.FigureTagsData(figureId: 'fox', tag: 'forest');
+    const metadata = v6.FigureMetadataData(
+      figureId: 'fox',
+      descriptionJson: '{"version":1}',
+      descriptionSource: 'family',
+      updatedAt: created,
+    );
+
+    test('keeps every row; existing figures are cut-outs', () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 6,
+        newVersion: 7,
+        createOld: v6.DatabaseAtV6.new,
+        createNew: v7.DatabaseAtV7.new,
+        openTestedDatabase: DrawingsDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.drawings, [drawing]);
+          batch.insertAll(oldDb.figures, [figure]);
+          batch.insertAll(oldDb.figureTags, [tag]);
+          batch.insertAll(oldDb.figureMetadata, [metadata]);
+        },
+        validateItems: (newDb) async {
+          final figures = await newDb.select(newDb.figures).get();
+          expect(figures.single.id, 'fox');
+          expect(figures.single.name, 'Fox');
+          expect(figures.single.plate, isNull);
+          expect(figures.single.plateRemovedJson, isNull);
+          expect(await newDb.select(newDb.figureTags).get(), hasLength(1));
+          expect(await newDb.select(newDb.figureMetadata).get(), hasLength(1));
+        },
+      );
+    });
+
+    test('the upgraded library keeps the cut-outs and stores a plate',
+        () async {
+      final schema = await verifier.schemaAt(6);
+      final old = v6.DatabaseAtV6(schema.newConnection());
+      await old.batch((batch) {
+        batch.insertAll(old.drawings, [drawing]);
+        batch.insertAll(old.figures, [figure]);
+        batch.insertAll(old.figureTags, [tag]);
+      });
+      await old.close();
+
+      final temp = await Directory.systemTemp.createTemp('drawings_migration');
+      addTearDown(() => temp.delete(recursive: true));
+      final library = DriftDrawingLibrary(
+        DrawingsDatabase(schema.newConnection()),
+        DrawingFiles(() async => Directory('${temp.path}/drawings')),
+        inspect: (_) async =>
+            (width: 400, height: 300, thumbnailPng: Uint8List(1)),
+      );
+      addTearDown(library.close);
+
+      final fox = (await library.figures()).single;
+      expect(fox.plate, isNull);
+      expect(fox.tags, ['forest']);
+      final plate = await library.storePlate(const DrawingId('d1'),
+          Uint8List.fromList([0xFF, 0xD8, 0xFF, 1]), const AllCutOutsRemoved());
+      expect([for (final f in await library.figures()) f.id], [fox.id]);
+      expect([for (final f in await library.figures(withPlates: true)) f.id],
+          [fox.id, plate.id]);
     });
   });
 }

@@ -21,10 +21,15 @@ import 'role_tiles.dart';
 /// only guessed, saving first shows "Check the roles". Leaving with unsaved changes (back,
 /// system back) asks first.
 class FigureReviewScreen extends ConsumerStatefulWidget {
-  const FigureReviewScreen({super.key, required this.drawings});
+  const FigureReviewScreen(
+      {super.key, required this.drawings, this.mode = ReviewMode.edit});
 
   /// The drawings to review, in order (at least one).
   final List<Drawing> drawings;
+
+  /// "Edit cut-outs" (replaces the figures) or "Cut more from this image" (adds figures, the
+  /// existing ones shown as references; the "Copy in" tool).
+  final ReviewMode mode;
 
   @override
   ConsumerState<FigureReviewScreen> createState() => FigureReviewScreenState();
@@ -43,6 +48,8 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
         library: ref.read(drawingLibraryProvider),
         segmenter: ref.read(segmenterProvider),
         cutter: ref.read(figureCutterProvider),
+        mode: widget.mode,
+        plates: ref.read(backgroundPlatesProvider),
       )..load();
 
   @override
@@ -160,9 +167,12 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
         final controller = _controller;
         final session = controller.session;
         final editing = controller.phase == ReviewPhase.editing;
-        final title = widget.drawings.length > 1
-            ? l10n.reviewStep(_index + 1, widget.drawings.length)
-            : l10n.reviewTitle;
+        final more = widget.mode == ReviewMode.more;
+        final title = more
+            ? l10n.reviewMoreTitle
+            : widget.drawings.length > 1
+                ? l10n.reviewStep(_index + 1, widget.drawings.length)
+                : l10n.reviewTitle;
         return PopScope<Object?>(
           // While saving, refining or finding figures, back waits: the work's end may close
           // the screen or change the figures.
@@ -212,8 +222,11 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
                     key: const ValueKey('reviewSave'),
                     onPressed: editing ? _save : null,
                     icon: Icon(_hasNext ? Icons.arrow_forward : Icons.check),
-                    label:
-                        Text(_hasNext ? l10n.reviewSaveNext : l10n.reviewSave),
+                    label: Text(_hasNext
+                        ? l10n.reviewSaveNext
+                        : more
+                            ? l10n.reviewMoreSave
+                            : l10n.reviewSave),
                     style:
                         FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                   ),
@@ -586,6 +599,7 @@ class _HintLine extends StatelessWidget {
       ReviewNote.noChange => l10n.reviewHintNoChange,
       ReviewNote.saveFailed => l10n.reviewSaveFailed,
       ReviewNote.keptParts => l10n.reviewHintKeptParts(controller.keptParts),
+      ReviewNote.copyMissed => l10n.reviewHintCopyMissed,
       null when session != null && session.figures.isEmpty =>
         l10n.reviewHintNoFigures,
       null when selected != null && selected.fromSplit =>
@@ -599,6 +613,7 @@ class _HintLine extends StatelessWidget {
             l10n.reviewHintLasso,
           ReviewTool.lassoNew => l10n.reviewHintLassoNew,
           ReviewTool.tapFigures => l10n.reviewHintTapFigures,
+          ReviewTool.copyIn => l10n.reviewHintCopyIn,
         },
     };
     return Padding(
@@ -639,6 +654,8 @@ class _ToolBar extends StatelessWidget {
         );
     final buttons = <Widget>[
       toolButton(ReviewTool.select, Icons.touch_app, l10n.reviewToolSelect),
+      if (controller.mode == ReviewMode.more)
+        toolButton(ReviewTool.copyIn, Icons.library_add, l10n.reviewToolCopyIn),
       if (onRoles != null)
         _ToolButton(
           key: const ValueKey('reviewRoles'),

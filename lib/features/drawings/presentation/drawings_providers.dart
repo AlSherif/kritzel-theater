@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/drift_drawing_library.dart';
 import '../data/metadata_backfill.dart';
+import '../data/plate_backfill.dart';
 import '../data/opencv_actor_remover.dart';
 import '../data/opencv_backdrop_renderer.dart';
 import '../data/opencv_figure_cutter.dart';
@@ -13,6 +14,7 @@ import '../data/opencv_paper.dart';
 import '../data/opencv_segmenter.dart';
 import '../data/picker_photo_source.dart';
 import '../domain/actor_free.dart';
+import '../domain/background_plates.dart';
 import '../domain/drawing_library.dart';
 import '../domain/review_ports.dart';
 import '../domain/saved_backdrop.dart';
@@ -22,14 +24,20 @@ import '../domain/segmenter.dart';
 /// The family's drawing library on this device. Tests override it (e.g. with a library on an
 /// in-memory database and a temporary folder).
 ///
-/// When it is first used, the drawings and figures without a measurement of the current rules
-/// are measured in the background (ADR-0014).
+/// When it is first used, the scanned drawings without an automatic background plate get one
+/// (ADR-0015), then the drawings and figures without a measurement of the current rules are
+/// measured (ADR-0014), both in the background.
 final drawingLibraryProvider = Provider<DrawingLibrary>((ref) {
   final library = DriftDrawingLibrary.onDevice();
-  final backfill = MetadataBackfill(library);
-  unawaited(backfill.run());
+  final plates = PlateBackfill(
+      library, BackgroundPlates(library, const OpenCvActorRemover()));
+  final measuring = MetadataBackfill(library);
+  // One after the other: both decode whole drawings. The plates first, so they are measured in
+  // the same start.
+  unawaited(plates.run().then((_) => measuring.run()));
   ref.onDispose(() {
-    backfill.stop();
+    plates.stop();
+    measuring.stop();
     library.close();
   });
   return library;
@@ -54,6 +62,11 @@ final figureCutterProvider =
 /// Paints characters and props out of a drawing (tests override it with a fake).
 final actorRemoverProvider =
     Provider<ActorRemover>((ref) => const OpenCvActorRemover());
+
+/// Background plates of the library's scanned drawings (ADR-0015).
+final backgroundPlatesProvider = Provider<BackgroundPlates>((ref) =>
+    BackgroundPlates(
+        ref.watch(drawingLibraryProvider), ref.watch(actorRemoverProvider)));
 
 /// Actor-free backdrops of the library's drawings.
 final actorFreeBackdropsProvider = Provider<ActorFreeBackdrops>((ref) =>

@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../domain/background_plates.dart';
 import '../domain/drawing.dart';
 import '../domain/figure.dart';
 import '../domain/figure_orientation.dart';
@@ -89,6 +90,35 @@ FigureOrientation _orientation(String view, int? headingDeg) {
   }
 }
 
+// The one mapping of plate recipes (schema v7, ADR-0015); an unknown one is rejected.
+const _allCutOutsRemoved = 'all';
+const _chosenRemoved = 'chosen';
+
+/// The plate recipe stored as [plate] and [removedJson] (null for a cut-out). Throws a
+/// [FormatException] for an unknown value or a `chosen` plate without its list.
+PlateRecipe? plateFromStored(String? plate, String? removedJson) =>
+    switch (plate) {
+      null => null,
+      _allCutOutsRemoved => const AllCutOutsRemoved(),
+      _chosenRemoved when removedJson == null => throw const FormatException(
+          'A chosen plate without its removed figures'),
+      _chosenRemoved => ChosenRemoved([
+          for (final id in jsonDecode(removedJson!) as List<Object?>)
+            FigureId(id as String),
+        ]),
+      final other => throw FormatException('Unknown plate recipe', other),
+    };
+
+/// [recipe] as stored: the `plate` text and the `plate_removed_json` list.
+(String?, String?) plateToStored(PlateRecipe? recipe) => switch (recipe) {
+      null => (null, null),
+      AllCutOutsRemoved() => (_allCutOutsRemoved, null),
+      ChosenRemoved(:final removed) => (
+          _chosenRemoved,
+          jsonEncode([for (final id in removed) id.value]..sort()),
+        ),
+    };
+
 Figure figureFromRow(FigureRow row, {List<String> tags = const []}) => Figure(
       id: FigureId(row.id),
       drawing: DrawingId(row.drawingId),
@@ -100,22 +130,28 @@ Figure figureFromRow(FigureRow row, {List<String> tags = const []}) => Figure(
           PixelBox(x: row.boxX, y: row.boxY, width: row.boxW, height: row.boxH),
       createdAt: row.createdAt,
       tags: tags,
+      plate: plateFromStored(row.plate, row.plateRemovedJson),
     );
 
-FiguresCompanion figureToRow(Figure figure) => FiguresCompanion.insert(
-      id: figure.id.value,
-      drawingId: figure.drawing.value,
-      suggestedRole: _roles[figure.role]!,
-      name: Value(figure.name),
-      speaks: figure.speaks,
-      view: _views[figure.orientation.view]!,
-      headingDeg: Value(figure.orientation.headingDeg),
-      boxX: figure.box.x,
-      boxY: figure.box.y,
-      boxW: figure.box.width,
-      boxH: figure.box.height,
-      createdAt: figure.createdAt,
-    );
+FiguresCompanion figureToRow(Figure figure) {
+  final (plate, removed) = plateToStored(figure.plate);
+  return FiguresCompanion.insert(
+    id: figure.id.value,
+    drawingId: figure.drawing.value,
+    suggestedRole: _roles[figure.role]!,
+    name: Value(figure.name),
+    speaks: figure.speaks,
+    view: _views[figure.orientation.view]!,
+    headingDeg: Value(figure.orientation.headingDeg),
+    boxX: figure.box.x,
+    boxY: figure.box.y,
+    boxW: figure.box.width,
+    boxH: figure.box.height,
+    createdAt: figure.createdAt,
+    plate: Value(plate),
+    plateRemovedJson: Value(removed),
+  );
+}
 
 // Saved backdrops (ADR-0013). Choices are stored as fixed strings; an unknown one is rejected
 // (a later version may add `live`), never read as a default.

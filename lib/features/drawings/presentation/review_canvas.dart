@@ -135,6 +135,7 @@ class _ReviewCanvasState extends State<ReviewCanvas> {
           Positioned.fill(
             child: CustomPaint(
               painter: _FiguresPainter(
+                references: controller.references,
                 figures: session.figures,
                 selected: session.selected,
                 fit: _fit,
@@ -163,6 +164,23 @@ class _ReviewCanvasState extends State<ReviewCanvas> {
                     ),
                   ),
                 ),
+          // "Cut more": the existing figures, dimmed and numbered (never part of the session).
+          for (final (i, reference) in controller.references.indexed)
+            if (reference.mask.bounds case final box?)
+              Positioned(
+                left: math.max(0, box.x * _fit - 12),
+                top: math.max(0, box.y * _fit - 12),
+                child: IgnorePointer(
+                  child: CircleAvatar(
+                    key: ValueKey('reference-$i'),
+                    radius: 12,
+                    backgroundColor: Colors.black45,
+                    child: Text('${i + 1}',
+                        style: const TextStyle(
+                            color: Colors.white, fontWeight: FontWeight.bold)),
+                  ),
+                ),
+              ),
           // "Tap figures": numbered dots; a tap on a dot removes it (ReviewController.tapAt).
           for (final (i, seed) in controller.seeds.indexed)
             Positioned(
@@ -276,6 +294,7 @@ final class _Shape {
 
 class _FiguresPainter extends CustomPainter {
   _FiguresPainter({
+    required this.references,
     required this.figures,
     required this.selected,
     required this.fit,
@@ -285,6 +304,7 @@ class _FiguresPainter extends CustomPainter {
     required this.brushRadius,
   }) : super(repaint: Listenable.merge([transform, stroke]));
 
+  final List<ReviewFigure> references;
   final List<ReviewFigure> figures;
   final Set<int> selected;
   final double fit;
@@ -300,6 +320,18 @@ class _FiguresPainter extends CustomPainter {
     final perPoint = 1 / (fit * zoom);
     canvas.save();
     canvas.scale(fit);
+    for (final reference in references) {
+      final shape = _Shape.of(reference.mask);
+      canvas.drawPath(shape.fill, Paint()..color = Colors.black12);
+      canvas.drawRawPoints(
+        ui.PointMode.points,
+        shape.edge,
+        Paint()
+          ..color = Colors.black38
+          ..strokeWidth = math.max(1, 2 * perPoint)
+          ..strokeCap = StrokeCap.square,
+      );
+    }
     for (final figure in figures) {
       final shape = _Shape.of(figure.mask);
       final color = reviewColorOf(figure.key);
@@ -344,6 +376,7 @@ class _FiguresPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_FiguresPainter old) =>
+      old.references != references ||
       old.figures != figures ||
       !setEquals(old.selected, selected) ||
       old.fit != fit ||

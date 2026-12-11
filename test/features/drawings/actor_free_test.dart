@@ -106,35 +106,37 @@ Future<InspectedDrawing> fakeInspect(Uint8List encoded) async =>
     (width: 400, height: 300, thumbnailPng: Uint8List.fromList([7]));
 
 void main() {
-  group('removeActorsMat (OpenCV inpaint)', () {
+  group('removeActorsMat (fill from the surroundings)', () {
     late SyntheticSheet sheet;
     late cv.Mat image;
     late List<ActorCutout> actors;
     late Uint8List result;
     late Uint8List band;
+    late List<HoleFill> fills;
 
     setUpAll(() async {
       sheet = await plainSheet();
       image = cv.imdecode(sheet.png, cv.IMREAD_COLOR);
       actors = [cutout(sheet.figures[0].mask), cutout(sheet.figures[1].mask)];
       final mask = actorMask(sheet.width, sheet.height, actors);
-      result = Uint8List.fromList(removeActorsMat(image, mask).data);
+      final watch = Stopwatch()..start();
+      result = Uint8List.fromList(
+          removeActorsMat(image, mask, report: (f) => fills = f).data);
+      // ignore: avoid_print
+      print('removeActorsMat: ${watch.elapsedMilliseconds} ms');
       final kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE,
           (2 * actorMaskDilation + 1, 2 * actorMaskDilation + 1));
       band = Uint8List.fromList(cv.dilate(mask, kernel).data);
     });
 
-    test('the big hole is blended to the paper colour', () {
-      expect(sheet.figures[0].mask.area / (sheet.width * sheet.height),
-          greaterThan(bigHoleShare));
+    test('the big hole is filled from the paper around it', () {
+      expect(fills, [HoleFill.exemplar, HoleFill.exemplar]);
       final (mean, largest) = distanceToPaper(result, sheet.figures[0].mask);
       expect(mean, lessThan(4), reason: 'largest $largest');
       expect(largest, lessThan(40));
     });
 
-    test('the small hole is inpainted with the paper around it', () {
-      expect(sheet.figures[1].mask.area / (sheet.width * sheet.height),
-          lessThan(bigHoleShare));
+    test('the small hole is filled with the paper around it', () {
       final (mean, largest) = distanceToPaper(result, sheet.figures[1].mask);
       expect(mean, lessThan(6), reason: 'largest $largest');
     });
