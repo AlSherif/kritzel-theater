@@ -2,6 +2,7 @@
 
 import 'dart:typed_data';
 
+import 'background_plates.dart';
 import 'figure_orientation.dart';
 import 'ids.dart';
 import 'metadata.dart';
@@ -99,6 +100,7 @@ final class Figure {
     required this.box,
     required this.createdAt,
     Iterable<String> tags = const [],
+    this.plate,
   })  : name = normalizeName(name),
         speaks = normalizeSpeaks(role, speaks),
         tags = normalizeTags(tags);
@@ -129,6 +131,16 @@ final class Figure {
   /// The family's tags for organising, sorted case-insensitively (see `tags.dart`).
   final List<String> tags;
 
+  /// How it was made if it is a background plate (the whole drawing with figures painted out,
+  /// an opaque JPEG sprite without a mask; ADR-0015); null for a cut-out.
+  final PlateRecipe? plate;
+
+  /// Whether it is a background plate ([plate]).
+  bool get isPlate => plate != null;
+
+  /// Whether it is its drawing's automatic background plate ([AllCutOutsRemoved]).
+  bool get isAutomaticPlate => plate is AllCutOutsRemoved;
+
   /// This figure with the given fields changed. A [name] of `''` clears the name; null keeps it.
   ///
   /// Suggesting a prop or background element as an actor lets it speak unless [speaks] says
@@ -152,6 +164,7 @@ final class Figure {
       box: box,
       createdAt: createdAt,
       tags: tags ?? this.tags,
+      plate: plate,
     );
   }
 }

@@ -8,6 +8,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../domain/background_plates.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
@@ -34,10 +35,12 @@ class DriftDrawingLibrary implements DrawingLibrary {
     this._files, {
     DrawingInspector inspect = inspectDrawing,
     DrawingMeasurer? measure,
+    StoredMeasurer? measurePlate,
     Random? random,
     DateTime Function() clock = DateTime.now,
   })  : _inspect = inspect,
         _measure = measure,
+        _measurePlate = measurePlate,
         _random = random ?? Random.secure(),
         _clock = clock;
 
@@ -56,6 +59,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
       DrawingFiles(
           () async => Directory('${(await documents()).path}/drawings')),
       measure: measureDrawingInBackground,
+      measurePlate: measureStoredInBackground,
     );
   }
 
@@ -65,6 +69,9 @@ class DriftDrawingLibrary implements DrawingLibrary {
 
   /// Measures added drawings (ADR-0014); null: they are left unmeasured (tests).
   final DrawingMeasurer? _measure;
+
+  /// Measures stored plates (ADR-0014, ADR-0015); null: left for the background measuring.
+  final StoredMeasurer? _measurePlate;
   final Random _random;
   final DateTime Function() _clock;
   final _changes = StreamController<void>.broadcast();
@@ -259,7 +266,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
     final Set<FigureId> removed;
     try {
       for (var i = 0; i < drafts.length; i++) {
-        final [sprite, mask] = await _files.figureFiles(ids[i]);
+        final [sprite, mask, _] = await _files.figureFiles(ids[i]);
         staged.add((await _files.stage(sprite, drafts[i].spritePng), sprite));
         staged.add((await _files.stage(mask, drafts[i].maskPng), mask));
       }
@@ -314,9 +321,10 @@ class DriftDrawingLibrary implements DrawingLibrary {
               .get())
             row.figureId: row,
         };
-        // Delete and re-insert, so row order follows the drafts.
+        // Delete and re-insert, so row order follows the drafts. Plates stay.
         await (_db.delete(_db.figures)
-              ..where((t) => t.drawingId.equals(drawing.value)))
+              ..where(
+                  (t) => t.drawingId.equals(drawing.value) & t.plate.isNull()))
             .go();
         // (The delete took the kept figures' tags along by cascade.)
         await _db.batch((batch) {
@@ -371,13 +379,192 @@ class DriftDrawingLibrary implements DrawingLibrary {
   }
 
   @override
+  Future<List<Figure>> addFigures(
+      DrawingId drawing, List<FigureDraft> drafts) async {
+    final ids = [for (final _ in drafts) FigureId(newRandomId(_random))];
+    final staged = <(File, File)>[];
+    var derived = <String>[];
+    final List<Figure> added;
+    try {
+      for (final draft in drafts) {
+        if (draft.id != null) {
+          throw ArgumentError('Added figures are new: ${draft.id!.value}');
+        }
+      }
+      for (var i = 0; i < drafts.length; i++) {
+        final [sprite, mask, _] = await _files.figureFiles(ids[i]);
+        staged.add((await _files.stage(sprite, drafts[i].spritePng), sprite));
+        staged.add((await _files.stage(mask, drafts[i].maskPng), mask));
+      }
+      added = await _db.transaction(() async {
+        final owner = await this.drawing(drawing);
+        if (owner == null) {
+          throw ArgumentError('Unknown drawing: ${drawing.value}');
+        }
+        for (final draft in drafts) {
+          if (!draft.box.fitsIn(owner.widthPx, owner.heightPx)) {
+            throw ArgumentError(
+                '${draft.box} lies outside the ${owner.widthPx} × ${owner.heightPx} drawing');
+          }
+        }
+        final now = _now();
+        final added = [
+          for (var i = 0; i < drafts.length; i++)
+            Figure(
+              id: ids[i],
+              drawing: drawing,
+              role: drafts[i].role,
+              name: drafts[i].name,
+              speaks: drafts[i].speaks,
+              orientation: drafts[i].orientation,
+              box: drafts[i].box,
+              createdAt: now,
+            ),
+        ];
+        await _db.batch((batch) {
+          batch.insertAll(_db.figures, added.map(figureToRow).toList());
+          batch.insertAll(_db.figureMetadataEntries, [
+            for (var i = 0; i < drafts.length; i++)
+              if (_figureMetadataRow(ids[i], drafts[i].measured, null, now)
+                  case final row?)
+                row,
+          ]);
+        });
+        if (added.isNotEmpty) derived = await _deleteActorFreeRows(drawing);
+        return added;
+      });
+    } catch (_) {
+      await _files.discard([for (final (temp, _) in staged) temp]);
+      rethrow;
+    }
+    for (final (temp, file) in staged) {
+      await _files.commit(temp, file);
+    }
+    await _deleteDrawingFiles(derived);
+    if (added.isNotEmpty) _changed();
+    return added;
+  }
+
+  @override
+  Future<Figure> storePlate(
+      DrawingId drawing, Uint8List jpeg, PlateRecipe recipe,
+      {FigureId? replace}) async {
+    if (!_isJpeg(jpeg)) throw ArgumentError('Not a JPEG image');
+    final owner = await this.drawing(drawing);
+    if (owner == null || owner.origin is! Scanned) {
+      throw ArgumentError('Not a scanned drawing: ${drawing.value}');
+    }
+    final inspected = await _inspect(jpeg);
+    if (inspected.width != owner.widthPx ||
+        inspected.height != owner.heightPx) {
+      throw ArgumentError('A plate (${inspected.width} × ${inspected.height}) '
+          'has its drawing\'s size (${owner.widthPx} × ${owner.heightPx})');
+    }
+    final measured = await _measurePlateOrNull(drawing, owner, jpeg);
+    final newId = FigureId(newRandomId(_random));
+    // The id is known only inside the transaction (an automatic plate replaces the existing
+    // one), so the file is staged under a fresh name and committed to the right one afterwards.
+    final staged = await _files.stage(await _files.plateSprite(newId), jpeg);
+    final Figure stored;
+    try {
+      stored = await _db.transaction(() async {
+        final plates = await figures(drawing: drawing, withPlates: true);
+        final automatic = plates.where((f) => f.isAutomaticPlate).firstOrNull;
+        Figure? previous;
+        if (replace != null) {
+          previous =
+              plates.where((f) => f.id == replace && f.isPlate).firstOrNull;
+          if (previous == null) {
+            throw ArgumentError(
+                'Not a plate of this drawing: ${replace.value}');
+          }
+        } else if (recipe is AllCutOutsRemoved) {
+          previous = automatic;
+        }
+        if (previous != null &&
+            previous.isAutomaticPlate != (recipe is AllCutOutsRemoved)) {
+          throw ArgumentError('The automatic plate keeps its recipe');
+        }
+        if (previous == null &&
+            recipe is AllCutOutsRemoved &&
+            automatic != null) {
+          throw ArgumentError('The drawing has an automatic plate');
+        }
+        final now = _now();
+        final plate = Figure(
+          id: previous?.id ?? newId,
+          drawing: drawing,
+          role: SuggestedRole.scenery,
+          name: previous?.name,
+          speaks: false,
+          orientation: FigureOrientation.none,
+          box: PixelBox(
+              x: 0, y: 0, width: owner.widthPx, height: owner.heightPx),
+          createdAt: previous?.createdAt ?? now,
+          tags: previous?.tags ?? const [],
+          plate: recipe,
+        );
+        // An upsert, not a replace: replacing the row would delete its tags and metadata by
+        // cascade.
+        await _db.into(_db.figures).insertOnConflictUpdate(figureToRow(plate));
+        // The new sprite's look replaces the old one; a description stays.
+        final json = measured == null ? null : encodeMeasuredLook(measured);
+        await _db.into(_db.figureMetadataEntries).insert(
+              FigureMetadataEntriesCompanion.insert(
+                figureId: plate.id.value,
+                measuredJson: Value(json),
+                measuredVersion:
+                    Value(measured == null ? null : measuredVersion),
+                updatedAt: now,
+              ),
+              onConflict: DoUpdate((_) => FigureMetadataEntriesCompanion(
+                    measuredJson: Value(json),
+                    measuredVersion:
+                        Value(measured == null ? null : measuredVersion),
+                    updatedAt: Value(now),
+                  )),
+            );
+        return plate;
+      });
+    } catch (_) {
+      await _files.discard([staged]);
+      rethrow;
+    }
+    await _files.commit(staged, await _files.plateSprite(stored.id));
+    _changed();
+    return stored;
+  }
+
+  /// The plate's look, or null if measuring isn't set up or failed (the background measuring
+  /// tries again).
+  Future<MeasuredLook?> _measurePlateOrNull(
+      DrawingId drawing, Drawing owner, Uint8List jpeg) async {
+    final measure = _measurePlate;
+    if (measure == null) return null;
+    try {
+      final source = await drawingBytes(drawing);
+      if (source == null) return null;
+      final box =
+          PixelBox(x: 0, y: 0, width: owner.widthPx, height: owner.heightPx);
+      final result =
+          await measure((jpeg: source, drawing: false, sprites: [(box, jpeg)]));
+      return result.figures.single;
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
   Future<List<Figure>> figures(
-      {DrawingId? drawing, SuggestedRole? role}) async {
+      {DrawingId? drawing,
+      SuggestedRole? role,
+      bool withPlates = false}) async {
     final query = _db.select(_db.figures)
       ..orderBy([(t) => OrderingTerm.asc(t.rowId)]);
     if (drawing != null) {
       query.where((t) => t.drawingId.equals(drawing.value));
     }
+    if (!withPlates) query.where((t) => t.plate.isNull());
     final rows = await query.get();
     final tags = await _figureTags(drawing == null ? null : rows);
     final all =
@@ -423,7 +610,9 @@ class DriftDrawingLibrary implements DrawingLibrary {
 
   @override
   Future<Uint8List?> spriteBytes(FigureId id) async =>
-      _files.read(await _files.sprite(id));
+      // A cut-out has a PNG, a plate a JPEG; never both.
+      await _files.read(await _files.sprite(id)) ??
+      await _files.read(await _files.plateSprite(id));
 
   @override
   Future<Uint8List?> maskBytes(FigureId id) async =>
@@ -459,6 +648,9 @@ class DriftDrawingLibrary implements DrawingLibrary {
     final deleted = await _db.transaction(() async {
       final current = await figure(id);
       if (current == null) return false;
+      if (current.isAutomaticPlate) {
+        throw ArgumentError('The automatic plate goes with its drawing');
+      }
       await (_db.delete(_db.figures)..where((t) => t.id.equals(id.value))).go();
       await _removeFromBackdrops({id.value});
       if (current.role.isActor) {
@@ -746,7 +938,7 @@ class DriftDrawingLibrary implements DrawingLibrary {
           row.figureId,
     };
     final figuresByDrawing = <String, List<Figure>>{};
-    for (final figure in await figures()) {
+    for (final figure in await figures(withPlates: true)) {
       if (figureMeasured.contains(figure.id.value)) continue;
       (figuresByDrawing[figure.drawing.value] ??= []).add(figure);
     }

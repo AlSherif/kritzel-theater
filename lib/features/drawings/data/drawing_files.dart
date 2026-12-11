@@ -7,7 +7,8 @@ import 'dart:typed_data';
 import '../domain/ids.dart';
 
 /// The library's files under one root folder (`<app documents>/drawings/` on the device):
-/// `drawings/<id>.jpg`, `thumbs/<id>.png`, `sprites/<id>.png`, `masks/<id>.png`.
+/// `drawings/<id>.jpg`, `thumbs/<id>.png`, `sprites/<id>.png`, `masks/<id>.png`, and
+/// `sprites/<id>.jpg` for a background plate (an opaque JPEG, no mask; ADR-0015).
 ///
 /// Writes go to a temporary name and are renamed, so a crash leaves no half file. A missing file
 /// reads as null.
@@ -26,14 +27,15 @@ class DrawingFiles {
   Future<File> thumbnail(DrawingId id) => _file('thumbs', '${id.value}.png');
   Future<File> sprite(FigureId id) => _file('sprites', '${id.value}.png');
   Future<File> mask(FigureId id) => _file('masks', '${id.value}.png');
+  Future<File> plateSprite(FigureId id) => _file('sprites', '${id.value}.jpg');
 
   /// The files of [drawing] (its image and thumbnail).
   Future<List<File>> drawingFiles(DrawingId drawing) async =>
       [await this.drawing(drawing), await thumbnail(drawing)];
 
-  /// The files of [figure] (its sprite and mask).
+  /// The files of [figure] (its sprite and mask; a plate's JPEG sprite).
   Future<List<File>> figureFiles(FigureId figure) async =>
-      [await sprite(figure), await mask(figure)];
+      [await sprite(figure), await mask(figure), await plateSprite(figure)];
 
   Future<File> _file(String folder, String name) async =>
       File('${(await root).path}/$folder/$name');

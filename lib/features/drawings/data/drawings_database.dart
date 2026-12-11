@@ -28,7 +28,10 @@ class Drawings extends Table {
 /// order they were saved in. `suggested_role` is `actor`, `prop` or `scenery` (ADR-0011; schema
 /// v1 called the column `kind` and stored `character` for an actor). `view` is `side`, `top`,
 /// `front` or `none` with `heading_deg` in degrees (side: 0 or 180, top: 0..359, else null;
-/// ADR-0012; schema v2 stored `facing` as `left` or `right`).
+/// ADR-0012; schema v2 stored `facing` as `left` or `right`). `plate` is null for a cut-out, or
+/// `all` (the drawing's automatic background plate) or `chosen` (a plate with the figures of
+/// `plate_removed_json`, a JSON list of figure ids, painted out) for a background plate (schema
+/// v7, ADR-0015; its sprite is a JPEG, it has no mask).
 @DataClassName('FigureRow')
 class Figures extends Table {
   TextColumn get id => text()();
@@ -44,6 +47,8 @@ class Figures extends Table {
   IntColumn get boxW => integer()();
   IntColumn get boxH => integer()();
   DateTimeColumn get createdAt => dateTime()();
+  TextColumn get plate => text().nullable()();
+  TextColumn get plateRemovedJson => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -152,7 +157,7 @@ class DrawingsDatabase extends _$DrawingsDatabase {
   /// Raise it with a new step in [migration], then run `dart run drift_dev make-migrations`
   /// (schema dump in `drift_schemas/drawings/`, helpers for the migration test).
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -227,6 +232,12 @@ class DrawingsDatabase extends _$DrawingsDatabase {
     from5To6: (m, schema) async {
       await m.createTable(schema.figureMetadata);
       await m.createTable(schema.drawingMetadata);
+    },
+    // v7 (ADR-0015): background plates are figures; existing rows are cut-outs (null). The
+    // backfill makes each scanned drawing's automatic plate.
+    from6To7: (m, schema) async {
+      await m.addColumn(schema.figures, schema.figures.plate);
+      await m.addColumn(schema.figures, schema.figures.plateRemovedJson);
     },
   );
 }
