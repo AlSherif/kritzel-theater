@@ -495,6 +495,48 @@ void main() {
           }
         });
       }
+      // Items (props and scenery, drafted ground truth, README.md): the same measure after one
+      // tap per actor and per item (A) and also per merged background element (B); reported,
+      // not asserted.
+      if (truth.items.isNotEmpty) {
+        test('${truth.name}: items measured after taps (reported)', () {
+          final drawing = truth.straightened();
+          final size = cv.imdecode(drawing, cv.IMREAD_COLOR);
+          final image = prepareSync(drawing);
+          for (final (label, withBackground) in [
+            ('one tap per actor and item', false),
+            ('plus one tap per merged background element', true),
+          ]) {
+            final session = ReviewSession(figuresFromCandidates(
+                segmentSync(drawing),
+                drawingWidth: size.cols,
+                drawingHeight: size.rows,
+                width: image.width,
+                height: image.height));
+            final seeds = [
+              for (final a in [...truth.actors, ...truth.items])
+                (x: a.seed.x * image.width, y: a.seed.y * image.height),
+              if (withBackground)
+                for (final b in truth.background)
+                  (x: b.seed.x * image.width, y: b.seed.y * image.height),
+            ];
+            final groups = session.seedsToSeparate(seeds,
+                snapRadius: 0.015 * math.max(image.width, image.height));
+            session.separate({
+              for (final MapEntry(:key, :value) in groups.entries)
+                key: separateSync(image, session.figure(key)!.mask, value),
+            });
+            final scores = acceptableScores(
+                truth, [for (final f in session.figures) f.mask],
+                items: true);
+            // ignore: avoid_print
+            print('${truth.name} items ($label): acceptable '
+                '${scores.values.where((s) => s >= acceptableIou).length}/'
+                '${truth.items.length} with ${seeds.length} taps '
+                '${scores.map((k, v) => MapEntry(k, v.toStringAsFixed(2)))}');
+          }
+        }, timeout: const Timeout(Duration(minutes: 3)));
+      }
     }
   });
 }

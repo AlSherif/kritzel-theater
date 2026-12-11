@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Ground truth for the real photos, see README.md (section 'Ground truth: expected.json'). Corners: normalized photo coordinates (top left, top right, bottom right, bottom left of the photo as stored). Boxes [x0, y0, x1, y1] and seeds [x, y]: normalized to the straightened sheet after quarterTurns counter-clockwise turns. Background: per photo, one seed on each background element that the automatic pipeline merges with an actor (the tap a family makes on the scribble a figure is stuck to), normalized like the actor seeds.",
+  "description": "Ground truth for the real photos, see README.md (section 'Ground truth: expected.json'). Corners: normalized photo coordinates (top left, top right, bottom right, bottom left of the photo as stored). Boxes [x0, y0, x1, y1] and seeds [x, y]: normalized to the straightened sheet after quarterTurns counter-clockwise turns. Background: per photo, one seed on each background element that the automatic pipeline merges with an actor (the tap a family makes on the scribble a figure is stuck to), normalized like the actor seeds. Items: per photo, the inanimate things and background elements a family would want as their own figures (name, kind prop or scenery, box around the whole item, seed on its own strokes), normalized like the actors; drafted 2026-12-11, to be confirmed by the owner.",
   "photos": {
     "family-on-meadow-sideways": {
       "quarterTurns": 1,
@@ -126,6 +126,36 @@
             0.61
           ]
         }
+      ],
+      "items": [
+        {
+          "name": "sun",
+          "kind": "scenery",
+          "box": [
+            0.705,
+            0.0,
+            1.0,
+            0.41
+          ],
+          "seed": [
+            0.895,
+            0.139
+          ]
+        },
+        {
+          "name": "rainbow with cloud",
+          "kind": "scenery",
+          "box": [
+            0.275,
+            0.0,
+            0.48,
+            0.2
+          ],
+          "seed": [
+            0.36,
+            0.07
+          ]
+        }
       ]
     },
     "cat-by-tree-sideways": {
@@ -172,6 +202,50 @@
             0.645
           ]
         }
+      ],
+      "items": [
+        {
+          "name": "heart top",
+          "kind": "prop",
+          "box": [
+            0.645,
+            0.16,
+            0.69,
+            0.207
+          ],
+          "seed": [
+            0.668,
+            0.184
+          ]
+        },
+        {
+          "name": "heart left",
+          "kind": "prop",
+          "box": [
+            0.528,
+            0.27,
+            0.567,
+            0.322
+          ],
+          "seed": [
+            0.547,
+            0.297
+          ]
+        },
+        {
+          "name": "heart right",
+          "kind": "prop",
+          "box": [
+            0.793,
+            0.266,
+            0.835,
+            0.318
+          ],
+          "seed": [
+            0.814,
+            0.292
+          ]
+        }
       ]
     },
     "painted-owl-on-branch": {
@@ -210,7 +284,93 @@
           ]
         }
       ],
-      "background": []
+      "background": [],
+      "items": [
+        {
+          "name": "heart top left",
+          "kind": "prop",
+          "box": [
+            0.07,
+            0.09,
+            0.3,
+            0.27
+          ],
+          "seed": [
+            0.19,
+            0.18
+          ]
+        },
+        {
+          "name": "heart bottom left",
+          "kind": "prop",
+          "box": [
+            0.08,
+            0.72,
+            0.3,
+            0.89
+          ],
+          "seed": [
+            0.19,
+            0.8
+          ]
+        },
+        {
+          "name": "large heart",
+          "kind": "prop",
+          "box": [
+            0.66,
+            0.01,
+            1.0,
+            0.31
+          ],
+          "seed": [
+            0.85,
+            0.1
+          ]
+        },
+        {
+          "name": "pink leaf",
+          "kind": "scenery",
+          "box": [
+            0.58,
+            0.69,
+            0.91,
+            0.93
+          ],
+          "seed": [
+            0.72,
+            0.82
+          ]
+        },
+        {
+          "name": "spider",
+          "kind": "prop",
+          "box": [
+            0.03,
+            0.0,
+            0.21,
+            0.2
+          ],
+          "seed": [
+            0.135,
+            0.075
+          ]
+        },
+        {
+          "name": "branch",
+          "kind": "scenery",
+          "box": [
+            0.02,
+            0.84,
+            0.96,
+            0.97
+          ],
+          "seed": [
+            0.3,
+            0.893
+          ]
+        }
+      ]
     },
     "pencil-princesses-sideways": {
       "quarterTurns": 1,
@@ -300,7 +460,107 @@
           ]
         }
       ],
-      "background": []
+      "background": [],
+      "items": [
+        {
+          "name": "picture frame",
+          "kind": "prop",
+          "box": [
+            0.012,
+            0.137,
+            0.2,
+            0.3
+          ],
+          "seed": [
+            0.088,
+            0.205
+          ]
+        },
+        {
+          "name": "cupcake",
+          "kind": "prop",
+          "box": [
+            0.18,
+            0.1,
+            0.295,
+            0.24
+          ],
+          "seed": [
+            0.239,
+            0.16
+          ]
+        },
+        {
+          "name": "flower pot",
+          "kind": "prop",
+          "box": [
+            0.336,
+            0.07,
+            0.41,
+            0.17
+          ],
+          "seed": [
+            0.36,
+            0.142
+          ]
+        },
+        {
+          "name": "squiggle",
+          "kind": "prop",
+          "box": [
+            0.395,
+            0.205,
+            0.45,
+            0.255
+          ],
+          "seed": [
+            0.422,
+            0.23
+          ]
+        },
+        {
+          "name": "tick mark",
+          "kind": "prop",
+          "box": [
+            0.088,
+            0.378,
+            0.243,
+            0.48
+          ],
+          "seed": [
+            0.2,
+            0.414
+          ]
+        },
+        {
+          "name": "tree",
+          "kind": "scenery",
+          "box": [
+            0.72,
+            0.0,
+            1.0,
+            0.18
+          ],
+          "seed": [
+            0.888,
+            0.125
+          ]
+        },
+        {
+          "name": "wavy line",
+          "kind": "scenery",
+          "box": [
+            0.355,
+            0.0,
+            0.69,
+            0.06
+          ],
+          "seed": [
+            0.478,
+            0.027
+          ]
+        }
+      ]
     },
     "animals-in-enclosures": {
       "quarterTurns": 0,
@@ -426,6 +686,78 @@
             0.618
           ]
         }
+      ],
+      "items": [
+        {
+          "name": "sun",
+          "kind": "scenery",
+          "box": [
+            0.022,
+            0.0,
+            0.105,
+            0.098
+          ],
+          "seed": [
+            0.063,
+            0.045
+          ]
+        },
+        {
+          "name": "box",
+          "kind": "prop",
+          "box": [
+            0.2,
+            0.345,
+            0.305,
+            0.44
+          ],
+          "seed": [
+            0.25,
+            0.39
+          ]
+        },
+        {
+          "name": "big fence",
+          "kind": "scenery",
+          "box": [
+            0.155,
+            0.345,
+            0.68,
+            0.515
+          ],
+          "seed": [
+            0.4,
+            0.495
+          ]
+        },
+        {
+          "name": "small fence",
+          "kind": "scenery",
+          "box": [
+            0.725,
+            0.525,
+            0.955,
+            0.64
+          ],
+          "seed": [
+            0.84,
+            0.618
+          ]
+        },
+        {
+          "name": "house",
+          "kind": "scenery",
+          "box": [
+            0.81,
+            0.43,
+            0.87,
+            0.6
+          ],
+          "seed": [
+            0.84,
+            0.53
+          ]
+        }
       ]
     },
     "girl-in-her-room": {
@@ -474,6 +806,190 @@
         },
         {
           "name": "toy",
+          "seed": [
+            0.458,
+            0.547
+          ]
+        }
+      ],
+      "items": [
+        {
+          "name": "ceiling lamp",
+          "kind": "scenery",
+          "box": [
+            0.42,
+            0.0,
+            0.535,
+            0.145
+          ],
+          "seed": [
+            0.476,
+            0.104
+          ]
+        },
+        {
+          "name": "window left",
+          "kind": "scenery",
+          "box": [
+            0.195,
+            0.21,
+            0.3,
+            0.31
+          ],
+          "seed": [
+            0.249,
+            0.264
+          ]
+        },
+        {
+          "name": "window right",
+          "kind": "scenery",
+          "box": [
+            0.497,
+            0.2,
+            0.61,
+            0.283
+          ],
+          "seed": [
+            0.555,
+            0.258
+          ]
+        },
+        {
+          "name": "wardrobe",
+          "kind": "scenery",
+          "box": [
+            0.745,
+            0.272,
+            0.985,
+            0.503
+          ],
+          "seed": [
+            0.862,
+            0.409
+          ]
+        },
+        {
+          "name": "chest of drawers",
+          "kind": "scenery",
+          "box": [
+            0.73,
+            0.472,
+            0.98,
+            0.59
+          ],
+          "seed": [
+            0.79,
+            0.488
+          ]
+        },
+        {
+          "name": "clothes rack",
+          "kind": "scenery",
+          "box": [
+            0.09,
+            0.41,
+            0.21,
+            0.635
+          ],
+          "seed": [
+            0.182,
+            0.453
+          ]
+        },
+        {
+          "name": "bed",
+          "kind": "scenery",
+          "box": [
+            0.13,
+            0.51,
+            0.315,
+            0.62
+          ],
+          "seed": [
+            0.249,
+            0.541
+          ]
+        },
+        {
+          "name": "door",
+          "kind": "scenery",
+          "box": [
+            0.0,
+            0.38,
+            0.065,
+            0.645
+          ],
+          "seed": [
+            0.01,
+            0.456
+          ]
+        },
+        {
+          "name": "bedside lamp",
+          "kind": "scenery",
+          "box": [
+            0.0,
+            0.53,
+            0.105,
+            0.65
+          ],
+          "seed": [
+            0.066,
+            0.55
+          ]
+        },
+        {
+          "name": "TV",
+          "kind": "scenery",
+          "box": [
+            0.31,
+            0.44,
+            0.44,
+            0.6
+          ],
+          "seed": [
+            0.373,
+            0.478
+          ]
+        },
+        {
+          "name": "chair",
+          "kind": "scenery",
+          "box": [
+            0.655,
+            0.47,
+            0.722,
+            0.58
+          ],
+          "seed": [
+            0.669,
+            0.52
+          ]
+        },
+        {
+          "name": "box on the floor",
+          "kind": "prop",
+          "box": [
+            0.59,
+            0.56,
+            0.652,
+            0.618
+          ],
+          "seed": [
+            0.621,
+            0.597
+          ]
+        },
+        {
+          "name": "toy",
+          "kind": "prop",
+          "box": [
+            0.435,
+            0.52,
+            0.485,
+            0.57
+          ],
           "seed": [
             0.458,
             0.547

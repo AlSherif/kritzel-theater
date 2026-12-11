@@ -26,10 +26,20 @@ final class TruthActor {
   final ({double x, double y}) seed;
 }
 
+/// An inanimate item or background element a family would want as its own figure (props and
+/// scenery; drafted, to be confirmed by the owner). Measured like an actor, reported only.
+final class TruthItem extends TruthActor {
+  TruthItem(String name, this.kind, NormBox box, ({double x, double y}) seed)
+      : super(name, box, seed);
+
+  /// `prop` (a small thing to hold or move) or `scenery` (a background element).
+  final String kind;
+}
+
 final class TruthPhoto {
   TruthPhoto(
       this.name, this.quarterTurns, this.fullFrame, this.corners, this.actors,
-      [this.background = const []]);
+      [this.background = const [], this.items = const []]);
 
   final String name;
 
@@ -47,6 +57,9 @@ final class TruthPhoto {
   /// One seed per background element the pipeline merges with an actor (the tap on the
   /// scribble a figure is stuck to), normalized like the actor seeds.
   final List<({String name, ({double x, double y}) seed})> background;
+
+  /// The inanimate items and background elements (`items` in expected.json).
+  final List<TruthItem> items;
 
   Uint8List get photo => File('$realDir/$name.jpg').readAsBytesSync();
 
@@ -96,6 +109,18 @@ List<TruthPhoto> loadTruth() {
               seed: (x: nums(b['seed'])[0], y: nums(b['seed'])[1]),
             ),
         ],
+        [
+          for (final i in (photo['items'] as List?) ?? const [])
+            TruthItem(
+              (i as Map<String, dynamic>)['name'] as String,
+              i['kind'] as String,
+              (() {
+                final b = nums(i['box']);
+                return (x0: b[0], y0: b[1], x1: b[2], y1: b[3]);
+              })(),
+              (x: nums(i['seed'])[0], y: nums(i['seed'])[1]),
+            ),
+        ],
       ),
   ];
 }
@@ -126,17 +151,27 @@ bool holdsSeed(Mask mask, int x, int y, ({double x, double y}) seed, int width,
   return mask.isSet(sx, sy);
 }
 
-/// The "ideal" criterion per actor: one candidate with box IoU >= 0.7 that holds no other
-/// actor's seed. Returns the best IoU among candidates holding no other seed per actor.
+/// The figures [idealScores] and [acceptableScores] measure, and the seeds a matching part must
+/// not hold: the actors among themselves, or the items against every other actor and item.
+(List<TruthActor>, List<TruthActor>) _targets(TruthPhoto truth, bool items) =>
+    items
+        ? (truth.items, [...truth.actors, ...truth.items])
+        : (truth.actors, truth.actors);
+
+/// The "ideal" criterion per actor (or per item, with [items]): one candidate with box IoU >= 0.7
+/// that holds no other actor's (or actor's and item's) seed. Returns the best IoU among
+/// candidates holding no other seed per actor.
 Map<String, double> idealScores(
-    TruthPhoto truth, List<Candidate> candidates, int width, int height) {
+    TruthPhoto truth, List<Candidate> candidates, int width, int height,
+    {bool items = false}) {
+  final (targets, others) = _targets(truth, items);
   return {
-    for (final actor in truth.actors)
-      actor.name: candidates
-          .where((c) => !truth.actors.any((other) =>
-              other != actor &&
+    for (final target in targets)
+      target.name: candidates
+          .where((c) => !others.any((other) =>
+              other != target &&
               holdsSeed(c.mask, c.box.x, c.box.y, other.seed, width, height)))
-          .map((c) => boxIou(normalized(c.box, width, height), actor.box))
+          .map((c) => boxIou(normalized(c.box, width, height), target.box))
           .fold(0.0, math.max),
   };
 }
@@ -145,18 +180,21 @@ Map<String, double> idealScores(
 const idealIou = 0.7;
 const acceptableIou = 0.6;
 
-/// The "acceptable" criterion per actor, after seed taps: among [masks] (whole-image masks of
-/// one size), the best box IoU of a mask that holds no other actor's seed.
-Map<String, double> acceptableScores(TruthPhoto truth, List<Mask> masks) {
+/// The "acceptable" criterion per actor (or per item, with [items]), after seed taps: among
+/// [masks] (whole-image masks of one size), the best box IoU of a mask that holds no other
+/// actor's (or actor's and item's) seed.
+Map<String, double> acceptableScores(TruthPhoto truth, List<Mask> masks,
+    {bool items = false}) {
+  final (targets, others) = _targets(truth, items);
   return {
-    for (final actor in truth.actors)
-      actor.name: masks
+    for (final target in targets)
+      target.name: masks
           .where((m) => m.bounds != null)
-          .where((m) => !truth.actors.any((other) =>
-              other != actor &&
+          .where((m) => !others.any((other) =>
+              other != target &&
               holdsSeed(m, 0, 0, other.seed, m.width, m.height)))
           .map((m) =>
-              boxIou(normalized(m.bounds!, m.width, m.height), actor.box))
+              boxIou(normalized(m.bounds!, m.width, m.height), target.box))
           .fold(0.0, math.max),
   };
 }

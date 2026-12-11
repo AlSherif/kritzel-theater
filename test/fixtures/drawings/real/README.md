@@ -98,7 +98,10 @@ figure (hair, head, fingers, toes, skirts, tails, a held object) with a margin o
   don't matter;
 - `background`: one seed per background element that the pipeline merges with an actor (the B taps below).
 
-Only the actors are measured. Background elements and props are not part of the ground truth and not measured.
+- `items`: per inanimate item or background element a `name`, a `kind` (`prop` or `scenery`), a `box` and a `seed`
+  on its own strokes, normalized like the actors (drafted, to be confirmed by the owner; see "Items" below).
+
+The actors' criteria are asserted; the items are measured and reported only.
 
 `test/support/real_photos.dart` loads it and computes the criteria below.
 
@@ -151,10 +154,39 @@ automatic watershed; two of the family's people are joined to the rainbow and th
 Before this plan: ideal 1/18, corner errors up to 4.0 % (princesses, animals: inset fallback). The colour and
 stroke-width cues were tried and removed: neither raised a count (numbers in the plan's execution notes).
 
+## Items: props and scenery (expected.json `items`)
+**Drafted 2026-12-11, to be confirmed by the owner.** A second pass after the actors (owner, 2026-12-11: inanimate
+items and background elements "should be cuttable for reuse in other scenes and for animation"): per photo, every
+distinct inanimate thing or background element a family would want as its own figure, with a `name`, a `kind`
+(`prop`: a small thing to hold or move; `scenery`: a background element), a `box` (the whole item with a margin of
+about 1 % of the sheet) and a `seed` on the item's own strokes, normalized like the actors; 36 items in all. Paper,
+ground and sky textures (the family's hill and sky scribble, the cat's ground scribble, the animals' grass and grey
+path, the girl's floor) are not items.
+
+Items are measured like the actors, with the same IoU thresholds, and **reported, not asserted**: *ideal* (one
+candidate with box IoU >= 0.7 that holds no other actor's or item's seed; `opencv_segmenter_test.dart`), *acceptable
+A* after one tap per actor and one per item, and *acceptable B* with one more tap per merged background element
+(`opencv_figure_cutter_test.dart`, a part with box IoU >= 0.6 holding no other actor's or item's seed).
+
+| Photo | Items (prop / scenery) | Ideal | Acceptable A (taps) | Acceptable B (taps) | Below acceptable A (IoU) |
+| --- | --- | --- | --- | --- | --- |
+| family-on-meadow-sideways | 2 (0 / 2) | 1/2 | 2/2 (7) | 1/2 (12) | none (B: rainbow with cloud 0.57) |
+| cat-by-tree-sideways | 3 (3 / 0) | 0/3 | 0/3 (4) | 0/3 (5) | the three hearts 0.00–0.01 (dropped as specks) |
+| painted-owl-on-branch | 6 (4 / 2) | 0/6 | 2/6 (7) | 2/6 (7) | large heart 0.45, pink leaf 0.21, spider 0.42, branch 0.14 |
+| pencil-princesses-sideways | 7 (5 / 2) | 0/7 | 4/7 (12) | 4/7 (12) | squiggle 0.00, tick mark 0.00, tree 0.54 |
+| animals-in-enclosures | 5 (1 / 4) | 0/5 | 1/5 (10) | 1/5 (15) | sun 0.00, box 0.19, big fence 0.27, small fence 0.18 |
+| girl-in-her-room | 13 (2 / 11) | 6/13 | 6/13 (14) | 6/13 (16) | ceiling lamp 0.55, chest of drawers 0.02, clothes rack 0.46, bed 0.49, door 0.00, bedside lamp 0.00, toy 0.24 |
+| **Total** | **36 (15 / 21)** | **7/36** | **15/36** | **14/36** | 21 |
+
+Where items fall short: small marks and the cat's hearts are dropped as specks; the owl's hearts, leaf and branch
+touch its painted wings; the fences run behind the animals and the box hides the bunny; in the girl's room touching
+furniture comes out as one part (chest of drawers with the wardrobe, bed with the clothes rack, the bedside lamp with
+the door and its cable), and the ceiling lamp's cord is a thin line.
+
 ## How the tests use these files
 - **Automatic:** the capture and segmentation code runs on every file without errors and within its time bound;
   candidate counts stay in a plausible range (at least the number of actors listed above, at most 24); the measured
   criteria above; the outline images per file are saved as CI artifacts so the results can be judged by eye in each
   PR.
-- **Manual (owner):** `expected.json` confirmed on 2026-12-11 (boxes widened to the whole figure); pending: the cat
-  description and the seed taps on a phone.
+- **Manual (owner):** `expected.json` confirmed on 2026-12-11 (boxes widened to the whole figure); pending: the item
+  ground truth (drafted 2026-12-11), the cat description and the seed taps on a phone.
