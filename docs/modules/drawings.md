@@ -321,7 +321,7 @@ for every actor except the known gaps listed with their numbers in the photos' R
 (A) and with an extra tap on each background element merged with an actor (B). With the boxes widened to the whole
 figures (owner, 2026-12-11): ideal 2/18, acceptable A 3/18, B 7/18 (with the earlier, too tight boxes 1/18, 5/18,
 6/18). Items (props and scenery, 36 drafted on 2026-12-11, to be confirmed by the owner) are measured the same way
-and reported only: ideal 7/36, acceptable A 15/36, B 14/36. Colour and
+and reported only: ideal 7/36, acceptable A 15/36, B 15/36. Colour and
 stroke-width cues were measured and left out (they raised no count).
 **Time bound:** a 2048 px drawing should segment in under 3 s on the CI simulators and emulators; the integration
 test fails above 10 s and reports the measured time.
