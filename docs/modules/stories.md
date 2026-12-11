@@ -1,19 +1,19 @@
 ---
 type: Module
 title: stories
-description: Writes, edits, keeps, shares and plays the family's stories; owns the Story model with its metadata and the persisted story formats.
+description: Writes, edits, keeps, shares and plays the family's stories and keeps their stage sets; owns the Story model with its metadata, the persisted story formats and stage sets.
 tags: [module, supporting, story-model]
 status: draft
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T15:00:00Z }
 ---
 
 # stories
-**Responsibility:** writes, edits, keeps, shares and plays the family's stories. Owns `Story`: metadata for every kind (title, dates, language, cast figures, tags for search) plus a sealed `StoryContent`, in v1 only `ScriptedStory` ([ADR-0003](../architecture/adr/0003-story-model-first.md)).
-**Owns data:** `stories.sqlite` (stories and their metadata, scripts in the storage format) and `<app documents>/stories/` for attachments such as recorded lines ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
-**Public interface:** `lib/features/stories/stories.dart`: the Story model `Story`, `StoryId`, `StoryContent`, `ScriptedStory` (now); `TryOnStageScreen` (M2, opened by the app shell and the library); `StoriesTab`, the library's Stories tab hosted by the shell's `LibraryHomeScreen` (a placeholder, "Coming soon", until the M4 story store); story list and story screens (new story, edit, play) from M4. The storage codec in `data/` is private.
-**Depends on:** `story_script` (script model, validation), `drawings` (cast figures, sprites, `.story` import/export), `theater` (play), `ai_access` (only from the LLM adapter of its `ScriptAuthor` port); on-device speech-to-text and the share sheet.
-**Invariants:** loading checks the format only; script rules are checked at save (the store validates before it writes) and at play (`ValidScript`), so a story saved under older limits still loads and can be repaired ([ADR-0006](../architecture/adr/0006-story-storage-format.md)); the storage format is versioned and every older version has a migration; the family's own lines are kept word for word and the LLM only adds staging (Q10); a failed generation gets one repair round-trip, then a clear error.
-**Internal layout:** `domain/` `Story`, `StoryContent`, prompt and script-mode rules, repair loop, port `ScriptAuthor`; `data/` storage codec with migrations and JSON Schema per version, `.story` zip, LLM author (own LLM format, on top of `ai_access`), drift, speech-to-text; `presentation/` `TryOnStageScreen`, `resolveBackdrop`, `LibraryTheaterImages` and `StoriesTab` (now); prompt screen with mic, editor, story list (later). `domain/stage_preview.dart`: `buildPreviewScript` (now).
+**Responsibility:** writes, edits, keeps, shares and plays the family's stories, and keeps the stage sets they play in. Owns `Story`: metadata for every kind (title, dates, language, cast figures, tags for search) plus a sealed `StoryContent`, in v1 only `ScriptedStory` ([ADR-0003](../architecture/adr/0003-story-model-first.md)); owns stage sets ([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md)).
+**Owns data:** `stories.sqlite` (drift, schema v1 since plan stage-sets: stage sets, their tags and their flat images' index; stories and their metadata, scripts in the storage format from M4) and `<app documents>/stories/` (the stage sets' flat images under `flats/`; later attachments such as recorded lines) ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
+**Public interface:** `lib/features/stories/stories.dart`: the Story model `Story`, `StoryId`, `StoryContent`, `ScriptedStory` (now); `StageSetId`; `TryOnStageScreen` with its `ShowChoice` (`PaperShow`, `ImageShow`, `OriginalSetupShow`, `StageSetShow`; opened by the app shell and the library); the library's tab bodies `StageSetsTab` (with a `TryStageSet` callback) and `StoriesTab` (a placeholder, "Coming soon", until the M4 story store), hosted by the shell's `LibraryHomeScreen`; story list and story screens (new story, edit, play) from M4. The storage codecs and the database in `data/` are private.
+**Depends on:** `story_script` (script model, validation), `drawings` (figures, sprites, background plates, `FlatImages`, the `BackdropHandover`, the shared library widgets; `.story` import/export later), `theater` (play), `ai_access` (only from the LLM adapter of its `ScriptAuthor` port); on-device speech-to-text and the share sheet.
+**Invariants:** loading checks the format only; script rules are checked at save (the store validates before it writes) and at play (`ValidScript`), so a story saved under older limits still loads and can be repaired ([ADR-0006](../architecture/adr/0006-story-storage-format.md)); the storage format is versioned and every older version has a migration; the family's own lines are kept word for word and the LLM only adds staging (Q10); a failed generation gets one repair round-trip, then a clear error. Stage sets: `stories/domain` uses only `story_script` types (`FigureRef`, `Fill`), never `drawings` types; a placed figure starts with its figure's default role, read in `presentation/`; a stored flat image is used only while its recipe is unchanged; a fixed figure never moves on stage.
+**Internal layout:** `domain/` `Story`, `StoryContent`, the stage set model (`stage_set.dart`), its tag rules (`stage_set_tags.dart`), the `StageSetLibrary` port with `FlatId` and `FlatSlot` (`stage_set_library.dart`), flat recipes and `StageSetFlats` with the `FlatPainter` port (`stage_set_flats.dart`), the show of a stage set (`stage_set_show.dart`: `stageSetCast`, `buildStageSetShow`), `buildPreviewScript` (`stage_preview.dart`), later prompt and script-mode rules, repair loop, port `ScriptAuthor`; `data/` `StoriesDatabase` (drift, generated `stories_database.g.dart`, schema dump in `drift_schemas/stories/`), `stage_set_codec.dart` (screens JSON, version 1), `DriftStageSetLibrary`, `LibraryFlatPainter` (on `FlatImages`), `BackdropImport` (the handover), later the story storage codec with migrations and JSON Schema per version, `.story` zip, LLM author, speech-to-text; `presentation/` the providers (`stageSetLibraryProvider`, `stageSetFlatsProvider`), `StageSetsTab`, `StageSetEditorScreen` with `StageSetCanvas`, `TryOnStageScreen`, `resolveBackdrop`, `StageTheaterImages` and `StoriesTab` (now); prompt screen with mic, editor, story list (later).
 
 ## Story model
 `Story` (`domain/story.dart`) holds id, title, language (BCP 47), `createdAt`/`updatedAt` (UTC once stored), tags and a
@@ -49,27 +49,77 @@ flowchart LR
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).
 
+## Stage sets
+A *stage set* ([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md), plan
+[stage-sets](../plans/m2.6-library-stage-sets-3-stage-sets.md)) is what the family builds and keeps to play stories
+in: an optional title (40 code points), a setting text (500, given to the story writer in M3), tags (the figure tag
+rules of `drawings`, re-implemented in `stage_set_tags.dart`) and 1–6 screens. A *screen* has a base, the paper fill
+(`PaperScreenBase`, a `story_script` `Fill`) or a background plate (`PlateScreenBase` with its `FigureRef`), up to 24
+placed figures back to front, and an optional way to the next screen (`ScreenWay`: direction left or right, limits
+from `StageSetLimits`; editing ways comes with a later plan). A *placed figure* has a stable id, its library figure
+(`FigureRef`), x (centre) and y (foot line) in 0..1, a scale, the wanted look, a stage role and "makes sounds", plus an
+optional name (40) and description (200) that overrule the figure's for this set.
+- **Stage roles:** *fixed* (painted into the screen's flat image; with "makes sounds" a still live layer that speaks but
+  never moves), *movable* (a live prop) and *actor* (live, makes sounds by default). Live figures are clamped to the
+  script's scale range (0.5–2.0), painted ones to 0.1–3.0 (`PlacedFigure.scaleRange`); `withRole` sets "makes sounds"
+  to whether the new role is actor, and the switch can change it afterwards.
+- **Defaults** (owner, 2026-12-11): a newly placed figure starts with its figure's default role (suggested actor →
+  actor, prop → movable, background element → fixed) and makes sounds if the figure speaks; a background plate is
+  fixed and silent. `startingRole` in the editor reads them through the drawings barrel.
+- **Storage** (`stories.sqlite` v1): `stage_sets` (id, title, setting, `screens_json` with its `screens_version`,
+  times), `stage_set_tags`, and `stage_set_flats` (one row per stage set, screen and slot (`screen` or `tile-<i>`):
+  the canonical recipe JSON and the flat image's file `flats/<id>.jpg`). The screens JSON (`stage_set_codec.dart`,
+  version 1) writes every key, rejects unknown ones and unknown versions with a `FormatException`. Saving is an upsert
+  that keeps `createdAt`, sets `updatedAt`, replaces the tags and deletes the flat images of screens that are gone;
+  deleting a stage set deletes its tags, flat rows and files.
+- **Flat images** (`StageSetFlats`): a screen's recipe is its base and its fixed silent figures in list order;
+  `flatOf(set, screen)` returns the stored flat image while the recipe JSON is unchanged, otherwise paints one through
+  the `FlatPainter` port (`LibraryFlatPainter` on `FlatImages` of `drawings`) and stores it; concurrent requests for
+  the same recipe share one run. Names, tags, the setting and the live figures change no flat image. `previewFlat`
+  paints a screen with extra live figures painted in, without storing it.
+- **On stage** (`stage_set_show.dart`): the first screen plays as an `ImageBackdrop` of its flat image; the cast
+  (`stageSetCast`) is the live figures in the order actors, fixed figures that make sounds, movable figures, at most
+  four (`ScriptLimits.maxCharacters`) including figures the family adds; live figures that don't fit are painted into
+  a preview flat image instead. `buildStageSetShow` builds on `buildPreviewScript`: live figures stand at their places
+  (`ShowFigure.moves` false for fixed figures, so they say their line but never bounce or exit), the others enter.
+  `StageTheaterImages` (the theater's `TheaterImages`) looks a `DrawingRef` up in the stage set flat images first,
+  then in the preview images, then as a drawing.
+- **Handover** (`BackdropImport`, started by `stageSetLibraryProvider` without waiting): every saved backdrop
+  `drawings` still has (`BackdropHandover.pending`) becomes a stage set with the same id, name and tags and one screen:
+  a paper fill, or the automatic plate of its drawing (made by `BackgroundPlates.refresh` if missing) with the kept
+  figures as fixed placed figures behind its items; items keep their ids and map their starting role (actor → actor,
+  prop → movable, background element → fixed; makes sounds if an actor speaks), at most 24. Then `finish` deletes the
+  backdrop in `drawings`. Idempotent (an upsert), stoppable, one at a time; a failure is retried at the next start.
+- **Library tab** (`StageSetsTab`, kept alive, loading again on changes of both libraries): "New stage set", then the
+  stage sets with their first screen's flat image and title; "All | By drawing | By tag" (*by drawing*: the drawing
+  of a screen's plate, paper sets under "Empty paper"). A tap opens the action sheet: tags, "Try on stage", "Edit",
+  "Duplicate and edit", "Rename", "Delete" (behind the parent gate).
+- **Editor** (`StageSetEditorScreen`): a 16:9 canvas of the screen (`StageSetCanvas`, live figures marked) with drag,
+  pinch and tap to select; the selected figure's panel (to front, to back, remove, stage role, makes sounds, name,
+  description, its figure's tags), the set's title, setting and tags, the base (paper presets or a background plate),
+  and the figure picker (filter by drawing or tag). Notes for a missing figure or plate (they are dropped on save) and
+  a hint when more than four figures are live. "Save" stores the set and paints its flat images; the editor pops with
+  the saved `StageSet`. A copy gets a new id and new placed-figure ids.
+
 ## Try on stage
-The first `stories` screen (M2, nothing is saved): the family picks a backdrop (plain paper, a saved backdrop, a whole
-drawing, or a drawing's original setup) and up to four figures from any drawings, then "Play" builds a
-script, checks it with `validateScript` and plays it in `TheaterScreen`. Plan
-[backdrops-and-preview](../plans/m2-capture-extract-8-backdrops-and-preview.md).
-- `resolveBackdrop` turns the library's `StageBackdrop` into a scene backdrop: a drawing becomes an `ImageBackdrop`, a
-  saved backdrop the `ImageBackdrop` of its flat image (`BackdropFlats.flatImage`, rendered first if missing;
-  [ADR-0013](../architecture/adr/0013-saved-backdrops.md): no 12-item cap, no script change); an original setup becomes the
-  drawing's actor-free version (made if needed) with its suggested actors and props in place.
+The first `stories` screen (M2, nothing is saved): the family picks a backdrop (`ShowChoice`: plain paper, a stage
+set, a whole drawing, or a drawing's original setup) and up to four figures from any drawings, then "Play" builds a
+script, checks it with `validateScript` and plays it in `TheaterScreen`. Plans
+[backdrops-and-preview](../plans/m2-capture-extract-8-backdrops-and-preview.md), [stage-sets](../plans/m2.6-library-stage-sets-3-stage-sets.md).
+- `resolveBackdrop` turns paper, a drawing or an original setup into a scene backdrop: a drawing becomes an
+  `ImageBackdrop`; an original setup becomes the drawing's actor-free version (made if needed) with its suggested
+  actors and props in place. A stage set plays as described above, its live figures preselected as cast cards.
 - The cast choice offers every figure ([ADR-0011](../architecture/adr/0011-figures-with-suggested-roles.md): the
   script decides who acts): an original setup's figures first (preselected), then suggested actors, then the rest;
-  figures painted into the chosen saved backdrop (its items and the kept figures of its drawing base) are left out, so
-  none shows twice.
+  figures placed in the chosen stage set are left out, so none shows twice.
 - `buildPreviewScript` (pure): curtain, a narrator line, figures in place start there (a 400 ms `ScaleStep` takes them
   to their mapped size, as `Placement` has no scale; clamped to 0.5–2.0), the others enter from alternating sides;
   each cast figure says a localized hello with its name ("Hi, I'm {name}!", a fallback without a name) if it `speaks`,
-  otherwise it wiggles; an original setup's props (figures in place that aren't suggested actors) only stand; all
-  bounce together, the narrator ends, everyone exits. The cast is at most `ScriptLimits.maxCharacters` (4).
-- `LibraryTheaterImages` implements the theater's `TheaterImages` on the `DrawingLibrary`: `FigureRef(id)` /
-  `DrawingRef(id)` name `FigureId(id)` / `DrawingId(id)`; a sprite comes as `FigureImage` with the figure's orientation
-  mapped to the theater's `SpriteOrientation` (`spriteOrientation`); missing files read as null (the theater shows
-  placeholders). Show figures carry their wanted look (`scriptFacing`; a figure in place of an original setup: its
-  drawn look).
-
+  otherwise it wiggles; an original setup's props (figures in place that aren't suggested actors) only stand; figures
+  that don't move (`ShowFigure.moves` false) neither bounce nor exit; the others bounce together, the narrator ends,
+  everyone exits. The cast is at most `ScriptLimits.maxCharacters` (4).
+- `StageTheaterImages` implements the theater's `TheaterImages` on the `DrawingLibrary` and the `StageSetLibrary`:
+  `FigureRef(id)` / `DrawingRef(id)` name `FigureId(id)` / `DrawingId(id)` (or a stage set flat image or a preview);
+  a sprite comes as `FigureImage` with the figure's orientation mapped to the theater's `SpriteOrientation`
+  (`spriteOrientation`); missing files read as null (the theater shows placeholders). Show figures carry their wanted
+  look (`scriptFacing`; a figure in place of an original setup: its drawn look).
