@@ -7,7 +7,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T20:00:00Z }
 ---
 
 # ADR-0007: Theater stage: fixed 16:9, 1600 × 900, letterbox, landscape while playing
-Status: accepted (approved by the owner with the plan [flame-player](../../plans/flame-player.md), 2026-12-08).
+Status: accepted (approved by the owner with the plan [flame-player](../../plans/m1-script-player-3-flame-player.md), 2026-12-08).
 
 ## Context
 A script places figures with `StagePoint`s, normalized to 0..1 on both axes (ADR-0003). The stored numbers only get
@@ -38,7 +38,7 @@ figures, scenery and transitions).
 - **Captions:** a Flutter overlay inside the stage box (bottom band, about 5 % of the stage height as font size, at
   most three lines), not Flame text, for real text layout, fonts and the system text size (capped).
 - **Runner and stage stay split:** the pure `TimelineRunner` plays through `StagePort` (implemented by the Flame game)
-  and `VoiceSource`, as decided in [timeline-runner](../../plans/timeline-runner.md); all timing runs on the stage
+  and `VoiceSource`, as decided in [timeline-runner](../../plans/m1-script-player-2-timeline-runner.md); all timing runs on the stage
   clock.
 
 ## Consequences

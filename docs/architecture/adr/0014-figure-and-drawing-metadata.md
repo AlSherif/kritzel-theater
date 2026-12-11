@@ -8,7 +8,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T21:00:00Z }
 
 # ADR-0014: Figure and drawing metadata in versioned sections, apart from fields and user tags
 Status: **accepted** by the owner on 2026-12-10 with the approval of the M2.5 batch (plan
-[local-metadata](../../plans/local-metadata.md)); owner request 2026-12-09 (FIRST_DRAFT.md, "Owner feedback after
+[local-metadata](../../plans/m2.5-figure-model-library-8-local-metadata.md)); owner request 2026-12-09 (FIRST_DRAFT.md, "Owner feedback after
 the M2 batch", item 5): local metadata (colours, brightness, size per figure and drawing, measured with OpenCV) is
 stored next to the descriptive metadata that the AI scan adds in M3, and kept apart from the user tags.
 

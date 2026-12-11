@@ -53,7 +53,7 @@ Level 1 and the dependency rules: [architecture §5](../architecture/architectur
 The first `stories` screen (M2, nothing is saved): the family picks a backdrop (plain paper, a saved backdrop, a whole
 drawing, or a drawing's original setup) and up to four figures from any drawings, then "Play" builds a
 script, checks it with `validateScript` and plays it in `TheaterScreen`. Plan
-[backdrops-and-preview](../plans/backdrops-and-preview.md).
+[backdrops-and-preview](../plans/m2-capture-extract-8-backdrops-and-preview.md).
 - `resolveBackdrop` turns the library's `StageBackdrop` into a scene backdrop: a drawing becomes an `ImageBackdrop`, a
   saved backdrop the `ImageBackdrop` of its flat image (`BackdropFlats.flatImage`, rendered first if missing;
   [ADR-0013](../architecture/adr/0013-saved-backdrops.md): no 12-item cap, no script change); an original setup becomes the
