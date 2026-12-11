@@ -14,10 +14,12 @@ import '../data/opencv_paper.dart';
 import '../data/opencv_segmenter.dart';
 import '../data/picker_photo_source.dart';
 import '../domain/actor_free.dart';
+import '../domain/backdrop_handover.dart';
 import '../domain/background_plates.dart';
 import '../domain/drawing_library.dart';
+import '../domain/ids.dart';
+import '../domain/flat_images.dart';
 import '../domain/review_ports.dart';
-import '../domain/saved_backdrop.dart';
 import '../domain/scan_ports.dart';
 import '../domain/segmenter.dart';
 
@@ -77,8 +79,24 @@ final actorFreeBackdropsProvider = Provider<ActorFreeBackdrops>((ref) =>
 final backdropRendererProvider =
     Provider<BackdropRenderer>((ref) => const OpenCvBackdropRenderer());
 
-/// Flattened images of the saved backdrops (ADR-0013).
-final backdropFlatsProvider = Provider<BackdropFlats>((ref) => BackdropFlats(
-    ref.watch(drawingLibraryProvider),
-    ref.watch(actorRemoverProvider),
-    ref.watch(backdropRendererProvider)));
+/// Flat images from library figures, for the stage sets of `stories` (ADR-0015).
+final flatImagesProvider = Provider<FlatImages>((ref) => FlatImages(
+    ref.watch(drawingLibraryProvider), ref.watch(backdropRendererProvider)));
+
+/// The handover of the M2.5 saved backdrops to `stories` (ADR-0015): the library itself, or none
+/// when a test's library has no legacy tables.
+final backdropHandoverProvider = Provider<BackdropHandover>(
+    (ref) => switch (ref.watch(drawingLibraryProvider)) {
+          final BackdropHandover handover => handover,
+          _ => const _NoHandover(),
+        });
+
+class _NoHandover implements BackdropHandover {
+  const _NoHandover();
+
+  @override
+  Future<List<LegacyBackdrop>> pending() async => const [];
+
+  @override
+  Future<void> finish(BackdropId id) async {}
+}
