@@ -73,20 +73,41 @@ void _paintFill(Uint8List canvas, int width, int height, LayoutFill fill) {
   }
 }
 
-/// Paints [jpeg] contained and centred on the canvas (like the theater's image backdrop).
-void _paintContained(Uint8List canvas, int width, int height, Uint8List jpeg) {
-  final image = cv.imdecode(jpeg, cv.IMREAD_COLOR);
-  if (image.isEmpty) throw ArgumentError('Not a readable image');
-  final fit = math.min(width / image.cols, height / image.rows);
-  final w = math.max(1, (image.cols * fit).round()).clamp(1, width);
-  final h = math.max(1, (image.rows * fit).round()).clamp(1, height);
-  final scaled = cv.resize(image, (w, h),
+/// Paints [image] (a JPEG, or a PNG with transparency, blended onto what is there) contained
+/// and centred on the canvas (like the theater's image backdrop).
+void _paintContained(Uint8List canvas, int width, int height, Uint8List image) {
+  var decoded = cv.imdecode(image, cv.IMREAD_UNCHANGED);
+  if (decoded.isEmpty) throw ArgumentError('Not a readable image');
+  if (decoded.channels == 1) decoded = cv.cvtColor(decoded, cv.COLOR_GRAY2BGR);
+  final channels = decoded.channels;
+  if (channels != 3 && channels != 4) {
+    throw ArgumentError('An image has 1, 3 or 4 channels');
+  }
+  final fit = math.min(width / decoded.cols, height / decoded.rows);
+  final w = math.max(1, (decoded.cols * fit).round()).clamp(1, width);
+  final h = math.max(1, (decoded.rows * fit).round()).clamp(1, height);
+  final scaled = cv.resize(decoded, (w, h),
       interpolation: fit < 1 ? cv.INTER_AREA : cv.INTER_LINEAR);
   final pixels = Uint8List.fromList(scaled.data);
   final left = (width - w) ~/ 2, top = (height - h) ~/ 2;
+  if (channels == 3) {
+    for (var y = 0; y < h; y++) {
+      canvas.setRange(((top + y) * width + left) * 3,
+          ((top + y) * width + left + w) * 3, pixels, y * w * 3);
+    }
+    return;
+  }
   for (var y = 0; y < h; y++) {
-    canvas.setRange(((top + y) * width + left) * 3,
-        ((top + y) * width + left + w) * 3, pixels, y * w * 3);
+    for (var x = 0; x < w; x++) {
+      final s = (y * w + x) * 4;
+      final alpha = pixels[s + 3];
+      if (alpha == 0) continue;
+      final d = ((top + y) * width + left + x) * 3;
+      for (var c = 0; c < 3; c++) {
+        canvas[d + c] =
+            (pixels[s + c] * alpha + canvas[d + c] * (255 - alpha)) ~/ 255;
+      }
+    }
   }
 }
 
