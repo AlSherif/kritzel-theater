@@ -8,6 +8,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/data/opencv_actor_remover.dart';
 import 'package:kritzel_theater/features/drawings/data/opencv_segmenter.dart';
+import 'package:kritzel_theater/features/drawings/data/pale_fill.dart';
 import 'package:kritzel_theater/features/drawings/domain/actor_free.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
@@ -163,6 +164,37 @@ double _meanError(Uint8List a, Uint8List truth, Uint8List band) {
   return sum / count;
 }
 
+/// Mean absolute step (per channel value) between each pixel on the rim of [band] and its
+/// neighbours outside it: a seam shows as a larger step than the drawing has there.
+double _rimStep(Uint8List bgr, Uint8List band, int width, int height) {
+  var sum = 0, count = 0;
+  for (var y = 1; y < height - 1; y++) {
+    for (var x = 1; x < width - 1; x++) {
+      final i = y * width + x;
+      if (band[i] == 0) continue;
+      for (final j in [i - 1, i + 1, i - width, i + width]) {
+        if (band[j] != 0) continue;
+        for (var c = 0; c < 3; c++) {
+          sum += (bgr[3 * i + c] - bgr[3 * j + c]).abs();
+        }
+        count += 3;
+      }
+    }
+  }
+  return sum / count;
+}
+
+/// The mean of channel [c] over the pixels set in [band].
+double _channelMean(Uint8List bgr, Uint8List band, int c) {
+  var sum = 0, n = 0;
+  for (var i = 0; i < band.length; i++) {
+    if (band[i] == 0) continue;
+    sum += bgr[3 * i + c];
+    n++;
+  }
+  return sum / n;
+}
+
 /// A drawing with the case's figure painted into it (a red disc), as the remover gets it.
 Uint8List _withFigure(FillCase c) {
   final bgr = Uint8List.fromList(c.truth);
@@ -203,6 +235,21 @@ void main() {
       }
     });
 
+    test('no seam at the rim: the step into the hole is like the drawing\'s',
+        () {
+      for (final c in cases.values) {
+        final r = results[c.name]!;
+        final fill = _rimStep(r.fill, r.band, c.width, c.height);
+        final truth = _rimStep(c.truth, r.band, c.width, c.height);
+        // ignore: avoid_print
+        print('${c.name}: rim step fill $fill, truth $truth');
+        // Measured only for the hatching: its stripe edges dominate the step there; the stripe
+        // test checks that the pattern continues.
+        if (c.name == 'synthetic-hatching') continue;
+        expect(fill, lessThanOrEqualTo(truth + 2), reason: c.name);
+      }
+    });
+
     test('a hole across a colour boundary keeps the boundary on its line', () {
       final c = cases['synthetic-colour-boundary']!;
       final r = results[c.name]!;
@@ -228,37 +275,64 @@ void main() {
       expect(p90, lessThanOrEqualTo(3));
     });
 
-    test('a hole inside hatching keeps the stripe period', () {
+    test(
+        'a hole inside hatching keeps the stripe period and colour, faded on '
+        'purpose', () {
       final c = cases['synthetic-hatching']!;
       final r = results[c.name]!;
-      List<int> starts(Uint8List bgr, int y) {
-        final found = <int>[];
-        var inStripe = false;
-        for (var x = c.width ~/ 2 - 40; x <= c.width ~/ 2 + 40; x++) {
-          final stripe = bgr[3 * (y * c.width + x)] < 146;
-          if (stripe && !inStripe) found.add(x);
-          inStripe = stripe;
+      final y0 = c.height ~/ 2 - 20, y1 = c.height ~/ 2 + 20;
+      final x0 = c.width ~/ 2 - 40, x1 = c.width ~/ 2 + 40;
+      // The stripes of the drawing around the hole start every fillHatchPeriod px (x divisible
+      // by it). In every row across the hole they continue in period and phase: just inside a
+      // stripe start it is darker than half a period later. The copied texture is faded toward
+      // the smooth colour around the hole (owner 2026-12-11), so the margin is small.
+      final starts = [
+        for (var x = x0; x + 7 <= x1; x++)
+          if (x % fillHatchPeriod == 0) x
+      ];
+      expect(starts.length, greaterThanOrEqualTo(6));
+      for (var y = y0; y <= y1; y++) {
+        for (final x in starts) {
+          final inStripe = r.fill[3 * (y * c.width + x + 1)];
+          final between = r.fill[3 * (y * c.width + x + 7)];
+          expect(inStripe + 10, lessThan(between),
+              reason: 'row $y, stripe at $x');
         }
-        return found;
+      }
+      // The stripes' contrast in the middle of the hole (blue channel, its spread).
+      double contrast(Uint8List bgr) {
+        var sum = 0.0, sq = 0.0, n = 0;
+        for (var y = y0; y <= y1; y++) {
+          for (var x = c.width ~/ 2 - 20; x <= c.width ~/ 2 + 20; x++) {
+            final v = bgr[3 * (y * c.width + x)].toDouble();
+            sum += v;
+            sq += v * v;
+            n++;
+          }
+        }
+        final mean = sum / n;
+        return math.sqrt(sq / n - mean * mean);
       }
 
-      for (final y in [c.height ~/ 2 - 20, c.height ~/ 2, c.height ~/ 2 + 20]) {
-        final s = starts(r.fill, y);
-        expect(s.length, greaterThanOrEqualTo(6), reason: 'row $y: $s');
-        for (var i = 1; i < s.length; i++) {
-          expect(
-              (s[i] - s[i - 1] - fillHatchPeriod).abs(), lessThanOrEqualTo(1),
-              reason: 'row $y: $s');
-        }
-      }
+      final fillContrast = contrast(r.fill), truthContrast = contrast(c.truth);
       final fillError = _meanError(r.fill, c.truth, r.band);
       final teleaError = _meanError(r.telea, c.truth, r.band);
+      final colourError = [
+        for (var ch = 0; ch < 3; ch++)
+          (_channelMean(r.fill, r.band, ch) - _channelMean(c.truth, r.band, ch))
+              .abs()
+      ].reduce(math.max);
       // ignore: avoid_print
-      print('hatching: mean error fill $fillError, Telea $teleaError');
-      expect(fillError, lessThan(teleaError / 2));
+      print('hatching: contrast fill $fillContrast, truth $truthContrast; '
+          'colour error $colourError; mean error fill $fillError, '
+          'Telea $teleaError');
+      expect(fillContrast, lessThan(truthContrast * 0.7));
+      expect(fillContrast, greaterThan(truthContrast * keptFillTexture * 0.5));
+      expect(colourError, lessThan(10));
+      expect(fillError, lessThan(teleaError));
     });
 
-    test('a hole on plain paper matches the paper colour and noise', () {
+    test('a hole on plain paper matches the paper colour, its grain faded', () {
       final c = cases['synthetic-plain-paper']!;
       final r = results[c.name]!;
       (List<double>, List<double>) stats(Uint8List bgr) {
@@ -292,8 +366,11 @@ void main() {
       final paper = [fillPaper.$1, fillPaper.$2, fillPaper.$3];
       for (var ch = 0; ch < 3; ch++) {
         expect((mean[ch] - paper[ch]).abs(), lessThan(3));
-        expect(spread[ch],
-            inInclusiveRange(truthSpread[ch] * 0.5, truthSpread[ch] * 1.5));
+        // The grain is kept at about its share (owner 2026-12-11: copied texture fades).
+        expect(
+            spread[ch],
+            inInclusiveRange(truthSpread[ch] * keptFillTexture * 0.75,
+                truthSpread[ch] * keptFillTexture * 1.5));
       }
     });
 
@@ -311,7 +388,7 @@ void main() {
       }
     });
 
-    test('a hole over the work budget falls back to Telea', () {
+    test('a hole over the work budget falls back to Telea, then fades', () {
       final c = cases['synthetic-plain-paper']!;
       final image = _mat(_withFigure(c), c.width, c.height, cv.MatType.CV_8UC3);
       final mask = _mat(c.hole, c.width, c.height, cv.MatType.CV_8UC1);
@@ -319,14 +396,17 @@ void main() {
       final result =
           removeActorsMat(image, mask, budget: 1, report: (f) => fills = f);
       final telea = teleaOnlyMat(image, mask);
+      cv.Mat? faded;
       try {
+        faded = fadeFillTexture(telea, _dilated(mask));
         expect(fills, [HoleFill.fallback]);
-        expect(Uint8List.fromList(result.data), Uint8List.fromList(telea.data));
+        expect(Uint8List.fromList(result.data), Uint8List.fromList(faded.data));
       } finally {
         image.dispose();
         mask.dispose();
         result.dispose();
         telea.dispose();
+        faded?.dispose();
       }
     });
 

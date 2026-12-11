@@ -3,6 +3,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/drawings/domain/saved_backdrop.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 
 void main() {

@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+
+import '../data/backdrop_import.dart';
+import '../data/drift_stage_set_library.dart';
+import '../data/library_flat_painter.dart';
+import '../domain/stage_set_flats.dart';
+import '../domain/stage_set_library.dart';
+
+/// The family's stage sets on this device (`stories.sqlite` and `<documents>/stories/`). Tests
+/// override it (e.g. with a library on an in-memory database and a temporary folder).
+///
+/// When it is first used, the M2.5 saved backdrops are imported as stage sets in the background
+/// (ADR-0015).
+final stageSetLibraryProvider = Provider<StageSetLibrary>((ref) {
+  final library = DriftStageSetLibrary.onDevice();
+  final plates = ref.read(backgroundPlatesProvider);
+  final import = BackdropImport(library, ref.read(backdropHandoverProvider),
+      (drawing) async => (await plates.refresh(drawing))?.id);
+  unawaited(import.run());
+  ref.onDispose(() {
+    import.stop();
+    library.close();
+  });
+  return library;
+});
+
+/// Flat images of the stage sets' screens, painted with the drawings module's flat images.
+final stageSetFlatsProvider = Provider<StageSetFlats>((ref) => StageSetFlats(
+    ref.watch(stageSetLibraryProvider),
+    LibraryFlatPainter(ref.watch(flatImagesProvider))));
