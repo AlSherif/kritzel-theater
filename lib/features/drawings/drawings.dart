@@ -10,6 +10,8 @@
 library;
 
 export 'domain/actor_free.dart' show ActorFreeBackdrops;
+export 'domain/background_plates.dart'
+    show AllCutOutsRemoved, BackgroundPlates, ChosenRemoved, PlateRecipe;
 export 'domain/drawing.dart'
     show BackdropImage, Drawing, DrawingOrigin, Scanned, WithoutActors;
 export 'domain/drawing_library.dart' show DrawingLibrary;

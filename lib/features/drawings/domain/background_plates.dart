@@ -1,0 +1,181 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:typed_data';
+
+import 'actor_free.dart';
+import 'drawing.dart';
+import 'drawing_library.dart';
+import 'figure.dart';
+import 'ids.dart';
+
+/// How a background plate was made (ADR-0015): a plate is a figure showing its whole drawing
+/// with figures painted out and the holes filled from their surroundings.
+sealed class PlateRecipe {
+  const PlateRecipe();
+}
+
+/// The drawing's automatic plate: every cut-out painted out. Exactly one per scanned drawing,
+/// re-rendered under the same id whenever the drawing's cut-outs are saved; deleted only with
+/// its drawing.
+final class AllCutOutsRemoved extends PlateRecipe {
+  const AllCutOutsRemoved();
+
+  @override
+  bool operator ==(Object other) => other is AllCutOutsRemoved;
+
+  @override
+  int get hashCode => (AllCutOutsRemoved).hashCode;
+
+  @override
+  String toString() => 'AllCutOutsRemoved()';
+}
+
+/// A plate made on request with the [removed] figures painted out: a snapshot (it doesn't
+/// follow later edits) that may be deleted.
+final class ChosenRemoved extends PlateRecipe {
+  ChosenRemoved(Iterable<FigureId> removed)
+      : removed = Set.unmodifiable(removed);
+
+  final Set<FigureId> removed;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ChosenRemoved &&
+      other.removed.length == removed.length &&
+      other.removed.containsAll(removed);
+
+  @override
+  int get hashCode =>
+      Object.hashAllUnordered([for (final id in removed) id.value]);
+
+  @override
+  String toString() =>
+      'ChosenRemoved({${[for (final id in removed) id.value].join(', ')}})';
+}
+
+/// How many times a plate is painted again when the drawing's figures change while painting.
+const plateAttempts = 3;
+
+/// Background plates of the library's scanned drawings (ADR-0015): paints them with the
+/// [ActorRemover] and stores them with [DrawingLibrary.storePlate].
+///
+/// Concurrent calls for the same drawing and the same figures share one run. Figures that change
+/// while a plate is painted (the review saves) are read again and the plate painted again, at most
+/// [plateAttempts] times.
+final class BackgroundPlates {
+  BackgroundPlates(this._library, this._remover);
+
+  final DrawingLibrary _library;
+  final ActorRemover _remover;
+  final _pending = <String, Future<Object?>>{};
+
+  /// The drawing's automatic plate, made or re-rendered now: the drawing with every cut-out that
+  /// has a mask painted out; a drawing without cut-outs gets a plate equal to its image. Null if
+  /// [drawing] is unknown, not a scanned drawing, its image is missing or its figures kept
+  /// changing.
+  Future<Figure?> refresh(DrawingId drawing) =>
+      _shared('refresh ${drawing.value}', () => _refresh(drawing));
+
+  /// The drawing with the [removed] figures (those of its cut-outs that have a mask) painted
+  /// out, as JPEG; nothing is stored. The drawing's image if none of them is one of its
+  /// cut-outs; null if the drawing is unknown, not scanned or its image is missing.
+  Future<Uint8List?> preview(DrawingId drawing, Set<FigureId> removed) =>
+      _shared('preview ${_key(drawing, removed)}', () async {
+        final source = await _source(drawing);
+        if (source == null) return null;
+        final painted = await _paint(drawing, source, removed);
+        return painted?.jpeg;
+      });
+
+  /// A new plate with the [removed] figures painted out ([ChosenRemoved], restricted to the
+  /// drawing's cut-outs), or the automatic plate, refreshed, if [removed] covers every cut-out.
+  /// Null like [refresh].
+  Future<Figure?> makePlate(DrawingId drawing, Set<FigureId> removed) async {
+    final cutOuts = {
+      for (final figure in await _library.figures(drawing: drawing)) figure.id,
+    };
+    if (cutOuts.every(removed.contains)) return refresh(drawing);
+    return _shared('make ${_key(drawing, removed)}', () async {
+      final source = await _source(drawing);
+      if (source == null) return null;
+      final painted = await _paint(drawing, source, removed);
+      if (painted == null) return null;
+      return _library.storePlate(
+          drawing, painted.jpeg, ChosenRemoved(painted.removed));
+    });
+  }
+
+  Future<T> _shared<T>(String key, Future<T> Function() run) {
+    // A block body: whenComplete would wait for a returned future, here the run itself.
+    final future = _pending[key] ??= run().whenComplete(() {
+      _pending.remove(key);
+    });
+    return future.then((value) => value as T);
+  }
+
+  static String _key(DrawingId drawing, Set<FigureId> removed) {
+    final ids = [for (final id in removed) id.value]..sort();
+    return '${drawing.value} ${ids.join(',')}';
+  }
+
+  Future<Figure?> _refresh(DrawingId drawing) async {
+    final source = await _source(drawing);
+    if (source == null) return null;
+    final painted = await _paint(drawing, source, null);
+    if (painted == null) return null;
+    return _library.storePlate(
+        drawing, painted.jpeg, const AllCutOutsRemoved());
+  }
+
+  /// The image of [drawing] if it is a scanned drawing.
+  Future<Uint8List?> _source(DrawingId drawing) async {
+    final found = await _library.drawing(drawing);
+    if (found == null || found.origin is! Scanned) return null;
+    return _library.drawingBytes(drawing);
+  }
+
+  /// [jpeg] with the cut-outs of [drawing] in [removed] (null: all) painted out, and the ids
+  /// that were; null if the figures kept changing.
+  Future<({Uint8List jpeg, Set<FigureId> removed})?> _paint(
+      DrawingId drawing, Uint8List jpeg, Set<FigureId>? removed) async {
+    for (var attempt = 0; attempt < plateAttempts; attempt++) {
+      final cutouts = await _cutouts(drawing, removed);
+      if (cutouts.isEmpty) return (jpeg: jpeg, removed: <FigureId>{});
+      final painted = await _remover
+          .removeActors(jpeg, [for (final c in cutouts) c.cutout]);
+      if (!_same(cutouts, await _cutouts(drawing, removed))) continue;
+      return (jpeg: painted, removed: {for (final c in cutouts) c.id});
+    }
+    return null;
+  }
+
+  /// The cut-outs of [drawing] in [removed] (null: all) whose mask file exists.
+  Future<List<({FigureId id, ActorCutout cutout})>> _cutouts(
+      DrawingId drawing, Set<FigureId>? removed) async {
+    final cutouts = <({FigureId id, ActorCutout cutout})>[];
+    for (final figure in await _library.figures(drawing: drawing)) {
+      if (removed != null && !removed.contains(figure.id)) continue;
+      final mask = await _library.maskBytes(figure.id);
+      if (mask != null) {
+        cutouts.add((id: figure.id, cutout: (box: figure.box, maskPng: mask)));
+      }
+    }
+    return cutouts;
+  }
+
+  static bool _same(List<({FigureId id, ActorCutout cutout})> a,
+      List<({FigureId id, ActorCutout cutout})> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].id != b[i].id || a[i].cutout.box != b[i].cutout.box) {
+        return false;
+      }
+      final x = a[i].cutout.maskPng, y = b[i].cutout.maskPng;
+      if (x.length != y.length) return false;
+      for (var j = 0; j < x.length; j++) {
+        if (x[j] != y[j]) return false;
+      }
+    }
+    return true;
+  }
+}
