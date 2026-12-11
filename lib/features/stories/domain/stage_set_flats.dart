@@ -16,6 +16,11 @@ typedef FlatRecipe = ({ScreenBase base, List<PlacedFigure> figures});
 /// skipped; a missing plate paints as paper.
 abstract interface class FlatPainter {
   Future<Uint8List> paint(FlatRecipe recipe);
+
+  /// What [paint] would read from the library for [recipe] now (whether each figure and the
+  /// plate exist, their orientation, a hash of their images): part of a stored flat image's
+  /// key, so a deleted or re-cut figure or a refreshed plate paints a new one.
+  Future<String> stamp(FlatRecipe recipe);
 }
 
 /// The flat recipe of [screen]: its base and its fixed silent figures in list order (the live
@@ -28,10 +33,11 @@ FlatRecipe screenRecipe(StageScreen screen) => (
       ],
     );
 
-/// [recipe] as canonical JSON (sorted keys): the key of a stored flat image. Holds only what is
-/// painted, so names, roles of live figures, tags and the setting can change without a new
-/// flat image.
-String recipeJson(FlatRecipe recipe) => _canonical({
+/// [recipe] with the library's [stamp] of it as canonical JSON (sorted keys): the key of a
+/// stored flat image. Holds only what is painted, so names, roles of live figures, tags and the
+/// setting can change without a new flat image.
+String recipeJson(FlatRecipe recipe, {String stamp = ''}) => _canonical({
+      'stamp': stamp,
       'base': _base(recipe.base),
       'figures': [
         for (final f in recipe.figures)
@@ -84,9 +90,9 @@ final class StageSetFlats {
 
   /// The flat image of [screen] of [set], painted now if there is none for its recipe; null if
   /// the stage set is gone.
-  Future<FlatId?> flatOf(StageSetId set, StageScreen screen) {
+  Future<FlatId?> flatOf(StageSetId set, StageScreen screen) async {
     final recipe = screenRecipe(screen);
-    final json = recipeJson(recipe);
+    final json = recipeJson(recipe, stamp: await _painter.stamp(recipe));
     final key =
         '${set.value}/${screen.id.value}/${FlatSlot.screen.value}/$json';
     // Concurrent requests for one slot and recipe share one run (a block body, see

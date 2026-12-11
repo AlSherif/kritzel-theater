@@ -117,6 +117,23 @@ void main() {
           isTrue);
     });
 
+    test('blends a transparent image base (a cut-out as base) onto the paper',
+        () {
+      // 400 × 300: the left half transparent, the right half opaque blue.
+      final mat = cv.Mat.zeros(300, 400, cv.MatType.CV_8UC4);
+      for (var y = 0; y < 300; y++) {
+        for (var x = 200; x < 400; x++) {
+          mat.data.setAll((y * 400 + x) * 4, [200, 30, 30, 255]);
+        }
+      }
+      final png = cv.imencode('.png', mat).$2;
+      final image = render(ImageFlatBase(png), []);
+      // Contained from x 256 to 1792; the transparent half shows the paper, not black.
+      expect(near(pixel(image, 700, 576), argb(paperArgbColour), tolerance: 4),
+          isTrue);
+      expect(near(pixel(image, 1500, 576), (b: 200, g: 30, r: 30)), isTrue);
+    });
+
     test('places an item at its foot point, as drawn', () {
       final image =
           render(const FillFlatBase(SolidLayoutFill(0xFFFFFFFF)), [item()]);
@@ -215,6 +232,28 @@ void main() {
       final [flat] = renderer.items;
       expect((flat.x, flat.y, flat.scale, flat.pose.mirrored),
           (0.3, 0.8, 2.0, true));
+    });
+
+    test('the stamp changes with a refreshed plate and a deleted figure',
+        () async {
+      final (drawing, figure) = await drawingWithFigure();
+      final plate = await library.storePlate(drawing.id,
+          Uint8List.fromList([0xFF, 0xD8, 0xFF, 1]), const AllCutOutsRemoved());
+      final images = FlatImages(library, FakeRenderer());
+      Future<String> stamp() =>
+          images.stamp(plate: plate.id, figures: [figure.id]);
+      final first = await stamp();
+      expect(await stamp(), first);
+      // The automatic plate is painted again under the same id.
+      final again = await library.storePlate(
+          drawing.id,
+          Uint8List.fromList([0xFF, 0xD8, 0xFF, 2, 3]),
+          const AllCutOutsRemoved());
+      expect(again.id, plate.id);
+      final refreshed = await stamp();
+      expect(refreshed, isNot(first));
+      await library.saveFigures(drawing.id, const []);
+      expect(await stamp(), isNot(refreshed));
     });
 
     test('a missing plate paints paper; a fill paints the fill', () async {

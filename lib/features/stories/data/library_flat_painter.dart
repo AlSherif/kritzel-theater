@@ -16,6 +16,15 @@ final class LibraryFlatPainter implements FlatPainter {
   final FlatImages _images;
 
   @override
+  Future<String> stamp(FlatRecipe recipe) => _images.stamp(
+        plate: switch (recipe.base) {
+          PlateScreenBase(:final plate) => FigureId(plate.id),
+          PaperScreenBase() => null,
+        },
+        figures: [for (final f in recipe.figures) FigureId(f.figure.id)],
+      );
+
+  @override
   Future<Uint8List> paint(FlatRecipe recipe) => _images.render(
         fill: switch (recipe.base) {
           PaperScreenBase(:final fill) => layoutFill(fill),
