@@ -282,33 +282,22 @@ void main() {
       final r = results[c.name]!;
       final y0 = c.height ~/ 2 - 20, y1 = c.height ~/ 2 + 20;
       final x0 = c.width ~/ 2 - 40, x1 = c.width ~/ 2 + 40;
-      // The stripes across the hole in the blue channel's column profile (averaged over 41
-      // rows), darker than its mean by a tenth of its range: the copied texture is faded toward
-      // the smooth colour around the hole (owner 2026-12-11), whose faint ripples stay above
-      // that line.
-      final profile = [
-        for (var x = x0; x <= x1; x++)
-          [for (var y = y0; y <= y1; y++) r.fill[3 * (y * c.width + x)]]
-                  .reduce((a, b) => a + b) /
-              (y1 - y0 + 1)
+      // The stripes of the drawing around the hole start every fillHatchPeriod px (x divisible
+      // by it). In every row across the hole they continue in period and phase: just inside a
+      // stripe start it is darker than half a period later. The copied texture is faded toward
+      // the smooth colour around the hole (owner 2026-12-11), so the margin is small.
+      final starts = [
+        for (var x = x0; x + 7 <= x1; x++)
+          if (x % fillHatchPeriod == 0) x
       ];
-      final mean = profile.reduce((a, b) => a + b) / profile.length;
-      final line =
-          mean - 0.1 * (profile.reduce(math.max) - profile.reduce(math.min));
-      final starts = <int>[];
-      var inStripe = false;
-      for (var i = 0; i < profile.length; i++) {
-        final stripe = profile[i] < line;
-        if (stripe && !inStripe) starts.add(x0 + i);
-        inStripe = stripe;
-      }
-      // ignore: avoid_print
-      print('hatching: stripe starts $starts');
-      expect(starts.length, greaterThanOrEqualTo(6), reason: '$starts');
-      for (var i = 1; i < starts.length; i++) {
-        expect((starts[i] - starts[i - 1] - fillHatchPeriod).abs(),
-            lessThanOrEqualTo(1),
-            reason: '$starts');
+      expect(starts.length, greaterThanOrEqualTo(6));
+      for (var y = y0; y <= y1; y++) {
+        for (final x in starts) {
+          final inStripe = r.fill[3 * (y * c.width + x + 1)];
+          final between = r.fill[3 * (y * c.width + x + 7)];
+          expect(inStripe + 10, lessThan(between),
+              reason: 'row $y, stripe at $x');
+        }
       }
       // The stripes' contrast in the middle of the hole (blue channel, its spread).
       double contrast(Uint8List bgr) {
