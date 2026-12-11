@@ -493,13 +493,14 @@ class ReviewController extends ChangeNotifier {
               measured: cut.look,
             ),
       ];
+      final changed = mode == ReviewMode.edit || drafts.isNotEmpty;
       if (mode == ReviewMode.more) {
         if (drafts.isNotEmpty) await _library.addFigures(drawing.id, drafts);
       } else {
         await _library.saveFigures(drawing.id, drafts);
       }
       session.markSaved();
-      if (_plates case final plates?) {
+      if (_plates case final plates? when changed) {
         // Not awaited: the plate follows in the background; a failure is left to the backfill.
         unawaited(plates.refresh(drawing.id).then((_) {}, onError: (_) {}));
       }

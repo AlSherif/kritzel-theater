@@ -97,7 +97,8 @@ abstract interface class DrawingLibrary {
 
   /// Changes a figure's fields ([Figure.withChanges]); backdrops are never touched. Changing
   /// whether it is an actor ([SuggestedRole.isActor]) deletes its drawing's actor-free versions.
-  /// Throws an [ArgumentError] for an unknown id.
+  /// Throws an [ArgumentError] for an unknown id, and for a role, speech or orientation change of
+  /// a background plate (only its name changes).
   Future<Figure> updateFigure(FigureId id,
       {SuggestedRole? role,
       String? name,
