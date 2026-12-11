@@ -1,0 +1,173 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/app/library_home_screen.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../features/drawings/library_tab_harness.dart';
+
+const _order = ['stories', 'figures', 'stageSets', 'images', 'sounds'];
+
+void main() {
+  final h = LibraryTabHarness.install();
+
+  /// Pumps the library screen at [size] in [container] (a fresh one if null).
+  Future<ProviderContainer> pump(WidgetTester tester, Size size,
+      {String locale = 'en', ProviderContainer? container}) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final scope = container ??
+        ProviderContainer(overrides: [
+          drawingLibraryProvider.overrideWithValue(h.library),
+          backdropRendererProvider.overrideWithValue(h.renderer),
+          actorRemoverProvider.overrideWithValue(h.remover),
+        ]);
+    if (container == null) addTearDown(scope.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: scope,
+      child: MaterialApp(
+        locale: Locale(locale),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: LibraryHomeScreen(onTryOnStage: (_, __) {}),
+      ),
+    ));
+    await h.settle(tester);
+    return scope;
+  }
+
+  TabBar tabBar(WidgetTester tester) =>
+      tester.widget<TabBar>(find.byKey(const ValueKey('libraryTabs')));
+
+  for (final (size, label) in librarySizes) {
+    testWidgets(
+        'five tabs in order, opening on Figures; each tab shows its body '
+        '($label)', (tester) async {
+      await h.fill(tester);
+      await pump(tester, size);
+      expect(find.text('Library'), findsOneWidget);
+      final xs = [
+        for (final tab in _order)
+          tester.getCenter(find.byKey(ValueKey('libraryTab-$tab'))).dx
+      ];
+      expect([...xs]..sort(), xs, reason: 'left to right in this order');
+      for (final text in ['Stories', 'Figures', 'Stage sets', 'Images']) {
+        expect(find.text(text), findsOneWidget);
+      }
+      expect(tabBar(tester).controller!.index, 1);
+      expect(find.byType(FiguresTab), findsOneWidget);
+      expect(find.text('Mia'), findsOneWidget);
+      // The bar scrolls where the labels don't fit (a phone in portrait), not on a tablet.
+      if (size.width < 600) expect(tabBar(tester).isScrollable, isTrue);
+      if (size.width >= 1024) expect(tabBar(tester).isScrollable, isFalse);
+      // No label is cut off.
+      for (final tab in _order) {
+        final labelText = find.descendant(
+            of: find.byKey(ValueKey('libraryTab-$tab')),
+            matching: find.byType(Text));
+        final text = tester.renderObject<RenderParagraph>(
+            find.descendant(of: labelText, matching: find.byType(RichText)));
+        expect(text.getMaxIntrinsicWidth(double.infinity),
+            lessThanOrEqualTo(text.size.width + 0.5),
+            reason: tab);
+      }
+
+      await h.tapKey(tester, 'libraryTab-stageSets');
+      expect(find.byType(BackdropsTab), findsOneWidget);
+      expect(find.byKey(const ValueKey('composeBackdrop')), findsOneWidget);
+      await h.tapKey(tester, 'libraryTab-images');
+      expect(find.byType(ImagesTab), findsOneWidget);
+      expect(find.byKey(const ValueKey('imagesScan')), findsOneWidget);
+      await h.tapKey(tester, 'libraryTab-sounds');
+      expect(find.byKey(const ValueKey('soundsPlaceholder')), findsOneWidget);
+      await h.tapKey(tester, 'libraryTab-stories');
+      expect(find.byType(StoriesTab), findsOneWidget);
+      expect(find.text('Stories you make are kept here. Coming soon.'),
+          findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the tabs and placeholders are German ($label)',
+        (tester) async {
+      await pump(tester, size, locale: 'de');
+      expect(find.text('Bibliothek'), findsOneWidget);
+      for (final text in ['Geschichten', 'Figuren', 'Kulissen', 'Bilder']) {
+        expect(find.text(text), findsOneWidget);
+      }
+      await h.tapKey(tester, 'libraryTab-sounds');
+      expect(find.text('Geräusche'), findsOneWidget);
+      expect(
+          find.text(
+              'Hier findest du bald die Geräusche für deine Geschichten.'),
+          findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('the last tab and each tab\'s view are kept while the app runs',
+      (tester) async {
+    await h.fillForViews(tester);
+    final container = await pump(tester, const Size(390, 844));
+    await h.tapKey(tester, 'libraryView-figures-drawing');
+    expect(find.byKey(ValueKey('figureSection-${h.sheet.id.value}')),
+        findsOneWidget);
+    // Another tab and back: still by drawing.
+    await h.tapKey(tester, 'libraryTab-images');
+    await h.tapKey(tester, 'libraryTab-figures');
+    expect(find.byKey(ValueKey('figureSection-${h.sheet.id.value}')),
+        findsOneWidget);
+    await h.tapKey(tester, 'libraryTab-images');
+    expect(container.read(libraryTabProvider), LibraryTab.images);
+
+    // Closed and opened again: on Images.
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, const Size(390, 844), container: container);
+    expect(tabBar(tester).controller!.index, 3);
+    expect(find.byType(ImagesTab), findsOneWidget);
+  });
+
+  testWidgets(
+      'a tab keeps its scroll position and needs no new load when '
+      'the user comes back', (tester) async {
+    await h.fill(tester);
+    await pump(tester, const Size(844, 390));
+    final list = h.scrollableOf('libraryFigures');
+    await tester.drag(list, const Offset(0, -120));
+    await tester.pumpAndSettle();
+    final offset = tester.state<ScrollableState>(list).position.pixels;
+    expect(offset, greaterThan(0));
+    await h.tapKey(tester, 'libraryTab-stageSets');
+    await tester.tap(find.byKey(const ValueKey('libraryTab-figures')));
+    await tester.pumpAndSettle();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(
+        tester
+            .state<ScrollableState>(h.scrollableOf('libraryFigures'))
+            .position
+            .pixels,
+        offset);
+  });
+
+  testWidgets('the tab bar scrolls when side insets leave too little room',
+      (tester) async {
+    tester.view.padding = const FakeViewPadding(left: 300, right: 300);
+    addTearDown(tester.view.resetPadding);
+    await pump(tester, const Size(1366, 1024));
+    expect(tabBar(tester).isScrollable, isTrue);
+  });
+
+  testWidgets('swiping changes the tab and is remembered', (tester) async {
+    final container = await pump(tester, const Size(1366, 1024));
+    await tester.fling(find.byType(TabBarView), const Offset(-600, 0), 1000);
+    await h.settle(tester);
+    expect(container.read(libraryTabProvider), LibraryTab.stageSets);
+    expect(find.byType(BackdropsTab), findsOneWidget);
+  });
+}

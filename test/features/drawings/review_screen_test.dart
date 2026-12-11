@@ -1083,7 +1083,7 @@ void main() {
   });
 
   testWidgets('the library opens a drawing review', (tester) async {
-    await pump(tester, const LibraryScreen());
+    await pump(tester, const Scaffold(body: ImagesTab()));
     await tester.tap(find.byKey(ValueKey('openDrawing-${drawing.id.value}')));
     await settle(tester);
     await tester.tap(find.byKey(const ValueKey('drawingReview')));
@@ -1192,7 +1192,7 @@ void main() {
     });
 
     testWidgets('the library opens a "Cut more" round', (tester) async {
-      await pump(tester, const LibraryScreen());
+      await pump(tester, const Scaffold(body: ImagesTab()));
       await tester.tap(find.byKey(ValueKey('openDrawing-${drawing.id.value}')));
       await settle(tester);
       await tester.tap(find.byKey(const ValueKey('drawingCutMore')));

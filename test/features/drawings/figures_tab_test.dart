@@ -1,0 +1,319 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/presentation/library_widgets.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:opencv_dart/opencv_dart.dart' as cv;
+
+import 'library_tab_harness.dart';
+
+void main() {
+  final h = LibraryTabHarness.install();
+
+  Future<List<String>> tagsOf(WidgetTester tester, String name) async =>
+      (await tester.runAsync(() => h.library.figure(h.figures[name]!.id)))!
+          .tags;
+
+  for (final (size, label) in librarySizes) {
+    testWidgets('the tab lists the figures with their role icons ($label)',
+        (tester) async {
+      await h.fill(tester);
+      await h.pump(tester, size, const FiguresTab());
+      expect(find.text('Mia'), findsOneWidget);
+      expect(find.byIcon(Icons.emoji_people), findsWidgets);
+      // (Below the view chooser on a low screen: scroll to it.)
+      await tester.scrollUntilVisible(find.byIcon(Icons.toys), 100,
+          scrollable: h.scrollableOf('libraryFigures'));
+      expect(find.byIcon(Icons.toys), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'plates are listed first in their drawing with a badge; the automatic '
+        'one has no delete ($label)', (tester) async {
+      await h.fill(tester);
+      late Figure automatic, chosen;
+      // A decodable JPEG: the tile shows the plate's sprite.
+      final black = cv.Mat.zeros(2, 3, cv.MatType.CV_8UC3);
+      final plateJpeg = Uint8List.fromList(cv.imencode('.jpg', black).$2);
+      black.dispose();
+      await tester.runAsync(() async {
+        automatic = await h.library
+            .storePlate(h.room.id, plateJpeg, const AllCutOutsRemoved());
+        chosen = await h.library.storePlate(
+            h.room.id, plateJpeg, ChosenRemoved([h.figures['Mia']!.id]));
+      });
+      await h.pump(tester, size, const FiguresTab());
+      for (final plate in [automatic, chosen]) {
+        await tester.scrollUntilVisible(
+            find.byKey(ValueKey('plateBadge-${plate.id.value}')), 100,
+            scrollable: h.scrollableOf('libraryFigures'));
+        expect(find.byKey(ValueKey('plateBadge-${plate.id.value}')),
+            findsOneWidget);
+      }
+      expect(find.text('Background'), findsWidgets);
+      expect(find.byKey(ValueKey('deleteFigure-${automatic.id.value}')),
+          findsNothing);
+      expect(find.byKey(ValueKey('deleteFigure-${chosen.id.value}')),
+          findsOneWidget);
+      // First within their drawing: before Mia, the drawing's first cut-out.
+      final order = [
+        for (final e in find
+            .byWidgetPredicate((w) =>
+                w is Card &&
+                w.key is ValueKey<String> &&
+                (w.key! as ValueKey<String>).value.startsWith('figure-'))
+            .evaluate())
+          ((e.widget.key! as ValueKey<String>).value)
+      ];
+      if (order.contains('figure-${h.figures['Mia']!.id.value}')) {
+        expect(order.indexOf('figure-${automatic.id.value}'),
+            lessThan(order.indexOf('figure-${h.figures['Mia']!.id.value}')));
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('deleting a figure is behind the parent gate ($label)',
+        (tester) async {
+      await h.fill(tester);
+      await h.pump(tester, size, const FiguresTab());
+      final mia = h.figures['Mia']!.id;
+      await h.tapKey(tester, 'deleteFigure-${mia.value}');
+      expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
+      // Too short: nothing happens.
+      await h.holdGate(tester, const Duration(milliseconds: 1500));
+      expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
+      expect(await tester.runAsync(() => h.library.figure(mia)), isNotNull);
+      await h.holdGate(tester, const Duration(milliseconds: 2200));
+      expect(find.byKey(const ValueKey('parentGate')), findsNothing);
+      expect(await tester.runAsync(() => h.library.figure(mia)), isNull);
+      await h.settle(tester);
+      expect(find.text('Mia'), findsNothing);
+      // The room's automatic plate follows (the two remaining cut-outs painted out).
+      Iterable<Figure> plates = const [];
+      final watch = Stopwatch()..start();
+      while (plates.isEmpty && watch.elapsed < const Duration(seconds: 10)) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        // The refresh runs in the test's zone: pumping lets it go on.
+        await tester.pump();
+        plates = (await tester.runAsync(
+                () => h.library.figures(drawing: h.room.id, withPlates: true)))!
+            .where((f) => f.isAutomaticPlate);
+      }
+      expect(plates, hasLength(1));
+      expect([for (final a in h.remover.last) a.box.x], [80, 160]);
+    });
+
+    testWidgets(
+        'figures get tags in their sheet and group by drawing and by '
+        'tag ($label, English)', (tester) async {
+      await h.fillForViews(tester);
+      await h.pump(tester, size, const FiguresTab(), locale: 'en');
+      expect(find.text('All'), findsOneWidget);
+
+      // Mia's sheet: rename, add two tags (field, button), remove one.
+      await h.tapKey(tester, 'figure-${h.figures['Mia']!.id.value}');
+      expect(find.byKey(const ValueKey('figureSheet')), findsOneWidget);
+      expect(find.byKey(const ValueKey('figureSheetRole')), findsOneWidget);
+      await tester.enterText(
+          find.byKey(const ValueKey('figureName')), 'Mia Maus');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await h.settle(tester);
+      await tester.enterText(
+          find.byKey(const ValueKey('tagAddField')), '  Knights ');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await h.settle(tester);
+      await tester.enterText(
+          find.byKey(const ValueKey('tagAddField')), 'castle');
+      await h.tapKey(tester, 'tagAddButton');
+      expect(await tagsOf(tester, 'Mia'), ['castle', 'Knights']);
+      expect(find.byKey(const ValueKey('tagChip-Knights')), findsOneWidget);
+      expect(
+          tester.getSize(find.byKey(const ValueKey('tagChip-Knights'))).height,
+          greaterThanOrEqualTo(48));
+      await h.tapKey(tester, 'tagRemove-castle');
+      expect(await tagsOf(tester, 'Mia'), ['Knights']);
+      expect(find.byKey(const ValueKey('tagChip-castle')), findsNothing);
+      await h.closeSheet(tester);
+      expect(
+          (await tester.runAsync(() => h.library.figure(h.figures['Mia']!.id)))!
+              .name,
+          'Mia Maus');
+
+      // The tree's sheet suggests Mia's tag; a tap adds it. A name typed and left is kept.
+      await h.tapKey(tester, 'figure-${h.figures['Tree']!.id.value}');
+      await tester.enterText(find.byKey(const ValueKey('tagAddField')), 'kni');
+      await tester.pump();
+      await h.tapKey(tester, 'tagSuggestion-Knights');
+      expect(await tagsOf(tester, 'Tree'), ['Knights']);
+      expect(find.byKey(const ValueKey('tagSuggestion-Knights')), findsNothing,
+          reason: 'not suggested once it is on the figure');
+      await tester.enterText(find.byKey(const ValueKey('figureName')), 'Oak');
+      await h.closeSheet(tester);
+      await h.settle(tester);
+      expect(
+          (await tester
+                  .runAsync(() => h.library.figure(h.figures['Tree']!.id)))!
+              .name,
+          'Oak');
+
+      // By tag: Mia and the tree under "Knights", the others under "No tag".
+      await h.scrollToTop(tester, 'libraryFigures');
+      await h.tapKey(tester, 'libraryView-figures-tag');
+      await h.expectIn(tester, 'libraryFigures', 'figureSection-tag-Knights',
+          'figure-${h.figures['Mia']!.id.value}');
+      await h.expectIn(tester, 'libraryFigures', 'figureSection-tag-Knights',
+          'figure-${h.figures['Tree']!.id.value}');
+      await h.expectIn(tester, 'libraryFigures', 'figureSection-noTag',
+          'figure-${h.figures['Fox']!.id.value}');
+      await h.expectIn(tester, 'libraryFigures', 'figureSection-noTag',
+          'figure-${h.figures['Ball']!.id.value}');
+      expect(find.text('No tag'), findsOneWidget);
+
+      // By drawing: newest drawing first, each figure under its drawing.
+      await h.scrollToTop(tester, 'libraryFigures');
+      await h.tapKey(tester, 'libraryView-figures-drawing');
+      await h.expectIn(
+          tester,
+          'libraryFigures',
+          'figureSection-${h.sheet.id.value}',
+          'figure-${h.figures['Fox']!.id.value}');
+      await h.expectIn(
+          tester,
+          'libraryFigures',
+          'figureSection-${h.room.id.value}',
+          'figure-${h.figures['Tree']!.id.value}');
+      await h.scrollToTop(tester, 'libraryFigures');
+      expect(find.textContaining('Drawing from'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('without figures the tab says so', (tester) async {
+    await tester.runAsync(() => h.library.addDrawing(libraryTestJpeg));
+    await h.pump(tester, const Size(390, 844), const FiguresTab(),
+        locale: 'en');
+    expect(find.byKey(const ValueKey('libraryNoFigures')), findsOneWidget);
+  });
+
+  testWidgets('the tab lists again when the library changes', (tester) async {
+    await h.fill(tester);
+    await h.pump(tester, const Size(1366, 1024), const FiguresTab());
+    expect(find.text('Lamp'), findsNothing);
+    await tester.runAsync(() => h.library.saveFigures(
+        h.sheet.id, [h.draft(SuggestedRole.prop, 'Lamp', x: 200)]));
+    await h.settle(tester);
+    expect(find.text('Lamp'), findsOneWidget);
+  });
+
+  testWidgets('a failed reload keeps the contents shown before',
+      (tester) async {
+    var calls = 0;
+    await h.pump(
+        tester,
+        const Size(390, 844),
+        LibraryLoader<int>(
+          load: (_) async {
+            calls++;
+            if (calls == 2) throw StateError('database busy');
+            return calls;
+          },
+          builder: (context, contents) => Text('loaded $contents'),
+        ));
+    expect(find.text('loaded 1'), findsOneWidget);
+    await tester.runAsync(() => h.library.addDrawing(libraryTestJpeg));
+    await h.settle(tester);
+    expect(calls, 2);
+    expect(find.text('loaded 1'), findsOneWidget);
+    await tester.runAsync(() => h.library.addDrawing(libraryTestJpeg));
+    await h.settle(tester);
+    expect(find.text('loaded 3'), findsOneWidget);
+  });
+
+  testWidgets('an item with 20 tags takes no more', (tester) async {
+    await h.fillForViews(tester);
+    await tester.runAsync(() => h.library.setFigureTags(
+        h.figures['Fox']!.id, [for (var i = 0; i < 20; i++) 'tag $i']));
+    await h.pump(tester, const Size(1024, 1366), const FiguresTab(),
+        locale: 'en');
+    await h.tapKey(tester, 'figure-${h.figures['Fox']!.id.value}');
+    expect(
+        tester
+            .widget<TextField>(find.byKey(const ValueKey('tagAddField')))
+            .enabled,
+        isFalse);
+    expect(find.text('At most 20 tags'), findsOneWidget);
+    await h.tapKey(tester, 'tagRemove-tag 0');
+    expect(
+        tester
+            .widget<TextField>(find.byKey(const ValueKey('tagAddField')))
+            .enabled,
+        isTrue);
+  });
+
+  for (final (size, label) in librarySizes) {
+    for (final (locale, orange, brown) in [
+      ('en', 'Orange', 'Brown'),
+      ('de', 'Orange', 'Braun'),
+    ]) {
+      testWidgets(
+          'the figure sheet shows the measured colours ($label, $locale)',
+          (tester) async {
+        await h.fillForViews(tester);
+        final mia = h.figures['Mia']!;
+        await tester
+            .runAsync(() => h.library.storeMeasurements(h.room.id, figures: {
+                  mia.id: (
+                    box: mia.box,
+                    look: MeasuredLook(
+                      colours: [
+                        ColourShare(
+                            argb: 0xFFF08C1E,
+                            share: 0.6,
+                            word: ColourWord.orange),
+                        ColourShare(
+                            argb: 0xFF825028,
+                            share: 0.3,
+                            word: ColourWord.brown),
+                      ],
+                      brightness: 60,
+                      areaShare: 0.1,
+                      heightShare: 0.5,
+                    ),
+                  ),
+                }));
+        await h.pump(tester, size, const FiguresTab(), locale: locale);
+
+        await h.tapKey(tester, 'figure-${mia.id.value}');
+        await h.settle(tester);
+        expect(find.byKey(const ValueKey('figureColours')), findsOneWidget);
+        expect(find.byKey(const ValueKey('figureColour-0')), findsOneWidget);
+        expect(find.byKey(const ValueKey('figureColour-1')), findsOneWidget);
+        expect(find.byKey(const ValueKey('figureColour-2')), findsNothing);
+        expect(
+            find.descendant(
+                of: find.byKey(const ValueKey('figureColour-0')),
+                matching: find.text(orange)),
+            findsOneWidget);
+        expect(
+            find.descendant(
+                of: find.byKey(const ValueKey('figureColour-1')),
+                matching: find.text(brown)),
+            findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await h.closeSheet(tester);
+
+        // Not measured yet: no swatches.
+        await h.tapKey(tester, 'figure-${h.figures['Fox']!.id.value}');
+        await h.settle(tester);
+        expect(find.byKey(const ValueKey('figureSheet')), findsOneWidget);
+        expect(find.byKey(const ValueKey('figureColours')), findsNothing);
+        await h.closeSheet(tester);
+      });
+    }
+  }
+}

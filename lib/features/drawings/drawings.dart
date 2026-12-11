@@ -77,7 +77,10 @@ export 'presentation/drawings_providers.dart'
         paperScannerProvider,
         photoSourceProvider,
         segmenterProvider;
+export 'presentation/backdrops_tab.dart' show BackdropsTab;
 export 'presentation/drawing_thumbnail.dart' show DrawingThumbnail;
 export 'presentation/figure_sprite.dart' show FigureSprite;
-export 'presentation/library_screen.dart' show LibraryScreen, TryOnStage;
+export 'presentation/figures_tab.dart' show FiguresTab;
+export 'presentation/images_tab.dart' show ImagesTab;
+export 'presentation/library_widgets.dart' show TryOnStage;
 export 'presentation/scan_screen.dart' show ScanScreen;
