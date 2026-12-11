@@ -188,6 +188,14 @@ void main() {
         // ignore: avoid_print
         print('${truth.name}: ideal $ideal/$actorCount '
             '${scores.map((k, v) => MapEntry(k, v.toStringAsFixed(2)))}');
+        // Items (props and scenery, drafted ground truth): measured and reported only.
+        final itemScores =
+            idealScores(truth, candidates, image.cols, image.rows, items: true);
+        // ignore: avoid_print
+        print('${truth.name}: items ideal '
+            '${itemScores.values.where((s) => s >= idealIou).length}/'
+            '${truth.items.length} '
+            '${itemScores.map((k, v) => MapEntry(k, v.toStringAsFixed(2)))}');
         // Outline image to judge the result by eye (not checked in).
         File('build/segmentation/${truth.name}.png')
           ..createSync(recursive: true)
