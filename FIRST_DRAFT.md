@@ -599,7 +599,7 @@ research and test other options - later maybe we have the option to let the ai d
 promise (photo → AI story → show) has never run end to end. The data-model work stays; polish waits until real AI
 stories show what matters." Decisions:
 - **Batch:** background plates (with the better fill and its evaluation) → library tabs → stage sets → role-free
-  figures → stage set from an image → wide stage sets, which closes the batch.
+  figures (default roles since 2026-12-11, see below) → stage set from an image → wide stage sets, which closes the batch.
 - **No script format change in M2.6.** Vertical directions (`Pan` and `Travel` up and down) and travels that loop
   several tiles move into the **M4 script format change**, which already bundles `Placement.scale`, the raised cast cap
   and the speaker-cue style per story: one storage format bump, one migration. The planned script plan is dropped
@@ -615,6 +615,18 @@ stories show what matters." Decisions:
 - **Tap-to-segment spike after M3:** re-evaluated once the AI scan's rough boxes can seed the cut.
 - **Afterwards:** after M2.6 straight to M3 and M4 story type a; the usability review with agent tooling runs after
   M2.6.
+
+**Default role per figure (owner, 2026-12-11)**, after checking M2.5 on the phone: "if i add figures to a stage set
+they should not all become background, they will be what their suggested role is by default -> from that follows that
+we can keep a suggested role or default role as tag or property on every figure. that's what they get when dropped
+into a scene and no other info is available." Decisions (the owner chose to amend the batch now rather than later):
+- Figures keep a **default role** (fixed / movable / actor, mapped from the suggestion: background element → fixed,
+  prop → movable, actor → actor) and a default **"makes sounds"**; the scan's pre-sort sets them, the figure sheet
+  edits them, M3's AI scan may fill them.
+- A figure placed in a stage set starts with them (plates fixed and silent); in a stage set made from an image, a
+  taken-out part whose default is fixed becomes movable. The stage set's role stays the only role a story uses.
+- The review stops asking about roles (no role tiles, no "Check the roles").
+- Plan 4 "Role-free figures" becomes "Default roles" (revision 2); plans 3 and 5 get revision 2; ADR-0015 is amended.
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:

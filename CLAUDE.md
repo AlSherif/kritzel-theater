@@ -54,7 +54,8 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
 - **Batches:** the current batch is M2.6 "Library & stage sets" (approved by the owner 2026-12-11, revision 1 of each
-  plan: background-plates → library-tabs → stage-sets → role-free-figures → stage-set-from-image → wide-stage-sets;
+  plan, revision 2 of stage-sets, default-roles and stage-set-from-image after the owner's default-role decision the
+  same day: background-plates → library-tabs → stage-sets → default-roles → stage-set-from-image → wide-stage-sets;
   files `docs/plans/m2.6-library-stage-sets-<n>-<plan-id>.md`, branches `feat/<plan-id>`; the last one closes on a local
   `docs/close-m2.6-batch` branch). The M2.5 batch "Figure model & library" (approved by the owner 2026-12-10, revision 1
   of each plan: speaker-cues → review-removed-parts → segmentation-refinement → figure-roles → figure-orientation →
