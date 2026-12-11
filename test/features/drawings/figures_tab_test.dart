@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/presentation/library_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
@@ -207,6 +208,30 @@ void main() {
         h.sheet.id, [h.draft(SuggestedRole.prop, 'Lamp', x: 200)]));
     await h.settle(tester);
     expect(find.text('Lamp'), findsOneWidget);
+  });
+
+  testWidgets('a failed reload keeps the contents shown before',
+      (tester) async {
+    var calls = 0;
+    await h.pump(
+        tester,
+        const Size(390, 844),
+        LibraryLoader<int>(
+          load: (_) async {
+            calls++;
+            if (calls == 2) throw StateError('database busy');
+            return calls;
+          },
+          builder: (context, contents) => Text('loaded $contents'),
+        ));
+    expect(find.text('loaded 1'), findsOneWidget);
+    await tester.runAsync(() => h.library.addDrawing(libraryTestJpeg));
+    await h.settle(tester);
+    expect(calls, 2);
+    expect(find.text('loaded 1'), findsOneWidget);
+    await tester.runAsync(() => h.library.addDrawing(libraryTestJpeg));
+    await h.settle(tester);
+    expect(find.text('loaded 3'), findsOneWidget);
   });
 
   testWidgets('an item with 20 tags takes no more', (tester) async {

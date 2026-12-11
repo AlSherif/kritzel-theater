@@ -41,7 +41,9 @@ final backdropsViewProvider =
     NotifierProvider<LibraryViewNotifier, LibraryView>(LibraryViewNotifier.new);
 
 /// Loads a tab's contents from the library, and again after every change of the library.
-/// Shows a spinner until the first load is done (nothing if it failed).
+/// Shows a spinner until the first load is done (nothing if it failed); a failed reload keeps
+/// the contents shown before. Kept alive while the tab is off screen, so switching tabs
+/// neither loads again nor loses the scroll position.
 class LibraryLoader<T> extends ConsumerStatefulWidget {
   const LibraryLoader({super.key, required this.load, required this.builder});
 
@@ -52,21 +54,35 @@ class LibraryLoader<T> extends ConsumerStatefulWidget {
   ConsumerState<LibraryLoader<T>> createState() => _LibraryLoaderState<T>();
 }
 
-class _LibraryLoaderState<T> extends ConsumerState<LibraryLoader<T>> {
+class _LibraryLoaderState<T> extends ConsumerState<LibraryLoader<T>>
+    with AutomaticKeepAliveClientMixin {
   late final DrawingLibrary _library = ref.read(drawingLibraryProvider);
-  late Future<T> _contents = widget.load(_library);
   StreamSubscription<void>? _changes;
+  // Only the newest load's result is shown.
+  var _generation = 0;
+  ({T contents})? _loaded;
+  var _failed = false;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
     super.initState();
-    _changes = _library.changes.listen((_) {
-      if (!mounted) return;
-      final contents = widget.load(_library);
-      setState(() {
-        _contents = contents;
-      });
-    });
+    _changes = _library.changes.listen((_) => _reload());
+    _reload();
+  }
+
+  Future<void> _reload() async {
+    final generation = ++_generation;
+    try {
+      final contents = await widget.load(_library);
+      if (!mounted || generation != _generation) return;
+      setState(() => _loaded = (contents: contents));
+    } catch (_) {
+      if (!mounted || generation != _generation) return;
+      setState(() => _failed = true);
+    }
   }
 
   @override
@@ -77,18 +93,13 @@ class _LibraryLoaderState<T> extends ConsumerState<LibraryLoader<T>> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<T>(
-      future: _contents,
-      builder: (context, snapshot) {
-        final contents = snapshot.data;
-        if (contents == null) {
-          return snapshot.hasError
-              ? const SizedBox.shrink()
-              : const Center(child: CircularProgressIndicator());
-        }
-        return widget.builder(context, contents);
-      },
-    );
+    super.build(context);
+    if (_loaded case (:final contents)) {
+      return widget.builder(context, contents);
+    }
+    return _failed
+        ? const SizedBox.shrink()
+        : const Center(child: CircularProgressIndicator());
   }
 }
 

@@ -119,12 +119,16 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
     );
   }
 
-  /// Whether every tab label fits into an equal share of the screen's width (else the tab bar
-  /// scrolls instead of cutting labels off).
+  /// Whether every tab label fits into an equal share of the tab bar's width (the screen
+  /// without its side insets, as the app bar's safe area leaves it; else the tab bar scrolls
+  /// instead of cutting labels off).
   bool _labelsFit(BuildContext context, List<String> labels) {
-    final style = TabBarTheme.of(context).labelStyle ??
-        Theme.of(context).textTheme.titleSmall;
-    final share = MediaQuery.sizeOf(context).width / labels.length;
+    final theme = TabBarTheme.of(context);
+    final style = theme.labelStyle ?? Theme.of(context).textTheme.titleSmall;
+    final padding = theme.labelPadding?.horizontal ?? 32;
+    final width = MediaQuery.sizeOf(context).width -
+        MediaQuery.paddingOf(context).horizontal;
+    final share = width / labels.length;
     for (final label in labels) {
       final painter = TextPainter(
         text: TextSpan(text: label, style: style),
@@ -132,10 +136,10 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
         textScaler: MediaQuery.textScalerOf(context),
         maxLines: 1,
       )..layout();
-      // The tab's label padding is 16 on each side.
-      final width = math.max(painter.width, 24.0) + 32;
+      // At least the icon's width; the tab's label padding is 16 on each side by default.
+      final needed = math.max(painter.width, 24.0) + padding;
       painter.dispose();
-      if (width > share) return false;
+      if (needed > share) return false;
     }
     return true;
   }
