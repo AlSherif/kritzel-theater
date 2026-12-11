@@ -76,6 +76,25 @@ final class FlatImages {
   final DrawingLibrary _library;
   final BackdropRenderer _renderer;
 
+  /// What [render] would read for [plate] and [figures] now: per figure whether it exists, its
+  /// orientation and a hash of its sprite. Equal stamps paint equal images, so a stored flat
+  /// image is kept only while its stamp is unchanged (a deleted or re-cut figure, a refreshed
+  /// plate change it).
+  Future<String> stamp(
+      {FigureId? plate, required Iterable<FigureId> figures}) async {
+    final parts = <String>[];
+    for (final id in {if (plate != null) plate, ...figures}) {
+      final figure = await _library.figure(id);
+      final sprite = figure == null ? null : await _library.spriteBytes(id);
+      parts.add(switch ((figure, sprite)) {
+        (final f?, final bytes?) => '${id.value}:${f.orientation.view.name}:'
+            '${f.orientation.headingDeg}:${bytes.length}:${_fnv1a(bytes)}',
+        _ => '${id.value}:-',
+      });
+    }
+    return parts.join(',');
+  }
+
   /// A [flatWidthPx] × [flatHeightPx] JPEG: the background plate [plate] contained and centred
   /// on paper (paper alone if the plate or its image is gone), or else [fill] (paper when null),
   /// then the sprites of [items] back to front at their foot points. Items whose figure or
@@ -107,4 +126,13 @@ final class FlatImages {
     }
     return _renderer.render(base, flat);
   }
+}
+
+/// FNV-1a (32 bit) of [bytes], as 8 hex digits: a cheap content hash, not a security one.
+String _fnv1a(Uint8List bytes) {
+  var hash = 0x811C9DC5;
+  for (final b in bytes) {
+    hash = ((hash ^ b) * 0x01000193) & 0xFFFFFFFF;
+  }
+  return hash.toRadixString(16).padLeft(8, '0');
 }

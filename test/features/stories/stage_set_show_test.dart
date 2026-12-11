@@ -53,6 +53,12 @@ final ShowTexts texts = (
 class FakePainter implements FlatPainter {
   final recipes = <FlatRecipe>[];
 
+  /// What the library holds for the figures (changed by a test to re-cut a figure).
+  String library = 'v1';
+
+  @override
+  Future<String> stamp(FlatRecipe recipe) async => library;
+
   @override
   Future<Uint8List> paint(FlatRecipe recipe) async {
     recipes.add(recipe);
@@ -130,6 +136,14 @@ void main() {
       expect(await flats.flatOf(set.id, moved), isNot(a));
       expect(painter.recipes, hasLength(2));
       expect(await flats.flatOf(const StageSetId('gone'), screen), isNull);
+      // A figure re-cut, deleted or a plate refreshed in the library: painted again.
+      final painted = painter.recipes.length;
+      painter.library = 'v2';
+      final recut = await flats.flatOf(set.id, moved);
+      expect(recut, isNot(a));
+      expect(painter.recipes, hasLength(painted + 1));
+      expect(await flats.flatOf(set.id, moved), recut);
+      expect(painter.recipes, hasLength(painted + 1));
     });
 
     test('a preview flat paints the overflow too, without storing', () async {
