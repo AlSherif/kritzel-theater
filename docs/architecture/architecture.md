@@ -142,9 +142,9 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 - **Licensing:** SPDX header `AGPL-3.0-or-later` in every source file; new dependencies are licence-checked before they are added.
 - **Testing:** unit tests for domain and data code, widget tests at phone and tablet sizes (`ci.yml`), and integration
   tests in `integration_test/` that run on an iOS simulator and an Android emulator, each as phone and tablet, in
-  `.github/workflows/platform.yml` ([plan](../plans/platform-ci.md)); screenshots, an Android debug APK and an iOS
+  `.github/workflows/platform.yml` ([plan](../plans/m1-script-player-1-platform-ci.md)); screenshots, an Android debug APK and an iOS
   simulator app are uploaded as run artifacts. Its job `platform` sums the platform jobs up as one check and lets
-  docs-only pull requests skip them ([plan](../plans/theater-hardening.md)). A code pull request runs Android only;
+  docs-only pull requests skip them ([plan](../plans/m2-capture-extract-3-theater-hardening.md)). A code pull request runs Android only;
   the iOS tests and simulator build run for native changes and nightly on `main` (owner, 2026-12-08 and 2026-12-09:
   macOS runner capacity). Tests outside `theater` observe the stage
   only through its `@visibleForTesting` `TheaterProbe`.
@@ -183,7 +183,7 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   waits on a `VoiceSource` port, is tested with a fake, and falls back to timed captions when the voice fails.
 - **iOS simulator launch hang in CI:** the Flutter tool's simulator log reader can start after the app's one-time VM
   service line, so `flutter drive` waits forever (a tool race, not app code; plan
-  [theater-hardening](../plans/theater-hardening.md)). The platform runner's guard kills such an attempt, resets the
+  [theater-hardening](../plans/m2-capture-extract-3-theater-hardening.md)). The platform runner's guard kills such an attempt, resets the
   simulator and retries (a failing test is never retried), and saves evidence in the drive logs.
 - **`stories` is the busiest module** (depends on four others). Seam if it grows: split `.story` sharing into its own module.
 

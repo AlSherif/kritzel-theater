@@ -215,7 +215,7 @@ gradient, optionally composed of placed figures). Scenes are joined by a transit
 pan in which figures that are in both scenes glide fluidly into the next scene. A scene may open with a *travel*: a
 repeating tile (e.g. woods, tundra) scrolls for a number of screens and stops on the scene's own backdrop, where the
 interaction takes place; narration and steps can play while it scrolls. Modelled in `story_script`
-(docs/plans/script-model.md).
+(docs/plans/m1-single-script-model.md).
 
 ### Story from a single drawing (idea, 2026-12-08): **PLANNED, in two stages**
 Owner idea: one drawing is enough for a story. The app finds the figures, decides what is an **actor** (moves, may
@@ -439,7 +439,7 @@ cue. Start simple and neutral so it fits drawings and stories of every style, ch
 - First version as soon as possible: it needs no AI. `say` steps already name their speaker, so the cues can come as
   theater code with a story-wide style; a per-story field (and per-step effects for AI scripts) comes with the next
   script format change.
-- **Decision (owner, 2026-12-09; planned 2026-12-10 as `docs/plans/speaker-cues.md`):** v1 is an app setting for the
+- **Decision (owner, 2026-12-09; planned 2026-12-10 as `docs/plans/m2.5-figure-model-library-1-speaker-cues.md`):** v1 is an app setting for the
   default cue style, "none" plus five styles (outline glow, wiggle, spotlight, breathing scale pulse, a small hop when
   a line starts), with a live preview; the wiggle follows loudness only where real audio exists, otherwise a steady
   speech rhythm. The caption style is a separate setting (bottom band or speech bubble with its tail pointing at the

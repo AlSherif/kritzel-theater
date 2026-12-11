@@ -1,19 +1,21 @@
 ---
 type: Plan
-title: "Drawing capture: camera or gallery, paper crop, several drawings per session"
+title: "M2 · Capture & extract · 4/8 · Drawing capture: camera or gallery, paper crop, several drawings per session"
 description: The scan flow in drawings - pick photos from the camera or the gallery (several at once), find the paper with OpenCV, let the user adjust the corners, straighten and even out the sheet, and store only the cropped drawing in the library.
 tags: [plan, drawings, opencv, camera, m2]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T09:30:00Z }
 contract_version: 3
 plan_id: drawing-capture
+milestone: M2
+batch: "Capture & extract"
 revision: 1
 mode: detailed
 baseline: 7e5240ef0f160863b9920721ce1540038281b53c
 ---
-# Drawing capture: camera or gallery, paper crop, several drawings per session
+# M2 · Capture & extract · 4/8 · Drawing capture: camera or gallery, paper crop, several drawings per session
 
 Ticket: none. TASKS.md, M2: "Camera/gallery + paper crop", "Several drawings per session". Batch plan 3 of 6 (after
-[drawing-library](drawing-library.md)). Executed under the CLAUDE.md "Batch pipeline". Mode **detailed**: brings in
+[drawing-library](m2-capture-extract-2-drawing-library.md)). Executed under the CLAUDE.md "Batch pipeline". Mode **detailed**: brings in
 the native OpenCV dependency (build, app size, F-Droid), device permissions and the first handling of family photos.
 
 ## Outcome and scope

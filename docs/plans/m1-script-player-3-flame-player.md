@@ -1,21 +1,23 @@
 ---
 type: Plan
-title: "Flame player with letterboxed stage, captions and a sample show"
+title: "M1 · Script + player · 3/4 · Flame player with letterboxed stage, captions and a sample show"
 description: Theater screen with a fixed 16:9 Flame stage scaled with letterbox for phones and tablets, puppet figures with all moves and gestures, captions, cut scene changes, runtime placeholder sprites, and a hand-written sample show reachable from the start screen.
 tags: [plan, theater, flame, player, stage, m1]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T16:00:00Z }
 contract_version: 3
 plan_id: flame-player
+milestone: M1
+batch: "Script + player"
 revision: 1
 mode: detailed
 baseline: d031f1eb43c75aca689cad48609377511d67b181
 ---
-# Flame player with letterboxed stage, captions and a sample show
+# M1 · Script + player · 3/4 · Flame player with letterboxed stage, captions and a sample show
 
 Ticket: none. TASKS.md, M1: "Hand-written sample script with placeholder sprites", "Flame player: enter/exit, move,
 bounce/wiggle/spin/flip/scale, parallel (`together`) groups, scene change, captions" and "Stage scales to phone +
-tablet (fixed aspect, letterbox)". Batch plan 3 of 4; **builds on [platform-ci](platform-ci.md) and
-[timeline-runner](timeline-runner.md)** (merged before this one starts: baseline is then the `main` after those merges). Executed under the CLAUDE.md "Batch pipeline"
+tablet (fixed aspect, letterbox)". Batch plan 3 of 4; **builds on [platform-ci](m1-script-player-1-platform-ci.md) and
+[timeline-runner](m1-script-player-2-timeline-runner.md)** (merged before this one starts: baseline is then the `main` after those merges). Executed under the CLAUDE.md "Batch pipeline"
 rule. Mode **detailed**: new public interface of `theater`, new dependencies, and the stage geometry gives the stored
 `StagePoint` values their meaning (persisted-contract consequence, hence ADR-0007).
 

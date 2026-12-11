@@ -1,16 +1,18 @@
 ---
 type: Plan
-title: "Demo drawings for the sample show and the CI format check"
+title: "M2 · Capture & extract · 1/8 · Demo drawings for the sample show and the CI format check"
 description: Code-generated crayon-style drawings for every figure and drawing of the sample show (also reused as synthetic test drawings later in M2), plus the CI format check for integration_test/ and test_driver/.
 tags: [plan, app, demo, ci, m2]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T09:30:00Z }
 contract_version: 3
 plan_id: demo-drawings
+milestone: M2
+batch: "Capture & extract"
 revision: 1
 mode: compact
 baseline: 7e5240ef0f160863b9920721ce1540038281b53c
 ---
-# Demo drawings for the sample show and the CI format check
+# M2 · Capture & extract · 1/8 · Demo drawings for the sample show and the CI format check
 
 Ticket: none. TASKS.md, M1 follow-ups: "Demo drawings for the sample show …" and "CI format check also covers
 `integration_test/` and `test_driver/`". Batch plan 1 of 6 (M2 batch, see CLAUDE.md "Current batch"); executed under

@@ -7,7 +7,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T18:00:00Z }
 ---
 
 # ADR-0008: OpenCV built from source with a module subset
-Status: accepted (approved by the owner with the plan [drawing-capture](../../plans/drawing-capture.md), 2026-12-08).
+Status: accepted (approved by the owner with the plan [drawing-capture](../../plans/m2-capture-extract-4-drawing-capture.md), 2026-12-08).
 
 ## Context
 `drawings` needs computer vision on the device: finding the paper sheet in a photo and straightening it (M2
@@ -42,7 +42,7 @@ compiles OpenCV. Step limits were raised for that first run. Local builds need C
 Android SDK); the hook finds Xcode, the NDK or the host compiler itself.
 
 ## Consequences
-- Measured in the PR of [drawing-capture](../../plans/drawing-capture.md) (2026-12-08): see architecture §11.
+- Measured in the PR of [drawing-capture](../../plans/m2-capture-extract-4-drawing-capture.md) (2026-12-08): see architecture §11.
 - A clean build compiles OpenCV once per target configuration: the debug APK job builds it for three ABIs (arm, arm64,
   x86_64), the emulator jobs for x86_64 only. CI cost is bounded by the cache; a cache miss costs the first run its build time.
 - The build downloads source archives (OpenCV, KleidiCV) during the build, from their upstream hosts. An F-Droid
