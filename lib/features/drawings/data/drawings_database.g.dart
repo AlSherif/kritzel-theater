@@ -428,6 +428,17 @@ class $FiguresTable extends Figures with TableInfo<$FiguresTable, FigureRow> {
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
       'created_at', aliasedName, false,
       type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _plateMeta = const VerificationMeta('plate');
+  @override
+  late final GeneratedColumn<String> plate = GeneratedColumn<String>(
+      'plate', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _plateRemovedJsonMeta =
+      const VerificationMeta('plateRemovedJson');
+  @override
+  late final GeneratedColumn<String> plateRemovedJson = GeneratedColumn<String>(
+      'plate_removed_json', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -441,7 +452,9 @@ class $FiguresTable extends Figures with TableInfo<$FiguresTable, FigureRow> {
         boxY,
         boxW,
         boxH,
-        createdAt
+        createdAt,
+        plate,
+        plateRemovedJson
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -524,6 +537,16 @@ class $FiguresTable extends Figures with TableInfo<$FiguresTable, FigureRow> {
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('plate')) {
+      context.handle(
+          _plateMeta, plate.isAcceptableOrUnknown(data['plate']!, _plateMeta));
+    }
+    if (data.containsKey('plate_removed_json')) {
+      context.handle(
+          _plateRemovedJsonMeta,
+          plateRemovedJson.isAcceptableOrUnknown(
+              data['plate_removed_json']!, _plateRemovedJsonMeta));
+    }
     return context;
   }
 
@@ -557,6 +580,10 @@ class $FiguresTable extends Figures with TableInfo<$FiguresTable, FigureRow> {
           .read(DriftSqlType.int, data['${effectivePrefix}box_h'])!,
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      plate: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}plate']),
+      plateRemovedJson: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}plate_removed_json']),
     );
   }
 
@@ -579,6 +606,8 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
   final int boxW;
   final int boxH;
   final DateTime createdAt;
+  final String? plate;
+  final String? plateRemovedJson;
   const FigureRow(
       {required this.id,
       required this.drawingId,
@@ -591,7 +620,9 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
       required this.boxY,
       required this.boxW,
       required this.boxH,
-      required this.createdAt});
+      required this.createdAt,
+      this.plate,
+      this.plateRemovedJson});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -611,6 +642,12 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
     map['box_w'] = Variable<int>(boxW);
     map['box_h'] = Variable<int>(boxH);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || plate != null) {
+      map['plate'] = Variable<String>(plate);
+    }
+    if (!nullToAbsent || plateRemovedJson != null) {
+      map['plate_removed_json'] = Variable<String>(plateRemovedJson);
+    }
     return map;
   }
 
@@ -630,6 +667,11 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
       boxW: Value(boxW),
       boxH: Value(boxH),
       createdAt: Value(createdAt),
+      plate:
+          plate == null && nullToAbsent ? const Value.absent() : Value(plate),
+      plateRemovedJson: plateRemovedJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(plateRemovedJson),
     );
   }
 
@@ -649,6 +691,8 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
       boxW: serializer.fromJson<int>(json['boxW']),
       boxH: serializer.fromJson<int>(json['boxH']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      plate: serializer.fromJson<String?>(json['plate']),
+      plateRemovedJson: serializer.fromJson<String?>(json['plateRemovedJson']),
     );
   }
   @override
@@ -667,6 +711,8 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
       'boxW': serializer.toJson<int>(boxW),
       'boxH': serializer.toJson<int>(boxH),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'plate': serializer.toJson<String?>(plate),
+      'plateRemovedJson': serializer.toJson<String?>(plateRemovedJson),
     };
   }
 
@@ -682,7 +728,9 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
           int? boxY,
           int? boxW,
           int? boxH,
-          DateTime? createdAt}) =>
+          DateTime? createdAt,
+          Value<String?> plate = const Value.absent(),
+          Value<String?> plateRemovedJson = const Value.absent()}) =>
       FigureRow(
         id: id ?? this.id,
         drawingId: drawingId ?? this.drawingId,
@@ -696,6 +744,10 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
         boxW: boxW ?? this.boxW,
         boxH: boxH ?? this.boxH,
         createdAt: createdAt ?? this.createdAt,
+        plate: plate.present ? plate.value : this.plate,
+        plateRemovedJson: plateRemovedJson.present
+            ? plateRemovedJson.value
+            : this.plateRemovedJson,
       );
   FigureRow copyWithCompanion(FiguresCompanion data) {
     return FigureRow(
@@ -714,6 +766,10 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
       boxW: data.boxW.present ? data.boxW.value : this.boxW,
       boxH: data.boxH.present ? data.boxH.value : this.boxH,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      plate: data.plate.present ? data.plate.value : this.plate,
+      plateRemovedJson: data.plateRemovedJson.present
+          ? data.plateRemovedJson.value
+          : this.plateRemovedJson,
     );
   }
 
@@ -731,14 +787,29 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
           ..write('boxY: $boxY, ')
           ..write('boxW: $boxW, ')
           ..write('boxH: $boxH, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('plate: $plate, ')
+          ..write('plateRemovedJson: $plateRemovedJson')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, drawingId, suggestedRole, name, speaks,
-      view, headingDeg, boxX, boxY, boxW, boxH, createdAt);
+  int get hashCode => Object.hash(
+      id,
+      drawingId,
+      suggestedRole,
+      name,
+      speaks,
+      view,
+      headingDeg,
+      boxX,
+      boxY,
+      boxW,
+      boxH,
+      createdAt,
+      plate,
+      plateRemovedJson);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -754,7 +825,9 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
           other.boxY == this.boxY &&
           other.boxW == this.boxW &&
           other.boxH == this.boxH &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.plate == this.plate &&
+          other.plateRemovedJson == this.plateRemovedJson);
 }
 
 class FiguresCompanion extends UpdateCompanion<FigureRow> {
@@ -770,6 +843,8 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
   final Value<int> boxW;
   final Value<int> boxH;
   final Value<DateTime> createdAt;
+  final Value<String?> plate;
+  final Value<String?> plateRemovedJson;
   final Value<int> rowid;
   const FiguresCompanion({
     this.id = const Value.absent(),
@@ -784,6 +859,8 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
     this.boxW = const Value.absent(),
     this.boxH = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.plate = const Value.absent(),
+    this.plateRemovedJson = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   FiguresCompanion.insert({
@@ -799,6 +876,8 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
     required int boxW,
     required int boxH,
     required DateTime createdAt,
+    this.plate = const Value.absent(),
+    this.plateRemovedJson = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         drawingId = Value(drawingId),
@@ -823,6 +902,8 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
     Expression<int>? boxW,
     Expression<int>? boxH,
     Expression<DateTime>? createdAt,
+    Expression<String>? plate,
+    Expression<String>? plateRemovedJson,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -838,6 +919,8 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
       if (boxW != null) 'box_w': boxW,
       if (boxH != null) 'box_h': boxH,
       if (createdAt != null) 'created_at': createdAt,
+      if (plate != null) 'plate': plate,
+      if (plateRemovedJson != null) 'plate_removed_json': plateRemovedJson,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -855,6 +938,8 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
       Value<int>? boxW,
       Value<int>? boxH,
       Value<DateTime>? createdAt,
+      Value<String?>? plate,
+      Value<String?>? plateRemovedJson,
       Value<int>? rowid}) {
     return FiguresCompanion(
       id: id ?? this.id,
@@ -869,6 +954,8 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
       boxW: boxW ?? this.boxW,
       boxH: boxH ?? this.boxH,
       createdAt: createdAt ?? this.createdAt,
+      plate: plate ?? this.plate,
+      plateRemovedJson: plateRemovedJson ?? this.plateRemovedJson,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -912,6 +999,12 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (plate.present) {
+      map['plate'] = Variable<String>(plate.value);
+    }
+    if (plateRemovedJson.present) {
+      map['plate_removed_json'] = Variable<String>(plateRemovedJson.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -933,6 +1026,8 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
           ..write('boxW: $boxW, ')
           ..write('boxH: $boxH, ')
           ..write('createdAt: $createdAt, ')
+          ..write('plate: $plate, ')
+          ..write('plateRemovedJson: $plateRemovedJson, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3247,6 +3342,8 @@ typedef $$FiguresTableCreateCompanionBuilder = FiguresCompanion Function({
   required int boxW,
   required int boxH,
   required DateTime createdAt,
+  Value<String?> plate,
+  Value<String?> plateRemovedJson,
   Value<int> rowid,
 });
 typedef $$FiguresTableUpdateCompanionBuilder = FiguresCompanion Function({
@@ -3262,6 +3359,8 @@ typedef $$FiguresTableUpdateCompanionBuilder = FiguresCompanion Function({
   Value<int> boxW,
   Value<int> boxH,
   Value<DateTime> createdAt,
+  Value<String?> plate,
+  Value<String?> plateRemovedJson,
   Value<int> rowid,
 });
 
@@ -3357,6 +3456,13 @@ class $$FiguresTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get plate => $composableBuilder(
+      column: $table.plate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get plateRemovedJson => $composableBuilder(
+      column: $table.plateRemovedJson,
+      builder: (column) => ColumnFilters(column));
 
   $$DrawingsTableFilterComposer get drawingId {
     final $$DrawingsTableFilterComposer composer = $composerBuilder(
@@ -3466,6 +3572,13 @@ class $$FiguresTableOrderingComposer
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get plate => $composableBuilder(
+      column: $table.plate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get plateRemovedJson => $composableBuilder(
+      column: $table.plateRemovedJson,
+      builder: (column) => ColumnOrderings(column));
+
   $$DrawingsTableOrderingComposer get drawingId {
     final $$DrawingsTableOrderingComposer composer = $composerBuilder(
         composer: this,
@@ -3528,6 +3641,12 @@ class $$FiguresTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get plate =>
+      $composableBuilder(column: $table.plate, builder: (column) => column);
+
+  GeneratedColumn<String> get plateRemovedJson => $composableBuilder(
+      column: $table.plateRemovedJson, builder: (column) => column);
 
   $$DrawingsTableAnnotationComposer get drawingId {
     final $$DrawingsTableAnnotationComposer composer = $composerBuilder(
@@ -3632,6 +3751,8 @@ class $$FiguresTableTableManager extends RootTableManager<
             Value<int> boxW = const Value.absent(),
             Value<int> boxH = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
+            Value<String?> plate = const Value.absent(),
+            Value<String?> plateRemovedJson = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               FiguresCompanion(
@@ -3647,6 +3768,8 @@ class $$FiguresTableTableManager extends RootTableManager<
             boxW: boxW,
             boxH: boxH,
             createdAt: createdAt,
+            plate: plate,
+            plateRemovedJson: plateRemovedJson,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -3662,6 +3785,8 @@ class $$FiguresTableTableManager extends RootTableManager<
             required int boxW,
             required int boxH,
             required DateTime createdAt,
+            Value<String?> plate = const Value.absent(),
+            Value<String?> plateRemovedJson = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               FiguresCompanion.insert(
@@ -3677,6 +3802,8 @@ class $$FiguresTableTableManager extends RootTableManager<
             boxW: boxW,
             boxH: boxH,
             createdAt: createdAt,
+            plate: plate,
+            plateRemovedJson: plateRemovedJson,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

@@ -12,6 +12,7 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/domain/actor_free.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask_ops.dart';
 import 'package:kritzel_theater/features/drawings/domain/review.dart';
 import 'package:kritzel_theater/features/drawings/domain/review_ports.dart';
@@ -140,6 +141,18 @@ class _FailingSegmenter implements Segmenter {
   }
 }
 
+/// Paints nothing: returns a marker JPEG and counts the calls (plate refreshes).
+class _MarkerRemover implements ActorRemover {
+  int calls = 0;
+
+  @override
+  Future<Uint8List> removeActors(
+      Uint8List drawingJpeg, List<ActorCutout> actors) async {
+    calls++;
+    return Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE1, calls]);
+  }
+}
+
 /// Refining waits until [release] completes.
 class _SlowCutter extends _FakeCutter {
   final release = Completer<void>();
@@ -166,8 +179,10 @@ void main() {
   late Segmenter segmenter;
   late _FakeCutter cutter;
   late Drawing drawing;
+  late _MarkerRemover remover;
 
   setUp(() async {
+    remover = _MarkerRemover();
     root = Directory.systemTemp.createTempSync('review_test');
     library = DriftDrawingLibrary(
       DrawingsDatabase(NativeDatabase.memory()),
@@ -208,6 +223,7 @@ void main() {
         drawingLibraryProvider.overrideWithValue(library),
         segmenterProvider.overrideWithValue(segmenter),
         figureCutterProvider.overrideWithValue(cutter),
+        actorRemoverProvider.overrideWithValue(remover),
       ],
       child: MaterialApp(
         locale: locale,
@@ -1074,5 +1090,114 @@ void main() {
     await settle(tester);
     expect(find.byType(FigureReviewScreen), findsOneWidget);
     expect(controllerOf(tester).drawing.id, drawing.id);
+  });
+
+  group('cut more from this image', () {
+    /// Saves the left figure and the prop (drawing pixels) with a tag on the left one.
+    Future<List<Figure>> saveExisting(WidgetTester tester) async {
+      final saved = (await tester.runAsync(() async {
+        FigureDraft draft(Candidate c, SuggestedRole role, String name) =>
+            FigureDraft(
+              spritePng: _encodeMask(c.mask),
+              maskPng: _encodeMask(c.mask),
+              box: c.box,
+              role: role,
+              name: name,
+            );
+        final saved = await library.saveFigures(drawing.id, [
+          draft(_candidates[1], SuggestedRole.actor, 'Lotte'),
+          draft(_candidates[2], SuggestedRole.prop, 'Ball'),
+        ]);
+        await library.setFigureTags(saved.first.id, ['family']);
+        return saved;
+      }))!;
+      return saved;
+    }
+
+    for (final (size, label) in _sizes) {
+      testWidgets('shows the existing figures as numbered references ($label)',
+          (tester) async {
+        await saveExisting(tester);
+        await pump(tester,
+            FigureReviewScreen(drawings: [drawing], mode: ReviewMode.more),
+            size: size);
+        final controller = controllerOf(tester);
+        expect(find.text('Cut more'), findsOneWidget);
+        expect(find.text('Add figures'), findsOneWidget);
+        expect(controller.references, hasLength(2));
+        expect(find.byKey(const ValueKey('reference-0')), findsOneWidget);
+        expect(find.byKey(const ValueKey('reference-1')), findsOneWidget);
+        // The candidates matching a saved figure (IoU ≥ 0.8) are left out.
+        expect(controller.session!.figures, hasLength(1));
+        expect(controller.session!.figures.single.mask.isSet(120, 75), isTrue);
+        expect(find.byKey(const ValueKey('tool-copyIn')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('copy in, merge and add: the existing figures stay',
+        (tester) async {
+      final existing = await saveExisting(tester);
+      await pump(tester,
+          FigureReviewScreen(drawings: [drawing], mode: ReviewMode.more),
+          size: const Size(1366, 1024));
+      final controller = controllerOf(tester);
+      await tapTool(tester, 'tool-copyIn');
+      await tapImage(tester, 2, 2);
+      expect(controller.note, ReviewNote.copyMissed);
+      await tapImage(tester, 50, 75);
+      expect(controller.session!.figures, hasLength(2));
+      final copy = controller.session!.figures.last;
+      expect(copy.savedId, isNull);
+      expect(copy.name, 'Lotte');
+      // Merge the copy with the new figure next to it into one combined figure.
+      await tapTool(tester, 'tool-select');
+      await tapImage(tester, 120, 75);
+      await tapTool(tester, 'reviewMerge');
+      expect(controller.session!.figures, hasLength(1));
+
+      await saveReview(tester);
+      expect(find.byType(FigureReviewScreen), findsNothing);
+      final after = (await tester.runAsync(() => library.figures()))!;
+      expect(after, hasLength(3));
+      expect(after.take(2).map((f) => f.id), existing.map((f) => f.id));
+      expect(after.first.tags, ['family']);
+      expect(after.last.box, PixelBox(x: 40, y: 60, width: 260, height: 180));
+      // The automatic plate follows in the background (waited for up to 10 s of real time).
+      Iterable<Figure> plates = const [];
+      final watch = Stopwatch()..start();
+      while (plates.isEmpty && watch.elapsed < const Duration(seconds: 10)) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump();
+        plates =
+            (await tester.runAsync(() => library.figures(withPlates: true)))!
+                .where((f) => f.isPlate);
+      }
+      expect(plates.single.plate, const AllCutOutsRemoved());
+      expect(remover.calls, greaterThanOrEqualTo(1));
+    });
+
+    testWidgets('nothing new: saving adds nothing', (tester) async {
+      await saveExisting(tester);
+      await pump(tester,
+          FigureReviewScreen(drawings: [drawing], mode: ReviewMode.more));
+      final controller = controllerOf(tester);
+      await tapImage(tester, 120, 75);
+      await tapTool(tester, 'reviewDelete');
+      expect(controller.session!.figures, isEmpty);
+      await saveReview(tester);
+      expect(find.byType(FigureReviewScreen), findsNothing);
+      expect((await tester.runAsync(() => library.figures()))!, hasLength(2));
+    });
+
+    testWidgets('the library opens a "Cut more" round', (tester) async {
+      await pump(tester, const LibraryScreen());
+      await tester.tap(find.byKey(ValueKey('openDrawing-${drawing.id.value}')));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('drawingCutMore')));
+      await settle(tester);
+      expect(controllerOf(tester).mode, ReviewMode.more);
+    });
   });
 }

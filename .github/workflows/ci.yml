@@ -58,6 +58,16 @@ jobs:
           path: build/segmentation/
           if-no-files-found: warn
           retention-days: 14
+      - name: Upload background fill
+        # Before/after images of the hole filling (background_fill_eval_test), to judge by eye;
+        # docs/evaluations/background-fill.md.
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: background-fill
+          path: build/background-fill/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Save the native build cache
         if: steps.native-cache.outputs.cache-hit != 'true' && steps.test.outcome == 'success'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

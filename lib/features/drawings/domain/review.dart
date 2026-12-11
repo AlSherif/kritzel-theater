@@ -518,6 +518,25 @@ final class ReviewSession {
     return null;
   }
 
+  /// "Copy in" ("Cut more from this image"): a new figure with the mask, role, name and
+  /// orientation of [reference] (an existing figure shown outside the session), not linked to
+  /// it ([ReviewFigure.savedId] is null), so it can be merged with other parts; selected. The
+  /// reference itself is never changed.
+  ReviewMiss? copyIn(ReviewFigure reference) {
+    if (reference.mask.isEmpty) return ReviewMiss.noChange;
+    final added = ReviewFigure(
+      key: _nextKey++,
+      mask: reference.mask,
+      role: reference.role,
+      speaksChoice: reference.speaksChoice,
+      name: reference.name,
+      orientation: reference.orientation,
+    );
+    _commit([...figures, added]);
+    _selected = {added.key};
+    return null;
+  }
+
   /// Replaces the selected figure's mask (e.g. after "refine edge").
   ReviewMiss? replaceMask(int key, Mask mask) {
     final target = figure(key);
@@ -665,6 +684,24 @@ List<ReviewFigure> carryOver(
         fresh[i],
   ];
 }
+
+/// A fresh candidate counts as an existing figure from this overlap on ("Cut more from this
+/// image" leaves it out).
+const existingFigureOverlap = 0.8;
+
+/// [fresh] without the figures whose mask overlaps one of the [existing] figures with
+/// intersection over union ≥ [existingFigureOverlap].
+List<ReviewFigure> withoutExisting(
+        List<ReviewFigure> fresh, List<ReviewFigure> existing) =>
+    [
+      for (final f in fresh)
+        if (!existing.any((e) {
+          final both = f.mask.overlap(e.mask);
+          return both > 0 &&
+              both / (f.area + e.area - both) >= existingFigureOverlap;
+        }))
+          f,
+    ];
 
 /// Review figures from the segmenter's [candidates] (in a [drawingWidth] × [drawingHeight]
 /// drawing), placed at the working size [width] × [height] and pre-sorted; keys from [firstKey].

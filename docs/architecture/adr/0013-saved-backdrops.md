@@ -11,6 +11,10 @@ Status: **accepted** by the owner on 2026-12-10 with the approval of the M2.5 ba
 [saved-backdrops](../../plans/m2.5-figure-model-library-6-saved-backdrops.md)); owner request 2026-12-09 (FIRST_DRAFT.md, "Owner feedback after
 the M2 batch", item 3).
 
+**Partly superseded by [ADR-0015](0015-role-free-figures-and-stage-sets.md) (2026-12-10):** its ownership part
+(backdrops in `drawings`, flat images as drawings, drawing bases with per-figure choices) moves to stage sets owned by
+`stories`. Kept: recipe plus flat image, stable item ids, the live-layer idea.
+
 ## Context
 Since M2 the library offers three kinds of backdrop: a whole drawing, its actor-free version (all suggested actors and
 props painted out) and a *scenery layout* (a fill with up to 24 placed figures), which `stories` turned into a script

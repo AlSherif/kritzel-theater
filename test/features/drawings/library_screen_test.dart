@@ -17,6 +17,7 @@ import 'package:kritzel_theater/features/drawings/domain/saved_backdrop.dart';
 import 'package:kritzel_theater/features/drawings/presentation/backdrop_composer_screen.dart';
 import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 /// A 1×1 transparent PNG.
 final _png = Uint8List.fromList(const [
@@ -349,6 +350,54 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets(
+        'plates are listed first in their drawing with a badge; the automatic '
+        'one has no delete ($label)', (tester) async {
+      await fill(tester);
+      late Figure automatic, chosen;
+      // A decodable JPEG: the tile shows the plate's sprite.
+      final black = cv.Mat.zeros(2, 3, cv.MatType.CV_8UC3);
+      final plateJpeg = Uint8List.fromList(cv.imencode('.jpg', black).$2);
+      black.dispose();
+      await tester.runAsync(() async {
+        automatic = await library.storePlate(
+            room.id, plateJpeg, const AllCutOutsRemoved());
+        chosen = await library.storePlate(
+            room.id, plateJpeg, ChosenRemoved([figures['Mia']!.id]));
+      });
+      await pump(tester, size);
+      await tapKey(tester, 'libraryTab-figures');
+      for (final plate in [automatic, chosen]) {
+        await tester.scrollUntilVisible(
+            find.byKey(ValueKey('plateBadge-${plate.id.value}')), 100,
+            scrollable: find.descendant(
+                of: find.byKey(const ValueKey('libraryFigures')),
+                matching: find.byType(Scrollable)));
+        expect(find.byKey(ValueKey('plateBadge-${plate.id.value}')),
+            findsOneWidget);
+      }
+      expect(find.text('Background'), findsWidgets);
+      expect(find.byKey(ValueKey('deleteFigure-${automatic.id.value}')),
+          findsNothing);
+      expect(find.byKey(ValueKey('deleteFigure-${chosen.id.value}')),
+          findsOneWidget);
+      // First within their drawing: before Mia, the drawing's first cut-out.
+      final order = [
+        for (final e in find
+            .byWidgetPredicate((w) =>
+                w is Card &&
+                w.key is ValueKey<String> &&
+                (w.key! as ValueKey<String>).value.startsWith('figure-'))
+            .evaluate())
+          ((e.widget.key! as ValueKey<String>).value)
+      ];
+      if (order.contains('figure-${figures['Mia']!.id.value}')) {
+        expect(order.indexOf('figure-${automatic.id.value}'),
+            lessThan(order.indexOf('figure-${figures['Mia']!.id.value}')));
+      }
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('deleting a figure is behind the parent gate ($label)',
         (tester) async {
       await fill(tester);
@@ -366,6 +415,20 @@ void main() {
       expect(await tester.runAsync(() => library.figure(mia)), isNull);
       await settle(tester);
       expect(find.text('Mia'), findsNothing);
+      // The room's automatic plate follows (the two remaining cut-outs painted out).
+      Iterable<Figure> plates = const [];
+      final watch = Stopwatch()..start();
+      while (plates.isEmpty && watch.elapsed < const Duration(seconds: 10)) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        // The refresh runs in the test's zone: pumping lets it go on.
+        await tester.pump();
+        plates = (await tester.runAsync(
+                () => library.figures(drawing: room.id, withPlates: true)))!
+            .where((f) => f.isAutomaticPlate);
+      }
+      expect(plates, hasLength(1));
+      expect([for (final a in remover.last) a.box.x], [80, 160]);
     });
   }
 
