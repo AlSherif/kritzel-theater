@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/data/opencv_figure_cutter.dart';
 import 'package:kritzel_theater/features/drawings/data/opencv_metadata.dart';
+import 'package:kritzel_theater/features/drawings/domain/figure.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask.dart';
 import 'package:kritzel_theater/features/drawings/domain/metadata.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
@@ -106,6 +107,19 @@ void main() {
 
     final stored = measureStoredSync((jpeg: jpeg, drawing: true, sprites: []));
     expect(stored.drawing, measured);
+  });
+
+  test('a background plate (opaque JPEG) is measured with every pixel', () {
+    final stored = measureStoredSync((
+      jpeg: jpeg,
+      drawing: false,
+      sprites: [(PixelBox(x: 0, y: 0, width: 600, height: 400), jpeg)],
+    ));
+    final look = stored.figures.single!;
+    expect(look.areaShare, 1);
+    expect(look.heightShare, 1);
+    final words = {for (final c in look.colours) c.word};
+    expect(words, containsAll([ColourWord.red, ColourWord.blue]));
   });
 
   test('unreadable input', () {

@@ -72,6 +72,7 @@ export 'presentation/drawings_providers.dart'
     show
         actorFreeBackdropsProvider,
         backdropFlatsProvider,
+        backgroundPlatesProvider,
         drawingLibraryProvider,
         paperScannerProvider,
         photoSourceProvider,

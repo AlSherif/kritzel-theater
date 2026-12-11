@@ -248,7 +248,7 @@ MeasuredLook measureCut(
 
 /// What the background measuring needs of one stored drawing: the drawing (JPEG), whether the
 /// drawing itself is measured, and the sprites (RGBA PNG) with their boxes of the figures to
-/// measure.
+/// measure (a background plate's sprite is an opaque JPEG, measured as fully opaque).
 typedef StoredMeasuring = ({
   Uint8List jpeg,
   bool drawing,
@@ -299,9 +299,9 @@ MeasuredLook? _spriteLook(
   } on ArgumentError {
     return null;
   }
-  final Uint8List bgra;
+  Uint8List bgra;
   try {
-    if (sprite.channels != 4 ||
+    if ((sprite.channels != 4 && sprite.channels != 3) ||
         sprite.cols != box.width ||
         sprite.rows != box.height ||
         !box.fitsIn(width, height)) {
@@ -310,6 +310,17 @@ MeasuredLook? _spriteLook(
     bgra = Uint8List.fromList(sprite.data);
   } finally {
     sprite.dispose();
+  }
+  if (bgra.length == 3 * box.width * box.height) {
+    // A background plate (opaque JPEG, ADR-0015): every pixel is opaque.
+    final bgr = bgra;
+    bgra = Uint8List(4 * box.width * box.height);
+    for (var p = 0, q = 0; p < bgr.length; p += 3, q += 4) {
+      bgra[q] = bgr[p];
+      bgra[q + 1] = bgr[p + 1];
+      bgra[q + 2] = bgr[p + 2];
+      bgra[q + 3] = 255;
+    }
   }
   return measureLook(bgra, box, paper, width, height);
 }
