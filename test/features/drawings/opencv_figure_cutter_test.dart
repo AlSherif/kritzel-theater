@@ -496,8 +496,9 @@ void main() {
         });
       }
       // Items (props and scenery, drafted ground truth, README.md): the same measure after one
-      // tap per actor and per item (A) and also per merged background element (B); reported,
-      // not asserted.
+      // tap per actor and per item (A) and also per merged background element (B), except the
+      // background elements that are items themselves (a background seed within 3 % of an item's
+      // seed: tapped once already); reported, not asserted.
       if (truth.items.isNotEmpty) {
         test('${truth.name}: items measured after taps (reported)', () {
           final drawing = truth.straightened();
@@ -518,7 +519,11 @@ void main() {
                 (x: a.seed.x * image.width, y: a.seed.y * image.height),
               if (withBackground)
                 for (final b in truth.background)
-                  (x: b.seed.x * image.width, y: b.seed.y * image.height),
+                  if (!truth.items.any((i) =>
+                      math.max((i.seed.x - b.seed.x).abs(),
+                          (i.seed.y - b.seed.y).abs()) <
+                      0.03))
+                    (x: b.seed.x * image.width, y: b.seed.y * image.height),
             ];
             final groups = session.seedsToSeparate(seeds,
                 snapRadius: 0.015 * math.max(image.width, image.height));

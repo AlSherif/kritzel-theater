@@ -30,7 +30,11 @@ final class TruthActor {
 /// scenery; drafted, to be confirmed by the owner). Measured like an actor, reported only.
 final class TruthItem extends TruthActor {
   TruthItem(String name, this.kind, NormBox box, ({double x, double y}) seed)
-      : super(name, box, seed);
+      : super(name, box, seed) {
+    if (kind != 'prop' && kind != 'scenery') {
+      throw ArgumentError.value(kind, 'kind', 'must be prop or scenery');
+    }
+  }
 
   /// `prop` (a small thing to hold or move) or `scenery` (a background element).
   final String kind;
