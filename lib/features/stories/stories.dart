@@ -5,9 +5,10 @@
 /// Public entry point of the module: other modules import only this file.
 /// Today it exports the Story model: a [Story] with metadata and sealed [StoryContent]
 /// ([ScriptedStory], holding a raw script). The storage format is private to the module.
-/// Screens and the story library arrive with M4.
+/// The library's Stories tab is a placeholder ([StoriesTab]); the story store arrives with M4.
 /// See docs/modules/stories.md.
 library;
 
 export 'domain/story.dart' show ScriptedStory, Story, StoryContent, StoryId;
+export 'presentation/stories_tab.dart' show StoriesTab;
 export 'presentation/try_on_stage_screen.dart' show TryOnStageScreen;

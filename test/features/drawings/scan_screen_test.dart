@@ -336,14 +336,14 @@ void main() {
   });
 
   for (final (size, label) in _sizes) {
-    testWidgets('My drawings shows the saved drawings ($label)',
+    testWidgets('the Images tab shows the saved drawings ($label)',
         (tester) async {
       await tester.runAsync(() async {
         await library.addDrawing(_jpeg);
         await library.addDrawing(_jpeg);
       });
-      await pump(tester, const LibraryScreen(), size: size);
-      expect(find.text('My drawings'), findsOneWidget);
+      await pump(tester, const Scaffold(body: ImagesTab()), size: size);
+      expect(find.byKey(const ValueKey('imagesScan')), findsOneWidget);
       expect(
           find.byWidgetPredicate((w) =>
               w.key is ValueKey<String> &&
@@ -352,11 +352,12 @@ void main() {
     });
   }
 
-  testWidgets('My drawings without drawings invites a scan (German)',
+  testWidgets('the Images tab without drawings invites a scan (German)',
       (tester) async {
     tester.platformDispatcher.localesTestValue = [const Locale('de')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    await pump(tester, const LibraryScreen(), size: const Size(390, 844));
+    await pump(tester, const Scaffold(body: ImagesTab()),
+        size: const Size(390, 844));
     expect(find.text('Noch keine Bilder. Scanne eins!'), findsOneWidget);
   });
 }

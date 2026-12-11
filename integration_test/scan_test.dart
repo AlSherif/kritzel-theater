@@ -95,9 +95,11 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('scanDone')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('myDrawings')));
+      await tester.tap(find.byKey(const ValueKey('library')));
       await settle(tester);
-      expect(find.byKey(const ValueKey('myDrawingsGrid')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('libraryTab-images')));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('libraryImages')), findsOneWidget);
       for (final drawing in saved) {
         expect(find.byKey(ValueKey('drawing-${drawing.id.value}')),
             findsOneWidget);
