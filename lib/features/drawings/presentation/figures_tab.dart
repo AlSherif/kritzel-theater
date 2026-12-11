@@ -34,17 +34,20 @@ class FiguresTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Watched here, in build, and handed to the body.
+    final view = ref.watch(figuresViewProvider);
     return LibraryLoader<_Contents>(
       load: (library) async => (
         drawings: await library.drawings(),
         figures: platesFirst(await library.figures(withPlates: true)),
         tags: await library.allTags(),
       ),
-      builder: (context, contents) => _body(context, ref, contents),
+      builder: (context, contents) => _body(context, ref, view, contents),
     );
   }
 
-  Widget _body(BuildContext context, WidgetRef ref, _Contents contents) {
+  Widget _body(BuildContext context, WidgetRef ref, LibraryView view,
+      _Contents contents) {
     final l10n = AppLocalizations.of(context);
     if (contents.figures.isEmpty) {
       return libraryEmpty(
@@ -54,7 +57,7 @@ class FiguresTab extends ConsumerWidget {
     List<Widget> tiles(List<Figure> figures) => [
           for (final figure in figures) tile(figure),
         ];
-    final sections = switch (ref.watch(figuresViewProvider)) {
+    final sections = switch (view) {
       LibraryView.all => [
           SliverPadding(
             padding: const EdgeInsets.all(12),

@@ -432,7 +432,8 @@ sprite back as a mask thresholds it at 128. Back is held while the review is bus
 ## Backdrops and the library tabs
 The library is a screen of the app shell (`LibraryHomeScreen` in `lib/app`, "Library" on the start screen) with the
 tabs Stories, Figures, Stage sets, Images and Sounds; this module provides three of the tab bodies (widgets without a
-Scaffold, each loading its own data through `LibraryLoader` and loading again on every `DrawingLibrary.changes`; shared
+Scaffold, each loading its own data through `LibraryLoader` and loading again on every `DrawingLibrary.changes`, kept
+alive while off screen so switching tabs keeps the scroll position, a failed reload keeping what was shown; shared
 pieces in `presentation/library_widgets.dart`):
 **`ImagesTab`** (a big "Scan a drawing" tile that opens `ScanScreen`, then the scanned drawings; a tap offers "Cut more
 from this image", "Edit cut-outs", "Backdrop without actors", "Try on stage", "Open as scene" and "Delete drawing"),

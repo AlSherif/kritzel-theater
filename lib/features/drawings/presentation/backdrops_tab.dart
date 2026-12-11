@@ -44,6 +44,8 @@ class BackdropsTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Watched here, in build, and handed to the body.
+    final view = ref.watch(backdropsViewProvider);
     return LibraryLoader<_Contents>(
       load: (library) async => (
         drawings: await library.drawings(),
@@ -51,11 +53,12 @@ class BackdropsTab extends ConsumerWidget {
         backdrops: await library.backdrops(),
         tags: await library.allTags(),
       ),
-      builder: (context, contents) => _body(context, ref, contents),
+      builder: (context, contents) => _body(context, ref, view, contents),
     );
   }
 
-  Widget _body(BuildContext context, WidgetRef ref, _Contents contents) {
+  Widget _body(BuildContext context, WidgetRef ref, LibraryView view,
+      _Contents contents) {
     final l10n = AppLocalizations.of(context);
     final scanned = scannedDrawings(contents.drawings);
     final byId = {for (final d in contents.drawings) d.id: d};
@@ -85,7 +88,7 @@ class BackdropsTab extends ConsumerWidget {
     Widget empty(String text, String key) =>
         libraryEmpty(context, text, ValueKey(key));
     final List<Widget> body;
-    switch (ref.watch(backdropsViewProvider)) {
+    switch (view) {
       case LibraryView.all:
         final tiles = [
           for (final backdrop in contents.backdrops) savedTile(backdrop),

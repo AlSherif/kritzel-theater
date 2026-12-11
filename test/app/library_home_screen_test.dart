@@ -133,6 +133,36 @@ void main() {
     expect(find.byType(ImagesTab), findsOneWidget);
   });
 
+  testWidgets(
+      'a tab keeps its scroll position and needs no new load when '
+      'the user comes back', (tester) async {
+    await h.fill(tester);
+    await pump(tester, const Size(844, 390));
+    final list = h.scrollableOf('libraryFigures');
+    await tester.drag(list, const Offset(0, -120));
+    await tester.pumpAndSettle();
+    final offset = tester.state<ScrollableState>(list).position.pixels;
+    expect(offset, greaterThan(0));
+    await h.tapKey(tester, 'libraryTab-stageSets');
+    await tester.tap(find.byKey(const ValueKey('libraryTab-figures')));
+    await tester.pumpAndSettle();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(
+        tester
+            .state<ScrollableState>(h.scrollableOf('libraryFigures'))
+            .position
+            .pixels,
+        offset);
+  });
+
+  testWidgets('the tab bar scrolls when side insets leave too little room',
+      (tester) async {
+    tester.view.padding = const FakeViewPadding(left: 300, right: 300);
+    addTearDown(tester.view.resetPadding);
+    await pump(tester, const Size(1366, 1024));
+    expect(tabBar(tester).isScrollable, isTrue);
+  });
+
   testWidgets('swiping changes the tab and is remembered', (tester) async {
     final container = await pump(tester, const Size(1366, 1024));
     await tester.fling(find.byType(TabBarView), const Offset(-600, 0), 1000);
