@@ -1,19 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:typed_data';
-
-import 'actor_free.dart';
 import 'drawing.dart';
-import 'drawing_library.dart';
 import 'figure.dart';
-import 'figure_orientation.dart';
-import 'flat_images.dart';
 import 'ids.dart';
 import 'scenery_layout.dart';
 import 'tags.dart';
 
-/// A backdrop the family made and kept (ADR-0013): a recipe ([base] plus [items], kept for
-/// editing) and a flattened image ([flat]) that the stage plays.
+/// A backdrop the family made and kept in M2.5 (ADR-0013): a recipe ([base] plus [items]) and a
+/// flattened image ([flat]). Read only by the handover to `stories` (ADR-0015,
+/// `BackdropHandover`), which turns it into a stage set and deletes it.
 final class SavedBackdrop {
   /// Normalizes [name] like a figure name ([normalizeName]) and [tags] ([normalizeTags]).
   /// Throws an [ArgumentError] for more
@@ -122,83 +117,3 @@ enum BaseFigureChoice { keep, remove }
 /// kept (as in the actor-free backdrop).
 BaseFigureChoice defaultChoice(Figure figure) =>
     figure.role.isActor ? BaseFigureChoice.remove : BaseFigureChoice.keep;
-
-/// Flattened images of saved backdrops: renders a missing one and stores it (ADR-0013).
-final class BackdropFlats {
-  BackdropFlats(this._library, this._remover, this._renderer);
-
-  final DrawingLibrary _library;
-  final ActorRemover _remover;
-  final BackdropRenderer _renderer;
-  final _pending = <BackdropId, Future<Drawing?>>{};
-
-  /// The flat image of [id], rendered now if there is none; null if the backdrop is gone or its
-  /// base drawing's image is missing.
-  Future<Drawing?> flatImage(BackdropId id) {
-    // Concurrent requests share one run (a block body, see ActorFreeBackdrops.forDrawing).
-    return _pending[id] ??= _make(id).whenComplete(() {
-      _pending.remove(id);
-    });
-  }
-
-  Future<Drawing?> _make(BackdropId id) async {
-    // The recipe may change while rendering runs (an edit saves): then the result is dropped
-    // and rendered again from the new recipe.
-    for (var attempt = 0; attempt < 3; attempt++) {
-      final backdrop = await _library.backdrop(id);
-      if (backdrop == null) return null;
-      if (backdrop.flat case final flat?) {
-        final drawing = await _library.drawing(flat);
-        if (drawing != null) return drawing;
-      }
-      final base = switch (backdrop.base) {
-        PaperBase(:final fill) => FillFlatBase(fill),
-        final DrawingBase base => switch (await paintedBase(base)) {
-            final jpeg? => ImageFlatBase(jpeg),
-            null => null,
-          },
-      };
-      if (base == null) return null;
-      final jpeg = await _renderer.render(base, await _flatItems(backdrop));
-      final stored =
-          await _library.storeFlatImage(id, jpeg, recipeOf: backdrop.updatedAt);
-      if (stored != null) return stored;
-    }
-    return null;
-  }
-
-  /// The image of [base]'s drawing with the figures chosen `remove` painted out (the drawing
-  /// as it is if none is removed); null if the drawing or its image is gone. Figures without a
-  /// mask file stay.
-  Future<Uint8List?> paintedBase(DrawingBase base) async {
-    final jpeg = await _library.drawingBytes(base.drawing);
-    if (jpeg == null) return null;
-    final cutouts = <ActorCutout>[];
-    for (final figure
-        in base.removed(await _library.figures(drawing: base.drawing))) {
-      final mask = await _library.maskBytes(figure.id);
-      if (mask != null) cutouts.add((box: figure.box, maskPng: mask));
-    }
-    if (cutouts.isEmpty) return jpeg;
-    return _remover.removeActors(jpeg, cutouts);
-  }
-
-  /// Every item of [backdrop] whose figure and sprite exist, back to front.
-  Future<List<FlatItem>> _flatItems(SavedBackdrop backdrop) async {
-    final items = <FlatItem>[];
-    for (final item in backdrop.items) {
-      final figure = await _library.figure(item.figure);
-      if (figure == null) continue;
-      final sprite = await _library.spriteBytes(figure.id);
-      if (sprite == null) continue;
-      items.add((
-        spritePng: sprite,
-        x: item.x,
-        y: item.y,
-        scale: item.scale,
-        pose: displayPose(figure.orientation, item.facing),
-      ));
-    }
-    return items;
-  }
-}

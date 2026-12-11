@@ -25,21 +25,34 @@ final libraryTabProvider =
 
 /// The family's library, opened from the home: one tab per kind of thing (stories, figures,
 /// stage sets, images, sounds). The modules provide the tab bodies; Stories and Sounds are
-/// placeholders until the story store and audio items arrive (M4), and the Stage sets tab shows
-/// the saved backdrops until stage sets replace them.
+/// placeholders until the story store and audio items arrive (M4).
 class LibraryHomeScreen extends ConsumerStatefulWidget {
-  const LibraryHomeScreen({super.key, this.onTryOnStage = _tryOnStage});
+  const LibraryHomeScreen(
+      {super.key,
+      this.onTryOnStage = _tryOnStage,
+      this.onTryStageSet = _tryStageSet});
 
-  /// Plays a show on a backdrop (the stories module's try-on-stage screen by default).
+  /// Plays a show on a drawing (the stories module's try-on-stage screen by default).
   final TryOnStage onTryOnStage;
+
+  /// Plays a show with a stage set (the try-on-stage screen by default).
+  final TryStageSet onTryStageSet;
 
   @override
   ConsumerState<LibraryHomeScreen> createState() => _LibraryHomeScreenState();
 }
 
-void _tryOnStage(BuildContext context, StageBackdrop backdrop) =>
+void _tryOnStage(BuildContext context, DrawingId drawing,
+        {bool originalSetup = false}) =>
     Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => TryOnStageScreen(backdrop: backdrop)));
+        builder: (_) => TryOnStageScreen(
+            choice: originalSetup
+                ? OriginalSetupShow(drawing)
+                : ImageShow(drawing))));
+
+void _tryStageSet(BuildContext context, StageSetId stageSet) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => TryOnStageScreen(choice: StageSetShow(stageSet))));
 
 class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
     with SingleTickerProviderStateMixin {
@@ -108,7 +121,7 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
                 LibraryTab.stories => const StoriesTab(),
                 LibraryTab.figures => const FiguresTab(),
                 LibraryTab.stageSets =>
-                  BackdropsTab(onTryOnStage: widget.onTryOnStage),
+                  StageSetsTab(onTry: widget.onTryStageSet),
                 LibraryTab.images =>
                   ImagesTab(onTryOnStage: widget.onTryOnStage),
                 LibraryTab.sounds => const _SoundsTab(),

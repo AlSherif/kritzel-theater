@@ -1,0 +1,687 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n/app_localizations.dart';
+import '../domain/stage_set.dart';
+import '../domain/stage_set_library.dart';
+import 'stage_set_canvas.dart';
+import 'stories_providers.dart';
+
+/// The paper fills offered for a stage set's base.
+enum PaperPreset {
+  paper(Fill.paper),
+  sky(GradientFill(topArgb: 0xFF7EC8F2, bottomArgb: 0xFFE8F6FF)),
+  night(GradientFill(topArgb: 0xFF0E1A3A, bottomArgb: 0xFF2E3F72)),
+  grass(GradientFill(topArgb: 0xFFBFE6FF, bottomArgb: 0xFF7DBE5A)),
+  sand(GradientFill(topArgb: 0xFFBFE6FF, bottomArgb: 0xFFE9CF8E));
+
+  const PaperPreset(this.fill);
+
+  final Fill fill;
+
+  String label(AppLocalizations l10n) => switch (this) {
+        paper => l10n.fillPaper,
+        sky => l10n.fillSky,
+        night => l10n.fillNight,
+        grass => l10n.fillGrass,
+        sand => l10n.fillSand,
+      };
+
+  bool matches(Fill other) => switch ((fill, other)) {
+        (SolidFill(argb: final a), SolidFill(argb: final b)) => a == b,
+        (
+          GradientFill(topArgb: final t1, bottomArgb: final b1),
+          GradientFill(topArgb: final t2, bottomArgb: final b2)
+        ) =>
+          t1 == t2 && b1 == b2,
+        _ => false,
+      };
+}
+
+/// The starting role of a library [figure] placed in a stage set: its default role (today its
+/// suggested role: actor → actor, prop → movable, scenery → fixed) and whether it makes sounds
+/// (its `speaks`); a background plate is fixed and silent (ADR-0015 and its amendment).
+({StageRole role, bool makesSounds}) startingRole(Figure figure) =>
+    figure.plate != null
+        ? (role: StageRole.fixed, makesSounds: false)
+        : (
+            role: switch (figure.role) {
+              SuggestedRole.actor => StageRole.actor,
+              SuggestedRole.prop => StageRole.movable,
+              SuggestedRole.scenery => StageRole.fixed,
+            },
+            makesSounds: figure.speaks,
+          );
+
+/// The stage set editor (ADR-0015): one screen with a base (a paper fill or a background
+/// plate) and placed figures (drag, pinch, tap to flip, to front or back, remove). The selected
+/// figure gets a role (fixed, movable, actor), "speaks / makes sounds", a name, a description
+/// and tags; the stage set a title and a setting. Saving stores it and paints its flat image.
+///
+/// [stageSet]: edit it (or, with [copy], start a new stage set from it). Otherwise a new one on
+/// paper.
+class StageSetEditorScreen extends ConsumerStatefulWidget {
+  const StageSetEditorScreen({super.key, this.stageSet, this.copy = false});
+
+  final StageSet? stageSet;
+  final bool copy;
+
+  @override
+  ConsumerState<StageSetEditorScreen> createState() =>
+      _StageSetEditorScreenState();
+}
+
+typedef _Data = ({
+  List<Drawing> drawings,
+  List<Figure> figures,
+  List<TagCount> tags,
+});
+
+class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
+  late final DrawingLibrary _library = ref.read(drawingLibraryProvider);
+  late final StageSetLibrary _stageSets = ref.read(stageSetLibraryProvider);
+  late final StageSet? _source = widget.stageSet == null
+      ? null
+      : widget.copy
+          ? widget.stageSet!
+              .copied(StageSetId(newStageSetId()), now: DateTime.now().toUtc())
+          : widget.stageSet;
+  late final TextEditingController _title =
+      TextEditingController(text: _source?.title ?? '');
+  late final TextEditingController _setting =
+      TextEditingController(text: _source?.setting ?? '');
+  late StageScreen _screen = _source?.screens.first ??
+      StageScreen(base: PaperPreset.grass.fill.toBase());
+  int? _selected;
+  DrawingId? _drawingFilter;
+  String? _tagFilter;
+  double _gestureStartScale = 1;
+  bool _saving = false;
+  _Data? _data;
+
+  bool get _editing => widget.stageSet != null && !widget.copy;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final data = (
+      drawings: await _library.drawings(),
+      figures: await _library.figures(withPlates: true),
+      tags: await _library.allTags(),
+    );
+    if (!mounted) return;
+    setState(() => _data = data);
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _setting.dispose();
+    super.dispose();
+  }
+
+  Map<FigureId, Figure> get _figures =>
+      {for (final f in _data?.figures ?? const <Figure>[]) f.id: f};
+
+  /// Placed figures whose library figure is gone (dropped on save).
+  int get _missing => _data == null
+      ? 0
+      : _screen.figures
+          .where((f) => !_figures.containsKey(FigureId(f.figure.id)))
+          .length;
+
+  bool get _plateMissing => switch (_screen.base) {
+        PlateScreenBase(:final plate) =>
+          _data != null && !_figures.containsKey(FigureId(plate.id)),
+        PaperScreenBase() => false,
+      };
+
+  void _setFigures(List<PlacedFigure> figures) =>
+      setState(() => _screen = _screen.withChanges(figures: figures));
+
+  void _add(Figure figure) {
+    if (_screen.figures.length >= StageSetLimits.maxFigures) return;
+    final (:role, :makesSounds) = startingRole(figure);
+    _setFigures([
+      ..._screen.figures,
+      PlacedFigure.placed(
+        figure: FigureRef(figure.id.value),
+        x: 0.5,
+        y: 0.8,
+        facing: figure.orientation.drawnLook == StageFacing.left
+            ? Facing.left
+            : Facing.right,
+        role: role,
+        makesSounds: makesSounds,
+        name: figure.name,
+      ),
+    ]);
+    setState(() => _selected = _screen.figures.length - 1);
+  }
+
+  void _update(int index, PlacedFigure Function(PlacedFigure f) change) =>
+      _setFigures([
+        for (var i = 0; i < _screen.figures.length; i++)
+          i == index ? change(_screen.figures[i]) : _screen.figures[i],
+      ]);
+
+  void _flip(int index) {
+    _update(
+        index,
+        (f) => f.withChanges(
+            facing: f.facing == Facing.left ? Facing.right : Facing.left));
+    setState(() => _selected = index);
+  }
+
+  void _transform(int index, Offset moved, double scale) {
+    _update(index, (f) {
+      final (min, max) = PlacedFigure.scaleRange(f.isLive);
+      return f.withChanges(
+        x: (f.x + moved.dx).clamp(0.0, 1.0),
+        y: (f.y + moved.dy).clamp(0.0, 1.0),
+        scale: (_gestureStartScale * scale).clamp(min, max),
+      );
+    });
+  }
+
+  void _reorder({required bool toFront}) {
+    final index = _selected;
+    if (index == null) return;
+    final figures = [..._screen.figures];
+    final figure = figures.removeAt(index);
+    if (toFront) {
+      figures.add(figure);
+    } else {
+      figures.insert(0, figure);
+    }
+    _setFigures(figures);
+    setState(() => _selected = toFront ? figures.length - 1 : 0);
+  }
+
+  void _remove() {
+    final index = _selected;
+    if (index == null) return;
+    _setFigures([..._screen.figures]..removeAt(index));
+    setState(() => _selected = null);
+  }
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    final figures = _figures;
+    final now = DateTime.now().toUtc();
+    // Placed figures whose library figure is gone are dropped (the note told how many).
+    final screen = _screen.withChanges(figures: [
+      for (final f in _screen.figures)
+        if (figures.containsKey(FigureId(f.figure.id))) f
+    ]);
+    final StageSet saved;
+    try {
+      saved = await _stageSets.save(StageSet(
+        id: _source?.id ?? StageSetId(newStageSetId()),
+        title: _title.text,
+        setting: _setting.text,
+        screens: [screen],
+        tags: _source?.tags ?? const [],
+        createdAt: _source?.createdAt ?? now,
+        updatedAt: now,
+      ));
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      return;
+    }
+    try {
+      await ref
+          .read(stageSetFlatsProvider)
+          .flatOf(saved.id, saved.screens.first);
+    } catch (_) {
+      // The stage set is saved; its flat image is painted again on first use.
+      messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+    }
+    if (mounted) Navigator.of(context).pop(saved);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final data = _data;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_editing ? l10n.stageSetEdit : l10n.stageSetNew),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: FilledButton.icon(
+              key: const ValueKey('stageSetSave'),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+              onPressed: data == null || _saving ? null : _save,
+              icon: _saving
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.check),
+              label: Text(l10n.composerSave),
+            ),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: data == null
+            ? const Center(child: CircularProgressIndicator())
+            : LayoutBuilder(builder: (context, constraints) {
+                final canvas = _canvas();
+                final panel = _panel(context, data);
+                if (constraints.maxWidth > constraints.maxHeight) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                          flex: 3,
+                          child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Center(child: canvas))),
+                      Expanded(flex: 2, child: panel),
+                    ],
+                  );
+                }
+                return Column(children: [
+                  Padding(padding: const EdgeInsets.all(12), child: canvas),
+                  Expanded(child: panel),
+                ]);
+              }),
+      ),
+    );
+  }
+
+  Widget _canvas() => AspectRatio(
+        key: const ValueKey('stageSetCanvas'),
+        aspectRatio: StageFrame.aspectRatio,
+        child: GestureDetector(
+          onTap: () => setState(() => _selected = null),
+          child: StageSetCanvas(
+            screen: _screen,
+            figures: _figures,
+            selected: _selected,
+            onFigureTap: _flip,
+            onFigureTransformStart: (index) {
+              _gestureStartScale = _screen.figures[index].scale;
+              setState(() => _selected = index);
+            },
+            onFigureTransform: _transform,
+          ),
+        ),
+      );
+
+  Widget _panel(BuildContext context, _Data data) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final selected = _selected;
+    final live = _screen.figures.where((f) => f.isLive).length;
+    // A column (not a lazy list): every element stays reachable.
+    return SingleChildScrollView(
+      key: const ValueKey('stageSetPanel'),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (_missing > 0)
+            _note(l10n.stageSetMissingFigures(_missing), 'stageSetMissing'),
+          if (_plateMissing)
+            _note(l10n.stageSetMissingPlate, 'stageSetMissingPlate'),
+          if (live > ScriptLimits.maxCharacters)
+            _note(l10n.stageSetCastHint, 'stageSetCastHint'),
+          Text(l10n.composerHint, style: textTheme.bodyMedium),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            OutlinedButton.icon(
+              key: const ValueKey('stageSetFront'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+              onPressed:
+                  selected == null ? null : () => _reorder(toFront: true),
+              icon: const Icon(Icons.flip_to_front),
+              label: Text(l10n.composerFront),
+            ),
+            OutlinedButton.icon(
+              key: const ValueKey('stageSetBack'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+              onPressed:
+                  selected == null ? null : () => _reorder(toFront: false),
+              icon: const Icon(Icons.flip_to_back),
+              label: Text(l10n.composerBack),
+            ),
+            OutlinedButton.icon(
+              key: const ValueKey('stageSetRemove'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+              onPressed: selected == null ? null : _remove,
+              icon: const Icon(Icons.remove_circle_outline),
+              label: Text(l10n.composerRemove),
+            ),
+          ]),
+          if (selected != null && selected < _screen.figures.length)
+            _FigurePanel(
+              key: ValueKey(
+                  'stageSetFigurePanel-${_screen.figures[selected].id.value}'),
+              figure: _screen.figures[selected],
+              suggestions: data.tags,
+              onChanged: (change) => _update(selected, change),
+            ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const ValueKey('stageSetTitle'),
+            controller: _title,
+            maxLength: StageSetLimits.maxNameLength,
+            decoration: InputDecoration(labelText: l10n.stageSetTitle),
+          ),
+          TextField(
+            key: const ValueKey('stageSetSetting'),
+            controller: _setting,
+            maxLength: StageSetLimits.maxSettingLength,
+            minLines: 1,
+            maxLines: 4,
+            decoration: InputDecoration(labelText: l10n.stageSetSetting),
+          ),
+          Text(l10n.stageSetBase, style: textTheme.titleMedium),
+          const SizedBox(height: 8),
+          _basePicker(context, data),
+          const SizedBox(height: 12),
+          Text(l10n.stageSetAddFigures, style: textTheme.titleMedium),
+          const SizedBox(height: 8),
+          _figurePicker(context, data),
+        ],
+      ),
+    );
+  }
+
+  Widget _note(String text, String key) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(children: [
+          const Icon(Icons.info_outline),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, key: ValueKey(key))),
+        ]),
+      );
+
+  Widget _basePicker(BuildContext context, _Data data) {
+    final l10n = AppLocalizations.of(context);
+    final base = _screen.base;
+    // Background plates first, then the other figures (any figure can be a base).
+    final candidates = [
+      for (final f in data.figures)
+        if (f.plate != null) f,
+      for (final f in data.figures)
+        if (f.plate == null) f,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final preset in PaperPreset.values)
+            ChoiceChip(
+              key: ValueKey('stageSetPaper-${preset.name}'),
+              label: Text(preset.label(l10n)),
+              selected: base is PaperScreenBase && preset.matches(base.fill),
+              onSelected: (_) => setState(() =>
+                  _screen = _screen.withChanges(base: preset.fill.toBase())),
+            ),
+        ]),
+        const SizedBox(height: 8),
+        if (candidates.isNotEmpty)
+          SizedBox(
+            height: 96,
+            child: ListView(
+              key: const ValueKey('stageSetPlates'),
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (final figure in candidates)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: _FigureTile(
+                      key: ValueKey('stageSetBase-${figure.id.value}'),
+                      figure: figure,
+                      chosen: base is PlateScreenBase &&
+                          base.plate.id == figure.id.value,
+                      onTap: () => setState(() => _screen = _screen.withChanges(
+                          base: PlateScreenBase(FigureRef(figure.id.value)))),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _figurePicker(BuildContext context, _Data data) {
+    final l10n = AppLocalizations.of(context);
+    final scanned = scannedDrawings(data.drawings);
+    final tags = data.tags;
+    final offered = [
+      for (final f in data.figures)
+        if ((_drawingFilter == null || f.drawing == _drawingFilter) &&
+            (_tagFilter == null ||
+                f.tags
+                    .any((t) => t.toLowerCase() == _tagFilter!.toLowerCase())))
+          f
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          ChoiceChip(
+            key: const ValueKey('stageSetFilter-all'),
+            label: Text(l10n.composerAllDrawings),
+            selected: _drawingFilter == null && _tagFilter == null,
+            onSelected: (_) => setState(() {
+              _drawingFilter = null;
+              _tagFilter = null;
+            }),
+          ),
+          for (final drawing in scanned)
+            ChoiceChip(
+              key: ValueKey('stageSetFilter-${drawing.id.value}'),
+              avatar: SizedBox.square(
+                  dimension: 32, child: DrawingThumbnail(drawing: drawing)),
+              label: Text('${scanned.indexOf(drawing) + 1}'),
+              selected: _drawingFilter == drawing.id,
+              onSelected: (_) => setState(() {
+                _drawingFilter = drawing.id;
+                _tagFilter = null;
+              }),
+            ),
+          for (final (:tag, count: _) in tags)
+            ChoiceChip(
+              key: ValueKey('stageSetFilter-tag-$tag'),
+              avatar: const Icon(Icons.sell),
+              label: Text(tag),
+              selected: _tagFilter == tag,
+              onSelected: (_) => setState(() {
+                _tagFilter = tag;
+                _drawingFilter = null;
+              }),
+            ),
+        ]),
+        const SizedBox(height: 8),
+        if (data.figures.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text(l10n.stageSetNoFigures,
+                key: const ValueKey('stageSetNoFigures')),
+          )
+        else
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final figure in offered)
+              _FigureTile(
+                key: ValueKey('stageSetAdd-${figure.id.value}'),
+                figure: figure,
+                chosen:
+                    _screen.figures.any((f) => f.figure.id == figure.id.value),
+                onTap: () => _add(figure),
+              ),
+          ]),
+      ],
+    );
+  }
+}
+
+extension on Fill {
+  ScreenBase toBase() => PaperScreenBase(this);
+}
+
+/// The selected placed figure: its role, "speaks / makes sounds", name, description and tags.
+class _FigurePanel extends StatefulWidget {
+  const _FigurePanel({
+    super.key,
+    required this.figure,
+    required this.suggestions,
+    required this.onChanged,
+  });
+
+  final PlacedFigure figure;
+  final List<TagCount> suggestions;
+  final void Function(PlacedFigure Function(PlacedFigure f) change) onChanged;
+
+  @override
+  State<_FigurePanel> createState() => _FigurePanelState();
+}
+
+class _FigurePanelState extends State<_FigurePanel> {
+  late final _name = TextEditingController(text: widget.figure.name ?? '');
+  late final _description =
+      TextEditingController(text: widget.figure.description ?? '');
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _description.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final figure = widget.figure;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            for (final (role, icon, label) in [
+              (StageRole.fixed, Icons.park, l10n.stageRoleFixed),
+              (StageRole.movable, Icons.toys, l10n.stageRoleMovable),
+              (StageRole.actor, Icons.emoji_people, l10n.stageRoleActor),
+            ])
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: ChoiceTile(
+                    key: ValueKey('stageRole-${role.name}'),
+                    icon: icon,
+                    label: label,
+                    selected: figure.role == role,
+                    compact: false,
+                    onPressed: () => widget.onChanged((f) => f.withRole(role)),
+                  ),
+                ),
+              ),
+          ]),
+          SwitchListTile(
+            key: const ValueKey('stageSetMakesSounds'),
+            contentPadding: EdgeInsets.zero,
+            minTileHeight: 56,
+            title: Text(l10n.stageSetMakesSounds),
+            value: figure.makesSounds,
+            onChanged: (on) =>
+                widget.onChanged((f) => f.withChanges(makesSounds: on)),
+          ),
+          TextField(
+            key: const ValueKey('stageSetFigureName'),
+            controller: _name,
+            maxLength: StageSetLimits.maxNameLength,
+            decoration: InputDecoration(labelText: l10n.stageSetFigureName),
+            onChanged: (text) =>
+                widget.onChanged((f) => f.withChanges(name: text)),
+          ),
+          TextField(
+            key: const ValueKey('stageSetFigureDescription'),
+            controller: _description,
+            maxLength: StageSetLimits.maxDescriptionLength,
+            minLines: 1,
+            maxLines: 3,
+            decoration:
+                InputDecoration(labelText: l10n.stageSetFigureDescription),
+            onChanged: (text) =>
+                widget.onChanged((f) => f.withChanges(description: text)),
+          ),
+          TagEditor(
+            key: const ValueKey('stageSetFigureTags'),
+            tags: figure.tags,
+            suggestions: widget.suggestions,
+            onChanged: (tags) async {
+              final changed = figure.withChanges(tags: tags);
+              widget.onChanged((f) => f.withChanges(tags: tags));
+              return changed.tags;
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FigureTile extends StatelessWidget {
+  const _FigureTile({
+    super.key,
+    required this.figure,
+    required this.chosen,
+    required this.onTap,
+  });
+
+  final Figure figure;
+  final bool chosen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      selected: chosen,
+      button: true,
+      label: figure.name,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          width: 88,
+          height: 88,
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: chosen ? colors.primaryContainer : colors.surfaceContainer,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+                color: chosen ? colors.primary : colors.outlineVariant,
+                width: chosen ? 3 : 1),
+          ),
+          child: Stack(children: [
+            Positioned.fill(child: FigureSprite(figure: figure.id)),
+            if (chosen)
+              Align(
+                  alignment: Alignment.topRight,
+                  child: Icon(Icons.check_circle, color: colors.primary)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
