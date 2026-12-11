@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/library_home_screen.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
-import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,12 +22,7 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final scope = container ??
-        ProviderContainer(overrides: [
-          drawingLibraryProvider.overrideWithValue(h.library),
-          backdropRendererProvider.overrideWithValue(h.renderer),
-          actorRemoverProvider.overrideWithValue(h.remover),
-        ]);
+    final scope = container ?? ProviderContainer(overrides: h.overrides);
     if (container == null) addTearDown(scope.dispose);
     await tester.pumpWidget(UncontrolledProviderScope(
       container: scope,
@@ -36,7 +30,9 @@ void main() {
         locale: Locale(locale),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: LibraryHomeScreen(onTryOnStage: (_, __) {}),
+        home: LibraryHomeScreen(
+            onTryOnStage: (_, __, {originalSetup = false}) {},
+            onTryStageSet: (_, __) {}),
       ),
     ));
     await h.settle(tester);
@@ -80,8 +76,8 @@ void main() {
       }
 
       await h.tapKey(tester, 'libraryTab-stageSets');
-      expect(find.byType(BackdropsTab), findsOneWidget);
-      expect(find.byKey(const ValueKey('composeBackdrop')), findsOneWidget);
+      expect(find.byType(StageSetsTab), findsOneWidget);
+      expect(find.byKey(const ValueKey('newStageSet')), findsOneWidget);
       await h.tapKey(tester, 'libraryTab-images');
       expect(find.byType(ImagesTab), findsOneWidget);
       expect(find.byKey(const ValueKey('imagesScan')), findsOneWidget);
@@ -168,6 +164,6 @@ void main() {
     await tester.fling(find.byType(TabBarView), const Offset(-600, 0), 1000);
     await h.settle(tester);
     expect(container.read(libraryTabProvider), LibraryTab.stageSets);
-    expect(find.byType(BackdropsTab), findsOneWidget);
+    expect(find.byType(StageSetsTab), findsOneWidget);
   });
 }
