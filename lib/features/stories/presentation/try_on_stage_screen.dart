@@ -83,7 +83,12 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
     });
     if (choice is PaperShow) return;
     if (choice case StageSetShow(:final stageSet)) {
-      final set = await _stageSets.stageSet(stageSet);
+      StageSet? set;
+      try {
+        set = await _stageSets.stageSet(stageSet);
+      } catch (_) {
+        // Unreadable: no cast to preselect; playing it tells.
+      }
       final known = {for (final f in _data!.figures) f.id.value};
       if (!mounted || _choice != choice) return;
       setState(() {
@@ -172,8 +177,18 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
       BuildContext context, StageSetId id, _Library data) async {
     final l10n = AppLocalizations.of(context);
     final texts = _texts(l10n);
-    final set = await _stageSets.stageSet(id);
-    if (set == null || !context.mounted) return;
+    StageSet? set;
+    try {
+      set = await _stageSets.stageSet(id);
+    } catch (_) {
+      // Told below, like a stage set that is gone.
+    }
+    if (!context.mounted) return;
+    if (set == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      return;
+    }
     setState(() => _starting = true);
     final byId = {for (final f in data.figures) f.id: f};
     final extras = [

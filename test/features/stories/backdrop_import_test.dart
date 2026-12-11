@@ -154,6 +154,17 @@ void main() {
     expect(set.screens.single.base, isA<PaperScreenBase>());
   });
 
+  test('a plate that fails to paint also becomes paper, and is handed over',
+      () async {
+    final handover = FakeHandover([drawing()]);
+    expect(
+        await BackdropImport(library, handover,
+            (_) async => throw StateError('unreadable drawing')).run(),
+        1);
+    final set = (await library.stageSet(const StageSetId('drawing')))!;
+    expect(set.screens.single.base, isA<PaperScreenBase>());
+  });
+
   test(
       'running twice changes nothing; a stage set that exists is only finished',
       () async {

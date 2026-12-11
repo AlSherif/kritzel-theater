@@ -92,7 +92,10 @@ class DriftStageSetLibrary implements StageSetLibrary {
           ]))
         .get();
     final tags = await _tags(null);
-    return [for (final row in rows) _fromRow(row, tags[row.id] ?? const [])];
+    return [
+      for (final row in rows)
+        if (_fromRow(row, tags[row.id] ?? const []) case final set?) set
+    ];
   }
 
   @override
@@ -114,7 +117,11 @@ class DriftStageSetLibrary implements StageSetLibrary {
     return tags;
   }
 
-  StageSet _fromRow(StageSetRow row, List<String> tags) => StageSet(
+  /// The stage set of [row]; null if its screens can't be read (written by a newer app
+  /// version, or damaged), so one such row hides only itself.
+  StageSet? _fromRow(StageSetRow row, List<String> tags) {
+    try {
+      return StageSet(
         id: StageSetId(row.id),
         title: row.title,
         setting: row.setting,
@@ -123,6 +130,12 @@ class DriftStageSetLibrary implements StageSetLibrary {
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
       );
+    } on FormatException {
+      return null;
+    } on ArgumentError {
+      return null;
+    }
+  }
 
   @override
   Future<StageSet> save(StageSet set) async {
@@ -235,7 +248,11 @@ class DriftStageSetLibrary implements StageSetLibrary {
     await temp.writeAsBytes(jpeg, flush: true);
     await temp.rename(file.path);
     final old = await _db.transaction(() async {
-      if (await stageSet(id) == null) return null;
+      // The stage set or this screen may be gone (saved without it while this was painted).
+      final current = await stageSet(id);
+      if (current == null || !current.screens.any((s) => s.id == screen)) {
+        return null;
+      }
       final previous = await (_db.select(_db.stageSetFlatEntries)
             ..where((t) =>
                 t.stageSetId.equals(id.value) &

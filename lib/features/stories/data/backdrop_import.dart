@@ -61,7 +61,7 @@ final class BackdropImport {
         base = PaperScreenBase(scriptFill(fill));
         kept = const [];
       case LegacyDrawing(:final drawing, kept: final figures):
-        base = switch (await _refreshPlate(drawing)) {
+        base = switch (await _plate(drawing)) {
           final plate? => PlateScreenBase(FigureRef(plate.value)),
           null => const PaperScreenBase(),
         };
@@ -83,6 +83,16 @@ final class BackdropImport {
         StageScreen(base: base, figures: [for (final f in figures) _placed(f)]),
       ],
     );
+  }
+
+  /// The drawing's automatic plate; null (paper) if it can't be made, also on an error (an
+  /// unreadable drawing would otherwise keep the backdrop from ever being imported).
+  Future<FigureId?> _plate(DrawingId drawing) async {
+    try {
+      return await _refreshPlate(drawing);
+    } catch (_) {
+      return null;
+    }
   }
 
   PlacedFigure _placed(LegacyFigure f) {
