@@ -28,8 +28,10 @@ abstract interface class ActorRemover {
   /// masks dilated by [actorMaskDilation] is filled from the surrounding pixels; no colour is
   /// assumed. A thin hole ([thinHoleDepth]) is inpainted ([inpaintRadius]), so lines and
   /// colours continue across it; a larger one is filled patch by patch with the best-matching
-  /// pixels around it, so colours and patterns run through it. Pixels outside the dilated mask
-  /// stay as they are; the result is deterministic.
+  /// pixels around it, so colours and patterns run through it. Inside every hole the copied
+  /// texture is then faded toward the smooth colour of the surroundings, so copied line snippets
+  /// don't stand out. Pixels outside the dilated mask stay as they are; the result is
+  /// deterministic.
   Future<Uint8List> removeActors(
       Uint8List drawingJpeg, List<ActorCutout> actors);
 }
