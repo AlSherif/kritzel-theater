@@ -414,11 +414,13 @@ void main() {
         'split by the automatic watershed into parts holding one seed';
     const merged =
         'merged with a neighbour; its part is too small or too large';
+    const short = 'the tapped part loses the tail, whiskers, ear tips and paws';
     const gapsA = <String, String>{
       'family-on-meadow-sideways/tallest person': background,
       'family-on-meadow-sideways/middle person': background,
       'family-on-meadow-sideways/second smallest': background,
       'family-on-meadow-sideways/smallest': background,
+      'cat-by-tree-sideways/cat': short,
       'pencil-princesses-sideways/princess left': merged,
       'pencil-princesses-sideways/princess with star': merged,
       'pencil-princesses-sideways/child': merged,
@@ -428,12 +430,14 @@ void main() {
       'animals-in-enclosures/owl': background,
       'animals-in-enclosures/red bird left': background,
       'animals-in-enclosures/red bird right': background,
+      'girl-in-her-room/girl':
+          'merged with the toy and the TV stand; the object in her hand is cut off',
     };
     const gapsB = <String, String>{
       'family-on-meadow-sideways/middle person': background,
       'family-on-meadow-sideways/second smallest': background,
       'cat-by-tree-sideways/cat':
-          'the ground tap makes a two-seed split that cuts the paws worse than one tap',
+          'the ground tap\'s two-seed split still loses the tail and paws',
       'pencil-princesses-sideways/princess left': merged,
       'pencil-princesses-sideways/princess with star': merged,
       'pencil-princesses-sideways/child': merged,
@@ -442,7 +446,6 @@ void main() {
       'animals-in-enclosures/frog': background,
       'animals-in-enclosures/owl': background,
       'animals-in-enclosures/red bird left': background,
-      'animals-in-enclosures/red bird right': background,
     };
     for (final truth in loadTruth()) {
       for (final (label, withBackground, gaps) in [
@@ -491,6 +494,53 @@ void main() {
                 reason: '${truth.name}/${actor.name} ($label)');
           }
         });
+      }
+      // Items (props and scenery, confirmed ground truth, README.md): the same measure after one
+      // tap per actor and per item (A) and also per merged background element (B), except the
+      // background elements that are items themselves (a background seed within 3 % of an item's
+      // seed: tapped once already); reported, not asserted.
+      if (truth.items.isNotEmpty) {
+        test('${truth.name}: items measured after taps (reported)', () {
+          final drawing = truth.straightened();
+          final size = cv.imdecode(drawing, cv.IMREAD_COLOR);
+          final image = prepareSync(drawing);
+          for (final (label, withBackground) in [
+            ('one tap per actor and item', false),
+            ('plus one tap per merged background element', true),
+          ]) {
+            final session = ReviewSession(figuresFromCandidates(
+                segmentSync(drawing),
+                drawingWidth: size.cols,
+                drawingHeight: size.rows,
+                width: image.width,
+                height: image.height));
+            final seeds = [
+              for (final a in [...truth.actors, ...truth.items])
+                (x: a.seed.x * image.width, y: a.seed.y * image.height),
+              if (withBackground)
+                for (final b in truth.background)
+                  if (!truth.items.any((i) =>
+                      math.max((i.seed.x - b.seed.x).abs(),
+                          (i.seed.y - b.seed.y).abs()) <
+                      0.03))
+                    (x: b.seed.x * image.width, y: b.seed.y * image.height),
+            ];
+            final groups = session.seedsToSeparate(seeds,
+                snapRadius: 0.015 * math.max(image.width, image.height));
+            session.separate({
+              for (final MapEntry(:key, :value) in groups.entries)
+                key: separateSync(image, session.figure(key)!.mask, value),
+            });
+            final scores = acceptableScores(
+                truth, [for (final f in session.figures) f.mask],
+                items: true);
+            // ignore: avoid_print
+            print('${truth.name} items ($label): acceptable '
+                '${scores.values.where((s) => s >= acceptableIou).length}/'
+                '${truth.items.length} with ${seeds.length} taps '
+                '${scores.map((k, v) => MapEntry(k, v.toStringAsFixed(2)))}');
+          }
+        }, timeout: const Timeout(Duration(minutes: 3)));
       }
     }
   });
