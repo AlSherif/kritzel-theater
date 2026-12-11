@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
@@ -10,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/parent_gate.dart';
 import '../domain/stage_set.dart';
-import '../domain/stage_set_flats.dart';
 import '../domain/stage_set_library.dart';
 import '../domain/stage_set_tags.dart';
 import 'stage_set_canvas.dart';
@@ -265,12 +263,13 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
     switch (action) {
       case 'stageSetTry':
         widget.onTry?.call(context, set.id);
-      case 'stageSetEdit':
+      case 'stageSetEdit' || 'stageSetDuplicate':
+        // Re-read: the sheet may have changed its tags.
+        final current = await _stageSets.stageSet(set.id) ?? set;
+        if (!context.mounted) return;
         await Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => StageSetEditorScreen(stageSet: set)));
-      case 'stageSetDuplicate':
-        await Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => StageSetEditorScreen(stageSet: set, copy: true)));
+            builder: (_) => StageSetEditorScreen(
+                stageSet: current, copy: action == 'stageSetDuplicate')));
       case 'stageSetRename':
         final title = await askLibraryName(context, set.title ?? '',
             label: l10n.stageSetTitle, maxLength: StageSetLimits.maxNameLength);
@@ -290,8 +289,9 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
   }
 }
 
-/// A stage set's tile: its first screen's stored flat image, or its live look before one exists.
-class _StageSetTile extends ConsumerStatefulWidget {
+/// A stage set's tile: its first screen's live look (base and every placed figure, so live
+/// figures show and a changed figure is never shown stale).
+class _StageSetTile extends StatelessWidget {
   const _StageSetTile({
     super.key,
     required this.stageSet,
@@ -306,57 +306,20 @@ class _StageSetTile extends ConsumerStatefulWidget {
   final VoidCallback onTap;
 
   @override
-  ConsumerState<_StageSetTile> createState() => _StageSetTileState();
-}
-
-class _StageSetTileState extends ConsumerState<_StageSetTile> {
-  Future<Uint8List?>? _flat;
-
-  @override
-  void initState() {
-    super.initState();
-    _flat = _read();
-  }
-
-  @override
-  void didUpdateWidget(_StageSetTile old) {
-    super.didUpdateWidget(old);
-    if (!identical(old.stageSet, widget.stageSet)) _flat = _read();
-  }
-
-  Future<Uint8List?> _read() async {
-    final library = ref.read(stageSetLibraryProvider);
-    final screen = widget.stageSet.screens.first;
-    final id = await library.flatId(widget.stageSet.id, screen.id,
-        FlatSlot.screen, recipeJson(screenRecipe(screen)));
-    return id == null ? null : library.flatBytes(id);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final live = Center(
-      child: AspectRatio(
-        aspectRatio: StageFrame.aspectRatio,
-        child: StageSetCanvas(
-            screen: widget.stageSet.screens.first, figures: widget.figures),
-      ),
-    );
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: widget.onTap,
+        onTap: onTap,
         child: Column(
           children: [
             Expanded(
-              child: FutureBuilder<Uint8List?>(
-                future: _flat,
-                builder: (context, snapshot) => switch (snapshot.data) {
-                  final bytes? => Image.memory(bytes,
-                      fit: BoxFit.contain,
-                      gaplessPlayback: true,
-                      errorBuilder: (_, __, ___) => live),
-                  null => live,
-                },
+              child: Center(
+                child: AspectRatio(
+                  aspectRatio: StageFrame.aspectRatio,
+                  child: StageSetCanvas(
+                      screen: stageSet.screens.first, figures: figures),
+                ),
               ),
             ),
             Padding(
@@ -365,9 +328,7 @@ class _StageSetTileState extends ConsumerState<_StageSetTile> {
                 children: [
                   const Icon(Icons.landscape),
                   const SizedBox(width: 6),
-                  Expanded(
-                      child:
-                          Text(widget.label, overflow: TextOverflow.ellipsis)),
+                  Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
                 ],
               ),
             ),

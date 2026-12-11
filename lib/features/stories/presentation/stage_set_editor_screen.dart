@@ -226,12 +226,16 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     ]);
     final StageSet saved;
     try {
+      final id = _source?.id ?? StageSetId(newStageSetId());
+      // Tags are edited outside the editor (the tab's sheet) and saved at once: keep the stored
+      // ones.
+      final stored = await _stageSets.stageSet(id);
       saved = await _stageSets.save(StageSet(
-        id: _source?.id ?? StageSetId(newStageSetId()),
+        id: id,
         title: _title.text,
         setting: _setting.text,
         screens: [screen],
-        tags: _source?.tags ?? const [],
+        tags: stored?.tags ?? _source?.tags ?? const [],
         createdAt: _source?.createdAt ?? now,
         updatedAt: now,
       ));
