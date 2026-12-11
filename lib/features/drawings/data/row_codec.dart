@@ -182,34 +182,6 @@ SavedBackdrop backdropFromRow(BackdropRow row,
       tags: tags,
     );
 
-BackdropsCompanion backdropToRow(SavedBackdrop backdrop) =>
-    BackdropsCompanion.insert(
-      id: backdrop.id.value,
-      name: Value(backdrop.name),
-      baseJson: jsonEncode(baseToJson(backdrop.base)),
-      itemsJson:
-          jsonEncode([for (final item in backdrop.items) _itemToJson(item)]),
-      flatDrawingId: Value(backdrop.flat?.value),
-      sourceDrawingId: Value(switch (backdrop.base) {
-        PaperBase() => null,
-        DrawingBase(:final drawing) => drawing.value,
-      }),
-      createdAt: backdrop.createdAt,
-      updatedAt: backdrop.updatedAt,
-    );
-
-Map<String, Object?> baseToJson(BackdropBase base) => switch (base) {
-      PaperBase(:final fill) => {'type': 'paper', 'fill': _fillToJson(fill)},
-      DrawingBase(:final drawing, :final choices) => {
-          'type': 'drawing',
-          'drawing': drawing.value,
-          'choices': {
-            for (final MapEntry(:key, :value) in choices.entries)
-              key.value: _choices[value],
-          },
-        },
-    };
-
 /// Throws a [FormatException] for an unknown base type or choice.
 BackdropBase baseFromJson(Map<String, Object?> json) => switch (json['type']) {
       'paper' => PaperBase(_fillFromJson(json['fill'] as Map<String, Object?>)),
@@ -231,30 +203,12 @@ String itemsJsonWithIds(String itemsJson) => jsonEncode([
         {'id': newRandomId(), ...(item as Map<String, Object?>)},
     ]);
 
-Map<String, Object?> _fillToJson(LayoutFill fill) => switch (fill) {
-      SolidLayoutFill(:final argb) => {'type': 'solid', 'argb': argb},
-      GradientLayoutFill(:final topArgb, :final bottomArgb) => {
-          'type': 'gradient',
-          'topArgb': topArgb,
-          'bottomArgb': bottomArgb,
-        },
-    };
-
 LayoutFill _fillFromJson(Map<String, Object?> json) => switch (json['type']) {
       'gradient' => GradientLayoutFill(
           topArgb: json['topArgb'] as int,
           bottomArgb: json['bottomArgb'] as int,
         ),
       _ => SolidLayoutFill(json['argb'] as int),
-    };
-
-Map<String, Object?> _itemToJson(LayoutItem item) => {
-      'id': item.id.value,
-      'figure': item.figure.value,
-      'x': item.x,
-      'y': item.y,
-      'scale': item.scale,
-      'facing': _facings[item.facing],
     };
 
 LayoutItem _itemFromJson(Map<String, Object?> json) => LayoutItem(

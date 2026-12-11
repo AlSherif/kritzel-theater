@@ -1,0 +1,162 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/stories/domain/stage_set.dart';
+import 'package:kritzel_theater/features/stories/presentation/stage_set_editor_screen.dart';
+import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../drawings/library_tab_harness.dart';
+
+void main() {
+  final h = LibraryTabHarness.install();
+
+  /// Opens [editor] from a page (saving pops it), at [size].
+  Future<void> open(WidgetTester tester, Size size, StageSetEditorScreen editor,
+      {String? locale}) async {
+    await h.pump(
+        tester,
+        size,
+        Builder(
+            builder: (context) => TextButton(
+                key: const ValueKey('openEditor'),
+                onPressed: () => Navigator.of(context)
+                    .push(MaterialPageRoute<void>(builder: (_) => editor)),
+                child: const Text('open'))),
+        locale: locale);
+    await h.tapKey(tester, 'openEditor');
+  }
+
+  Future<StageSet> onlySet(WidgetTester tester) async =>
+      (await tester.runAsync(() => h.stageSets.stageSets()))!.single;
+
+  for (final (size, label) in librarySizes) {
+    testWidgets(
+        'places figures with their default roles, edits them and saves '
+        '($label)', (tester) async {
+      await h.fill(tester);
+      await open(tester, size, const StageSetEditorScreen());
+      // Mia (actor, speaks), Ball (prop), Tree (scenery).
+      await h.tapKey(tester, 'stageSetAdd-${h.figures['Tree']!.id.value}');
+      await h.tapKey(tester, 'stageSetAdd-${h.figures['Ball']!.id.value}');
+      await h.tapKey(tester, 'stageSetAdd-${h.figures['Mia']!.id.value}');
+      expect(find.byKey(const ValueKey('stageSetLive-1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('stageSetLive-2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('stageSetLive-0')), findsNothing);
+      // The selected (last placed) figure: Mia, an actor that makes sounds.
+      expect(
+          tester
+              .widget<SwitchListTile>(
+                  find.byKey(const ValueKey('stageSetMakesSounds')))
+              .value,
+          isTrue);
+      await h.tapKey(tester, 'stageRole-fixed');
+      expect(
+          tester
+              .widget<SwitchListTile>(
+                  find.byKey(const ValueKey('stageSetMakesSounds')))
+              .value,
+          isFalse,
+          reason: 'fixed switches makes sounds off');
+      await h.tapKey(tester, 'stageSetMakesSounds');
+      await tester.enterText(
+          find.byKey(const ValueKey('stageSetFigureName')), 'Queen');
+      await tester.enterText(
+          find.byKey(const ValueKey('stageSetFigureDescription')), 'Rules');
+      await tester.enterText(
+          find.byKey(const ValueKey('stageSetTitle')), 'Castle');
+      await tester.enterText(
+          find.byKey(const ValueKey('stageSetSetting')), 'A windy hill');
+      await h.save(tester);
+
+      final set = await onlySet(tester);
+      expect((set.title, set.setting), ('Castle', 'A windy hill'));
+      final [tree, ball, mia] = set.screens.single.figures;
+      expect((tree.role, tree.makesSounds, tree.name),
+          (StageRole.fixed, false, 'Tree'));
+      expect((ball.role, ball.makesSounds), (StageRole.movable, false));
+      expect((mia.role, mia.makesSounds, mia.name, mia.description),
+          (StageRole.fixed, true, 'Queen', 'Rules'));
+      expect(h.renderer.calls, 1, reason: 'the flat image is painted');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a plate base starts fixed and silent; going live clamps',
+      (tester) async {
+    await h.fill(tester);
+    await open(tester, const Size(1366, 1024), const StageSetEditorScreen());
+    await h.tapKey(tester, 'stageSetBase-${h.figures['House']!.id.value}');
+    await h.tapKey(tester, 'stageSetAdd-${h.figures['Sun']!.id.value}');
+    await h.tapKey(tester, 'stageSetPaper-night');
+    await h.save(tester);
+    var set = await onlySet(tester);
+    final screen = set.screens.single;
+    final base = screen.base as PaperScreenBase;
+    expect((base.fill as GradientFill).topArgb, 0xFF0E1A3A);
+    expect(screen.figures.single.role, StageRole.fixed);
+
+    // Grow the sun to 3, then make it an actor: it shrinks into the script range.
+    final big = screen.figures.single.withChanges(scale: 3.0);
+    await tester.runAsync(() => h.stageSets.save(set.withChanges(screens: [
+          screen.withChanges(figures: [big])
+        ])));
+    set = await onlySet(tester);
+    await open(
+        tester, const Size(1366, 1024), StageSetEditorScreen(stageSet: set));
+    await tester.tap(find.byKey(const ValueKey('stageSetFigure-0')));
+    await h.settle(tester);
+    await h.tapKey(tester, 'stageRole-actor');
+    await h.save(tester);
+    expect((await onlySet(tester)).screens.single.figures.single.scale, 2.0);
+  });
+
+  testWidgets('more than four live figures show the cast hint', (tester) async {
+    await h.fill(tester);
+    await open(tester, const Size(390, 844), const StageSetEditorScreen());
+    for (var i = 0; i < 4; i++) {
+      await h.tapKey(tester, 'stageSetAdd-${h.figures['Mia']!.id.value}');
+    }
+    expect(find.byKey(const ValueKey('stageSetCastHint')), findsNothing);
+    await h.tapKey(tester, 'stageSetAdd-${h.figures['Ball']!.id.value}');
+    expect(find.byKey(const ValueKey('stageSetCastHint')), findsOneWidget);
+  });
+
+  testWidgets('a missing figure is noted and dropped on save (German)',
+      (tester) async {
+    await h.fill(tester);
+    final set = StageSet(
+      id: const StageSetId('s'),
+      screens: [
+        StageScreen(
+            base: const PlateScreenBase(FigureRef('gone-plate')),
+            figures: [
+              PlacedFigure(
+                  figure: const FigureRef('gone'),
+                  x: 0.5,
+                  y: 0.5,
+                  role: StageRole.fixed,
+                  makesSounds: false),
+              PlacedFigure(
+                  figure: FigureRef(h.figures['Tree']!.id.value),
+                  x: 0.5,
+                  y: 0.5,
+                  role: StageRole.fixed,
+                  makesSounds: false),
+            ]),
+      ],
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+    await tester.runAsync(() => h.stageSets.save(set));
+    await open(
+        tester, const Size(390, 844), StageSetEditorScreen(stageSet: set),
+        locale: 'de');
+    expect(find.byKey(const ValueKey('stageSetMissing')), findsOneWidget);
+    expect(find.byKey(const ValueKey('stageSetMissingPlate')), findsOneWidget);
+    expect(find.text('Kulisse bearbeiten'), findsOneWidget);
+    await h.save(tester);
+    expect((await onlySet(tester)).screens.single.figures.single.figure,
+        FigureRef(h.figures['Tree']!.id.value));
+  });
+}

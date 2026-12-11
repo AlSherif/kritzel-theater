@@ -15,6 +15,7 @@ final class ShowFigure {
     this.name,
     this.speaks = false,
     this.acts = true,
+    this.moves = true,
     this.at,
     this.scale = 1.0,
     this.facing = Facing.right,
@@ -31,6 +32,10 @@ final class ShowFigure {
   /// Takes part: says hello or wiggles. A prop of an original setup only stands
   /// and bounces along.
   final bool acts;
+
+  /// Bounces along and exits at the end; a fixed figure of a stage set never moves (it only
+  /// speaks, ADR-0015).
+  final bool moves;
 
   /// In place from the start (a figure of an original setup); null = it enters.
   final StagePoint? at;
@@ -56,7 +61,8 @@ typedef ShowTexts = ({
 /// The short automatic show of "try on stage": the curtain opens on [backdrop]; figures in
 /// place ([ShowFigure.at]) start there (grown or shrunk to their size), the others enter from
 /// alternating sides; each acting figure says hello with its name (speaking) or wiggles
-/// (silent); all bounce together, the narrator ends and everyone exits.
+/// (silent); all that move bounce together, the narrator ends and they exit (a figure in
+/// place that doesn't move ([ShowFigure.moves]) stays where it is).
 ///
 /// Throws an [ArgumentError] for more than [ScriptLimits.maxCharacters] figures.
 StoryScript buildPreviewScript({
@@ -84,6 +90,10 @@ StoryScript buildPreviewScript({
   final entering = [
     for (var i = 0; i < figures.length; i++)
       if (figures[i].at == null) i
+  ];
+  final moving = [
+    for (var i = 0; i < figures.length; i++)
+      if (figures[i].moves || figures[i].at == null) i
   ];
 
   TimelineStep together(List<TimelineStep> steps) =>
@@ -124,14 +134,14 @@ StoryScript buildPreviewScript({
       ),
       ...greet(entering[j]),
     ],
-    if (figures.isNotEmpty)
+    if (moving.isNotEmpty)
       together([
-        for (var i = 0; i < figures.length; i++) BounceStep(role(i)),
+        for (final i in moving) BounceStep(role(i)),
       ]),
     SayStep(const Narrator(), texts.ending),
-    if (figures.isNotEmpty)
+    if (moving.isNotEmpty)
       together([
-        for (var i = 0; i < figures.length; i++)
+        for (final i in moving)
           ExitStep(role(i),
               toward: i.isEven ? StageSide.left : StageSide.right),
       ]),
