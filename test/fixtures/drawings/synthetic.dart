@@ -456,3 +456,76 @@ double iou(Candidate candidate, Mask truth) {
 /// The best IoU of [truth] with any of [candidates] (0 without candidates).
 double bestIou(List<Candidate> candidates, Mask truth) =>
     candidates.fold(0.0, (best, c) => math.max(best, iou(c, truth)));
+
+/// A hole-filling case (background-plates, T4): a BGR image [width] × [height] without the
+/// figure ([truth]), and the figure's mask (255 = hole, before the remover's dilation).
+typedef FillCase = ({
+  String name,
+  int width,
+  int height,
+  Uint8List truth,
+  Uint8List hole,
+});
+
+/// The paper colour of the fill cases (BGR).
+const fillPaper = (232, 242, 248);
+
+/// The three synthetic hole-filling cases, seeded: a hole across the boundary of a blue sky and
+/// green grass (the horizon at half height), a hole inside vertical hatching (period
+/// [fillHatchPeriod]) and a hole on plain paper with noise. Each hole is a disc of radius 40
+/// in the middle of a 480 × 360 image; pure Dart, no `dart:ui`.
+List<FillCase> fillCases() {
+  const width = 480, height = 360;
+  final random = math.Random(7);
+  int noise() => random.nextInt(9) - 4;
+  int clamp(int v) => v.clamp(0, 255);
+  Uint8List paint((int, int, int) Function(int x, int y) colour) {
+    final bgr = Uint8List(width * height * 3);
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        final (b, g, r) = colour(x, y);
+        final i = 3 * (y * width + x);
+        bgr[i] = clamp(b + noise());
+        bgr[i + 1] = clamp(g + noise());
+        bgr[i + 2] = clamp(r + noise());
+      }
+    }
+    return bgr;
+  }
+
+  final hole = Uint8List(width * height);
+  for (var y = 0; y < height; y++) {
+    for (var x = 0; x < width; x++) {
+      final dx = x - width / 2, dy = y - height / 2;
+      if (dx * dx + dy * dy <= 40 * 40) hole[y * width + x] = 255;
+    }
+  }
+  return [
+    (
+      name: 'synthetic-colour-boundary',
+      width: width,
+      height: height,
+      truth: paint((x, y) => y < height ~/ 2 ? (220, 170, 90) : (60, 170, 70)),
+      hole: hole,
+    ),
+    (
+      name: 'synthetic-hatching',
+      width: width,
+      height: height,
+      truth: paint((x, y) => x % fillHatchPeriod < fillHatchPeriod ~/ 3
+          ? (60, 60, 200)
+          : fillPaper),
+      hole: hole,
+    ),
+    (
+      name: 'synthetic-plain-paper',
+      width: width,
+      height: height,
+      truth: paint((x, y) => fillPaper),
+      hole: hole,
+    ),
+  ];
+}
+
+/// The stripe period of the hatching case, in pixels.
+const fillHatchPeriod = 12;
