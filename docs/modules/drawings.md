@@ -270,12 +270,12 @@ flowchart LR
    one figure (a fox's head and body). With two or more parts left, they are candidates with `fromSplit`.
 6. *Output:* sorted by mask area, capped at 24.
 
-**Quality bar** (plan [figure-segmentation](../plans/figure-segmentation.md)), checked on the host against a synthetic
+**Quality bar** (plan [figure-segmentation](../plans/m2-capture-extract-6-figure-segmentation.md)), checked on the host against a synthetic
 set with exact masks (`test/fixtures/drawings/`): separate figures are each found with IoU ≥ 0.85 and none is
 missing; touching pairs are split in two with IoU ≥ 0.7 in at least 80 % of cases; noisy sheets give the right count
 ±1. At the time of writing: separate 0.97–0.99, touching 20 of 20 (IoU mostly ≥ 0.9), noisy counts exact. The six
 real photos (`test/fixtures/drawings/real/`, ground truth in `expected.json`, plan
-[segmentation-refinement](../plans/segmentation-refinement.md)) are measured: paper corners within 3 % of the photo's
+[segmentation-refinement](../plans/m2.5-figure-model-library-3-segmentation-refinement.md)) are measured: paper corners within 3 % of the photo's
 long side (full-frame sheets 4 % with the inset), *ideal* (a candidate with box IoU ≥ 0.7 holding no other actor's
 seed) reported per photo, *acceptable* (after seed taps, a part with box IoU ≥ 0.6 holding only its own seed) asserted
 for every actor except the known gaps listed with their numbers in the photos' README, measured with one tap per actor
@@ -294,7 +294,7 @@ replaces them with fresh candidates (one undo step); a fresh figure that overlap
 neither can be read, the drawing doesn't open (rather than dropping that figure on save) and offers "Try again" and
 "Skip" (on to the next drawing). Leaving with unsaved changes (back, system back) asks "Save", "Discard" or "Cancel";
 the session is clean when its history step is the one loaded or last saved, so undoing back to it counts as no change.
-Plans [figure-review](../plans/figure-review.md), [review-removed-parts](../plans/review-removed-parts.md).
+Plans [figure-review](../plans/m2-capture-extract-7-figure-review.md), [review-removed-parts](../plans/m2.5-figure-model-library-2-review-removed-parts.md).
 
 ```mermaid
 stateDiagram-v2
@@ -396,7 +396,7 @@ library's tags as suggestion chips (most used first, filtered by what is typed);
 is kept when the sheet closes, like a typed name.
 Editing names and tags needs no parent gate (organising). A view by story comes with the M4 story store. Deleting a drawing, a figure or a backdrop is behind the
 parent gate (`confirmByParent` in `lib/core`: hold a button for 2 s). Plans
-[backdrops-and-preview](../plans/backdrops-and-preview.md), [saved-backdrops](../plans/saved-backdrops.md), [tags-and-library-views](../plans/tags-and-library-views.md).
+[backdrops-and-preview](../plans/m2-capture-extract-8-backdrops-and-preview.md), [saved-backdrops](../plans/m2.5-figure-model-library-6-saved-backdrops.md), [tags-and-library-views](../plans/m2.5-figure-model-library-7-tags-and-library-views.md).
 
 - **Whole drawing:** any scanned drawing is a backdrop as it is.
 - **Saved backdrops** ([ADR-0013](../architecture/adr/0013-saved-backdrops.md)): a `SavedBackdrop` is a recipe (a

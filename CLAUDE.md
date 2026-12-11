@@ -11,10 +11,18 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 
 ## Workflow (overrides `~/CLAUDE.md`)
 - **No beads (`bd`) in this project.** Plans, decisions and tasks live in readable Markdown files in the repo.
-- **No ticket system (no Jira).** Plans are named after the task slug in `TASKS.md` and record `Ticket: none`.
+- **No ticket system (no Jira).** Plans are named after the task slug in `TASKS.md` (with the prefix below) and record `Ticket: none`.
 - **Tasks:** `TASKS.md` is the roadmap (one line per task, ticked when done). A task that gets a plan keeps it in
-  `docs/plans/<task-slug>.md`; the task line links to the plan once it exists and is ticked when the plan is done.
+  `docs/plans/`; the task line links to the plan once it exists and is ticked when the plan is done.
   Follow-up work found along the way goes into `TASKS.md` under the right milestone.
+- **Plan names (owner, 2026-12-11), always:** every plan's file name and title start with its milestone and batch.
+  - File: `docs/plans/<milestone>-<batch-slug>-<n>-<task-slug>.md`, `<n>` being its place in the batch, e.g.
+    `m2.6-library-stage-sets-1-background-plates.md`. A plan outside a batch uses `single` and no number:
+    `m1-single-script-model.md`.
+  - Title (frontmatter and heading): `M2.6 · Library & stage sets · 1/6 · <title>`, or `M1 · Single plan · <title>`.
+  - Frontmatter `milestone` and `batch`; `plan_id` stays the task slug (branch `feat/<plan_id>`). The milestone is the
+    batch's, even when the plan's task line sits under another milestone. If a batch's order or size changes before it
+    runs, rename its plans and update the links.
 - The global "push before ending a session" rule applies only once a git repo with a remote exists (see `TASKS.md`, M0).
   Never create or publish the GitHub repo without the owner's go-ahead (visibility still open).
 - **Commits: Conventional Commits**, in English: `type(scope): description`. No `Co-Authored-By` trailer (owner,
@@ -103,7 +111,7 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 - All architecture and code documentation is one OKF bundle in `docs/`. If it doesn't exist yet, the first skill that writes documentation starts it. The root files (`CLAUDE.md`, `TASKS.md`, `FIRST_DRAFT.md`, `BRAINSTORM.md`) stay outside the bundle. For a new task, read the bundle's `index.md` and the relevant concepts first, then the code. Code is authoritative for implemented behaviour; fix documentation that disagrees with it.
 - **Architecture:** lean arc42 in `docs/architecture/architecture.md`, with at least the context view (§3) and the level-1 building block view (§5) as Mermaid diagrams. ADRs in `docs/architecture/adr/`, one page per module in `docs/modules/`.
 - **Decisions:** architecture decisions (structure, technology, contracts, data, privacy mechanics) become ADRs; product decisions (scope, audience, business, naming) go into `FIRST_DRAFT.md` with a date.
-- **Plans are kept** as a record in `docs/plans/`, named after the task's slug in `TASKS.md`. They carry `type: Plan` in their frontmatter, like every concept in the bundle.
+- **Plans are kept** as a record in `docs/plans/`, named by milestone, batch and the task's slug in `TASKS.md` (see "Plan names"). They carry `type: Plan` in their frontmatter, like every concept in the bundle.
 - **Sources:** the requirements source is `FIRST_DRAFT.md` (product decisions and research); related repositories: none. Record this in the `## Sources` section of `docs/index.md` when the bundle is created.
 
 ## Architecture

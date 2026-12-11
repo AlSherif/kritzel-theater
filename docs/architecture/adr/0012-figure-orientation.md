@@ -8,7 +8,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T15:00:00Z }
 
 # ADR-0012: A figure's orientation is a view and a heading; the theater turns it by view
 Status: **accepted** by the owner on 2026-12-10 with the approval of the M2.5 batch (plan
-[figure-orientation](../../plans/figure-orientation.md)); owner request 2026-12-09 (FIRST_DRAFT.md, "Owner feedback
+[figure-orientation](../../plans/m2.5-figure-model-library-5-figure-orientation.md)); owner request 2026-12-09 (FIRST_DRAFT.md, "Owner feedback
 after the M2 batch", item 1).
 
 ## Context

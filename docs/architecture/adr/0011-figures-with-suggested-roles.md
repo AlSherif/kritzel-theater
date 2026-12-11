@@ -8,7 +8,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T12:00:00Z }
 
 # ADR-0011: Every cut-out is a figure with a suggested role; the script decides who acts
 Status: **accepted** by the owner on 2026-12-10 with the approval of the M2.5 batch (plan
-[figure-roles](../../plans/figure-roles.md)); owner request 2026-12-09, decision on where the role lives 2026-12-10
+[figure-roles](../../plans/m2.5-figure-model-library-4-figure-roles.md)); owner request 2026-12-09, decision on where the role lives 2026-12-10
 (FIRST_DRAFT.md, "Owner feedback after the M2 batch", item 2).
 
 ## Context
