@@ -179,3 +179,20 @@ final class BackgroundPlates {
     return true;
   }
 }
+
+/// [figures] (in saved order) with each drawing's background plates moved before its cut-outs,
+/// at the place of the drawing's first figure; otherwise in the same order.
+List<Figure> platesFirst(List<Figure> figures) {
+  final firstOf = <DrawingId, int>{};
+  for (final (i, f) in figures.indexed) {
+    firstOf.putIfAbsent(f.drawing, () => i);
+  }
+  final indexed = [...figures.indexed];
+  indexed.sort((a, b) {
+    final byDrawing = firstOf[a.$2.drawing]!.compareTo(firstOf[b.$2.drawing]!);
+    if (byDrawing != 0) return byDrawing;
+    final byPlate = (a.$2.isPlate ? 0 : 1).compareTo(b.$2.isPlate ? 0 : 1);
+    return byPlate != 0 ? byPlate : a.$1.compareTo(b.$1);
+  });
+  return [for (final (_, f) in indexed) f];
+}

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
+import '../domain/background_plates.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
@@ -23,10 +26,14 @@ enum ReviewTool {
   lassoNew,
 
   /// "Tap figures": one tap per figure, then "Separate" splits figures holding two or more.
-  tapFigures;
+  tapFigures,
+
+  /// "Copy in" ("Cut more from this image"): a tapped existing figure becomes a new figure with
+  /// the same mask.
+  copyIn;
 
   /// Whether a tap (not a stroke) is the tool's input.
-  bool get takesTaps => this == select || this == tapFigures;
+  bool get takesTaps => this == select || this == tapFigures || this == copyIn;
 
   bool get isBrush => this == brushAdd || this == brushErase;
   bool get isLasso =>
@@ -45,6 +52,18 @@ enum BrushSize {
 
 enum ReviewPhase { loading, editing, busy, failed }
 
+/// What a review round does with the drawing's figures.
+enum ReviewMode {
+  /// "Edit cut-outs": the saved figures are edited (or found, if none are saved); save
+  /// replaces them.
+  edit,
+
+  /// "Cut more from this image": the saved figures are shown as references outside the
+  /// session; fresh candidates (without those matching a saved figure) are edited and save
+  /// adds them.
+  more,
+}
+
 /// What the hint line says besides the tool's own hint.
 enum ReviewNote {
   selectOne,
@@ -56,6 +75,9 @@ enum ReviewNote {
 
   /// Removed parts were kept as new figures ([ReviewController.keptParts] of them).
   keptParts,
+
+  /// "Copy in" was tapped where no existing figure is.
+  copyMissed,
 }
 
 /// The state of the review of one drawing: loading (saved figures, or segmentation), the
@@ -67,14 +89,28 @@ class ReviewController extends ChangeNotifier {
     required DrawingLibrary library,
     required Segmenter segmenter,
     required FigureCutter cutter,
+    this.mode = ReviewMode.edit,
+    BackgroundPlates? plates,
   })  : _library = library,
         _segmenter = segmenter,
-        _cutter = cutter;
+        _cutter = cutter,
+        _plates = plates;
 
   final Drawing drawing;
+  final ReviewMode mode;
   final DrawingLibrary _library;
   final Segmenter _segmenter;
   final FigureCutter _cutter;
+
+  /// Re-renders the drawing's automatic background plate after a save (ADR-0015); null: not
+  /// done (tests).
+  final BackgroundPlates? _plates;
+
+  List<ReviewFigure> _references = const [];
+
+  /// "Cut more": the drawing's saved figures, shown dimmed and numbered; never saved, deleted or
+  /// changed by this round. Empty in [ReviewMode.edit].
+  List<ReviewFigure> get references => _references;
 
   ReviewPhase _phase = ReviewPhase.loading;
   ReviewPhase get phase => _phase;
@@ -140,7 +176,12 @@ class ReviewController extends ChangeNotifier {
       final image = await _cutter.prepare(bytes);
       final saved = await _library.figures(drawing: drawing.id);
       final figures = <ReviewFigure>[];
-      if (saved.isNotEmpty) {
+      if (mode == ReviewMode.more) {
+        final references = await _savedFigures(saved, image);
+        figures.addAll(withoutExisting(
+            await _find(bytes, image, references.length), references));
+        _references = references;
+      } else if (saved.isNotEmpty) {
         var key = 0;
         for (final figure in saved) {
           // A missing mask file is rebuilt from the sprite's alpha. A figure that can't be
@@ -173,6 +214,27 @@ class ReviewController extends ChangeNotifier {
     _changed();
   }
 
+  /// The [saved] figures at the working size, with keys from 0.
+  Future<List<ReviewFigure>> _savedFigures(
+      List<Figure> saved, ReviewImage image) async {
+    final figures = <ReviewFigure>[];
+    for (final figure in saved) {
+      final png = await _library.maskBytes(figure.id) ??
+          await _library.spriteBytes(figure.id);
+      if (png == null) throw StateError('missing figure files');
+      final mask = await _cutter.readMask(png);
+      if (mask.width != figure.box.width || mask.height != figure.box.height) {
+        throw StateError('figure mask of the wrong size');
+      }
+      figures.add(reviewFigureFromSaved(figures.length, figure, mask,
+          drawingWidth: drawing.widthPx,
+          drawingHeight: drawing.heightPx,
+          width: image.width,
+          height: image.height));
+    }
+    return figures;
+  }
+
   Future<List<ReviewFigure>> _find(
       Uint8List bytes, ReviewImage image, int firstKey) async {
     final candidates = await _segmenter.segment(bytes);
@@ -200,7 +262,8 @@ class ReviewController extends ChangeNotifier {
       // Keys from the next free one on; replaceAll moves past the last one used. Figures that
       // match one already there keep its library id and role.
       final fresh = await _find(bytes, image, session.takeKey());
-      session.replaceAll(carryOver(fresh, session.figures));
+      session.replaceAll(
+          carryOver(withoutExisting(fresh, _references), session.figures));
     } on Object {
       // Keep the figures as they were.
     }
@@ -241,6 +304,14 @@ class ReviewController extends ChangeNotifier {
       _changed();
       return;
     }
+    if (_tool == ReviewTool.copyIn) {
+      final reference = referenceAt(x.floor(), y.floor());
+      _note = reference == null
+          ? ReviewNote.copyMissed
+          : _noteOf(session.copyIn(reference));
+      _changed();
+      return;
+    }
     final figure = session.figureAt(x.floor(), y.floor());
     if (figure == null) {
       session.selectOnly(null);
@@ -249,6 +320,17 @@ class ReviewController extends ChangeNotifier {
     }
     _note = null;
     _changed();
+  }
+
+  /// The smallest [references] figure covering ([x], [y]) (working pixels), if any.
+  ReviewFigure? referenceAt(int x, int y) {
+    ReviewFigure? found;
+    for (final r in _references) {
+      if (x < 0 || y < 0 || x >= r.mask.width || y >= r.mask.height) continue;
+      if (!r.mask.isSet(x, y)) continue;
+      if (found == null || r.area < found.area) found = r;
+    }
+    return found;
   }
 
   /// A finished stroke of the active tool, in working pixels. [pixelsPerScreenPoint] converts
@@ -260,7 +342,7 @@ class ReviewController extends ChangeNotifier {
     }
     final radius = _brushSize.screenRadius * pixelsPerScreenPoint;
     final miss = switch (_tool) {
-      ReviewTool.select || ReviewTool.tapFigures => null,
+      ReviewTool.select || ReviewTool.tapFigures || ReviewTool.copyIn => null,
       ReviewTool.cut => session.cut(points),
       ReviewTool.brushAdd => session.brush(points, radius, add: true),
       ReviewTool.brushErase => session.brush(points, radius, add: false),
@@ -380,8 +462,10 @@ class ReviewController extends ChangeNotifier {
         return null;
       });
 
-  /// Saves every figure to the library (sprites and masks at the drawing's size, roles).
-  /// Returns whether it worked.
+  /// Saves every figure to the library (sprites and masks at the drawing's size, roles): in
+  /// [ReviewMode.edit] they replace the drawing's figures, in [ReviewMode.more] they are added
+  /// (none: nothing is saved). Then the drawing's automatic background plate is re-rendered in
+  /// the background. Returns whether it worked.
   Future<bool> save() async {
     final session = _session, bytes = _drawingBytes;
     if (!_editing || session == null || bytes == null) return false;
@@ -409,8 +493,16 @@ class ReviewController extends ChangeNotifier {
               measured: cut.look,
             ),
       ];
-      await _library.saveFigures(drawing.id, drafts);
+      if (mode == ReviewMode.more) {
+        if (drafts.isNotEmpty) await _library.addFigures(drawing.id, drafts);
+      } else {
+        await _library.saveFigures(drawing.id, drafts);
+      }
       session.markSaved();
+      if (_plates case final plates?) {
+        // Not awaited: the plate follows in the background; a failure is left to the backfill.
+        unawaited(plates.refresh(drawing.id).then((_) {}, onError: (_) {}));
+      }
       _phase = ReviewPhase.editing;
       _changed();
       return true;
