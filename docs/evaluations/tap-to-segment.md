@@ -8,6 +8,9 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T16:00:00Z }
 
 # Tap-to-segment model on the device (re-evaluation)
 Status: written 2026-12-10 at the end of plan [segmentation-refinement](../plans/m2.5-figure-model-library-3-segmentation-refinement.md).
+Update 2026-12-11: the owner confirmed the ground truth with the actor boxes widened to the whole figures; against
+them the local pipeline reaches ideal 2/18, acceptable A 3/18 and B 7/18 (numbers below are the 2026-12-10 ones;
+current ones in `test/fixtures/drawings/real/README.md`).
 **Owner's decision (2026-12-10): yes, a spike right after the M2.5 batch and before M3** (option A below, see
 "Decision"). No model was downloaded or run: the facts below come from the candidates' public
 repositories, model cards and licence files, and the size of ONNX Runtime from the
