@@ -11,6 +11,10 @@ Status: **accepted** by the owner on 2026-12-10 with the approval of the M2.5 ba
 [figure-roles](../../plans/m2.5-figure-model-library-4-figure-roles.md)); owner request 2026-12-09, decision on where the role lives 2026-12-10
 (FIRST_DRAFT.md, "Owner feedback after the M2 batch", item 2).
 
+**Partly superseded by [ADR-0015](0015-role-free-figures-and-stage-sets.md) (2026-12-10):** its role part (the suggested
+role, `speaks`, the review's role tiles and role check, roles as figure data for the AI) moves to placed figures in
+stage sets owned by `stories`. Kept: every cut-out is a figure, the script decides who acts, the `partOf` hook.
+
 ## Context
 Until M2 every figure in `drawings` had a hard kind, `character`, `prop` or `scenery`: only characters could be cast
 and speak, characters could never be placed in a backdrop layout, and making a figure a character removed it from

@@ -1,0 +1,95 @@
+---
+type: Decision
+title: "ADR-0015: Figures are role-free library items; stage sets in stories hold roles and composition"
+description: Accepted - figures in drawings become role-free library items (sprite, mask, box, name, orientation, tags, metadata, optional plate recipe); every scanned drawing keeps an automatic background plate (a figure with its cut-outs painted out and the holes filled from the surroundings); stage sets (screens with a base, placed figures with roles and the way between screens) are owned by stories in its first drift database; rendering stays a drawings capability (FlatImages, BackgroundPlates); saved backdrops are handed over to stories idempotently; supersedes the role part of ADR-0011 and the ownership part of ADR-0013.
+tags: [adr, drawings, stories, figures, stage-sets, background-plate, migration, accepted]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-11T09:00:00Z }
+---
+
+# ADR-0015: Figures are role-free library items; stage sets in stories hold roles and composition
+Status: **accepted** by the owner on 2026-12-11 with the approval of the M2.6 batch "Library & stage sets" (plan
+[background-plates](../../plans/m2.6-library-stage-sets-1-background-plates.md) writes it; the owner's decisions of
+2026-12-10 are in FIRST_DRAFT.md, "Library and stage sets").
+
+## Context
+[ADR-0011](0011-figures-with-suggested-roles.md) made every cut-out a figure that any story may use, but kept a
+*suggested role* (actor, prop, background element) and `speaks` on the figure as data and AI input.
+[ADR-0013](0013-saved-backdrops.md) made backdrops saved items owned by `drawings`: a paper or drawing base with
+per-figure keep or remove, placed figures and a flat image. After the M2.5 batch the owner decided ten points
+(FIRST_DRAFT.md, "Library and stage sets"): a figure is a library item without a role; what a figure *does* belongs to
+the place where it is used; each extraction also keeps the drawing's background as a figure of its own (the image with
+the cut figures painted out, filled believably from the surroundings); a backdrop becomes a *stage set* that can span
+several screens and holds roles, names and descriptions for the figures placed in it; stage sets are the start of a
+story and are AI input for M3 and M4.
+
+## Options
+1. **Role-free figures in `drawings`, background plates as figures, stage sets in `stories`** (the decision below).
+2. **Keep roles on figures and let stage sets override them:** two sources of truth for one fact; the AI and the family
+   would see a role on the figure that a stage set contradicts.
+3. **Stage sets inside `drawings`:** `drawings` would own story-setup knowledge such as roles and settings, and
+   `stories` would only read it; the module that cuts figures would grow a second purpose.
+4. **A new top-level module for stage sets:** a new module and two new module dependencies for a concept that is the
+   start of a story; kept as a seam (see consequences).
+
+## Decision
+Option 1.
+
+1. **Figures are role-free** (`drawings`): a figure has its sprite, mask, box, name, orientation
+   ([ADR-0012](0012-figure-orientation.md)), tags and metadata ([ADR-0014](0014-figure-and-drawing-metadata.md)), plus
+   an optional plate recipe (item 2). No suggested role, no `speaks`; the review has no role choice. Plan
+   [role-free-figures](../../plans/m2.6-library-stage-sets-4-role-free-figures.md) drops both (schema v8) after the
+   handover (item 7) has taken them over.
+2. **A background plate is a figure:** `Figure.plate` is a `PlateRecipe?`: `AllCutOutsRemoved` (the drawing's
+   *automatic* plate; exactly one per scanned drawing, re-rendered under the same id whenever the drawing's cut-outs are
+   saved, deleted only with its drawing) or `ChosenRemoved(Set<FigureId>)` (made on request, a snapshot, deletable).
+   Its box is the whole drawing, its sprite an opaque JPEG (no mask file), its view `none`. It is painted by the
+   `ActorRemover`, which fills every hole from its surroundings (inpainting for thin holes, a patch-based exemplar fill
+   for larger ones; never an assumed paper colour). Plates are listed only where asked for
+   (`figures(withPlates: true)`). Other fills (classical, learned on-device, AI image models through `ai_access`) are
+   compared by the spike "Hole filling: research and test" (TASKS.md, Evaluations, after M4).
+3. **Stage sets are owned by `stories`:** `StageSet(id, title, setting, screens, tags, createdAt, updatedAt)`; a
+   `StageScreen` has a base (paper fill or a plate figure, shown contained and centred on paper like an image
+   backdrop), placed figures (any figure, at most 24, conventions of the script's `BackdropItem`) and, from the second
+   screen on, the *way* in from the previous screen: a direction (the screens form a path) and an optional looping
+   segment. A stage set has up to six screens (owner, 2026-12-10). The format holds directions left, right, up and down
+   and loops of up to three tiles; until the M4 script format change gives `Pan` and `Travel` up, down and several
+   tiles, only left, right and one tile are allowed (trimmed batch, owner 2026-12-10). Stored in `stories.sqlite` (the
+   module's first drift database, schema v1; the M4 story store adds its tables there) and `<documents>/stories/` (flat
+   images). The model uses `story_script` types (`FigureRef`, `Facing`, `Fill`), so `stories/domain` stays free of the
+   `drawings` barrel.
+4. **Roles exist only on placed figures:** `StageRole {fixed, movable, actor}` plus `makesSounds` (on by default for
+   actors, off for the others), and a name, a description and tags scoped to the stage set; the stage set has a title
+   and a setting description. All of it is AI input from M3/M4 (text only, through `ai_access` as before).
+5. **Flat image and live layers:** each screen has a flat 2048 × 1152 JPEG of its base plus its *fixed, silent*
+   figures. Actors, movable figures and fixed figures that make sounds are *live layers*: on stage they are cast
+   members placed by the scene's `onStage`; a fixed one gets no motion steps, so speaker cues can highlight it while it
+   stays put. This realises ADR-0013's live-layer hook for whole figures without a script change. Limits that follow
+   from the script rules: at most 6 scenes per show (Q8 changed by the owner on 2026-12-10; `ScriptLimits.maxScenes`
+   3 → 6 in plan [wide-stage-sets](../../plans/m2.6-library-stage-sets-6-wide-stage-sets.md), a limit, not a format
+   change) and 4 cast members until M4 raises the cap; a live figure's starting size is reached by a scale step within
+   0.5–2.0 (`Placement` gets a scale with the M4 script format change).
+6. **Rendering stays in `drawings`:** it needs OpenCV and the figures' sprites. `drawings` exports `FlatImages`
+   (renders a flat image from a recipe of library figure ids, fill or plate, positions and looks, with ADR-0012's
+   display rule) and `BackgroundPlates` (plates, plate previews). `stories` calls them and stores the results itself.
+   `stories → drawings` already exists: no new module dependency, the level-1 diagram only gets a new arrow label.
+7. **Handover of saved backdrops:** `drawings` exports `BackdropHandover` (pending legacy backdrops with each figure's
+   starting role; `finish(id)` deletes the legacy row, its tags and its flat image). `stories` imports them on first
+   use, idempotently and under the same ids: a paper base stays a paper fill, a drawing base becomes the drawing's
+   automatic plate with its kept figures placed at their original places, items stay items; starting roles are
+   actor → actor, prop → movable, scenery → fixed, `speaks` → `makesSounds`. The legacy tables stay declared (empty)
+   until before the beta.
+8. **Supersedes** ADR-0011's role part (suggested role, `speaks`, the review's role tiles and role check, roles as
+   figure data for the AI) and ADR-0013's ownership part (backdrops in `drawings`, flat images as drawings, drawing
+   bases with per-figure choices). Kept: every cut-out is a figure and the script decides who acts (ADR-0011), the
+   `partOf` hook, recipe plus flat image, stable item ids and the live-layer idea (ADR-0013).
+
+## Consequences
+- `stories` grows: stage sets next to stories. §11 of the architecture document names the seam: a `stage_sets` module
+  if it outgrows `stories`.
+- Two databases change in one release (`drawings.sqlite` v7 and v8, `stories.sqlite` v1), so the handover is
+  idempotent and crash-safe: a legacy backdrop is deleted only after its stage set is stored under the same id.
+- M3's AI scan writes descriptions only; the AI suggests roles when a figure is placed in a stage set.
+- Each scanned drawing costs one more JPEG (its automatic plate, about the size of the drawing) and a re-render after
+  every save of its cut-outs (seconds on a phone, in a background isolate).
+- Until plan role-free-figures, a plate is stored with the role `scenery` and `speaks = false`, so code that still
+  reads roles treats it as background.
