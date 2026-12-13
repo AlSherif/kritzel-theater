@@ -2,6 +2,7 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
@@ -38,6 +39,17 @@ void main() {
   Future<void> addScreen(WidgetTester tester, ScreenDirection toward) async {
     await h.tapKey(tester, 'stageSetAddScreen');
     await h.tapKey(tester, 'stageSetAddScreen-${toward.name}');
+  }
+
+  /// Taps base [figure] in the editor's base list. The list is lazy and keeps its scroll
+  /// offset (choosing a base scrolls it there), so it goes back to its start first.
+  Future<void> tapBase(WidgetTester tester, String figure) async {
+    final list = find.descendant(
+        of: find.byKey(const ValueKey('stageSetPlates')),
+        matching: find.byType(Scrollable));
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    await h.tapKey(tester, 'stageSetBase-$figure');
   }
 
   int screensShown() => find
@@ -137,6 +149,42 @@ void main() {
       expect([for (final f in third.figures) f.name], ['Mia', 'Tree']);
       // Three screens' flats and the plate tile's.
       expect(h.renderer.calls, 4);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final (size, label) in librarySizes) {
+    testWidgets(
+        'screens on two drawings\' plates, a plate tile, as on a device '
+        '($label)', (tester) async {
+      await h.fill(tester);
+      final (roomPlate, sheetPlate) = (await tester.runAsync(() async => (
+            await h.library.storePlate(
+                h.room.id, libraryRealJpeg, const AllCutOutsRemoved()),
+            await h.library.storePlate(
+                h.sheet.id, libraryRealJpeg, const AllCutOutsRemoved()),
+          )))!;
+      final mia = h.figures['Mia']!.id.value;
+      await open(tester, size, const StageSetEditorScreen());
+      await tapBase(tester, roomPlate.id.value);
+      await h.tapKey(tester, 'stageSetAdd-$mia');
+      await addScreen(tester, ScreenDirection.right);
+      await tapBase(tester, sheetPlate.id.value);
+      await h.tapKey(tester, 'stageSetAdd-$mia');
+      await addScreen(tester, ScreenDirection.right);
+      await tapBase(tester, roomPlate.id.value);
+      await h.tapKey(tester, 'stageSetWay-2');
+      await h.tapKey(tester, 'wayTile');
+      await h.tapKey(tester, 'wayTileFigure-${sheetPlate.id.value}');
+      await h.tapKey(tester, 'wayScreensMore');
+      await h.tapKey(tester, 'wayDone');
+      await h.tapKey(tester, 'stageSetScreen-1');
+      await h.save(tester);
+      final set = await onlySet(tester);
+      expect(
+          [for (final s in set.screens) (s.base as PlateScreenBase).plate.id],
+          [roomPlate.id.value, sheetPlate.id.value, roomPlate.id.value]);
+      expect(set.screens[2].way!.loopScreens, 2);
       expect(tester.takeException(), isNull);
     });
   }

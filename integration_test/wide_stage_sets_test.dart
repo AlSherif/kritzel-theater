@@ -79,6 +79,19 @@ void main() {
       .state<FigureReviewScreenState>(find.byType(FigureReviewScreen))
       .controller;
 
+  /// Taps base [figure] in the editor's base list. The list is lazy and keeps its scroll
+  /// offset (choosing a base scrolls it there), so it goes back to its start, where the plates
+  /// are, first.
+  Future<void> tapBase(WidgetTester tester, Figure figure) async {
+    await waitFor(tester, find.byKey(const ValueKey('stageSetPlates')));
+    final list = find.descendant(
+        of: find.byKey(const ValueKey('stageSetPlates')),
+        matching: find.byType(Scrollable));
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'stageSetBase-${figure.id.value}');
+  }
+
   /// The automatic plate of [drawing], waited for (the fill runs in the background) for up to
   /// three minutes of real time.
   Future<Figure> automaticPlate(
@@ -163,17 +176,17 @@ void main() {
       await tapKey(tester, 'newStageSet');
 
       // Screen 1: the room's plate with Mia.
-      await tapKey(tester, 'stageSetBase-${roomPlate.id.value}');
+      await tapBase(tester, roomPlate);
       await tapKey(tester, 'stageSetAdd-${traveller.id.value}');
       // Screen 2, to the right: the sheet's plate, Mia again.
       await tapKey(tester, 'stageSetAddScreen');
       await tapKey(tester, 'stageSetAddScreen-right');
-      await tapKey(tester, 'stageSetBase-${sheetPlate.id.value}');
+      await tapBase(tester, sheetPlate);
       await tapKey(tester, 'stageSetAdd-${traveller.id.value}');
       // Screen 3, to the right over the sheet's plate repeating for two screens.
       await tapKey(tester, 'stageSetAddScreen');
       await tapKey(tester, 'stageSetAddScreen-right');
-      await tapKey(tester, 'stageSetBase-${roomPlate.id.value}');
+      await tapBase(tester, roomPlate);
       await tapKey(tester, 'stageSetWay-2');
       await tapKey(tester, 'wayTile');
       await tapKey(tester, 'wayTileFigure-${sheetPlate.id.value}');
