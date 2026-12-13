@@ -49,8 +49,24 @@ void main() {
       }
       // "Open as scene" (the role-based original setup) is gone (plan default-roles).
       expect(find.byKey(const ValueKey('drawingOpenAsScene')), findsNothing);
+      // Without its callback there is no "Make a stage set".
+      expect(find.byKey(const ValueKey('drawingMakeStageSet')), findsNothing);
       await h.tapKey(tester, 'drawingTryOnStage');
       expect(tried, h.room.id);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('"Make a stage set" shows with its callback ($label)',
+        (tester) async {
+      DrawingId? made;
+      await h.fill(tester);
+      await h.pump(tester, size,
+          ImagesTab(onMakeStageSet: (_, drawing) => made = drawing));
+      await h.tapKey(tester, 'openDrawing-${h.sheet.id.value}');
+      expect(find.byKey(const ValueKey('drawingTryOnStage')), findsNothing);
+      expect(find.text('Make a stage set'), findsOneWidget);
+      await h.tapKey(tester, 'drawingMakeStageSet');
+      expect(made, h.sheet.id);
       expect(tester.takeException(), isNull);
     });
   }

@@ -19,6 +19,10 @@ import 'drawings_providers.dart';
 /// Opens a show on the stage on [drawing] (wired by the app: the stories module plays it).
 typedef TryOnStage = void Function(BuildContext context, DrawingId drawing);
 
+/// Makes a stage set from [drawing] (wired by the app: the stories module's "stage set from an
+/// image", ADR-0015).
+typedef MakeStageSet = void Function(BuildContext context, DrawingId drawing);
+
 /// How the Figures or the Stage sets tab lists its items: all in one grid, grouped by source
 /// drawing, or grouped by the family's tags. A view, not storage.
 enum LibraryView { all, byDrawing, byTag }
