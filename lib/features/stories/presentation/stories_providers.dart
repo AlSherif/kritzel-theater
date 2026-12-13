@@ -8,8 +8,10 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import '../data/backdrop_import.dart';
 import '../data/drift_stage_set_library.dart';
 import '../data/library_flat_painter.dart';
+import '../data/library_plate_store.dart';
 import '../domain/stage_set_flats.dart';
 import '../domain/stage_set_library.dart';
+import '../domain/stage_set_plates.dart';
 
 /// The family's stage sets on this device (`stories.sqlite` and `<documents>/stories/`). Tests
 /// override it (e.g. with a library on an in-memory database and a temporary folder).
@@ -33,3 +35,8 @@ final stageSetLibraryProvider = Provider<StageSetLibrary>((ref) {
 final stageSetFlatsProvider = Provider<StageSetFlats>((ref) => StageSetFlats(
     ref.watch(stageSetLibraryProvider),
     LibraryFlatPainter(ref.watch(flatImagesProvider))));
+
+/// Deletes background plates made for stage sets once nothing uses them.
+final plateTidierProvider = Provider<PlateTidier>((ref) => PlateTidier(
+    ref.watch(stageSetLibraryProvider),
+    LibraryPlateStore(ref.watch(drawingLibraryProvider))));
