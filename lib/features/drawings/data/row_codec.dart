@@ -57,7 +57,7 @@ DrawingsCompanion drawingToRow(Drawing drawing) => DrawingsCompanion.insert(
       createdAt: drawing.createdAt,
     );
 
-// The one mapping of default roles (schema v8, ADR-0015 as amended); an unknown one is rejected.
+// The one mapping of default roles (schema v8, ADR-0015 as amended).
 const _roles = {
   DefaultRole.fixed: 'fixed',
   DefaultRole.movable: 'movable',
@@ -78,11 +78,10 @@ T _decode<T>(Map<T, String> names, String stored, T fallback) => names.entries
     .firstWhere((e) => e.value == stored, orElse: () => MapEntry(fallback, ''))
     .key;
 
-/// The stored default role [stored]. Throws a [FormatException] for an unknown value.
-DefaultRole defaultRoleFromStored(String stored) => _roles.entries
-    .firstWhere((e) => e.value == stored,
-        orElse: () => throw FormatException('Unknown default role', stored))
-    .key;
+/// The stored default role [stored]; an unknown value reads as actor, like the 7 → 8
+/// migration's fallback, so one odd row never hides the whole library.
+DefaultRole defaultRoleFromStored(String stored) =>
+    _decode(_roles, stored, DefaultRole.actor);
 
 /// [role] as stored.
 String defaultRoleToStored(DefaultRole role) => _roles[role]!;

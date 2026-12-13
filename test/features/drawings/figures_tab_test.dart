@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/presentation/library_widgets.dart';
+import 'package:kritzel_theater/features/drawings/presentation/figure_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
@@ -183,6 +184,44 @@ void main() {
         await h.closeSheet(tester);
       });
     }
+
+    testWidgets(
+        'a failed default-role write shows the stored role again ($label)',
+        (tester) async {
+      await h.fill(tester);
+      final ball = h.figures['Ball']!;
+      final writes = <(DefaultRole, bool)>[];
+      await h.pump(
+          tester,
+          size,
+          SingleChildScrollView(
+            child: FigureSheet(
+              figure: ball,
+              suggestions: const [],
+              onRename: (_) async {},
+              onTags: (tags) async => tags,
+              onDefaultRole: (role, sounds) async {
+                writes.add((role, sounds));
+                throw StateError('database closed');
+              },
+            ),
+          ));
+      bool selected(String role) => tester
+          .widget<ChoiceTile>(find.byKey(ValueKey('defaultRole-$role')))
+          .selected;
+      expect(selected('movable'), isTrue);
+      await h.tapKey(tester, 'defaultRole-actor');
+      expect(writes, [(DefaultRole.actor, true)]);
+      expect(selected('movable'), isTrue, reason: 'the stored role again');
+      expect(
+          tester
+              .widget<SwitchListTile>(
+                  find.byKey(const ValueKey('figureMakesSounds')))
+              .value,
+          isFalse);
+      expect(find.text("That didn't work. Please try again."), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets(
         'figures get tags in their sheet and group by drawing and by '

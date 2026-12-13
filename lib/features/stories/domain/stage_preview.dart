@@ -5,7 +5,7 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 /// Foot line of the figures that enter in the stage preview (share of the stage height).
 const previewGround = 0.8;
 
-/// How long a figure of an original setup takes to grow or shrink to its size.
+/// How long a figure in place (a stage set's live figure) takes to grow or shrink to its size.
 const previewScaleDuration = Duration(milliseconds: 400);
 
 /// A figure in the "try on stage" show.
@@ -26,18 +26,18 @@ final class ShowFigure {
   /// The family's name for it; null = unnamed.
   final String? name;
 
-  /// Says hello (its figure is suggested to speak); otherwise it wiggles.
+  /// Says hello (it makes sounds); otherwise it wiggles.
   final bool speaks;
 
-  /// Takes part: says hello or wiggles. A prop of an original setup only stands
-  /// and bounces along.
+  /// Takes part: says hello or wiggles; otherwise it only stands and bounces along (no show
+  /// sets this since the original setup went, plan default-roles).
   final bool acts;
 
   /// Bounces along and exits at the end; a fixed figure of a stage set never moves (it only
   /// speaks, ADR-0015).
   final bool moves;
 
-  /// In place from the start (a figure of an original setup); null = it enters.
+  /// In place from the start (a stage set's live figure); null = it enters.
   final StagePoint? at;
 
   /// Size of a figure in place, relative to the base figure height (clamped to the script's
