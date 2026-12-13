@@ -923,6 +923,195 @@ i1.GeneratedColumn<String> _column_30(String aliasedName) =>
 i1.GeneratedColumn<String> _column_31(String aliasedName) =>
     i1.GeneratedColumn<String>('plate_removed_json', aliasedName, true,
         type: i1.DriftSqlType.string, $customConstraints: 'NULL');
+
+final class Schema8 extends i0.VersionedSchema {
+  Schema8({required super.database}) : super(version: 8);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    drawings,
+    figures,
+    backdrops,
+    figureTags,
+    backdropTags,
+    figureMetadata,
+    drawingMetadata,
+  ];
+  late final Shape0 drawings = Shape0(
+      source: i0.VersionedTable(
+        entityName: 'drawings',
+        withoutRowId: false,
+        isStrict: false,
+        tableConstraints: [
+          'PRIMARY KEY(id)',
+        ],
+        columns: [
+          _column_0,
+          _column_1,
+          _column_2,
+          _column_3,
+          _column_4,
+          _column_5,
+        ],
+        attachedDatabase: database,
+      ),
+      alias: null);
+  late final Shape10 figures = Shape10(
+      source: i0.VersionedTable(
+        entityName: 'figures',
+        withoutRowId: false,
+        isStrict: false,
+        tableConstraints: [
+          'PRIMARY KEY(id)',
+        ],
+        columns: [
+          _column_0,
+          _column_6,
+          _column_32,
+          _column_8,
+          _column_33,
+          _column_17,
+          _column_18,
+          _column_11,
+          _column_12,
+          _column_13,
+          _column_14,
+          _column_5,
+          _column_30,
+          _column_31,
+        ],
+        attachedDatabase: database,
+      ),
+      alias: null);
+  late final Shape4 backdrops = Shape4(
+      source: i0.VersionedTable(
+        entityName: 'backdrops',
+        withoutRowId: false,
+        isStrict: false,
+        tableConstraints: [
+          'PRIMARY KEY(id)',
+        ],
+        columns: [
+          _column_0,
+          _column_8,
+          _column_19,
+          _column_16,
+          _column_20,
+          _column_21,
+          _column_5,
+          _column_22,
+        ],
+        attachedDatabase: database,
+      ),
+      alias: null);
+  late final Shape5 figureTags = Shape5(
+      source: i0.VersionedTable(
+        entityName: 'figure_tags',
+        withoutRowId: false,
+        isStrict: false,
+        tableConstraints: [
+          'PRIMARY KEY(figure_id, tag)',
+        ],
+        columns: [
+          _column_23,
+          _column_24,
+        ],
+        attachedDatabase: database,
+      ),
+      alias: null);
+  late final Shape6 backdropTags = Shape6(
+      source: i0.VersionedTable(
+        entityName: 'backdrop_tags',
+        withoutRowId: false,
+        isStrict: false,
+        tableConstraints: [
+          'PRIMARY KEY(backdrop_id, tag)',
+        ],
+        columns: [
+          _column_25,
+          _column_24,
+        ],
+        attachedDatabase: database,
+      ),
+      alias: null);
+  late final Shape7 figureMetadata = Shape7(
+      source: i0.VersionedTable(
+        entityName: 'figure_metadata',
+        withoutRowId: false,
+        isStrict: false,
+        tableConstraints: [
+          'PRIMARY KEY(figure_id)',
+        ],
+        columns: [
+          _column_23,
+          _column_26,
+          _column_27,
+          _column_28,
+          _column_29,
+          _column_22,
+        ],
+        attachedDatabase: database,
+      ),
+      alias: null);
+  late final Shape8 drawingMetadata = Shape8(
+      source: i0.VersionedTable(
+        entityName: 'drawing_metadata',
+        withoutRowId: false,
+        isStrict: false,
+        tableConstraints: [
+          'PRIMARY KEY(drawing_id)',
+        ],
+        columns: [
+          _column_6,
+          _column_26,
+          _column_27,
+          _column_28,
+          _column_29,
+          _column_22,
+        ],
+        attachedDatabase: database,
+      ),
+      alias: null);
+}
+
+class Shape10 extends i0.VersionedTable {
+  Shape10({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get drawingId =>
+      columnsByName['drawing_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get defaultRole =>
+      columnsByName['default_role']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get name =>
+      columnsByName['name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get makesSounds =>
+      columnsByName['makes_sounds']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get view =>
+      columnsByName['view']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get headingDeg =>
+      columnsByName['heading_deg']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get boxX =>
+      columnsByName['box_x']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get boxY =>
+      columnsByName['box_y']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get boxW =>
+      columnsByName['box_w']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get boxH =>
+      columnsByName['box_h']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get createdAt =>
+      columnsByName['created_at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get plate =>
+      columnsByName['plate']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get plateRemovedJson =>
+      columnsByName['plate_removed_json']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_32(String aliasedName) =>
+    i1.GeneratedColumn<String>('default_role', aliasedName, false,
+        type: i1.DriftSqlType.string, $customConstraints: 'NOT NULL');
+i1.GeneratedColumn<int> _column_33(String aliasedName) =>
+    i1.GeneratedColumn<int>('makes_sounds', aliasedName, false,
+        type: i1.DriftSqlType.int,
+        $customConstraints: 'NOT NULL CHECK (makes_sounds IN (0, 1))');
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
@@ -930,6 +1119,7 @@ i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
   required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
   required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
+  required Future<void> Function(i1.Migrator m, Schema8 schema) from7To8,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -963,6 +1153,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from6To7(migrator, schema);
         return 7;
+      case 7:
+        final schema = Schema8(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from7To8(migrator, schema);
+        return 8;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -976,6 +1171,7 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
   required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
   required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
+  required Future<void> Function(i1.Migrator m, Schema8 schema) from7To8,
 }) =>
     i0.VersionedSchema.stepByStepHelper(
         step: migrationSteps(
@@ -985,4 +1181,5 @@ i1.OnUpgrade stepByStep({
       from4To5: from4To5,
       from5To6: from5To6,
       from6To7: from6To7,
+      from7To8: from7To8,
     ));

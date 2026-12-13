@@ -12,6 +12,7 @@ import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/data/row_codec.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'legacy_rows.dart';
 
 // Background plates in the library (ADR-0015, schema v7).
 
@@ -36,6 +37,7 @@ final _look = MeasuredLook(
 void main() {
   late Directory temp;
   late Directory root;
+  late DrawingsDatabase db;
   late DriftDrawingLibrary library;
   var measuredPlates = 0;
 
@@ -45,8 +47,9 @@ void main() {
     temp = await Directory.systemTemp.createTemp('plates_test');
     root = Directory('${temp.path}/drawings');
     measuredPlates = 0;
+    db = DrawingsDatabase(NativeDatabase.memory());
     library = DriftDrawingLibrary(
-      DrawingsDatabase(NativeDatabase.memory()),
+      db,
       DrawingFiles(() async => root),
       inspect: _inspect,
       measurePlate: (request) async {
@@ -69,7 +72,7 @@ void main() {
         spritePng: Uint8List.fromList([sprite, sprite]),
         maskPng: Uint8List.fromList([sprite, 0]),
         box: PixelBox(x: 10, y: 20, width: 30, height: 40),
-        role: SuggestedRole.actor,
+        defaultRole: DefaultRole.actor,
       );
 
   test('a plate is stored as an opaque JPEG figure of the whole drawing',
@@ -81,8 +84,8 @@ void main() {
     expect(plate.plate, const AllCutOutsRemoved());
     expect(plate.isAutomaticPlate, isTrue);
     expect(plate.box, PixelBox(x: 0, y: 0, width: 400, height: 300));
-    expect(plate.role, SuggestedRole.scenery);
-    expect(plate.speaks, isFalse);
+    expect(plate.defaultRole, DefaultRole.fixed);
+    expect(plate.makesSounds, isFalse);
     expect(plate.orientation, FigureOrientation.none);
     expect(plate.name, isNull);
     expect(await library.spriteBytes(plate.id), _jpeg([2]));
@@ -146,14 +149,13 @@ void main() {
 
   test('a plate needs a scanned drawing and a JPEG of its size', () async {
     final drawing = await library.addDrawing(_jpeg([1]));
-    final derived =
-        await library.addDrawing(_jpeg([1]), origin: WithoutActors(drawing.id));
+    final derived = await insertActorFree(db, drawing.id);
     await expectLater(
         library.storePlate(
             const DrawingId('nope'), _jpeg([2]), const AllCutOutsRemoved()),
         throwsArgumentError);
     await expectLater(
-        library.storePlate(derived.id, _jpeg([2]), const AllCutOutsRemoved()),
+        library.storePlate(derived, _jpeg([2]), const AllCutOutsRemoved()),
         throwsArgumentError);
     await expectLater(
         library.storePlate(drawing.id, _jpeg([9]), const AllCutOutsRemoved()),
@@ -218,8 +220,6 @@ void main() {
     await library.setFigureTags(first.id, ['fox']);
     await library.storeMeasurements(drawing.id,
         figures: {first.id: (look: _look, box: first.box)});
-    final actorFree =
-        await library.addDrawing(_jpeg([3]), origin: WithoutActors(drawing.id));
 
     final added = await library.addFigures(drawing.id, [
       draft(sprite: 2),
@@ -227,7 +227,7 @@ void main() {
         spritePng: Uint8List.fromList([3]),
         maskPng: Uint8List.fromList([3]),
         box: PixelBox(x: 0, y: 0, width: 10, height: 10),
-        role: SuggestedRole.prop,
+        defaultRole: DefaultRole.movable,
         measured: _look,
       ),
     ]);
@@ -239,8 +239,6 @@ void main() {
     expect((await library.figureMetadata(added[1].id))!.measured, _look);
     expect(await library.figureMetadata(added[0].id), isNull);
     expect(await library.spriteBytes(added[0].id), [2, 2]);
-    expect(await library.drawing(actorFree.id), isNull,
-        reason: 'the actor-free version is out of date');
 
     await expectLater(library.addFigures(drawing.id, [draft(id: first.id)]),
         throwsArgumentError);
@@ -253,7 +251,8 @@ void main() {
     final drawing = await library.addDrawing(_jpeg([1]));
     final plate = await library.storePlate(
         drawing.id, _jpeg([2]), const AllCutOutsRemoved());
-    await expectLater(library.updateFigure(plate.id, role: SuggestedRole.actor),
+    await expectLater(
+        library.updateFigure(plate.id, defaultRole: DefaultRole.actor),
         throwsArgumentError);
     await expectLater(
         library.updateFigure(plate.id,
@@ -261,7 +260,7 @@ void main() {
         throwsArgumentError);
     expect(
         (await library.updateFigure(plate.id, name: 'Meadow')).name, 'Meadow');
-    expect((await library.figure(plate.id))!.role, SuggestedRole.scenery);
+    expect((await library.figure(plate.id))!.defaultRole, DefaultRole.fixed);
   });
 
   test('the automatic plate is not deleted alone; a chosen one is', () async {

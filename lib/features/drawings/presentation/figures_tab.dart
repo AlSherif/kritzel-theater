@@ -157,7 +157,10 @@ class FiguresTab extends ConsumerWidget {
             Row(
               children: [
                 const SizedBox(width: 8),
-                Icon(figure.isPlate ? Icons.wallpaper : roleIcon(figure.role),
+                Icon(
+                    figure.isPlate
+                        ? Icons.wallpaper
+                        : roleIcon(figure.defaultRole),
                     size: 24),
                 const SizedBox(width: 6),
                 Expanded(
@@ -165,7 +168,7 @@ class FiguresTab extends ConsumerWidget {
                       figure.name ??
                           (figure.isPlate
                               ? l10n.figureBackgroundBadge
-                              : roleLabel(l10n, figure.role)),
+                              : roleLabel(l10n, figure.defaultRole)),
                       overflow: TextOverflow.ellipsis),
                 ),
                 // The automatic plate goes only with its drawing.
@@ -230,6 +233,14 @@ class FiguresTab extends ConsumerWidget {
             },
             onTags: (tags) async =>
                 (await library.setFigureTags(figure.id, tags)).tags,
+            onDefaultRole: (role, makesSounds) async {
+              try {
+                await library.updateFigure(figure.id,
+                    defaultRole: role, makesSounds: makesSounds);
+              } on ArgumentError {
+                // Deleted meanwhile: nothing to change.
+              }
+            },
             metadata: metadata,
           ),
         ),

@@ -35,11 +35,11 @@ abstract final class PresortRules {
   static const propArea = 0.02;
 }
 
-/// The offline guess of a figure's role from its size and position in a [drawingWidth] ×
-/// [drawingHeight] drawing (any scale): big, wide or ground-like → background element, small →
-/// prop, else actor. Marked "guessed" until the family touches it; AI suggestions replace it
-/// in M3.
-SuggestedRole suggestRole({
+/// The offline pre-sort of a new figure's default role from its size and position in a
+/// [drawingWidth] × [drawingHeight] drawing (any scale): big, wide or ground-like (a background
+/// element) → fixed, small (a prop) → movable, else actor. Set silently; the family changes it
+/// in the figure sheet, the AI scan replaces it in M3.
+DefaultRole presortDefaultRole({
   required PixelBox box,
   required int area,
   required int drawingWidth,
@@ -50,45 +50,42 @@ SuggestedRole suggestRole({
   if (box.height > drawingHeight * PresortRules.sceneryHeight ||
       box.width > drawingWidth * PresortRules.sceneryWidth ||
       (touchesBottom && box.width >= drawingWidth * PresortRules.groundWidth)) {
-    return SuggestedRole.scenery;
+    return DefaultRole.fixed;
   }
   if (area < drawingWidth * drawingHeight * PresortRules.propArea) {
-    return SuggestedRole.prop;
+    return DefaultRole.movable;
   }
-  return SuggestedRole.actor;
+  return DefaultRole.actor;
 }
 
-/// One figure in the review: its mask over the whole drawing at working resolution and its
-/// role. Immutable; every edit makes a new one.
+/// One figure in the review: its mask over the whole drawing at working resolution, its name,
+/// orientation and default role (not edited in the review). Immutable; every edit makes a new
+/// one.
 final class ReviewFigure {
+  /// [makesSounds] defaults to [defaultMakesSounds].
   ReviewFigure({
     required this.key,
     this.savedId,
     required this.mask,
-    required this.role,
-    this.roleGuessed = false,
-    this.speaksChoice = true,
+    required this.defaultRole,
+    bool? makesSounds,
     this.name = '',
     this.orientation = FigureOrientation.sideRight,
     this.fromSplit = false,
-  });
+  }) : makesSounds = makesSounds ?? defaultMakesSounds(defaultRole);
 
-  /// A new figure with the pre-sorted role ([suggestRole], marked guessed: [roleGuessed]).
+  /// A new figure with the pre-sorted default role ([presortDefaultRole]).
   factory ReviewFigure.suggested(int key, Mask mask, {bool fromSplit = false}) {
     final box = mask.bounds;
     final role = box == null
-        ? SuggestedRole.actor
-        : suggestRole(
+        ? DefaultRole.actor
+        : presortDefaultRole(
             box: box,
             area: mask.area,
             drawingWidth: mask.width,
             drawingHeight: mask.height);
     return ReviewFigure(
-        key: key,
-        mask: mask,
-        role: role,
-        roleGuessed: true,
-        fromSplit: fromSplit);
+        key: key, mask: mask, defaultRole: role, fromSplit: fromSplit);
   }
 
   /// Unique within a review session (masks change, the key stays).
@@ -102,15 +99,11 @@ final class ReviewFigure {
   /// [mask]'s area, computed once (taps and sorting use it often).
   late final int area = mask.area;
 
-  /// The suggested role; a story may still use the figure differently (ADR-0011).
-  final SuggestedRole role;
+  /// The role it starts with when placed in a stage set ([Figure.defaultRole]).
+  final DefaultRole defaultRole;
 
-  /// Whether [role] is still the offline guess (the family hasn't chosen yet): marked
-  /// "guessed" in the review and listed in the role check before saving.
-  final bool roleGuessed;
-
-  /// The family's choice whether it speaks; it only counts for actors ([speaks]).
-  final bool speaksChoice;
+  /// Whether it starts making sounds when placed ([Figure.makesSounds]).
+  final bool makesSounds;
 
   /// As typed; normalized ([normalizeName]) on save.
   final String name;
@@ -121,14 +114,8 @@ final class ReviewFigure {
   /// Whether it came from an automatic split and wasn't edited since ("check the cut").
   final bool fromSplit;
 
-  /// Whether it is suggested to speak, by the domain rule (actors only).
-  bool get speaks => normalizeSpeaks(role, speaksChoice);
-
   ReviewFigure copyWith({
     Mask? mask,
-    SuggestedRole? role,
-    bool? roleGuessed,
-    bool? speaksChoice,
     String? name,
     FigureOrientation? orientation,
     bool? fromSplit,
@@ -137,9 +124,8 @@ final class ReviewFigure {
         key: key,
         savedId: savedId,
         mask: mask ?? this.mask,
-        role: role ?? this.role,
-        roleGuessed: roleGuessed ?? this.roleGuessed,
-        speaksChoice: speaksChoice ?? this.speaksChoice,
+        defaultRole: defaultRole,
+        makesSounds: makesSounds,
         name: name ?? this.name,
         orientation: orientation ?? this.orientation,
         fromSplit: fromSplit ?? this.fromSplit,
@@ -201,7 +187,7 @@ enum ReviewMiss {
 }
 
 /// The review of one drawing's figures: the editing rules (merge, cut, brush, lasso, delete,
-/// roles) with undo and redo. Pure Dart; the screen's controller adds loading, GrabCut and save.
+/// names, orientation) with undo and redo. Pure Dart; the screen's controller adds loading, GrabCut and save.
 ///
 /// The selection is not part of the history; after an undo it keeps only figures that exist.
 final class ReviewSession {
@@ -265,10 +251,6 @@ final class ReviewSession {
     return null;
   }
 
-  /// Whether some figure's role is still only the offline guess ([ReviewFigure.roleGuessed]):
-  /// saving first shows the role check.
-  bool get hasGuessedRoles => figures.any((f) => f.roleGuessed);
-
   /// The single selected figure, or null if none or several are selected.
   ReviewFigure? get selectedFigure =>
       _selected.length == 1 ? figure(_selected.single) : null;
@@ -314,8 +296,8 @@ final class ReviewSession {
     };
   }
 
-  /// Merges the selected figures (two or more) into one: the largest keeps its role and
-  /// library id; the others are gone.
+  /// Merges the selected figures (two or more) into one: the largest keeps its default role,
+  /// name and library id; the others are gone.
   ReviewMiss? merge() {
     if (_selected.length < 2) return ReviewMiss.selectTwo;
     final chosen = [
@@ -339,8 +321,8 @@ final class ReviewSession {
   }
 
   /// Cuts a figure along [line] ([MaskOps.cutAlong]): the selected one, or with no single
-  /// selection the one the line covers most. The largest part keeps the figure's role and
-  /// library id; the others are new figures with the same role. Selects the parts.
+  /// selection the one the line covers most. The largest part keeps the figure's default role
+  /// and library id; the others are new figures with the same default role. Selects the parts.
   ReviewMiss? cut(List<MaskPoint> line) {
     final target = selectedFigure ?? _figureUnder(line);
     if (target == null) return ReviewMiss.cutMissed;
@@ -398,8 +380,8 @@ final class ReviewSession {
   }
 
   /// Replaces each figure in [parts] (by key) with its parts (from `FigureCutter.separate`),
-  /// like a cut: the largest part keeps the figure's role and library id, the others are new
-  /// figures with the same role. One undo step; selects the parts. [ReviewMiss.seedsMissed] if
+  /// like a cut: the largest part keeps the figure's default role and library id, the others
+  /// are new figures with the same default role. One undo step; selects the parts. [ReviewMiss.seedsMissed] if
   /// no figure is divided.
   ReviewMiss? separate(Map<int, List<Mask>> parts) {
     final divided = {
@@ -424,9 +406,8 @@ final class ReviewSession {
         final f = ReviewFigure(
           key: _nextKey++,
           mask: part,
-          role: target.role,
-          roleGuessed: target.roleGuessed,
-          speaksChoice: target.speaksChoice,
+          defaultRole: target.defaultRole,
+          makesSounds: target.makesSounds,
           orientation: target.orientation,
         );
         added.add(f);
@@ -518,7 +499,7 @@ final class ReviewSession {
     return null;
   }
 
-  /// "Copy in" ("Cut more from this image"): a new figure with the mask, role, name and
+  /// "Copy in" ("Cut more from this image"): a new figure with the mask, default role, name and
   /// orientation of [reference] (an existing figure shown outside the session), not linked to
   /// it ([ReviewFigure.savedId] is null), so it can be merged with other parts; selected. The
   /// reference itself is never changed.
@@ -527,8 +508,8 @@ final class ReviewSession {
     final added = ReviewFigure(
       key: _nextKey++,
       mask: reference.mask,
-      role: reference.role,
-      speaksChoice: reference.speaksChoice,
+      defaultRole: reference.defaultRole,
+      makesSounds: reference.makesSounds,
       name: reference.name,
       orientation: reference.orientation,
     );
@@ -581,16 +562,18 @@ final class ReviewSession {
   /// The next free figure key (for figures made outside the session).
   int takeKey() => _nextKey++;
 
-  // Roles.
+  // Orientation and name.
 
-  void setRole(int key, SuggestedRole role) =>
-      _role(key, (f) => f.copyWith(role: role, roleGuessed: false));
-
-  void setSpeaks(int key, bool speaks) =>
-      _role(key, (f) => f.copyWith(speaksChoice: speaks, roleGuessed: false));
-
-  void setOrientation(int key, FigureOrientation orientation) =>
-      _role(key, (f) => f.copyWith(orientation: orientation));
+  void setOrientation(int key, FigureOrientation orientation) {
+    final target = figure(key);
+    if (target == null || target.orientation == orientation) {
+      return; // nothing changed: no undo step, still clean
+    }
+    _commit([
+      for (final f in figures)
+        f.key == key ? f.copyWith(orientation: orientation) : f,
+    ]);
+  }
 
   /// Sets the name as typed; consecutive edits of one figure's name are one undo step.
   void setName(int key, String name) {
@@ -605,21 +588,6 @@ final class ReviewSession {
       _commit(updated);
     }
     _namingKey = key;
-  }
-
-  void _role(int key, ReviewFigure Function(ReviewFigure) change) {
-    final target = figure(key);
-    if (target == null) return;
-    final changed = change(target);
-    if (changed.role == target.role &&
-        changed.roleGuessed == target.roleGuessed &&
-        changed.speaksChoice == target.speaksChoice &&
-        changed.orientation == target.orientation) {
-      return; // nothing changed: no undo step, still clean
-    }
-    _commit([
-      for (final f in figures) f.key == key ? changed : f,
-    ]);
   }
 
   void undo() {
@@ -643,9 +611,9 @@ List<ReviewFigure> _largestFirst(List<ReviewFigure> figures) =>
 /// Two masks count as the same figure from this overlap (intersection over union) on.
 const sameFigureOverlap = 0.5;
 
-/// [fresh] figures (e.g. found again) with the library id and role of the [previous] figure
-/// each one matches (overlap ≥ [sameFigureOverlap], best matches first, each used once), so
-/// finding figures again doesn't lose saved figures or chosen roles. Unmatched fresh figures
+/// [fresh] figures (e.g. found again) with the library id, default role, name and orientation
+/// of the [previous] figure each one matches (overlap ≥ [sameFigureOverlap], best matches first,
+/// each used once), so finding figures again doesn't lose saved figures or their data. Unmatched fresh figures
 /// stay as they are.
 List<ReviewFigure> carryOver(
     List<ReviewFigure> fresh, List<ReviewFigure> previous) {
@@ -673,9 +641,8 @@ List<ReviewFigure> carryOver(
           key: fresh[i].key,
           savedId: old.savedId,
           mask: fresh[i].mask,
-          role: old.role,
-          roleGuessed: old.roleGuessed,
-          speaksChoice: old.speaksChoice,
+          defaultRole: old.defaultRole,
+          makesSounds: old.makesSounds,
           name: old.name,
           orientation: old.orientation,
           fromSplit: fresh[i].fromSplit,
@@ -727,7 +694,7 @@ List<ReviewFigure> figuresFromCandidates(
 }
 
 /// A saved [figure] (its box-sized [boxMask] in a [drawingWidth] × [drawingHeight] drawing) as
-/// a review figure at the working size [width] × [height], with its stored role.
+/// a review figure at the working size [width] × [height], with its stored default role.
 ReviewFigure reviewFigureFromSaved(
   int key,
   Figure figure,
@@ -745,8 +712,8 @@ ReviewFigure reviewFigureFromSaved(
           sourceHeight: drawingHeight,
           width: width,
           height: height),
-      role: figure.role,
-      speaksChoice: figure.role == SuggestedRole.actor ? figure.speaks : true,
+      defaultRole: figure.defaultRole,
+      makesSounds: figure.makesSounds,
       name: figure.name ?? '',
       orientation: figure.orientation,
     );

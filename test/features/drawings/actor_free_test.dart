@@ -1,17 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
-import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/data/drawing_images.dart';
-import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
-import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/data/opencv_actor_remover.dart';
 import 'package:kritzel_theater/features/drawings/domain/actor_free.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
@@ -178,128 +172,6 @@ void main() {
           () => actorMask(
               sheet.width, sheet.height, [(box: wrong, maskPng: maskPng)]),
           throwsArgumentError);
-    });
-  });
-
-  group('ActorFreeBackdrops', () {
-    late Directory temp;
-    late DriftDrawingLibrary library;
-    late CountingRemover remover;
-    late ActorFreeBackdrops backdrops;
-    var tick = 0;
-
-    setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
-
-    setUp(() async {
-      temp = await Directory.systemTemp.createTemp('actor_free_test');
-      library = DriftDrawingLibrary(
-        DrawingsDatabase(NativeDatabase.memory()),
-        DrawingFiles(() async => Directory('${temp.path}/drawings')),
-        inspect: fakeInspect,
-        clock: () => DateTime.utc(2026, 12, 9).add(Duration(seconds: tick++)),
-      );
-      remover = CountingRemover();
-      backdrops = ActorFreeBackdrops(library, remover);
-    });
-
-    tearDown(() async {
-      await library.close();
-      await temp.delete(recursive: true);
-    });
-
-    FigureDraft draft(SuggestedRole role, {FigureId? id, int x = 10}) =>
-        FigureDraft(
-          id: id,
-          spritePng: Uint8List.fromList([1]),
-          maskPng: Uint8List.fromList([x]),
-          box: PixelBox(x: x, y: 10, width: 20, height: 30),
-          role: role,
-        );
-
-    Future<Drawing> scanned() =>
-        library.addDrawing(Uint8List.fromList([0xFF, 0xD8, 0xFF, 0]));
-
-    test('is null without characters or props, and for unknown drawings',
-        () async {
-      final drawing = await scanned();
-      await library.saveFigures(drawing.id, [draft(SuggestedRole.scenery)]);
-      expect(await backdrops.forDrawing(drawing.id), isNull);
-      expect(await backdrops.forDrawing(const DrawingId('nope')), isNull);
-      expect(remover.calls, 0);
-    });
-
-    test('paints out characters and props, made once and then reused',
-        () async {
-      final drawing = await scanned();
-      await library.saveFigures(drawing.id, [
-        draft(SuggestedRole.actor, x: 10),
-        draft(SuggestedRole.prop, x: 40),
-        draft(SuggestedRole.scenery, x: 70),
-      ]);
-      final results = await Future.wait(
-          [backdrops.forDrawing(drawing.id), backdrops.forDrawing(drawing.id)]);
-      expect(remover.calls, 1);
-      expect(results[0]!.id, results[1]!.id);
-      expect(results[0]!.origin, WithoutActors(drawing.id));
-      expect([for (final a in remover.last) a.box.x], [10, 40]);
-      expect((await backdrops.forDrawing(drawing.id))!.id, results[0]!.id);
-      expect(remover.calls, 1);
-      expect((await backdrops.existing(drawing.id))!.id, results[0]!.id);
-      // An actor-free drawing has no actor-free version of its own.
-      expect(await backdrops.forDrawing(results[0]!.id), isNull);
-    });
-
-    test('is made anew after the figures were saved again', () async {
-      final drawing = await scanned();
-      final [actor] =
-          await library.saveFigures(drawing.id, [draft(SuggestedRole.actor)]);
-      final first = await backdrops.forDrawing(drawing.id);
-      await library.saveFigures(
-          drawing.id, [draft(SuggestedRole.actor, id: actor.id, x: 12)]);
-      expect(await library.drawing(first!.id), isNull);
-      expect(await backdrops.existing(drawing.id), isNull);
-      final second = await backdrops.forDrawing(drawing.id);
-      expect(second!.id, isNot(first.id));
-      expect(remover.calls, 2);
-      expect(remover.last.single.box.x, 12);
-    });
-
-    test('is made anew when a figure becomes or stops being an actor',
-        () async {
-      final drawing = await scanned();
-      final [actor, tree] = await library.saveFigures(drawing.id,
-          [draft(SuggestedRole.actor), draft(SuggestedRole.scenery, x: 50)]);
-      final first = await backdrops.forDrawing(drawing.id);
-      await library.updateFigure(actor.id, name: 'Lotte');
-      expect((await backdrops.existing(drawing.id))!.id, first!.id);
-      await library.updateFigure(actor.id, role: SuggestedRole.prop);
-      expect((await backdrops.existing(drawing.id))!.id, first.id,
-          reason: 'a prop is still an actor');
-      await library.updateFigure(tree.id, role: SuggestedRole.actor);
-      expect(await backdrops.existing(drawing.id), isNull);
-      await backdrops.forDrawing(drawing.id);
-      expect(remover.last, hasLength(2));
-    });
-
-    test('is made again when the figures change while it is being made',
-        () async {
-      final drawing = await scanned();
-      final [actor] =
-          await library.saveFigures(drawing.id, [draft(SuggestedRole.actor)]);
-      remover.during = () => library.saveFigures(
-          drawing.id, [draft(SuggestedRole.actor, id: actor.id, x: 15)]);
-      final made = await backdrops.forDrawing(drawing.id);
-      expect(remover.calls, 2);
-      expect(remover.last.single.box.x, 15);
-      expect((await backdrops.existing(drawing.id))!.id, made!.id);
-    });
-
-    test('goes with its source', () async {
-      final drawing = await scanned();
-      await library.saveFigures(drawing.id, [draft(SuggestedRole.actor)]);
-      final derived = await backdrops.forDrawing(drawing.id);
-      await library.deleteDrawing(drawing.id);
-      expect(await library.drawing(derived!.id), isNull);
     });
   });
 }

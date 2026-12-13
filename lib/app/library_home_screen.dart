@@ -42,13 +42,9 @@ class LibraryHomeScreen extends ConsumerStatefulWidget {
   ConsumerState<LibraryHomeScreen> createState() => _LibraryHomeScreenState();
 }
 
-void _tryOnStage(BuildContext context, DrawingId drawing,
-        {bool originalSetup = false}) =>
+void _tryOnStage(BuildContext context, DrawingId drawing) =>
     Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => TryOnStageScreen(
-            choice: originalSetup
-                ? OriginalSetupShow(drawing)
-                : ImageShow(drawing))));
+        builder: (_) => TryOnStageScreen(choice: ImageShow(drawing))));
 
 void _tryStageSet(BuildContext context, StageSetId stageSet) =>
     Navigator.of(context).push(MaterialPageRoute<void>(

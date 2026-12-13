@@ -10,7 +10,6 @@
 /// docs/modules/drawings.md.
 library;
 
-export 'domain/actor_free.dart' show ActorFreeBackdrops;
 export 'domain/backdrop_handover.dart'
     show
         BackdropHandover,
@@ -18,8 +17,7 @@ export 'domain/backdrop_handover.dart'
         LegacyBase,
         LegacyDrawing,
         LegacyFigure,
-        LegacyPaper,
-        StartingRole;
+        LegacyPaper;
 export 'domain/background_plates.dart'
     show AllCutOutsRemoved, BackgroundPlates, ChosenRemoved, PlateRecipe;
 export 'domain/drawing.dart'
@@ -28,13 +26,13 @@ export 'domain/drawing_library.dart' show DrawingLibrary;
 export 'domain/flat_images.dart' show FlatImageItem, FlatImages;
 export 'domain/figure.dart'
     show
+        DefaultRole,
         Figure,
         FigureDraft,
         FigureLimits,
         PixelBox,
-        SuggestedRole,
-        normalizeName,
-        normalizeSpeaks;
+        defaultMakesSounds,
+        normalizeName;
 export 'domain/figure_orientation.dart'
     show DisplayPose, FigureOrientation, FigureView, StageFacing, displayPose;
 export 'domain/ids.dart'
@@ -49,7 +47,7 @@ export 'domain/metadata.dart'
         MeasuredDrawing,
         MeasuredLook;
 export 'domain/stage_layout.dart'
-    show SetupFigure, StageFrame, originalPlace, originalSetup;
+    show SetupFigure, StageFrame, originalPlace, originalPlaces;
 export 'domain/scenery_layout.dart'
     show
         GradientLayoutFill,
@@ -66,7 +64,6 @@ export 'domain/tags.dart'
     show LibrarySection, TagCount, TagLimits, groupByDrawing, groupByTag;
 export 'presentation/drawings_providers.dart'
     show
-        actorFreeBackdropsProvider,
         backdropHandoverProvider,
         backgroundPlatesProvider,
         drawingLibraryProvider,

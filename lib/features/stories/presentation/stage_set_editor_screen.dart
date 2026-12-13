@@ -42,19 +42,19 @@ enum PaperPreset {
       };
 }
 
-/// The starting role of a library [figure] placed in a stage set: its default role (today its
-/// suggested role: actor → actor, prop → movable, scenery → fixed) and whether it makes sounds
-/// (its `speaks`); a background plate is fixed and silent (ADR-0015 and its amendment).
+/// The role a library [figure] starts with when placed in a stage set: its default role (one to
+/// one) and whether it makes sounds; a background plate is fixed and silent (ADR-0015 as amended
+/// 2026-12-11).
 ({StageRole role, bool makesSounds}) startingRole(Figure figure) =>
     figure.plate != null
         ? (role: StageRole.fixed, makesSounds: false)
         : (
-            role: switch (figure.role) {
-              SuggestedRole.actor => StageRole.actor,
-              SuggestedRole.prop => StageRole.movable,
-              SuggestedRole.scenery => StageRole.fixed,
+            role: switch (figure.defaultRole) {
+              DefaultRole.actor => StageRole.actor,
+              DefaultRole.movable => StageRole.movable,
+              DefaultRole.fixed => StageRole.fixed,
             },
-            makesSounds: figure.speaks,
+            makesSounds: figure.makesSounds,
           );
 
 /// The stage set editor (ADR-0015): one screen with a base (a paper fill or a background

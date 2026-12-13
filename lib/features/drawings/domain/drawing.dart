@@ -38,8 +38,9 @@ final class Scanned extends DrawingOrigin {
   int get hashCode => (Scanned).hashCode;
 }
 
-/// The [source] drawing with its actors painted out (an actor-free backdrop). Deleting the
-/// source deletes it too.
+/// An M2.5 actor-free backdrop: the [source] drawing with its actors painted out. No longer
+/// made (background plates replaced it, ADR-0015); the library deletes the remaining ones when it
+/// is first used (plan default-roles). Deleting the source deletes it too.
 final class WithoutActors extends DrawingOrigin {
   const WithoutActors(this.source);
 

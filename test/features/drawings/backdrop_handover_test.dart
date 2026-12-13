@@ -36,14 +36,14 @@ void main() {
     await temp.delete(recursive: true);
   });
 
-  FigureDraft draft(SuggestedRole role, {String? name, bool? speaks}) =>
+  FigureDraft draft(DefaultRole role, {String? name, bool? speaks}) =>
       FigureDraft(
         spritePng: Uint8List.fromList([1]),
         maskPng: Uint8List.fromList([1]),
         box: PixelBox(x: 700, y: 300, width: 200, height: 315),
-        role: role,
+        defaultRole: role,
         name: name,
-        speaks: speaks,
+        makesSounds: speaks,
         orientation: FigureOrientation.sideLeft,
       );
 
@@ -77,15 +77,15 @@ void main() {
     }
   }
 
-  test('pending lists paper and drawing backdrops with starting roles',
+  test('pending lists paper and drawing backdrops with default roles',
       () async {
     final drawing =
         await library.addDrawing(Uint8List.fromList([0xFF, 0xD8, 0xFF, 1]));
     final [knight, ball, tree, house] = await library.saveFigures(drawing.id, [
-      draft(SuggestedRole.actor, name: 'Knight'),
-      draft(SuggestedRole.prop, name: 'Ball'),
-      draft(SuggestedRole.scenery, name: 'Tree'),
-      draft(SuggestedRole.scenery, name: 'House'),
+      draft(DefaultRole.actor, name: 'Knight'),
+      draft(DefaultRole.movable, name: 'Ball'),
+      draft(DefaultRole.fixed, name: 'Tree'),
+      draft(DefaultRole.fixed, name: 'House'),
     ]);
     // The paper backdrop first (older), with an item whose figure is gone.
     await insertBackdrop('paper',
@@ -137,16 +137,16 @@ void main() {
     final [item] = paper.items;
     expect((item.id!.value, item.figure, item.x, item.scale, item.facing),
         ('i1', knight.id, 0.3, 1.5, StageFacing.left));
-    expect((item.name, item.role, item.speaks),
-        ('Knight', StartingRole.actor, true));
+    expect((item.name, item.role, item.makesSounds),
+        ('Knight', DefaultRole.actor, true));
 
     final base = fromDrawing.base as LegacyDrawing;
     expect(base.drawing, drawing.id);
     expect([for (final f in base.kept) f.figure], [ball.id, house.id]);
     final keptBall = base.kept.first;
-    expect((keptBall.id, keptBall.role, keptBall.speaks, keptBall.name),
-        (null, StartingRole.prop, false, 'Ball'));
-    expect(base.kept.last.role, StartingRole.scenery);
+    expect((keptBall.id, keptBall.role, keptBall.makesSounds, keptBall.name),
+        (null, DefaultRole.movable, false, 'Ball'));
+    expect(base.kept.last.role, DefaultRole.fixed);
     // Original place: a 16:9 drawing fills the stage, so the box maps directly.
     expect(keptBall.x, closeTo(800 / 1600, 1e-9));
     expect(keptBall.y, closeTo(615 / 900, 1e-9));
