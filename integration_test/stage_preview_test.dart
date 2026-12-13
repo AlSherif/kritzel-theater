@@ -100,6 +100,26 @@ void main() {
     await settle(tester);
   }
 
+  String fieldText(WidgetTester tester, String key) =>
+      tester.widget<TextField>(find.byKey(ValueKey(key))).controller!.text;
+
+  /// Types [text] into the text field [key] and waits, bounded by real time, until the field
+  /// holds it, typing again if it does not: on the slow iOS tablet simulator a text typed right
+  /// after another field's could be lost (nightly run 48996794941, issue #54).
+  Future<void> enterField(WidgetTester tester, String key, String text,
+      {Duration limit = const Duration(seconds: 20)}) async {
+    final finder = find.byKey(ValueKey(key));
+    final clock = Stopwatch()..start();
+    do {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.enterText(finder, text);
+      await tester.pumpAndSettle();
+      if (fieldText(tester, key) == text) return;
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    } while (clock.elapsed < limit);
+  }
+
   ReviewController controllerOf(WidgetTester tester) => tester
       .state<FigureReviewScreenState>(find.byType(FigureReviewScreen))
       .controller;
@@ -283,13 +303,16 @@ void main() {
             .selected,
         isTrue);
     await tapKey(tester, 'stageSetMakesSounds');
-    await tester.enterText(
-        find.byKey(const ValueKey('stageSetFigureName')), 'Old tree');
-    await tester.enterText(
-        find.byKey(const ValueKey('stageSetTitle')), 'Garden');
-    await tester.enterText(
-        find.byKey(const ValueKey('stageSetSetting')), 'Behind the house');
-    await tester.pumpAndSettle();
+    await enterField(tester, 'stageSetFigureName', 'Old tree');
+    await enterField(tester, 'stageSetTitle', 'Garden');
+    await enterField(tester, 'stageSetSetting', 'Behind the house');
+    for (final (key, text) in [
+      ('stageSetFigureName', 'Old tree'),
+      ('stageSetTitle', 'Garden'),
+      ('stageSetSetting', 'Behind the house'),
+    ]) {
+      expect(fieldText(tester, key), text, reason: '$key holds its text');
+    }
     await takeScreenshot(tester, 'stage-set-editor-en');
     await tapKey(tester, 'stageSetSave');
     await waitFor(tester, find.byKey(const ValueKey('newStageSet')),
