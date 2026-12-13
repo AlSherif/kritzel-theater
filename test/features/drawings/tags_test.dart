@@ -40,7 +40,7 @@ void main() {
       final figure = Figure(
         id: const FigureId('f'),
         drawing: const DrawingId('d'),
-        role: SuggestedRole.actor,
+        defaultRole: DefaultRole.actor,
         box: PixelBox(x: 0, y: 0, width: 1, height: 1),
         createdAt: DateTime.utc(2026),
         tags: [' b ', 'A', 'a'],

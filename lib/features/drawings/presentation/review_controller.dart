@@ -260,7 +260,7 @@ class ReviewController extends ChangeNotifier {
     _changed();
     try {
       // Keys from the next free one on; replaceAll moves past the last one used. Figures that
-      // match one already there keep its library id and role.
+      // match one already there keep its library id, default role and name.
       final fresh = await _find(bytes, image, session.takeKey());
       session.replaceAll(
           carryOver(withoutExisting(fresh, _references), session.figures));
@@ -440,17 +440,7 @@ class ReviewController extends ChangeNotifier {
     _changed();
   }
 
-  // Roles of the selected figure.
-
-  void setRole(int key, SuggestedRole role) => _act((s) {
-        s.setRole(key, role);
-        return null;
-      });
-
-  void setSpeaks(int key, bool speaks) => _act((s) {
-        s.setSpeaks(key, speaks);
-        return null;
-      });
+  // Name and orientation of the selected figure.
 
   void setName(int key, String name) => _act((s) {
         s.setName(key, name);
@@ -462,7 +452,8 @@ class ReviewController extends ChangeNotifier {
         return null;
       });
 
-  /// Saves every figure to the library (sprites and masks at the drawing's size, roles): in
+  /// Saves every figure to the library (sprites and masks at the drawing's size, names,
+  /// orientation and default roles): in
   /// [ReviewMode.edit] they replace the drawing's figures, in [ReviewMode.more] they are added
   /// (none: nothing is saved). Then the drawing's automatic background plate is re-rendered in
   /// the background. Returns whether it worked.
@@ -484,11 +475,9 @@ class ReviewController extends ChangeNotifier {
               spritePng: cut.spritePng,
               maskPng: cut.maskPng,
               box: cut.box,
-              role: figures[i].role,
+              defaultRole: figures[i].defaultRole,
               name: normalizeName(figures[i].name),
-              speaks: figures[i].role == SuggestedRole.actor
-                  ? figures[i].speaksChoice
-                  : null,
+              makesSounds: figures[i].makesSounds,
               orientation: figures[i].orientation,
               measured: cut.look,
             ),

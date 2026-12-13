@@ -23,6 +23,7 @@ import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
+import 'generated/schema_v8.dart' as v8;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -184,15 +185,17 @@ void main() {
       final figures = await library.figures();
       expect([for (final f in figures) f.id.value],
           ['tree', 'ball', 'mute', 'talker']);
+      // Through v8 the suggested role became the default role (scenery → fixed, prop → movable).
       expect([
-        for (final f in figures) f.role
+        for (final f in figures) f.defaultRole
       ], [
-        SuggestedRole.scenery,
-        SuggestedRole.prop,
-        SuggestedRole.actor,
-        SuggestedRole.actor,
+        DefaultRole.fixed,
+        DefaultRole.movable,
+        DefaultRole.actor,
+        DefaultRole.actor,
       ]);
-      expect([for (final f in figures) f.speaks], [false, false, false, true]);
+      expect([for (final f in figures) f.makesSounds],
+          [false, false, false, true]);
       expect(figures.last.name, 'Knight');
       expect(figures.last.orientation, FigureOrientation.sideLeft);
       expect((await library.pending()).single.items.single.figure,
@@ -726,6 +729,145 @@ void main() {
       expect([for (final f in await library.figures()) f.id], [fox.id]);
       expect([for (final f in await library.figures(withPlates: true)) f.id],
           [fox.id, plate.id]);
+    });
+  });
+
+  group(
+      'v7 → v8 (ADR-0015 as amended: the suggested role becomes the default role)',
+      () {
+    const created = '2026-12-12T09:00:00.000Z';
+    const drawing = v7.DrawingsData(
+      id: 'd1',
+      widthPx: 400,
+      heightPx: 300,
+      origin: 'scanned',
+      createdAt: created,
+    );
+    const actorFree = v7.DrawingsData(
+      id: 'd2',
+      widthPx: 400,
+      heightPx: 300,
+      origin: 'without_actors',
+      sourceId: 'd1',
+      createdAt: created,
+    );
+    v7.FiguresData oldFigure(String id, String role, int speaks,
+            {String? plate}) =>
+        v7.FiguresData(
+          id: id,
+          drawingId: 'd1',
+          suggestedRole: role,
+          name: id,
+          speaks: speaks,
+          view: plate == null ? 'side' : 'none',
+          headingDeg: plate == null ? 0 : null,
+          boxX: 0,
+          boxY: 0,
+          boxW: 30,
+          boxH: 40,
+          createdAt: created,
+          plate: plate,
+        );
+    // Saved in this order (rowid): the rebuild keeps it.
+    final oldFigures = [
+      oldFigure('talker', 'actor', 1),
+      oldFigure('mute', 'actor', 0),
+      oldFigure('ball', 'prop', 0),
+      oldFigure('tree', 'scenery', 0),
+      oldFigure('plate', 'scenery', 0, plate: 'all'),
+    ];
+    const tag = v7.FigureTagsData(figureId: 'tree', tag: 'forest');
+    const metadata = v7.FigureMetadataData(
+      figureId: 'talker',
+      descriptionJson: '{"version":1}',
+      descriptionSource: 'family',
+      updatedAt: created,
+    );
+
+    test('maps every role, keeps speaks as makes sounds and every other row',
+        () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 7,
+        newVersion: 8,
+        createOld: v7.DatabaseAtV7.new,
+        createNew: v8.DatabaseAtV8.new,
+        openTestedDatabase: DrawingsDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.drawings, [drawing, actorFree]);
+          batch.insertAll(oldDb.figures, oldFigures);
+          batch.insertAll(oldDb.figureTags, [tag]);
+          batch.insertAll(oldDb.figureMetadata, [metadata]);
+        },
+        validateItems: (newDb) async {
+          final figures = await (newDb.select(newDb.figures)
+                ..orderBy([(t) => OrderingTerm.asc(t.rowId)]))
+              .get();
+          expect([
+            for (final f in figures) (f.id, f.defaultRole, f.makesSounds)
+          ], [
+            ('talker', 'actor', 1),
+            ('mute', 'actor', 0),
+            ('ball', 'movable', 0),
+            ('tree', 'fixed', 0),
+            ('plate', 'fixed', 0),
+          ]);
+          expect(figures.last.plate, 'all');
+          expect(await newDb.select(newDb.drawings).get(), hasLength(2),
+              reason: 'actor-free drawings go only when the library opens');
+          expect(await newDb.select(newDb.figureTags).get(), hasLength(1));
+          expect(await newDb.select(newDb.figureMetadata).get(), hasLength(1));
+        },
+      );
+    });
+
+    test(
+        'the upgraded library starts placed figures with their default role and drops '
+        'actor-free drawings', () async {
+      final schema = await verifier.schemaAt(7);
+      final old = v7.DatabaseAtV7(schema.newConnection());
+      await old.batch((batch) {
+        batch.insertAll(old.drawings, [drawing, actorFree]);
+        batch.insertAll(old.figures, oldFigures);
+        batch.insertAll(old.figureTags, [tag]);
+      });
+      await old.close();
+
+      final temp = await Directory.systemTemp.createTemp('drawings_migration');
+      addTearDown(() => temp.delete(recursive: true));
+      final files =
+          DrawingFiles(() async => Directory('${temp.path}/drawings'));
+      for (final file in await files.drawingFiles(const DrawingId('d2'))) {
+        await file.create(recursive: true);
+        await file.writeAsBytes([0xFF, 0xD8, 0xFF, 2]);
+      }
+      final library =
+          DriftDrawingLibrary(DrawingsDatabase(schema.newConnection()), files);
+      addTearDown(library.close);
+
+      final figures = await library.figures(withPlates: true);
+      expect([
+        for (final f in figures) (f.id.value, f.defaultRole, f.makesSounds)
+      ], [
+        ('talker', DefaultRole.actor, true),
+        ('mute', DefaultRole.actor, false),
+        ('ball', DefaultRole.movable, false),
+        ('tree', DefaultRole.fixed, false),
+        ('plate', DefaultRole.fixed, false),
+      ]);
+      expect(figures[3].tags, ['forest']);
+      await expectLater(
+          library.updateFigure(const FigureId('plate'),
+              defaultRole: DefaultRole.actor),
+          throwsArgumentError,
+          reason: 'a plate stays fixed and silent');
+      final ball = await library.updateFigure(const FigureId('ball'),
+          defaultRole: DefaultRole.actor);
+      expect((ball.defaultRole, ball.makesSounds), (DefaultRole.actor, true));
+
+      expect(await library.removeActorFreeDrawings(), 1);
+      expect([for (final d in await library.drawings()) d.id.value], ['d1']);
+      expect(await library.drawingBytes(const DrawingId('d2')), isNull);
+      expect(await library.figures(withPlates: true), hasLength(5));
     });
   });
 }

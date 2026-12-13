@@ -30,16 +30,16 @@ import 'fixtures/real_photos.dart';
 
 /// The whole M2 loop on a real device with the real OpenCV, in English: the owner's real
 /// photo `girl-in-her-room.jpg` and a synthetic sheet (fox, owl, tree) are scanned; in the
-/// review the room's largest figure becomes the actor "Mia" and the rest background elements,
-/// the sheet's fox and owl actors and its tree a background element. A stage set is composed on
-/// the room's background plate (ADR-0015) with the fox (an actor by its default role), a room
-/// element made movable and the sheet's tree, fixed and making sounds, with a title and a
-/// setting; it is duplicated and the owl added to the copy. The room is opened as a scene with
-/// the fox; on paper the tree is cast and wiggles (ADR-0011) and the owl, drawn from above
-/// (ADR-0012), turns round; the stage set is tried on stage: the tree says its line with the
-/// speaker cue and has no motion step. Screenshots `stage-set-editor-en`, `original-setup-en`,
-/// `try-on-stage-en`, `top-view-turn-en`, `stage-set-stage-en`. Every saved cut is measured
-/// (ADR-0014).
+/// review the room's largest figure is named "Mia" and the sheet's figures "Fox", "Owl" and
+/// "Tree" (no role questions); then default roles are set as in the figure sheet: Mia, the fox
+/// and the owl act, the rest is fixed. A stage set is composed on the room's background plate
+/// (ADR-0015) with the fox (an actor by its default role), a room element made movable and the
+/// sheet's tree, fixed and making sounds, with a title and a setting; it is duplicated and the
+/// owl added to the copy. The room's drawing opens "try on stage"; on paper the tree is cast and
+/// wiggles (ADR-0011) and the owl, drawn from above (ADR-0012), turns round; the stage set is
+/// tried on stage: the tree says its line with the speaker cue and has no motion step.
+/// Screenshots `stage-set-editor-en`, `try-on-stage-en`, `top-view-turn-en`,
+/// `stage-set-stage-en`. Every saved cut is measured (ADR-0014).
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -98,6 +98,26 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(finder);
     await settle(tester);
+  }
+
+  String fieldText(WidgetTester tester, String key) =>
+      tester.widget<TextField>(find.byKey(ValueKey(key))).controller!.text;
+
+  /// Types [text] into the text field [key] and waits, bounded by real time, until the field
+  /// holds it, typing again if it does not: on the slow iOS tablet simulator a text typed right
+  /// after another field's could be lost (nightly run 48996794941, issue #54).
+  Future<void> enterField(WidgetTester tester, String key, String text,
+      {Duration limit = const Duration(seconds: 20)}) async {
+    final finder = find.byKey(ValueKey(key));
+    final clock = Stopwatch()..start();
+    do {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.enterText(finder, text);
+      await tester.pumpAndSettle();
+      if (fieldText(tester, key) == text) return;
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    } while (clock.elapsed < limit);
   }
 
   ReviewController controllerOf(WidgetTester tester) => tester
@@ -183,50 +203,57 @@ void main() {
     await tapKey(tester, 'scanReviewFigures');
     expect(find.byType(FigureReviewScreen), findsOneWidget);
 
-    // The room: the largest figure is the actor, the others background elements.
+    // The room: the largest figure is Mia. Roles are not set in the review (plan
+    // default-roles): the family sets default roles in the figure sheet, done below through
+    // the library.
     var controller = controllerOf(tester);
     expect(controller.phase, ReviewPhase.editing);
     final room = controller.drawing;
     final byArea = [...controller.session!.figures]
       ..sort((a, b) => b.mask.area.compareTo(a.mask.area));
     expect(byArea.length, greaterThanOrEqualTo(4));
-    controller.setRole(byArea.first.key, SuggestedRole.actor);
     controller.setName(byArea.first.key, 'Mia');
-    for (final figure in byArea.skip(1)) {
-      controller.setRole(figure.key, SuggestedRole.scenery);
-    }
     await tester.pumpAndSettle();
     await tapKey(tester, 'reviewSave');
 
-    // The sheet: fox and owl act, the tree is a background element (by position: the tree
-    // is the rightmost).
+    // The sheet: fox, owl and tree (by position: the tree is the rightmost).
     controller = controllerOf(tester);
     final sheet = controller.drawing;
     expect(sheet.id, isNot(room.id));
     final byX = [...controller.session!.figures]
       ..sort((a, b) => a.mask.bounds!.x.compareTo(b.mask.bounds!.x));
     expect(byX, hasLength(3));
-    controller.setRole(byX[0].key, SuggestedRole.actor);
     controller.setName(byX[0].key, 'Fox');
-    controller.setRole(byX[1].key, SuggestedRole.actor);
     controller.setName(byX[1].key, 'Owl');
     // The owl is drawn from above, pointing up (ADR-0012): on stage it turns to point where
     // it moves.
     controller.setOrientation(byX[1].key, FigureOrientation.top(90));
-    controller.setRole(byX[2].key, SuggestedRole.scenery);
+    controller.setName(byX[2].key, 'Tree');
     await tester.pumpAndSettle();
     await tapKey(tester, 'reviewSave');
     expect(find.byType(FigureReviewScreen), findsNothing);
 
-    final roomScenery =
-        await library.figures(drawing: room.id, role: SuggestedRole.scenery);
-    final tree =
-        (await library.figures(drawing: sheet.id, role: SuggestedRole.scenery))
-            .single;
-    final fox = (await library.figures(drawing: sheet.id))
-        .firstWhere((f) => f.name == 'Fox');
-    final owl = (await library.figures(drawing: sheet.id))
-        .firstWhere((f) => f.name == 'Owl');
+    // Default roles as the family sets them in the figure sheet: Mia, the fox and the owl act,
+    // the room's other figures and the tree are fixed.
+    for (final f in [
+      ...await library.figures(drawing: room.id),
+      ...await library.figures(drawing: sheet.id),
+    ]) {
+      await library.updateFigure(f.id,
+          defaultRole: const {'Mia', 'Fox', 'Owl'}.contains(f.name)
+              ? DefaultRole.actor
+              : DefaultRole.fixed);
+    }
+    final roomScenery = [
+      for (final f in await library.figures(drawing: room.id))
+        if (f.defaultRole == DefaultRole.fixed) f
+    ];
+    final sheetFigures = await library.figures(drawing: sheet.id);
+    final tree = sheetFigures.singleWhere((f) => f.name == 'Tree');
+    expect((tree.defaultRole, tree.makesSounds), (DefaultRole.fixed, false));
+    final fox = sheetFigures.firstWhere((f) => f.name == 'Fox');
+    final owl = sheetFigures.firstWhere((f) => f.name == 'Owl');
+    expect((fox.defaultRole, fox.makesSounds), (DefaultRole.actor, true));
     expect(owl.orientation, FigureOrientation.top(90));
     expect(roomScenery.length, greaterThanOrEqualTo(3));
     // Each cut was measured on the device while it was saved (ADR-0014).
@@ -283,13 +310,16 @@ void main() {
             .selected,
         isTrue);
     await tapKey(tester, 'stageSetMakesSounds');
-    await tester.enterText(
-        find.byKey(const ValueKey('stageSetFigureName')), 'Old tree');
-    await tester.enterText(
-        find.byKey(const ValueKey('stageSetTitle')), 'Garden');
-    await tester.enterText(
-        find.byKey(const ValueKey('stageSetSetting')), 'Behind the house');
-    await tester.pumpAndSettle();
+    await enterField(tester, 'stageSetFigureName', 'Old tree');
+    await enterField(tester, 'stageSetTitle', 'Garden');
+    await enterField(tester, 'stageSetSetting', 'Behind the house');
+    for (final (key, text) in [
+      ('stageSetFigureName', 'Old tree'),
+      ('stageSetTitle', 'Garden'),
+      ('stageSetSetting', 'Behind the house'),
+    ]) {
+      expect(fieldText(tester, key), text, reason: '$key holds its text');
+    }
     await takeScreenshot(tester, 'stage-set-editor-en');
     await tapKey(tester, 'stageSetSave');
     await waitFor(tester, find.byKey(const ValueKey('newStageSet')),
@@ -319,14 +349,12 @@ void main() {
     expect((await stageSets.stageSet(garden.id))!.screens.single.figures,
         hasLength(3));
 
-    // The room as a scene, with the fox from the sheet.
+    // Try on stage from the room's drawing ("Open as scene" is gone, plan default-roles).
     await tapKey(tester, 'libraryTab-images');
     await tapKey(tester, 'openDrawing-${room.id.value}');
-    await tapKey(tester, 'drawingOpenAsScene');
+    expect(find.byKey(const ValueKey('drawingOpenAsScene')), findsNothing);
+    await tapKey(tester, 'drawingTryOnStage');
     expect(find.byType(TryOnStageScreen), findsOneWidget);
-    await tapKey(tester, 'tryFigure-${fox.id.value}');
-    await takeScreenshot(tester, 'original-setup-en');
-    await playToEnd(tester);
 
     // On paper the tree is cast and wiggles (any figure can be cast, ADR-0011); the owl, drawn
     // from above (ADR-0012), turns round as it exits.

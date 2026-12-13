@@ -62,20 +62,9 @@ void main() {
       .state<FigureReviewScreenState>(find.byType(FigureReviewScreen))
       .controller;
 
-  /// Taps "Save" (or "Add figures") and accepts "Check the roles" if it comes up; bounded by
-  /// real time.
+  /// Taps "Save" (or "Add figures"): it saves at once (no role check, plan default-roles).
   Future<void> save(WidgetTester tester) async {
     await tester.tap(find.byKey(const ValueKey('reviewSave')));
-    final waited = Stopwatch()..start();
-    while (waited.elapsed < const Duration(seconds: 5)) {
-      await tester.pump(const Duration(milliseconds: 100));
-      if (find.byKey(const ValueKey('roleCheck')).evaluate().isNotEmpty) {
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('roleCheckAllFine')));
-        break;
-      }
-      if (controllerOf(tester).phase != ReviewPhase.editing) break;
-    }
     await settle(tester);
   }
 

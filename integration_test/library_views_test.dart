@@ -27,9 +27,10 @@ import '../test/fixtures/drawings/synthetic.dart';
 /// The library's tabs, tags and views on a real device, in English and German: two drawings
 /// with figures (crayon demo art) are in the library; "Library" on the home opens it on
 /// Figures, and each of the five tabs is visited once. The fox gets a tag in its sheet, the
-/// owl the same tag from the suggestions, a stage set a tag in its action sheet. The Figures
+/// owl the same tag from the suggestions and a new default role (movable, making sounds) in its
+/// sheet, a stage set a tag in its action sheet. The Figures
 /// tab switches to "by drawing" and "by tag", the Stage sets tab to "by tag". Screenshots `library-tabs-<locale>`, `library-tab-<tab>-<locale>`,
-/// `library-by-drawing-<locale>`, `library-by-tag-<locale>`.
+/// `figure-sheet-<locale>`, `library-by-drawing-<locale>`, `library-by-tag-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -100,13 +101,13 @@ void main() {
       final (_, second, fox, owl, meadow) = (await tester.runAsync(() async {
         final sheets = await separateSheets(width: 1000, height: 714);
         Future<FigureDraft> draft(
-            DemoPainter paint, SuggestedRole role, String name, int x) async {
+            DemoPainter paint, DefaultRole role, String name, int x) async {
           final png = await renderPng(paint, const ui.Size(200, 200));
           return FigureDraft(
             spritePng: png,
             maskPng: png,
             box: PixelBox(x: x, y: 100, width: 200, height: 200),
-            role: role,
+            defaultRole: role,
             name: name,
           );
         }
@@ -114,12 +115,12 @@ void main() {
         final first = await library.addDrawing(sheets[0].jpeg);
         final second = await library.addDrawing(sheets[1].jpeg);
         final [fox, tree] = await library.saveFigures(first.id, [
-          await draft(paintFox, SuggestedRole.actor, 'Fox', 50),
-          await draft(paintTree, SuggestedRole.scenery, 'Tree', 400),
+          await draft(paintFox, DefaultRole.actor, 'Fox', 50),
+          await draft(paintTree, DefaultRole.fixed, 'Tree', 400),
         ]);
         final [owl, _] = await library.saveFigures(second.id, [
-          await draft(paintOwl, SuggestedRole.actor, 'Owl', 50),
-          await draft(paintHedgehog, SuggestedRole.prop, 'Hedgehog', 400),
+          await draft(paintOwl, DefaultRole.actor, 'Owl', 50),
+          await draft(paintHedgehog, DefaultRole.movable, 'Hedgehog', 400),
         ]);
         final meadow = await stageSets.save(StageSet(
           id: const StageSetId('meadow'),
@@ -170,9 +171,23 @@ void main() {
       await closeSheet(tester);
       await tapKey(tester, 'figure-${owl.id.value}');
       await tapKey(tester, 'tagSuggestion-$tag');
+      // The owl's default role (what it starts with in a stage set): an actor that makes
+      // sounds; made movable it falls silent, and the family switches its sounds back on.
+      await binding.takeScreenshot('figure-sheet-$locale');
+      await tapKey(tester, 'defaultRole-movable');
+      expect(
+          tester
+              .widget<SwitchListTile>(
+                  find.byKey(const ValueKey('figureMakesSounds')))
+              .value,
+          isFalse);
+      await tapKey(tester, 'figureMakesSounds');
       await closeSheet(tester);
       expect((await library.figure(fox.id))!.tags, [tag]);
-      expect((await library.figure(owl.id))!.tags, [tag]);
+      final storedOwl = (await library.figure(owl.id))!;
+      expect(storedOwl.tags, [tag]);
+      expect((storedOwl.defaultRole, storedOwl.makesSounds),
+          (DefaultRole.movable, true));
 
       // By drawing.
       await scrollToTop(tester, 'libraryFigures');

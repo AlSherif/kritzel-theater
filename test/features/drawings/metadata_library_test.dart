@@ -69,7 +69,7 @@ void main() {
         spritePng: Uint8List.fromList([1, 2]),
         maskPng: Uint8List.fromList([1, 0]),
         box: PixelBox(x: x, y: 20, width: 30, height: 40),
-        role: SuggestedRole.actor,
+        defaultRole: DefaultRole.actor,
         measured: measured,
       );
 
@@ -290,7 +290,7 @@ void main() {
                   spritePng: Uint8List.fromList([9, 9]),
                   maskPng: Uint8List.fromList([9, 0]),
                   box: f.box,
-                  role: f.role),
+                  defaultRole: f.defaultRole),
           ]);
         }
         return result(request);

@@ -10,12 +10,12 @@ void main() {
   final box = PixelBox(x: 1, y: 2, width: 30, height: 40);
   final createdAt = DateTime.utc(2026, 12, 8);
 
-  Figure figure(SuggestedRole role, {String? name, bool? speaks}) => Figure(
+  Figure figure(DefaultRole role, {String? name, bool? speaks}) => Figure(
         id: const FigureId('f'),
         drawing: const DrawingId('d'),
-        role: role,
+        defaultRole: role,
         name: name,
-        speaks: speaks,
+        makesSounds: speaks,
         box: box,
         createdAt: createdAt,
       );
@@ -23,14 +23,14 @@ void main() {
   group('names', () {
     test('are trimmed', () {
       expect(normalizeName('  Fuchs Fred \n'), 'Fuchs Fred');
-      expect(figure(SuggestedRole.actor, name: ' Fred ').name, 'Fred');
+      expect(figure(DefaultRole.actor, name: ' Fred ').name, 'Fred');
     });
 
     test('empty or blank becomes null', () {
       expect(normalizeName(null), isNull);
       expect(normalizeName(''), isNull);
       expect(normalizeName('   '), isNull);
-      expect(figure(SuggestedRole.prop, name: ' ').name, isNull);
+      expect(figure(DefaultRole.movable, name: ' ').name, isNull);
     });
 
     test('are cut to 40 code points without splitting a character', () {
@@ -42,53 +42,65 @@ void main() {
     });
   });
 
-  group('speaks (a suggestion)', () {
-    test('a new actor speaks by default', () {
-      expect(figure(SuggestedRole.actor).speaks, isTrue);
-      expect(normalizeSpeaks(SuggestedRole.actor, null), isTrue);
-    });
-
-    test('an actor can be mute', () {
-      expect(figure(SuggestedRole.actor, speaks: false).speaks, isFalse);
-    });
-
-    test('props and background elements never speak', () {
-      expect(figure(SuggestedRole.prop, speaks: true).speaks, isFalse);
-      expect(figure(SuggestedRole.scenery, speaks: true).speaks, isFalse);
-      expect(figure(SuggestedRole.scenery).speaks, isFalse);
-    });
-
-    test('suggesting an actor as a prop or background element clears it', () {
-      final speaker = figure(SuggestedRole.actor);
-      expect(speaker.withChanges(role: SuggestedRole.prop).speaks, isFalse);
-      expect(
-          speaker.withChanges(role: SuggestedRole.scenery, speaks: true).speaks,
-          isFalse);
+  group('makes sounds (a starting value for stage sets)', () {
+    test('defaults to the default role: actors make sounds, the others not',
+        () {
+      expect(figure(DefaultRole.actor).makesSounds, isTrue);
+      expect(figure(DefaultRole.movable).makesSounds, isFalse);
+      expect(figure(DefaultRole.fixed).makesSounds, isFalse);
+      expect(defaultMakesSounds(DefaultRole.actor), isTrue);
+      expect(defaultMakesSounds(DefaultRole.movable), isFalse);
+      expect(defaultMakesSounds(DefaultRole.fixed), isFalse);
     });
 
     test(
-        'suggesting a background element as an actor lets it speak unless told otherwise',
+        'any role may be chosen otherwise (a silent actor, a fixed figure that speaks)',
         () {
-      final bush = figure(SuggestedRole.scenery, name: 'Bush');
-      expect(bush.withChanges(role: SuggestedRole.actor).speaks, isTrue);
-      expect(bush.withChanges(role: SuggestedRole.actor, speaks: false).speaks,
+      expect(figure(DefaultRole.actor, speaks: false).makesSounds, isFalse);
+      expect(figure(DefaultRole.fixed, speaks: true).makesSounds, isTrue);
+      expect(figure(DefaultRole.movable, speaks: true).makesSounds, isTrue);
+    });
+
+    test('a changed role switches it to the new role\'s default', () {
+      final speaker = figure(DefaultRole.actor);
+      expect(speaker.withChanges(defaultRole: DefaultRole.movable).makesSounds,
+          isFalse);
+      final bush = figure(DefaultRole.fixed, name: 'Bush');
+      expect(
+          bush.withChanges(defaultRole: DefaultRole.actor).makesSounds, isTrue);
+    });
+
+    test('an explicit choice wins over the role change', () {
+      final speaker = figure(DefaultRole.actor);
+      expect(
+          speaker
+              .withChanges(defaultRole: DefaultRole.fixed, makesSounds: true)
+              .makesSounds,
+          isTrue);
+      expect(
+          figure(DefaultRole.fixed)
+              .withChanges(defaultRole: DefaultRole.actor, makesSounds: false)
+              .makesSounds,
           isFalse);
     });
 
-    test('a mute actor stays mute when other fields change', () {
-      final mute = figure(SuggestedRole.actor, speaks: false);
-      expect(mute.withChanges(name: 'Mo').speaks, isFalse);
-      expect(mute.withChanges(role: SuggestedRole.actor).speaks, isFalse);
+    test('stays as chosen when other fields or the same role are given', () {
+      final mute = figure(DefaultRole.actor, speaks: false);
+      expect(mute.withChanges(name: 'Mo').makesSounds, isFalse);
+      expect(mute.withChanges(defaultRole: DefaultRole.actor).makesSounds,
+          isFalse);
+      final talkingTree = figure(DefaultRole.fixed, speaks: true);
+      expect(talkingTree.withChanges(name: 'Oak').makesSounds, isTrue);
     });
   });
 
   group('withChanges', () {
     test('keeps fields that are not given and clears the name with ""', () {
-      final fox = figure(SuggestedRole.actor, name: 'Fred');
+      final fox = figure(DefaultRole.actor, name: 'Fred');
       final turned = fox.withChanges(orientation: FigureOrientation.top(90));
       expect(turned.name, 'Fred');
       expect(turned.orientation, FigureOrientation.top(90));
-      expect(turned.role, SuggestedRole.actor);
+      expect(turned.defaultRole, DefaultRole.actor);
       expect(turned.box, box);
       expect(fox.withChanges(name: '').name, isNull);
       expect(fox.withChanges(name: ' Frida ').name, 'Frida');
@@ -187,10 +199,13 @@ void main() {
           throwsArgumentError);
     });
 
-    test('actors and props are painted out of the actor-free backdrop', () {
-      expect(SuggestedRole.actor.isActor, isTrue);
-      expect(SuggestedRole.prop.isActor, isTrue);
-      expect(SuggestedRole.scenery.isActor, isFalse);
+    test(
+        'a drawing base removes actors and movable figures by default (M2.5 rule)',
+        () {
+      expect(defaultChoice(figure(DefaultRole.actor)), BaseFigureChoice.remove);
+      expect(
+          defaultChoice(figure(DefaultRole.movable)), BaseFigureChoice.remove);
+      expect(defaultChoice(figure(DefaultRole.fixed)), BaseFigureChoice.keep);
     });
   });
 

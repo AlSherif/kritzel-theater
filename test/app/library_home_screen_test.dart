@@ -31,8 +31,7 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: LibraryHomeScreen(
-            onTryOnStage: (_, __, {originalSetup = false}) {},
-            onTryStageSet: (_, __) {}),
+            onTryOnStage: (_, __) {}, onTryStageSet: (_, __) {}),
       ),
     ));
     await h.settle(tester);

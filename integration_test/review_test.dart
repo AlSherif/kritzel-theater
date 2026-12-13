@@ -27,14 +27,13 @@ import 'fixtures/real_truth.dart';
 
 /// The figure review on a real device with the real OpenCV (segmentation, GrabCut, sprites):
 /// (a) a synthetic sheet with a touching pair is scanned; the review shows the split, the two
-/// parts are merged back, roles are set and saved, and "My drawings" opens the saved figures
-/// again. (b) The owner's real cat photo: scanned (turned upright), the cat is cut off the
-/// ground scribble it merged with, marked as actor, the ground as background element, saved.
-/// (c) An erase keeps the erased part as a new figure, which is merged back; leaving with
-/// unsaved changes asks, and "Discard" saves nothing. Screenshots `review-tools-<locale>`,
-/// `review-roles-<locale>` and `role-check-<locale>` (the overview before saving while a role is
-/// only guessed); seed taps separating the two red birds on the real animals photo with
-/// `seed-taps-<locale>`.
+/// parts are merged back, named and turned, saved straight away (no role questions: each figure
+/// keeps its pre-sorted default role, plan default-roles), and "My drawings" opens the saved
+/// figures again. (b) The owner's real cat photo: scanned (turned upright), the cat is cut off
+/// the ground scribble it merged with, named, saved. (c) An erase keeps the erased part as a new
+/// figure, which is merged back; leaving with unsaved changes asks, and "Discard" saves nothing.
+/// Screenshots `review-tools-<locale>` and `review-<locale>` (name and orientation); seed taps
+/// separating the two red birds on the real animals photo with `seed-taps-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -157,35 +156,28 @@ void main() {
     expect(controllerOf(tester).session!.selected, {figure.key});
   }
 
-  /// Opens the roles (a bottom sheet on phones in portrait; elsewhere always shown).
-  Future<bool> openRoles(WidgetTester tester) async {
-    if (find.byKey(const ValueKey('reviewRoles')).evaluate().isEmpty) {
+  /// Opens the selected figure's name and orientation (a bottom sheet from the figure row on
+  /// phones in portrait; elsewhere always shown).
+  Future<bool> openFigure(WidgetTester tester) async {
+    if (find.byKey(const ValueKey('figureRowOpen')).evaluate().isEmpty) {
       return false;
     }
-    await tapKey(tester, 'reviewRoles');
+    await tapKey(tester, 'figureRowOpen');
     return true;
   }
 
-  Future<void> closeRoles(WidgetTester tester, bool opened) async {
+  Future<void> closeFigure(WidgetTester tester, bool opened) async {
     if (!opened) return;
     await tester.tapAt(const Offset(20, 120)); // the sheet's barrier
     await tester.pumpAndSettle();
   }
 
-  /// Taps "Save" and waits until "Check the roles" shows (some role is only guessed) or the
-  /// save is under way; bounded by real time, not by a round count.
-  Future<bool> tapSave(WidgetTester tester) async {
+  /// Taps "Save": it saves at once, never asking about roles (plan default-roles).
+  Future<void> tapSave(WidgetTester tester) async {
     await tester.tap(find.byKey(const ValueKey('reviewSave')));
-    final waited = Stopwatch()..start();
-    while (waited.elapsed < const Duration(seconds: 5)) {
-      await tester.pump(const Duration(milliseconds: 100));
-      if (find.byKey(const ValueKey('roleCheck')).evaluate().isNotEmpty) {
-        await tester.pumpAndSettle();
-        return true;
-      }
-      if (controllerOf(tester).phase != ReviewPhase.editing) break;
-    }
-    return false;
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(Dialog), findsNothing, reason: 'no role check');
+    await settle(tester);
   }
 
   Future<void> scanIntoReview(WidgetTester tester, {bool turn = false}) async {
@@ -207,7 +199,7 @@ void main() {
 
   for (final locale in const [Locale('en'), Locale('de')]) {
     testWidgets(
-        'touching pair: split shown, merged, roles set, saved and reopened '
+        'touching pair: split shown, merged, named, saved and reopened '
         '(${locale.languageCode})', (tester) async {
       final photo = (await tester.runAsync(() async {
         final sheet =
@@ -237,46 +229,38 @@ void main() {
       expect(session.figures, hasLength(2));
       final pair = session.selectedFigure!;
 
-      // Roles: the pair is one actor named "Pair" looking left. The role tiles are always in
-      // view; name and facing are in the panel (a sheet on phones in portrait).
-      await tapKey(tester, 'role-actor');
-      final opened = await openRoles(tester);
+      // The pair is named "Pair" and looks left: name and facing are in the panel (a sheet on
+      // phones in portrait). The review shows no role tiles.
+      expect(find.byKey(const ValueKey('defaultRole-actor')), findsNothing);
+      expect(find.byKey(const ValueKey('role-actor')), findsNothing);
+      final opened = await openFigure(tester);
       await tester.enterText(find.byKey(const ValueKey('figureName')), 'Pair');
       await tester.pumpAndSettle();
       await hideKeyboard(tester);
+      expect(controllerOf(tester).session!.figure(pair.key)!.name, 'Pair');
       await tapKey(tester, 'facing-left');
       expect(controllerOf(tester).session!.selectedFigure!.orientation,
           FigureOrientation.sideLeft);
-      await takeScreenshot(tester, 'review-roles-${locale.languageCode}');
-      await closeRoles(tester, opened);
+      await takeScreenshot(tester, 'review-${locale.languageCode}');
+      await closeFigure(tester, opened);
 
-      // The single figure's role is only guessed: saving shows "Check the roles", where it
-      // becomes a prop.
-      final single = controllerOf(tester)
-          .session!
-          .figures
-          .firstWhere((f) => f.key != pair.key);
-      expect(single.roleGuessed, isTrue);
-      expect(await tapSave(tester), isTrue);
-      expect(find.byKey(ValueKey('roleCheckGuessed-${single.key}')),
-          findsOneWidget);
-      expect(
-          find.byKey(ValueKey('roleCheckGuessed-${pair.key}')), findsNothing);
-      await takeScreenshot(tester, 'role-check-${locale.languageCode}');
-      await tapKey(tester, 'roleCheck-${single.key}-prop');
-      expect(controllerOf(tester).session!.figure(single.key)!.role,
-          SuggestedRole.prop);
-      await tester.tap(find.byKey(const ValueKey('roleCheckAllFine')));
-      await settle(tester);
+      // Save goes straight to saving; each figure keeps its silent pre-sort.
+      final presorted = {
+        for (final f in controllerOf(tester).session!.figures)
+          f.name: (f.defaultRole, f.makesSounds),
+      };
+      await tapSave(tester);
       expect(find.byType(FigureReviewScreen), findsNothing);
       final drawing = (await library.drawings()).single;
       final saved = await library.figures(drawing: drawing.id);
       expect(saved, hasLength(2));
-      final actor = saved.singleWhere((f) => f.role == SuggestedRole.actor);
-      expect(actor.name, 'Pair');
-      expect(actor.orientation, FigureOrientation.sideLeft);
-      expect(actor.speaks, isTrue);
-      expect(saved.where((f) => f.role == SuggestedRole.prop), hasLength(1));
+      final named = saved.singleWhere((f) => f.name == 'Pair');
+      expect(named.orientation, FigureOrientation.sideLeft);
+      expect((named.defaultRole, named.makesSounds), presorted['Pair']);
+      expect(
+          {for (final f in saved) (f.defaultRole, f.makesSounds)}
+              .containsAll(presorted.values),
+          isTrue);
       for (final figure in saved) {
         final sprite = (await library.spriteBytes(figure.id))!;
         expect(sprite.sublist(1, 4), 'PNG'.codeUnits);
@@ -298,8 +282,8 @@ void main() {
       expect(reopened, hasLength(2));
       expect(reopened.map((f) => f.savedId).toSet(),
           saved.map((f) => f.id).toSet());
-      expect(reopened.singleWhere((f) => f.name == 'Pair').role,
-          SuggestedRole.actor);
+      expect(reopened.singleWhere((f) => f.name == 'Pair').defaultRole,
+          named.defaultRole);
     });
   }
 
@@ -344,7 +328,7 @@ void main() {
     expect(session.selected, {target.key});
     final part = session.figures.firstWhere(
         (f) => f.key != target.key && f.mask.overlap(target.mask) == f.area);
-    expect(part.roleGuessed, isTrue);
+    expect(part.savedId, isNull, reason: 'a new figure');
 
     // Merge the part back into the figure.
     await tapKey(tester, 'tool-select');
@@ -437,7 +421,7 @@ void main() {
     });
   }
 
-  testWidgets('real cat photo: cut the cat off the ground, set roles, save',
+  testWidgets('real cat photo: cut the cat off the ground, name it, save',
       (tester) async {
     final library = await startApp(
         tester, const Locale('en'), [realPhotos['cat-by-tree-sideways']!]);
@@ -478,34 +462,22 @@ void main() {
     expect(catBox.y + catBox.height, lessThanOrEqualTo(groundLevel));
 
     await selectOnly(tester, cat()!);
-    await tapKey(tester, 'role-actor');
-    final opened = await openRoles(tester);
+    final opened = await openFigure(tester);
     await tester.enterText(find.byKey(const ValueKey('figureName')), 'Cat');
     await tester.pumpAndSettle();
     await hideKeyboard(tester);
-    await closeRoles(tester, opened);
+    await closeFigure(tester, opened);
+    final catRole = cat()!.defaultRole;
 
-    // The largest piece below the cat is the ground: a background element.
-    final ground = controllerOf(tester)
-        .session!
-        .figures
-        .firstWhere((f) => f.key != cat()!.key && f.mask.bounds!.y > catBox.y);
-    await selectOnly(tester, ground);
-    await tapKey(tester, 'role-scenery');
-
-    // Other pieces keep their guessed roles: accept them in "Check the roles".
-    if (await tapSave(tester)) {
-      await tester.tap(find.byKey(const ValueKey('roleCheckAllFine')));
-    }
-    await settle(tester);
+    // Every piece keeps its pre-sorted default role; saving asks nothing.
+    await tapSave(tester);
     expect(find.byType(FigureReviewScreen), findsNothing);
     final drawing = (await library.drawings()).single;
     final saved = await library.figures(drawing: drawing.id);
     final savedCat = saved.singleWhere((f) => f.name == 'Cat');
-    expect(savedCat.role, SuggestedRole.actor);
+    expect(savedCat.defaultRole, catRole);
     expect(savedCat.box.y + savedCat.box.height,
         lessThanOrEqualTo(0.67 * drawing.heightPx));
-    expect(saved.where((f) => f.role == SuggestedRole.scenery), isNotEmpty);
     binding.reportData = {
       ...?binding.reportData,
       'summary': [
