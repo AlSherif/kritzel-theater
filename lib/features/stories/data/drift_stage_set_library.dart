@@ -99,6 +99,19 @@ class DriftStageSetLibrary implements StageSetLibrary {
   }
 
   @override
+  Future<bool> showsFigure(String figureId) async {
+    for (final row in await _db.select(_db.stageSets).get()) {
+      final set = _fromRow(row, const []);
+      if (set == null
+          ? row.screensJson.contains(figureId)
+          : set.usedFigures.contains(figureId)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @override
   Future<StageSet?> stageSet(StageSetId id) async {
     final row = await (_db.select(_db.stageSets)
           ..where((t) => t.id.equals(id.value)))

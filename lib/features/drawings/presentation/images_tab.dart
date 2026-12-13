@@ -15,12 +15,16 @@ import 'scan_screen.dart';
 
 /// The library's Images tab (a body without a Scaffold; the app shell hosts it): a big "Scan a
 /// drawing" tile, then the scanned drawings. Tapping a drawing opens its actions: cut more,
-/// edit the cut-outs, try it on stage, and delete it behind the parent gate.
+/// edit the cut-outs, try it on stage, make a stage set from it, and delete it behind the parent
+/// gate.
 class ImagesTab extends ConsumerWidget {
-  const ImagesTab({super.key, this.onTryOnStage});
+  const ImagesTab({super.key, this.onTryOnStage, this.onMakeStageSet});
 
   /// Null: no "try on stage" actions.
   final TryOnStage? onTryOnStage;
+
+  /// Null: no "make a stage set" actions.
+  final MakeStageSet? onMakeStageSet;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -82,6 +86,9 @@ class ImagesTab extends ConsumerWidget {
               if (onTryOnStage != null)
                 libraryActionTile(context, 'drawingTryOnStage', Icons.theaters,
                     l10n.tryOnStage),
+              if (onMakeStageSet != null)
+                libraryActionTile(context, 'drawingMakeStageSet',
+                    Icons.landscape, l10n.drawingMakeStageSet),
               libraryActionTile(context, 'drawingDelete', Icons.delete_outline,
                   l10n.drawingDelete),
             ],
@@ -100,6 +107,8 @@ class ImagesTab extends ConsumerWidget {
             builder: (_) => FigureReviewScreen(drawings: [drawing])));
       case 'drawingTryOnStage':
         onTryOnStage?.call(context, drawing.id);
+      case 'drawingMakeStageSet':
+        onMakeStageSet?.call(context, drawing.id);
       case 'drawingDelete':
         if (await confirmByParent(context,
             action: l10n.deleteDrawingQuestion)) {

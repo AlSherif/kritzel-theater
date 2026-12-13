@@ -71,6 +71,7 @@ export 'presentation/drawings_providers.dart'
         paperScannerProvider,
         photoSourceProvider,
         segmenterProvider;
+export 'presentation/drawing_figure_chooser.dart' show DrawingFigureChooser;
 export 'presentation/drawing_thumbnail.dart' show DrawingThumbnail;
 export 'presentation/figure_sprite.dart' show FigureSprite;
 export 'presentation/figures_tab.dart' show FiguresTab;
@@ -80,6 +81,7 @@ export 'presentation/library_widgets.dart'
         LibraryView,
         LibraryViewChooser,
         LibraryViewNotifier,
+        MakeStageSet,
         TryOnStage,
         askLibraryName,
         libraryActionTile,

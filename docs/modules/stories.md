@@ -13,7 +13,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T15:00:00Z }
 **Public interface:** `lib/features/stories/stories.dart`: the Story model `Story`, `StoryId`, `StoryContent`, `ScriptedStory` (now); `StageSetId`; `TryOnStageScreen` with its `ShowChoice` (`PaperShow`, `ImageShow`, `StageSetShow`; opened by the app shell and the library); the library's tab bodies `StageSetsTab` (with a `TryStageSet` callback) and `StoriesTab` (a placeholder, "Coming soon", until the M4 story store), hosted by the shell's `LibraryHomeScreen`; story list and story screens (new story, edit, play) from M4. The storage codecs and the database in `data/` are private.
 **Depends on:** `story_script` (script model, validation), `drawings` (figures, sprites, background plates, `FlatImages`, the `BackdropHandover`, the shared library widgets; `.story` import/export later), `theater` (play), `ai_access` (only from the LLM adapter of its `ScriptAuthor` port); on-device speech-to-text and the share sheet.
 **Invariants:** loading checks the format only; script rules are checked at save (the store validates before it writes) and at play (`ValidScript`), so a story saved under older limits still loads and can be repaired ([ADR-0006](../architecture/adr/0006-story-storage-format.md)); the storage format is versioned and every older version has a migration; the family's own lines are kept word for word and the LLM only adds staging (Q10); a failed generation gets one repair round-trip, then a clear error. Stage sets: `stories/domain` uses only `story_script` types (`FigureRef`, `Fill`), never `drawings` types; a placed figure starts with its figure's default role, read in `presentation/`; a stored flat image is used only while its recipe is unchanged; a fixed figure never moves on stage.
-**Internal layout:** `domain/` `Story`, `StoryContent`, the stage set model (`stage_set.dart`), its tag rules (`stage_set_tags.dart`), the `StageSetLibrary` port with `FlatId` and `FlatSlot` (`stage_set_library.dart`), flat recipes and `StageSetFlats` with the `FlatPainter` port (`stage_set_flats.dart`), the show of a stage set (`stage_set_show.dart`: `stageSetCast`, `buildStageSetShow`), `buildPreviewScript` (`stage_preview.dart`), later prompt and script-mode rules, repair loop, port `ScriptAuthor`; `data/` `StoriesDatabase` (drift, generated `stories_database.g.dart`, schema dump in `drift_schemas/stories/`), `stage_set_codec.dart` (screens JSON, version 1), `DriftStageSetLibrary`, `LibraryFlatPainter` (on `FlatImages`), `BackdropImport` (the handover), later the story storage codec with migrations and JSON Schema per version, `.story` zip, LLM author, speech-to-text; `presentation/` the providers (`stageSetLibraryProvider`, `stageSetFlatsProvider`), `StageSetsTab`, `StageSetEditorScreen` with `StageSetCanvas`, `TryOnStageScreen`, `resolveBackdrop`, `StageTheaterImages` and `StoriesTab` (now); prompt screen with mic, editor, story list (later).
+**Internal layout:** `domain/` `Story`, `StoryContent`, the stage set model (`stage_set.dart`), its tag rules (`stage_set_tags.dart`), the `StageSetLibrary` port with `FlatId` and `FlatSlot` (`stage_set_library.dart`), flat recipes and `StageSetFlats` with the `FlatPainter` port (`stage_set_flats.dart`), `PlateTidier` with the `PlateStore` port (`stage_set_plates.dart`), the show of a stage set (`stage_set_show.dart`: `stageSetCast`, `buildStageSetShow`), `buildPreviewScript` (`stage_preview.dart`), later prompt and script-mode rules, repair loop, port `ScriptAuthor`; `data/` `StoriesDatabase` (drift, generated `stories_database.g.dart`, schema dump in `drift_schemas/stories/`), `stage_set_codec.dart` (screens JSON, version 1), `DriftStageSetLibrary`, `LibraryFlatPainter` (on `FlatImages`), `LibraryPlateStore`, `BackdropImport` (the handover), later the story storage codec with migrations and JSON Schema per version, `.story` zip, LLM author, speech-to-text; `presentation/` the providers (`stageSetLibraryProvider`, `stageSetFlatsProvider`), `StageSetsTab`, `StageSetEditorScreen` with `StageSetCanvas`, `StageSetFromImageScreen` (with `takenOutFigures`), `plateTidierProvider`, `TryOnStageScreen`, `resolveBackdrop`, `StageTheaterImages` and `StoriesTab` (now); prompt screen with mic, editor, story list (later).
 
 ## Story model
 `Story` (`domain/story.dart`) holds id, title, language (BCP 47), `createdAt`/`updatedAt` (UTC once stored), tags and a
@@ -106,6 +106,31 @@ optional name (40) and description (200) that overrule the figure's for this set
   a hint when more than four figures are live. "Save" stores the set and paints its flat images; the editor pops with
   the saved `StageSet` (keeping the tags stored meanwhile, e.g. from the tab's sheet). A copy gets a new id and new
   placed-figure ids. A stored stage set whose screens can't be read (a newer version) is left out of the lists.
+- **From an image** (`StageSetFromImageScreen`, plan
+  [stage-set-from-image](../plans/m2.6-library-stage-sets-5-stage-set-from-image.md)): the Images tab's "Make a stage
+  set" (wired by `LibraryHomeScreen`) opens the drawing in the `DrawingFigureChooser` of `drawings`, every cut-out
+  outlined and numbered; a tap takes a part out (hatched) or puts it back, "Take all out" and "Keep all" help. Nothing
+  is taken out at first. A preview shows the background with the taken-out parts painted out
+  (`BackgroundPlates.preview`, 500 ms after the last change, only the newest result shown, a spinner meanwhile); phone
+  portrait shows it below the chooser, tablets and landscape side by side. "Next" (only once something is taken out,
+  or for a drawing without cut-outs) makes the plate (`BackgroundPlates.makePlate`: a `ChosenRemoved` plate, the
+  automatic plate if every part is taken out) and replaces the screen with the editor on a new, unsaved stage set
+  (`StageSetEditorScreen.fromImage`): one screen on that plate, the parts painted out placed by `originalPlaces`
+  (larger ones behind, at most 24), each with its figure's default role and "makes sounds" (`startingRole`), a fixed
+  one becoming movable (taking it out means it stays live), its scale clamped to the live range 0.5–2.0, its drawn look
+  and its name; no title. In the editor a plate base with a recipe whose drawing still exists offers "Change what
+  stays": the chooser opens again with the recipe's parts taken out (`AllCutOutsRemoved`: all current cut-outs);
+  "Next" pops a `PlateChoice`, the editor swaps the base to the new plate, adds the newly taken-out parts at their
+  places (parts already placed are not added twice) and removes the placed parts that went back into the background.
+  **Plate lifetime** (`PlateTidier` in `domain/stage_set_plates.dart` with the `PlateStore` port, implemented by
+  `LibraryPlateStore` over the drawings library; `plateTidierProvider`): a `ChosenRemoved` plate made for the editor
+  (or by "Change what stays") is deleted when the editor is left without saving (after a save in flight ends) or when
+  "Change what stays" replaces it; another plate "Change what stays" replaces (e.g. one picked from the library) is
+  deleted only after a save; each time only if no stored stage set shows it (`StageSetLibrary.showsFigure`: bases,
+  loop tiles and placed figures, `StageSet.usedFigures`; a row a newer version wrote counts if its stored screens
+  mention the id). A plate made while its screen is being left is deleted again. The automatic plate is never deleted
+  here. A saved stage set's plate stays
+  in the library as a figure (deletable there; the set then shows paper and says so).
 
 ## Try on stage
 The first `stories` screen (M2, nothing is saved): the family picks a backdrop (`ShowChoice`: plain paper, a stage

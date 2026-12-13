@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -15,6 +16,7 @@ import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dar
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/domain/actor_free.dart';
 import 'package:kritzel_theater/features/drawings/domain/flat_images.dart';
+import 'package:kritzel_theater/features/drawings/domain/review_ports.dart';
 import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
 import 'package:kritzel_theater/features/stories/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/data/stories_database.dart';
@@ -39,6 +41,22 @@ final libraryTestPng = Uint8List.fromList(const [
 final libraryTestJpeg =
     Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, ...List.filled(16, 0)]);
 
+/// A real 3 × 2 JPEG, decodable by the image widgets (for plates shown on a stage).
+final libraryRealJpeg = base64Decode(
+    '/9j/4AAQSkZJRgABAQAAkACQAAD/wAARCAACAAMDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEA'
+    'AAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1Fh'
+    'ByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVW'
+    'V1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5'
+    'usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEB'
+    'AQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdh'
+    'cRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RV'
+    'VldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3'
+    'uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwACAgICAgIDAgID'
+    'BQMDAwUGBQUFBQYIBgYGBgYICggICAgICAoKCgoKCgoKDAwMDAwMDg4ODg4PDw8PDw8PDw8P'
+    '/9sAQwECAgIEBAQHBAQHEAsJCxAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ'
+    'EBAQEBAQEBAQEBAQEBAQ/90ABAAB/9oADAMBAAIRAxEAPwD2myRJbSKSVQ7Eclhk8cdTVr7P'
+    'B/zzX8hVfTv+PKL6f1q7XA9zdbH/2Q==');
+
 /// Renders every flat image as the same small "JPEG".
 class FakeRenderer implements BackdropRenderer {
   int calls = 0;
@@ -50,16 +68,34 @@ class FakeRenderer implements BackdropRenderer {
   }
 }
 
-/// Paints nothing out; remembers what it was asked to remove.
+/// Paints nothing out (returns the drawing, or [painted] if set); remembers what it was asked
+/// to remove.
 class FakeRemover implements ActorRemover {
   List<ActorCutout> last = const [];
+  Uint8List? painted;
 
   @override
   Future<Uint8List> removeActors(
       Uint8List drawingJpeg, List<ActorCutout> actors) async {
     last = actors;
-    return drawingJpeg;
+    return painted ?? drawingJpeg;
   }
+}
+
+/// Reads every mask as a full 4 × 8 rectangle (the tests' mask PNGs are 1 × 1 placeholders);
+/// counts the reads. The other steps are not used by the library tabs.
+class FakeCutter implements FigureCutter {
+  int reads = 0;
+
+  @override
+  Future<Mask> readMask(Uint8List png) async {
+    reads++;
+    return Mask(4, 8, Uint8List(32)..fillRange(0, 32, 255));
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 /// Phone and tablet, portrait and landscape.
@@ -79,6 +115,7 @@ class LibraryTabHarness {
   late DriftStageSetLibrary stageSets;
   late FakeRenderer renderer;
   late FakeRemover remover;
+  late FakeCutter cutter;
   late Drawing room, sheet;
   late Map<String, Figure> figures;
   var _tick = 0;
@@ -90,6 +127,7 @@ class LibraryTabHarness {
       harness
         ..renderer = FakeRenderer()
         ..remover = FakeRemover()
+        ..cutter = FakeCutter()
         .._tick = 0
         .._root = Directory.systemTemp.createTempSync('library_tab_test');
       harness.library = DriftDrawingLibrary(
@@ -173,6 +211,7 @@ class LibraryTabHarness {
         stageSetLibraryProvider.overrideWithValue(stageSets),
         backdropRendererProvider.overrideWithValue(renderer),
         actorRemoverProvider.overrideWithValue(remover),
+        figureCutterProvider.overrideWithValue(cutter),
       ];
 
   /// Pumps [tab] (a tab body) inside a minimal Scaffold at [size].
@@ -197,8 +236,12 @@ class LibraryTabHarness {
 
   /// Lets real I/O (database, files) finish, then settles the UI.
   Future<void> settle(WidgetTester tester) async {
-    // The editor's preview spinner turns until its painting (real I/O) is done.
-    final painting = find.byKey(const ValueKey('stageSetSaving'));
+    // Spinners turn until their painting (real I/O) is done: the stage set editor's, and the
+    // plate preview and plate making of a stage set from an image.
+    final painting = find.byWidgetPredicate((w) =>
+        w.key == const ValueKey('stageSetSaving') ||
+        w.key == const ValueKey('fromImagePainting') ||
+        w.key == const ValueKey('fromImageMaking'));
     for (var i = 0;
         i < 10 || (i < 200 && painting.evaluate().isNotEmpty);
         i++) {

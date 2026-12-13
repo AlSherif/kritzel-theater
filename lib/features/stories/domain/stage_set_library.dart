@@ -52,6 +52,11 @@ abstract interface class StageSetLibrary {
   /// that are gone are deleted; the others stay (they belong to their recipe, [flatId]).
   Future<StageSet> save(StageSet set);
 
+  /// Whether a stored stage set shows the library figure [figureId] ([StageSet.usedFigures]). A
+  /// stored stage set whose screens can't be read here (a newer version) counts as showing it if
+  /// its stored screens mention the id at all, so a plate it may use is never taken as unused.
+  Future<bool> showsFigure(String figureId);
+
   /// Replaces the tags of stage set [id] (normalized); the rest stays. Throws an
   /// [ArgumentError] for an unknown id.
   Future<StageSet> setTags(StageSetId id, List<String> tags);
