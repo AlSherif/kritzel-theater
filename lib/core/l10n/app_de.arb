@@ -128,6 +128,7 @@
   "reviewHintCopyMissed": "Nichts zu übernehmen: Tipp in eine graue, nummerierte Figur.",
   "figureBackgroundBadge": "Hintergrund",
   "drawingReview": "Ausschnitte bearbeiten",
+  "drawingMakeStageSet": "Kulisse daraus machen",
   "drawingDelete": "Bild löschen",
   "deleteDrawingQuestion": "Dieses Bild mit seinen Figuren löschen?",
   "deleteFigureQuestion": "Diese Figur löschen?",
@@ -225,5 +226,14 @@
   "stageSetMissingFigures": "{count, plural, =1{1 Figur ist nicht mehr in der Sammlung und fällt beim Speichern weg.} other{{count} Figuren sind nicht mehr in der Sammlung und fallen beim Speichern weg.}}",
   "figureDefaultRoleHint": "Startrolle, wenn sie in eine Kulisse kommt",
   "reviewFigureHeading": "Name und Aussehen",
-  "reviewFigureOpen": "Name und Aussehen"
+  "reviewFigureOpen": "Name und Aussehen",
+  "stageSetFromImageTitle": "Kulisse aus einem Bild",
+  "fromImageHint": "Tippe die Teile an, die herauskommen: Sie stehen dann auf der Bühne. Der Rest wird der Hintergrund.",
+  "fromImageNoParts": "Aus diesem Bild ist noch nichts ausgeschnitten: Das ganze Bild wird der Hintergrund.",
+  "fromImageTakeAll": "Alle herausnehmen",
+  "fromImageKeepAll": "Alle behalten",
+  "fromImagePreview": "Hintergrund",
+  "fromImageNext": "Weiter",
+  "fromImageMissing": "Dieses Bild ist nicht mehr in der Bibliothek.",
+  "stageSetChangeWhatStays": "Ändern, was bleibt"
 }

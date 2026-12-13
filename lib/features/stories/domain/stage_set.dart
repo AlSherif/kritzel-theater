@@ -150,6 +150,10 @@ final class StageSet {
         updatedAt: updatedAt ?? this.updatedAt,
       );
 
+  /// The library figures this stage set shows: its screens' plates (loop tiles included) and
+  /// placed figures, by id (a plate still in use must not be deleted with a draft, ADR-0015).
+  Set<String> get usedFigures => {for (final s in screens) ...s.usedFigures};
+
   /// A copy under [newId]: new screen and figure ids, the same title, setting, tags and look.
   StageSet copied(StageSetId newId, {Random? random, required DateTime now}) =>
       StageSet(
@@ -189,6 +193,14 @@ final class StageScreen {
   final ScreenBase base;
   final List<PlacedFigure> figures;
   final ScreenWay? way;
+
+  /// The library figures this screen shows: its base's and loop tiles' plates and its placed
+  /// figures, by id.
+  Set<String> get usedFigures => {
+        for (final base in [base, ...?way?.loop])
+          if (base case PlateScreenBase(:final plate)) plate.id,
+        for (final f in figures) f.figure.id,
+      };
 
   /// This screen with the given fields changed, keeping its [id].
   StageScreen withChanges({ScreenBase? base, List<PlacedFigure>? figures}) =>

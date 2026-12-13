@@ -139,6 +139,36 @@ void main() {
     expect(await own.stageSet(const StageSetId('b')), isNull);
   });
 
+  test('showsFigure finds bases and placed figures, also in unreadable rows',
+      () async {
+    final db = StoriesDatabase(NativeDatabase.memory());
+    final own = DriftStageSetLibrary(db, () async => temp);
+    addTearDown(own.close);
+    await own.save(stageSet('a', screens: [
+      StageScreen(base: const PlateScreenBase(FigureRef('plate-a')), figures: [
+        PlacedFigure(
+            figure: const FigureRef('cat'),
+            x: 0.5,
+            y: 0.5,
+            role: StageRole.actor,
+            makesSounds: true),
+      ]),
+    ]));
+    await own.save(stageSet('b', screens: [
+      StageScreen(base: const PlateScreenBase(FigureRef('plate-b'))),
+    ]));
+    for (final id in ['plate-a', 'cat', 'plate-b']) {
+      expect(await own.showsFigure(id), isTrue, reason: id);
+    }
+    expect(await own.showsFigure('dog'), isFalse);
+    // Written by a newer app version: its plate still counts as shown.
+    await db.customStatement(
+        "UPDATE stage_sets SET screens_version = 99 WHERE id = 'b'");
+    expect(await own.stageSet(const StageSetId('b')), isNull);
+    expect(await own.showsFigure('plate-b'), isTrue);
+    expect(await own.showsFigure('dog'), isFalse);
+  });
+
   test('flats of screens that are gone are deleted on save', () async {
     await library.save(stageSet('a'));
     final flat = await library.storeFlat(const StageSetId('a'),

@@ -30,13 +30,17 @@ class LibraryHomeScreen extends ConsumerStatefulWidget {
   const LibraryHomeScreen(
       {super.key,
       this.onTryOnStage = _tryOnStage,
-      this.onTryStageSet = _tryStageSet});
+      this.onTryStageSet = _tryStageSet,
+      this.onMakeStageSet = _makeStageSet});
 
   /// Plays a show on a drawing (the stories module's try-on-stage screen by default).
   final TryOnStage onTryOnStage;
 
   /// Plays a show with a stage set (the try-on-stage screen by default).
   final TryStageSet onTryStageSet;
+
+  /// Makes a stage set from a drawing (the stories module's "stage set from an image").
+  final MakeStageSet onMakeStageSet;
 
   @override
   ConsumerState<LibraryHomeScreen> createState() => _LibraryHomeScreenState();
@@ -49,6 +53,10 @@ void _tryOnStage(BuildContext context, DrawingId drawing) =>
 void _tryStageSet(BuildContext context, StageSetId stageSet) =>
     Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => TryOnStageScreen(choice: StageSetShow(stageSet))));
+
+void _makeStageSet(BuildContext context, DrawingId drawing) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => StageSetFromImageScreen(drawing: drawing)));
 
 class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
     with SingleTickerProviderStateMixin {
@@ -118,8 +126,9 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
                 LibraryTab.figures => const FiguresTab(),
                 LibraryTab.stageSets =>
                   StageSetsTab(onTry: widget.onTryStageSet),
-                LibraryTab.images =>
-                  ImagesTab(onTryOnStage: widget.onTryOnStage),
+                LibraryTab.images => ImagesTab(
+                    onTryOnStage: widget.onTryOnStage,
+                    onMakeStageSet: widget.onMakeStageSet),
                 LibraryTab.sounds => const _SoundsTab(),
               },
           ],
