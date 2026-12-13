@@ -15,7 +15,8 @@ TASKS.md, M2.6: "After the batch: usability review with agent tooling". It runs 
 
 ## Setup (owner's decisions)
 - **Dart and Flutter MCP server** (`dart mcp-server`, ships with the Dart SDK): runtime and layout errors, widget tree,
-  hot reload. The owner installs and configures the MCP servers; the session doesn't install anything globally.
+  hot reload. The owner installed and configured both MCP servers (done 2026-12-14); the session doesn't install
+  anything globally.
 - **Marionette MCP** (LeanCode): drives the running app with tap, scroll, text entry and screenshots. Licence reported
   as Apache-2.0: verify it before adding the package, and run `scripts/check_licenses.sh`.
 - **`marionette_flutter`** is only a dev dependency. It is initialised only from a separate debug entry point outside
