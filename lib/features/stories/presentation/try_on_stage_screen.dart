@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:typed_data';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
@@ -13,14 +11,16 @@ import '../domain/stage_preview.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_library.dart';
 import '../domain/stage_set_show.dart';
-import 'stage_set_canvas.dart';
-import 'stage_theater_images.dart';
-import 'stories_providers.dart';
 import 'preview_backdrops.dart';
+import 'stage_set_canvas.dart';
+import 'stage_set_play.dart';
+import 'stories_providers.dart';
 
 /// "Try on stage": pick what to play on (plain paper, a stage set or a drawing) and up to four
-/// figures from any drawing, then watch them in a short automatic show in the theater. A stage set brings its live figures in place (ADR-0015); the
-/// extra figures fill the rest of the cast. Nothing is saved.
+/// figures from any drawing, then watch them in a short automatic show in the theater. A stage
+/// set brings its live figures in place and is played through screen by screen (ADR-0015,
+/// [playStageSet]); the extra figures fill the rest of the cast, entering on the first screen.
+/// Nothing is saved.
 class TryOnStageScreen extends ConsumerStatefulWidget {
   const TryOnStageScreen({super.key, this.choice, this.voice});
 
@@ -94,8 +94,7 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
         _resolving = false;
         _stageCast = set == null
             ? const []
-            : stageSetCast(set.screens.first,
-                available: (f) => known.contains(f.id)).cast;
+            : stageSetCasting(set, available: (f) => known.contains(f.id)).cast;
       });
       return;
     }
@@ -131,14 +130,6 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
     });
   }
 
-  ShowTexts _texts(AppLocalizations l10n) => (
-        opening: l10n.showOpening,
-        hello: l10n.showHello,
-        helloUnnamed: l10n.showHelloUnnamed,
-        ending: l10n.showEnding,
-        unnamed: l10n.figureUnnamed,
-      );
-
   Future<void> _play(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final data = _data!;
@@ -154,17 +145,16 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
     final script = buildPreviewScript(
       backdrop: _backdrop ?? Backdrop.paper,
       figures: figures,
-      texts: _texts(l10n),
+      texts: showTexts(l10n),
     );
-    _open(context, script);
+    openShow(context, ref, script, voice: widget.voice);
   }
 
-  /// Plays [id]: its flat image (painted now if needed; a preview with the live figures that
-  /// don't fit into the cast painted still), its live figures in place, then the extras.
+  /// Plays [id] through ([playStageSet]): its screens with their live figures in place, then
+  /// the extras entering on the first screen.
   Future<void> _playStageSet(
       BuildContext context, StageSetId id, _Library data) async {
     final l10n = AppLocalizations.of(context);
-    final texts = _texts(l10n);
     StageSet? set;
     try {
       set = await _stageSets.stageSet(id);
@@ -183,60 +173,13 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
       for (final figureId in _chosen)
         if (byId[figureId] case final figure?) showFigure(figure),
     ];
-    final screen = set.screens.first;
-    final (:cast, :overflow) = stageSetCast(screen,
-        extras: extras.length,
-        available: (f) => byId.containsKey(FigureId(f.id)));
-    final flats = ref.read(stageSetFlatsProvider);
-    final previews = <String, Uint8List>{};
-    DrawingRef? flat;
     try {
-      if (overflow.isEmpty) {
-        flat = switch (await flats.flatOf(set.id, screen)) {
-          final f? => DrawingRef(f.value),
-          null => null,
-        };
-      } else {
-        final key = 'preview-${newStageSetId()}';
-        previews[key] = await flats.previewFlat(screen, overflow);
-        flat = DrawingRef(key);
-      }
-    } catch (_) {
-      // Painting failed (an unreadable file): play on paper and tell.
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
-      }
-    }
-    if (!mounted || !context.mounted) return;
-    setState(() => _starting = false);
-    _open(
-        context,
-        buildStageSetShow(set,
-            flats: {if (flat != null) screen.id: flat},
-            cast: cast,
-            extras: extras,
-            texts: texts),
-        previews: previews);
-  }
-
-  void _open(BuildContext context, StoryScript script,
-      {Map<String, Uint8List> previews = const {}}) {
-    switch (validateScript(script)) {
-      case ValidScript valid:
-        final languageCode = Localizations.localeOf(context).languageCode;
-        Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) => TheaterScreen(
-            script: valid,
-            language: languageCode == 'de' ? 'de-DE' : 'en-US',
-            images:
-                StageTheaterImages(_library, ref.read(stageSetLibraryProvider)),
-            voice: widget.voice,
-          ),
-        ));
-      case InvalidScript(:final issues):
-        // The builder only makes valid scripts (covered by tests); guard against a broken edit.
-        throw StateError('The preview script is invalid: $issues');
+      await playStageSet(context, ref, set,
+          available: (f) => byId.containsKey(FigureId(f.id)),
+          extras: extras,
+          voice: widget.voice);
+    } finally {
+      if (mounted) setState(() => _starting = false);
     }
   }
 
@@ -274,7 +217,8 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
       StageSetShow(:final stageSet) => {
           for (final set in data.stageSets)
             if (set.id == stageSet)
-              for (final f in set.screens.first.figures) FigureId(f.figure.id),
+              for (final screen in set.screens)
+                for (final f in screen.figures) FigureId(f.figure.id),
         },
       _ => const <FigureId>{},
     };
@@ -319,8 +263,11 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
                     Center(
                       child: AspectRatio(
                         aspectRatio: StageFrame.aspectRatio,
-                        child: StageSetCanvas(
-                            screen: set.screens.first, figures: byId),
+                        child: ScreenCountBadge(
+                          screens: set.screens.length,
+                          child: StageSetCanvas(
+                              screen: set.screens.first, figures: byId),
+                        ),
                       ),
                     )),
               for (final drawing in scanned)

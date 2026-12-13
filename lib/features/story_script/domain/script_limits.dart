@@ -5,7 +5,10 @@
 /// be tuned.
 abstract final class ScriptLimits {
   static const int minScenes = 1;
-  static const int maxScenes = 3;
+
+  /// Up to six scenes (Q8 changed by the owner on 2026-12-10: a wide stage set plays one scene
+  /// per screen). A limit, not a format change.
+  static const int maxScenes = 6;
   static const int maxCharacters = 4;
 
   /// Target length range of `estimateLength`: longer blocks, shorter only warns.

@@ -200,6 +200,53 @@ void main() {
     });
   });
 
+  group('path of screens', () {
+    StageScreen screen(String id, [ScreenDirection? toward]) => StageScreen(
+        id: ScreenId(id),
+        base: const PaperScreenBase(),
+        way: toward == null ? null : ScreenWay(toward: toward));
+    final path = [
+      screen('a'),
+      screen('b', ScreenDirection.right),
+      screen('c', ScreenDirection.left),
+    ];
+    List<(String, ScreenDirection?)> shape(List<StageScreen> screens) =>
+        [for (final s in screens) (s.id.value, s.way?.toward)];
+
+    test('moving a screen keeps the ways in place', () {
+      expect(shape(screensMoved(path, 0, 1)), [
+        ('b', null),
+        ('a', ScreenDirection.right),
+        ('c', ScreenDirection.left),
+      ]);
+      expect(shape(screensMoved(path, 2, 1)), [
+        ('a', null),
+        ('c', ScreenDirection.right),
+        ('b', ScreenDirection.left),
+      ]);
+      // A valid stage set either way.
+      expect(stageSet(screens: screensMoved(path, 2, 0)).screens, hasLength(3));
+    });
+
+    test('removing a screen: the next one keeps its way; a new first has none',
+        () {
+      expect(shape(screensWithout(path, 1)),
+          [('a', null), ('c', ScreenDirection.left)]);
+      expect(shape(screensWithout(path, 0)),
+          [('b', null), ('c', ScreenDirection.left)]);
+    });
+
+    test('a way changes direction and tile, keeping its count', () {
+      final way = ScreenWay(toward: ScreenDirection.right);
+      final tiled = way.withTile(const PaperScreenBase());
+      expect((tiled.loop.length, tiled.loopScreens), (1, 1));
+      final longer = tiled.withTile(tiled.loop.single, screens: 5);
+      expect(longer.withDirection(ScreenDirection.left).loopScreens, 5);
+      expect(longer.withTile(null).loopScreens, 0);
+      expect(screen('x').withWay(way).way, same(way));
+    });
+  });
+
   test('stage set tags follow the drawings module rule', () {
     final samples = [
       ['  Knights ', 'knights', 'Äpfel', 'apfel', 'Zebra', '', '   '],

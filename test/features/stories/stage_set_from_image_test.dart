@@ -276,8 +276,11 @@ void main() {
 }
 
 /// The stage set editor's screen as it is now, read from its canvas.
-StageScreen _screenOf(WidgetTester tester) =>
-    tester.widget<StageSetCanvas>(find.byType(StageSetCanvas)).screen;
+StageScreen _screenOf(WidgetTester tester) => tester
+    .widget<StageSetCanvas>(find.descendant(
+        of: find.byKey(const ValueKey('stageSetCanvas')),
+        matching: find.byType(StageSetCanvas)))
+    .screen;
 
 class _FakePlates implements PlateStore {
   _FakePlates(this.chosen);

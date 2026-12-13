@@ -345,6 +345,48 @@ void main() {
     await closeTheater(tester);
   });
 
+  testWidgets(
+      'a wide stage set plays through; the extras enter on the first screen '
+      'and go along; its badge shows the screens', (tester) async {
+    mockTts(tester);
+    await fill(tester);
+    final set = (await tester.runAsync(() => stageSets.save(StageSet(
+          id: const StageSetId('wide'),
+          screens: [
+            StageScreen(
+                base: const PaperScreenBase(),
+                figures: [placed('Mia', StageRole.actor)]),
+            StageScreen(
+                base: const PaperScreenBase(),
+                figures: [placed('Mia', StageRole.actor)],
+                way: ScreenWay(
+                    toward: ScreenDirection.right,
+                    loop: const [PaperScreenBase()],
+                    loopScreens: 2)),
+          ],
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        ))))!;
+    await pump(tester, const Size(390, 844));
+    expect(find.byKey(const ValueKey('stageSetScreenCount')), findsOneWidget);
+    await tapKey(tester, 'tryBackdrop-stageSet-${set.id.value}');
+    await tapKey(tester, 'tryFigure-${figures['Fox']!.id.value}');
+    final script = await playAndRead(tester);
+    expect(script.scenes, hasLength(2));
+    expect([for (final c in script.cast) c.name], ['Mia', 'Fox']);
+    final [mia, fox] = [for (final c in script.cast) c.id];
+    expect(
+        script.scenes.first.timeline
+            .expand((s) => s is TogetherStep ? s.steps : [s])
+            .whereType<EnterStep>()
+            .map((s) => s.role),
+        [fox]);
+    expect({for (final p in script.scenes[1].onStage) p.role}, {mia, fox});
+    expect(script.scenes[1].travel!.screens, 2);
+    expect(renderer.calls, 2, reason: "both screens' flats; a paper tile none");
+    await closeTheater(tester);
+  });
+
   testWidgets('a background element cast in the show wiggles', (tester) async {
     const tts = MethodChannel('flutter_tts');
     tester.binding.defaultBinaryMessenger

@@ -15,7 +15,8 @@ const _paper = Color(0xFFFFF8E7);
 /// A screen of a stage set as it looks (16:9, the theater's proportions, ADR-0007): its base
 /// (a paper fill, or a background plate contained and centred on paper) and its placed figures,
 /// back to front; a live figure carries a small badge. With [onFigureTap] /
-/// [onFigureTransform] the figures can be edited.
+/// [onFigureTransform] the figures can be edited (only then do its parts carry keys, so a
+/// thumbnail next to the edited canvas doesn't repeat them).
 class StageSetCanvas extends StatelessWidget {
   const StageSetCanvas({
     super.key,
@@ -71,7 +72,9 @@ class StageSetCanvas extends StatelessWidget {
                     child: AspectRatio(
                       aspectRatio: plate.box.width / plate.box.height,
                       child: FigureSprite(
-                          key: const ValueKey('stageSetPlate'),
+                          key: _editable
+                              ? const ValueKey('stageSetPlate')
+                              : null,
                           figure: plate.id,
                           fit: BoxFit.fill),
                     ),
@@ -87,6 +90,8 @@ class StageSetCanvas extends StatelessWidget {
       );
     });
   }
+
+  bool get _editable => onFigureTap != null || onFigureTransform != null;
 
   Widget _placed(BuildContext context, int index, PlacedFigure placed,
       Figure figure, double w, double h) {
@@ -130,7 +135,7 @@ class StageSetCanvas extends StatelessWidget {
           child: Semantics(
             label: AppLocalizations.of(context).stageSetLive,
             child: Container(
-              key: ValueKey('stageSetLive-$index'),
+              key: _editable ? ValueKey('stageSetLive-$index') : null,
               padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.primary,
@@ -147,7 +152,7 @@ class StageSetCanvas extends StatelessWidget {
       ]);
     }
     return Positioned(
-      key: ValueKey('stageSetFigure-$index'),
+      key: _editable ? ValueKey('stageSetFigure-$index') : null,
       left: placed.x * w - boxWidth / 2,
       top: placed.y * h - height / 2 - boxHeight / 2,
       width: boxWidth,
@@ -168,5 +173,45 @@ class StageSetCanvas extends StatelessWidget {
         child: art,
       ),
     );
+  }
+}
+
+/// [child] (a stage set's first screen) with an "N screens" badge in the top right corner if
+/// the stage set has several [screens].
+class ScreenCountBadge extends StatelessWidget {
+  const ScreenCountBadge(
+      {super.key, required this.screens, required this.child});
+
+  final int screens;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (screens < 2) return child;
+    final colors = Theme.of(context).colorScheme;
+    return Stack(children: [
+      Positioned.fill(child: child),
+      Positioned(
+        right: 4,
+        top: 4,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.primaryContainer,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.view_carousel,
+                  size: 16, color: colors.onPrimaryContainer),
+              const SizedBox(width: 4),
+              Text(AppLocalizations.of(context).stageSetScreenCount(screens),
+                  key: const ValueKey('stageSetScreenCount'),
+                  style: TextStyle(color: colors.onPrimaryContainer)),
+            ]),
+          ),
+        ),
+      ),
+    ]);
   }
 }

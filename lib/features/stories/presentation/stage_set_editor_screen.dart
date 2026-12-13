@@ -11,8 +11,11 @@ import '../../../core/l10n/app_localizations.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_library.dart';
 import '../domain/stage_set_plates.dart';
+import '../domain/stage_set_show.dart';
 import 'stage_set_canvas.dart';
 import 'stage_set_from_image_screen.dart';
+import 'stage_set_path.dart';
+import 'stage_set_play.dart';
 import 'stories_providers.dart';
 
 /// The paper fills offered for a stage set's base.
@@ -61,10 +64,13 @@ enum PaperPreset {
             makesSounds: figure.makesSounds,
           );
 
-/// The stage set editor (ADR-0015): one screen with a base (a paper fill or a background
-/// plate) and placed figures (drag, pinch, tap to flip, to front or back, remove). The selected
-/// figure gets a role (fixed, movable, actor), "speaks / makes sounds", a name, a description
-/// and tags; the stage set a title and a setting. Saving stores it and paints its flat image.
+/// The stage set editor (ADR-0015): a row of up to six screens on a path ([StageSetPath]: add
+/// a screen to the left or right, move it earlier or later, delete it; each way in may pass a
+/// repeating tile, [showWaySheet]), each with a base (a paper fill or a background plate) and
+/// placed figures (drag, pinch, tap to flip, to front or back, remove). The selected figure
+/// gets a role (fixed, movable, actor), "speaks / makes sounds", a name, a description and
+/// tags; the stage set a title and a setting. "Play through" plays the draft in the theater
+/// ([playStageSet]). Saving stores it and paints its flat images.
 ///
 /// [stageSet]: edit it (or, with [copy], start a new stage set from it). Otherwise a new one on
 /// paper. A plate base made from an image offers "Change what stays" (ADR-0015), which reopens
@@ -122,8 +128,13 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
       TextEditingController(text: _source?.title ?? '');
   late final TextEditingController _setting =
       TextEditingController(text: _source?.setting ?? '');
-  late StageScreen _screen = _source?.screens.first ??
-      StageScreen(base: PaperPreset.grass.fill.toBase());
+
+  /// The screens of the draft in path order, and the one being edited.
+  late final List<StageScreen> _screens = [
+    ...?_source?.screens,
+    if (_source == null) StageScreen(base: PaperPreset.grass.fill.toBase()),
+  ];
+  int _current = 0;
   int? _selected;
   DrawingId? _drawingFilter;
   String? _tagFilter;
@@ -131,7 +142,11 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   bool _saving = false;
   bool _saved = false;
   bool _changingPlate = false;
+  bool _playing = false;
   _Data? _data;
+
+  StageScreen get _screen => _screens[_current];
+  set _screen(StageScreen screen) => _screens[_current] = screen;
 
   /// Plates made while this editor is open (deleted if it is left unsaved, unless in use).
   late final Set<FigureId> _made = {
@@ -179,12 +194,29 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   Map<FigureId, Figure> get _figures =>
       {for (final f in _data?.figures ?? const <Figure>[]) f.id: f};
 
-  /// Placed figures whose library figure is gone (dropped on save).
+  /// Placed figures whose library figure is gone, on every screen (dropped on save).
   int get _missing => _data == null
       ? 0
-      : _screen.figures
+      : [for (final s in _screens) ...s.figures]
           .where((f) => !_figures.containsKey(FigureId(f.figure.id)))
           .length;
+
+  /// The draft as a stage set (not stored).
+  StageSet _draft() {
+    final now = DateTime.now().toUtc();
+    return StageSet(
+      id: _source?.id ?? const StageSetId('draft'),
+      title: _title.text,
+      setting: _setting.text,
+      screens: _screens,
+      tags: _source?.tags ?? const [],
+      createdAt: _source?.createdAt ?? now,
+      updatedAt: now,
+    );
+  }
+
+  /// The library figures every screen of the draft shows (a plate in use must not be deleted).
+  Set<String> get _usedFigures => {for (final s in _screens) ...s.usedFigures};
 
   bool get _plateMissing => switch (_screen.base) {
         PlateScreenBase(:final plate) =>
@@ -268,10 +300,13 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     final figures = _figures;
     final now = DateTime.now().toUtc();
     // Placed figures whose library figure is gone are dropped (the note told how many).
-    final screen = _screen.withChanges(figures: [
-      for (final f in _screen.figures)
-        if (figures.containsKey(FigureId(f.figure.id))) f
-    ]);
+    final screens = [
+      for (final screen in _screens)
+        screen.withChanges(figures: [
+          for (final f in screen.figures)
+            if (figures.containsKey(FigureId(f.figure.id))) f
+        ]),
+    ];
     final StageSet saved;
     try {
       final id = _source?.id ?? StageSetId(newStageSetId());
@@ -282,7 +317,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
         id: id,
         title: _title.text,
         setting: _setting.text,
-        screens: [screen],
+        screens: screens,
         tags: stored?.tags ?? _source?.tags ?? const [],
         createdAt: _source?.createdAt ?? now,
         updatedAt: now,
@@ -302,10 +337,19 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     if (_made.isNotEmpty || _replaced.isNotEmpty) {
       await _tidier.deleteUnused(_ids({..._made, ..._replaced}));
     }
-    try {
-      await flats.flatOf(saved.id, saved.screens.first);
-    } catch (_) {
-      // The stage set is saved; its flat image is painted again on first use.
+    // Each image on its own: one that fails doesn't keep the others from being painted.
+    var failed = false;
+    for (final screen in saved.screens) {
+      for (final paint in [flats.flatOf, flats.tileFlatOf]) {
+        try {
+          await paint(saved.id, screen);
+        } catch (_) {
+          // The stage set is saved; this image is painted again on first use.
+          failed = true;
+        }
+      }
+    }
+    if (failed) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
     }
     if (mounted) Navigator.of(context).pop(saved);
@@ -373,8 +417,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
       if (swapped) {
         if (_made.remove(plate.id)) {
           // Made here and not saved: gone at once unless a stored stage set shows it.
-          await _tidier
-              .deleteUnused([plate.id.value], alsoUsed: _screen.usedFigures);
+          await _tidier.deleteUnused([plate.id.value], alsoUsed: _usedFigures);
         } else {
           _replaced.add(plate.id);
         }
@@ -387,6 +430,102 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     }
   }
 
+  void _selectScreen(int index) => setState(() {
+        _current = index;
+        _selected = null;
+      });
+
+  /// Adds a screen after the current one, reached by a way [toward] a side, starting with the
+  /// current screen's base; it becomes the current one.
+  void _addScreen(ScreenDirection toward) {
+    if (_screens.length >= StageSetLimits.maxScreens) return;
+    setState(() {
+      _screens.insert(_current + 1,
+          StageScreen(base: _screen.base, way: ScreenWay(toward: toward)));
+      _current++;
+      _selected = null;
+    });
+  }
+
+  /// Moves the current screen [by] places along the path (the ways stay where they are).
+  void _moveScreen(int by) {
+    final to = _current + by;
+    if (to < 0 || to >= _screens.length) return;
+    setState(() {
+      final moved = screensMoved(_screens, _current, to);
+      _screens
+        ..clear()
+        ..addAll(moved);
+      _current = to;
+      _selected = null;
+    });
+  }
+
+  /// Deletes the current screen after a confirmation (never the last one).
+  Future<void> _deleteScreen() async {
+    if (_screens.length <= 1) return;
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(l10n.stageSetDeleteScreenQuestion),
+        actions: [
+          TextButton(
+            key: const ValueKey('stageSetDeleteScreenCancel'),
+            style: TextButton.styleFrom(minimumSize: const Size(0, 56)),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+          ),
+          FilledButton(
+            key: const ValueKey('stageSetDeleteScreenConfirm'),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() {
+      final rest = screensWithout(_screens, _current);
+      _screens
+        ..clear()
+        ..addAll(rest);
+      _current = _current.clamp(0, _screens.length - 1);
+      _selected = null;
+    });
+  }
+
+  /// Edits the way into the screen at [index] in its sheet; changes apply at once.
+  Future<void> _editWay(int index, _Data data) async {
+    final way = _screens[index].way;
+    if (way == null) return;
+    await showWaySheet(
+      context,
+      way: way,
+      figures: data.figures,
+      onChanged: (way) =>
+          setState(() => _screens[index] = _screens[index].withWay(way)),
+    );
+  }
+
+  /// Plays the draft through in the theater (painted for this show; nothing is saved).
+  Future<void> _playThrough() async {
+    setState(() => _playing = true);
+    final figures = _figures;
+    try {
+      await playStageSet(context, ref, _draft(),
+          available: (f) => figures.containsKey(FigureId(f.id)), stored: false);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => _playing = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -395,6 +534,20 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
       appBar: AppBar(
         title: Text(_editing ? l10n.stageSetEdit : l10n.stageSetNew),
         actions: [
+          IconButton(
+            key: const ValueKey('stageSetPlayThrough'),
+            iconSize: 32,
+            constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
+            tooltip: l10n.stageSetPlayThrough,
+            onPressed:
+                data == null || _saving || _playing ? null : _playThrough,
+            icon: _playing
+                ? const SizedBox.square(
+                    dimension: 24,
+                    child: CircularProgressIndicator(
+                        key: ValueKey('stageSetPlaying'), strokeWidth: 2))
+                : const Icon(Icons.play_circle),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: FilledButton.icon(
@@ -416,7 +569,19 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
             ? const Center(child: CircularProgressIndicator())
             : LayoutBuilder(builder: (context, constraints) {
                 final canvas = _canvas();
+                final path = StageSetPath(
+                  key: const ValueKey('stageSetPath'),
+                  screens: _screens,
+                  current: _current,
+                  figures: _figures,
+                  onSelect: _selectScreen,
+                  onWay: (index) => _editWay(index, data),
+                  onAdd: _screens.length < StageSetLimits.maxScreens
+                      ? _addScreen
+                      : null,
+                );
                 final panel = _panel(context, data);
+                // Tablet or landscape: the path under the canvas, the panel beside them.
                 if (constraints.maxWidth > constraints.maxHeight) {
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -424,14 +589,25 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
                       Expanded(
                           flex: 3,
                           child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: Center(child: canvas))),
+                            padding: const EdgeInsets.all(12),
+                            child: Column(children: [
+                              Expanded(child: Center(child: canvas)),
+                              const SizedBox(height: 8),
+                              path,
+                            ]),
+                          )),
                       Expanded(flex: 2, child: panel),
                     ],
                   );
                 }
+                // Phone portrait: the path scrolls sideways above the panel.
                 return Column(children: [
-                  Padding(padding: const EdgeInsets.all(12), child: canvas),
+                  Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+                      child: canvas),
+                  Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: path),
                   Expanded(child: panel),
                 ]);
               }),
@@ -462,7 +638,9 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final selected = _selected;
-    final live = _screen.figures.where((f) => f.isLive).length;
+    // Distinct live figures over all screens (the same figure on two screens is one role).
+    final roles = stageSetCasting(_draft(),
+        available: (f) => _figures.containsKey(FigureId(f.id))).roles;
     // A column (not a lazy list): every element stays reachable.
     return SingleChildScrollView(
       key: const ValueKey('stageSetPanel'),
@@ -474,8 +652,36 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
             _note(l10n.stageSetMissingFigures(_missing), 'stageSetMissing'),
           if (_plateMissing)
             _note(l10n.stageSetMissingPlate, 'stageSetMissingPlate'),
-          if (live > ScriptLimits.maxCharacters)
+          if (roles > ScriptLimits.maxCharacters)
             _note(l10n.stageSetCastHint, 'stageSetCastHint'),
+          if (_screens.length > 1) ...[
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              OutlinedButton.icon(
+                key: const ValueKey('stageSetMoveEarlier'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+                onPressed: _current > 0 ? () => _moveScreen(-1) : null,
+                icon: const Icon(Icons.arrow_back),
+                label: Text(l10n.stageSetMoveEarlier),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('stageSetMoveLater'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+                onPressed: _current < _screens.length - 1
+                    ? () => _moveScreen(1)
+                    : null,
+                icon: const Icon(Icons.arrow_forward),
+                label: Text(l10n.stageSetMoveLater),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('stageSetDeleteScreen'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+                onPressed: _deleteScreen,
+                icon: const Icon(Icons.delete_outline),
+                label: Text(l10n.stageSetDeleteScreen),
+              ),
+            ]),
+            const SizedBox(height: 12),
+          ],
           Text(l10n.composerHint, style: textTheme.bodyMedium),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
