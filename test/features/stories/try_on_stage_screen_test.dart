@@ -248,14 +248,18 @@ void main() {
 
   Future<StoryScript> playAndRead(WidgetTester tester) async {
     await tester.tap(find.byKey(const ValueKey('tryPlay')));
-    for (var i = 0;
-        i < 20 && find.byType(TheaterScreen).evaluate().isEmpty;
-        i++) {
+    // Painting the flat image and opening the theater take real time; on a loaded CI runner
+    // more than a fixed number of rounds (side PR #52's run 48859993042, issue #54).
+    final clock = Stopwatch()..start();
+    while (find.byType(TheaterScreen).evaluate().isEmpty &&
+        clock.elapsed < const Duration(seconds: 20)) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump(const Duration(milliseconds: 50));
     }
     await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(TheaterScreen), findsOneWidget,
+        reason: 'the theater opens');
     return tester
         .widget<TheaterScreen>(find.byType(TheaterScreen))
         .script
