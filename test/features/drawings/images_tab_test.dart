@@ -34,48 +34,26 @@ void main() {
 
     testWidgets('the drawing sheet offers the drawing actions ($label)',
         (tester) async {
-      (DrawingId, bool)? tried;
+      DrawingId? tried;
       await h.fill(tester);
-      await h.pump(
-          tester,
-          size,
-          ImagesTab(
-              onTryOnStage: (_, drawing, {originalSetup = false}) =>
-                  tried = (drawing, originalSetup)));
+      await h.pump(tester, size,
+          ImagesTab(onTryOnStage: (_, drawing) => tried = drawing));
       await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
       for (final key in [
         'drawingCutMore',
         'drawingReview',
         'drawingTryOnStage',
-        'drawingOpenAsScene',
         'drawingDelete',
       ]) {
         expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
       }
+      // "Open as scene" (the role-based original setup) is gone (plan default-roles).
+      expect(find.byKey(const ValueKey('drawingOpenAsScene')), findsNothing);
       await h.tapKey(tester, 'drawingTryOnStage');
-      expect(tried, (h.room.id, false));
-      await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
-      await h.tapKey(tester, 'drawingOpenAsScene');
-      expect(tried, (h.room.id, true));
+      expect(tried, h.room.id);
       expect(tester.takeException(), isNull);
     });
   }
-
-  testWidgets('a drawing with only background elements has no scene actions',
-      (tester) async {
-    await h.fill(tester);
-    final only = (await tester.runAsync(() async {
-      final drawing = await h.library.addDrawing(libraryTestJpeg);
-      await h.library
-          .saveFigures(drawing.id, [h.draft(SuggestedRole.scenery, 'Hill')]);
-      return drawing;
-    }))!;
-    await h.pump(tester, const Size(390, 844),
-        ImagesTab(onTryOnStage: (_, __, {originalSetup = false}) {}));
-    await h.tapKey(tester, 'openDrawing-${only.id.value}');
-    expect(find.byKey(const ValueKey('drawingTryOnStage')), findsOneWidget);
-    expect(find.byKey(const ValueKey('drawingOpenAsScene')), findsNothing);
-  });
 
   testWidgets('the scan tile opens the scan flow', (tester) async {
     await h.pump(tester, const Size(390, 844), const ImagesTab());

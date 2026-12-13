@@ -5,21 +5,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../domain/drawing.dart';
-import '../domain/review.dart';
 import 'drawings_providers.dart';
-import 'figure_thumb.dart';
 import 'review_canvas.dart';
 import 'review_controller.dart';
-import 'roles_panel.dart';
-import 'role_tiles.dart';
+import 'figure_panel.dart';
 
 /// The figure review: the found figures over each drawing, one drawing after another. The
-/// family fixes them (merge, cut, brush, lasso, refine edge, remove, undo/redo), says what each
-/// one is and saves them to the library; "Next" saves and goes on to the next drawing, the last
-/// save closes the screen. The selected figure's role tiles are always in view (side panel on
-/// tablets and in landscape, a row above the tools on phones in portrait); while some role is
-/// only guessed, saving first shows "Check the roles". Leaving with unsaved changes (back,
-/// system back) asks first.
+/// family fixes them (merge, cut, brush, lasso, refine edge, remove, undo/redo), names them,
+/// says how each one is drawn and saves them to the library; "Next" saves and goes on to the
+/// next drawing, the last save closes the screen. The selected figure's name and orientation
+/// are in a side panel on tablets and in landscape; on phones in portrait a compact row above
+/// the tools shows its name and opens them in a sheet. The review asks nothing about roles: the
+/// pre-sort sets each new figure's default role (plan default-roles). Leaving with unsaved
+/// changes (back, system back) asks first.
 class FigureReviewScreen extends ConsumerStatefulWidget {
   const FigureReviewScreen(
       {super.key, required this.drawings, this.mode = ReviewMode.edit});
@@ -60,19 +58,8 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
 
   bool get _hasNext => _index + 1 < widget.drawings.length;
 
-  /// While some role is only guessed: "Check the roles"; true to go on saving.
-  Future<bool> _rolesChecked(ReviewController controller) async {
-    if (!(controller.session?.hasGuessedRoles ?? false)) return true;
-    final fine = await showDialog<bool>(
-      context: context,
-      builder: (context) => _RoleCheckDialog(controller: controller),
-    );
-    return fine == true && mounted && controller == _controller;
-  }
-
   Future<void> _save() async {
     final controller = _controller;
-    if (!await _rolesChecked(controller)) return;
     if (!await controller.save() || !mounted || controller != _controller) {
       return;
     }
@@ -132,10 +119,7 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
     switch (choice) {
       case _Leave.save:
         final controller = _controller;
-        if (await _rolesChecked(controller) &&
-            await controller.save() &&
-            mounted &&
-            controller == _controller) {
+        if (await controller.save() && mounted && controller == _controller) {
           Navigator.of(context).pop();
         }
       case _Leave.discard:
@@ -145,7 +129,7 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
     }
   }
 
-  void _openRoles() {
+  void _openFigure() {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -153,7 +137,7 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
       builder: (context) => Padding(
         padding:
             EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: RolesPanel(controller: _controller, showRole: false),
+        child: FigurePanel(controller: _controller),
       ),
     );
   }
@@ -311,15 +295,14 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
           children: [
             SizedBox(
               width: 112,
-              child: _ToolBar(
-                  controller: controller, axis: Axis.vertical, onRoles: null),
+              child: _ToolBar(controller: controller, axis: Axis.vertical),
             ),
             const VerticalDivider(width: 1),
             Expanded(child: Column(children: [Expanded(child: canvas), hint])),
             const VerticalDivider(width: 1),
             SizedBox(
               width: tablet ? 340 : 300,
-              child: RolesPanel(controller: controller),
+              child: FigurePanel(controller: controller),
             ),
           ],
         );
@@ -334,7 +317,7 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
                       const VerticalDivider(width: 1),
                       SizedBox(
                           width: 340,
-                          child: RolesPanel(controller: controller)),
+                          child: FigurePanel(controller: controller)),
                     ],
                   )
                 : canvas,
@@ -342,16 +325,12 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
           hint,
           if (!tablet) ...[
             const Divider(height: 1),
-            _RoleRow(controller: controller),
+            _FigureRow(controller: controller, onOpen: _openFigure),
           ],
           const Divider(height: 1),
           SizedBox(
             height: 92,
-            child: _ToolBar(
-              controller: controller,
-              axis: Axis.horizontal,
-              onRoles: tablet ? null : _openRoles,
-            ),
+            child: _ToolBar(controller: controller, axis: Axis.horizontal),
           ),
         ],
       );
@@ -372,210 +351,61 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
 
 enum _Leave { save, discard, cancel }
 
-/// Phones in portrait: the selected figure's role tiles above the tools, always in view (the
-/// role is the main input for the AI, ADR-0011). Keeps its height without a selection, so the
-/// canvas doesn't jump.
-class _RoleRow extends StatelessWidget {
-  const _RoleRow({required this.controller});
+/// Phones in portrait: the selected figure's name above the tools, with a button that opens
+/// its name and orientation in a sheet ([FigurePanel]). Keeps its height without a selection,
+/// so the canvas doesn't jump.
+class _FigureRow extends StatelessWidget {
+  const _FigureRow({required this.controller, required this.onOpen});
 
   final ReviewController controller;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final figure = controller.session?.selectedFigure;
+    final name = figure?.name.trim() ?? '';
     return IgnorePointer(
       ignoring: controller.phase != ReviewPhase.editing,
       child: SizedBox(
-        key: const ValueKey('roleRow'),
-        height: 128,
+        key: const ValueKey('figureRow'),
+        height: 64,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           child: figure == null
               ? Center(
                   child: Text(l10n.rolesNone,
-                      key: const ValueKey('roleRowNone'),
+                      key: const ValueKey('figureRowNone'),
                       textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall),
                 )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      height: 52,
-                      child: Row(children: [
-                        const SizedBox(width: 4),
-                        CircleAvatar(
-                            radius: 8,
-                            backgroundColor: reviewColorOf(figure.key)),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(l10n.rolesHeading,
-                                  key: const ValueKey('rolesHeading'),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.titleSmall),
-                              Text(l10n.rolesHint,
-                                  key: const ValueKey('rolesHint'),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodySmall),
-                            ],
-                          ),
-                        ),
-                        if (figure.roleGuessed) const RoleGuessedChip(),
-                      ]),
-                    ),
-                    RoleTiles(
-                      role: figure.role,
-                      compact: true,
-                      onChanged: (role) => controller.setRole(figure.key, role),
-                    ),
-                  ],
-                ),
+              : Row(children: [
+                  CircleAvatar(
+                      radius: 8, backgroundColor: reviewColorOf(figure.key)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(name.isEmpty ? l10n.figureUnnamed : name,
+                        key: const ValueKey('figureRowName'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.tonalIcon(
+                    key: const ValueKey('figureRowOpen'),
+                    onPressed: onOpen,
+                    icon: const Icon(Icons.edit),
+                    label: Text(l10n.reviewFigureOpen),
+                    style:
+                        FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+                  ),
+                ]),
         ),
       ),
     );
-  }
-}
-
-/// "Check the roles": every figure of the drawing with its role tiles, guessed ones marked.
-/// "All fine" pops true (save); any tap changes that figure's role.
-class _RoleCheckDialog extends StatelessWidget {
-  const _RoleCheckDialog({required this.controller});
-
-  final ReviewController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Dialog(
-      key: const ValueKey('roleCheck'),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            final figures = controller.session?.figures ?? const [];
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.roleCheckTitle,
-                          style: theme.textTheme.headlineSmall),
-                      const SizedBox(height: 8),
-                      Text(l10n.roleCheckMessage),
-                    ],
-                  ),
-                ),
-                Flexible(
-                  // A column, not a lazy list: a drawing has a handful of figures.
-                  child: SingleChildScrollView(
-                    key: const ValueKey('roleCheckList'),
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Column(children: [
-                      for (final figure in figures)
-                        Padding(
-                          key: ValueKey('roleCheckFigure-${figure.key}'),
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: _RoleCheckRow(
-                              controller: controller, figure: figure),
-                        ),
-                    ]),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      TextButton(
-                        key: const ValueKey('roleCheckBack'),
-                        onPressed: () => Navigator.of(context).pop(false),
-                        style: TextButton.styleFrom(
-                            minimumSize: const Size(0, 56)),
-                        child: Text(l10n.cancel),
-                      ),
-                      FilledButton.icon(
-                        key: const ValueKey('roleCheckAllFine'),
-                        onPressed: () => Navigator.of(context).pop(true),
-                        icon: const Icon(Icons.check),
-                        label: Text(l10n.roleCheckAllFine),
-                        style: FilledButton.styleFrom(
-                            minimumSize: const Size(0, 56)),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-/// One figure in "Check the roles": its thumbnail ("guessed" under it if so) and its tiles,
-/// side by side, or the tiles below on narrow screens so their labels stay readable.
-class _RoleCheckRow extends StatelessWidget {
-  const _RoleCheckRow({required this.controller, required this.figure});
-
-  final ReviewController controller;
-  final ReviewFigure figure;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final guessed = figure.roleGuessed
-        ? Text(l10n.rolesGuessed,
-            key: ValueKey('roleCheckGuessed-${figure.key}'),
-            style: Theme.of(context).textTheme.labelSmall)
-        : null;
-    final tiles = RoleTiles(
-      role: figure.role,
-      keyPrefix: 'roleCheck-${figure.key}-',
-      compact: true,
-      onChanged: (role) => controller.setRole(figure.key, role),
-    );
-    final thumb = ReviewFigureThumb(controller: controller, figure: figure);
-    return LayoutBuilder(builder: (context, constraints) {
-      if (constraints.maxWidth < 420) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(children: [
-              thumb,
-              if (guessed != null) ...[const SizedBox(width: 8), guessed],
-            ]),
-            const SizedBox(height: 4),
-            tiles,
-          ],
-        );
-      }
-      return Row(children: [
-        Column(mainAxisSize: MainAxisSize.min, children: [
-          thumb,
-          if (guessed != null)
-            Padding(padding: const EdgeInsets.only(top: 2), child: guessed),
-        ]),
-        const SizedBox(width: 8),
-        Expanded(child: tiles),
-      ]);
-    });
   }
 }
 
@@ -629,14 +459,10 @@ class _HintLine extends StatelessWidget {
 
 /// The tools and actions as big icon buttons with labels, scrolling along [axis].
 class _ToolBar extends StatelessWidget {
-  const _ToolBar(
-      {required this.controller, required this.axis, required this.onRoles});
+  const _ToolBar({required this.controller, required this.axis});
 
   final ReviewController controller;
   final Axis axis;
-
-  /// Opens the roles sheet (phones in portrait); null where the panel is always shown.
-  final VoidCallback? onRoles;
 
   @override
   Widget build(BuildContext context) {
@@ -656,13 +482,6 @@ class _ToolBar extends StatelessWidget {
       toolButton(ReviewTool.select, Icons.touch_app, l10n.reviewToolSelect),
       if (controller.mode == ReviewMode.more)
         toolButton(ReviewTool.copyIn, Icons.library_add, l10n.reviewToolCopyIn),
-      if (onRoles != null)
-        _ToolButton(
-          key: const ValueKey('reviewRoles'),
-          icon: Icons.badge,
-          label: l10n.reviewRoles,
-          onPressed: selectedCount == 1 ? onRoles : null,
-        ),
       _ToolButton(
         key: const ValueKey('reviewMerge'),
         icon: Icons.join_full,

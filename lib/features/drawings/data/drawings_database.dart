@@ -25,8 +25,9 @@ class Drawings extends Table {
 }
 
 /// Figures cut out of a drawing; the box is in the drawing's pixels. Row order (rowid) is the
-/// order they were saved in. `suggested_role` is `actor`, `prop` or `scenery` (ADR-0011; schema
-/// v1 called the column `kind` and stored `character` for an actor). `view` is `side`, `top`,
+/// order they were saved in. `default_role` is `fixed`, `movable` or `actor` with `makes_sounds`
+/// (ADR-0015 as amended 2026-12-11; schema v2–v7 stored `suggested_role` `scenery`, `prop` or
+/// `actor` with `speaks`, schema v1 `kind` with `character` and `can_speak`). `view` is `side`, `top`,
 /// `front` or `none` with `heading_deg` in degrees (side: 0 or 180, top: 0..359, else null;
 /// ADR-0012; schema v2 stored `facing` as `left` or `right`). `plate` is null for a cut-out, or
 /// `all` (the drawing's automatic background plate) or `chosen` (a plate with the figures of
@@ -37,9 +38,9 @@ class Figures extends Table {
   TextColumn get id => text()();
   TextColumn get drawingId =>
       text().references(Drawings, #id, onDelete: KeyAction.cascade)();
-  TextColumn get suggestedRole => text()();
+  TextColumn get defaultRole => text()();
   TextColumn get name => text().nullable()();
-  BoolColumn get speaks => boolean()();
+  BoolColumn get makesSounds => boolean()();
   TextColumn get view => text()();
   IntColumn get headingDeg => integer().nullable()();
   IntColumn get boxX => integer()();
@@ -157,7 +158,7 @@ class DrawingsDatabase extends _$DrawingsDatabase {
   /// Raise it with a new step in [migration], then run `dart run drift_dev make-migrations`
   /// (schema dump in `drift_schemas/drawings/`, helpers for the migration test).
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -238,6 +239,21 @@ class DrawingsDatabase extends _$DrawingsDatabase {
     from6To7: (m, schema) async {
       await m.addColumn(schema.figures, schema.figures.plate);
       await m.addColumn(schema.figures, schema.figures.plateRemovedJson);
+    },
+    // v8 (ADR-0015 as amended 2026-12-11): the suggested role becomes the default role a figure
+    // starts with in a stage set (scenery → fixed, prop → movable, actor → actor; an unknown
+    // value read as an actor before, so it stays one), `speaks` becomes `makes_sounds`.
+    from7To8: (m, schema) async {
+      await m.alterTable(TableMigration(
+        schema.figures,
+        columnTransformer: {
+          schema.figures.defaultRole: const CustomExpression<String>(
+              "CASE suggested_role WHEN 'scenery' THEN 'fixed' "
+              "WHEN 'prop' THEN 'movable' ELSE 'actor' END"),
+          schema.figures.makesSounds: const CustomExpression<bool>('speaks'),
+        },
+        newColumns: [schema.figures.defaultRole, schema.figures.makesSounds],
+      ));
     },
   );
 }

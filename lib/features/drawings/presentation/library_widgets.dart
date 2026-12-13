@@ -16,10 +16,8 @@ import 'drawings_providers.dart';
 // Shared pieces of the library's tab bodies (`FiguresTab`, `ImagesTab`, stories' `StageSetsTab`); the
 // app shell hosts the tabs (`LibraryHomeScreen`).
 
-/// Opens a show on the stage on [drawing], or on its original setup (wired by the app: the
-/// stories module plays it).
-typedef TryOnStage = void Function(BuildContext context, DrawingId drawing,
-    {bool originalSetup});
+/// Opens a show on the stage on [drawing] (wired by the app: the stories module plays it).
+typedef TryOnStage = void Function(BuildContext context, DrawingId drawing);
 
 /// How the Figures or the Stage sets tab lists its items: all in one grid, grouped by source
 /// drawing, or grouped by the family's tags. A view, not storage.

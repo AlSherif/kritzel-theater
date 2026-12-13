@@ -113,7 +113,9 @@ final class DrawingBase extends BackdropBase {
 /// so a later value (`live`: painted out and played as a layer, ADR-0013) can be added.
 enum BaseFigureChoice { keep, remove }
 
-/// The default for a drawing base's figure: suggested actors and props are removed, scenery is
-/// kept (as in the actor-free backdrop).
+/// The default for a drawing base's figure (M2.5 rule): actors and movable figures (the former
+/// suggested actors and props) are removed, fixed ones kept.
 BaseFigureChoice defaultChoice(Figure figure) =>
-    figure.role.isActor ? BaseFigureChoice.remove : BaseFigureChoice.keep;
+    figure.defaultRole == DefaultRole.fixed
+        ? BaseFigureChoice.keep
+        : BaseFigureChoice.remove;

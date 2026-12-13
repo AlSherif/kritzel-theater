@@ -116,13 +116,13 @@ class LibraryTabHarness {
     return harness;
   }
 
-  FigureDraft draft(SuggestedRole role, String name,
+  FigureDraft draft(DefaultRole role, String name,
           {int height = 100, int x = 10}) =>
       FigureDraft(
         spritePng: libraryTestPng,
         maskPng: libraryTestPng,
         box: PixelBox(x: x, y: 10, width: 40, height: height),
-        role: role,
+        defaultRole: role,
         name: name,
       );
 
@@ -134,13 +134,13 @@ class LibraryTabHarness {
       sheet = await library.addDrawing(libraryTestJpeg);
       final saved = [
         ...await library.saveFigures(room.id, [
-          draft(SuggestedRole.actor, 'Mia', height: 120),
-          draft(SuggestedRole.scenery, 'Tree', height: 180, x: 80),
-          draft(SuggestedRole.scenery, 'House', x: 160),
+          draft(DefaultRole.actor, 'Mia', height: 120),
+          draft(DefaultRole.fixed, 'Tree', height: 180, x: 80),
+          draft(DefaultRole.fixed, 'House', x: 160),
         ]),
         ...await library.saveFigures(sheet.id, [
-          draft(SuggestedRole.scenery, 'Sun', height: 60),
-          draft(SuggestedRole.prop, 'Ball', height: 30),
+          draft(DefaultRole.fixed, 'Sun', height: 60),
+          draft(DefaultRole.movable, 'Ball', height: 30),
         ]),
       ];
       figures = {for (final f in saved) f.name!: f};
@@ -155,12 +155,12 @@ class LibraryTabHarness {
       sheet = await library.addDrawing(libraryTestJpeg);
       final saved = [
         ...await library.saveFigures(room.id, [
-          draft(SuggestedRole.actor, 'Mia'),
-          draft(SuggestedRole.scenery, 'Tree', x: 80),
+          draft(DefaultRole.actor, 'Mia'),
+          draft(DefaultRole.fixed, 'Tree', x: 80),
         ]),
         ...await library.saveFigures(sheet.id, [
-          draft(SuggestedRole.actor, 'Fox'),
-          draft(SuggestedRole.prop, 'Ball', x: 80),
+          draft(DefaultRole.actor, 'Fox'),
+          draft(DefaultRole.movable, 'Ball', x: 80),
         ]),
       ];
       figures = {for (final f in saved) f.name!: f};

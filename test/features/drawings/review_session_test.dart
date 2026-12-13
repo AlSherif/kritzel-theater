@@ -13,47 +13,47 @@ import '../../support/masks.dart';
 const w = 100, h = 80;
 
 ReviewFigure fig(int key, Mask mask,
-        {SuggestedRole role = SuggestedRole.actor, bool fromSplit = false}) =>
-    ReviewFigure(key: key, mask: mask, role: role, fromSplit: fromSplit);
+        {DefaultRole role = DefaultRole.actor, bool fromSplit = false}) =>
+    ReviewFigure(key: key, mask: mask, defaultRole: role, fromSplit: fromSplit);
 
 void main() {
-  group('suggestRole', () {
-    SuggestedRole kindOf(int x, int y, int bw, int bh, {int? area}) =>
-        suggestRole(
+  group('presortDefaultRole', () {
+    DefaultRole kindOf(int x, int y, int bw, int bh, {int? area}) =>
+        presortDefaultRole(
             box: PixelBox(x: x, y: y, width: bw, height: bh),
             area: area ?? bw * bh,
             drawingWidth: 1000,
             drawingHeight: 1000);
 
     test('tall, wide or ground-like → background element', () {
-      expect(kindOf(100, 100, 200, 650), SuggestedRole.scenery);
-      expect(kindOf(100, 100, 750, 100), SuggestedRole.scenery);
-      expect(kindOf(100, 800, 400, 195), SuggestedRole.scenery);
+      expect(kindOf(100, 100, 200, 650), DefaultRole.fixed);
+      expect(kindOf(100, 100, 750, 100), DefaultRole.fixed);
+      expect(kindOf(100, 800, 400, 195), DefaultRole.fixed);
     });
 
     test('at the bottom but narrow is not ground', () {
-      expect(kindOf(100, 700, 200, 300), SuggestedRole.actor);
+      expect(kindOf(100, 700, 200, 300), DefaultRole.actor);
     });
 
     test('small → prop, else actor', () {
-      expect(kindOf(100, 100, 100, 100, area: 9000), SuggestedRole.prop);
-      expect(kindOf(100, 100, 200, 300), SuggestedRole.actor);
+      expect(kindOf(100, 100, 100, 100, area: 9000), DefaultRole.movable);
+      expect(kindOf(100, 100, 200, 300), DefaultRole.actor);
     });
 
     test('exact thresholds stay on the smaller side', () {
-      expect(kindOf(0, 0, 200, 600), SuggestedRole.actor);
-      expect(kindOf(0, 0, 700, 100), SuggestedRole.actor);
-      expect(kindOf(0, 0, 200, 100, area: 20000), SuggestedRole.actor);
+      expect(kindOf(0, 0, 200, 600), DefaultRole.actor);
+      expect(kindOf(0, 0, 700, 100), DefaultRole.actor);
+      expect(kindOf(0, 0, 200, 100, area: 20000), DefaultRole.actor);
     });
 
-    test('a new suggested figure is marked and can speak if an actor', () {
+    test('a new figure gets the pre-sorted default role; actors make sounds',
+        () {
       final figure = ReviewFigure.suggested(3, rect(w, h, 10, 10, 40, 50));
-      expect(figure.role, SuggestedRole.actor);
-      expect(figure.roleGuessed, isTrue);
-      expect(figure.speaks, isTrue);
+      expect(figure.defaultRole, DefaultRole.actor);
+      expect(figure.makesSounds, isTrue);
       final small = ReviewFigure.suggested(4, rect(w, h, 0, 0, 5, 5));
-      expect(small.role, SuggestedRole.prop);
-      expect(small.speaks, isFalse);
+      expect(small.defaultRole, DefaultRole.movable);
+      expect(small.makesSounds, isFalse);
     });
   });
 
@@ -135,9 +135,12 @@ void main() {
     });
 
     test('merge needs two, unites the masks and keeps the largest\'s role', () {
+      session = ReviewSession([
+        fig(1, left),
+        fig(2, right, role: DefaultRole.movable, fromSplit: true),
+      ]);
       session.selectOnly(1);
       expect(session.merge(), ReviewMiss.selectTwo);
-      session.setRole(2, SuggestedRole.prop);
       session
         ..selectOnly(null)
         ..toggle(1)
@@ -146,7 +149,7 @@ void main() {
       expect(session.figures, hasLength(1));
       final merged = session.figures.single;
       expect(merged.key, 2);
-      expect(merged.role, SuggestedRole.prop);
+      expect(merged.defaultRole, DefaultRole.movable);
       expect(merged.fromSplit, isFalse);
       expect(merged.mask.area, left.area + right.area);
       expect(session.selected, {2});
@@ -157,10 +160,11 @@ void main() {
 
     test('a cut line splits the figure it crosses; parts keep the role', () {
       final wide = rect(w, h, 10, 10, 90, 60);
-      final s = ReviewSession([fig(7, wide, role: SuggestedRole.scenery)]);
+      final s = ReviewSession([fig(7, wide, role: DefaultRole.fixed)]);
       expect(s.cut([p(50, 0), p(50, 80)]), isNull);
       expect(s.figures, hasLength(2));
-      expect(s.figures.every((f) => f.role == SuggestedRole.scenery), isTrue);
+      expect(
+          s.figures.every((f) => f.defaultRole == DefaultRole.fixed), isTrue);
       expect(s.figures.map((f) => f.key), contains(7));
       expect(s.selected, hasLength(2));
       expect(s.figures[0].mask.area + s.figures[1].mask.area, wide.area);
@@ -204,7 +208,7 @@ void main() {
           ReviewFigure(
               key: 7,
               mask: whole,
-              role: SuggestedRole.scenery,
+              defaultRole: DefaultRole.fixed,
               savedId: const FigureId('lib-7')),
           fig(8, rect(w, h, 0, 70, 20, 80)),
         ]);
@@ -220,7 +224,7 @@ void main() {
         expect(kept.savedId, const FigureId('lib-7'));
         final added = s.figures.firstWhere((f) => f.key > 8);
         expect(added.mask.samePixels(right), isTrue);
-        expect(added.role, SuggestedRole.scenery);
+        expect(added.defaultRole, DefaultRole.fixed);
         expect(added.savedId, isNull);
         expect(s.selected, {7, added.key});
         // One undo step.
@@ -302,7 +306,8 @@ void main() {
         expect(edited.mask.isSet(35, 25), isFalse);
         expect(edited.mask.isSet(20, 25) && edited.mask.isSet(50, 25), isTrue);
         final part = s.figures.singleWhere((f) => f.key != 1);
-        expect(part.roleGuessed, isTrue);
+        expect(part.defaultRole, DefaultRole.movable,
+            reason: 'pre-sorted like a new figure: a small part');
         expect(part.mask.isSet(35, 25), isTrue);
         expect(part.mask.area + edited.mask.area, dumbbell.area);
         expect(part.mask.overlap(edited.mask), 0);
@@ -378,7 +383,7 @@ void main() {
         expect(session.isDirty, isFalse);
         session.selectOnly(1);
         expect(session.isDirty, isFalse); // the selection is no edit
-        session.setRole(1, SuggestedRole.prop);
+        session.setOrientation(1, FigureOrientation.sideLeft);
         expect(session.isDirty, isTrue);
         session.undo();
         expect(session.isDirty, isFalse);
@@ -388,7 +393,7 @@ void main() {
 
       test('clean after markSaved; dirty again after an edit or undo', () {
         session.selectOnly(1);
-        session.setRole(1, SuggestedRole.prop);
+        session.setOrientation(1, FigureOrientation.sideLeft);
         session.markSaved();
         expect(session.isDirty, isFalse);
         session.undo();
@@ -399,18 +404,11 @@ void main() {
         expect(session.isDirty, isTrue);
       });
 
-      test('choosing a role it already has is no step', () {
-        session.setRole(1, SuggestedRole.actor);
+      test('choosing the orientation it already has is no step', () {
         session.setOrientation(1, FigureOrientation.sideRight);
-        session.setSpeaks(1, true);
+        session.setName(1, '');
         expect(session.isDirty, isFalse);
         expect(session.canUndo, isFalse);
-        // Confirming a suggested role is a change.
-        final s = ReviewSession(
-            [ReviewFigure.suggested(1, rect(w, h, 10, 10, 40, 50))]);
-        s.setRole(1, s.figure(1)!.role);
-        expect(s.figure(1)!.roleGuessed, isFalse);
-        expect(s.isDirty, isTrue);
       });
 
       test('typing on after a save is dirty', () {
@@ -440,7 +438,8 @@ void main() {
               width: w, height: h),
           isNull);
       final added = session.selectedFigure!;
-      expect(added.roleGuessed, isTrue);
+      expect(added.defaultRole, DefaultRole.movable,
+          reason: 'pre-sorted: a small new figure');
       expect(added.mask.area, 100);
       expect(session.lassoNew([p(0, 0), p(1, 1)], width: w, height: h),
           ReviewMiss.noChange);
@@ -466,17 +465,12 @@ void main() {
       expect(session.figure(1)!.mask.samePixels(left), isTrue);
     });
 
-    test('roles follow the domain rules and are undoable', () {
+    test('the orientation is undoable; the default role stays as pre-sorted',
+        () {
       final s = ReviewSession([ReviewFigure.suggested(1, left)]);
-      expect(s.figure(1)!.roleGuessed, isTrue);
-      s.setRole(1, SuggestedRole.prop);
-      expect(s.figure(1)!.roleGuessed, isFalse);
-      expect(s.figure(1)!.speaks, isFalse);
-      s.setRole(1, SuggestedRole.actor);
-      expect(s.figure(1)!.speaks, isTrue);
-      s.setSpeaks(1, false);
-      expect(s.figure(1)!.speaks, isFalse);
+      final role = s.figure(1)!.defaultRole;
       s.setOrientation(1, FigureOrientation.sideLeft);
+      expect(s.figure(1)!.defaultRole, role);
       expect(s.figure(1)!.orientation, FigureOrientation.sideLeft);
       s.undo();
       expect(s.figure(1)!.orientation, FigureOrientation.sideRight);
@@ -525,7 +519,8 @@ void main() {
         key: 0,
         savedId: const FigureId('fox'),
         mask: rect(w, h, 10, 10, 40, 60),
-        role: SuggestedRole.prop,
+        defaultRole: DefaultRole.movable,
+        makesSounds: true,
         name: 'Fox',
         orientation: FigureOrientation.top(90),
       );
@@ -535,7 +530,7 @@ void main() {
       expect(copy.key, isNot(5));
       expect(copy.savedId, isNull);
       expect(copy.mask.samePixels(reference.mask), isTrue);
-      expect(copy.role, SuggestedRole.prop);
+      expect((copy.defaultRole, copy.makesSounds), (DefaultRole.movable, true));
       expect(copy.name, 'Fox');
       expect(copy.orientation, FigureOrientation.top(90));
       expect(session.selected, {copy.key});
@@ -567,19 +562,22 @@ void main() {
   });
 
   group('carryOver', () {
-    test('fresh figures take the id and role of the figure they match', () {
+    test(
+        'fresh figures take the id, default role and name of the figure they match',
+        () {
       final saved = ReviewFigure(
         key: 1,
         savedId: const FigureId('f1'),
         mask: rect(w, h, 10, 10, 40, 60),
-        role: SuggestedRole.prop,
+        defaultRole: DefaultRole.movable,
+        makesSounds: true,
         name: 'Ball',
         orientation: FigureOrientation.top(45),
       );
       final other = ReviewFigure(
           key: 2,
           mask: rect(w, h, 60, 10, 90, 60),
-          role: SuggestedRole.scenery);
+          defaultRole: DefaultRole.fixed);
       final fresh = [
         ReviewFigure.suggested(10, rect(w, h, 11, 11, 41, 61), fromSplit: true),
         ReviewFigure.suggested(11, rect(w, h, 60, 60, 70, 70)),
@@ -587,10 +585,10 @@ void main() {
       final result = carryOver(fresh, [saved, other]);
       expect(result[0].key, 10);
       expect(result[0].savedId, const FigureId('f1'));
-      expect(result[0].role, SuggestedRole.prop);
+      expect(result[0].defaultRole, DefaultRole.movable);
+      expect(result[0].makesSounds, isTrue);
       expect(result[0].name, 'Ball');
       expect(result[0].orientation, FigureOrientation.top(45));
-      expect(result[0].roleGuessed, isFalse);
       expect(result[0].fromSplit, isTrue);
       expect(result[0].mask.samePixels(fresh[0].mask), isTrue);
       expect(result[1], same(fresh[1]));
@@ -601,7 +599,7 @@ void main() {
           key: 1,
           savedId: const FigureId('f1'),
           mask: rect(w, h, 10, 10, 50, 50),
-          role: SuggestedRole.prop);
+          defaultRole: DefaultRole.movable);
       final fresh = [
         ReviewFigure.suggested(10, rect(w, h, 10, 10, 45, 50)),
         ReviewFigure.suggested(11, rect(w, h, 10, 10, 50, 50)),
@@ -629,16 +627,17 @@ void main() {
       expect(figures[0].mask.bounds,
           PixelBox(x: 10, y: 10, width: 30, height: 40));
       expect(figures[0].fromSplit, isTrue);
-      expect(figures[0].role, SuggestedRole.actor);
-      expect(figures[1].role, SuggestedRole.scenery);
+      expect(figures[0].defaultRole, DefaultRole.actor);
+      expect(figures[1].defaultRole, DefaultRole.fixed);
       expect(figures.map((f) => f.key), [0, 1]);
     });
 
-    test('a saved figure keeps its id and role', () {
+    test('a saved figure keeps its id, default role and makes sounds', () {
       final saved = Figure(
         id: const FigureId('f1'),
         drawing: const DrawingId('d1'),
-        role: SuggestedRole.prop,
+        defaultRole: DefaultRole.movable,
+        makesSounds: true,
         name: 'Ball',
         orientation: FigureOrientation.top(45),
         box: PixelBox(x: 40, y: 40, width: 20, height: 20),
@@ -647,8 +646,8 @@ void main() {
       final figure = reviewFigureFromSaved(5, saved, rect(20, 20, 0, 0, 20, 20),
           drawingWidth: 200, drawingHeight: 160, width: 100, height: 80);
       expect(figure.savedId, const FigureId('f1'));
-      expect(figure.role, SuggestedRole.prop);
-      expect(figure.roleGuessed, isFalse);
+      expect((figure.defaultRole, figure.makesSounds),
+          (DefaultRole.movable, true));
       expect(figure.name, 'Ball');
       expect(figure.orientation, FigureOrientation.top(45));
       expect(figure.mask.bounds, PixelBox(x: 20, y: 20, width: 10, height: 10));

@@ -16,8 +16,8 @@ import 'tags.dart';
 ///
 /// Bytes of a record whose file is missing read as null (show a placeholder), never as an error.
 /// Invalid input (an unknown id, a box outside its drawing) throws an [ArgumentError]. A
-/// figure's suggested role never limits where it is used (ADR-0011): any figure may be placed in
-/// a stage set.
+/// figure's default role never limits where it is used: any figure may be placed in a stage set,
+/// where it starts with that role (ADR-0015 as amended 2026-12-11).
 abstract interface class DrawingLibrary {
   /// Emits after every write, so screens can reload.
   Stream<void> get changes;
@@ -26,8 +26,8 @@ abstract interface class DrawingLibrary {
 
   /// Stores a cropped drawing ([jpeg], as captured), its thumbnail and, where measuring is set
   /// up, its measurement (a failed measurement is left for the background measuring at the next start). Throws an [ArgumentError]
-  /// if [jpeg] is not a readable JPEG image, a [WithoutActors] source is unknown or [origin] is
-  /// a [BackdropImage] (only M2.5 saved backdrops had those).
+  /// if [jpeg] is not a readable JPEG image or [origin] is a [WithoutActors] or [BackdropImage]
+  /// (only M2.5 had those).
   Future<Drawing> addDrawing(Uint8List jpeg,
       {DrawingOrigin origin = const Scanned()});
 
@@ -52,15 +52,14 @@ abstract interface class DrawingLibrary {
 
   /// Replaces the cut-outs of [drawing] with [drafts], in this order; its background plates
   /// ([Figure.plate]) stay as they are. A draft with an id keeps
-  /// that figure (it must belong to [drawing]); figures without a draft are deleted. Each box must lie inside the drawing. Deletes the drawing's actor-free
-  /// versions ([WithoutActors]): its masks were rewritten. A kept figure keeps its tags and
+  /// that figure (it must belong to [drawing]); figures without a draft are deleted. Each box must lie inside the drawing. A kept figure keeps its tags and
   /// metadata description; its measured look becomes the draft's [FigureDraft.measured] (none:
   /// measured in the background at the next start).
   Future<List<Figure>> saveFigures(DrawingId drawing, List<FigureDraft> drafts);
 
   /// Appends [drafts] as new figures of [drawing] ("Cut more from this image"), in this order,
   /// measured like [saveFigures]. Every draft is new (no [FigureDraft.id]) and its box lies
-  /// inside the drawing; the existing figures, their tags and metadata stay untouched. Deletes the drawing's actor-free versions ([WithoutActors]) like [saveFigures].
+  /// inside the drawing; the existing figures, their tags and metadata stay untouched.
   /// Throws an [ArgumentError] otherwise or for an unknown drawing.
   Future<List<Figure>> addFigures(DrawingId drawing, List<FigureDraft> drafts);
 
@@ -77,10 +76,9 @@ abstract interface class DrawingLibrary {
       DrawingId drawing, Uint8List jpeg, PlateRecipe recipe,
       {FigureId? replace});
 
-  /// Figures, optionally only of one [drawing] and/or one suggested [role], in the order they
-  /// were saved. Background plates are listed only [withPlates].
-  Future<List<Figure>> figures(
-      {DrawingId? drawing, SuggestedRole? role, bool withPlates = false});
+  /// Figures, optionally only of one [drawing], in the order they were saved. Background plates
+  /// are listed only [withPlates].
+  Future<List<Figure>> figures({DrawingId? drawing, bool withPlates = false});
 
   Future<Figure?> figure(FigureId id);
 
@@ -91,20 +89,17 @@ abstract interface class DrawingLibrary {
   /// The figure's mask (8-bit alpha PNG of its box size); null for a background plate.
   Future<Uint8List?> maskBytes(FigureId id);
 
-  /// Changes a figure's fields ([Figure.withChanges]). Changing
-  /// whether it is an actor ([SuggestedRole.isActor]) deletes its drawing's actor-free versions.
-  /// Throws an [ArgumentError] for an unknown id, and for a role, speech or orientation change of
-  /// a background plate (only its name changes).
+  /// Changes a figure's fields ([Figure.withChanges]). Throws an [ArgumentError] for an unknown
+  /// id, and for a default role, "makes sounds" or orientation change of a background plate
+  /// (only its name changes).
   Future<Figure> updateFigure(FigureId id,
-      {SuggestedRole? role,
+      {DefaultRole? defaultRole,
       String? name,
-      bool? speaks,
+      bool? makesSounds,
       FigureOrientation? orientation});
 
-  /// Deletes the figure, its tags and its files (stage sets that show it skip it); deleting an
-  /// actor
-  /// ([SuggestedRole.isActor]) also deletes its drawing's actor-free versions. Unknown ids are
-  /// ignored. Throws an [ArgumentError] for a drawing's automatic background plate
+  /// Deletes the figure, its tags and its files (stage sets that show it skip it). Unknown ids
+  /// are ignored. Throws an [ArgumentError] for a drawing's automatic background plate
   /// ([AllCutOutsRemoved]), which goes only with its drawing.
   Future<void> deleteFigure(FigureId id);
 

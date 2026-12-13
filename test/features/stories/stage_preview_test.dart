@@ -30,7 +30,7 @@ List<TimelineStep> flat(List<TimelineStep> steps) => [
     ];
 
 Figure libFigure(String id,
-        {SuggestedRole role = SuggestedRole.actor,
+        {DefaultRole role = DefaultRole.actor,
         String? name,
         bool? speaks,
         FigureOrientation orientation = FigureOrientation.sideRight,
@@ -38,9 +38,9 @@ Figure libFigure(String id,
     Figure(
       id: FigureId(id),
       drawing: DrawingId(drawing),
-      role: role,
+      defaultRole: role,
       name: name,
-      speaks: speaks,
+      makesSounds: speaks,
       orientation: orientation,
       box: PixelBox(x: 100, y: 100, width: 100, height: 200),
       createdAt: DateTime.utc(2026),
@@ -150,36 +150,30 @@ void main() {
   });
 
   group('showFigure', () {
-    test('maps role, name, speech and facing', () {
+    test('maps name, makes sounds and the drawn look; every extra acts', () {
       final f = showFigure(
-          libFigure('a', name: 'Lu', orientation: FigureOrientation.sideLeft),
-          facing: StageFacing.right);
+          libFigure('a', name: 'Lu', orientation: FigureOrientation.sideLeft));
       expect(f.figure, const FigureRef('a'));
-      // The wanted look as is, however the figure is drawn.
       expect((f.name, f.speaks, f.acts, f.facing),
-          ('Lu', true, true, Facing.right));
-      // Without a wanted look: its drawn look (side: from the heading; others: right).
-      expect(
-          showFigure(libFigure('l', orientation: FigureOrientation.sideLeft))
-              .facing,
-          Facing.left);
+          ('Lu', true, true, Facing.left));
+      expect(f.at, isNull, reason: 'an extra enters');
+      // Its drawn look (side: from the heading; others: right).
       expect(
           showFigure(libFigure('t', orientation: FigureOrientation.top(180)))
               .facing,
           Facing.right);
-      // Any figure cast in the show acts (ADR-0011); a prop says nothing, so it wiggles.
-      final prop = showFigure(libFigure('b', role: SuggestedRole.prop));
+      // Any figure cast in the show acts (ADR-0011): it says hello if it makes sounds, else it
+      // wiggles, whatever its default role.
+      final ball = showFigure(libFigure('b', role: DefaultRole.movable));
       expect(
-          (prop.speaks, prop.acts, prop.facing), (false, true, Facing.right));
-      final tree = showFigure(libFigure('t', role: SuggestedRole.scenery));
+          (ball.speaks, ball.acts, ball.facing), (false, true, Facing.right));
+      final tree = showFigure(libFigure('t', role: DefaultRole.fixed));
       expect((tree.speaks, tree.acts), (false, true));
+      final talkingTree =
+          showFigure(libFigure('o', role: DefaultRole.fixed, speaks: true));
+      expect((talkingTree.speaks, talkingTree.acts), (true, true));
       final silent = showFigure(libFigure('c', speaks: false));
       expect(silent.speaks, isFalse);
-      // In place of an original setup, only suggested actors act; props stand.
-      const at = StagePoint(0.5, 0.8);
-      expect(showFigure(libFigure('b', role: SuggestedRole.prop), at: at).acts,
-          isFalse);
-      expect(showFigure(libFigure('a'), at: at).acts, isTrue);
     });
   });
 

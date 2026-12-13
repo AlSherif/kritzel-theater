@@ -14,25 +14,20 @@ import 'review_canvas.dart';
 import 'review_controller.dart';
 import 'role_tiles.dart';
 
-/// The selected figure's details: "What is it in a story?" with its suggested role as three
-/// big tiles (ADR-0011: input for the AI, stories may still use it differently; a guessed role
-/// is marked "guessed" until the family chooses), "can speak" for actors, an optional name and
-/// how it is drawn (ADR-0012: view tiles; left/right for a side view, eight arrows around the
-/// figure for a view from above).
-class RolesPanel extends StatefulWidget {
-  const RolesPanel({super.key, required this.controller, this.showRole = true});
+/// The selected figure's details in the review: an optional name and how it is drawn
+/// (ADR-0012: view tiles; left/right for a side view, eight arrows around the figure for a view
+/// from above). Its default role is set silently by the pre-sort and changed in the library's
+/// figure sheet (plan default-roles), not here.
+class FigurePanel extends StatefulWidget {
+  const FigurePanel({super.key, required this.controller});
 
   final ReviewController controller;
 
-  /// Whether the heading, hint and role tiles are shown here; false in the phone sheet, where
-  /// the role row above the tools shows them.
-  final bool showRole;
-
   @override
-  State<RolesPanel> createState() => _RolesPanelState();
+  State<FigurePanel> createState() => _FigurePanelState();
 }
 
-class _RolesPanelState extends State<RolesPanel> {
+class _FigurePanelState extends State<FigurePanel> {
   final _name = TextEditingController();
   int? _nameKey;
 
@@ -65,7 +60,7 @@ class _RolesPanelState extends State<RolesPanel> {
       return Padding(
         padding: const EdgeInsets.all(16),
         child: Text(l10n.rolesNone,
-            key: const ValueKey('rolesNone'),
+            key: const ValueKey('figurePanelNone'),
             style: theme.textTheme.titleMedium),
       );
     }
@@ -77,48 +72,22 @@ class _RolesPanelState extends State<RolesPanel> {
     }
     final key = figure.key;
     return SingleChildScrollView(
-      key: const ValueKey('rolesPanel'),
+      key: const ValueKey('figurePanel'),
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              CircleAvatar(radius: 10, backgroundColor: reviewColorOf(key)),
-              if (widget.showRole) ...[
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(l10n.rolesHeading,
-                      key: const ValueKey('rolesHeading'),
-                      style: theme.textTheme.titleMedium),
-                ),
-                if (figure.roleGuessed) const RoleGuessedChip(),
-              ],
-            ],
-          ),
-          if (widget.showRole) ...[
-            const SizedBox(height: 4),
-            Text(l10n.rolesHint,
-                key: const ValueKey('rolesHint'),
-                style: theme.textTheme.bodySmall),
-            const SizedBox(height: 8),
-            RoleTiles(
-              role: figure.role,
-              onChanged: (role) => controller.setRole(key, role),
+          Row(children: [
+            CircleAvatar(radius: 10, backgroundColor: reviewColorOf(key)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(l10n.reviewFigureHeading,
+                  key: const ValueKey('figurePanelHeading'),
+                  style: theme.textTheme.titleMedium),
             ),
-          ],
-          if (figure.role == SuggestedRole.actor)
-            SwitchListTile(
-              key: const ValueKey('speaks'),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              minTileHeight: 56,
-              title: Text(l10n.rolesCanSpeak),
-              secondary: const Icon(Icons.record_voice_over),
-              value: figure.speaks,
-              onChanged: (value) => controller.setSpeaks(key, value),
-            ),
-          const SizedBox(height: 8),
+          ]),
+          const SizedBox(height: 12),
           TextField(
             key: const ValueKey('figureName'),
             controller: _name,
@@ -146,19 +115,6 @@ class _RolesPanelState extends State<RolesPanel> {
       ),
     );
   }
-}
-
-/// Marks a role the app guessed and the family hasn't chosen yet.
-class RoleGuessedChip extends StatelessWidget {
-  const RoleGuessedChip({super.key});
-
-  @override
-  Widget build(BuildContext context) => Chip(
-        key: const ValueKey('roleGuessed'),
-        avatar: const Icon(Icons.auto_awesome, size: 18),
-        label: Text(AppLocalizations.of(context).rolesGuessed),
-        visualDensity: VisualDensity.compact,
-      );
 }
 
 /// "How is it drawn?": four view tiles (side, from above, from the front, no direction); a side

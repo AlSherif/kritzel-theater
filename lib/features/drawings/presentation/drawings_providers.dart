@@ -26,9 +26,10 @@ import '../domain/segmenter.dart';
 /// The family's drawing library on this device. Tests override it (e.g. with a library on an
 /// in-memory database and a temporary folder).
 ///
-/// When it is first used, the scanned drawings without an automatic background plate get one
-/// (ADR-0015), then the drawings and figures without a measurement of the current rules are
-/// measured (ADR-0014), both in the background.
+/// When it is first used, the M2.5 actor-free drawings are deleted (plan default-roles), the
+/// scanned drawings without an automatic background plate get one (ADR-0015), then the drawings
+/// and figures without a measurement of the current rules are measured (ADR-0014), all in the
+/// background.
 final drawingLibraryProvider = Provider<DrawingLibrary>((ref) {
   final library = DriftDrawingLibrary.onDevice();
   final plates = PlateBackfill(
@@ -36,7 +37,11 @@ final drawingLibraryProvider = Provider<DrawingLibrary>((ref) {
   final measuring = MetadataBackfill(library);
   // One after the other: both decode whole drawings. The plates first, so they are measured in
   // the same start.
-  unawaited(plates.run().then((_) => measuring.run()));
+  unawaited(library
+      .removeActorFreeDrawings()
+      .then((_) => 0, onError: (Object _) => 0)
+      .then((_) => plates.run())
+      .then((_) => measuring.run()));
   ref.onDispose(() {
     plates.stop();
     measuring.stop();
@@ -61,18 +66,13 @@ final segmenterProvider = Provider<Segmenter>((ref) => const OpenCvSegmenter());
 final figureCutterProvider =
     Provider<FigureCutter>((ref) => const OpenCvFigureCutter());
 
-/// Paints characters and props out of a drawing (tests override it with a fake).
+/// Paints figures out of a drawing for background plates (tests override it with a fake).
 final actorRemoverProvider =
     Provider<ActorRemover>((ref) => const OpenCvActorRemover());
 
 /// Background plates of the library's scanned drawings (ADR-0015).
 final backgroundPlatesProvider = Provider<BackgroundPlates>((ref) =>
     BackgroundPlates(
-        ref.watch(drawingLibraryProvider), ref.watch(actorRemoverProvider)));
-
-/// Actor-free backdrops of the library's drawings.
-final actorFreeBackdropsProvider = Provider<ActorFreeBackdrops>((ref) =>
-    ActorFreeBackdrops(
         ref.watch(drawingLibraryProvider), ref.watch(actorRemoverProvider)));
 
 /// Paints flattened backdrop images (tests override it with a fake).

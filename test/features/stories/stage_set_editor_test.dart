@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
@@ -36,7 +37,7 @@ void main() {
         '($label)', (tester) async {
       await h.fill(tester);
       await open(tester, size, const StageSetEditorScreen());
-      // Mia (actor, speaks), Ball (prop), Tree (scenery).
+      // Mia (actor, makes sounds), Ball (movable), Tree (fixed).
       await h.tapKey(tester, 'stageSetAdd-${h.figures['Tree']!.id.value}');
       await h.tapKey(tester, 'stageSetAdd-${h.figures['Ball']!.id.value}');
       await h.tapKey(tester, 'stageSetAdd-${h.figures['Mia']!.id.value}');
@@ -158,5 +159,32 @@ void main() {
     await h.save(tester);
     expect((await onlySet(tester)).screens.single.figures.single.figure,
         FigureRef(h.figures['Tree']!.id.value));
+  });
+
+  test(
+      'a placed figure starts with its default role and makes sounds, one to '
+      'one; a plate fixed and silent', () {
+    Figure figure(DefaultRole role, {bool? sounds, PlateRecipe? plate}) =>
+        Figure(
+          id: const FigureId('f'),
+          drawing: const DrawingId('d'),
+          defaultRole: role,
+          makesSounds: sounds,
+          box: PixelBox(x: 0, y: 0, width: 10, height: 10),
+          createdAt: DateTime.utc(2026),
+          plate: plate,
+        );
+    expect(startingRole(figure(DefaultRole.actor)),
+        (role: StageRole.actor, makesSounds: true));
+    expect(startingRole(figure(DefaultRole.actor, sounds: false)),
+        (role: StageRole.actor, makesSounds: false));
+    expect(startingRole(figure(DefaultRole.movable)),
+        (role: StageRole.movable, makesSounds: false));
+    expect(startingRole(figure(DefaultRole.fixed, sounds: true)),
+        (role: StageRole.fixed, makesSounds: true));
+    expect(
+        startingRole(figure(DefaultRole.fixed,
+            sounds: true, plate: const AllCutOutsRemoved())),
+        (role: StageRole.fixed, makesSounds: false));
   });
 }

@@ -18,9 +18,8 @@ import 'stage_theater_images.dart';
 import 'stories_providers.dart';
 import 'preview_backdrops.dart';
 
-/// "Try on stage": pick what to play on (plain paper, a stage set, a drawing or a drawing's
-/// original setup) and up to four figures from any drawing, then watch them in a short
-/// automatic show in the theater. A stage set brings its live figures in place (ADR-0015); the
+/// "Try on stage": pick what to play on (plain paper, a stage set or a drawing) and up to four
+/// figures from any drawing, then watch them in a short automatic show in the theater. A stage set brings its live figures in place (ADR-0015); the
 /// extra figures fill the rest of the cast. Nothing is saved.
 class TryOnStageScreen extends ConsumerStatefulWidget {
   const TryOnStageScreen({super.key, this.choice, this.voice});
@@ -46,14 +45,14 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
   late final StageSetLibrary _stageSets = ref.read(stageSetLibraryProvider);
   _Library? _data;
   ShowChoice _choice = const PaperShow();
-  ResolvedBackdrop? _resolved;
+  Backdrop? _backdrop;
   bool _resolving = false;
   bool _starting = false;
 
   /// The chosen stage set's live figures, in cast order (all of them; the show casts what fits).
   List<PlacedFigure> _stageCast = const [];
 
-  /// Chosen figures in show order; figures of an original setup come first, in place.
+  /// Chosen figures in show order.
   final _chosen = <FigureId>[];
 
   @override
@@ -76,7 +75,7 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
   Future<void> _pick(ShowChoice choice) async {
     setState(() {
       _choice = choice;
-      _resolved = null;
+      _backdrop = null;
       _stageCast = const [];
       _resolving = choice is! PaperShow;
       _chosen.clear();
@@ -100,13 +99,12 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
       });
       return;
     }
-    ResolvedBackdrop? resolved;
+    Backdrop? backdrop;
     var failed = false;
     try {
-      resolved = await resolveBackdrop(
-          choice, _library, ref.read(actorFreeBackdropsProvider));
+      backdrop = await resolveBackdrop(choice, _library);
     } catch (_) {
-      // Making the actor-free drawing failed (an unreadable file): tell, stay usable.
+      // An unreadable library: tell, stay usable.
       failed = true;
     }
     if (!mounted || _choice != choice) return;
@@ -115,16 +113,10 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
           SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
     }
     setState(() {
-      _resolved = resolved;
+      _backdrop = backdrop;
       _resolving = false;
-      _chosen.addAll([
-        for (final f in resolved?.inPlace ?? const <ShowFigure>[])
-          FigureId(f.figure.id)
-      ].take(ScriptLimits.maxCharacters));
     });
   }
-
-  List<ShowFigure> get _inPlace => _resolved?.inPlace ?? const [];
 
   /// Places left for extra figures (a stage set's live figures come first).
   int get _room =>
@@ -155,16 +147,12 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
       return;
     }
     final byId = {for (final f in data.figures) f.id: f};
-    final inPlace = {for (final f in _inPlace) FigureId(f.figure.id): f};
     final figures = [
       for (final id in _chosen)
-        if (inPlace[id] case final placed?)
-          placed
-        else if (byId[id] case final figure?)
-          showFigure(figure),
+        if (byId[id] case final figure?) showFigure(figure),
     ];
     final script = buildPreviewScript(
-      backdrop: _resolved?.backdrop ?? Backdrop.paper,
+      backdrop: _backdrop ?? Backdrop.paper,
       figures: figures,
       texts: _texts(l10n),
     );
@@ -280,9 +268,6 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
       for (final d in data.drawings)
         if (d.origin is Scanned) d
     ];
-    bool hasActors(Drawing d) =>
-        data.figures.any((f) => f.drawing == d.id && f.role.isActor);
-    final inPlaceIds = {for (final f in _inPlace) FigureId(f.figure.id)};
     final byId = {for (final f in data.figures) f.id: f};
     // Figures of the chosen stage set aren't offered again (they would show twice).
     final inStageSet = switch (_choice) {
@@ -293,18 +278,13 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
         },
       _ => const <FigureId>{},
     };
-    bool offered(Figure f) =>
-        f.plate == null &&
-        !inPlaceIds.contains(f.id) &&
-        !inStageSet.contains(f.id);
-    // Any figure can be cast (ADR-0011); the suggestion only sorts: suggested actors first.
+    bool offered(Figure f) => f.plate == null && !inStageSet.contains(f.id);
+    // Any figure can be cast (ADR-0011); the default role only sorts: actors first.
     final castChoices = [
-      for (final id in inPlaceIds)
-        if (byId[id] case final f?) f,
       for (final f in data.figures)
-        if (offered(f) && f.role == SuggestedRole.actor) f,
+        if (offered(f) && f.defaultRole == DefaultRole.actor) f,
       for (final f in data.figures)
-        if (offered(f) && f.role != SuggestedRole.actor) f,
+        if (offered(f) && f.defaultRole != DefaultRole.actor) f,
     ];
 
     Widget choice(
@@ -343,19 +323,12 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
                             screen: set.screens.first, figures: byId),
                       ),
                     )),
-              for (final drawing in scanned) ...[
-                if (hasActors(drawing))
-                  choice(
-                      'tryBackdrop-setup-${drawing.id.value}',
-                      OriginalSetupShow(drawing.id),
-                      l10n.backdropOriginalSetup,
-                      DrawingThumbnail(drawing: drawing)),
+              for (final drawing in scanned)
                 choice(
                     'tryBackdrop-drawing-${drawing.id.value}',
                     ImageShow(drawing.id),
                     l10n.backdropWholeDrawing,
                     DrawingThumbnail(drawing: drawing)),
-              ],
             ]),
           ),
         ),
