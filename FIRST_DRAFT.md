@@ -201,6 +201,8 @@ Hardware and license claims below are from memory and **must be checked in the e
 - **Confirmed:** v1 uses **no AI video**. AI only produces text (figure names, story script). The player is a live
   puppet theater (Flame), not a video player: it performs the script with the child's real cut-outs, captions and TTS.
 - **Q11 Editing: regenerate (whole story or one scene) + edit line text + swap figure↔role.** No timeline or motion editor in v1.
+  *Changed by the owner on 2026-12-13:* scenes are adjusted **by AI in v1**: the family reviews the generated
+  scenes and writes change requests, which the AI carries out (see "Scenes and AI scan output").
 - **Q12 Order: player first.** Script format + puppet player with a hand-written script and hand-cut figures → scan & cut out
   → AI naming → AI script writing.
 - **Q13 Repo: public on GitHub from day one**, with LICENSE (AGPL-3.0), CLA bot and SPDX headers from the first commit.
@@ -627,6 +629,46 @@ into a scene and no other info is available." Decisions (the owner chose to amen
   taken-out part whose default is fixed becomes movable. The stage set's role stays the only role a story uses.
 - The review stops asking about roles (no role tiles, no "Check the roles").
 - Plan 4 "Role-free figures" becomes "Default roles" (revision 2); plans 3 and 5 get revision 2; ADR-0015 is amended.
+
+### Scenes and AI scan output (owner, 2026-12-13): **PLANNED, M3 + spike first in M4, see TASKS.md**
+Idea (owner): the AI scan gives a good first result; the family adjusts it and starts defining scenes. A scene is a stage
+set (or one screen of it) plus figures with lines, sounds and actions over time. The AI generates scenes from the
+family's input, so places and timings come out right without placing everything by hand; the family reviews each scene
+and asks for changes. A whole story is then a series of such scenes, generated and reviewed the same way.
+
+Facts at the time (code, M2.6): a stage set holds up to six screens, each with its own background (a plate or paper),
+joined by ways that may carry a repeating tile; played, each screen becomes one scene of the script. So today one screen =
+one background = one scene, and a stage set is a sequence of them.
+
+**Decided for the M3 AI scan (owner, 2026-12-13):**
+1. A scan session takes several photos; **one AI call per photo** (each photo its own consent, cost and retry; a simple
+   output format). Recognising the same character in two photos may come later as a text-only step; the output leaves
+   room for a "same as figure X" hint.
+2. Output per photo: per figure a name, descriptive tags, orientation, rough box, **default role and "makes sounds"**,
+   room for parts; per drawing a title, themes, style, mood **and a suggested stage set title and setting**.
+3. **Stage set drafts are built on the device**, without another AI call, by the "stage set from an image" flow filled in
+   by the AI: fixed parts stay in the plate; movable figures and actors are taken out and placed where they were drawn,
+   with their default roles; the family adjusts and saves. With several photos the result is **one stage set with one
+   screen per photo by default** (up to six screens), with a switch to **one stage set per photo**.
+4. The stage set format stays as it is until the M4 format change (`stories.sqlite` v1). Changes such as a scrolling or
+   transformed background, or several stage sets per scene, come out of the spike.
+
+**Spike, first in M4 (owner, 2026-12-13), to answer for good before the rest of M4 is planned:**
+- Scene and stage set: one screen = one scene (today), or one scene across several stage sets or screens? Is a stage set
+  tied to one background, and what follows for the scan output (one stage set per image as the starting point)?
+- Background behaviour as part of the stage set: scrolling (looped tile or wide image) and later transformations
+  (day → night, weather).
+- Story inputs: stage sets; or backgrounds and figures; or just one or more photos → a story of one or more scenes.
+- Generation flow; the variants should be able to exist side by side if possible: (a) scene by scene from the user's
+  input; (b) outline first, then scene by scene; (c) outline and all scenes in one call. **Starting point unless another
+  variant is technically more sensible:** one call per story, then the family reviews all scenes, then one call per
+  round of change requests for the whole story (only the changed scenes are regenerated). **Optional:** the AI first
+  writes an outline with a scene overview for approval.
+- Change requests: collected while reviewing scene by scene, carried out in one batch.
+- Whether manual fine adjustment (dragging places, nudging timings) sits next to the AI adjustment in v1.
+- The script and storage format this needs (a scene referring to a stage set instead of a copied backdrop, with a
+  snapshot for `.story` export), as input to the M4 script format change; quality, cost and time per scene measured on
+  the real photos.
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
