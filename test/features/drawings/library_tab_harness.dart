@@ -15,6 +15,7 @@ import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dar
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/domain/actor_free.dart';
 import 'package:kritzel_theater/features/drawings/domain/flat_images.dart';
+import 'package:kritzel_theater/features/drawings/domain/review_ports.dart';
 import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
 import 'package:kritzel_theater/features/stories/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/data/stories_database.dart';
@@ -62,6 +63,22 @@ class FakeRemover implements ActorRemover {
   }
 }
 
+/// Reads every mask as a full 4 × 8 rectangle (the tests' mask PNGs are 1 × 1 placeholders);
+/// counts the reads. The other steps are not used by the library tabs.
+class FakeCutter implements FigureCutter {
+  int reads = 0;
+
+  @override
+  Future<Mask> readMask(Uint8List png) async {
+    reads++;
+    return Mask(4, 8, Uint8List(32)..fillRange(0, 32, 255));
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}
+
 /// Phone and tablet, portrait and landscape.
 const librarySizes = [
   (Size(390, 844), 'phone portrait'),
@@ -79,6 +96,7 @@ class LibraryTabHarness {
   late DriftStageSetLibrary stageSets;
   late FakeRenderer renderer;
   late FakeRemover remover;
+  late FakeCutter cutter;
   late Drawing room, sheet;
   late Map<String, Figure> figures;
   var _tick = 0;
@@ -90,6 +108,7 @@ class LibraryTabHarness {
       harness
         ..renderer = FakeRenderer()
         ..remover = FakeRemover()
+        ..cutter = FakeCutter()
         .._tick = 0
         .._root = Directory.systemTemp.createTempSync('library_tab_test');
       harness.library = DriftDrawingLibrary(
@@ -173,6 +192,7 @@ class LibraryTabHarness {
         stageSetLibraryProvider.overrideWithValue(stageSets),
         backdropRendererProvider.overrideWithValue(renderer),
         actorRemoverProvider.overrideWithValue(remover),
+        figureCutterProvider.overrideWithValue(cutter),
       ];
 
   /// Pumps [tab] (a tab body) inside a minimal Scaffold at [size].
