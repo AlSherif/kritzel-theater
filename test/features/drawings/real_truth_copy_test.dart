@@ -12,7 +12,10 @@ void main() {
           for (final p in photos)
             '${p.name} ${p.quarterTurns} ${p.fullFrame} ${p.corners} '
                 '${[for (final a in p.actors) '${a.name} ${a.box} ${a.seed}']} '
-                '${p.background}'
+                '${p.background} '
+                '${[
+              for (final i in p.items) '${i.name} ${i.kind} ${i.box} ${i.seed}'
+            ]}'
         ].join('\n');
     expect(describe(realTruth), describe(loadTruth()));
   });
