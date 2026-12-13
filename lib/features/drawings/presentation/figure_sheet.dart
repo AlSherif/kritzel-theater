@@ -53,6 +53,8 @@ class _FigureSheetState extends State<FigureSheet> {
   late String _savedName = widget.figure.name ?? '';
   late DefaultRole _role = widget.figure.defaultRole;
   late bool _makesSounds = widget.figure.makesSounds;
+  // Counts role writes, so only the newest failed write is undone.
+  var _roleWrites = 0;
 
   void _setRole(DefaultRole role, {bool? makesSounds}) {
     if (role == _role && (makesSounds ?? _makesSounds) == _makesSounds) {
@@ -60,11 +62,22 @@ class _FigureSheetState extends State<FigureSheet> {
     }
     final sounds = makesSounds ??
         (role == _role ? _makesSounds : defaultMakesSounds(role));
+    final (previousRole, previousSounds) = (_role, _makesSounds);
+    final write = ++_roleWrites;
     setState(() {
       _role = role;
       _makesSounds = sounds;
     });
-    widget.onDefaultRole(role, sounds);
+    widget.onDefaultRole(role, sounds).catchError((Object _) {
+      // A failed write shows the stored values again (unless a newer choice followed).
+      if (!mounted || write != _roleWrites) return;
+      setState(() {
+        _role = previousRole;
+        _makesSounds = previousSounds;
+      });
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
+    });
   }
 
   void _saveName() {

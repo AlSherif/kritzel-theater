@@ -216,6 +216,16 @@ void main() {
       expect([for (final f in saved) f.makesSounds], [true, true, false]);
     });
 
+    test('an unknown stored default role reads as actor', () async {
+      final [fox] = await library.saveFigures(drawing.id, [draft(name: 'Fox')]);
+      await library.updateFigure(fox.id, defaultRole: DefaultRole.fixed);
+      await db.customStatement(
+          "UPDATE figures SET default_role = 'sidekick' WHERE id = ?",
+          [fox.id.value]);
+      expect((await library.figure(fox.id))!.defaultRole, DefaultRole.actor);
+      expect(await library.figures(), hasLength(1));
+    });
+
     test('saving again replaces them and keeps the ids of kept figures',
         () async {
       final first = await library.saveFigures(drawing.id, [

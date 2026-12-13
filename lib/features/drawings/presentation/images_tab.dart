@@ -15,8 +15,7 @@ import 'scan_screen.dart';
 
 /// The library's Images tab (a body without a Scaffold; the app shell hosts it): a big "Scan a
 /// drawing" tile, then the scanned drawings. Tapping a drawing opens its actions: cut more,
-/// edit the cut-outs, a backdrop without actors, try it on stage or open it as a scene, and
-/// delete it behind the parent gate.
+/// edit the cut-outs, try it on stage, and delete it behind the parent gate.
 class ImagesTab extends ConsumerWidget {
   const ImagesTab({super.key, this.onTryOnStage});
 
