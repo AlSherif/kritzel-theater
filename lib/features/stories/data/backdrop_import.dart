@@ -12,8 +12,8 @@ typedef PlateRefresher = Future<FigureId?> Function(DrawingId drawing);
 
 /// Imports the M2.5 saved backdrops as stage sets (ADR-0015), one at a time, under the same
 /// ids: a paper base stays paper, a drawing base becomes the drawing's automatic plate (paper
-/// if it can't be made) with its kept figures behind the items. Starting roles map actor →
-/// actor, prop → movable, scenery → fixed; a figure makes sounds if it is an actor that speaks.
+/// if it can't be made) with its kept figures behind the items. A placed figure starts
+/// with its library figure's default role (one to one) and "makes sounds".
 ///
 /// Idempotent and safe to stop between any two steps: a backdrop whose stage set already exists
 /// is only finished, and a backdrop is finished only after its stage set is stored. A backdrop
@@ -96,10 +96,11 @@ final class BackdropImport {
   }
 
   PlacedFigure _placed(LegacyFigure f) {
+    // One to one: the figure's default role is what it starts with (ADR-0015 as amended).
     final role = switch (f.role) {
-      StartingRole.actor => StageRole.actor,
-      StartingRole.prop => StageRole.movable,
-      StartingRole.scenery => StageRole.fixed,
+      DefaultRole.actor => StageRole.actor,
+      DefaultRole.movable => StageRole.movable,
+      DefaultRole.fixed => StageRole.fixed,
     };
     return PlacedFigure.placed(
       id: switch (f.id) {
@@ -112,7 +113,7 @@ final class BackdropImport {
       scale: f.scale,
       facing: f.facing == StageFacing.left ? Facing.left : Facing.right,
       role: role,
-      makesSounds: f.role == StartingRole.actor && f.speaks,
+      makesSounds: f.makesSounds,
       name: f.name,
     );
   }

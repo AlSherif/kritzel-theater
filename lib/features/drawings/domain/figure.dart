@@ -8,22 +8,20 @@ import 'ids.dart';
 import 'metadata.dart';
 import 'tags.dart';
 
-/// What the family (later the AI scan) marks a figure as: a suggestion that sorts, pre-selects
-/// and is input for the AI. It never limits where a figure is used; the story's script alone
-/// decides who acts (ADR-0011). Stored as text through one mapping, so a value can be added.
-enum SuggestedRole {
-  /// An actor: suggested for a story's cast; may speak ([Figure.speaks]).
+/// The role a figure starts with when it is placed in a stage set, and its vocabulary (ADR-0015
+/// as amended 2026-12-11): the stage set's role is the only one a story uses; this default is
+/// copied once, at placement. The scan's offline pre-sort sets it (later the AI scan), the family
+/// changes it in the figure sheet. Stored as text through one mapping, so a value can be added.
+enum DefaultRole {
+  /// Stays where it is placed (a tree, a house): painted into the stage set's flat image unless
+  /// it makes sounds.
+  fixed,
+
+  /// Moves in the action (a ball, a cake).
+  movable,
+
+  /// Plays along: a cast member that speaks.
   actor,
-
-  /// A thing actors use or that appears in the action (a ball, a cake).
-  prop,
-
-  /// A background element (a tree, a house).
-  scenery;
-
-  /// Whether a figure with this role is painted out of its drawing for the actor-free backdrop
-  /// (actors and props; background elements stay part of the backdrop).
-  bool get isActor => this != scenery;
 }
 
 /// Limits for figure data.
@@ -41,10 +39,9 @@ String? normalizeName(String? name) {
   return String.fromCharCodes(runes.take(FigureLimits.maxNameLength)).trim();
 }
 
-/// The speech suggestion as stored: only a suggested actor speaks. An actor without an explicit
-/// choice speaks.
-bool normalizeSpeaks(SuggestedRole role, bool? speaks) =>
-    role == SuggestedRole.actor && (speaks ?? true);
+/// Whether a figure with [role] makes sounds when nobody chose otherwise: actors do, fixed and
+/// movable figures don't (as in the stage set editor).
+bool defaultMakesSounds(DefaultRole role) => role == DefaultRole.actor;
 
 /// An axis-aligned box in a drawing's pixels.
 final class PixelBox {
@@ -88,21 +85,21 @@ final class PixelBox {
 
 /// A figure cut out of a drawing: its sprite and mask are stored next to it.
 final class Figure {
-  /// Normalizes [name] ([normalizeName]), [speaks] ([normalizeSpeaks]) and [tags]
-  /// ([normalizeTags]).
+  /// Normalizes [name] ([normalizeName]) and [tags] ([normalizeTags]); [makesSounds] defaults
+  /// to [defaultMakesSounds].
   Figure({
     required this.id,
     required this.drawing,
-    required this.role,
+    required this.defaultRole,
     String? name,
-    bool? speaks,
+    bool? makesSounds,
     this.orientation = FigureOrientation.sideRight,
     required this.box,
     required this.createdAt,
     Iterable<String> tags = const [],
     this.plate,
   })  : name = normalizeName(name),
-        speaks = normalizeSpeaks(role, speaks),
+        makesSounds = makesSounds ?? defaultMakesSounds(defaultRole),
         tags = normalizeTags(tags);
 
   final FigureId id;
@@ -110,15 +107,14 @@ final class Figure {
   /// The drawing it was cut out of.
   final DrawingId drawing;
 
-  /// What it is suggested as in a story; a story may still use it differently.
-  final SuggestedRole role;
+  /// The role it starts with when placed in a stage set (copied once; ADR-0015).
+  final DefaultRole defaultRole;
 
   /// The family's name for it, or null while unnamed.
   final String? name;
 
-  /// The suggestion that it talks in a story. Always false unless [role] is
-  /// [SuggestedRole.actor]; any cast member may still speak.
-  final bool speaks;
+  /// Whether it starts making sounds (speaking) when placed in a stage set.
+  final bool makesSounds;
 
   /// How it is drawn: its view and heading (ADR-0012).
   final FigureOrientation orientation;
@@ -143,23 +139,23 @@ final class Figure {
 
   /// This figure with the given fields changed. A [name] of `''` clears the name; null keeps it.
   ///
-  /// Suggesting a prop or background element as an actor lets it speak unless [speaks] says
-  /// otherwise (like a new actor); suggesting it as a prop or background element clears [speaks].
+  /// A changed [defaultRole] without [makesSounds] sets [makesSounds] to its
+  /// [defaultMakesSounds] (on for an actor, off otherwise), as in the stage set editor.
   Figure withChanges({
-    SuggestedRole? role,
+    DefaultRole? defaultRole,
     String? name,
-    bool? speaks,
+    bool? makesSounds,
     FigureOrientation? orientation,
     Iterable<String>? tags,
   }) {
-    final newRole = role ?? this.role;
-    final keptSpeaks = this.role == SuggestedRole.actor ? this.speaks : null;
+    final newRole = defaultRole ?? this.defaultRole;
+    final keptSounds = newRole == this.defaultRole ? this.makesSounds : null;
     return Figure(
       id: id,
       drawing: drawing,
-      role: newRole,
+      defaultRole: newRole,
       name: name ?? this.name,
-      speaks: speaks ?? keptSpeaks,
+      makesSounds: makesSounds ?? keptSounds,
       orientation: orientation ?? this.orientation,
       box: box,
       createdAt: createdAt,
@@ -176,9 +172,9 @@ final class FigureDraft {
     required this.spritePng,
     required this.maskPng,
     required this.box,
-    required this.role,
+    required this.defaultRole,
     this.name,
-    this.speaks,
+    this.makesSounds,
     this.orientation = FigureOrientation.sideRight,
     this.measured,
   });
@@ -193,11 +189,11 @@ final class FigureDraft {
   final Uint8List maskPng;
 
   final PixelBox box;
-  final SuggestedRole role;
+  final DefaultRole defaultRole;
   final String? name;
 
-  /// Null: the default (a suggested actor speaks).
-  final bool? speaks;
+  /// Null: the default ([defaultMakesSounds]).
+  final bool? makesSounds;
 
   final FigureOrientation orientation;
 

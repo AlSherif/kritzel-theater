@@ -17,7 +17,10 @@ import 'drawings_database.dart';
 // names, so renaming a Dart identifier never changes the database.
 
 const _scanned = 'scanned';
-const _withoutActors = 'without_actors';
+
+/// The stored origin of an M2.5 actor-free drawing (deleted on open since schema v8).
+const withoutActorsOrigin = 'without_actors';
+const _withoutActors = withoutActorsOrigin;
 
 /// The stored origin of a saved backdrop's flat image.
 const backdropImageOrigin = 'backdrop_image';
@@ -54,11 +57,11 @@ DrawingsCompanion drawingToRow(Drawing drawing) => DrawingsCompanion.insert(
       createdAt: drawing.createdAt,
     );
 
-// The one mapping of suggested roles (ADR-0011); schema v1 stored `character` for an actor.
+// The one mapping of default roles (schema v8, ADR-0015 as amended); an unknown one is rejected.
 const _roles = {
-  SuggestedRole.actor: 'actor',
-  SuggestedRole.prop: 'prop',
-  SuggestedRole.scenery: 'scenery',
+  DefaultRole.fixed: 'fixed',
+  DefaultRole.movable: 'movable',
+  DefaultRole.actor: 'actor',
 };
 // Layout items store the wanted look on stage (ADR-0012).
 const _facings = {StageFacing.left: 'left', StageFacing.right: 'right'};
@@ -75,8 +78,15 @@ T _decode<T>(Map<T, String> names, String stored, T fallback) => names.entries
     .firstWhere((e) => e.value == stored, orElse: () => MapEntry(fallback, ''))
     .key;
 
-SuggestedRole _role(String stored) =>
-    _decode(_roles, stored, SuggestedRole.actor);
+/// The stored default role [stored]. Throws a [FormatException] for an unknown value.
+DefaultRole defaultRoleFromStored(String stored) => _roles.entries
+    .firstWhere((e) => e.value == stored,
+        orElse: () => throw FormatException('Unknown default role', stored))
+    .key;
+
+/// [role] as stored.
+String defaultRoleToStored(DefaultRole role) => _roles[role]!;
+
 StageFacing _facing(String stored) =>
     _decode(_facings, stored, StageFacing.right);
 
@@ -122,9 +132,9 @@ PlateRecipe? plateFromStored(String? plate, String? removedJson) =>
 Figure figureFromRow(FigureRow row, {List<String> tags = const []}) => Figure(
       id: FigureId(row.id),
       drawing: DrawingId(row.drawingId),
-      role: _role(row.suggestedRole),
+      defaultRole: defaultRoleFromStored(row.defaultRole),
       name: row.name,
-      speaks: row.speaks,
+      makesSounds: row.makesSounds,
       orientation: _orientation(row.view, row.headingDeg),
       box:
           PixelBox(x: row.boxX, y: row.boxY, width: row.boxW, height: row.boxH),
@@ -138,9 +148,9 @@ FiguresCompanion figureToRow(Figure figure) {
   return FiguresCompanion.insert(
     id: figure.id.value,
     drawingId: figure.drawing.value,
-    suggestedRole: _roles[figure.role]!,
+    defaultRole: defaultRoleToStored(figure.defaultRole),
     name: Value(figure.name),
-    speaks: figure.speaks,
+    makesSounds: figure.makesSounds,
     view: _views[figure.orientation.view]!,
     headingDeg: Value(figure.orientation.headingDeg),
     boxX: figure.box.x,

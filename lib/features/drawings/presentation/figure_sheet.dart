@@ -10,9 +10,12 @@ import 'figure_sprite.dart';
 import 'role_tiles.dart';
 import 'tag_editor.dart';
 
-/// A figure's sheet in the library: its sprite, suggested role, name, the family's tags and up
-/// to three measured main colours with their words (ADR-0014). The name is written when it is
-/// submitted or the sheet closes, tags at every change.
+/// A figure's sheet in the library: its sprite, name, default role with "makes sounds" (the
+/// starting values when it is placed in a stage set, ADR-0015 as amended; not for background
+/// plates), the family's tags and up to three measured main colours with their words
+/// (ADR-0014). The name is written when it is submitted or the sheet closes, the default role,
+/// "makes sounds" and tags at every change. Choosing actor switches "makes sounds" on, fixed or
+/// movable off ([defaultMakesSounds]), as in the stage set editor.
 class FigureSheet extends StatefulWidget {
   const FigureSheet({
     super.key,
@@ -20,6 +23,7 @@ class FigureSheet extends StatefulWidget {
     required this.suggestions,
     required this.onRename,
     required this.onTags,
+    required this.onDefaultRole,
     this.metadata,
   });
 
@@ -34,6 +38,9 @@ class FigureSheet extends StatefulWidget {
   /// Writes new tags and returns them as stored.
   final Future<List<String>> Function(List<String> tags) onTags;
 
+  /// Writes a new default role and "makes sounds".
+  final Future<void> Function(DefaultRole role, bool makesSounds) onDefaultRole;
+
   /// The figure's metadata; its measured colours are shown once it completes.
   final Future<FigureMetadata?>? metadata;
 
@@ -44,6 +51,21 @@ class FigureSheet extends StatefulWidget {
 class _FigureSheetState extends State<FigureSheet> {
   late final _name = TextEditingController(text: widget.figure.name ?? '');
   late String _savedName = widget.figure.name ?? '';
+  late DefaultRole _role = widget.figure.defaultRole;
+  late bool _makesSounds = widget.figure.makesSounds;
+
+  void _setRole(DefaultRole role, {bool? makesSounds}) {
+    if (role == _role && (makesSounds ?? _makesSounds) == _makesSounds) {
+      return;
+    }
+    final sounds = makesSounds ??
+        (role == _role ? _makesSounds : defaultMakesSounds(role));
+    setState(() {
+      _role = role;
+      _makesSounds = sounds;
+    });
+    widget.onDefaultRole(role, sounds);
+  }
 
   void _saveName() {
     final name = _name.text.trim();
@@ -76,8 +98,10 @@ class _FigureSheetState extends State<FigureSheet> {
           Row(
             children: [
               Tooltip(
-                message: roleLabel(l10n, figure.role),
-                child: Icon(roleIcon(figure.role),
+                message: figure.isPlate
+                    ? l10n.figureBackgroundBadge
+                    : roleLabel(l10n, _role),
+                child: Icon(figure.isPlate ? Icons.wallpaper : roleIcon(_role),
                     key: const ValueKey('figureSheetRole'), size: 32),
               ),
               const SizedBox(width: 12),
@@ -89,7 +113,9 @@ class _FigureSheetState extends State<FigureSheet> {
                   textInputAction: TextInputAction.done,
                   decoration: InputDecoration(
                     labelText: l10n.figureNameLabel,
-                    hintText: roleLabel(l10n, figure.role),
+                    hintText: figure.isPlate
+                        ? l10n.figureBackgroundBadge
+                        : roleLabel(l10n, _role),
                   ),
                   onSubmitted: (_) => _saveName(),
                   onTapOutside: (_) {
@@ -100,6 +126,23 @@ class _FigureSheetState extends State<FigureSheet> {
               ),
             ],
           ),
+          if (!figure.isPlate) ...[
+            const SizedBox(height: 4),
+            Text(l10n.figureDefaultRoleHint,
+                key: const ValueKey('figureDefaultRoleHint'),
+                style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            DefaultRoleTiles(role: _role, onChanged: _setRole),
+            SwitchListTile(
+              key: const ValueKey('figureMakesSounds'),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              minTileHeight: 56,
+              title: Text(l10n.stageSetMakesSounds),
+              secondary: const Icon(Icons.record_voice_over),
+              value: _makesSounds,
+              onChanged: (on) => _setRole(_role, makesSounds: on),
+            ),
+          ],
           FutureBuilder<FigureMetadata?>(
             future: widget.metadata,
             builder: (context, snapshot) => switch (snapshot.data?.measured) {

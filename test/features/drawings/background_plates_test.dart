@@ -13,11 +13,13 @@ import 'package:kritzel_theater/features/drawings/data/plate_backfill.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 
 import 'actor_free_test.dart' show CountingRemover, fakeInspect;
+import 'legacy_rows.dart';
 
 // BackgroundPlates and PlateBackfill with a fake remover (ADR-0015).
 
 void main() {
   late Directory temp;
+  late DrawingsDatabase db;
   late DriftDrawingLibrary library;
   late CountingRemover remover;
   late BackgroundPlates plates;
@@ -27,8 +29,9 @@ void main() {
 
   setUp(() async {
     temp = await Directory.systemTemp.createTemp('plates_service_test');
+    db = DrawingsDatabase(NativeDatabase.memory());
     library = DriftDrawingLibrary(
-      DrawingsDatabase(NativeDatabase.memory()),
+      db,
       DrawingFiles(() async => Directory('${temp.path}/drawings')),
       inspect: fakeInspect,
       clock: () => DateTime.utc(2026, 12, 11).add(Duration(seconds: tick++)),
@@ -47,7 +50,7 @@ void main() {
         spritePng: Uint8List.fromList([1]),
         maskPng: Uint8List.fromList([x]),
         box: PixelBox(x: x, y: 10, width: 20, height: 30),
-        role: SuggestedRole.scenery,
+        defaultRole: DefaultRole.fixed,
       );
 
   Uint8List image = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0]);
@@ -82,10 +85,9 @@ void main() {
 
     test('is null for unknown and not scanned drawings', () async {
       final drawing = await scanned();
-      final derived =
-          await library.addDrawing(image, origin: WithoutActors(drawing.id));
+      final derived = await insertActorFree(db, drawing.id);
       expect(await plates.refresh(const DrawingId('nope')), isNull);
-      expect(await plates.refresh(derived.id), isNull);
+      expect(await plates.refresh(derived), isNull);
     });
 
     test('concurrent calls share one run', () async {
@@ -184,7 +186,7 @@ void main() {
     test('makes missing automatic plates once and stops cleanly', () async {
       final first = await scanned();
       final second = await scanned();
-      await library.addDrawing(image, origin: WithoutActors(first.id));
+      await insertActorFree(db, first.id);
       await library.saveFigures(first.id, [draft()]);
       await plates.refresh(second.id);
 
@@ -241,9 +243,8 @@ class _SavingLibrary implements DrawingLibrary {
   Future<Uint8List?> drawingBytes(DrawingId id) => _library.drawingBytes(id);
 
   @override
-  Future<List<Figure>> figures(
-          {DrawingId? drawing, SuggestedRole? role, bool withPlates = false}) =>
-      _library.figures(drawing: drawing, role: role, withPlates: withPlates);
+  Future<List<Figure>> figures({DrawingId? drawing, bool withPlates = false}) =>
+      _library.figures(drawing: drawing, withPlates: withPlates);
 
   @override
   Future<Uint8List?> maskBytes(FigureId id) => _library.maskBytes(id);

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /// Metadata of figures and drawings (ADR-0014): what the app knows to describe them, apart from
-/// their fields (name, suggested role, orientation: the app acts on those) and the family's tags
+/// their fields (name, default role, orientation: the app acts on those) and the family's tags
 /// (organising). No app rule acts on metadata. It holds no image data.
 library;
 

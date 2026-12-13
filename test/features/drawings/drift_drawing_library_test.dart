@@ -11,6 +11,7 @@ import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/data/drawing_images.dart';
 import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/data/row_codec.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 
 /// A stand-in for the image codec: every "JPEG" is a 400 × 300 image.
@@ -28,6 +29,7 @@ Uint8List jpeg(List<int> body) =>
 void main() {
   late Directory temp;
   late Directory root;
+  late DrawingsDatabase db;
   late DriftDrawingLibrary library;
   var tick = 0;
 
@@ -47,7 +49,8 @@ void main() {
   setUp(() async {
     temp = await Directory.systemTemp.createTemp('drawings_test');
     root = Directory('${temp.path}/drawings');
-    library = open(DrawingsDatabase(NativeDatabase.memory()));
+    db = DrawingsDatabase(NativeDatabase.memory());
+    library = open(db);
   });
 
   tearDown(() async {
@@ -57,7 +60,7 @@ void main() {
 
   FigureDraft draft({
     FigureId? id,
-    SuggestedRole role = SuggestedRole.actor,
+    DefaultRole defaultRole = DefaultRole.actor,
     String? name,
     int sprite = 1,
     PixelBox? box,
@@ -67,9 +70,26 @@ void main() {
         spritePng: bytes([sprite, sprite]),
         maskPng: bytes([sprite, 0]),
         box: box ?? PixelBox(x: 10, y: 20, width: 30, height: 40),
-        role: role,
+        defaultRole: defaultRole,
         name: name,
       );
+
+  /// An M2.5 actor-free version of [source] with its files, as the library made them before
+  /// plan default-roles (no longer added through the port).
+  Future<DrawingId> legacyActorFree(DrawingId source, {int body = 9}) async {
+    final id = DrawingId(newRandomId());
+    await db.into(db.drawings).insert(drawingToRow(Drawing(
+        id: id,
+        createdAt: DateTime.utc(2026, 12, 1),
+        widthPx: 400,
+        heightPx: 300,
+        origin: WithoutActors(source))));
+    for (final file in await DrawingFiles(() async => root).drawingFiles(id)) {
+      await file.create(recursive: true);
+      await file.writeAsBytes(jpeg([body]));
+    }
+    return id;
+  }
 
   Future<int> fileCount() async => await root.exists()
       ? await root.list(recursive: true).where((e) => e is File).length
@@ -101,19 +121,20 @@ void main() {
       expect(await fileCount(), 2, reason: 'no temporary files left');
     });
 
-    test('derived without actors refer to their source', () async {
+    test('M2.5 actor-free drawings still read with their source', () async {
       final source = await library.addDrawing(jpeg([1]));
-      final derived =
-          await library.addDrawing(jpeg([2]), origin: WithoutActors(source.id));
-      expect((await library.drawing(derived.id))!.origin,
-          WithoutActors(source.id));
+      final derived = await legacyActorFree(source.id);
+      expect(
+          (await library.drawing(derived))!.origin, WithoutActors(source.id));
     });
 
-    test('need a known source and readable bytes', () async {
+    test('need readable bytes and are never actor-free versions', () async {
+      final source = await library.addDrawing(jpeg([1]));
       await expectLater(
-          library.addDrawing(jpeg([1]),
-              origin: const WithoutActors(DrawingId('nope'))),
-          throwsArgumentError);
+          library.addDrawing(jpeg([2]), origin: WithoutActors(source.id)),
+          throwsArgumentError,
+          reason: 'background plates replaced actor-free drawings');
+      await library.deleteDrawing(source.id);
       await expectLater(library.addDrawing(bytes([])), throwsArgumentError);
       await expectLater(library.addDrawing(bytes([0x89, 0x50, 0x4E, 0x47])),
           throwsArgumentError,
@@ -138,13 +159,13 @@ void main() {
     test('are saved with their files and read back in order', () async {
       final saved = await library.saveFigures(drawing.id, [
         draft(name: ' Fox ', sprite: 1),
-        draft(role: SuggestedRole.scenery, name: 'Tree', sprite: 2),
+        draft(defaultRole: DefaultRole.fixed, name: 'Tree', sprite: 2),
       ]);
 
       expect(saved, hasLength(2));
       final figures = await library.figures();
       expect([for (final f in figures) f.name], ['Fox', 'Tree']);
-      expect(figures.first.speaks, isTrue);
+      expect(figures.first.makesSounds, isTrue);
       expect(figures.first.drawing, drawing.id);
       expect(figures.first.box, PixelBox(x: 10, y: 20, width: 30, height: 40));
       expect(await library.spriteBytes(saved[1].id), [2, 2]);
@@ -152,23 +173,47 @@ void main() {
       expect((await library.figure(saved[0].id))!.name, 'Fox');
     });
 
-    test('are filtered by drawing and role', () async {
+    test('are filtered by drawing', () async {
       final other = await library.addDrawing(jpeg([2]));
-      await library.saveFigures(drawing.id,
-          [draft(name: 'Fox'), draft(role: SuggestedRole.prop, name: 'Ball')]);
+      await library.saveFigures(drawing.id, [
+        draft(name: 'Fox'),
+        draft(defaultRole: DefaultRole.movable, name: 'Ball')
+      ]);
       await library.saveFigures(
-          other.id, [draft(role: SuggestedRole.prop, name: 'Kite')]);
+          other.id, [draft(defaultRole: DefaultRole.movable, name: 'Kite')]);
 
-      Future<List<String?>> names(
-              {DrawingId? drawing, SuggestedRole? role}) async =>
-          [
-            for (final f in await library.figures(drawing: drawing, role: role))
-              f.name
-          ];
+      Future<List<String?>> names({DrawingId? drawing}) async =>
+          [for (final f in await library.figures(drawing: drawing)) f.name];
       expect(await names(drawing: drawing.id), ['Fox', 'Ball']);
-      expect(await names(role: SuggestedRole.prop), ['Ball', 'Kite']);
-      expect(
-          await names(drawing: other.id, role: SuggestedRole.actor), isEmpty);
+      expect(await names(), ['Fox', 'Ball', 'Kite']);
+    });
+
+    test('keep their default role and "makes sounds" as saved', () async {
+      final saved = await library.saveFigures(drawing.id, [
+        draft(name: 'Fox'),
+        FigureDraft(
+            spritePng: bytes([2, 2]),
+            maskPng: bytes([2, 0]),
+            box: PixelBox(x: 1, y: 1, width: 5, height: 5),
+            defaultRole: DefaultRole.fixed,
+            makesSounds: true,
+            name: 'Talking tree'),
+        FigureDraft(
+            spritePng: bytes([3, 3]),
+            maskPng: bytes([3, 0]),
+            box: PixelBox(x: 1, y: 1, width: 5, height: 5),
+            defaultRole: DefaultRole.actor,
+            makesSounds: false,
+            name: 'Mute fox'),
+      ]);
+      expect([
+        for (final f in await library.figures()) (f.defaultRole, f.makesSounds)
+      ], [
+        (DefaultRole.actor, true),
+        (DefaultRole.fixed, true),
+        (DefaultRole.actor, false),
+      ]);
+      expect([for (final f in saved) f.makesSounds], [true, true, false]);
     });
 
     test('saving again replaces them and keeps the ids of kept figures',
@@ -238,17 +283,23 @@ void main() {
       final [fox] = await library.saveFigures(drawing.id, [draft(name: 'Fox')]);
 
       final prop = await library.updateFigure(fox.id,
-          role: SuggestedRole.prop, orientation: FigureOrientation.top(225));
-      expect(prop.speaks, isFalse);
+          defaultRole: DefaultRole.movable,
+          orientation: FigureOrientation.top(225));
+      expect(prop.makesSounds, isFalse);
       expect(prop.orientation, FigureOrientation.top(225));
       expect(prop.name, 'Fox');
 
       final renamed = await library.updateFigure(fox.id, name: '  ');
       expect(renamed.name, isNull);
 
+      final sounding = await library.updateFigure(fox.id, makesSounds: true);
+      expect((sounding.defaultRole, sounding.makesSounds),
+          (DefaultRole.movable, true));
+      await library.updateFigure(fox.id, makesSounds: false);
+
       final stored = (await library.figure(fox.id))!;
-      expect(stored.role, SuggestedRole.prop);
-      expect(stored.speaks, isFalse);
+      expect(stored.defaultRole, DefaultRole.movable);
+      expect(stored.makesSounds, isFalse);
       expect(stored.name, isNull);
       expect(stored.orientation, FigureOrientation.top(225));
 
@@ -262,19 +313,18 @@ void main() {
       final source = await library.addDrawing(jpeg([1]));
       // Saved before the derived drawing exists: saving figures deletes it.
       final [tree] = await library
-          .saveFigures(source.id, [draft(role: SuggestedRole.scenery)]);
-      final derived =
-          await library.addDrawing(jpeg([2]), origin: WithoutActors(source.id));
+          .saveFigures(source.id, [draft(defaultRole: DefaultRole.fixed)]);
+      final derived = await legacyActorFree(source.id);
       final other = await library.addDrawing(jpeg([3]));
       final [bush] = await library
-          .saveFigures(derived.id, [draft(role: SuggestedRole.scenery)]);
+          .saveFigures(derived, [draft(defaultRole: DefaultRole.fixed)]);
       final [house] = await library
-          .saveFigures(other.id, [draft(role: SuggestedRole.scenery)]);
+          .saveFigures(other.id, [draft(defaultRole: DefaultRole.fixed)]);
       await library.deleteDrawing(source.id);
 
       expect([for (final d in await library.drawings()) d.id], [other.id]);
       expect([for (final f in await library.figures()) f.id], [house.id]);
-      expect(await library.drawingBytes(derived.id), isNull);
+      expect(await library.drawingBytes(derived), isNull);
       expect(await library.spriteBytes(tree.id), isNull);
       expect(await library.maskBytes(bush.id), isNull);
       expect(await fileCount(), 2 + 2,
@@ -283,10 +333,33 @@ void main() {
       await library.deleteDrawing(const DrawingId('nope'));
     });
 
+    test('M2.5 actor-free drawings go with their files, once, the rest stays',
+        () async {
+      final source = await library.addDrawing(jpeg([1]));
+      final [fox] = await library.saveFigures(source.id, [draft()]);
+      final first = await legacyActorFree(source.id);
+      final second = await legacyActorFree(source.id, body: 8);
+      expect(await fileCount(), 2 + 2 + 2 + 2);
+      var changes = 0;
+      final subscription = library.changes.listen((_) => changes++);
+      addTearDown(subscription.cancel);
+
+      expect(await library.removeActorFreeDrawings(), 2);
+      expect(await library.removeActorFreeDrawings(), 0, reason: 'idempotent');
+      await pumpEventQueue();
+
+      expect([for (final d in await library.drawings()) d.id], [source.id]);
+      expect(await library.drawing(first), isNull);
+      expect(await library.drawingBytes(second), isNull);
+      expect([for (final f in await library.figures()) f.id], [fox.id]);
+      expect(await fileCount(), 2 + 2, reason: 'the source and its figure');
+      expect(changes, 1);
+    });
+
     test('everything empties the database and the folder', () async {
       final drawing = await library.addDrawing(jpeg([1]));
       await library
-          .saveFigures(drawing.id, [draft(role: SuggestedRole.scenery)]);
+          .saveFigures(drawing.id, [draft(defaultRole: DefaultRole.fixed)]);
 
       await library.deleteAll();
 
@@ -308,7 +381,7 @@ void main() {
       drawing = await library.addDrawing(jpeg([1]));
       [fox, tree] = await library.saveFigures(drawing.id, [
         draft(name: 'Fox'),
-        draft(role: SuggestedRole.scenery, name: 'Tree'),
+        draft(defaultRole: DefaultRole.fixed, name: 'Tree'),
       ]);
     });
 
@@ -376,7 +449,7 @@ void main() {
 
     final drawing = await library.addDrawing(jpeg([1]));
     final [tree] = await library
-        .saveFigures(drawing.id, [draft(role: SuggestedRole.scenery)]);
+        .saveFigures(drawing.id, [draft(defaultRole: DefaultRole.fixed)]);
     await library.updateFigure(tree.id, name: 'Tree');
     await library.setFigureTags(tree.id, ['t']);
     await library.deleteDrawing(drawing.id);

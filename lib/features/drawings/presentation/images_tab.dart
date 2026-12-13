@@ -6,15 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/parent_gate.dart';
 import '../domain/drawing.dart';
-import '../domain/figure.dart';
 import 'drawing_thumbnail.dart';
 import 'drawings_providers.dart';
 import 'library_widgets.dart';
 import 'review_controller.dart' show ReviewMode;
 import 'review_screen.dart';
 import 'scan_screen.dart';
-
-typedef _Contents = ({List<Drawing> drawings, List<Figure> figures});
 
 /// The library's Images tab (a body without a Scaffold; the app shell hosts it): a big "Scan a
 /// drawing" tile, then the scanned drawings. Tapping a drawing opens its actions: cut more,
@@ -28,18 +25,15 @@ class ImagesTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return LibraryLoader<_Contents>(
-      load: (library) async => (
-        drawings: await library.drawings(),
-        figures: await library.figures(),
-      ),
-      builder: (context, contents) => _body(context, ref, contents),
+    return LibraryLoader<List<Drawing>>(
+      load: (library) => library.drawings(),
+      builder: (context, drawings) => _body(context, ref, drawings),
     );
   }
 
-  Widget _body(BuildContext context, WidgetRef ref, _Contents contents) {
+  Widget _body(BuildContext context, WidgetRef ref, List<Drawing> drawings) {
     final l10n = AppLocalizations.of(context);
-    final scanned = scannedDrawings(contents.drawings);
+    final scanned = scannedDrawings(drawings);
     return CustomScrollView(
       key: const ValueKey('libraryImages'),
       slivers: [
@@ -54,7 +48,7 @@ class ImagesTab extends ConsumerWidget {
               return InkWell(
                 key: ValueKey('openDrawing-${drawing.id.value}'),
                 borderRadius: BorderRadius.circular(12),
-                onTap: () => _drawingActions(context, ref, drawing, contents),
+                onTap: () => _drawingActions(context, ref, drawing),
                 child: DrawingThumbnail(drawing: drawing),
               );
             },
@@ -69,13 +63,11 @@ class ImagesTab extends ConsumerWidget {
     );
   }
 
-  Future<void> _drawingActions(BuildContext context, WidgetRef ref,
-      Drawing drawing, _Contents contents) async {
+  Future<void> _drawingActions(
+      BuildContext context, WidgetRef ref, Drawing drawing) async {
     final l10n = AppLocalizations.of(context);
     // Read before waiting: the tab may be gone once the sheet closes.
     final library = ref.read(drawingLibraryProvider);
-    final hasActors =
-        contents.figures.any((f) => f.drawing == drawing.id && f.role.isActor);
     final action = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -88,13 +80,9 @@ class ImagesTab extends ConsumerWidget {
                   l10n.drawingCutMore),
               libraryActionTile(context, 'drawingReview', Icons.content_cut,
                   l10n.drawingReview),
-              if (onTryOnStage != null) ...[
+              if (onTryOnStage != null)
                 libraryActionTile(context, 'drawingTryOnStage', Icons.theaters,
                     l10n.tryOnStage),
-                if (hasActors)
-                  libraryActionTile(context, 'drawingOpenAsScene',
-                      Icons.slideshow, l10n.drawingOpenAsScene),
-              ],
               libraryActionTile(context, 'drawingDelete', Icons.delete_outline,
                   l10n.drawingDelete),
             ],
@@ -113,8 +101,6 @@ class ImagesTab extends ConsumerWidget {
             builder: (_) => FigureReviewScreen(drawings: [drawing])));
       case 'drawingTryOnStage':
         onTryOnStage?.call(context, drawing.id);
-      case 'drawingOpenAsScene':
-        onTryOnStage?.call(context, drawing.id, originalSetup: true);
       case 'drawingDelete':
         if (await confirmByParent(context,
             action: l10n.deleteDrawingQuestion)) {

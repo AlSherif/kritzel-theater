@@ -12,7 +12,7 @@ import 'package:kritzel_theater/features/stories/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/domain/stage_set.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
-LegacyFigure legacy(String figure, StartingRole role,
+LegacyFigure legacy(String figure, DefaultRole role,
         {String? id,
         bool speaks = false,
         double scale = 1.0,
@@ -27,7 +27,7 @@ LegacyFigure legacy(String figure, StartingRole role,
       facing: facing,
       name: name,
       role: role,
-      speaks: speaks,
+      makesSounds: speaks,
     );
 
 class FakeHandover implements BackdropHandover {
@@ -80,12 +80,12 @@ void main() {
         base: const LegacyPaper(
             GradientLayoutFill(topArgb: 0xFF000011, bottomArgb: 0xFF000099)),
         items: [
-          legacy('moon', StartingRole.scenery, id: 'i1', scale: 0.2),
-          legacy('owl', StartingRole.actor,
+          legacy('moon', DefaultRole.fixed, id: 'i1', scale: 0.2),
+          legacy('owl', DefaultRole.actor,
               id: 'i2', speaks: true, scale: 0.2, name: 'Owl'),
-          legacy('mouse', StartingRole.actor,
+          legacy('mouse', DefaultRole.actor,
               id: 'i3', facing: StageFacing.left),
-          legacy('ball', StartingRole.prop, id: 'i4', speaks: false),
+          legacy('ball', DefaultRole.movable, id: 'i4', speaks: false),
         ],
       );
 
@@ -96,10 +96,10 @@ void main() {
         createdAt: DateTime.utc(2026, 12, 3),
         updatedAt: DateTime.utc(2026, 12, 3),
         base: LegacyDrawing(const DrawingId('d1'), [
-          legacy('house', StartingRole.scenery, name: 'House'),
-          legacy('cart', StartingRole.prop),
+          legacy('house', DefaultRole.fixed, name: 'House'),
+          legacy('cart', DefaultRole.movable),
         ]),
-        items: [legacy('knight', StartingRole.actor, id: 'i9', speaks: true)],
+        items: [legacy('knight', DefaultRole.actor, id: 'i9', speaks: true)],
       );
 
   test('maps paper and drawing backdrops to stage sets with the same ids',

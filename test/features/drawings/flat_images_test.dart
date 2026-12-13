@@ -196,7 +196,7 @@ void main() {
           spritePng: halfSprite(),
           maskPng: Uint8List.fromList([1]),
           box: PixelBox(x: 10, y: 20, width: 30, height: 40),
-          role: SuggestedRole.scenery,
+          defaultRole: DefaultRole.fixed,
           orientation: FigureOrientation.sideLeft,
         ),
       ]);

@@ -102,10 +102,8 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     if (origin is BackdropImage) {
       throw ArgumentError('Only M2.5 saved backdrops had flat images');
     }
-    if (origin case WithoutActors(:final source)) {
-      if (await this.drawing(source) == null) {
-        throw ArgumentError('Unknown source drawing: ${source.value}');
-      }
+    if (origin is WithoutActors) {
+      throw ArgumentError('Actor-free drawings are no longer made');
     }
     final drawing = await _insertDrawing(jpeg, origin, (drawing) async {
       // After the inspection, not beside it: one full decode at a time.
@@ -261,7 +259,6 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
       for (final draft in drafts) draft.id ?? FigureId(newRandomId(_random)),
     ];
     final staged = <(File, File)>[];
-    var derived = <String>[];
     final List<Figure> saved;
     final Set<FigureId> removed;
     try {
@@ -302,9 +299,9 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
             Figure(
               id: ids[i],
               drawing: drawing,
-              role: drafts[i].role,
+              defaultRole: drafts[i].defaultRole,
               name: drafts[i].name,
-              speaks: drafts[i].speaks,
+              makesSounds: drafts[i].makesSounds,
               orientation: drafts[i].orientation,
               box: drafts[i].box,
               createdAt: existing[ids[i]]?.createdAt ?? now,
@@ -344,8 +341,6 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
                 row,
           ]);
         });
-        // Every save rewrites the masks, so the actor-free versions are out of date.
-        derived = await _deleteActorFreeRows(drawing);
         return (saved, removed);
       });
     } catch (_) {
@@ -358,7 +353,6 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     for (final id in removed) {
       await _files.delete(await _files.figureFiles(id));
     }
-    await _deleteDrawingFiles(derived);
     _changed();
     return saved;
   }
@@ -382,7 +376,6 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
       DrawingId drawing, List<FigureDraft> drafts) async {
     final ids = [for (final _ in drafts) FigureId(newRandomId(_random))];
     final staged = <(File, File)>[];
-    var derived = <String>[];
     final List<Figure> added;
     try {
       for (final draft in drafts) {
@@ -412,9 +405,9 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
             Figure(
               id: ids[i],
               drawing: drawing,
-              role: drafts[i].role,
+              defaultRole: drafts[i].defaultRole,
               name: drafts[i].name,
-              speaks: drafts[i].speaks,
+              makesSounds: drafts[i].makesSounds,
               orientation: drafts[i].orientation,
               box: drafts[i].box,
               createdAt: now,
@@ -429,7 +422,6 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
                 row,
           ]);
         });
-        if (added.isNotEmpty) derived = await _deleteActorFreeRows(drawing);
         return added;
       });
     } catch (_) {
@@ -439,7 +431,6 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     for (final (temp, file) in staged) {
       await _files.commit(temp, file);
     }
-    await _deleteDrawingFiles(derived);
     if (added.isNotEmpty) _changed();
     return added;
   }
@@ -493,9 +484,9 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
         final plate = Figure(
           id: previous?.id ?? newId,
           drawing: drawing,
-          role: SuggestedRole.scenery,
+          defaultRole: DefaultRole.fixed,
           name: previous?.name,
-          speaks: false,
+          makesSounds: false,
           orientation: FigureOrientation.none,
           box: PixelBox(
               x: 0, y: 0, width: owner.widthPx, height: owner.heightPx),
@@ -558,9 +549,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
 
   @override
   Future<List<Figure>> figures(
-      {DrawingId? drawing,
-      SuggestedRole? role,
-      bool withPlates = false}) async {
+      {DrawingId? drawing, bool withPlates = false}) async {
     final query = _db.select(_db.figures)
       ..orderBy([(t) => OrderingTerm.asc(t.rowId)]);
     if (drawing != null) {
@@ -569,9 +558,10 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     if (!withPlates) query.where((t) => t.plate.isNull());
     final rows = await query.get();
     final tags = await _figureTags(drawing == null ? null : rows);
-    final all =
-        rows.map((row) => figureFromRow(row, tags: tags[row.id] ?? const []));
-    return (role == null ? all : all.where((f) => f.role == role)).toList();
+    return [
+      for (final row in rows)
+        figureFromRow(row, tags: tags[row.id] ?? const []),
+    ];
   }
 
   @override
@@ -622,35 +612,32 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
 
   @override
   Future<Figure> updateFigure(FigureId id,
-      {SuggestedRole? role,
+      {DefaultRole? defaultRole,
       String? name,
-      bool? speaks,
+      bool? makesSounds,
       FigureOrientation? orientation}) async {
-    var derived = <String>[];
     final updated = await _db.transaction(() async {
       final current = await figure(id);
       if (current == null) throw ArgumentError('Unknown figure: ${id.value}');
       if (current.isPlate &&
-          (role != null || speaks != null || orientation != null)) {
+          (defaultRole != null || makesSounds != null || orientation != null)) {
         throw ArgumentError('A background plate keeps its role and view');
       }
       final updated = current.withChanges(
-          role: role, name: name, speaks: speaks, orientation: orientation);
+          defaultRole: defaultRole,
+          name: name,
+          makesSounds: makesSounds,
+          orientation: orientation);
       await (_db.update(_db.figures)..where((t) => t.id.equals(id.value)))
           .write(figureToRow(updated));
-      if (updated.role.isActor != current.role.isActor) {
-        derived = await _deleteActorFreeRows(current.drawing);
-      }
       return updated;
     });
-    await _deleteDrawingFiles(derived);
     _changed();
     return updated;
   }
 
   @override
   Future<void> deleteFigure(FigureId id) async {
-    var derived = <String>[];
     final deleted = await _db.transaction(() async {
       final current = await figure(id);
       if (current == null) return false;
@@ -658,14 +645,10 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
         throw ArgumentError('The automatic plate goes with its drawing');
       }
       await (_db.delete(_db.figures)..where((t) => t.id.equals(id.value))).go();
-      if (current.role.isActor) {
-        derived = await _deleteActorFreeRows(current.drawing);
-      }
       return true;
     });
     if (!deleted) return;
     await _files.delete(await _files.figureFiles(id));
-    await _deleteDrawingFiles(derived);
     _changed();
   }
 
@@ -734,12 +717,8 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
                   scale: scale,
                   facing: facing,
                   name: figure.name,
-                  role: switch (figure.role) {
-                    SuggestedRole.actor => StartingRole.actor,
-                    SuggestedRole.prop => StartingRole.prop,
-                    SuggestedRole.scenery => StartingRole.scenery,
-                  },
-                  speaks: figure.speaks,
+                  role: figure.defaultRole,
+                  makesSounds: figure.makesSounds,
                 );
       final LegacyBase base;
       switch (backdrop.base) {
@@ -748,16 +727,19 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
         case final DrawingBase drawingBase:
           final source = await drawing(drawingBase.drawing);
           if (source == null) continue;
-          base = LegacyDrawing(drawingBase.drawing, [
+          final kept = [
             for (final figure in await figures(drawing: drawingBase.drawing))
               if (drawingBase.choiceFor(figure) == BaseFigureChoice.keep)
-                if (originalPlace(source, figure)
-                    case (:final x, :final y, :final scale))
-                  legacy(figure,
-                      x: x,
-                      y: y,
-                      scale: scale,
-                      facing: figure.orientation.drawnLook)!,
+                figure,
+          ];
+          final byId = {for (final figure in kept) figure.id: figure};
+          base = LegacyDrawing(drawingBase.drawing, [
+            for (final place in originalPlaces(source, kept))
+              legacy(byId[place.figure],
+                  x: place.x,
+                  y: place.y,
+                  scale: place.scale,
+                  facing: place.facing)!,
           ]);
       }
       pending.add(LegacyBackdrop(
@@ -964,17 +946,24 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     _changed();
   }
 
-  /// Deletes the rows of [source]'s actor-free drawings (they have no figures); returns their
-  /// ids, whose files the caller deletes after the transaction.
-  Future<List<String>> _deleteActorFreeRows(DrawingId source) async {
-    final ids = await (_db.select(_db.drawings)
-          ..where((t) => t.sourceId.equals(source.value)))
-        .map((row) => row.id)
-        .get();
-    if (ids.isNotEmpty) {
-      await (_db.delete(_db.drawings)..where((t) => t.id.isIn(ids))).go();
-    }
-    return ids;
+  /// Deletes the M2.5 actor-free drawings (`without_actors`; they have no figures) and their
+  /// files: nothing uses them since plates replaced them (ADR-0015, plan default-roles). Runs
+  /// when the library is first used; idempotent. Returns how many were deleted.
+  Future<int> removeActorFreeDrawings() async {
+    final ids = await _db.transaction(() async {
+      final ids = await (_db.select(_db.drawings)
+            ..where((t) => t.origin.equals(withoutActorsOrigin)))
+          .map((row) => row.id)
+          .get();
+      if (ids.isNotEmpty) {
+        await (_db.delete(_db.drawings)..where((t) => t.id.isIn(ids))).go();
+      }
+      return ids;
+    });
+    if (ids.isEmpty) return 0;
+    await _deleteDrawingFiles(ids);
+    _changed();
+    return ids.length;
   }
 
   Future<void> _deleteDrawingFiles(List<String> drawingIds) async {

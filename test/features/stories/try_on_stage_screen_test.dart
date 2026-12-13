@@ -95,11 +95,11 @@ void main() {
     root.deleteSync(recursive: true);
   });
 
-  FigureDraft draft(SuggestedRole role, String name) => FigureDraft(
+  FigureDraft draft(DefaultRole role, String name) => FigureDraft(
         spritePng: _png,
         maskPng: _png,
         box: PixelBox(x: 10, y: 10, width: 40, height: 80),
-        role: role,
+        defaultRole: role,
         name: name,
       );
 
@@ -110,12 +110,12 @@ void main() {
       figures = {
         for (final f in [
           ...await library.saveFigures(room.id, [
-            draft(SuggestedRole.actor, 'Mia'),
-            draft(SuggestedRole.prop, 'Ball'),
-            draft(SuggestedRole.scenery, 'Tree'),
+            draft(DefaultRole.actor, 'Mia'),
+            draft(DefaultRole.movable, 'Ball'),
+            draft(DefaultRole.fixed, 'Tree'),
           ]),
           ...await library.saveFigures(sheet.id, [
-            draft(SuggestedRole.actor, 'Fox'),
+            draft(DefaultRole.actor, 'Fox'),
           ]),
         ])
           f.name!: f
@@ -124,7 +124,7 @@ void main() {
   }
 
   /// Lets real I/O (database, files) finish while a spinner shows, then settles the UI.
-  /// Resolving an original setup takes about 55 real-I/O rounds here; a fixed budget of 60
+  /// Loading the library takes many real-I/O rounds here; a fixed budget of 60
   /// ran out on a busy CI runner (other test files segmenting photos in parallel), leaving the
   /// spinner animating for `pumpAndSettle`. So the wait is bounded by real time instead.
   Future<void> settle(WidgetTester tester) async {
@@ -179,23 +179,25 @@ void main() {
 
   for (final (size, label) in _sizes) {
     testWidgets(
-        'an original setup preselects its figures; others join ($label)',
-        (tester) async {
+        'paper, stage sets and whole drawings to play on; actors are offered '
+        'first, any figure joins ($label)', (tester) async {
       await fill(tester);
       await pump(tester, size);
       expect(find.byKey(const ValueKey('tryBackdrop-paper')), findsOneWidget);
-      await tapKey(tester, 'tryBackdrop-setup-${room.id.value}');
-      expect(remover.calls, 1, reason: 'the actor-free drawing is made');
+      // "Scene of the drawing" (the role-based original setup) is gone (plan default-roles).
+      expect(find.byKey(ValueKey('tryBackdrop-setup-${room.id.value}')),
+          findsNothing);
+      await tapKey(tester, 'tryBackdrop-drawing-${room.id.value}');
+      expect(remover.calls, 0, reason: 'no actor-free drawing is made');
       final mia = 'tryFigure-${figures['Mia']!.id.value}';
       final ball = 'tryFigure-${figures['Ball']!.id.value}';
       final fox = 'tryFigure-${figures['Fox']!.id.value}';
-      expect(selected(tester, mia), isTrue);
-      expect(selected(tester, ball), isTrue);
       final tree = 'tryFigure-${figures['Tree']!.id.value}';
-      expect(selected(tester, fox), isFalse);
-      // Any figure can be cast (ADR-0011): in place first, then suggested actors, then the
-      // rest.
-      final order = [mia, ball, fox, tree];
+      for (final key in [mia, ball, fox, tree]) {
+        expect(selected(tester, key), isFalse, reason: key);
+      }
+      // Any figure can be cast (ADR-0011): default-role actors first, then the rest.
+      final order = [mia, fox, ball, tree];
       final xs = [
         for (final key in order) tester.getTopLeft(find.byKey(ValueKey(key)))
       ];
@@ -203,6 +205,8 @@ void main() {
         expect(xs[i].dy > xs[i - 1].dy || xs[i].dx > xs[i - 1].dx, isTrue,
             reason: '${order[i]} comes after ${order[i - 1]}');
       }
+      await tapKey(tester, ball);
+      expect(selected(tester, ball), isTrue);
       expect(selected(tester, tree), isFalse);
       await tapKey(tester, fox);
       expect(selected(tester, fox), isTrue);

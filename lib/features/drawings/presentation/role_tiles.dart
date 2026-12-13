@@ -5,56 +5,49 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../domain/figure.dart';
 
-/// The icon of a suggested role (library, review, composer).
-IconData roleIcon(SuggestedRole role) => switch (role) {
-      SuggestedRole.actor => Icons.emoji_people,
-      SuggestedRole.prop => Icons.toys,
-      SuggestedRole.scenery => Icons.park,
+/// The icon of a default role (library, figure sheet; the stage set editor uses the same).
+IconData roleIcon(DefaultRole role) => switch (role) {
+      DefaultRole.fixed => Icons.park,
+      DefaultRole.movable => Icons.toys,
+      DefaultRole.actor => Icons.emoji_people,
     };
 
-/// The label of a suggested role: actor, prop, background element.
-String roleLabel(AppLocalizations l10n, SuggestedRole role) => switch (role) {
-      SuggestedRole.actor => l10n.rolesActor,
-      SuggestedRole.prop => l10n.rolesProp,
-      SuggestedRole.scenery => l10n.rolesScenery,
+/// The label of a default role: the stage set editor's words (fixed, movable, actor).
+String roleLabel(AppLocalizations l10n, DefaultRole role) => switch (role) {
+      DefaultRole.fixed => l10n.stageRoleFixed,
+      DefaultRole.movable => l10n.stageRoleMovable,
+      DefaultRole.actor => l10n.stageRoleActor,
     };
 
-/// The suggested roles as a row of big tiles, one per [SuggestedRole] value (a later value, such
-/// as a movable part of the background, adds a tile). Tile keys are `<keyPrefix><role name>`.
-class RoleTiles extends StatelessWidget {
-  const RoleTiles({
+/// The default roles as a row of big tiles, one per [DefaultRole] value. Tile keys are
+/// `defaultRole-<role name>`.
+class DefaultRoleTiles extends StatelessWidget {
+  const DefaultRoleTiles({
     super.key,
     required this.role,
     required this.onChanged,
-    this.keyPrefix = 'role-',
-    this.compact = false,
   });
 
   /// The selected role.
-  final SuggestedRole role;
+  final DefaultRole role;
 
-  final ValueChanged<SuggestedRole> onChanged;
-
-  final String keyPrefix;
-
-  /// A smaller icon over a one-line label in a lower tile (the phone row, the role check).
-  final bool compact;
+  final ValueChanged<DefaultRole> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Row(
       children: [
-        for (final value in SuggestedRole.values)
+        for (final value in DefaultRole.values)
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: ChoiceTile(
-                key: ValueKey('$keyPrefix${value.name}'),
+                key: ValueKey('defaultRole-${value.name}'),
                 icon: roleIcon(value),
                 label: roleLabel(l10n, value),
                 selected: role == value,
-                compact: compact,
+                compact: false,
                 onPressed: () => onChanged(value),
               ),
             ),
@@ -64,8 +57,8 @@ class RoleTiles extends StatelessWidget {
   }
 }
 
-/// A big selectable tile with an icon over a label (role tiles, the view tiles of the roles
-/// panel).
+/// A big selectable tile with an icon over a label (role tiles, the view tiles of the figure
+/// panel, the stage set editor's role tiles).
 class ChoiceTile extends StatelessWidget {
   const ChoiceTile({
     super.key,

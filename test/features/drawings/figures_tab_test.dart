@@ -108,6 +108,82 @@ void main() {
       expect([for (final a in h.remover.last) a.box.x], [80, 160]);
     });
 
+    for (final (locale, hint, actor, sounds) in [
+      (
+        'en',
+        'Starting role when placed in a stage set',
+        'Actor',
+        'Speaks / makes sounds'
+      ),
+      (
+        'de',
+        'Startrolle, wenn sie in eine Kulisse kommt',
+        'Spielt mit',
+        'Spricht / macht Geräusche'
+      ),
+    ]) {
+      testWidgets(
+          'the figure sheet sets the default role and makes sounds; not for '
+          'plates ($label, $locale)', (tester) async {
+        await h.fill(tester);
+        final plate = (await tester.runAsync(() async {
+          final black = cv.Mat.zeros(2, 3, cv.MatType.CV_8UC3);
+          final jpeg = Uint8List.fromList(cv.imencode('.jpg', black).$2);
+          black.dispose();
+          return h.library
+              .storePlate(h.room.id, jpeg, const AllCutOutsRemoved());
+        }))!;
+        await h.pump(tester, size, const FiguresTab(), locale: locale);
+        final ball = h.figures['Ball']!;
+        Future<(DefaultRole, bool)> stored() async {
+          final f = (await tester.runAsync(() => h.library.figure(ball.id)))!;
+          return (f.defaultRole, f.makesSounds);
+        }
+
+        bool selected(String role) => tester
+            .widget<ChoiceTile>(find.byKey(ValueKey('defaultRole-$role')))
+            .selected;
+        bool soundsOn() => tester
+            .widget<SwitchListTile>(
+                find.byKey(const ValueKey('figureMakesSounds')))
+            .value;
+
+        await h.tapKey(tester, 'figure-${ball.id.value}');
+        expect(find.text(hint), findsOneWidget);
+        expect(find.text(actor), findsOneWidget);
+        expect(find.text(sounds), findsOneWidget);
+        expect((selected('movable'), soundsOn()), (true, false));
+        for (final role in ['fixed', 'movable', 'actor']) {
+          expect(
+              tester.getSize(find.byKey(ValueKey('defaultRole-$role'))).height,
+              greaterThanOrEqualTo(56));
+        }
+
+        // An actor makes sounds; the family may switch it off again.
+        await h.tapKey(tester, 'defaultRole-actor');
+        expect((selected('actor'), soundsOn()), (true, true));
+        expect(await stored(), (DefaultRole.actor, true));
+        await h.tapKey(tester, 'figureMakesSounds');
+        expect(await stored(), (DefaultRole.actor, false));
+        // Fixed switches it off; a fixed figure may still make sounds.
+        await h.tapKey(tester, 'defaultRole-fixed');
+        expect(await stored(), (DefaultRole.fixed, false));
+        await h.tapKey(tester, 'figureMakesSounds');
+        expect((selected('fixed'), soundsOn()), (true, true));
+        expect(await stored(), (DefaultRole.fixed, true));
+        expect(tester.takeException(), isNull);
+        await h.closeSheet(tester);
+
+        // A background plate is fixed and silent: no role in its sheet.
+        await h.tapKey(tester, 'figure-${plate.id.value}');
+        expect(find.byKey(const ValueKey('figureSheet')), findsOneWidget);
+        expect(find.byKey(const ValueKey('defaultRole-actor')), findsNothing);
+        expect(find.byKey(const ValueKey('figureMakesSounds')), findsNothing);
+        expect(find.text(hint), findsNothing);
+        await h.closeSheet(tester);
+      });
+    }
+
     testWidgets(
         'figures get tags in their sheet and group by drawing and by '
         'tag ($label, English)', (tester) async {
@@ -205,7 +281,7 @@ void main() {
     await h.pump(tester, const Size(1366, 1024), const FiguresTab());
     expect(find.text('Lamp'), findsNothing);
     await tester.runAsync(() => h.library.saveFigures(
-        h.sheet.id, [h.draft(SuggestedRole.prop, 'Lamp', x: 200)]));
+        h.sheet.id, [h.draft(DefaultRole.movable, 'Lamp', x: 200)]));
     await h.settle(tester);
     expect(find.text('Lamp'), findsOneWidget);
   });

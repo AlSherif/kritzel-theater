@@ -1,17 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'figure.dart';
 import 'figure_orientation.dart';
 import 'ids.dart';
 import 'scenery_layout.dart';
 
-/// The role a legacy backdrop's figure starts with in its stage set (ADR-0015): the figure's
-/// suggested role (plan default-roles renames the source to the figure's default role).
-enum StartingRole { actor, prop, scenery }
-
 /// A figure of a legacy backdrop, placed like a layout item: [x] its centre, [y] its foot line
 /// (0..1 of the stage), [scale] relative to the base figure height, looking to [facing]. [id] is
-/// the backdrop item's id (null for a kept figure of a drawing base). [name], [role] and
-/// [speaks] are read from the library figure.
+/// the backdrop item's id (null for a kept figure of a drawing base). [name], [role] (the
+/// figure's default role, which it starts with in its stage set, ADR-0015) and [makesSounds]
+/// are read from the library figure.
 typedef LegacyFigure = ({
   BackdropItemId? id,
   FigureId figure,
@@ -20,8 +18,8 @@ typedef LegacyFigure = ({
   double scale,
   StageFacing facing,
   String? name,
-  StartingRole role,
-  bool speaks,
+  DefaultRole role,
+  bool makesSounds,
 });
 
 /// What a legacy backdrop was painted on.
@@ -37,7 +35,7 @@ final class LegacyPaper extends LegacyBase {
 }
 
 /// A scanned [drawing]; its figures the family kept are in [kept], each at its original place
-/// (the geometry of `originalSetup`), back to front in the order they were saved.
+/// (`originalPlaces`), back to front in the order they were saved.
 final class LegacyDrawing extends LegacyBase {
   LegacyDrawing(this.drawing, List<LegacyFigure> kept)
       : kept = List.unmodifiable(kept);
