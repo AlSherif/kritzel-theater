@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_library.dart';
+import '../domain/stage_set_plates.dart';
 import 'stage_set_canvas.dart';
 import 'stage_set_from_image_screen.dart';
 import 'stories_providers.dart';
@@ -69,10 +70,11 @@ enum PaperPreset {
 /// paper. A plate base made from an image offers "Change what stays" (ADR-0015), which reopens
 /// [StageSetFromImageScreen] and swaps in a new plate.
 ///
-/// Plate lifetime: a [ChosenRemoved] plate made for this editor ([madePlate], or by "Change what
-/// stays") is deleted when the editor is left without saving; a plate that "Change what stays"
-/// replaces is deleted at once, or after saving, when no stored stage set uses it any more. An
-/// automatic plate ([AllCutOutsRemoved]) is never deleted here.
+/// Plate lifetime ([PlateTidier]): a [ChosenRemoved] plate made for this editor ([madePlate], or
+/// by "Change what stays") is deleted when the editor is left without saving, and when "Change
+/// what stays" replaces it; any other plate "Change what stays" replaces is deleted only after a
+/// save, each time only if no stored stage set shows it. An automatic plate
+/// ([AllCutOutsRemoved]) is never deleted here.
 class StageSetEditorScreen extends ConsumerStatefulWidget {
   const StageSetEditorScreen({super.key, this.stageSet, this.copy = false})
       : fromImage = false,
@@ -109,6 +111,7 @@ typedef _Data = ({
 class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   late final DrawingLibrary _library = ref.read(drawingLibraryProvider);
   late final StageSetLibrary _stageSets = ref.read(stageSetLibraryProvider);
+  late final PlateTidier _tidier = ref.read(plateTidierProvider);
   late final StageSet? _source = widget.stageSet == null
       ? null
       : widget.copy
@@ -135,7 +138,8 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     if (widget.madePlate case final plate?) plate,
   };
 
-  /// Plates replaced by "Change what stays" (deleted after saving, unless in use).
+  /// Plates replaced by "Change what stays" that this editor did not make (deleted after saving,
+  /// unless in use).
   final Set<FigureId> _replaced = {};
 
   bool get _editing =>
@@ -144,9 +148,10 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   @override
   void initState() {
     super.initState();
-    // Both are needed after the editor is gone (plates are tidied up on leaving).
+    // Needed after the editor is gone (plates are tidied up on leaving).
     _library;
     _stageSets;
+    _tidier;
     _load();
   }
 
@@ -162,8 +167,9 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
 
   @override
   void dispose() {
-    if (!_saved && _made.isNotEmpty) {
-      unawaited(deleteUnusedPlates(_library, _stageSets, _made));
+    // A save in flight tidies up itself when it ends.
+    if (!_saved && !_saving && _made.isNotEmpty) {
+      unawaited(_tidier.deleteUnused(_ids(_made)));
     }
     _title.dispose();
     _setting.dispose();
@@ -282,7 +288,11 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
         updatedAt: now,
       ));
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) {
+        // Left while saving, and the save failed: as if left unsaved.
+        await _tidier.deleteUnused(_ids(_made));
+        return;
+      }
       setState(() => _saving = false);
       messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
       return;
@@ -290,7 +300,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     _saved = true;
     final flats = ref.read(stageSetFlatsProvider);
     if (_made.isNotEmpty || _replaced.isNotEmpty) {
-      await deleteUnusedPlates(_library, _stageSets, {..._made, ..._replaced});
+      await _tidier.deleteUnused(_ids({..._made, ..._replaced}));
     }
     try {
       await flats.flatOf(saved.id, saved.screens.first);
@@ -312,46 +322,68 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     return plate;
   }
 
+  static Iterable<String> _ids(Iterable<FigureId> ids) =>
+      [for (final id in ids) id.value];
+
   /// "Change what stays": reopens the choice of the parts taken out of [plate]'s drawing, then
-  /// swaps the base to the new plate and adds the newly taken-out parts (not those placed
-  /// already).
+  /// swaps the base to the new plate, adds the newly taken-out parts (not those placed already)
+  /// and removes the placed parts that went back into the background.
   Future<void> _changeWhatStays(Figure plate) async {
     setState(() => _changingPlate = true);
-    final choice = await Navigator.of(context).push<PlateChoice>(
-        MaterialPageRoute(
-            builder: (_) => StageSetFromImageScreen(
-                drawing: plate.drawing, current: plate.plate)));
-    if (!mounted) return;
-    if (choice == null) {
-      setState(() => _changingPlate = false);
-      return;
-    }
-    final newPlate = choice.plate;
-    if (newPlate.plate is ChosenRemoved && newPlate.id != plate.id) {
-      _made.add(newPlate.id);
-    }
-    // The new plate must be known to the canvas.
-    await _load();
-    if (!mounted) return;
-    final placed = {for (final f in _screen.figures) f.figure.id};
-    final room = StageSetLimits.maxFigures - _screen.figures.length;
-    final added = [
-      for (final part in choice.parts)
-        if (!placed.contains(part.figure.id)) part
-    ].take(room < 0 ? 0 : room);
-    setState(() {
-      _screen = _screen.withChanges(
-        base: PlateScreenBase(FigureRef(newPlate.id.value)),
-        figures: [..._screen.figures, ...added],
-      );
-      _selected = null;
-      _changingPlate = false;
-    });
-    if (newPlate.id != plate.id) {
-      _replaced.add(plate.id);
-      await deleteUnusedPlates(_library, _stageSets, {plate.id},
-          alsoUsed: _screen.usedFigures);
-      if (mounted) await _load();
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final choice = await Navigator.of(context).push<PlateChoice>(
+          MaterialPageRoute(
+              builder: (_) => StageSetFromImageScreen(
+                  drawing: plate.drawing, current: plate.plate)));
+      if (choice == null || !mounted) return;
+      final newPlate = choice.plate;
+      final swapped = newPlate.id != plate.id;
+      if (swapped && newPlate.plate is ChosenRemoved) _made.add(newPlate.id);
+      // The parts the old plate painted out.
+      final before = switch (plate.plate) {
+        ChosenRemoved(:final removed) => {for (final id in removed) id.value},
+        _ => {
+            for (final f in _data?.figures ?? const <Figure>[])
+              if (f.drawing == plate.drawing && f.plate == null) f.id.value
+          },
+      };
+      final after = {for (final id in choice.takenOut) id.value};
+      // The new plate must be known to the canvas.
+      await _load();
+      if (!mounted) return;
+      final kept = [
+        for (final f in _screen.figures)
+          if (!before.contains(f.figure.id) || after.contains(f.figure.id)) f
+      ];
+      final placed = {for (final f in kept) f.figure.id};
+      final room = StageSetLimits.maxFigures - kept.length;
+      final added = [
+        for (final part in choice.parts)
+          if (!placed.contains(part.figure.id)) part
+      ].take(room < 0 ? 0 : room);
+      setState(() {
+        _screen = _screen.withChanges(
+          base: PlateScreenBase(FigureRef(newPlate.id.value)),
+          figures: [...kept, ...added],
+        );
+        _selected = null;
+      });
+      if (swapped) {
+        if (_made.remove(plate.id)) {
+          // Made here and not saved: gone at once unless a stored stage set shows it.
+          await _tidier
+              .deleteUnused([plate.id.value], alsoUsed: _screen.usedFigures);
+        } else {
+          _replaced.add(plate.id);
+        }
+        if (mounted) await _load();
+      }
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+    } finally {
+      if (mounted) setState(() => _changingPlate = false);
     }
   }
 
@@ -648,28 +680,6 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
           ]),
       ],
     );
-  }
-}
-
-/// Deletes those of [candidates] that are [ChosenRemoved] plates no stored stage set (and
-/// nothing in [alsoUsed], figure ids) uses; an automatic plate stays. Errors are ignored (a
-/// plate left over stays in the library, deletable there).
-Future<void> deleteUnusedPlates(DrawingLibrary library,
-    StageSetLibrary stageSets, Iterable<FigureId> candidates,
-    {Set<String> alsoUsed = const {}}) async {
-  try {
-    final used = {
-      ...alsoUsed,
-      for (final set in await stageSets.stageSets()) ...set.usedFigures,
-    };
-    for (final id in candidates) {
-      if (used.contains(id.value)) continue;
-      final figure = await library.figure(id);
-      if (figure?.plate is! ChosenRemoved) continue;
-      await library.deleteFigure(id);
-    }
-  } catch (_) {
-    // Left in the library.
   }
 }
 

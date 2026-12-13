@@ -10,14 +10,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../domain/stage_set.dart';
+import '../domain/stage_set_plates.dart';
 import 'stage_set_editor_screen.dart';
+import 'stories_providers.dart';
 
 /// How long the plate preview waits after a change of the parts taken out before painting.
 const plateChoiceDebounce = Duration(milliseconds: 500);
 
 /// What "Next" chose when the screen was opened to change a plate ("Change what stays"): the
-/// new background [plate] and the taken-out [parts] placed as [takenOutFigures] places them.
-typedef PlateChoice = ({Figure plate, List<PlacedFigure> parts});
+/// new background [plate], the parts it paints out ([takenOut]) and those parts placed as
+/// [takenOutFigures] places them.
+typedef PlateChoice = ({
+  Figure plate,
+  Set<FigureId> takenOut,
+  List<PlacedFigure> parts,
+});
 
 /// The [takenOut] ones of [cutOuts] (cut out of [drawing]) placed on a screen showing [drawing]
 /// at their original places ([originalPlaces]; larger ones behind smaller ones), each with its
@@ -80,8 +87,10 @@ class _StageSetFromImageScreenState
     extends ConsumerState<StageSetFromImageScreen> {
   late final DrawingLibrary _library = ref.read(drawingLibraryProvider);
   late final BackgroundPlates _plates = ref.read(backgroundPlatesProvider);
+  late final PlateTidier _tidier = ref.read(plateTidierProvider);
   _Data? _data;
   var _missing = false;
+  var _failed = false;
   Set<FigureId> _takenOut = const {};
   Uint8List? _preview;
   var _painting = false;
@@ -93,6 +102,8 @@ class _StageSetFromImageScreenState
   @override
   void initState() {
     super.initState();
+    // Needed if the screen is left while a plate is made.
+    _tidier;
     _load();
   }
 
@@ -103,13 +114,22 @@ class _StageSetFromImageScreenState
   }
 
   Future<void> _load() async {
-    final drawing = await _library.drawing(widget.drawing);
-    if (drawing == null) {
-      if (mounted) setState(() => _missing = true);
+    final Drawing drawing;
+    final List<Figure> cutOuts;
+    final Uint8List? image;
+    try {
+      final found = await _library.drawing(widget.drawing);
+      if (found == null) {
+        if (mounted) setState(() => _missing = true);
+        return;
+      }
+      drawing = found;
+      cutOuts = await _library.figures(drawing: drawing.id);
+      image = await _library.drawingBytes(drawing.id);
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
       return;
     }
-    final cutOuts = await _library.figures(drawing: drawing.id);
-    final image = await _library.drawingBytes(drawing.id);
     if (!mounted) return;
     final ids = {for (final f in cutOuts) f.id};
     setState(() {
@@ -175,20 +195,34 @@ class _StageSetFromImageScreenState
     } catch (_) {
       plate = null;
     }
-    if (!mounted) return;
+    if (!mounted) {
+      // Left while the plate was made: nothing will use it.
+      if (plate?.plate is ChosenRemoved) {
+        await _tidier.deleteUnused([plate!.id.value]);
+      }
+      return;
+    }
     if (plate == null) {
       setState(() => _making = false);
       messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
       return;
     }
     // Only the parts painted out stand on the stage (a part without a mask stays in the image).
-    final painted = switch (plate.plate) {
-      ChosenRemoved(:final removed) => removed,
-      _ => takenOut,
-    };
+    final Set<FigureId> painted;
+    switch (plate.plate) {
+      case ChosenRemoved(:final removed):
+        painted = removed;
+      default:
+        painted = {
+          for (final id in takenOut)
+            if (await _hasMask(id)) id
+        };
+    }
+    if (!mounted) return;
     final parts = takenOutFigures(data.drawing, data.cutOuts, painted);
     if (widget.current != null) {
-      navigator.pop<PlateChoice>((plate: plate, parts: parts));
+      navigator
+          .pop<PlateChoice>((plate: plate, takenOut: painted, parts: parts));
       return;
     }
     final now = DateTime.now().toUtc();
@@ -207,6 +241,14 @@ class _StageSetFromImageScreenState
         madePlate: plate!.plate is ChosenRemoved ? plate.id : null,
       ),
     ));
+  }
+
+  Future<bool> _hasMask(FigureId id) async {
+    try {
+      return await _library.maskBytes(id) != null;
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
@@ -235,11 +277,12 @@ class _StageSetFromImageScreenState
         ],
       ),
       body: SafeArea(
-        child: _missing
+        child: _missing || _failed
             ? Center(
                 child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(l10n.fromImageMissing,
+                child: Text(
+                    _missing ? l10n.fromImageMissing : l10n.actionFailed,
                     key: const ValueKey('fromImageMissing'),
                     textAlign: TextAlign.center),
               ))

@@ -3,6 +3,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/domain/stage_set.dart';
+import 'package:kritzel_theater/features/stories/domain/stage_set_library.dart';
+import 'package:kritzel_theater/features/stories/domain/stage_set_plates.dart';
 import 'package:kritzel_theater/features/stories/presentation/stage_set_canvas.dart';
 import 'package:kritzel_theater/features/stories/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/stories/presentation/stage_set_from_image_screen.dart';
@@ -158,8 +160,9 @@ void main() {
       final third = plates.firstWhere((p) => p.id != second.id);
       screen = _screenOf(tester);
       expect((screen.base as PlateScreenBase).plate.id, third.id.value);
-      expect(screen.figures, hasLength(2),
-          reason: 'the placed House stays; nothing is added');
+      expect(third.plate, ChosenRemoved({h.figures['Mia']!.id}));
+      expect([for (final f in screen.figures) f.name], ['Mia'],
+          reason: 'the House went back into the background');
       await h.save(tester);
       expect(
           [for (final p in await platesOf(tester, h.room.id)) p.id], [third.id],
@@ -188,6 +191,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+      'a plate from the library that the editor did not make stays until a '
+      'save', (tester) async {
+    await h.fill(tester);
+    final kept = (await tester.runAsync(() =>
+        BackgroundPlates(h.library, h.remover)
+            .makePlate(h.room.id, {h.figures['Tree']!.id})))!;
+    await open(tester, const Size(1366, 1024), const StageSetEditorScreen());
+    await h.tapKey(tester, 'stageSetBase-${kept.id.value}');
+    await h.tapKey(tester, 'stageSetChangeWhatStays');
+    await toggle(tester, 'Mia');
+    await h.tapKey(tester, 'fromImageNext');
+    var plates = await platesOf(tester, h.room.id);
+    expect(plates, hasLength(2), reason: 'the picked plate is not deleted');
+    expect(
+        [for (final f in _screenOf(tester).figures) f.name], ['Tree', 'Mia']);
+    await leave(tester);
+    plates = await platesOf(tester, h.room.id);
+    expect([for (final p in plates) p.id], [kept.id],
+        reason: 'only the plate made in the editor is deleted');
+  });
+
   testWidgets('"Keep all" puts every part back', (tester) async {
     await h.fill(tester);
     await open(tester, const Size(1366, 1024),
@@ -204,6 +229,14 @@ void main() {
             .widget<DrawingFigureChooser>(find.byType(DrawingFigureChooser))
             .marked,
         isEmpty);
+  });
+
+  test('the tidier deletes only unused plates made on request', () async {
+    final store = _FakePlates({'chosen', 'used', 'shown'});
+    final sets = _FakeShows({'used'});
+    await PlateTidier(sets, store)
+        .deleteUnused(['chosen', 'used', 'shown', 'auto'], alsoUsed: {'shown'});
+    expect(store.deleted, ['chosen']);
   });
 
   test('taken-out parts keep their default roles; fixed ones become movable',
@@ -245,3 +278,29 @@ void main() {
 /// The stage set editor's screen as it is now, read from its canvas.
 StageScreen _screenOf(WidgetTester tester) =>
     tester.widget<StageSetCanvas>(find.byType(StageSetCanvas)).screen;
+
+class _FakePlates implements PlateStore {
+  _FakePlates(this.chosen);
+
+  final Set<String> chosen;
+  final deleted = <String>[];
+
+  @override
+  Future<bool> isChosenPlate(String figureId) async =>
+      chosen.contains(figureId);
+
+  @override
+  Future<void> deletePlate(String figureId) async => deleted.add(figureId);
+}
+
+class _FakeShows implements StageSetLibrary {
+  _FakeShows(this.shown);
+
+  final Set<String> shown;
+
+  @override
+  Future<bool> showsFigure(String figureId) async => shown.contains(figureId);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
