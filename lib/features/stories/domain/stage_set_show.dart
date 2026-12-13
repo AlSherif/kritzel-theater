@@ -5,33 +5,78 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'stage_preview.dart';
 import 'stage_set.dart';
 
-/// The live figures of [screen] split into the [cast] of a show and the [overflow] that is
-/// painted still into a preview flat (ADR-0015).
-typedef StageSetCast = ({List<PlacedFigure> cast, List<PlacedFigure> overflow});
+/// Who plays in a show of a stage set (ADR-0015): its live placed figures as roles, split
+/// into the [cast] and the [overflow] that is painted still.
+///
+/// A role is one library figure over all screens: the k-th live placement of a figure on a
+/// screen plays the figure's k-th role, so the same figure placed on two screens is one cast
+/// member that glides across a pan (and two of it on one screen are two members). A fixed
+/// silent placement is never a role: it is painted into its screen's flat image, even where the
+/// same figure is live elsewhere.
+final class StageSetCasting {
+  StageSetCasting._(this.cast, this.overflow, this._roles);
 
-/// The live figures of [screen] whose library figure is [available], ordered actors first,
-/// then fixed figures that make sounds, then movable ones (each in screen order), split at the
-/// cast limit: at most [ScriptLimits.maxCharacters] - [extras] are cast (until M4 raises the
-/// limit), the rest overflow.
-StageSetCast stageSetCast(StageScreen screen,
+  /// The cast members, each as its first placement: actors first, then fixed figures that make
+  /// sounds, then movable ones, each group by first appearance (screen, then screen order).
+  final List<PlacedFigure> cast;
+
+  /// The roles past the cast limit, as their first placements, in the same order.
+  final List<PlacedFigure> overflow;
+
+  /// Index in `[...cast, ...overflow]` of each live placement, by screen and placement id.
+  final Map<(ScreenId, PlacedFigureId), int> _roles;
+
+  /// All roles (cast and overflow): the distinct live figures over all screens.
+  int get roles => cast.length + overflow.length;
+
+  /// The cast index of [figure] placed on [screen]; null if it is not cast (fixed and silent,
+  /// gone from the library or over the limit).
+  int? castIndex(StageScreen screen, PlacedFigure figure) {
+    final index = _roles[(screen.id, figure.id)];
+    return index != null && index < cast.length ? index : null;
+  }
+
+  /// The live placements on [screen] whose role is over the limit, in screen order: painted
+  /// still into the screen's preview flat.
+  List<PlacedFigure> stillOn(StageScreen screen) => [
+        for (final f in screen.figures)
+          if (_roles[(screen.id, f.id)] case final i? when i >= cast.length) f,
+      ];
+}
+
+/// The roles of [set] (see [StageSetCasting]) from its live placements whose library figure is
+/// [available], split at the cast limit: at most [ScriptLimits.maxCharacters] - [extras] are cast
+/// (until M4 raises the limit), the rest overflow.
+StageSetCasting stageSetCasting(StageSet set,
     {int extras = 0, bool Function(FigureRef figure)? available}) {
-  final live = [
-    for (final f in screen.figures)
-      if (f.isLive && (available?.call(f.figure) ?? true)) f
-  ];
+  // Roles by key (figure, occurrence on a screen), in order of first appearance.
+  final firstOf = <(FigureRef, int), PlacedFigure>{};
+  final keyOf = <(ScreenId, PlacedFigureId), (FigureRef, int)>{};
+  for (final screen in set.screens) {
+    final seen = <FigureRef, int>{};
+    for (final f in screen.figures) {
+      if (!f.isLive || !(available?.call(f.figure) ?? true)) continue;
+      final occurrence = seen[f.figure] ?? 0;
+      seen[f.figure] = occurrence + 1;
+      final key = (f.figure, occurrence);
+      firstOf.putIfAbsent(key, () => f);
+      keyOf[(screen.id, f.id)] = key;
+    }
+  }
+  final keys = firstOf.keys.toList();
   final ordered = [
-    for (final f in live)
-      if (f.role == StageRole.actor) f,
-    for (final f in live)
-      if (f.role == StageRole.fixed) f,
-    for (final f in live)
-      if (f.role == StageRole.movable) f,
+    for (final role in [StageRole.actor, StageRole.fixed, StageRole.movable])
+      for (final key in keys)
+        if (firstOf[key]!.role == role) key,
   ];
+  final index = {for (final (i, key) in ordered.indexed) key: i};
   final room = (ScriptLimits.maxCharacters - extras)
       .clamp(0, ScriptLimits.maxCharacters);
-  return (
-    cast: ordered.take(room).toList(),
-    overflow: ordered.skip(room).toList(),
+  final firsts = [for (final key in ordered) firstOf[key]!];
+  return StageSetCasting._(
+    firsts.take(room).toList(),
+    firsts.skip(room).toList(),
+    {for (final MapEntry(:key, :value) in keyOf.entries) key: index[value]!},
   );
 }
 
@@ -48,29 +93,239 @@ ShowFigure stageSetShowFigure(PlacedFigure figure) => ShowFigure(
       facing: figure.facing,
     );
 
-/// The "try on stage" show of [set]: one scene per screen (this release: the first one) on
-/// its flat image ([flats] by screen id; paper if it has none), its [cast] live figures in
-/// place (see [stageSetCast]), then the [extras] from the library entering as in
-/// [buildPreviewScript].
+/// The script's side of a way's direction (only left and right occur until the M4 script
+/// format change, [StageSetLimits.wayDirections]).
+StageSide stageSide(ScreenDirection direction) => switch (direction) {
+      ScreenDirection.left => StageSide.left,
+      ScreenDirection.right => StageSide.right,
+      ScreenDirection.up ||
+      ScreenDirection.down =>
+        throw ArgumentError('A way goes left or right until M4: $direction'),
+    };
+
+/// The play-through of [set] ("try on stage", "Play through"): one scene per screen in path
+/// order. Scene 1 opens with the curtain, each later scene pans along its way
+/// ([ScreenWay.toward]); a way with a repeating tile opens its scene with a travel over it for
+/// [ScreenWay.loopScreens] screens. Each scene stands on its screen's flat image ([flats] by
+/// screen id; paper if it has none), a way's tile on [tiles] (by the id of the screen the way
+/// leads into; a paper tile is its fill, a plate tile without an image is paper).
 ///
-/// Throws an [ArgumentError] for more than [ScriptLimits.maxCharacters] figures in all.
+/// The [casting]'s cast stands in place on the screens it is placed on (a figure on two
+/// screens glides across the pan); the [extras] from the library enter on the first screen as
+/// in [buildPreviewScript] and go along to the end. The narrator opens; each role's first
+/// appearance says hello (makes sounds) or wiggles; actors, movable figures and extras bounce
+/// in every scene; each later scene starts with the narrator's [onwards]; the last ends with
+/// the ending line and the exits. If the estimate exceeds [ScriptLimits.maxLength], greetings
+/// after the first screen become wiggles, then the travels are shortened to fit, then every
+/// greeting becomes a wiggle.
+///
+/// Throws an [ArgumentError] for more than [ScriptLimits.maxCharacters] figures in all, or a
+/// stage set beyond the script's limits (more than [ScriptLimits.maxScenes] screens, a way up or
+/// down, a loop of several tiles; [StageSetLimits] rules them out).
 StoryScript buildStageSetShow(
   StageSet set, {
+  required StageSetCasting casting,
   required Map<ScreenId, DrawingRef> flats,
-  required List<PlacedFigure> cast,
+  Map<ScreenId, DrawingRef> tiles = const {},
   List<ShowFigure> extras = const [],
   required ShowTexts texts,
+  required String onwards,
 }) {
-  final screen = set.screens.first;
-  return buildPreviewScript(
-    backdrop: switch (flats[screen.id]) {
-      final flat? => ImageBackdrop(flat),
-      null => Backdrop.paper,
-    },
-    figures: [
-      for (final f in cast) stageSetShowFigure(f),
+  final count = casting.cast.length + extras.length;
+  if (count > ScriptLimits.maxCharacters) {
+    throw ArgumentError(
+        'At most ${ScriptLimits.maxCharacters} figures, got $count');
+  }
+  if (set.screens.length > ScriptLimits.maxScenes) {
+    throw ArgumentError('At most ${ScriptLimits.maxScenes} screens, '
+        'got ${set.screens.length}');
+  }
+  if (set.screens.any((s) => (s.way?.loop.length ?? 0) > 1)) {
+    throw ArgumentError('A way has one repeating tile until M4');
+  }
+  final builder =
+      _ShowBuilder(set, casting, flats, tiles, extras, texts, onwards: onwards);
+  var script = builder.build();
+  if (estimateLength(script) <= ScriptLimits.maxLength) return script;
+  builder.greetLater = false;
+  script = builder.build();
+  final length = estimateLength(script);
+  if (length <= ScriptLimits.maxLength) return script;
+  final travelTime = script.scenes.fold(Duration.zero,
+      (sum, scene) => sum + (scene.travel?.duration ?? Duration.zero));
+  if (travelTime > Duration.zero) {
+    final room = ScriptLimits.maxLength - (length - travelTime);
+    builder.travelShare =
+        (room.inMicroseconds / travelTime.inMicroseconds).clamp(0.0, 1.0);
+    script = builder.build();
+    if (estimateLength(script) <= ScriptLimits.maxLength) return script;
+  }
+  builder.greetFirst = false;
+  return builder.build();
+}
+
+/// Builds the play-through with the current fallbacks.
+final class _ShowBuilder {
+  _ShowBuilder(
+      this.set, this.casting, this.flats, this.tiles, this.extras, this.texts,
+      {required this.onwards});
+
+  final StageSet set;
+  final StageSetCasting casting;
+  final Map<ScreenId, DrawingRef> flats;
+  final Map<ScreenId, DrawingRef> tiles;
+  final List<ShowFigure> extras;
+  final ShowTexts texts;
+  final String onwards;
+
+  /// Roles first appearing after the first screen say hello (else they wiggle).
+  bool greetLater = true;
+
+  /// Roles first appearing on the first screen, and the extras, say hello.
+  bool greetFirst = true;
+
+  /// Share of its default duration each travel scrolls (shortened to fit the length).
+  double travelShare = 1;
+
+  /// The shortest travel scroll.
+  static const _minTravel = Duration(seconds: 1);
+
+  static RoleId _role(int i) => RoleId('figure-${i + 1}');
+
+  StoryScript build() {
+    final members = [
+      for (final f in casting.cast) stageSetShowFigure(f),
       ...extras,
-    ],
-    texts: texts,
-  );
+    ];
+    final castCount = casting.cast.length;
+    // Where the extras stand once they have entered (they go along to the next screens).
+    final extraAt = [
+      for (var j = 0; j < extras.length; j++)
+        StagePoint(0.15 + 0.7 * (j + 0.5) / extras.length, previewGround),
+    ];
+    StageSide extraFrom(int j) => j.isEven ? StageSide.left : StageSide.right;
+    final greeted = <int>{};
+    final last = set.screens.length - 1;
+
+    TimelineStep together(List<TimelineStep> steps) =>
+        steps.length == 1 ? steps.single : TogetherStep(steps);
+
+    // A role's first appearance: hello if it makes sounds (and [hello] allows), else a wiggle.
+    List<TimelineStep> greet(int i, bool hello) {
+      if (!greeted.add(i) || !members[i].acts) return const [];
+      final figure = members[i];
+      if (!(figure.speaks && hello)) return [WiggleStep(_role(i))];
+      return [
+        SayStep(
+            RoleSpeaker(_role(i)),
+            switch (figure.name) {
+              final name? => texts.hello(name),
+              null => texts.helloUnnamed,
+            }),
+      ];
+    }
+
+    final scenes = <Scene>[];
+    for (final (k, screen) in set.screens.indexed) {
+      // The cast placed on this screen, in cast order.
+      final placed = [
+        for (final f in screen.figures)
+          if (casting.castIndex(screen, f) case final i?) (i, f),
+      ]..sort((a, b) => a.$1.compareTo(b.$1));
+      final hello = k == 0 ? greetFirst : greetLater && greetFirst;
+      final resize = [
+        // The theater starts a placed figure at its base size (and a pan brings it back).
+        for (final (i, f) in placed)
+          if ((f.scale - 1).abs() > 0.05)
+            ScaleStep(_role(i),
+                f.scale.clamp(ScriptLimits.minScale, ScriptLimits.maxScale),
+                duration: previewScaleDuration),
+      ];
+      final moving = [
+        for (final (i, _) in placed)
+          if (members[i].moves) i,
+        for (var j = 0; j < extras.length; j++) castCount + j,
+      ];
+      final timeline = <TimelineStep>[
+        if (resize.isNotEmpty) together(resize),
+        SayStep(const Narrator(), k == 0 ? texts.opening : onwards),
+        for (final (i, _) in placed) ...greet(i, hello),
+        if (k == 0)
+          for (var j = 0; j < extras.length; j++) ...[
+            EnterStep(_role(castCount + j), extraAt[j], from: extraFrom(j)),
+            ...greet(castCount + j, greetFirst),
+          ],
+        if (moving.isNotEmpty)
+          together([for (final i in moving) BounceStep(_role(i))]),
+        if (k == last) ...[
+          SayStep(const Narrator(), texts.ending),
+          if (moving.isNotEmpty)
+            together([
+              for (final i in moving)
+                ExitStep(_role(i),
+                    toward: i.isEven ? StageSide.left : StageSide.right),
+            ]),
+        ],
+      ];
+      final way = screen.way;
+      scenes.add(Scene(
+        id: 'screen-${k + 1}',
+        transition:
+            way == null ? const Curtain() : Pan(toward: stageSide(way.toward)),
+        backdrop: switch (flats[screen.id]) {
+          final flat? => ImageBackdrop(flat),
+          null => Backdrop.paper,
+        },
+        onStage: [
+          for (final (i, f) in placed)
+            Placement(
+                role: _role(i), at: StagePoint(f.x, f.y), facing: f.facing),
+          if (k > 0)
+            for (var j = 0; j < extras.length; j++)
+              Placement(
+                  role: _role(castCount + j),
+                  at: extraAt[j],
+                  // An extra keeps looking the way it entered.
+                  facing: extraFrom(j) == StageSide.left
+                      ? Facing.right
+                      : Facing.left),
+        ],
+        travel: switch (way) {
+          ScreenWay(loop: [final tile], :final loopScreens, :final toward) =>
+            Travel(
+              tile: switch (tile) {
+                PaperScreenBase(:final fill) => CanvasBackdrop(fill: fill),
+                PlateScreenBase() => switch (tiles[screen.id]) {
+                    final flat? => ImageBackdrop(flat),
+                    null => Backdrop.paper,
+                  },
+              },
+              screens: loopScreens,
+              toward: stageSide(toward),
+              duration: _travelTime(loopScreens),
+            ),
+          _ => null,
+        },
+        timeline: timeline,
+      ));
+    }
+    return StoryScript(cast: [
+      for (var i = 0; i < members.length; i++)
+        CastMember(
+          id: _role(i),
+          name: members[i].name ?? texts.unnamed,
+          figure: members[i].figure,
+        ),
+    ], scenes: scenes);
+  }
+
+  Duration _travelTime(int screens) {
+    final full = TimingDefaults.travelPerScreen * screens;
+    final capped = full > ScriptLimits.maxTravelDuration
+        ? ScriptLimits.maxTravelDuration
+        : full;
+    final shortened =
+        Duration(milliseconds: (capped.inMilliseconds * travelShare).floor());
+    return shortened < _minTravel ? _minTravel : shortened;
+  }
 }
