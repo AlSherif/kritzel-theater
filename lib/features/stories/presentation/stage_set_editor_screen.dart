@@ -337,13 +337,19 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     if (_made.isNotEmpty || _replaced.isNotEmpty) {
       await _tidier.deleteUnused(_ids({..._made, ..._replaced}));
     }
-    try {
-      for (final screen in saved.screens) {
-        await flats.flatOf(saved.id, screen);
-        await flats.tileFlatOf(saved.id, screen);
+    // Each image on its own: one that fails doesn't keep the others from being painted.
+    var failed = false;
+    for (final screen in saved.screens) {
+      for (final paint in [flats.flatOf, flats.tileFlatOf]) {
+        try {
+          await paint(saved.id, screen);
+        } catch (_) {
+          // The stage set is saved; this image is painted again on first use.
+          failed = true;
+        }
       }
-    } catch (_) {
-      // The stage set is saved; its flat images are painted again on first use.
+    }
+    if (failed) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
     }
     if (mounted) Navigator.of(context).pop(saved);

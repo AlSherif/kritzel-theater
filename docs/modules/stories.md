@@ -158,7 +158,8 @@ centred on paper, without figures) that scrolls for 1–8 screens before the scr
 | way with a tile | `Travel(tile, screens: loopScreens, toward)`: a paper tile is a `CanvasBackdrop` fill, a plate tile its `tile-0` flat |
 | live figure on screen *k* | `onStage` placement of its role (the same figure on two screens glides across the pan) |
 
-Each role's first appearance says hello (makes sounds) or wiggles; actors, movable figures and extras bounce in every
+Each role's first appearance says hello (makes sounds) or wiggles, with that placement's name; actors and movable
+figures (by each screen's own placement: a figure fixed on a screen stays put there) and extras bounce in every
 scene; the last scene ends with the ending line and the exits. A built script always validates: if the estimate
 exceeds 90 s, greetings after the first screen become wiggles, then the travels are shortened to fit (at least 1 s
 each), then every greeting becomes a wiggle. The scene cap is six (`ScriptLimits.maxScenes`, a limit, not a format

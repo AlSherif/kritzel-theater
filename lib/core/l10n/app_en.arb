@@ -477,8 +477,6 @@
   "@stageSetChangeWhatStays": { "description": "Stage set editor: choose again which parts of the image stay in the background." },
   "showOnwards": "On we go!",
   "@showOnwards": { "description": "Narrator's line at the start of each later screen of a stage set's play-through." },
-  "stageSetScreens": "Screens",
-  "@stageSetScreens": { "description": "Stage set editor: heading of the row of screens." },
   "stageSetScreenLabel": "Screen {number}",
   "@stageSetScreenLabel": { "description": "Stage set editor: a screen in the row of screens.", "placeholders": { "number": { "type": "int" } } },
   "stageSetScreenCount": "{count, plural, =1{1 screen} other{{count} screens}}",

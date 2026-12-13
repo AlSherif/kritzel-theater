@@ -113,7 +113,8 @@ StageSide stageSide(ScreenDirection direction) => switch (direction) {
 /// The [casting]'s cast stands in place on the screens it is placed on (a figure on two
 /// screens glides across the pan); the [extras] from the library enter on the first screen as
 /// in [buildPreviewScript] and go along to the end. The narrator opens; each role's first
-/// appearance says hello (makes sounds) or wiggles; actors, movable figures and extras bounce
+/// appearance says hello (makes sounds) or wiggles, with the name and "makes sounds" of that
+/// first placement; actors, movable figures (by each screen's own placement) and extras bounce
 /// in every scene; each later scene starts with the narrator's [onwards]; the last ends with
 /// the ending line and the exits. If the estimate exceeds [ScriptLimits.maxLength], greetings
 /// after the first screen become wiggles, then the travels are shortened to fit, then every
@@ -242,8 +243,9 @@ final class _ShowBuilder {
                 duration: previewScaleDuration),
       ];
       final moving = [
-        for (final (i, _) in placed)
-          if (members[i].moves) i,
+        // By this screen's placement: a figure fixed here stays put even if it moves elsewhere.
+        for (final (i, f) in placed)
+          if (f.role != StageRole.fixed) i,
         for (var j = 0; j < extras.length; j++) castCount + j,
       ];
       final timeline = <TimelineStep>[
