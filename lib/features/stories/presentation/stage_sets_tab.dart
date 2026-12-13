@@ -13,6 +13,7 @@ import '../domain/stage_set_library.dart';
 import '../domain/stage_set_tags.dart';
 import 'stage_set_canvas.dart';
 import 'stage_set_editor_screen.dart';
+import 'stage_set_play.dart';
 import 'stories_providers.dart';
 
 /// Plays a show with a stage set (wired by the app: the try-on-stage screen).
@@ -38,8 +39,9 @@ const _grid = SliverGridDelegateWithMaxCrossAxisExtent(
 
 /// The library's stage sets (a tab body without a Scaffold; the app shell hosts it, ADR-0015):
 /// "New stage set" and the stage sets, all together, by the drawing of their background plate
-/// or by tag. A stage set's sheet edits its tags and offers try on stage, edit, duplicate and
-/// edit, rename and delete (behind the parent gate).
+/// or by tag. A stage set with several screens shows an "N screens" badge. A stage set's sheet
+/// edits its tags and offers try on stage, "Play through" (several screens), edit, duplicate
+/// and edit, rename and delete (behind the parent gate).
 class StageSetsTab extends ConsumerStatefulWidget {
   const StageSetsTab({super.key, this.onTry});
 
@@ -245,6 +247,9 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
                 if (widget.onTry != null)
                   libraryActionTile(
                       context, 'stageSetTry', Icons.theaters, l10n.tryOnStage),
+                if (set.screens.length > 1)
+                  libraryActionTile(context, 'stageSetPlayThrough',
+                      Icons.play_circle, l10n.stageSetPlayThrough),
                 libraryActionTile(
                     context, 'stageSetEdit', Icons.edit, l10n.layoutEdit),
                 libraryActionTile(context, 'stageSetDuplicate', Icons.copy,
@@ -263,6 +268,17 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
     switch (action) {
       case 'stageSetTry':
         widget.onTry?.call(context, set.id);
+      case 'stageSetPlayThrough':
+        final messenger = ScaffoldMessenger.of(context);
+        try {
+          // Re-read: the sheet may have changed it.
+          final current = await _stageSets.stageSet(set.id) ?? set;
+          if (!context.mounted) return;
+          await playStageSet(context, ref, current,
+              available: (f) => contents.figures.containsKey(FigureId(f.id)));
+        } catch (_) {
+          messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+        }
       case 'stageSetEdit' || 'stageSetDuplicate':
         // Re-read: the sheet may have changed its tags.
         final current = await _stageSets.stageSet(set.id) ?? set;
@@ -290,7 +306,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
 }
 
 /// A stage set's tile: its first screen's live look (base and every placed figure, so live
-/// figures show and a changed figure is never shown stale).
+/// figures show and a changed figure is never shown stale), with an "N screens" badge.
 class _StageSetTile extends StatelessWidget {
   const _StageSetTile({
     super.key,
@@ -317,8 +333,11 @@ class _StageSetTile extends StatelessWidget {
               child: Center(
                 child: AspectRatio(
                   aspectRatio: StageFrame.aspectRatio,
-                  child: StageSetCanvas(
-                      screen: stageSet.screens.first, figures: figures),
+                  child: ScreenCountBadge(
+                    screens: stageSet.screens.length,
+                    child: StageSetCanvas(
+                        screen: stageSet.screens.first, figures: figures),
+                  ),
                 ),
               ),
             ),

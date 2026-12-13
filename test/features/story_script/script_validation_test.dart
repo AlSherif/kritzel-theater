@@ -64,19 +64,32 @@ void main() {
           [issue(K.noScenes), issue(K.tooShort)]);
     });
 
-    test('more than three scenes or four characters break the caps', () {
+    test('more than six scenes or four characters break the caps', () {
+      // Seven scenes of 2 s curtain + 4 s line: 42 s, within the length limit.
       final script = StoryScript(
         cast: [
           for (var i = 0; i < 5; i++)
             CastMember(id: RoleId('r$i'), name: 'R$i', figure: FigureRef('f$i'))
         ],
         scenes: [
-          for (var i = 0; i < 4; i++)
-            Scene(id: 's$i', timeline: [SayStep(const Narrator(), words(20))])
+          for (var i = 0; i < 7; i++)
+            Scene(id: 's$i', timeline: [SayStep(const Narrator(), words(10))])
         ],
       );
       expect(issuesOf(script),
           [issue(K.tooManyScenes), issue(K.tooManyCharacters)]);
+    });
+
+    test('six scenes are valid', () {
+      final script = StoryScript(
+        cast: const [foxMember],
+        scenes: [
+          for (var i = 0; i < 6; i++)
+            Scene(id: 's$i', timeline: [SayStep(const Narrator(), words(10))])
+        ],
+      );
+      expect(validateScript(script), isA<ValidScript>());
+      expect(issuesOf(script), isEmpty);
     });
 
     test('an estimate above 90 s is too long', () {

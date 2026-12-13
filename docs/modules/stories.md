@@ -13,7 +13,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T15:00:00Z }
 **Public interface:** `lib/features/stories/stories.dart`: the Story model `Story`, `StoryId`, `StoryContent`, `ScriptedStory` (now); `StageSetId`; `TryOnStageScreen` with its `ShowChoice` (`PaperShow`, `ImageShow`, `StageSetShow`; opened by the app shell and the library); the library's tab bodies `StageSetsTab` (with a `TryStageSet` callback) and `StoriesTab` (a placeholder, "Coming soon", until the M4 story store), hosted by the shell's `LibraryHomeScreen`; story list and story screens (new story, edit, play) from M4. The storage codecs and the database in `data/` are private.
 **Depends on:** `story_script` (script model, validation), `drawings` (figures, sprites, background plates, `FlatImages`, the `BackdropHandover`, the shared library widgets; `.story` import/export later), `theater` (play), `ai_access` (only from the LLM adapter of its `ScriptAuthor` port); on-device speech-to-text and the share sheet.
 **Invariants:** loading checks the format only; script rules are checked at save (the store validates before it writes) and at play (`ValidScript`), so a story saved under older limits still loads and can be repaired ([ADR-0006](../architecture/adr/0006-story-storage-format.md)); the storage format is versioned and every older version has a migration; the family's own lines are kept word for word and the LLM only adds staging (Q10); a failed generation gets one repair round-trip, then a clear error. Stage sets: `stories/domain` uses only `story_script` types (`FigureRef`, `Fill`), never `drawings` types; a placed figure starts with its figure's default role, read in `presentation/`; a stored flat image is used only while its recipe is unchanged; a fixed figure never moves on stage.
-**Internal layout:** `domain/` `Story`, `StoryContent`, the stage set model (`stage_set.dart`), its tag rules (`stage_set_tags.dart`), the `StageSetLibrary` port with `FlatId` and `FlatSlot` (`stage_set_library.dart`), flat recipes and `StageSetFlats` with the `FlatPainter` port (`stage_set_flats.dart`), `PlateTidier` with the `PlateStore` port (`stage_set_plates.dart`), the show of a stage set (`stage_set_show.dart`: `stageSetCast`, `buildStageSetShow`), `buildPreviewScript` (`stage_preview.dart`), later prompt and script-mode rules, repair loop, port `ScriptAuthor`; `data/` `StoriesDatabase` (drift, generated `stories_database.g.dart`, schema dump in `drift_schemas/stories/`), `stage_set_codec.dart` (screens JSON, version 1), `DriftStageSetLibrary`, `LibraryFlatPainter` (on `FlatImages`), `LibraryPlateStore`, `BackdropImport` (the handover), later the story storage codec with migrations and JSON Schema per version, `.story` zip, LLM author, speech-to-text; `presentation/` the providers (`stageSetLibraryProvider`, `stageSetFlatsProvider`), `StageSetsTab`, `StageSetEditorScreen` with `StageSetCanvas`, `StageSetFromImageScreen` (with `takenOutFigures`), `plateTidierProvider`, `TryOnStageScreen`, `resolveBackdrop`, `StageTheaterImages` and `StoriesTab` (now); prompt screen with mic, editor, story list (later).
+**Internal layout:** `domain/` `Story`, `StoryContent`, the stage set model (`stage_set.dart`), its tag rules (`stage_set_tags.dart`), the `StageSetLibrary` port with `FlatId` and `FlatSlot` (`stage_set_library.dart`), flat recipes and `StageSetFlats` with the `FlatPainter` port (`stage_set_flats.dart`), `PlateTidier` with the `PlateStore` port (`stage_set_plates.dart`), the play-through of a stage set (`stage_set_show.dart`: `stageSetCasting`, `buildStageSetShow`), `buildPreviewScript` (`stage_preview.dart`), later prompt and script-mode rules, repair loop, port `ScriptAuthor`; `data/` `StoriesDatabase` (drift, generated `stories_database.g.dart`, schema dump in `drift_schemas/stories/`), `stage_set_codec.dart` (screens JSON, version 1), `DriftStageSetLibrary`, `LibraryFlatPainter` (on `FlatImages`), `LibraryPlateStore`, `BackdropImport` (the handover), later the story storage codec with migrations and JSON Schema per version, `.story` zip, LLM author, speech-to-text; `presentation/` the providers (`stageSetLibraryProvider`, `stageSetFlatsProvider`), `StageSetsTab`, `StageSetEditorScreen` with `StageSetCanvas` and the path strip and way sheet (`stage_set_path.dart`), `playStageSet` and `openShow` (`stage_set_play.dart`), `StageSetFromImageScreen` (with `takenOutFigures`), `plateTidierProvider`, `TryOnStageScreen`, `resolveBackdrop`, `StageTheaterImages` and `StoriesTab` (now); prompt screen with mic, editor, story list (later).
 
 ## Story model
 `Story` (`domain/story.dart`) holds id, title, language (BCP 47), `createdAt`/`updatedAt` (UTC once stored), tags and a
@@ -55,8 +55,8 @@ A *stage set* ([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-s
 in: an optional title (40 code points), a setting text (500, given to the story writer in M3), tags (the figure tag
 rules of `drawings`, re-implemented in `stage_set_tags.dart`) and 1–6 screens. A *screen* has a base, the paper fill
 (`PaperScreenBase`, a `story_script` `Fill`) or a background plate (`PlateScreenBase` with its `FigureRef`), up to 24
-placed figures back to front, and an optional way to the next screen (`ScreenWay`: direction left or right, limits
-from `StageSetLimits`; editing ways comes with a later plan). A *placed figure* has a stable id, its library figure
+placed figures back to front, and from the second screen on the *way* in from the previous one (`ScreenWay`: a
+direction and an optional repeating tile; see "Path of screens" below). A *placed figure* has a stable id, its library figure
 (`FigureRef`), x (centre) and y (foot line) in 0..1, a scale, the wanted look, a stage role and "makes sounds", plus an
 optional name (40) and description (200) that overrule the figure's for this set.
 - **Stage roles:** *fixed* (painted into the screen's flat image; with "makes sounds" a still live layer that speaks but
@@ -81,14 +81,22 @@ optional name (40) and description (200) that overrule the figure's for this set
   figure and plate whether it exists, its orientation and an FNV-1a hash of its image), so a deleted or re-cut figure
   or a refreshed automatic plate paints a new flat image. Names, tags, the setting and the live figures change none.
   A flat image is stored only while its stage set still has that screen. `previewFlat`
-  paints a screen with extra live figures painted in, without storing it.
-- **On stage** (`stage_set_show.dart`): the first screen plays as an `ImageBackdrop` of its flat image; the cast
-  (`stageSetCast`) is the live figures in the order actors, fixed figures that make sounds, movable figures, at most
-  four (`ScriptLimits.maxCharacters`) including figures the family adds; live figures that don't fit are painted into
-  a preview flat image instead. `buildStageSetShow` builds on `buildPreviewScript`: live figures stand at their places
-  (`ShowFigure.moves` false for fixed figures, so they say their line but never bounce or exit), the others enter.
+  paints a screen with extra live figures painted in, without storing it. A way's plate tile has its own flat image
+  in slot `tile-0` of the screen the way leads into (`tileFlatOf`; recipe `tileRecipe`: the plate, no figures;
+  `previewTile` paints it unstored); a paper tile needs none.
+- **On stage** (`stage_set_show.dart`, plan [wide-stage-sets](../plans/m2.6-library-stage-sets-6-wide-stage-sets.md)):
+  a stage set plays *through*, one scene per screen (see "Path of screens"). The cast (`stageSetCasting`) is the live
+  figures over all screens as roles: the k-th live placement of a library figure on a screen plays that figure's k-th
+  role, so the same figure on two screens is one cast member that glides across the pan. Roles are ordered actors,
+  fixed figures that make sounds, movable figures, each by first appearance; at most four
+  (`ScriptLimits.maxCharacters`) including figures the family adds; the roles that don't fit are painted into a
+  preview flat image of each screen they stand on (`StageSetCasting.stillOn`). A fixed silent placement is painted
+  into its screen's flat image even where the same figure is live elsewhere. Live figures stand at their places
+  (`ShowFigure.moves` false for fixed figures, so they say their line but never bounce or exit).
   `StageTheaterImages` (the theater's `TheaterImages`) looks a `DrawingRef` up in the stage set flat images first,
-  then in the preview images, then as a drawing.
+  then in the preview images, then as a drawing. `playStageSet` (`presentation/stage_set_play.dart`) paints or looks
+  up the images (`stageSetShowImages`: stored flats for a saved set, unstored previews for the editor's draft or a
+  screen with roles over the limit), builds, validates and opens the theater.
 - **Handover** (`BackdropImport`, started by `stageSetLibraryProvider` without waiting): every saved backdrop
   `drawings` still has (`BackdropHandover.pending`) becomes a stage set with the same id, name and tags and one screen:
   a paper fill, or the automatic plate of its drawing (made by `BackgroundPlates.refresh` if missing) with the kept
@@ -96,14 +104,16 @@ optional name (40) and description (200) that overrule the figure's for this set
   and "makes sounds" one to one, at most 24. Then `finish` deletes the
   backdrop in `drawings`. Idempotent (an upsert), stoppable, one at a time; a failure is retried at the next start.
 - **Library tab** (`StageSetsTab`, kept alive, loading again on changes of both libraries): "New stage set", then the
-  stage sets with their first screen's live look (base and every placed figure) and title; "All | By drawing | By tag" (*by drawing*: the drawing
-  of a screen's plate, paper sets under "Empty paper"). A tap opens the action sheet: tags, "Try on stage", "Edit",
-  "Duplicate and edit", "Rename", "Delete" (behind the parent gate).
-- **Editor** (`StageSetEditorScreen`): a 16:9 canvas of the screen (`StageSetCanvas`, live figures marked) with drag,
-  pinch and tap to select; the selected figure's panel (to front, to back, remove, stage role, makes sounds, name,
+  stage sets with their first screen's live look (base and every placed figure), an "N screens" badge
+  (`ScreenCountBadge`, also in "try on stage") when there are several, and title; "All | By drawing | By tag" (*by drawing*: the drawing
+  of a screen's plate, paper sets under "Empty paper"). A tap opens the action sheet: tags, "Try on stage", "Play
+  through" (several screens), "Edit", "Duplicate and edit", "Rename", "Delete" (behind the parent gate).
+- **Editor** (`StageSetEditorScreen`): the path of screens (`StageSetPath`, see below) and a 16:9 canvas of the
+  current screen (`StageSetCanvas`, live figures marked) with drag, pinch and tap to select; the selected figure's panel (to front, to back, remove, stage role, makes sounds, name,
   description, its figure's tags), the set's title, setting and tags, the base (paper presets or a background plate),
   and the figure picker (filter by drawing or tag). Notes for a missing figure or plate (they are dropped on save) and
-  a hint when more than four figures are live. "Save" stores the set and paints its flat images; the editor pops with
+  a hint when more than four distinct figures are live over all screens. "Play through" (app bar) plays the unsaved
+  draft. "Save" stores the set and paints its flat images (every screen's, and the plate tiles'); the editor pops with
   the saved `StageSet` (keeping the tags stored meanwhile, e.g. from the tab's sheet). A copy gets a new id and new
   placed-figure ids. A stored stage set whose screens can't be read (a newer version) is left out of the lists.
 - **From an image** (`StageSetFromImageScreen`, plan
@@ -122,6 +132,7 @@ optional name (40) and description (200) that overrule the figure's for this set
   stays": the chooser opens again with the recipe's parts taken out (`AllCutOutsRemoved`: all current cut-outs);
   "Next" pops a `PlateChoice`, the editor swaps the base to the new plate, adds the newly taken-out parts at their
   places (parts already placed are not added twice) and removes the placed parts that went back into the background.
+  It acts on the current screen; a replaced plate still shown by another screen of the draft is kept.
   **Plate lifetime** (`PlateTidier` in `domain/stage_set_plates.dart` with the `PlateStore` port, implemented by
   `LibraryPlateStore` over the drawings library; `plateTidierProvider`): a `ChosenRemoved` plate made for the editor
   (or by "Change what stays") is deleted when the editor is left without saving (after a save in flight ends) or when
@@ -132,14 +143,50 @@ optional name (40) and description (200) that overrule the figure's for this set
   here. A saved stage set's plate stays
   in the library as a figure (deletable there; the set then shows paper and says so).
 
+## Path of screens
+Plan [wide-stage-sets](../plans/m2.6-library-stage-sets-6-wide-stage-sets.md) (owner decisions 2026-12-10, trimmed
+batch). A stage set's screens form a *path*: an ordered list of up to six, each the size of the stage; each way names
+only its direction from the previous screen, so going right and then left reaches a new screen, not the first one.
+A way may pass one *repeating tile* (a paper fill, or any figure, usually a background plate, shown contained and
+centred on paper, without figures) that scrolls for 1–8 screens before the screen stops in view.
+
+| Stage set | Script (`buildStageSetShow`) |
+| --- | --- |
+| screen *k* | scene *k* on `ImageBackdrop(flat of screen k)` (paper if it has none) |
+| first screen | `Curtain`; the narrator's opening line; extras from "try on stage" enter here and go along |
+| way into screen *k* | `Pan(toward: left/right)`; the narrator's "On we go!" opens the scene |
+| way with a tile | `Travel(tile, screens: loopScreens, toward)`: a paper tile is a `CanvasBackdrop` fill, a plate tile its `tile-0` flat |
+| live figure on screen *k* | `onStage` placement of its role (the same figure on two screens glides across the pan) |
+
+Each role's first appearance says hello (makes sounds) or wiggles, with that placement's name; actors and movable
+figures (by each screen's own placement: a figure fixed on a screen stays put there) and extras bounce in every
+scene; the last scene ends with the ending line and the exits. A built script always validates: if the estimate
+exceeds 90 s, greetings after the first screen become wiggles, then the travels are shortened to fit (at least 1 s
+each), then every greeting becomes a wiggle. The scene cap is six (`ScriptLimits.maxScenes`, a limit, not a format
+change). **Limits until M4:** the stage-set format v1 holds ways up and down and loops of up to three tiles, but
+`StageSetLimits` allows only left and right and one tile (`Pan` and `Travel` know only left and right and one tile
+until the M4 script format change); the show builder rejects anything else.
+
+**Editor:** the path strip (`StageSetPath` in `presentation/stage_set_path.dart`) shows the screens' thumbnails in
+order with an arrow between each pair for the way's direction (a loop mark and the count when it passes a tile); the
+current screen is highlighted, a tap edits another. "Add screen" (up to six) asks left or right with two big arrow
+buttons and inserts a screen after the current one on the current base. "Earlier", "Later" (the screens change
+places, the ways stay where they are: `screensMoved`) and "Delete screen" (after a confirmation, never the last one;
+`screensWithout`) act on the current screen. A tap on an arrow opens the way sheet (`showWaySheet`): a button per
+allowed direction (from `StageSetLimits.wayDirections`, so M4 adds up and down without a redesign), the repeating
+tile on or off, the tile (paper fills or any figure, plates first) and a 1–8 stepper. Phone portrait: the strip
+scrolls sideways between the canvas and the panel; tablet portrait likewise; landscape: under the canvas, the panel
+beside them.
+
 ## Try on stage
 The first `stories` screen (M2, nothing is saved): the family picks a backdrop (`ShowChoice`: plain paper, a stage
 set or a whole drawing; M2.5's "original setup" is gone with plan default-roles: placing figures is the stage set
 editor's job) and up to four figures from any drawings, then "Play" builds a script, checks it with `validateScript`
 and plays it in `TheaterScreen`. Plans
-[backdrops-and-preview](../plans/m2-capture-extract-8-backdrops-and-preview.md), [stage-sets](../plans/m2.6-library-stage-sets-3-stage-sets.md), [default-roles](../plans/m2.6-library-stage-sets-4-default-roles.md).
+[backdrops-and-preview](../plans/m2-capture-extract-8-backdrops-and-preview.md), [stage-sets](../plans/m2.6-library-stage-sets-3-stage-sets.md), [default-roles](../plans/m2.6-library-stage-sets-4-default-roles.md), [wide-stage-sets](../plans/m2.6-library-stage-sets-6-wide-stage-sets.md).
 - `resolveBackdrop` turns paper or a drawing into a scene backdrop (a drawing becomes an `ImageBackdrop`). A stage
-  set plays as described above, its live figures preselected as cast cards.
+  set plays through as described above ("Path of screens"), its live figures over all screens preselected as cast
+  cards, the chosen extras entering on its first screen; a wide one carries the "N screens" badge.
 - The cast choice offers every figure ([ADR-0011](../architecture/adr/0011-figures-with-suggested-roles.md): the
   script decides who acts): figures whose default role is actor first, then the rest; figures placed in the chosen
   stage set are left out, so none shows twice. A chosen figure `speaks` if it makes sounds (`showFigure`).

@@ -210,6 +210,10 @@ final class StageScreen {
           figures: figures ?? this.figures,
           way: way);
 
+  /// This screen with the way in [way] (null: the first screen), keeping its [id].
+  StageScreen withWay(ScreenWay? way) =>
+      StageScreen(id: id, base: base, figures: figures, way: way);
+
   /// The same screen under new screen and figure ids.
   StageScreen copied({Random? random}) => StageScreen(
         base: base,
@@ -269,6 +273,36 @@ final class ScreenWay {
   final ScreenDirection toward;
   final List<ScreenBase> loop;
   final int loopScreens;
+
+  /// This way going [toward] instead.
+  ScreenWay withDirection(ScreenDirection toward) =>
+      ScreenWay(toward: toward, loop: loop, loopScreens: loopScreens);
+
+  /// This way with the repeating [tile] for [screens] screens (default: the current count, at
+  /// least one), or without a loop for a null [tile].
+  ScreenWay withTile(ScreenBase? tile, {int? screens}) => tile == null
+      ? ScreenWay(toward: toward)
+      : ScreenWay(
+          toward: toward,
+          loop: [tile],
+          loopScreens: screens ?? (loopScreens == 0 ? 1 : loopScreens));
+}
+
+/// The path of [screens] with the screen at [from] moved to [to]: the screens change places,
+/// the ways stay where they are (the path keeps its shape; the first screen has none).
+List<StageScreen> screensMoved(List<StageScreen> screens, int from, int to) {
+  final ways = [for (final s in screens) s.way];
+  final moved = [...screens];
+  moved.insert(to, moved.removeAt(from));
+  return [for (final (i, s) in moved.indexed) s.withWay(ways[i])];
+}
+
+/// The path of [screens] without the screen at [index]: the next screen keeps its way in (from
+/// the screen before the removed one); removing the first makes the next one first (no way).
+List<StageScreen> screensWithout(List<StageScreen> screens, int index) {
+  final rest = [...screens]..removeAt(index);
+  if (index == 0 && rest.isNotEmpty) rest[0] = rest[0].withWay(null);
+  return rest;
 }
 
 /// A figure placed on a screen, with the conventions of the script's `BackdropItem`: [x] is
