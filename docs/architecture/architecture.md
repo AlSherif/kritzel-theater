@@ -207,7 +207,9 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 | Backdrop | The static background of a scene: a whole scanned drawing or a canvas (paper, color or gradient, optionally with placed figures) (`story_script`); the library's backdrops are played as an image (a drawing or a stage set screen's flat image). |
 | Saved backdrop | The old, single-screen form of a stage set (recipe plus flat image, ADR-0013); handed over to `stories` as stage sets once and no longer made (ADR-0015). |
 | Stage set | A set the family builds and keeps for its stories: a title, a setting text, tags and one or more screens (`stories`, ADR-0015). |
-| Screen | One 16:9 view of a stage set: a base (paper fill or background plate), placed figures, and the way to the next screen (`stories`). |
+| Screen | One 16:9 view of a stage set: a base (paper fill or background plate) and placed figures; up to six form a path and play as one scene each (`stories`). |
+| Way | How a screen is reached from the previous one on a stage set's path: a direction (left or right until M4; the format also holds up and down) and optionally one repeating tile that scrolls for 1–8 screens; plays as a pan, with a travel over the tile (`stories`). |
+| Play-through | The automatic show of a whole stage set: its screens in path order joined by pans and travels, a figure on two screens gliding across (`stories`). |
 | Placed figure | A library figure put on a screen with position, scale, facing, a stage role, "makes sounds" and an optional name and description; it starts with its figure's default role (`stories`). |
 | Stage role | What a placed figure does on stage: fixed (painted into the flat image, or a still live layer if it makes sounds), movable (a live prop) or actor (`stories`). |
 | Live layer | A placed figure that stays a cast member on stage instead of being painted into the flat image: actors, movable figures and fixed figures that make sounds (these speak but never move); at most four per show, the rest is painted in (`stories`). |
