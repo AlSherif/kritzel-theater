@@ -79,6 +79,7 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 - **Small, obvious fixes inside one module** need no plan; the rules below still apply.
 - **Documentation:** after an increment is implemented, run `document-with-okf` as an impact check on the change and apply the targeted updates it finds.
 - **Reviews:** `architecture-review` for an in-depth architecture review; Claude Code's `/code-review` for the code.
+  No GitHub Copilot review (owner, 2026-12-11: free tier only).
 - **Commits and PRs:** commit messages and PR titles follow the Conventional Commits rules under "Workflow"; PR descriptions come from `pr-summary`.
   Whenever a PR description mentions a file or plan, link it to that file in the PR's branch so a reviewer can open it
   in one click (owner, 2026-12-11). Use the head-commit form `https://github.com/AlSherif/kritzel-theater/blob/<head-sha>/<path>`:
