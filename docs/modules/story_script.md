@@ -21,7 +21,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T12:00:00Z }
 **Depends on:** nothing.
 **Invariants:**
 - **Gate type:** only `validateScript` can create a `ValidScript` (private constructor), and the theater takes a `ValidScript`, so every script from any source (LLM, editor, `.story` import, older storage version) is validated here first. The model is deeply immutable: constructors copy their lists into unmodifiable lists.
-- **Caps** (Q8 and `ScriptLimits`): 1–3 scenes, up to 4 characters plus narrator; an estimate above 90 s blocks, below 30 s only warns. Steps, transitions, voices, scales, counts, canvas items and travel are bounded too.
+- **Caps** (Q8 and `ScriptLimits`): 1–6 scenes (Q8 changed by the owner on 2026-12-10, from 1–3, for wide stage sets), up to 4 characters plus narrator; an estimate above 90 s blocks, below 30 s only warns. Steps, transitions, voices, scales, counts, canvas items and travel are bounded too.
 - **Scene order:** transition → travel (if any) → timeline. The first scene's transition is how the show opens; a `Pan` is not allowed there.
 - **Pan carry-over:** the camera moves toward a side; roles on stage at the end of the previous scene that are also in the new scene's `onStage` stay visible and glide to their new placement; other old roles leave with the old view, other new roles arrive with the new one. A pan into a travel scene pans to the travel's tile.
 - **Travel:** the scene opens on the tile, which scrolls for `screens` repeats and stops on the scene's backdrop; roles keep their screen positions. `during` steps start with the scroll; the travel ends when both have ended.
