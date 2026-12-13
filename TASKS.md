@@ -115,7 +115,8 @@ Details and reasons: FIRST_DRAFT.md, "Owner feedback after the M2 batch" and "Ow
 Details and reasons: FIRST_DRAFT.md, "Library and stage sets"; architecture: ADR-0015 (accepted 2026-12-11 with the batch).
 Planned as the M2.6 batch (2026-12-10; trimmed by the owner the same day to the data-model work, see FIRST_DRAFT.md,
 "Trimmed batch"; in CLAUDE.md once approved), in this order; wide stage sets close the batch. Afterwards straight to M3
-and M4 story type a; the usability review below runs after the batch.
+and M4 story type a; the usability review below runs after the batch. Batch done 2026-12-13 (PRs #48, #49, #51, #56,
+#57 and #58).
 - [x] ADR-0015 (role-free figures, stage sets owned by `stories`, rendering stays in `drawings`, handover of saved backdrops) and the background plate as a figure: every scanned drawing keeps its background with all cut figures painted out as a figure, the holes filled from the surrounding area (Telea for thin holes, a patch-based exemplar fill for larger ones; no assumed paper colour, owner 2026-12-10); plates with chosen parts removed; schema v7; backfill; evaluation of the fill on the real photos and synthetic cases (`docs/evaluations/background-fill.md`; owner's visual review 2026-12-11: copied line snippets faded, variant E) — [plan](docs/plans/m2.6-library-stage-sets-1-background-plates.md)
 - [x] "Cut more from this image": a review round that adds further or combined figures without touching the existing ones — [plan](docs/plans/m2.6-library-stage-sets-1-background-plates.md)
 - [x] Library tabs: Stories (placeholder until M4), Figures, Stage sets, Images, Sounds (placeholder until audio items), hosted by the app shell from each module's tab bodies — [plan](docs/plans/m2.6-library-stage-sets-2-library-tabs.md)
