@@ -33,6 +33,13 @@ FlatRecipe screenRecipe(StageScreen screen) => (
       ],
     );
 
+/// The flat recipe of the repeating tile of the way into [screen]: the tile's plate without
+/// figures; null if the way has no tile or a paper tile (played as the script's canvas fill).
+FlatRecipe? tileRecipe(StageScreen screen) => switch (screen.way?.loop) {
+      [final PlateScreenBase tile, ...] => (base: tile, figures: const []),
+      _ => null,
+    };
+
 /// [recipe] with the library's [stamp] of it as canonical JSON (sorted keys): the key of a
 /// stored flat image. Holds only what is painted, so names, roles of live figures, tags and the
 /// setting can change without a new flat image.
@@ -90,25 +97,44 @@ final class StageSetFlats {
 
   /// The flat image of [screen] of [set], painted now if there is none for its recipe; null if
   /// the stage set is gone.
-  Future<FlatId?> flatOf(StageSetId set, StageScreen screen) async {
-    final recipe = screenRecipe(screen);
+  Future<FlatId?> flatOf(StageSetId set, StageScreen screen) =>
+      _flat(set, screen.id, FlatSlot.screen, screenRecipe(screen));
+
+  /// The flat image of the repeating tile of the way into [screen] of [set] (slot `tile-0`: a
+  /// plate shown contained and centred on paper, no figures), painted now if there is none for
+  /// its recipe; null if the way has no plate tile or the stage set is gone. A paper tile needs
+  /// no image (the script's canvas fill).
+  Future<FlatId?> tileFlatOf(StageSetId set, StageScreen screen) async {
+    final recipe = tileRecipe(screen);
+    if (recipe == null) return null;
+    return _flat(set, screen.id, FlatSlot.tile(0), recipe);
+  }
+
+  Future<FlatId?> _flat(
+      StageSetId set, ScreenId screen, FlatSlot slot, FlatRecipe recipe) async {
     final json = recipeJson(recipe, stamp: await _painter.stamp(recipe));
-    final key =
-        '${set.value}/${screen.id.value}/${FlatSlot.screen.value}/$json';
+    final key = '${set.value}/${screen.value}/${slot.value}/$json';
     // Concurrent requests for one slot and recipe share one run (a block body, see
     // ActorFreeBackdrops.forDrawing in drawings).
     return _pending[key] ??=
-        _make(set, screen.id, recipe, json).whenComplete(() {
+        _make(set, screen, slot, recipe, json).whenComplete(() {
       _pending.remove(key);
     });
   }
 
-  Future<FlatId?> _make(
-      StageSetId set, ScreenId screen, FlatRecipe recipe, String json) async {
-    final stored = await _library.flatId(set, screen, FlatSlot.screen, json);
+  Future<FlatId?> _make(StageSetId set, ScreenId screen, FlatSlot slot,
+      FlatRecipe recipe, String json) async {
+    final stored = await _library.flatId(set, screen, slot, json);
     if (stored != null) return stored;
     final jpeg = await _painter.paint(recipe);
-    return _library.storeFlat(set, screen, FlatSlot.screen, json, jpeg);
+    return _library.storeFlat(set, screen, slot, json, jpeg);
+  }
+
+  /// A flat image of the repeating tile of the way into [screen], not stored (an unsaved
+  /// draft); null if the way has no plate tile.
+  Future<Uint8List?> previewTile(StageScreen screen) async {
+    final recipe = tileRecipe(screen);
+    return recipe == null ? null : _painter.paint(recipe);
   }
 
   /// A flat image of [screen] with [alsoFlatten] painted in too (live figures the show can't
