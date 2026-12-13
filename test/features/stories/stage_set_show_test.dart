@@ -410,6 +410,26 @@ void main() {
           [script.cast[1].id]);
     });
 
+    test(
+        'a figure fixed on one screen stays put there, though it moves elsewhere',
+        () {
+      final set = wideSet([
+        wideScreen('s0', [fig('owl', StageRole.actor)]),
+        wideScreen('s1', [fig('owl', StageRole.fixed, makesSounds: true)],
+            toward: ScreenDirection.right),
+      ]);
+      final script = playThrough(set);
+      expect(script.cast, hasLength(1));
+      final owl = script.cast.single.id;
+      expect(script.scenes[1].onStage.single.role, owl);
+      final later = flatSteps(script.scenes[1].timeline);
+      expect(later.whereType<BounceStep>(), isEmpty);
+      expect(later.whereType<ExitStep>(), isEmpty);
+      expect(flatSteps(script.scenes[0].timeline).whereType<BounceStep>(),
+          isNotEmpty);
+      expect(validateScript(script), isA<ValidScript>());
+    });
+
     test('a fixed silent placement is painted even if live elsewhere', () {
       final set = wideSet([
         wideScreen('s0', [fig('tree', StageRole.movable)]),

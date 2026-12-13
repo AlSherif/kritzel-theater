@@ -237,7 +237,6 @@
   "fromImageMissing": "Dieses Bild ist nicht mehr in der Bibliothek.",
   "stageSetChangeWhatStays": "Ändern, was bleibt",
   "showOnwards": "Weiter geht's!",
-  "stageSetScreens": "Bühnenbilder",
   "stageSetScreenLabel": "Bühnenbild {number}",
   "stageSetScreenCount": "{count, plural, =1{1 Bühnenbild} other{{count} Bühnenbilder}}",
   "stageSetAddScreen": "Bühnenbild hinzufügen",

@@ -269,11 +269,16 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
       case 'stageSetTry':
         widget.onTry?.call(context, set.id);
       case 'stageSetPlayThrough':
-        // Re-read: the sheet may have changed it.
-        final current = await _stageSets.stageSet(set.id) ?? set;
-        if (!context.mounted) return;
-        await playStageSet(context, ref, current,
-            available: (f) => contents.figures.containsKey(FigureId(f.id)));
+        final messenger = ScaffoldMessenger.of(context);
+        try {
+          // Re-read: the sheet may have changed it.
+          final current = await _stageSets.stageSet(set.id) ?? set;
+          if (!context.mounted) return;
+          await playStageSet(context, ref, current,
+              available: (f) => contents.figures.containsKey(FigureId(f.id)));
+        } catch (_) {
+          messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+        }
       case 'stageSetEdit' || 'stageSetDuplicate':
         // Re-read: the sheet may have changed its tags.
         final current = await _stageSets.stageSet(set.id) ?? set;
