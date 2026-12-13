@@ -3,11 +3,14 @@ type: Evaluation
 title: "Tap-to-segment model on the device (re-evaluation after segmentation-refinement)"
 description: Owner decided 2026-12-10 — yes, a spike after the M2.5 batch. What the local seed taps achieve on the six real photos after plan segmentation-refinement, where a learned tap-to-segment model (MobileSAM, EfficientSAM, SAM 2 tiny via ONNX Runtime; Apple Vision instance masks on iOS 17+) would help, the candidates' licences, sizes, runtime and F-Droid consequences from their public model cards, and a recommendation for the owner's decision against the guiding goal "Ease of Use".
 tags: [evaluation, drawings, segmentation, sam, mobilesam, efficientsam, onnx, licence, f-droid, ease-of-use]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T16:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-11T22:00:00Z }
 ---
 
 # Tap-to-segment model on the device (re-evaluation)
 Status: written 2026-12-10 at the end of plan [segmentation-refinement](../plans/m2.5-figure-model-library-3-segmentation-refinement.md).
+Update 2026-12-11: the owner confirmed the ground truth with the actor boxes widened to the whole figures; against
+them the local pipeline reaches ideal 2/18, acceptable A 3/18 and B 7/18 (numbers below are the 2026-12-10 ones;
+current ones in `test/fixtures/drawings/real/README.md`).
 **Owner's decision (2026-12-10): yes, a spike right after the M2.5 batch and before M3** (option A below, see
 "Decision"). No model was downloaded or run: the facts below come from the candidates' public
 repositories, model cards and licence files, and the size of ONNX Runtime from the
@@ -47,6 +50,12 @@ boxes, normalized to the straightened sheet). "Taps" = one seed per listed actor
 | animals-in-enclosures | 0/5 | 0/5 (5) | 0/5 (10) | fence pieces stay on every animal: erase per animal | fence lines passing behind and through the animals |
 | girl-in-her-room | 0/1 | 1/1 (1) | 1/1 (3) | none | furniture touching the figure |
 | **Total** | **1/18** | **5/18** | **6/18** | 12–13 actors need further manual fixes | |
+| **Total, widened boxes (2026-12-11)** | **2/18** | **3/18** | **7/18** | 15 (A) and 11 (B) known gaps | |
+
+The rows above were measured on 2026-12-10 against the earlier, too tight actor boxes. Against the ground truth the
+owner confirmed on 2026-12-11 (boxes widened to the whole figures) the totals are in the last row: the family's person
+in blue becomes ideal, the right red bird passes with the background taps, and the cat and the girl drop out of A
+(per photo: `test/fixtures/drawings/real/README.md`). The tap-to-segment spike measures against these.
 
 The paper finding now passes on all six (corners within 3 %, full-frame sheets 4 % with the inset).
 
