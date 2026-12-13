@@ -216,7 +216,13 @@ void main() {
 
       // Play through from the tab.
       await tapKey(tester, 'stageSet-${set.id.value}');
-      await tapKey(tester, 'stageSetPlayThrough');
+      // The theater's game ticks on, so no settling once it opens: tap and pump.
+      final play = find.byKey(const ValueKey('stageSetPlayThrough'));
+      await waitFor(tester, play);
+      await tester.ensureVisible(play);
+      await tester.pumpAndSettle();
+      await tester.tap(play);
+      await tester.pump();
       final clock = Stopwatch()..start();
       while (!shows(find.byType(TheaterScreen))) {
         if (clock.elapsed > const Duration(minutes: 2)) fail('no theater');
