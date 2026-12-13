@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -40,6 +41,22 @@ final libraryTestPng = Uint8List.fromList(const [
 final libraryTestJpeg =
     Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, ...List.filled(16, 0)]);
 
+/// A real 3 × 2 JPEG, decodable by the image widgets (for plates shown on a stage).
+final libraryRealJpeg = base64Decode(
+    '/9j/4AAQSkZJRgABAQAAkACQAAD/wAARCAACAAMDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEA'
+    'AAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1Fh'
+    'ByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVW'
+    'V1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5'
+    'usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEB'
+    'AQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdh'
+    'cRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RV'
+    'VldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3'
+    'uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwACAgICAgIDAgID'
+    'BQMDAwUGBQUFBQYIBgYGBgYICggICAgICAoKCgoKCgoKDAwMDAwMDg4ODg4PDw8PDw8PDw8P'
+    '/9sAQwECAgIEBAQHBAQHEAsJCxAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ'
+    'EBAQEBAQEBAQEBAQEBAQ/90ABAAB/9oADAMBAAIRAxEAPwD2myRJbSKSVQ7Eclhk8cdTVr7P'
+    'B/zzX8hVfTv+PKL6f1q7XA9zdbH/2Q==');
+
 /// Renders every flat image as the same small "JPEG".
 class FakeRenderer implements BackdropRenderer {
   int calls = 0;
@@ -51,15 +68,17 @@ class FakeRenderer implements BackdropRenderer {
   }
 }
 
-/// Paints nothing out; remembers what it was asked to remove.
+/// Paints nothing out (returns the drawing, or [painted] if set); remembers what it was asked
+/// to remove.
 class FakeRemover implements ActorRemover {
   List<ActorCutout> last = const [];
+  Uint8List? painted;
 
   @override
   Future<Uint8List> removeActors(
       Uint8List drawingJpeg, List<ActorCutout> actors) async {
     last = actors;
-    return drawingJpeg;
+    return painted ?? drawingJpeg;
   }
 }
 
@@ -217,8 +236,12 @@ class LibraryTabHarness {
 
   /// Lets real I/O (database, files) finish, then settles the UI.
   Future<void> settle(WidgetTester tester) async {
-    // The editor's preview spinner turns until its painting (real I/O) is done.
-    final painting = find.byKey(const ValueKey('stageSetSaving'));
+    // Spinners turn until their painting (real I/O) is done: the stage set editor's, and the
+    // plate preview and plate making of a stage set from an image.
+    final painting = find.byWidgetPredicate((w) =>
+        w.key == const ValueKey('stageSetSaving') ||
+        w.key == const ValueKey('fromImagePainting') ||
+        w.key == const ValueKey('fromImageMaking'));
     for (var i = 0;
         i < 10 || (i < 200 && painting.evaluate().isNotEmpty);
         i++) {
