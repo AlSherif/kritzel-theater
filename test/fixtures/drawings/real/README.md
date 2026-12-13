@@ -85,13 +85,20 @@ element** (scenery for backdrops). Where a kind is a judgement call, both are ac
 
 ## Ground truth: expected.json
 `expected.json` holds per photo, written by the refinement plan (`docs/plans/m2.5-figure-model-library-3-segmentation-refinement.md`) from the
-straightened sheets and **to be confirmed by the owner**:
+straightened sheets and **confirmed by the owner on 2026-12-11 (boxes widened to the whole figure)**. The owner's
+review of the marked pictures: "pretty accurate, just the edges of the figures are cut off, mostly toes, fingers etc.
+or piece of hair, the head. the figure detection itself is basically 100%"; every actor box now encloses the whole
+figure (hair, head, fingers, toes, skirts, tails, a held object) with a margin of about 1 % of the sheet:
 - `quarterTurns`: counter-clockwise quarter turns that stand the drawing upright (1 for the sideways photos);
 - `fullFrame`: the sheet fills the frame, so the 3 % inset fallback is the expected crop;
 - `corners`: the four paper corners in normalized photo coordinates (0..1; top left, top right, bottom right, bottom
   left of the photo as stored), where the sheet's edge meets the photo border if a corner lies outside the photo;
-- `actors`: per listed actor a `name`, an approximate `box` `[x0, y0, x1, y1]` and one `seed` point `[x, y]` inside
-  the figure, both normalized (0..1) to the straightened, upright sheet, so small crop differences don't matter.
+- `actors`: per listed actor a `name`, a `box` `[x0, y0, x1, y1]` around the whole figure and one `seed` point
+  `[x, y]` inside the figure, both normalized (0..1) to the straightened, upright sheet, so small crop differences
+  don't matter;
+- `background`: one seed per background element that the pipeline merges with an actor (the B taps below).
+
+Only the actors are measured. Background elements and props are not part of the ground truth and not measured.
 
 `test/support/real_photos.dart` loads it and computes the criteria below.
 
@@ -113,23 +120,29 @@ actor-free backdrops) and are judged by eye.
 - The synthetic quality bar (`synthetic_sheets_test.dart`, `opencv_segmenter_test.dart`) stays met; segmentation
   stays under 3 s for a 2048 px drawing on the CI devices (10 s fails).
 
-## Results (plan segmentation-refinement, 2026-12-10)
+## Results (ground truth widened, 2026-12-11)
 | Photo | Corner error | Ideal | Acceptable A (taps) | Acceptable B (taps) | Known gaps A (IoU) | Known gaps B (IoU) |
 | --- | --- | --- | --- | --- | --- | --- |
-| family-on-meadow-sideways | 3.6 % (inset) | 0/5 | 1/5 (5) | 3/5 (10) | tallest 0.56, middle 0.58, second smallest 0.13, smallest 0.17 | middle 0.58, second smallest 0.17 |
-| cat-by-tree-sideways | 3.8 % (inset) | 0/1 | 1/1 (1) | 0/1 (2) | none | cat 0.43 |
+| family-on-meadow-sideways | 3.6 % (inset) | 1/5 | 1/5 (5) | 3/5 (10) | tallest 0.54, middle 0.51, second smallest 0.23, smallest 0.26 | middle 0.51, second smallest 0.30 |
+| cat-by-tree-sideways | 3.8 % (inset) | 0/1 | 0/1 (1) | 0/1 (2) | cat 0.48 | cat 0.51 |
 | painted-owl-on-branch | 2.2 % | 1/1 | 1/1 (1) | 1/1 (1) | none | none |
-| pencil-princesses-sideways | 2.8 % | 0/5 | 1/5 (5) | 1/5 (5) | left 0.56, with star 0.43, child 0.22, with glasses 0.55 | same |
-| animals-in-enclosures | 1.2 % | 0/5 | 0/5 (5) | 0/5 (10) | bunny 0.23, frog 0.30, owl 0.52, birds 0.51 and 0.19 | bunny 0.11, frog 0.26, owl 0.53, birds 0.58 and 0.40 |
-| girl-in-her-room | 3.8 % (inset) | 0/1 | 1/1 (1) | 1/1 (3) | none | none |
-| **Total** | all pass | **1/18** | **5/18** | **6/18** | 13 | 12 |
+| pencil-princesses-sideways | 2.8 % | 0/5 | 1/5 (5) | 1/5 (5) | left 0.53, with star 0.53, child 0.34, with glasses 0.57 | same |
+| animals-in-enclosures | 1.2 % | 0/5 | 0/5 (5) | 1/5 (10) | bunny 0.28, frog 0.38, owl 0.58, birds 0.52 and 0.32 | bunny 0.10, frog 0.33, owl 0.60 (just below), left bird 0.54 |
+| girl-in-her-room | 3.8 % (inset) | 0/1 | 0/1 (1) | 1/1 (3) | girl 0.57 | none |
+| **Total** | all pass | **2/18** | **3/18** | **7/18** | 15 | 11 |
+
+With the widened boxes (2026-12-11) the family's person in blue becomes ideal, the right red bird passes with the
+background taps, and the cat and the girl drop out of A: their one-tap parts were tight around the old, too small
+boxes. The cat's part loses the tail, whiskers, ear tips and paws; the girl's is merged with the toy and the TV stand
+and cuts off the object in her hand. Before (plan segmentation-refinement, 2026-12-10, old boxes): ideal 1/18,
+acceptable A 5/18, B 6/18, known gaps 13 and 12.
 
 How it got there: with the first version of the tool (a tap alone in its figure changed nothing) A was 2/18; adding
 the background taps (B) raised it to 5/18; letting a single tap separate its part (the rest of the figure seeded
 automatically far from the tap along the outline relief) raised A to 5/18 and B to 6/18. A first attempt at the
 single tap (the rest seeded at distance-transform peaks) raised no count and was replaced. Per actor the best of A and
-B covers 7/18 (the cat passes with one tap but not with the extra ground tap, which makes a two-seed split through its
-paws; the family's tallest and smallest pass only with B).
+B covered 7/18 with the old boxes and still covers 7/18 with the widened ones (the family's person in blue, tallest
+and smallest, the owl, the large princess, the right red bird and the girl).
 
 Why the gaps stay: the animals sit inside fences that run behind and through them, so every split leaves fence
 pieces on an animal (its box grows); in the princesses, two princesses are one figure whose two-seed split is uneven,
@@ -143,4 +156,5 @@ stroke-width cues were tried and removed: neither raised a count (numbers in the
   candidate counts stay in a plausible range (at least the number of actors listed above, at most 24); the measured
   criteria above; the outline images per file are saved as CI artifacts so the results can be judged by eye in each
   PR.
-- **Manual (owner, pending):** confirm `expected.json` and the cat description; try the seed taps on a phone.
+- **Manual (owner):** `expected.json` confirmed on 2026-12-11 (boxes widened to the whole figure); pending: the cat
+  description and the seed taps on a phone.

@@ -414,11 +414,13 @@ void main() {
         'split by the automatic watershed into parts holding one seed';
     const merged =
         'merged with a neighbour; its part is too small or too large';
+    const short = 'the tapped part loses the tail, whiskers, ear tips and paws';
     const gapsA = <String, String>{
       'family-on-meadow-sideways/tallest person': background,
       'family-on-meadow-sideways/middle person': background,
       'family-on-meadow-sideways/second smallest': background,
       'family-on-meadow-sideways/smallest': background,
+      'cat-by-tree-sideways/cat': short,
       'pencil-princesses-sideways/princess left': merged,
       'pencil-princesses-sideways/princess with star': merged,
       'pencil-princesses-sideways/child': merged,
@@ -428,12 +430,14 @@ void main() {
       'animals-in-enclosures/owl': background,
       'animals-in-enclosures/red bird left': background,
       'animals-in-enclosures/red bird right': background,
+      'girl-in-her-room/girl':
+          'merged with the toy and the TV stand; the object in her hand is cut off',
     };
     const gapsB = <String, String>{
       'family-on-meadow-sideways/middle person': background,
       'family-on-meadow-sideways/second smallest': background,
       'cat-by-tree-sideways/cat':
-          'the ground tap makes a two-seed split that cuts the paws worse than one tap',
+          'the ground tap\'s two-seed split still loses the tail and paws',
       'pencil-princesses-sideways/princess left': merged,
       'pencil-princesses-sideways/princess with star': merged,
       'pencil-princesses-sideways/child': merged,
@@ -442,7 +446,6 @@ void main() {
       'animals-in-enclosures/frog': background,
       'animals-in-enclosures/owl': background,
       'animals-in-enclosures/red bird left': background,
-      'animals-in-enclosures/red bird right': background,
     };
     for (final truth in loadTruth()) {
       for (final (label, withBackground, gaps) in [
