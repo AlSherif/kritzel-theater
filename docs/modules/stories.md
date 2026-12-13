@@ -182,9 +182,10 @@ The first `stories` screen (M2, nothing is saved): the family picks a backdrop (
 set or a whole drawing; M2.5's "original setup" is gone with plan default-roles: placing figures is the stage set
 editor's job) and up to four figures from any drawings, then "Play" builds a script, checks it with `validateScript`
 and plays it in `TheaterScreen`. Plans
-[backdrops-and-preview](../plans/m2-capture-extract-8-backdrops-and-preview.md), [stage-sets](../plans/m2.6-library-stage-sets-3-stage-sets.md), [default-roles](../plans/m2.6-library-stage-sets-4-default-roles.md).
+[backdrops-and-preview](../plans/m2-capture-extract-8-backdrops-and-preview.md), [stage-sets](../plans/m2.6-library-stage-sets-3-stage-sets.md), [default-roles](../plans/m2.6-library-stage-sets-4-default-roles.md), [wide-stage-sets](../plans/m2.6-library-stage-sets-6-wide-stage-sets.md).
 - `resolveBackdrop` turns paper or a drawing into a scene backdrop (a drawing becomes an `ImageBackdrop`). A stage
-  set plays as described above, its live figures preselected as cast cards.
+  set plays through as described above ("Path of screens"), its live figures over all screens preselected as cast
+  cards, the chosen extras entering on its first screen; a wide one carries the "N screens" badge.
 - The cast choice offers every figure ([ADR-0011](../architecture/adr/0011-figures-with-suggested-roles.md): the
   script decides who acts): figures whose default role is actor first, then the rest; figures placed in the chosen
   stage set are left out, so none shows twice. A chosen figure `speaks` if it makes sounds (`showFigure`).
