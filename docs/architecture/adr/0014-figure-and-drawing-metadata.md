@@ -12,6 +12,10 @@ Status: **accepted** by the owner on 2026-12-10 with the approval of the M2.5 ba
 the M2 batch", item 5): local metadata (colours, brightness, size per figure and drawing, measured with OpenCV) is
 stored next to the descriptive metadata that the AI scan adds in M3, and kept apart from the user tags.
 
+Fields: role and `speaks` became `default_role` and `makes_sounds` (drawings schema v8;
+[ADR-0015](0015-role-free-figures-and-stage-sets.md) as amended 2026-12-11, plan
+[default-roles](../../plans/m2.6-library-stage-sets-4-default-roles.md)).
+
 ## Context
 A figure already carries fields that the family and later the AI set and that the app acts on: name, suggested role
 and `speaks` ([ADR-0011](0011-figures-with-suggested-roles.md)), orientation ([ADR-0012](0012-figure-orientation.md))
