@@ -112,9 +112,10 @@ vision LLM → generate a short story script from a prompt or the user's own lin
   as phone and tablet. To spare the scarce macOS runners, a pull request runs Android phone and tablet only; the iOS
   tests (phone and tablet) and the iOS simulator build run on GitHub only every night on `main` (owner, 2026-12-14),
   where a failure opens an issue that the next session fixes first. On-demand iOS checks run locally: a change that
-  needs one (native changes: `ios/`, `pubspec.*`, plugins; or an iOS-specific bug) runs the integration tests on an
-  iPhone and an iPad simulator on the owner's machine (the full suite for `ios/`, `pubspec.*` or plugin changes,
-  otherwise the affected test files) and reports the results in its pull request. A change is done only when its pull request's checks pass in
+  needs one (native changes: `ios/`, a new or updated plugin with native code; or an iOS-specific bug) runs the
+  integration tests on an iPhone and an iPad simulator on the owner's machine (the full suite for `ios/` or native
+  plugin changes, otherwise the affected test files) and reports the results in its pull request; updates of Dart-only
+  packages (e.g. `drift`, `material_ui`) are left to the nightly run (owner, 2026-12-14). A change is done only when its pull request's checks pass in
   CI; a check that can't run is reported as pending, never as passed.
 - Big, playful touch targets (parent and kid use it together). Parent gate only on settings, OpenRouter, costs, sharing, deleting.
 - UI in **German + English** from day one (i18n, no hard-coded user-facing strings). Code, comments and docs in English.
