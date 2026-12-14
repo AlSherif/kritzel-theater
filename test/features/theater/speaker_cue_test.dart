@@ -243,7 +243,8 @@ void main() {
         from: StageSide.left, duration: Duration(milliseconds: 300)));
     await advance(game, ms * 400);
     await entering;
-    expect(game.figures[owl]!.glowOpacity, greaterThan(0.3));
+    expect(game.figures[owl]!.glowOpacity, greaterThan(0.6),
+        reason: 'clearly visible (owner, 2026-12-14)');
   });
 
   testWithGame<TheaterGame>('reduced motion shows the moving styles as glow',
