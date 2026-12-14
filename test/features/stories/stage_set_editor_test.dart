@@ -171,6 +171,19 @@ void main() {
     });
   }
 
+  testWidgets('the editor fits at text scale 2.0 on a phone', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await h.fill(tester);
+    await open(tester, const Size(390, 844), const StageSetEditorScreen(),
+        locale: 'de');
+    await h.settle(tester);
+    expect(tester.takeException(), isNull);
+    expectWholeTitle(tester, 'Neue Kulisse',
+        // Twice the text size: about 0.7 on a device (see expectWholeTitle).
+        minScale: 0.35);
+  });
+
   testWidgets('discarding a changed title leaves without saving',
       (tester) async {
     await h.fill(tester);

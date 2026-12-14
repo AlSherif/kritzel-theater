@@ -17,7 +17,12 @@ const narrowAppBarWidth = 600.0;
   if (MediaQuery.sizeOf(context).width >= narrowAppBarWidth) {
     return (title: lines, bottom: null);
   }
-  return (title: null, bottom: _TitleRow(lines, twoLines: subtitle != null));
+  // The row grows with the text size, so two lines still fit at text scale 2.0.
+  final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+  return (
+    title: null,
+    bottom: _TitleRow(lines, height: (subtitle == null ? 44 : 64) * scale),
+  );
 }
 
 class _Lines extends StatelessWidget {
@@ -50,13 +55,13 @@ class _Lines extends StatelessWidget {
 }
 
 class _TitleRow extends StatelessWidget implements PreferredSizeWidget {
-  const _TitleRow(this.child, {required this.twoLines});
+  const _TitleRow(this.child, {required this.height});
 
   final Widget child;
-  final bool twoLines;
+  final double height;
 
   @override
-  Size get preferredSize => Size.fromHeight(twoLines ? 64 : 44);
+  Size get preferredSize => Size.fromHeight(height);
 
   @override
   Widget build(BuildContext context) {
