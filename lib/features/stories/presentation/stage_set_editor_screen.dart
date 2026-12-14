@@ -78,7 +78,7 @@ enum PaperPreset {
 /// paper. A plate base made from an image offers "Change what stays" (ADR-0015), which reopens
 /// [StageSetFromImageScreen] and swaps in a new plate.
 ///
-/// Plate lifetime ([PlateTidier]): a [ChosenRemoved] plate made for this editor ([madePlate], or
+/// Plate lifetime ([PlateTidier]): a [ChosenRemoved] plate made for this editor ([madePlates], or
 /// by "Change what stays") is deleted when the editor is left without saving, and when "Change
 /// what stays" replaces it; any other plate "Change what stays" replaces is deleted only after a
 /// save, each time only if no stored stage set shows it. An automatic plate
@@ -86,12 +86,12 @@ enum PaperPreset {
 class StageSetEditorScreen extends ConsumerStatefulWidget {
   const StageSetEditorScreen({super.key, this.stageSet, this.copy = false})
       : fromImage = false,
-        madePlate = null;
+        madePlates = const {};
 
-  /// A new, unsaved stage set made from an image ([StageSetFromImageScreen]): [draft] with its
-  /// plate base; [madePlate] is that plate if it was made for it (deleted if left unsaved).
+  /// A new, unsaved stage set made from images ([makeStageSetFromImages]): [draft] with its
+  /// plate bases; [madePlates] are those plates that were made for it (deleted if left unsaved).
   const StageSetEditorScreen.fromImage(
-      {super.key, required StageSet draft, this.madePlate})
+      {super.key, required StageSet draft, this.madePlates = const {}})
       : stageSet = draft,
         copy = false,
         fromImage = true;
@@ -102,8 +102,8 @@ class StageSetEditorScreen extends ConsumerStatefulWidget {
   /// The stage set is a new draft from an image, not stored yet.
   final bool fromImage;
 
-  /// A plate made for this draft, deleted again if the editor is left without saving.
-  final FigureId? madePlate;
+  /// Plates made for this draft, deleted again if the editor is left without saving.
+  final Set<FigureId> madePlates;
 
   @override
   ConsumerState<StageSetEditorScreen> createState() =>
@@ -151,9 +151,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   set _screen(StageScreen screen) => _screens[_current] = screen;
 
   /// Plates made while this editor is open (deleted if it is left unsaved, unless in use).
-  late final Set<FigureId> _made = {
-    if (widget.madePlate case final plate?) plate,
-  };
+  late final Set<FigureId> _made = {...widget.madePlates};
 
   /// Plates replaced by "Change what stays" that this editor did not make (deleted after saving,
   /// unless in use).
