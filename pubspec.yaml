@@ -8,7 +8,7 @@ environment:
 
 # Dependencies are added with the milestone that first needs them (see TASKS.md).
 dependencies:
-  drift: ^2.35.4
+  drift: ^2.36.0
   flame: ^1.38.2
   flutter:
     sdk: flutter
