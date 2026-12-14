@@ -153,6 +153,9 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   iPad simulator and reports them in its pull request; the iOS tablet suite runs in two parallel shards
   ([plan](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). Tests outside `theater` observe the stage
   only through its `@visibleForTesting` `TheaterProbe`.
+  Architecture tests in `test/architecture` guard rules the compiler can't: the network guard (only `ai_access/data`
+  uses network APIs) and the OpenCV memory guard (in `drawings/data`, Mat pixels only through `opencv_memory.dart`,
+  [drawings](../modules/drawings.md#opencv-memory)).
 
 ## 9. Architecture decisions
 - [ADR-0001](adr/0001-flutter-app-without-backend.md): one Flutter app without own backend; given stack.
@@ -183,6 +186,11 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   macOS host build for `flutter test` takes 5.2 min. Mitigation: the CI cache of the hook output (only the first run
   after a dependency or toolchain change builds OpenCV); drop modules that a plan no longer needs; a faster CMake
   generator (Ninja) for iOS if cold builds become frequent.
+- **Native memory through FFI (OpenCV):** a Mat's pixels are freed by its finalizer once the Mat is unreachable, and a
+  pixel view keeps nothing alive; reading one from a temporary Mat crashed a worker isolate and flaked a test (plan
+  [native-crash](../plans/m3-stable-base-ai-access-2-native-crash.md)). Mitigation: the "OpenCV memory" rule of
+  [drawings](../modules/drawings.md#opencv-memory) (scoped disposal, copies only through `opencv_memory.dart`), its
+  guard test and a stress test with parallel isolates; a new SIGSEGV in the nightly drive logs reopens the question.
 - **LLM output reliability** (invalid JSON, broken caps, unsafe text): schema-constrained output in the LLM format,
   validation in `story_script`, one repair round-trip, then a clear error (ADR-0003, ADR-0005).
 - **Voice and motion sync** depends on TTS completion events, which differ between Android and iOS: the timeline runner
