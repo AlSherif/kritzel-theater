@@ -237,7 +237,9 @@ void main() {
           [for (final f in missing.cast) f.id.value], ['a2', 'a3', 'a4', 'a5']);
     });
 
-    test('a fixed figure only speaks; the others greet, bounce and exit', () {
+    test(
+        'a fixed figure only speaks; the others greet and exit, nobody bounces',
+        () {
       final castle = fig('castle', StageRole.fixed,
           makesSounds: true, x: 0.2, scale: 2.0, name: 'Castle');
       final ball = fig('ball', StageRole.movable);
@@ -279,7 +281,7 @@ void main() {
               .where((s) => _roleOf(s) == ballRole)
               .map((s) => s.runtimeType)
               .toList(),
-          [WiggleStep, BounceStep, ExitStep]);
+          [WiggleStep, ExitStep]);
     });
 
     test('without a flat image the scene is paper', () {
@@ -426,7 +428,7 @@ void main() {
       expect(later.whereType<BounceStep>(), isEmpty);
       expect(later.whereType<ExitStep>(), isEmpty);
       expect(flatSteps(script.scenes[0].timeline).whereType<BounceStep>(),
-          isNotEmpty);
+          isEmpty);
       expect(validateScript(script), isA<ValidScript>());
     });
 

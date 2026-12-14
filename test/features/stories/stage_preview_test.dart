@@ -88,7 +88,8 @@ void main() {
           if (count >= 2) expect(lines, contains('Hi!'));
           expect(steps.whereType<WiggleStep>(),
               hasLength(count - 2 < 0 ? 0 : count - 2));
-          expect(steps.whereType<BounceStep>(), hasLength(count));
+          expect(steps.whereType<BounceStep>(), isEmpty,
+              reason: 'nobody bounces unless asked (owner, 2026-12-14)');
           expect(steps.whereType<ExitStep>(), hasLength(count));
           final sides = [for (final e in steps.whereType<EnterStep>()) e.from];
           for (var i = 1; i < sides.length; i++) {
@@ -131,10 +132,10 @@ void main() {
       expect([for (final s in scales) s.factor], [1.6, ScriptLimits.minScale]);
       expect([for (final s in steps.whereType<SayStep>()) s.text],
           ['Welcome!', 'Hi, I am Mia!', 'The end.']);
-      // The silent fox wiggles; the ball only bounces along.
+      // The silent fox wiggles; the ball only stands; nobody bounces.
       expect([for (final w in steps.whereType<WiggleStep>()) w.role.value],
           ['figure-3']);
-      expect(steps.whereType<BounceStep>(), hasLength(3));
+      expect(steps.whereType<BounceStep>(), isEmpty);
     });
 
     test('more than four figures are rejected', () {
