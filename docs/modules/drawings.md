@@ -426,9 +426,12 @@ side panel in landscape and on tablets, a bottom sheet from the compact figure r
 [ADR-0012](../architecture/adr/0012-figure-orientation.md)); a side view shows the left/right toggle, a view from above
 eight arrow buttons (45° steps) around the figure's thumbnail; switching to a side view keeps the nearer look, to a
 view from above the current heading; new figures are side/right. Panel and row are inert while the review is busy.
-"Save"/"Next" saves at once. **Offline pre-sort** (`presortDefaultRole`, silent): taller than 60 % of the drawing,
-wider than 70 %, or touching the bottom edge and at least a third as wide (ground) → fixed; smaller than 2 % of the
-area → movable; else actor (makes sounds). A figure loaded from the library keeps its stored default role and "makes
+"Save"/"Next" saves at once. **Offline pre-sort** (`presortDefaultRole`, silent): filling less than a fifth of its
+box (a stroke or outline: a hill line, a scribble), a band wider than 85 % and at most 40 % tall (a branch, the ground),
+or touching the bottom edge, at least a third as wide and at most a quarter tall (ground) → fixed; smaller than 3 % of
+the area → movable; else actor (makes sounds), however tall. Tuned on 2026-12-14 against the segmentation of the real
+photos (usability review U5): people 7/7 as actors (3/7 before), props 3/4, stroke-like leftovers fixed instead of
+movable; scenery is rarely told apart by size (1/8). A figure loaded from the library keeps its stored default role and "makes
 sounds"; parts made by a cut, erase or separation take the pre-sort, and a merge keeps the larger figure's values. The
 family changes the default role in the figure sheet. AI suggestions replace the pre-sort in M3.
 

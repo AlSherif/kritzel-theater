@@ -25,14 +25,21 @@ void main() {
             drawingWidth: 1000,
             drawingHeight: 1000);
 
-    test('tall, wide or ground-like → background element', () {
-      expect(kindOf(100, 100, 200, 650), DefaultRole.fixed);
-      expect(kindOf(100, 100, 750, 100), DefaultRole.fixed);
+    test('stroke-like, a wide band or ground → background element', () {
+      // A hill line: a fifth of its box filled at most.
+      expect(kindOf(100, 500, 400, 100, area: 7000), DefaultRole.fixed);
+      // A branch across the sheet.
+      expect(kindOf(20, 700, 900, 150), DefaultRole.fixed);
+      // Ground along the bottom edge.
       expect(kindOf(100, 800, 400, 195), DefaultRole.fixed);
     });
 
-    test('at the bottom but narrow is not ground', () {
-      expect(kindOf(100, 700, 200, 300), DefaultRole.actor);
+    test('tall figures and people at the bottom edge stay actors (U5)', () {
+      // The tallest person of the family photo, and a princess standing on the edge.
+      expect(kindOf(20, 0, 240, 720, area: 64000), DefaultRole.actor);
+      expect(kindOf(300, 450, 480, 550, area: 116000), DefaultRole.actor);
+      // An owl filling the whole sheet.
+      expect(kindOf(10, 10, 980, 980, area: 596000), DefaultRole.actor);
     });
 
     test('small → prop, else actor', () {
@@ -41,9 +48,9 @@ void main() {
     });
 
     test('exact thresholds stay on the smaller side', () {
-      expect(kindOf(0, 0, 200, 600), DefaultRole.actor);
-      expect(kindOf(0, 0, 700, 100), DefaultRole.actor);
-      expect(kindOf(0, 0, 200, 100, area: 20000), DefaultRole.actor);
+      expect(kindOf(0, 0, 200, 150, area: 30000), DefaultRole.actor);
+      expect(kindOf(0, 0, 850, 100), DefaultRole.actor);
+      expect(kindOf(0, 0, 400, 500, area: 40000), DefaultRole.actor);
     });
 
     test('a new figure gets the pre-sorted default role; actors make sounds',
@@ -617,9 +624,10 @@ void main() {
             box: PixelBox(x: 20, y: 20, width: 60, height: 80),
             mask: rect(60, 80, 0, 0, 60, 80),
             fromSplit: true),
+        // Ground across the sheet.
         Candidate(
-            box: PixelBox(x: 0, y: 0, width: 200, height: 160),
-            mask: rect(200, 160, 0, 0, 200, 160)),
+            box: PixelBox(x: 0, y: 120, width: 200, height: 40),
+            mask: rect(200, 40, 0, 0, 200, 40)),
       ];
       final figures = figuresFromCandidates(candidates,
           drawingWidth: 200, drawingHeight: 160, width: 100, height: 80);
