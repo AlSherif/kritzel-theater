@@ -6,7 +6,7 @@ import 'dart:typed_data';
 import '../domain/figure.dart';
 import '../domain/ids.dart';
 import 'drift_drawing_library.dart';
-import 'opencv_metadata.dart';
+import 'imaging/opencv_metadata.dart';
 
 /// Measures, in the background, the drawings and figures that have no measurement of the
 /// current rules ([measuredVersion]; ADR-0014): one drawing at a time (one decode for the

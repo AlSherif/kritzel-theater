@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:ffi' as ffi;
 import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:opencv_dart/opencv_dart.dart' as cv;
+
+import 'opencv_memory.dart';
 
 /// Watershed relief shared by the automatic split (`opencv_segmenter.dart`) and the seed taps
 /// (`opencv_figure_cutter.dart`): outlines (the darkest strokes) are ridges, so each figure floods
@@ -47,8 +48,8 @@ Uint8List outlineMap(Int16List gray, int paperLevel) {
 /// silhouette (largest value [maxDist]).
 Uint8List outlineRelief(
     Uint8List outline, Float32List dist, double maxDist, int w, int h) {
-  final blurred = cv.gaussianBlur(_matOf(outline, w, h), (5, 5), 0);
-  final ridges = Uint8List.fromList(blurred.data);
+  final ridges = withMats((mats) => bytesOf(mats.track(
+      cv.gaussianBlur(mats.track(matFromBytes(outline, w, h)), (5, 5), 0))));
   final relief = Uint8List(w * h);
   for (var p = 0; p < relief.length; p++) {
     final inward = maxDist <= 0
@@ -64,12 +65,10 @@ Uint8List outlineRelief(
 List<(double, double, double)> distancePeaks(cv.Mat distMat, Float32List dist,
     int w, int h, double minDist, double separation) {
   final window = math.max(3, (separation / 2).round()) | 1;
-  final local = Float32List.fromList(cv
-      .dilate(
-          distMat, cv.getStructuringElement(cv.MORPH_ELLIPSE, (window, window)))
-      .dataPtr
-      .cast<ffi.Float>()
-      .asTypedList(distMat.total));
+  final local = withMats((mats) => floatsOf(mats.track(cv.dilate(
+      distMat,
+      mats.track(
+          cv.getStructuringElement(cv.MORPH_ELLIPSE, (window, window)))))));
   final candidates = <(double, double, double)>[];
   final seen = Uint8List(w * h);
   for (var p = 0; p < dist.length; p++) {
@@ -111,10 +110,4 @@ List<(double, double, double)> distancePeaks(cv.Mat distMat, Float32List dist,
     if (farEnough) peaks.add(c);
   }
   return peaks;
-}
-
-cv.Mat _matOf(Uint8List pixels, int width, int height) {
-  final mat = cv.Mat.zeros(height, width, cv.MatType.CV_8UC1);
-  mat.data.setAll(0, pixels);
-  return mat;
 }
