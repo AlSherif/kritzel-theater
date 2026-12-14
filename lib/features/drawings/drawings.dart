@@ -78,10 +78,12 @@ export 'presentation/figures_tab.dart' show FiguresTab;
 export 'presentation/images_tab.dart' show ImagesTab;
 export 'presentation/library_widgets.dart'
     show
+        LibraryFocusNotifier,
         LibraryView,
         LibraryViewChooser,
         LibraryViewNotifier,
         MakeStageSet,
+        ShowFromDrawing,
         TryOnStage,
         askLibraryName,
         libraryActionTile,
@@ -90,7 +92,9 @@ export 'presentation/library_widgets.dart'
         libraryGrid,
         libraryLabelHeader,
         librarySection,
-        scannedDrawings;
+        scannedDrawings,
+        figuresFocusProvider,
+        showFiguresOf;
 export 'presentation/role_tiles.dart' show ChoiceTile;
 export 'presentation/tag_editor.dart' show TagEditor;
 export 'presentation/scan_screen.dart' show ScanScreen;

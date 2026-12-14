@@ -118,12 +118,18 @@ List<LibrarySection<String?, T>> groupByTag<T>(
   ];
 }
 
-/// [items] grouped by the drawing [drawingOf] gives, in the order of [drawings] (sections
-/// without items left out); items without a drawing (null, or one not in [drawings]) go to a
-/// last section with the key null. Items keep their order.
+/// [items] grouped by the drawing [drawingOf] gives, in the order of [drawings] with [first]
+/// (if it is one of them) at the front (sections without items left out); items without a
+/// drawing (null, or one not in [drawings]) go to a last section with the key null. Items keep
+/// their order.
 List<LibrarySection<D?, T>> groupByDrawing<D, T>(
-    List<D> drawings, List<T> items, D? Function(T item) drawingOf) {
-  final sections = {for (final drawing in drawings) drawing: <T>[]};
+    List<D> drawings, List<T> items, D? Function(T item) drawingOf,
+    {D? first}) {
+  final sections = {
+    if (first != null && drawings.contains(first)) first: <T>[],
+    for (final drawing in drawings)
+      if (drawing != first) drawing: <T>[],
+  };
   final other = <T>[];
   for (final item in items) {
     final section = sections[drawingOf(item)];
