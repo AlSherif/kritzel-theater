@@ -203,6 +203,9 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
           ];
       }
     }
+    final focusNothing = focus != null &&
+        view == LibraryView.byDrawing &&
+        !contents.stageSets.any((set) => _drawingOf(set, contents) == focus);
     // A new focus starts at the top, where its image now is.
     return KeyedSubtree(
         key: ValueKey(focus),
@@ -233,6 +236,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
                 ),
               ),
             ),
+            if (focusNothing) libraryFocusNothing(context),
             ...body,
           ],
         ));

@@ -373,6 +373,8 @@
   "@libraryViewByDrawing": { "description": "Library view: items grouped by the drawing they come from." },
   "libraryViewByTag": "By tag",
   "@libraryViewByTag": { "description": "Library view: items grouped by the family's tags." },
+  "libraryFocusNothing": "Nothing made from this image yet.",
+  "@libraryFocusNothing": {"description": "Library tab opened at an image (\"Existing figures\" / \"Existing stage sets\") from which nothing was made yet."},
   "libraryNoTag": "No tag",
   "@libraryNoTag": { "description": "Section of the library view by tag: items without a tag." },
   "libraryEmptyPaper": "Empty paper",

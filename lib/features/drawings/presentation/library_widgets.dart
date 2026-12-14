@@ -59,6 +59,23 @@ final figuresFocusProvider =
     NotifierProvider.autoDispose<LibraryFocusNotifier, DrawingId?>(
         LibraryFocusNotifier.new);
 
+/// The note at the top of a by-image view opened at an image nothing was made from yet, so the
+/// other images' sections below aren't taken for its own.
+Widget libraryFocusNothing(BuildContext context) => SliverPadding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+      sliver: SliverToBoxAdapter(
+        child: Row(children: [
+          const Icon(Icons.info_outline),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(AppLocalizations.of(context).libraryFocusNothing,
+                key: const ValueKey('libraryFocusNothing'),
+                style: Theme.of(context).textTheme.titleMedium),
+          ),
+        ]),
+      ),
+    );
+
 /// Opens the Figures tab's by-image view at [drawing] (the app switches the tab).
 void showFiguresOf(WidgetRef ref, DrawingId drawing) {
   ref.read(figuresViewProvider.notifier).choose(LibraryView.byDrawing);

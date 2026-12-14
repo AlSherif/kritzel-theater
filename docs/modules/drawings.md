@@ -427,9 +427,10 @@ side panel in landscape and on tablets, a bottom sheet from the compact figure r
 eight arrow buttons (45° steps) around the figure's thumbnail; switching to a side view keeps the nearer look, to a
 view from above the current heading; new figures are side/right. Panel and row are inert while the review is busy.
 "Save"/"Next" saves at once. **Offline pre-sort** (`presortDefaultRole`, silent): filling less than a fifth of its
-box (a stroke or outline: a hill line, a scribble), a band wider than 85 % and at most 40 % tall (a branch, the ground),
+box and at least as wide as tall (a hill line, a scribble), a band wider than 85 % and at most 40 % tall (a branch, the ground),
 or touching the bottom edge, at least a third as wide and at most a quarter tall (ground) → fixed; smaller than 3 % of
-the area → movable; else actor (makes sounds), however tall. Tuned on 2026-12-14 against the segmentation of the real
+the area (a sparse shape taller than wide, a stick figure, by its box, not its ink) → movable; else actor (makes
+sounds), however tall. Tuned on 2026-12-14 against the segmentation of the real
 photos (usability review U5): people 7/7 as actors (3/7 before), props 3/4, stroke-like leftovers fixed instead of
 movable; scenery is rarely told apart by size (1/8). A figure loaded from the library keeps its stored default role and "makes
 sounds"; parts made by a cut, erase or separation take the pre-sort, and a merge keeps the larger figure's values. The
@@ -472,7 +473,8 @@ newest first, sections without items left out; *by tag* is one section per tag (
 item under every tag it has, "No tag" last. An image's action sheet in the Images tab offers "Existing figures" and
 "Existing stage sets" (owner, 2026-12-14, wired by `LibraryHomeScreen` through `ShowFromDrawing`): each switches to
 that tab in its *by drawing* view with this image's section first (`showFiguresOf`, `figuresFocusProvider`; the
-stories module's `showStageSetsOf`; `groupByDrawing(first:)`). The focus lives as long as the library screen. Sections are headed grids (two columns on a phone in portrait, more by
+stories module's `showStageSetsOf`; `groupByDrawing(first:)`). The focus lives as long as the library screen; an image nothing was made from yet gets the note "Nothing made from
+this image yet." at the top (`libraryFocusNothing`). Sections are headed grids (two columns on a phone in portrait, more by
 width). The tag editor (`TagEditor`) shows the tags as big chips with ✕, an "Add tag" field and the library's tags as
 suggestion chips (most used first, filtered by what is typed); every change is written at once (only the newest
 write's result is shown; a failed write shows the stored tags again), and a tag typed but not added is kept when the

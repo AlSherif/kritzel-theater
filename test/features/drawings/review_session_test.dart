@@ -40,6 +40,10 @@ void main() {
       expect(kindOf(300, 450, 480, 550, area: 116000), DefaultRole.actor);
       // An owl filling the whole sheet.
       expect(kindOf(10, 10, 980, 980, area: 596000), DefaultRole.actor);
+      // A stick figure: thin lines, a tenth of its tall box.
+      expect(kindOf(400, 300, 150, 400, area: 6000), DefaultRole.actor);
+      // A small stick figure is a prop like any small part.
+      expect(kindOf(400, 300, 50, 120, area: 600), DefaultRole.movable);
     });
 
     test('small → prop, else actor', () {

@@ -211,6 +211,21 @@ void main() {
     });
   }
 
+  testWidgets('an image nothing was made from says so at the top',
+      (tester) async {
+    await h.fill(tester);
+    await pump(tester, const Size(1024, 1366));
+    await h.tapKey(tester, 'libraryTab-images');
+    await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+    await h.tapKey(tester, 'drawingShowStageSets');
+    expect(find.text('Nothing made from this image yet.'), findsOneWidget);
+    // The room has figures: no note there.
+    await h.tapKey(tester, 'libraryTab-images');
+    await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+    await h.tapKey(tester, 'drawingShowFigures');
+    expect(find.byKey(const ValueKey('libraryFocusNothing')), findsNothing);
+  });
+
   testWidgets('the tab bar scrolls when side insets leave too little room',
       (tester) async {
     tester.view.padding = const FakeViewPadding(left: 300, right: 300);

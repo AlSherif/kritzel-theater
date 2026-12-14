@@ -199,7 +199,9 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
 
   /// Back with unsaved changes: save (which leaves), discard and leave, or stay.
   Future<void> _confirmLeave() async {
-    if (_saving) return;
+    // Still loading: a save now would drop the placed figures (they are checked against the
+    // library); back works again once the editor shows.
+    if (_saving || _data == null) return;
     final l10n = AppLocalizations.of(context);
     final choice = await askToLeave(context,
         title: l10n.stageSetLeaveTitle,
