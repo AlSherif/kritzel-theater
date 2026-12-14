@@ -1,0 +1,75 @@
+---
+type: Decision
+title: "ADR-0016: The AI access gate: one gateway, OpenRouter login through a localhost callback, consent before any request"
+description: Accepted - every AI task goes through one public AiGateway.complete(AiRequest) with typed results and failures; the client speaks the OpenAI-compatible chat-completions format against a base URL (OpenRouter now, an own endpoint later) and adds provider.data_collection deny for OpenRouter; the parent connects by OAuth PKCE with a localhost callback served by the app or pastes a key; the key lives only in secure storage; models are configuration per generic slot; no request without the current parent consent (plan 4).
+tags: [adr, ai, privacy, openrouter, oauth, consent, accepted]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T23:00:00Z }
+---
+
+# ADR-0016: The AI access gate: one gateway, OpenRouter login through a localhost callback, consent before any request
+Status: **accepted** by the owner on 2026-12-14 with the approval of the M3 batch "Stable base & AI access" (plan
+[connect-openrouter](../../plans/m3-stable-base-ai-access-3-connect-openrouter.md) writes it and builds items 1–4, 6
+and 7; plan [parent-consent](../../plans/m3-stable-base-ai-access-4-parent-consent.md) builds item 5).
+
+## Context
+[ADR-0005](0005-ai-behind-adapters.md) put AI behind ports in the domains, with `ai_access` as the one gate off the
+device, and a hand-written OpenRouter client. FIRST_DRAFT.md sets the rules the gate enforces: decision 1 (the parent
+connects their own OpenRouter account), decision 6 (`provider.data_collection: "deny"`, kid-safe prompting, no
+logging), decision 7 (models are configuration) and Q7 (only the cropped paper area is sent, one-time parent consent,
+a notice on each send, nothing in the background). The owner's answers of 2026-12-14 ("AI access" in FIRST_DRAFT.md):
+an app return address (`kritzeltheater://`) ended on the OpenRouter homepage in the owner's test, so the login needs a
+return address OpenRouter documents; the app suggests a 5 USD limit on the key it creates; the client takes a base URL
+so an own OpenAI-compatible endpoint can follow.
+
+OpenRouter's login (docs `use-cases/oauth-pkce`, read 2026-12-14): `https://openrouter.ai/auth?callback_url=…&
+code_challenge=…&code_challenge_method=S256`, optional `key_label`, `limit` (USD, prefilled, the user can change it),
+`expiration` and `state` (returned on the callback); the code is exchanged with `POST /api/v1/auth/keys`
+(`{code, code_verifier, code_challenge_method}` → `{key}`), valid 10 minutes, once. Callbacks are documented as
+`https://` and `http://localhost` on any port.
+
+## Decision
+1. **One public gateway** `AiGateway.complete(AiRequest) → AiResult` for every task; consumers build prompts and map
+   results (ADR-0005). The request carries the model slot, the consumer's instructions, text and image parts, a JSON
+   Schema and an output cap; the result carries the parsed JSON object, the model used and the usage (tokens, cost in
+   USD when the provider reports it). Failures are typed (`AiFailure`), never raw HTTP. `estimate(AiRequest)` gives a
+   cost range from the model's prices before a send.
+2. **Provider behind a base URL:** the client speaks the OpenAI-compatible chat-completions format against a
+   configurable base URL (`https://openrouter.ai/api/v1` now; an own endpoint later, same gateway and consent).
+   OpenRouter-only fields (`provider.data_collection: "deny"`, `provider.require_parameters`) are added only for
+   OpenRouter.
+3. **Login:** OAuth PKCE (S256) with `state`; the app listens on a random port on the loopback addresses only, the
+   callback is `http://localhost:<port>/callback`, the server lives only while one login waits (at most 10 minutes)
+   and answers one request; the auth page opens in an in-app browser (SFSafariViewController / Custom Tabs).
+   Fallback: paste a key. A pasted or received key is checked with `GET /key` before it is stored.
+4. **Storage:** the key only in `flutter_secure_storage`; the model per slot and the consent state (plan 4) in
+   `shared_preferences`; nothing about requests is logged or stored (a guard test for all of `lib/`).
+5. **Consent before any request** (built by plan 4): a one-time parent consent with a version number; a request
+   without the current consent fails before anything is sent; each send is started by the family (never in the
+   background) and the consumer shows a short notice with the estimated cost. Until then the gateway refuses every
+   request with `AiFailure.noConsent`.
+6. **Models are configuration, per generic slot:** `ai_access` knows model *slots* named by capability (`vision`:
+   image and text in, structured JSON out; `text` joins in M4), never consumer features such as "scan" or "story"
+   (ADR-0005: the gate knows nothing about figures or stories); a consumer names the slot in its request. Defaults per
+   slot are in `assets/ai_access/models.json`, overridden by the parent's choice; the picker offers OpenRouter models
+   that fit the slot (for `vision`: image input and structured outputs).
+7. **Boundary:** consumers use `AiGateway` only in their `data/` adapters, behind ports their own domain defines
+   (`drawings` e.g. a scan port); no consumer domain imports `ai_access`. The barrel exports only the request, result,
+   usage, estimate and failure types, `AiModelSlot`, `AiGateway`, the settings screen and the providers (plan 4 adds
+   `ensureAiConsent` and `AiSendNotice`); the client, the login, the key store, the model settings and the consent
+   check stay private. Which bytes a consumer may send (only the cropped paper area, Q7) is the consumer's rule; the
+   gateway enforces consent, limits and the provider settings.
+
+## Options rejected
+- **An app-address callback** (`kritzeltheater://openrouter`): not accepted by OpenRouter in the owner's test.
+- **An `https://` callback on `kritzeltheater.app` with app links:** needs the website and the Apple team set up, and
+  still falls back to the browser when the link isn't verified.
+- **The headless "copy the code" mode:** clumsy for parents; paste-a-key covers the no-browser case.
+
+## Consequences
+- `ai_access/data` may open a loopback server (`HttpServer`); the network guard allows it there and nowhere else.
+- The gateway is the one place to test the privacy rules (consent, `data_collection: deny`, no logging).
+- A key that OpenRouter no longer accepts shows as "reconnect" in the settings.
+- Release builds on Android need the `INTERNET` permission, and the in-app browser needs the Custom Tabs `<queries>`
+  entry; iOS needs no ATS exception for the loopback callback the in-app browser opens.
+- If OpenRouter changes its login (e.g. drops localhost callbacks), paste-a-key keeps working and the login is
+  revisited (architecture §11).
