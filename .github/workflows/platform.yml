@@ -246,13 +246,14 @@ jobs:
       # RESULT_GRACE (default 60 s); an attempt without a result is retried once after DEVICE_RESET (restart the
       # adb server, wait for the booted emulator, stop and uninstall the app; the emulator itself belongs to the
       # emulator-runner action). A normal run takes 0.5 to 4.5 min per file (about 23 min in all); an attempt and
-      # a retry only start while they fit into TIME_BUDGET, a few minutes under the step limit.
+      # a retry only start while they fit into TIME_BUDGET, counted from the script's start: 3500 s leaves the step
+      # limit (4200 s) room for the emulator's cold boot before the script and its shutdown after it.
       - name: Integration tests
         id: tests
         timeout-minutes: 70
         env:
           ATTEMPT_TIMEOUT: 600
-          TIME_BUDGET: 3900
+          TIME_BUDGET: 3500
           EMULATOR_SERIAL: emulator-5554 # the device the script line below names
           DEVICE_RESET: >-
             adb kill-server || true;
