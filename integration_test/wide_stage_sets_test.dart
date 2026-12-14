@@ -55,7 +55,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Pumps until [finder] shows or [limit] of real time has passed.
+  /// Pumps until [finder] shows; fails when it hasn't after [limit] of real time.
   Future<void> waitFor(WidgetTester tester, Finder finder,
       {Duration limit = const Duration(seconds: 20)}) async {
     final clock = Stopwatch()..start();
@@ -63,6 +63,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
     }
+    if (!shows(finder)) fail('$finder did not show within $limit');
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {
