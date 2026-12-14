@@ -53,8 +53,9 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Batches:** no batch is current; next comes the usability review with agent tooling (`TASKS.md`, end of M2.6), in a
-  new session. The M2.6 batch "Library & stage sets" (approved by the owner 2026-12-11, revision 1 of each plan,
+- **Batches:** no batch is current; the next batch starts in a new session. The usability review (PR #60), its
+  part-1 fixes and the small follow-ups (PR #61) and the single plan add-scene-dialog (PR #62) were done and merged on
+  2026-12-14; usability fixes part 2 stay open in `TASKS.md`, M2.6. The M2.6 batch "Library & stage sets" (approved by the owner 2026-12-11, revision 1 of each plan,
   revision 2 of stage-sets, default-roles and stage-set-from-image after the owner's default-role decision the same day:
   background-plates → library-tabs → stage-sets → default-roles → stage-set-from-image → wide-stage-sets) is done,
   merged as PRs #48, #49, #51, #56, #57 and #58. The M2.5 batch "Figure model & library" (approved by the owner 2026-12-10, revision 1
