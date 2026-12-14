@@ -179,6 +179,38 @@ void main() {
 
   for (final (size, label) in _sizes) {
     testWidgets(
+        'nobody chosen on paper: "Play" is off and says why; unnamed figures '
+        'are numbered; the heading says "Background" ($label, U15)',
+        (tester) async {
+      await tester.runAsync(() async {
+        room = await library.addDrawing(_jpeg);
+        figures = {
+          for (final (i, f) in (await library.saveFigures(room.id, [
+            draft(DefaultRole.actor, ''),
+            draft(DefaultRole.actor, ''),
+          ]))
+              .indexed)
+            'unnamed$i': f
+        };
+      });
+      await pump(tester, size);
+      expect(find.text('Background'), findsOneWidget);
+      expect(find.text('Backdrop'), findsNothing);
+      FloatingActionButton play() => tester
+          .widget<FloatingActionButton>(find.byKey(const ValueKey('tryPlay')));
+      expect(play().onPressed, isNull);
+      expect(find.byKey(const ValueKey('tryPickSomeone')), findsOneWidget);
+      expect(find.text('Figure 1'), findsOneWidget);
+      expect(find.text('Figure 2'), findsOneWidget);
+      await tapKey(tester, 'tryFigure-${figures['unnamed0']!.id.value}');
+      expect(play().onPressed, isNotNull);
+      expect(find.byKey(const ValueKey('tryPickSomeone')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final (size, label) in _sizes) {
+    testWidgets(
         'paper, stage sets and whole drawings to play on; actors are offered '
         'first, any figure joins ($label)', (tester) async {
       await fill(tester);

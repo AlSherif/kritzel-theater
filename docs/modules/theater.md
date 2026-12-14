@@ -104,7 +104,9 @@ flowchart LR
 `TheaterScreen` lays out the largest 16:9 box that fits the screen, centered on a dark letterbox, with the
 `GameWidget` and the caption overlay inside and a close button (top-left, at least 48 dp) on top. While it is open the
 app is landscape-only and immersive; on close both return to the app defaults (Flutter can't read the previous
-preference). It creates a `TheaterGame` and a `TimelineRunner(stage: game, voice: voice ?? FlutterTtsVoice(),
+preference). An iPad with multitasking ignores the landscape lock, so in portrait the band below the stage says "Turn
+the device for a big stage." (`turnDevice`, usability review U15); requiring full screen in `Info.plist` would lock it
+but turns off Split View for the whole app, so it stays a hint. It creates a `TheaterGame` and a `TimelineRunner(stage: game, voice: voice ?? FlutterTtsVoice(),
 language)`, starts `play` once the game has loaded, shows a replay button when `play` completes (a new runner from
 scene 0) and cancels the runner on close and on dispose.
 

@@ -231,7 +231,10 @@ and plays it in `TheaterScreen`. Plans
   cards, the chosen extras entering on its first screen; a wide one carries the "N screens" badge.
 - The cast choice offers every figure ([ADR-0011](../architecture/adr/0011-figures-with-suggested-roles.md): the
   script decides who acts): figures whose default role is actor first, then the rest; figures placed in the chosen
-  stage set are left out, so none shows twice. A chosen figure `speaks` if it makes sounds (`showFigure`).
+  stage set are left out, so none shows twice. A chosen figure `speaks` if it makes sounds (`showFigure`). Unnamed
+  figures are numbered ("Figure 1", "Figure 2"); on paper or a drawing "Play" stays off, with the hint "Tap at least one
+  figure", until someone is chosen (a stage set plays with its own figures). The backdrop heading says "Background", as
+  everywhere else (usability review U15).
 - `buildPreviewScript` (pure): curtain, a narrator line, figures in place start there (a 400 ms `ScaleStep` takes them
   to their mapped size, as `Placement` has no scale; clamped to 0.5–2.0), the others enter from alternating sides;
   each cast figure says a localized hello with its name ("Hi, I'm {name}!", a fallback without a name) if it `speaks`,
