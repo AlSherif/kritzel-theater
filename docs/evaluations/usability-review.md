@@ -117,35 +117,35 @@ expected, and the follow-up in `TASKS.md`.
     stroke-like leftovers fixed instead of movable; dropping them was not needed (`docs/modules/drawings.md`).
 
 ### Minor
-- **U6 · Truncated titles on phones** (iPhone portrait, de): "Figuren: Bild 1 von 2" shows as "Fig…" and "F…", and "Neue Kulisse" shows as "Neue Kulis…". Follow-up: part 2.
-- **U7 · Scan corners** (flow 1; iPhone portrait, de; follow-up part 2):
+- **U6 · Truncated titles on phones** (iPhone portrait, de): "Figuren: Bild 1 von 2" shows as "Fig…" and "F…", and "Neue Kulisse" shows as "Neue Kulis…". Fixed in part 2: the title gets its own row under the actions on narrow screens (`roomyTitle`).
+- **U7 · Scan corners** (flow 1; iPhone portrait, de; moved to the UI design exploration, owner 2026-12-14):
   - The up-arrow badge overlaps the instruction text.
   - After "Drehen" the arrow is half cut off at the screen edge.
   - During work the title falls back to "Bild scannen".
-- **U8 · Split badge looks like a button** (flow 2): the scissors badge is only an indicator, and tapping it selects whatever lies beneath. Follow-up: part 2.
-- **U9 · Orientation preselected for every figure** (flow 2): the figure sheet preselects "Von der Seite" and "Schaut nach rechts" for every figure, the sun included, so the guess reads like a decision. Follow-up: part 2.
-- **U10 · No feedback** (flow 2, flow 3; follow-up part 2):
+- **U8 · Split badge looks like a button** (flow 2): the scissors badge is only an indicator, and tapping it selects whatever lies beneath. Moved to the UI design exploration (owner, 2026-12-14).
+- **U9 · Orientation preselected for every figure** (flow 2): the figure sheet preselects "Von der Seite" and "Schaut nach rechts" for every figure, the sun included, so the guess reads like a decision. Fixed in part 2: guessed from the pre-sorted role (background elements without a direction) and marked "The app's guess" until the family picks one.
+- **U10 · No feedback** (flow 2, flow 3; fixed in part 2: "Separated into n figures", a snack bar with the number saved, "No new figures found" with "New figure" brought into view):
   - After "Trennen" the selection clears and the hint stays the same.
   - Saving the review returns home without a confirmation.
   - In "Cut more" the hint says "No figures found. Draw around one with "New figure"" while the six existing figures are shown and "New figure" is off-screen.
-- **U11 · Stage set editor order** (flow 5; iPhone, de; follow-up part 2):
+- **U11 · Stage set editor order** (flow 5; iPhone, de; fixed in part 2: the selected figure and "Add figures" first, the panel scrolls to a new figure, chips say "Bild vom …"; actors in the base list stay allowed by the owner's decision, the role filter hides them):
   - "Figuren hinzufügen" is the last panel section, below the disabled move buttons, title, setting and background.
   - After adding a figure, the panel keeps its old scroll offset, so the new figure's role and name are scrolled away.
   - The drawing filter chips read just "1" and "2".
   - The base and tile lists offer actors (e.g. "Mama").
-- **U12 · Way sheet** (flow 7): the tile choice has no preview of the repeating strip, "Papier" is preselected, and "1 Bühnenbild lang" is unexplained. Focus point answered: the tile choice is not very clear. Follow-up: part 2.
-- **U13 · Phone landscape layouts** (iPhone landscape, de; follow-up part 2):
+- **U12 · Way sheet** (flow 7): the tile choice has no preview of the repeating strip, "Papier" is preselected, and "1 Bühnenbild lang" is unexplained. Focus point answered: the tile choice is not very clear. Moved to the UI design exploration (owner, 2026-12-14).
+- **U13 · Phone landscape layouts** (iPhone landscape, de; moved to the UI design exploration, owner 2026-12-14):
   - The action sheets for a drawing (5 actions) and a stage set (tags plus 4 actions) show about 2 items, and the stage set sheet opens with the tag field.
   - The library header and tabs take about 60 % of the height.
   - "Bibliothek" on home is below the fold.
   - The parent gate's "Abbrechen" touches the hold circle.
-- **U14 · German word break in settings** (flow 9; iPhone landscape, de): "Scheinwerfer" breaks mid-word in its tile. Follow-up: part 2.
-- **U15 · Try on stage with nobody chosen** (flow 8; iPad portrait, en; follow-up part 2):
+- **U14 · German word break in settings** (flow 9; iPhone landscape, de): "Scheinwerfer" breaks mid-word in its tile. Fixed in part 2: one-word tile labels shrink instead of breaking (`TileLabel`).
+- **U15 · Try on stage with nobody chosen** (flow 8; iPad portrait, en; fixed in part 2: "Play" waits for a figure with a hint, unnamed figures are numbered, "Background", and a "turn the device" hint under the stage in portrait, since iPad multitasking ignores the landscape lock):
   - "Play" is enabled with no figure picked, and the show says "Here come our actors" and stays empty.
   - All figures are labelled "Figure".
   - The screen still says "Backdrop" where the rest of the app says "Background".
   - In portrait the stage is a letterboxed strip.
-- **U16 · Text scale 2.0** (iPad portrait, en): library cards truncate their labels ("Mova…", "Backgro…"), and the segmented button's icons shrink. Everything stays usable. Follow-up: part 2.
+- **U16 · Text scale 2.0** (iPad portrait, en): library cards truncate their labels ("Mova…", "Backgro…"), and the segmented button's icons shrink. Everything stays usable. Fixed in part 2: the library grids widen with the text size, a one-word card label shrinks to fit, and the view chooser drops its icons above 1.3 × text.
 
 ### Polish (input for the UI design exploration)
 - "Drehen" turns only the arrow, not the photo preview.
