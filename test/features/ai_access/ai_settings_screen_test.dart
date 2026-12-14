@@ -1,0 +1,321 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/ai_access/data/model_settings.dart';
+import 'package:kritzel_theater/features/ai_access/domain/ai_connection.dart';
+import 'package:kritzel_theater/features/ai_access/domain/ai_model.dart';
+import 'package:kritzel_theater/features/ai_access/domain/ai_ports.dart';
+import 'package:kritzel_theater/features/ai_access/presentation/ai_providers.dart';
+import 'package:kritzel_theater/features/ai_access/presentation/ai_settings_screen.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _info = KeyInfo(
+    label: 'Kritzel-Theater', limitUsd: 5, usageUsd: 0.75, remainingUsd: 4.25);
+
+/// A connection whose actions only record what was asked.
+class _FakeConnection extends AiConnectionNotifier {
+  _FakeConnection(this.initial, this.calls, {this.failure});
+
+  final AiConnectionState initial;
+  final List<String> calls;
+  final Object? failure;
+
+  @override
+  Future<AiConnectionState> build() async => initial;
+
+  @override
+  Future<Object?> connectByLogin(String Function(bool success) page) async {
+    calls.add('login');
+    expect(page(true), contains('<!DOCTYPE html>'));
+    if (failure == null) state = const AsyncData(AiWaitingForLogin());
+    return failure;
+  }
+
+  @override
+  void cancelLogin() => calls.add('cancel');
+
+  @override
+  Future<Object?> pasteKey(String key) async {
+    calls.add('paste $key');
+    if (failure != null) return failure;
+    state = const AsyncData(AiConnected(_info));
+    return null;
+  }
+
+  @override
+  Future<void> disconnect() async {
+    calls.add('disconnect');
+    state = const AsyncData(AiDisconnected());
+  }
+}
+
+const _models = [
+  AiModelInfo(
+    id: 'google/gemini-3.1-flash-lite',
+    name: 'Google: Gemini 3.1 Flash Lite',
+    takesImages: true,
+    structuredOutputs: true,
+    promptUsdPerToken: 0.00000025,
+    completionUsdPerToken: 0.0000015,
+    imageUsdPerImage: 0.00000025,
+  ),
+  AiModelInfo(
+    id: 'qwen/qwen3-vl-8b-instruct',
+    name: 'Qwen: Qwen3 VL 8B Instruct',
+    takesImages: true,
+    structuredOutputs: true,
+    promptUsdPerToken: 0.00000025,
+    completionUsdPerToken: 0.00000075,
+  ),
+  AiModelInfo(
+    id: 'amazon/ergo-1.0',
+    name: 'Text only',
+    takesImages: false,
+    structuredOutputs: true,
+    promptUsdPerToken: 0.000001,
+    completionUsdPerToken: 0.000003,
+  ),
+];
+
+/// Settles, or pumps a second of frames while the waiting state's progress bar runs.
+Future<void> settle(WidgetTester tester) async {
+  await tester.pump();
+  if (find.byType(LinearProgressIndicator).evaluate().isEmpty) {
+    await tester.pumpAndSettle();
+  } else {
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+}
+
+void main() {
+  late List<String> calls;
+
+  Future<void> pump(WidgetTester tester, AiConnectionState state,
+      {Size size = const Size(390, 844),
+      Locale locale = const Locale('en'),
+      Object? failure,
+      bool offline = false}) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    calls = [];
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        aiConnectionProvider.overrideWith(
+            () => _FakeConnection(state, calls, failure: failure)),
+        aiModelsProvider.overrideWith(
+            (ref) async => offline ? throw const AiOffline() : _models),
+        modelSettingsProvider.overrideWithValue(ModelSettings(
+            defaults: () async =>
+                '{"vision": "google/gemini-3.1-flash-lite"}')),
+      ],
+      child: MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const AiSettingsScreen(),
+      ),
+    ));
+    await settle(tester);
+  }
+
+  for (final (size, label) in const [
+    (Size(390, 844), 'phone portrait'),
+    (Size(844, 390), 'phone landscape'),
+    (Size(820, 1180), 'tablet portrait'),
+    (Size(1366, 1024), 'tablet landscape'),
+  ]) {
+    for (final locale in const [Locale('en'), Locale('de')]) {
+      final l10n = lookupAppLocalizations(locale);
+      final name = '$label, ${locale.languageCode}';
+
+      testWidgets('not connected: connect and paste a key ($name)',
+          (tester) async {
+        await pump(tester, const AiDisconnected(), size: size, locale: locale);
+        expect(find.text(l10n.aiNotConnected), findsOneWidget);
+        for (final key in ['aiConnect', 'aiPasteKey']) {
+          final button = find.byKey(ValueKey(key));
+          expect(tester.getSize(button).height, greaterThanOrEqualTo(64));
+        }
+        expect(find.byKey(const ValueKey('aiSlot-vision')), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('waiting for OpenRouter: cancel ($name)', (tester) async {
+        await pump(tester, const AiWaitingForLogin(),
+            size: size, locale: locale);
+        expect(find.text(l10n.aiWaiting), findsOneWidget);
+        final cancel = find.byKey(const ValueKey('aiCancelLogin'));
+        await tester.ensureVisible(cancel);
+        await tester.pump();
+        expect(tester.getSize(cancel).height, greaterThanOrEqualTo(64));
+        await tester.tap(cancel);
+        expect(calls, ['cancel']);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets(
+          'connected: limit, usage, the vision model with its price '
+          '($name)', (tester) async {
+        await pump(tester, const AiConnected(_info),
+            size: size, locale: locale);
+        final language = locale.toLanguageTag();
+        expect(find.text(l10n.aiConnected), findsOneWidget);
+        expect(find.text(l10n.aiKeyLabel('Kritzel-Theater')), findsOneWidget);
+        expect(find.text(l10n.aiLimit(formatUsd(5, language))), findsOneWidget);
+        expect(
+            find.text(l10n.aiUsed(formatUsd(0.75, language))), findsOneWidget);
+        await tester.ensureVisible(find.byKey(const ValueKey('aiSlot-vision')));
+        expect(find.text('Google: Gemini 3.1 Flash Lite'), findsOneWidget);
+        expect(find.text(l10n.aiModelDefault), findsOneWidget);
+        final price = estimateCost(typicalVisionRequest, _models.first).maxUsd;
+        expect(find.text(l10n.aiPricePerPicture(formatUsd(price, language))),
+            findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('key no longer valid: reconnect ($name)', (tester) async {
+        await pump(tester, const AiKeyRejected(), size: size, locale: locale);
+        expect(find.text(l10n.aiKeyRejected), findsOneWidget);
+        expect(find.text(l10n.aiReconnect), findsOneWidget);
+        final connect = find.byKey(const ValueKey('aiConnect'));
+        await tester.ensureVisible(connect);
+        await tester.pump();
+        await tester.tap(connect);
+        await settle(tester);
+        expect(calls, ['login']);
+        expect(find.text(l10n.aiWaiting), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('connected but unchecked (offline)', (tester) async {
+    await pump(tester, const AiConnected(null), offline: true);
+    expect(
+        find.text('The key couldn\'t be checked right now.'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('aiSlot-vision')));
+    // The stored choice stays, shown by its id, with the offline note.
+    expect(find.text('google/gemini-3.1-flash-lite'), findsOneWidget);
+    expect(
+        find.text(
+            'The model list can\'t be loaded right now. The current choice stays.'),
+        findsOneWidget);
+  });
+
+  testWidgets('pasting a key checks it and shows the connection',
+      (tester) async {
+    await pump(tester, const AiDisconnected());
+    await tester.tap(find.byKey(const ValueKey('aiPasteKey')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const ValueKey('aiPasteKeyField')), 'sk-or-v1-test');
+    await tester.tap(find.byKey(const ValueKey('aiPasteKeyConfirm')));
+    await tester.pumpAndSettle();
+    expect(calls, ['paste sk-or-v1-test']);
+    expect(find.text('Connected'), findsOneWidget);
+  });
+
+  testWidgets('a rejected key shows why', (tester) async {
+    await pump(tester, const AiDisconnected(), failure: const AiInvalidKey());
+    await tester.tap(find.byKey(const ValueKey('aiPasteKey')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const ValueKey('aiPasteKeyField')), 'sk-bad');
+    await tester.tap(find.byKey(const ValueKey('aiPasteKeyConfirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('OpenRouter doesn\'t accept this key.'), findsOneWidget);
+    expect(find.text('Not connected'), findsOneWidget);
+  });
+
+  testWidgets('a failed login shows why', (tester) async {
+    await pump(tester, const AiDisconnected(),
+        failure: const LoginFailure(LoginError.timedOut));
+    await tester.tap(find.byKey(const ValueKey('aiConnect')));
+    await tester.pumpAndSettle();
+    expect(find.text('No answer from OpenRouter in time. Try again.'),
+        findsOneWidget);
+  });
+
+  testWidgets('disconnect asks first, then deletes the key', (tester) async {
+    await pump(tester, const AiConnected(_info));
+    final disconnect = find.byKey(const ValueKey('aiDisconnect'));
+    await tester.ensureVisible(disconnect);
+    await tester.tap(disconnect);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('openrouter.ai/settings/keys'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('aiDisconnectConfirm')));
+    await tester.pumpAndSettle();
+    expect(calls, ['disconnect']);
+    expect(find.text('Not connected'), findsOneWidget);
+  });
+
+  for (final (size, label) in const [
+    (Size(390, 844), 'phone portrait'),
+    (Size(1366, 1024), 'tablet landscape'),
+  ]) {
+    testWidgets(
+        'the model picker lists vision models, searches and chooses '
+        '($label)', (tester) async {
+      await pump(tester, const AiConnected(_info), size: size);
+      final choose = find.byKey(const ValueKey('aiChooseModel-vision'));
+      await tester.ensureVisible(choose);
+      await tester.tap(choose);
+      await tester.pumpAndSettle();
+      // Only models that take images and answer in a schema, cheapest first.
+      expect(
+          find.byKey(const ValueKey('aiModel-amazon/ergo-1.0')), findsNothing);
+      final qwen =
+          find.byKey(const ValueKey('aiModel-qwen/qwen3-vl-8b-instruct'));
+      final gemini =
+          find.byKey(const ValueKey('aiModel-google/gemini-3.1-flash-lite'));
+      expect(
+          tester.getTopLeft(qwen).dy, lessThan(tester.getTopLeft(gemini).dy));
+      expect(tester.getSize(qwen).height, greaterThanOrEqualTo(72));
+      expect(find.descendant(of: gemini, matching: find.text('Default')),
+          findsOneWidget);
+
+      await tester.enterText(
+          find.byKey(const ValueKey('aiModelSearch')), 'zzz');
+      await tester.pumpAndSettle();
+      expect(find.text('No model matches.'), findsOneWidget);
+      await tester.enterText(
+          find.byKey(const ValueKey('aiModelSearch')), 'qwen');
+      await tester.pumpAndSettle();
+      expect(gemini, findsNothing);
+      await tester.tap(qwen);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Qwen: Qwen3 VL 8B Instruct'), findsOneWidget);
+      expect(
+          (await SharedPreferences.getInstance())
+              .getString('ai_access.model.vision'),
+          'qwen/qwen3-vl-8b-instruct');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('the model picker offline keeps the choice and says so',
+      (tester) async {
+    await pump(tester, const AiConnected(_info), offline: true);
+    final choose = find.byKey(const ValueKey('aiChooseModel-vision'));
+    await tester.ensureVisible(choose);
+    await tester.tap(choose);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('aiModelsOffline')), findsOneWidget);
+  });
+
+  test('amounts in USD get more digits when small', () {
+    expect(formatUsd(5, 'en'), 'USD5.00');
+    expect(formatUsd(0.0019, 'en'), 'USD0.0019');
+    expect(formatUsd(0, 'en'), 'USD0.00');
+    expect(formatUsd(0.75, 'de'), '0,75\u00a0USD');
+  });
+}

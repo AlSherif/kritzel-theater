@@ -68,6 +68,12 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       await hold.up();
+      // The settings hub, then the theater settings.
+      await waitFor('settings hub',
+          () => shows(find.byKey(const ValueKey('settingsTheater'))),
+          limit: const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('settingsTheater')));
       await waitFor('theater settings',
           () => shows(find.byKey(const ValueKey('voiceSettingsList'))),
           limit: const Duration(seconds: 30));
@@ -89,6 +95,12 @@ void main() {
     }
 
     Future<void> backToStart() async {
+      // Theater settings → settings hub → start screen.
+      await tester.pageBack();
+      await waitFor('settings hub',
+          () => !shows(find.byKey(const ValueKey('voiceSettingsList'))),
+          limit: const Duration(seconds: 10));
+      await tester.pumpAndSettle();
       await tester.pageBack();
       await waitFor('start screen', () => shows(start),
           limit: const Duration(seconds: 10));

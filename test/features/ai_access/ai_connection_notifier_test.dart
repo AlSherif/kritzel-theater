@@ -1,0 +1,146 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/ai_access/data/in_app_browser.dart';
+import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
+import 'package:kritzel_theater/features/ai_access/domain/ai_connection.dart';
+import 'package:kritzel_theater/features/ai_access/presentation/ai_providers.dart';
+
+import 'support.dart';
+
+/// A browser that "signs in" by calling the callback like OpenRouter's redirect would.
+class _CallbackBrowser extends InAppBrowser {
+  _CallbackBrowser({this.redirect = true});
+
+  final bool redirect;
+  Uri? opened;
+  var closed = 0;
+
+  @override
+  Future<bool> open(Uri url) async {
+    opened = url;
+    if (redirect) {
+      unawaited(Future(() async {
+        final callback = Uri.parse(url.queryParameters['callback_url']!)
+            .replace(queryParameters: {
+          'code': 'login-code',
+          'state': url.queryParameters['state']!,
+        });
+        final client = HttpClient();
+        try {
+          await (await (await client.getUrl(callback)).close()).drain<void>();
+        } finally {
+          client.close(force: true);
+        }
+      }));
+    }
+    return true;
+  }
+
+  @override
+  Future<void> close() async => closed++;
+}
+
+/// The settings' connection state with the real service, a fake OpenRouter and a fake browser.
+void main() {
+  late List<http.Request> sent;
+  late MemoryKeyStore keys;
+
+  ProviderContainer container(
+      {required InAppBrowser browser, int keyStatus = 200}) {
+    sent = [];
+    keys = MemoryKeyStore();
+    final client = OpenRouterClient(http: MockClient((request) async {
+      sent.add(request);
+      return switch (request.url.path) {
+        '/api/v1/auth/keys' => http.Response(fixture('auth_keys.json'), 200),
+        '/api/v1/key' => keyStatus == 200
+            ? http.Response(fixture('key.json'), 200)
+            : http.Response(fixture('error_401.json'), keyStatus),
+        _ => http.Response('{}', 404),
+      };
+    }));
+    final container = ProviderContainer(overrides: [
+      openRouterClientProvider.overrideWithValue(client),
+      keyStoreProvider.overrideWithValue(keys),
+      inAppBrowserProvider.overrideWithValue(browser),
+    ]);
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  test('a login exchanges the code, checks the key and stores it', () async {
+    final browser = _CallbackBrowser();
+    final ref = container(browser: browser);
+    expect(await ref.read(aiConnectionProvider.future), isA<AiDisconnected>());
+    final notifier = ref.read(aiConnectionProvider.notifier);
+    final running = notifier.connectByLogin((ok) => ok ? 'ok' : 'failed');
+    expect(ref.read(aiConnectionProvider).value, isA<AiWaitingForLogin>());
+    expect(await running, isNull);
+
+    final state = ref.read(aiConnectionProvider).value;
+    expect(state, isA<AiConnected>());
+    expect((state! as AiConnected).info!.label, 'Kritzel-Theater');
+    expect(keys.key, 'sk-or-v1-placeholder-from-exchange');
+    expect(sent.map((request) => request.url.path),
+        ['/api/v1/auth/keys', '/api/v1/key']);
+    final exchange = jsonDecode(sent.first.body) as Map<String, Object?>;
+    expect(exchange['code'], 'login-code');
+    expect(browser.closed, greaterThanOrEqualTo(1));
+    expect(browser.opened!.queryParameters['limit'], '5');
+  });
+
+  test('cancel goes back to the state before and reports it', () async {
+    final ref = container(browser: _CallbackBrowser(redirect: false));
+    await ref.read(aiConnectionProvider.future);
+    final notifier = ref.read(aiConnectionProvider.notifier);
+    final running = notifier.connectByLogin((_) => '');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    notifier.cancelLogin();
+    expect(
+        await running,
+        isA<LoginFailure>().having(
+            (failure) => failure.reason, 'reason', LoginError.cancelled));
+    expect(ref.read(aiConnectionProvider).value, isA<AiDisconnected>());
+    expect(keys.key, isNull);
+    expect(sent, isEmpty);
+  });
+
+  test('paste and disconnect; a rejected key stores nothing', () async {
+    final ref = container(browser: _CallbackBrowser(redirect: false));
+    await ref.read(aiConnectionProvider.future);
+    final notifier = ref.read(aiConnectionProvider.notifier);
+    expect(await notifier.pasteKey(' sk-or-v1-pasted '), isNull);
+    expect(keys.key, 'sk-or-v1-pasted');
+    expect(ref.read(aiConnectionProvider).value, isA<AiConnected>());
+    await notifier.disconnect();
+    expect(keys.key, isNull);
+    expect(ref.read(aiConnectionProvider).value, isA<AiDisconnected>());
+
+    final rejecting =
+        container(browser: _CallbackBrowser(redirect: false), keyStatus: 401);
+    await rejecting.read(aiConnectionProvider.future);
+    expect(
+        await rejecting.read(aiConnectionProvider.notifier).pasteKey('sk-bad'),
+        isA<AiInvalidKey>());
+    expect(keys.key, isNull);
+    expect(rejecting.read(aiConnectionProvider).value, isA<AiDisconnected>());
+  });
+
+  test('the gateway from the providers refuses every request (no consent yet)',
+      () async {
+    final ref = container(browser: _CallbackBrowser(redirect: false));
+    keys.key = 'sk-stored';
+    await expectLater(ref.read(aiGatewayProvider).complete(visionRequest()),
+        throwsA(isA<AiNoConsent>()));
+    expect(sent, isEmpty);
+  });
+}

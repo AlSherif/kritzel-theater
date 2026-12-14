@@ -4,7 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 /// The in-app browser for the OpenRouter login: SFSafariViewController on iOS, Custom Tabs on
 /// Android (ADR-0016 item 3).
-final class InAppBrowser {
+class InAppBrowser {
   const InAppBrowser();
 
   /// Opens [url]; false when no browser could show it.

@@ -1,0 +1,561 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/ai_connection.dart';
+import '../domain/ai_failure.dart';
+import '../domain/ai_model.dart';
+import '../domain/ai_request.dart';
+import 'ai_providers.dart';
+
+/// The OpenRouter models offered for any slot (tests override it).
+final aiModelsProvider = FutureProvider.autoDispose<List<AiModelInfo>>(
+    (ref) => ref.watch(openRouterClientProvider).models());
+
+/// The model of a slot: the one in use and the default.
+typedef SlotModel = ({String model, String defaultModel});
+
+/// The model in use per slot (the parent's choice or the default).
+final aiSlotModelProvider = FutureProvider.autoDispose
+    .family<SlotModel, AiModelSlot>((ref, slot) async {
+  final settings = ref.watch(modelSettingsProvider);
+  final defaultModel = await settings.defaultFor(slot);
+  return (
+    model: await settings.chosenFor(slot) ?? defaultModel,
+    defaultModel: defaultModel,
+  );
+});
+
+/// The grown-ups' AI settings ("AI (OpenRouter)", behind the parent gate of the settings hub;
+/// ADR-0016): connect by signing in on OpenRouter or by pasting a key, see the key's label,
+/// limit and usage, choose the model per slot with its price, disconnect.
+class AiSettingsScreen extends ConsumerWidget {
+  const AiSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final connection = ref.watch(aiConnectionProvider);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.settingsAi)),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          key: const ValueKey('aiSettingsList'),
+          padding: const EdgeInsets.all(16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(l10n.aiIntro,
+                      style: Theme.of(context).textTheme.bodyLarge),
+                  const SizedBox(height: 24),
+                  switch (connection) {
+                    AsyncData(:final value) => _ConnectionCard(value),
+                    AsyncError() => const _ConnectionCard(AiDisconnected()),
+                    _ => const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                  },
+                  if (connection.value is AiConnected) ...[
+                    const SizedBox(height: 32),
+                    Text(l10n.aiModels,
+                        style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 8),
+                    for (final slot in AiModelSlot.values) _SlotTile(slot),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The size of the screen's buttons: big enough for a quick tap.
+final _bigButton = FilledButton.styleFrom(
+  minimumSize: const Size(240, 64),
+  padding: const EdgeInsets.symmetric(horizontal: 24),
+);
+
+final _bigOutlined = OutlinedButton.styleFrom(
+  minimumSize: const Size(240, 64),
+  padding: const EdgeInsets.symmetric(horizontal: 24),
+);
+
+class _ConnectionCard extends ConsumerWidget {
+  const _ConnectionCard(this.state);
+
+  final AiConnectionState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final notifier = ref.read(aiConnectionProvider.notifier);
+    final language = Localizations.localeOf(context).toLanguageTag();
+
+    Widget connectButtons({required bool again}) => Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            FilledButton.icon(
+              key: const ValueKey('aiConnect'),
+              style: _bigButton,
+              onPressed: () => _connectByLogin(context, ref),
+              icon: const Icon(Icons.login),
+              label: Text(again ? l10n.aiReconnect : l10n.aiConnect),
+            ),
+            OutlinedButton.icon(
+              key: const ValueKey('aiPasteKey'),
+              style: _bigOutlined,
+              onPressed: () => _pasteKey(context, ref),
+              icon: const Icon(Icons.key),
+              label: Text(l10n.aiPasteKey),
+            ),
+          ],
+        );
+
+    final disconnect = OutlinedButton.icon(
+      key: const ValueKey('aiDisconnect'),
+      style: _bigOutlined,
+      onPressed: () => _disconnect(context, ref),
+      icon: const Icon(Icons.link_off),
+      label: Text(l10n.aiDisconnect),
+    );
+
+    final (IconData icon, String title, List<Widget> body) = switch (state) {
+      AiDisconnected() => (
+          Icons.cloud_off,
+          l10n.aiNotConnected,
+          [
+            Text(l10n.aiConnectHint),
+            const SizedBox(height: 16),
+            connectButtons(again: false),
+          ],
+        ),
+      AiWaitingForLogin() => (
+          Icons.hourglass_top,
+          l10n.aiWaiting,
+          [
+            Text(l10n.aiWaitingHint),
+            const SizedBox(height: 16),
+            const LinearProgressIndicator(),
+            const SizedBox(height: 16),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton(
+                key: const ValueKey('aiCancelLogin'),
+                style: _bigOutlined,
+                onPressed: notifier.cancelLogin,
+                child: Text(l10n.cancel),
+              ),
+            ),
+          ],
+        ),
+      AiConnected(:final info) => (
+          Icons.cloud_done,
+          l10n.aiConnected,
+          [
+            if (info == null)
+              Text(l10n.aiUnchecked)
+            else ...[
+              if (info.label case final label?)
+                Text(l10n.aiKeyLabel(label), style: textTheme.titleMedium),
+              Text(info.limitUsd == null
+                  ? l10n.aiNoLimit
+                  : l10n.aiLimit(formatUsd(info.limitUsd!, language))),
+              Text(l10n.aiUsed(formatUsd(info.usageUsd, language))),
+            ],
+            const SizedBox(height: 16),
+            Align(
+                alignment: AlignmentDirectional.centerStart, child: disconnect),
+          ],
+        ),
+      AiKeyRejected() => (
+          Icons.key_off,
+          l10n.aiKeyRejected,
+          [
+            connectButtons(again: true),
+            const SizedBox(height: 12),
+            Align(
+                alignment: AlignmentDirectional.centerStart, child: disconnect),
+          ],
+        ),
+    };
+
+    return Card(
+      key: ValueKey('aiConnection-${state.runtimeType}'),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [
+              Icon(icon, size: 36),
+              const SizedBox(width: 12),
+              Expanded(child: Text(title, style: textTheme.headlineSmall)),
+            ]),
+            const SizedBox(height: 12),
+            ...body,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// [amount] in USD for [language]: two decimals, more for small amounts (prices per picture).
+String formatUsd(double amount, String language) {
+  final digits = amount <= 0
+      ? 2
+      : (1 - (math.log(amount) / math.ln10).floor()).clamp(2, 6);
+  return NumberFormat.currency(
+          locale: language, name: 'USD', symbol: 'USD', decimalDigits: digits)
+      .format(amount);
+}
+
+/// The page the browser shows after the login, in the app's language.
+String _callbackPage(AppLocalizations l10n, String language, bool success) {
+  const escape = HtmlEscape();
+  final text =
+      escape.convert(success ? l10n.aiCallbackSuccess : l10n.aiCallbackFailed);
+  final title = escape.convert(l10n.appTitle);
+  return '<!DOCTYPE html><html lang="${escape.convert(language)}"><head>'
+      '<meta charset="utf-8">'
+      '<meta name="viewport" content="width=device-width, initial-scale=1">'
+      '<title>$title</title>'
+      '<style>body{font-family:system-ui,sans-serif;font-size:1.4rem;'
+      'text-align:center;padding:3rem 1.5rem}</style>'
+      '</head><body><h1>$title</h1><p>$text</p></body></html>';
+}
+
+/// The message for a failed connect, paste or login.
+String failureMessage(AppLocalizations l10n, Object failure) =>
+    switch (failure) {
+      AiInvalidKey() || AiNotConnected() => l10n.aiErrorInvalidKey,
+      AiNoCredit() => l10n.aiErrorNoCredit,
+      AiRateLimited() => l10n.aiErrorRateLimited,
+      AiOffline() => l10n.aiErrorOffline,
+      AiProviderUnavailable() => l10n.aiErrorProvider,
+      LoginFailure(reason: LoginError.cancelled) => l10n.aiLoginCancelled,
+      LoginFailure(reason: LoginError.timedOut) => l10n.aiLoginTimedOut,
+      LoginFailure(reason: LoginError.denied) => l10n.aiLoginDenied,
+      LoginFailure(reason: LoginError.noBrowser) => l10n.aiNoBrowser,
+      LoginFailure() => l10n.aiLoginFailed,
+      _ => l10n.aiErrorOther,
+    };
+
+void _show(BuildContext context, String message) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
+}
+
+Future<void> _connectByLogin(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final language = Localizations.localeOf(context).languageCode;
+  final failure = await ref
+      .read(aiConnectionProvider.notifier)
+      .connectByLogin((success) => _callbackPage(l10n, language, success));
+  if (failure != null && context.mounted) {
+    _show(context, failureMessage(l10n, failure));
+  }
+}
+
+Future<void> _pasteKey(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final failure = await showDialog<Object?>(
+    context: context,
+    builder: (_) => const _PasteKeyDialog(),
+  );
+  if (failure != null && context.mounted) {
+    _show(context, failureMessage(l10n, failure));
+  }
+}
+
+Future<void> _disconnect(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(l10n.aiDisconnectQuestion),
+      content: Text(l10n.aiDisconnectHint),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const ValueKey('aiDisconnectConfirm'),
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(l10n.aiDisconnect),
+        ),
+      ],
+    ),
+  );
+  if (confirmed == true) {
+    await ref.read(aiConnectionProvider.notifier).disconnect();
+  }
+}
+
+/// Asks for a key, checks and stores it; pops with the failure, or null.
+class _PasteKeyDialog extends ConsumerStatefulWidget {
+  const _PasteKeyDialog();
+
+  @override
+  ConsumerState<_PasteKeyDialog> createState() => _PasteKeyDialogState();
+}
+
+class _PasteKeyDialogState extends ConsumerState<_PasteKeyDialog> {
+  final _field = TextEditingController();
+  var _checking = false;
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_checking || _field.text.trim().isEmpty) return;
+    setState(() => _checking = true);
+    final failure =
+        await ref.read(aiConnectionProvider.notifier).pasteKey(_field.text);
+    if (mounted) Navigator.of(context).pop(failure);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.aiPasteKeyTitle),
+      content: _checking
+          ? Row(children: [
+              const CircularProgressIndicator(),
+              const SizedBox(width: 16),
+              Expanded(child: Text(l10n.aiChecking)),
+            ])
+          : TextField(
+              key: const ValueKey('aiPasteKeyField'),
+              controller: _field,
+              autofocus: true,
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: InputDecoration(hintText: l10n.aiPasteKeyHint),
+              onSubmitted: (_) => _submit(),
+            ),
+      actions: [
+        TextButton(
+          onPressed: _checking ? null : () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const ValueKey('aiPasteKeyConfirm'),
+          onPressed: _checking ? null : _submit,
+          child: Text(l10n.aiPasteKeyConfirm),
+        ),
+      ],
+    );
+  }
+}
+
+/// The price of a typical picture request with [model], when its prices are known.
+String _pricePerPicture(
+        AppLocalizations l10n, AiModelInfo model, String language) =>
+    l10n.aiPricePerPicture(
+        formatUsd(estimateCost(typicalVisionRequest, model).maxUsd, language));
+
+String _slotTitle(AppLocalizations l10n, AiModelSlot slot) => switch (slot) {
+      AiModelSlot.vision => l10n.aiSlotVision,
+    };
+
+String _slotHint(AppLocalizations l10n, AiModelSlot slot) => switch (slot) {
+      AiModelSlot.vision => l10n.aiSlotVisionHint,
+    };
+
+/// One slot: its model, the default mark, the price per picture, and "Choose a model".
+class _SlotTile extends ConsumerWidget {
+  const _SlotTile(this.slot);
+
+  final AiModelSlot slot;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final language = Localizations.localeOf(context).toLanguageTag();
+    final textTheme = Theme.of(context).textTheme;
+    final current = ref.watch(aiSlotModelProvider(slot)).value;
+    final models = ref.watch(aiModelsProvider);
+    final info = switch ((current, models.value)) {
+      (final current?, final list?) =>
+        list.where((model) => model.id == current.model).firstOrNull,
+      _ => null,
+    };
+    return Card(
+      key: ValueKey('aiSlot-${slot.name}'),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(_slotTitle(l10n, slot), style: textTheme.titleLarge),
+            Text(_slotHint(l10n, slot)),
+            const SizedBox(height: 12),
+            if (current == null)
+              const LinearProgressIndicator()
+            else ...[
+              Wrap(
+                spacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(info?.name ?? current.model,
+                      key: ValueKey('aiSlotModel-${slot.name}'),
+                      style: textTheme.titleMedium),
+                  if (current.model == current.defaultModel)
+                    Chip(label: Text(l10n.aiModelDefault)),
+                ],
+              ),
+              if (info != null)
+                Text(_pricePerPicture(l10n, info, language))
+              else if (models.hasError)
+                Text(l10n.aiModelsOffline),
+            ],
+            const SizedBox(height: 12),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                key: ValueKey('aiChooseModel-${slot.name}'),
+                style: _bigOutlined,
+                onPressed: current == null
+                    ? null
+                    : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => _ModelPicker(slot))),
+                icon: const Icon(Icons.tune),
+                label: Text(l10n.aiChooseModel),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// OpenRouter's models that fit [slot], cheapest first, searchable; the default is marked.
+class _ModelPicker extends ConsumerStatefulWidget {
+  const _ModelPicker(this.slot);
+
+  final AiModelSlot slot;
+
+  @override
+  ConsumerState<_ModelPicker> createState() => _ModelPickerState();
+}
+
+class _ModelPickerState extends ConsumerState<_ModelPicker> {
+  var _query = '';
+
+  Future<void> _choose(String model) async {
+    final navigator = Navigator.of(context);
+    await ref.read(modelSettingsProvider).choose(widget.slot, model);
+    ref.invalidate(aiSlotModelProvider(widget.slot));
+    navigator.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final language = Localizations.localeOf(context).toLanguageTag();
+    final current = ref.watch(aiSlotModelProvider(widget.slot)).value;
+    final models = ref.watch(aiModelsProvider);
+    final query = _query.trim().toLowerCase();
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.aiChooseModel)),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: TextField(
+                    key: const ValueKey('aiModelSearch'),
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search),
+                      hintText: l10n.aiSearchModels,
+                      border: const OutlineInputBorder(),
+                    ),
+                    onChanged: (value) => setState(() => _query = value),
+                  ),
+                ),
+                Expanded(
+                  child: switch (models) {
+                    AsyncData(value: final list) => () {
+                        final fitting = [
+                          for (final model in list)
+                            if (model.fits(widget.slot) &&
+                                (query.isEmpty ||
+                                    model.id.toLowerCase().contains(query) ||
+                                    model.name.toLowerCase().contains(query)))
+                              model,
+                        ]..sort((a, b) => estimateCost(typicalVisionRequest, a)
+                            .maxUsd
+                            .compareTo(
+                                estimateCost(typicalVisionRequest, b).maxUsd));
+                        if (fitting.isEmpty) {
+                          return Center(child: Text(l10n.aiNoModels));
+                        }
+                        return ListView.builder(
+                          key: const ValueKey('aiModelList'),
+                          itemCount: fitting.length,
+                          itemBuilder: (context, index) {
+                            final model = fitting[index];
+                            final chosen = model.id == current?.model;
+                            return ListTile(
+                              key: ValueKey('aiModel-${model.id}'),
+                              minTileHeight: 72,
+                              selected: chosen,
+                              leading: Icon(chosen
+                                  ? Icons.radio_button_checked
+                                  : Icons.radio_button_unchecked),
+                              title: Text(model.name),
+                              subtitle: Text(
+                                  '${model.id}\n${_pricePerPicture(l10n, model, language)}'),
+                              isThreeLine: true,
+                              trailing: model.id == current?.defaultModel
+                                  ? Chip(label: Text(l10n.aiModelDefault))
+                                  : null,
+                              onTap: () => _choose(model.id),
+                            );
+                          },
+                        );
+                      }(),
+                    AsyncError() => Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(l10n.aiModelsOffline,
+                            key: const ValueKey('aiModelsOffline')),
+                      ),
+                    _ => const Center(child: CircularProgressIndicator()),
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
