@@ -101,7 +101,7 @@ expected, and the follow-up in `TASKS.md`.
   - What happened: the app calls a stage set "Kulisse" and one screen of it "Bühnenbild" ("Bühnenbild hinzufügen", "2 Bühnenbilder", "1 Bühnenbild lang"). In everyday German both words mean the stage set, so a family can't tell what "Bühnenbild hinzufügen" adds.
   - English ("stage set" / "screen") is clear.
   - Expected: a German word for a screen that doesn't compete with the stage set.
-  - Follow-up: wording decision by the owner.
+  - Follow-up: the owner decided on "Szene" / "scene" (2026-12-14); renaming task in `TASKS.md`, M2.6.
 - **U4 · Figure chooser hides the drawing** (flow 6 "stage set from an image"; iPhone, de). This is a bug.
   - What happened: each part's number badge fills the whole part as an opaque coloured block, so the family can't see which part is which. In `drawing_figure_chooser.dart` (about line 193), a `Container` with `alignment` inside an `Align` expands to the loose constraints.
   - Also:
