@@ -109,11 +109,13 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 - **Everything is tested, the UI included, on Android and iOS (owner, 2026-12-08).** Domain and data code with unit
   tests; every widget with widget tests at phone and tablet sizes (portrait + landscape); every user-facing flow with an
   integration test in `integration_test/` that runs in GitHub Actions on an iOS simulator and an Android emulator, each
-  as phone and tablet. To spare the scarce macOS runners (owner, 2026-12-08), a pull request runs Android phone and
-  tablet; the iOS tests (phone and tablet) and the iOS simulator build run on a pull request only for native changes
-  (`ios/`, `pubspec.*`, workflows, CI scripts; owner, 2026-12-09) and otherwise every night on `main`, where a failure opens an issue that
-  the next session fixes first. A change is done only when its pull request's checks pass in CI; a check that can't run
-  is reported as pending, never as passed.
+  as phone and tablet. To spare the scarce macOS runners, a pull request runs Android phone and tablet only; the iOS
+  tests (phone and tablet) and the iOS simulator build run on GitHub only every night on `main` (owner, 2026-12-14),
+  where a failure opens an issue that the next session fixes first. On-demand iOS checks run locally: a change that
+  needs one (native changes: `ios/`, `pubspec.*`, plugins; or an iOS-specific bug) runs the integration tests on an
+  iPhone and an iPad simulator on the owner's machine (the full suite for `ios/`, `pubspec.*` or plugin changes,
+  otherwise the affected test files) and reports the results in its pull request. A change is done only when its pull request's checks pass in
+  CI; a check that can't run is reported as pending, never as passed.
 - Big, playful touch targets (parent and kid use it together). Parent gate only on settings, OpenRouter, costs, sharing, deleting.
 - UI in **German + English** from day one (i18n, no hard-coded user-facing strings). Code, comments and docs in English.
 
@@ -163,10 +165,18 @@ platform jobs as required status checks. Actions are pinned by commit SHA (as in
 settings or rulesets (e.g. required checks) is the owner's step; paid (larger) runners need the owner's go-ahead.
 The job `platform` sums the platform jobs up as the one required check (with `checks` from `ci.yml`); a pull request
 that changes only docs (`docs/`, root `*.md`, issue/PR templates, `cla/`, `LICENSE`) skips the device and build jobs
-and still passes it. Code pull requests and pushes to `main` run no iOS jobs (owner, 2026-12-09); native changes, the
-nightly run (03:00 Berlin) and `workflow_dispatch` run the full matrix; a failed nightly run opens or updates the issue
-"Nightly platform run failed". `cache-cleanup.yml` deletes a pull request's caches when it closes (10 GB budget).
-Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulator>`.
+and still passes it. Pull requests (native changes included), pushes to `main` and `workflow_dispatch` run Android only
+(owner, 2026-12-14); only the nightly run (03:00 Berlin) runs the full matrix with iOS; a failed nightly run opens or
+updates the issue "Nightly platform run failed" and can be rerun with `gh run rerun` (it keeps the schedule event).
+When a change needs an iOS check, run the integration tests locally on an iPhone and an iPad simulator (see
+"Targets") and list the results in the pull request. `cache-cleanup.yml` deletes a pull request's caches when it closes (10 GB budget).
+All device jobs use `.github/scripts/run_integration_tests.sh` (self-test `test_run_integration_tests.sh`, run in
+`checks`): the iOS tablet suite runs in two shards (`ios-test (tablet 1/2)`, `(tablet 2/2)`); a `flutter drive` that
+doesn't exit after its result was reported counts with that result, and one without a result is retried once after a
+device reset (iOS: simulator reboot; Android: adb and app restart); per-file times are in the job summaries.
+Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulator>`, or one file the way CI runs it:
+`flutter drive --driver=test_driver/integration_test.dart --target=integration_test/<file> -d <udid>`
+(`python3 .github/scripts/pick_simulator.py phone|tablet` prints the simulator CI picks).
 
 ## Project specifics
 <!-- arch:project-specifics: maintained by isaqb-software-architect. Keep each entry to one line. -->
