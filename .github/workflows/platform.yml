@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Platform tests (plan docs/plans/m1-script-player-1-platform-ci.md): integration tests on an iOS simulator and an Android emulator,
-# phone and tablet each, with screenshots as artifacts; plus an iOS simulator app and an Android debug APK.
+# phone and tablet each, with screenshots as artifacts; plus an iOS simulator app and an Android debug APK. The iOS
+# tablet suite runs as two parallel shards (ios-test (tablet 1/2) and (tablet 2/2), plan ci-hardening; owner,
+# 2026-12-14), so each has room for launch-hang retries.
 # The job `platform` (id platform-result) sums them up as the one required check. Which jobs run (job `changes`,
 # owner decision 2026-12-08, to spare the scarce macOS runners):
 # - pull request, docs only: nothing; `platform` still passes;
@@ -66,7 +68,7 @@ jobs:
           printf '%s\n' "$files" | .github/scripts/classify_changes.sh | tee -a "$GITHUB_OUTPUT"
 
   ios-test:
-    name: ios-test (${{ matrix.device }})
+    name: ios-test (${{ matrix.device }} ${{ matrix.shard }})
     needs: changes
     # Native changes, nightly and on demand only (see the header).
     if: needs.changes.outputs.code == 'true' && needs.changes.outputs.native == 'true'
@@ -74,8 +76,19 @@ jobs:
     timeout-minutes: 130
     strategy:
       fail-fast: false
+      # The tablet suite took about 50 min in one job and left no room for launch-hang retries, so it runs as two
+      # shards (every 2nd file of the sorted list, run_integration_tests.sh $SHARD); `slug` names the artifacts.
       matrix:
-        device: [phone, tablet]
+        include:
+          - device: phone
+            shard: 1/1
+            slug: phone
+          - device: tablet
+            shard: 1/2
+            slug: tablet-1of2
+          - device: tablet
+            shard: 2/2
+            slug: tablet-2of2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -104,7 +117,6 @@ jobs:
         run: |
           xcrun simctl boot "${{ steps.sim.outputs.udid }}"
           xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
-          .github/scripts/ios_settle.sh "${{ steps.sim.outputs.udid }}"
       # Builds once outside the bounded test attempts (CocoaPods, native Xcode build), so `flutter drive` only
       # rebuilds incrementally and an attempt's time goes to install, launch and the test.
       - name: Warm the iOS build
@@ -119,10 +131,12 @@ jobs:
           key: ${{ steps.native-cache.outputs.cache-primary-key }}
       # Hang guards (the iPad app intermittently starts paused and never publishes its VM Service URL, so no Dart
       # runs): a launch without a "VM Service URL" line within LAUNCH_TIMEOUT is killed and retried up to twice
-      # after a simulator reset; an attempt without any result after ATTEMPT_TIMEOUT is retried once. A failing
-      # test is never retried. An attempt (first or retry) only starts while it still fits into TIME_BUDGET (a few
-      # minutes under the step limit; a file that doesn't fit fails as skipped), so the summary is always written. Hangs and retries are listed in the job summary;
-      # verbose drive logs are an artifact. Normal run: about 3 to 5 min per test file.
+      # after a simulator reset; an attempt without any result after ATTEMPT_TIMEOUT is retried once; an attempt
+      # whose result was reported but whose drive doesn't exit within RESULT_GRACE (default 60 s) counts with that
+      # result. A failing test is never retried. An attempt (first or retry) only starts while it still fits into
+      # TIME_BUDGET (a few minutes under the step limit; a file that doesn't fit fails as skipped), so the summary is
+      # always written. Hangs, retries and per-file times are listed in the job summary; verbose drive logs are an
+      # artifact. Normal run: about 2 to 6 min per test file; a tablet shard about 25 min.
       - name: Integration tests
         id: tests
         timeout-minutes: 70
@@ -131,26 +145,27 @@ jobs:
           LAUNCH_TIMEOUT: 120
           TIME_BUDGET: 3900
           SIM_UDID: ${{ steps.sim.outputs.udid }}
-          DEVICE_RESET: 'xcrun simctl shutdown "$SIM_UDID" || true; xcrun simctl boot "$SIM_UDID" && xcrun simctl bootstatus "$SIM_UDID" -b && .github/scripts/ios_settle.sh "$SIM_UDID"'
-          LOG_DIR: build/drive-logs/ios-${{ matrix.device }}
+          DEVICE_RESET: 'xcrun simctl shutdown "$SIM_UDID" || true; xcrun simctl boot "$SIM_UDID" && xcrun simctl bootstatus "$SIM_UDID" -b'
+          SHARD: ${{ matrix.shard }}
+          LOG_DIR: build/drive-logs/ios-${{ matrix.slug }}
           # Launch-hang evidence (plan theater-hardening, T3): is the app process there and in what state, what
           # did it and the simulator log in the last 3 minutes.
           HANG_EVIDENCE: .github/scripts/ios_hang_evidence.sh "$SIM_UDID"
-        run: .github/scripts/run_integration_tests.sh "$SIM_UDID" build/screenshots/ios-${{ matrix.device }}
+        run: .github/scripts/run_integration_tests.sh "$SIM_UDID" build/screenshots/ios-${{ matrix.slug }}
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: screenshots-ios-${{ matrix.device }}
-          path: build/screenshots/ios-${{ matrix.device }}/
+          name: screenshots-ios-${{ matrix.slug }}
+          path: build/screenshots/ios-${{ matrix.slug }}/
           if-no-files-found: warn
           retention-days: 14
       - name: Upload drive logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: drive-logs-ios-${{ matrix.device }}
-          path: build/drive-logs/ios-${{ matrix.device }}/
+          name: drive-logs-ios-${{ matrix.slug }}
+          path: build/drive-logs/ios-${{ matrix.slug }}/
           if-no-files-found: warn
           retention-days: 14
       - name: Job summary
@@ -159,12 +174,12 @@ jobs:
           DEVICE: ${{ steps.sim.outputs.name }}
           RUNTIME: ${{ steps.sim.outputs.runtime }}
           OUTCOME: ${{ steps.tests.outcome }}
-          RESULTS: build/screenshots/ios-${{ matrix.device }}/results.txt
+          RESULTS: build/screenshots/ios-${{ matrix.slug }}/results.txt
         run: |
           {
-            echo "### iOS ${{ matrix.device }}: $OUTCOME"
+            echo "### iOS ${{ matrix.device }} ${{ matrix.shard }}: $OUTCOME"
             echo "- Simulator: $DEVICE ($RUNTIME)"
-            echo "- Screenshots: artifact \`screenshots-ios-${{ matrix.device }}\`; verbose drive logs: \`drive-logs-ios-${{ matrix.device }}\`"
+            echo "- Screenshots: artifact \`screenshots-ios-${{ matrix.slug }}\`; verbose drive logs: \`drive-logs-ios-${{ matrix.slug }}\`"
             echo
             if [ -f "$RESULTS" ]; then sed 's/^/    /' "$RESULTS"; fi
           } >> "$GITHUB_STEP_SUMMARY"
@@ -226,14 +241,26 @@ jobs:
           key: ${{ steps.native-cache.outputs.cache-primary-key }}
       # No AVD snapshot cache: the two AVD snapshots took 4 GB of the 10 GB cache budget and evicted the native
       # OpenCV caches, which save far more time (a cold iOS build takes ~36 min); the emulator boots cold instead.
-      # Same runner script as iOS: one bounded attempt (no device reset, so no retry), verbose log as artifact.
-      # Step limit: a normal run takes about 2 min per test file; one hung file (ATTEMPT_TIMEOUT) still leaves
-      # room for the others (3 files).
+      # Same runner script as iOS, verbose log as artifact. The emulator sometimes keeps `flutter drive` hanging
+      # (no exit, mostly after all tests passed; plan ci-hardening): a result already reported counts after
+      # RESULT_GRACE (default 60 s); an attempt without a result is retried once after DEVICE_RESET (restart the
+      # adb server, wait for the booted emulator, stop and uninstall the app; the emulator itself belongs to the
+      # emulator-runner action). A normal run takes 0.5 to 4.5 min per file (about 23 min in all); an attempt and
+      # a retry only start while they fit into TIME_BUDGET, a few minutes under the step limit.
       - name: Integration tests
         id: tests
         timeout-minutes: 70
         env:
-          ATTEMPT_TIMEOUT: 1500
+          ATTEMPT_TIMEOUT: 600
+          TIME_BUDGET: 3900
+          EMULATOR_SERIAL: emulator-5554 # the device the script line below names
+          DEVICE_RESET: >-
+            adb kill-server || true;
+            adb start-server &&
+            adb -s "$EMULATOR_SERIAL" wait-for-device &&
+            until [ "$(adb -s "$EMULATOR_SERIAL" shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done &&
+            { adb -s "$EMULATOR_SERIAL" shell am force-stop app.kritzeltheater.kritzel_theater || true; } &&
+            { adb -s "$EMULATOR_SERIAL" uninstall app.kritzeltheater.kritzel_theater || true; }
           LOG_DIR: build/drive-logs/android-${{ matrix.device }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
