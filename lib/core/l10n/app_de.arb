@@ -83,6 +83,7 @@
   "rolesViewTop": "Von oben",
   "rolesViewFront": "Von vorn",
   "rolesViewNone": "Ohne Richtung",
+  "rolesViewGuess": "Vorschlag der App: tipp an, was passt.",
   "rolesPointsTo": "Zeigt nach",
   "rolesDirection": "{direction, select, right{Rechts} upRight{Rechts oben} up{Oben} upLeft{Links oben} left{Links} downLeft{Links unten} down{Unten} downRight{Rechts unten} other{}}",
   "libraryNoImages": "Noch keine Bilder. Scanne eins!",
