@@ -12,6 +12,7 @@ import 'package:kritzel_theater/features/stories/presentation/stage_set_from_ima
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/whole_title.dart';
 import '../drawings/library_tab_harness.dart';
 
 void main() {
@@ -189,6 +190,16 @@ void main() {
           [for (final p in await platesOf(tester, h.room.id)) p.id], [third.id],
           reason: 'after saving the old plate is unused and deleted');
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final (size, label) in librarySizes) {
+    testWidgets('the title and the image count are shown whole ($label)',
+        (tester) async {
+      await h.fill(tester);
+      await run(tester, size, [h.sheet.id, h.room.id], locale: 'de');
+      expect(find.text('Bild 1 von 2'), findsOneWidget);
+      expectWholeTitle(tester, 'Kulisse aus einem Bild');
     });
   }
 

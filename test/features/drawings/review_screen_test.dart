@@ -22,6 +22,7 @@ import 'package:kritzel_theater/features/drawings/presentation/review_controller
 import 'package:kritzel_theater/features/drawings/presentation/review_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/whole_title.dart';
 import '../../support/masks.dart';
 
 /// A 1×1 transparent PNG (thumbnails).
@@ -882,6 +883,16 @@ void main() {
     expect(await tester.runAsync(() => library.figures(drawing: second.id)),
         hasLength(3));
   });
+
+  for (final (size, label) in _sizes) {
+    testWidgets('the step title fits on every screen, whole ($label)',
+        (tester) async {
+      final second = (await tester.runAsync(() => library.addDrawing(_jpeg)))!;
+      await pump(tester, FigureReviewScreen(drawings: [drawing, second]),
+          size: size, locale: const Locale('de'));
+      expectWholeTitle(tester, 'Figuren: Bild 1 von 2');
+    });
+  }
 
   testWidgets('a drawing without a file shows a message', (tester) async {
     await tester.runAsync(() async {

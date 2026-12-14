@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/widgets/roomy_title.dart';
 import '../../../core/widgets/leave_dialog.dart';
 import '../domain/drawing.dart';
 import 'drawings_providers.dart';
@@ -130,6 +131,7 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
             : widget.drawings.length > 1
                 ? l10n.reviewStep(_index + 1, widget.drawings.length)
                 : l10n.reviewTitle;
+        final bar = roomyTitle(context, Text(title));
         return PopScope<Object?>(
           // While saving, refining or finding figures, back waits: the work's end may close
           // the screen or change the figures.
@@ -141,7 +143,8 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
           },
           child: Scaffold(
             appBar: AppBar(
-              title: Text(title),
+              title: bar.title,
+              bottom: bar.bottom,
               actions: [
                 IconButton(
                   key: const ValueKey('reviewUndo'),
