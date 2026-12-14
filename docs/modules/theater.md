@@ -145,8 +145,9 @@ speaking role into `Caption.role` (null for the narrator); `TheaterGame.showCapt
 ends it (it fades out over 200 ms; the cue layer then rests at angle 0, scale 1, no offset). All cues run on the game
 clock in `FigureComponent.update`, independent of the step effects, so they compose with any gesture or move of a
 `together` group. Styles (`SpeakerCueStyle`, app setting `theater.cue`, default `glow`):
-- *glow:* the art's silhouette, slightly widened, blurred (radius 3 % of the art height) and tinted warm gold
-  `#FFC94D`, drawn behind the art inside the turn layer; alpha pulses 0.45 ↔ 0.8 at 1.2 Hz.
+- *glow:* the art's silhouette, widened, blurred and tinted warm gold `#FFC94D`, drawn twice behind the art inside
+  the turn layer: a soft halo reaching 7 % of the art height (`FigureComponent.glowReach`) and a tight rim at a third
+  of that; alpha pulses 0.7 ↔ 1.0 at 1.2 Hz (owner's phone check 2026-12-14: the 3 % halo was barely visible).
 - *wiggle:* the cue layer rocks ±3° about the foot point at 2.5 Hz.
 - *spotlight:* every other figure on stage dims to 70 % brightness over 250 ms (a colour matrix on its turn layer);
   a figure entering during the line is dimmed too.

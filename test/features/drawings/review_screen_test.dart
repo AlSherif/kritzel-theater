@@ -362,6 +362,25 @@ void main() {
           findsOneWidget);
     });
 
+    testWidgets(
+        'choosing "Tap figures" brings "Separate" into view; the row shows '
+        'it scrolls ($label)', (tester) async {
+      await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
+      // A plain tap where the row shows the tool (tapTool would scroll the row itself).
+      await tester.tap(find.byKey(const ValueKey('tool-tapFigures')));
+      await tester.pumpAndSettle();
+      final shown =
+          tester.getRect(find.byKey(const ValueKey('reviewSeparate')));
+      final screen = Offset.zero & size;
+      expect(screen.intersect(shown).width, closeTo(shown.width, 0.5),
+          reason: '"Separate" at $shown, screen $screen (usability review U2)');
+      expect(
+          find.descendant(
+              of: find.byType(Scrollbar),
+              matching: find.byKey(const ValueKey('reviewTools'))),
+          findsOneWidget);
+    });
+
     testWidgets('tap figures: numbered dots, then separate ($label)',
         (tester) async {
       await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);

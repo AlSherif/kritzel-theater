@@ -23,6 +23,18 @@ typedef TryStageSet = void Function(BuildContext context, StageSetId stageSet);
 final stageSetsViewProvider =
     NotifierProvider<LibraryViewNotifier, LibraryView>(LibraryViewNotifier.new);
 
+/// The image the Stage sets tab's by-image view starts at; gone with the library screen, which
+/// keeps it alive.
+final stageSetsFocusProvider =
+    NotifierProvider.autoDispose<LibraryFocusNotifier, DrawingId?>(
+        LibraryFocusNotifier.new);
+
+/// Opens the Stage sets tab's by-image view at [drawing] (the app switches the tab).
+void showStageSetsOf(WidgetRef ref, DrawingId drawing) {
+  ref.read(stageSetsViewProvider.notifier).choose(LibraryView.byDrawing);
+  ref.read(stageSetsFocusProvider.notifier).focus(drawing);
+}
+
 typedef _Contents = ({
   List<StageSet> stageSets,
   List<Drawing> drawings,
@@ -106,13 +118,14 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
   Widget build(BuildContext context) {
     super.build(context);
     final view = ref.watch(stageSetsViewProvider);
+    final focus = ref.watch(stageSetsFocusProvider);
     final contents = _contents;
     if (contents == null) {
       return _failed
           ? const SizedBox.shrink()
           : const Center(child: CircularProgressIndicator());
     }
-    return _body(context, view, contents);
+    return _body(context, view, focus, contents);
   }
 
   /// The drawing of [set]'s first screen's plate; null on paper (or a plate that is gone).
@@ -123,7 +136,8 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
         PaperScreenBase() => null,
       };
 
-  Widget _body(BuildContext context, LibraryView view, _Contents contents) {
+  Widget _body(BuildContext context, LibraryView view, DrawingId? focus,
+      _Contents contents) {
     final l10n = AppLocalizations.of(context);
     final byId = {for (final d in contents.drawings) d.id: d};
     Widget tile(StageSet set) => _StageSetTile(
@@ -159,6 +173,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
             ],
             contents.stageSets,
             (set) => _drawingOf(set, contents),
+            first: focus,
           );
           body = [
             for (final (:key, :items) in sections)
@@ -188,35 +203,43 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
           ];
       }
     }
-    return CustomScrollView(
-      key: const ValueKey('libraryStageSets'),
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-          sliver: SliverToBoxAdapter(
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                FilledButton.icon(
-                  key: const ValueKey('newStageSet'),
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 64)),
-                  onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                          builder: (_) => const StageSetEditorScreen())),
-                  icon: const Icon(Icons.add, size: 32),
-                  label: Text(l10n.stageSetNew),
+    final focusNothing = focus != null &&
+        view == LibraryView.byDrawing &&
+        !contents.stageSets.any((set) => _drawingOf(set, contents) == focus);
+    // A new focus starts at the top, where its image now is.
+    return KeyedSubtree(
+        key: ValueKey(focus),
+        child: CustomScrollView(
+          key: const ValueKey('libraryStageSets'),
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+              sliver: SliverToBoxAdapter(
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    FilledButton.icon(
+                      key: const ValueKey('newStageSet'),
+                      style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 64)),
+                      onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                              builder: (_) => const StageSetEditorScreen())),
+                      icon: const Icon(Icons.add, size: 32),
+                      label: Text(l10n.stageSetNew),
+                    ),
+                    LibraryViewChooser(
+                        tab: 'stageSets', provider: stageSetsViewProvider),
+                  ],
                 ),
-                LibraryViewChooser(
-                    tab: 'stageSets', provider: stageSetsViewProvider),
-              ],
+              ),
             ),
-          ),
-        ),
-        ...body,
-      ],
-    );
+            if (focusNothing) libraryFocusNothing(context),
+            ...body,
+          ],
+        ));
   }
 
   Future<void> _actions(

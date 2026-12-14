@@ -76,6 +76,17 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
 
   void _remember() => _remembered.choose(LibraryTab.values[_controller.index]);
 
+  /// "Existing figures" / "Existing stage sets" on an image: that tab, by image, at [drawing].
+  void _showFigures(BuildContext context, DrawingId drawing) {
+    showFiguresOf(ref, drawing);
+    _controller.animateTo(LibraryTab.figures.index);
+  }
+
+  void _showStageSets(BuildContext context, DrawingId drawing) {
+    showStageSetsOf(ref, drawing);
+    _controller.animateTo(LibraryTab.stageSets.index);
+  }
+
   @override
   void dispose() {
     _controller
@@ -87,6 +98,10 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // Keeps the tabs' focus alive while the library is open; a later visit starts afresh.
+    ref
+      ..watch(figuresFocusProvider)
+      ..watch(stageSetsFocusProvider);
     final tabs = [
       for (final tab in LibraryTab.values)
         switch (tab) {
@@ -128,7 +143,9 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
                   StageSetsTab(onTry: widget.onTryStageSet),
                 LibraryTab.images => ImagesTab(
                     onTryOnStage: widget.onTryOnStage,
-                    onMakeStageSet: widget.onMakeStageSet),
+                    onMakeStageSet: widget.onMakeStageSet,
+                    onShowFigures: _showFigures,
+                    onShowStageSets: _showStageSets),
                 LibraryTab.sounds => const _SoundsTab(),
               },
           ],

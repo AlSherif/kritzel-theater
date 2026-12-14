@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/widgets/leave_dialog.dart';
 import '../domain/drawing.dart';
 import 'drawings_providers.dart';
 import 'review_canvas.dart';
@@ -83,48 +84,20 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
   /// Back with unsaved changes: save and leave, discard and leave, or stay.
   Future<void> _confirmLeave() async {
     final l10n = AppLocalizations.of(context);
-    final choice = await showDialog<_Leave>(
-      context: context,
-      builder: (context) {
-        const size = Size(120, 56);
-        return AlertDialog(
-          key: const ValueKey('reviewLeaveDialog'),
-          title: Text(l10n.reviewLeaveTitle),
-          content: Text(l10n.reviewLeaveMessage),
-          actionsOverflowButtonSpacing: 8,
-          actions: [
-            TextButton(
-              key: const ValueKey('reviewLeaveCancel'),
-              onPressed: () => Navigator.of(context).pop(_Leave.cancel),
-              style: TextButton.styleFrom(minimumSize: size),
-              child: Text(l10n.cancel),
-            ),
-            OutlinedButton(
-              key: const ValueKey('reviewLeaveDiscard'),
-              onPressed: () => Navigator.of(context).pop(_Leave.discard),
-              style: OutlinedButton.styleFrom(minimumSize: size),
-              child: Text(l10n.reviewLeaveDiscard),
-            ),
-            FilledButton(
-              key: const ValueKey('reviewLeaveSave'),
-              onPressed: () => Navigator.of(context).pop(_Leave.save),
-              style: FilledButton.styleFrom(minimumSize: size),
-              child: Text(l10n.reviewLeaveSave),
-            ),
-          ],
-        );
-      },
-    );
+    final choice = await askToLeave(context,
+        title: l10n.reviewLeaveTitle,
+        message: l10n.reviewLeaveMessage,
+        keyPrefix: 'reviewLeave');
     if (!mounted) return;
     switch (choice) {
-      case _Leave.save:
+      case LeaveChoice.save:
         final controller = _controller;
         if (await controller.save() && mounted && controller == _controller) {
           Navigator.of(context).pop();
         }
-      case _Leave.discard:
+      case LeaveChoice.discard:
         Navigator.of(context).pop();
-      case _Leave.cancel || null:
+      case LeaveChoice.cancel:
         break;
     }
   }
@@ -349,8 +322,6 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
       );
 }
 
-enum _Leave { save, discard, cancel }
-
 /// Phones in portrait: the selected figure's name above the tools, with a button that opens
 /// its name and orientation in a sheet ([FigurePanel]). Keeps its height without a selection,
 /// so the canvas doesn't jump.
@@ -451,21 +422,58 @@ class _HintLine extends StatelessWidget {
       child: Text(text,
           key: const ValueKey('reviewHint'),
           textAlign: TextAlign.center,
-          maxLines: 2,
+          // The longest hint ("Tap figures", German) needs four lines on a phone.
+          maxLines: 4,
           overflow: TextOverflow.ellipsis),
     );
   }
 }
 
-/// The tools and actions as big icon buttons with labels, scrolling along [axis].
-class _ToolBar extends StatelessWidget {
+/// The tools and actions as big icon buttons with labels, scrolling along [axis]. The scroll bar
+/// always shows, and the buttons are sized so that a phone's row cuts the last visible one:
+/// both tell that more tools follow (usability review U2). Choosing a tool with its own
+/// controls ("Tap figures" → "Separate", a brush → its sizes) scrolls them into view.
+class _ToolBar extends StatefulWidget {
   const _ToolBar({required this.controller, required this.axis});
 
   final ReviewController controller;
   final Axis axis;
 
   @override
+  State<_ToolBar> createState() => _ToolBarState();
+}
+
+class _ToolBarState extends State<_ToolBar> {
+  final _scroll = ScrollController();
+
+  /// The last control that belongs to the active tool, scrolled into view when the tool changes.
+  final _toolEnd = GlobalKey();
+  ReviewTool? _shownTool;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _revealToolControls() {
+    final tool = widget.controller.tool;
+    if (tool == _shownTool) return;
+    _shownTool = tool;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _toolEnd.currentContext;
+      if (!mounted || context == null) return;
+      Scrollable.ensureVisible(context,
+          duration: const Duration(milliseconds: 250),
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
+    final axis = widget.axis;
+    _revealToolControls();
     final l10n = AppLocalizations.of(context);
     final tool = controller.tool;
     final session = controller.session;
@@ -492,12 +500,15 @@ class _ToolBar extends StatelessWidget {
       toolButton(
           ReviewTool.tapFigures, Icons.ads_click, l10n.reviewToolTapFigures),
       if (tool == ReviewTool.tapFigures)
-        _ToolButton(
-          key: const ValueKey('reviewSeparate'),
-          icon: Icons.call_split,
-          label: l10n.reviewSeparate,
-          onPressed:
-              controller.seeds.isNotEmpty ? controller.separateSeeds : null,
+        KeyedSubtree(
+          key: _toolEnd,
+          child: _ToolButton(
+            key: const ValueKey('reviewSeparate'),
+            icon: Icons.call_split,
+            label: l10n.reviewSeparate,
+            onPressed:
+                controller.seeds.isNotEmpty ? controller.separateSeeds : null,
+          ),
         ),
       toolButton(ReviewTool.brushAdd, Icons.brush, l10n.reviewToolBrushAdd),
       toolButton(ReviewTool.brushErase, Icons.auto_fix_normal,
@@ -508,13 +519,16 @@ class _ToolBar extends StatelessWidget {
           (BrushSize.medium, l10n.reviewBrushMedium),
           (BrushSize.large, l10n.reviewBrushLarge),
         ])
-          _ToolButton(
-            key: ValueKey('brush-${size.name}'),
-            icon: Icons.circle,
-            iconSize: 8 + size.screenRadius * 0.7,
-            label: label,
-            selected: controller.brushSize == size,
-            onPressed: () => controller.setBrushSize(size),
+          KeyedSubtree(
+            key: size == BrushSize.large ? _toolEnd : null,
+            child: _ToolButton(
+              key: ValueKey('brush-${size.name}'),
+              icon: Icons.circle,
+              iconSize: 8 + size.screenRadius * 0.7,
+              label: label,
+              selected: controller.brushSize == size,
+              onPressed: () => controller.setBrushSize(size),
+            ),
           ),
       toolButton(ReviewTool.lassoAdd, Icons.add_circle_outline,
           l10n.reviewToolLassoAdd),
@@ -534,16 +548,21 @@ class _ToolBar extends StatelessWidget {
         onPressed: selectedCount >= 1 ? controller.delete : null,
       ),
     ];
-    return SingleChildScrollView(
-      key: const ValueKey('reviewTools'),
-      scrollDirection: axis,
-      padding: const EdgeInsets.all(6),
-      child: Flex(
-        direction: axis,
-        children: [
-          for (final button in buttons)
-            Padding(padding: const EdgeInsets.all(2), child: button),
-        ],
+    return Scrollbar(
+      controller: _scroll,
+      thumbVisibility: true,
+      child: SingleChildScrollView(
+        key: const ValueKey('reviewTools'),
+        controller: _scroll,
+        scrollDirection: axis,
+        padding: const EdgeInsets.all(6),
+        child: Flex(
+          direction: axis,
+          children: [
+            for (final button in buttons)
+              Padding(padding: const EdgeInsets.all(2), child: button),
+          ],
+        ),
       ),
     );
   }
@@ -585,7 +604,8 @@ class _ToolButton extends StatelessWidget {
         child: InkWell(
           onTap: onPressed,
           child: SizedBox(
-            width: 92,
+            // 84 + 4 padding: a 390–430 pt phone shows four and a half buttons.
+            width: 84,
             height: 76,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

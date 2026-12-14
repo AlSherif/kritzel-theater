@@ -91,17 +91,20 @@ final class BackgroundPlates {
 
   /// A new plate with the [removed] figures painted out ([ChosenRemoved], restricted to the
   /// drawing's cut-outs that have a mask), or the automatic plate, refreshed, if [removed]
-  /// covers every cut-out. Null like [refresh], and if none of [removed] would be painted out
-  /// (nothing is stored then).
+  /// covers every cut-out. An empty [removed] keeps the whole image: a plate with nothing
+  /// painted out (owner, 2026-12-14: a stage set from an image needs no cut). Null like
+  /// [refresh], and if none of a non-empty [removed] would be painted out (nothing is stored
+  /// then).
   Future<Figure?> makePlate(DrawingId drawing, Set<FigureId> removed) async {
     final cutOuts = {
       for (final figure in await _library.figures(drawing: drawing)) figure.id,
     };
     if (cutOuts.every(removed.contains)) return refresh(drawing);
+    final keepAll = removed.isEmpty;
     return _shared(
         'make ${_key(drawing, removed)}',
         () => _store(drawing, removed, (painted) {
-              if (painted.isEmpty) return null;
+              if (painted.isEmpty && !keepAll) return null;
               return ChosenRemoved(painted);
             }));
   }

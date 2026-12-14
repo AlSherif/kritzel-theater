@@ -114,9 +114,10 @@ StageSide stageSide(ScreenDirection direction) => switch (direction) {
 /// screens glides across the pan); the [extras] from the library enter on the first screen as
 /// in [buildPreviewScript] and go along to the end. The narrator opens; each role's first
 /// appearance says hello (makes sounds) or wiggles, with the name and "makes sounds" of that
-/// first placement; actors, movable figures (by each screen's own placement) and extras bounce
-/// in every scene; each later scene starts with the narrator's [onwards]; the last ends with
-/// the ending line and the exits. If the estimate exceeds [ScriptLimits.maxLength], greetings
+/// first placement; nobody bounces in between (owner, 2026-12-14: only a script step or a
+/// setting makes a figure jump); each later scene starts with the narrator's [onwards]; the last
+/// ends with the ending line and the exits of the actors, movable figures (by the last screen's
+/// placement) and extras. If the estimate exceeds [ScriptLimits.maxLength], greetings
 /// after the first screen become wiggles, then the travels are shortened to fit, then every
 /// greeting becomes a wiggle.
 ///
@@ -257,8 +258,6 @@ final class _ShowBuilder {
             EnterStep(_role(castCount + j), extraAt[j], from: extraFrom(j)),
             ...greet(castCount + j, greetFirst),
           ],
-        if (moving.isNotEmpty)
-          together([for (final i in moving) BounceStep(_role(i))]),
         if (k == last) ...[
           SayStep(const Narrator(), texts.ending),
           if (moving.isNotEmpty)

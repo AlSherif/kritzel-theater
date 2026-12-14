@@ -177,9 +177,9 @@ class _StageSetFromImageScreenState
 
   bool get _canGoOn {
     final data = _data;
-    if (data == null || _making) return false;
-    // A drawing without cut-outs becomes its automatic plate (the whole image).
-    return _takenOut.isNotEmpty || data.cutOuts.isEmpty;
+    // Nothing taken out keeps the whole image as the background (owner, 2026-12-14); a drawing
+    // without cut-outs becomes its automatic plate, which is the whole image too.
+    return data != null && !_making;
   }
 
   Future<void> _next() async {

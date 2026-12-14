@@ -48,6 +48,10 @@ void main() {
         expect(number, findsOneWidget);
         expect(find.descendant(of: number, matching: find.text('${i + 1}')),
             findsOneWidget);
+        // A small badge, not a block over the part (usability review U4).
+        final badge = tester.getSize(number);
+        expect(badge.width, lessThan(40));
+        expect(badge.height, lessThan(40));
       }
       // Every mask was read for its outline.
       expect(h.cutter.reads, 3);

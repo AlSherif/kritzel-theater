@@ -18,41 +18,61 @@ const reviewUndoSteps = 50;
 /// specks and dropped.
 const minKeptPartShare = 0.002;
 
-/// Offline pre-sort thresholds (shares of the drawing).
+/// Offline pre-sort thresholds (shares of the drawing, or of the figure's box). Tuned on
+/// 2026-12-14 against the segmentation of the real photos (`test/fixtures/drawings/real`,
+/// usability review U5): all 7 matched people come out as actors (3 before; tall people and
+/// people touching the bottom edge read "fixed"), 3 of 4 props as movable, and the six
+/// stroke-like leftovers (hill lines, scribbles) as fixed instead of movable. Scenery is
+/// rarely told apart by size (1 of 8, windows and furniture look like props); the M3 AI scan
+/// sorts it when online.
 abstract final class PresortRules {
-  /// Taller than this → background element.
-  static const sceneryHeight = 0.6;
+  /// Filling less than this share of its box → sparse: a stroke or an outline. Sparse and at
+  /// least as wide as tall (a hill line, a scribble) → background element; sparse and taller
+  /// than wide (a stick figure) is sized by its box instead of its ink.
+  static const strokeFill = 0.2;
 
-  /// Wider than this → background element.
-  static const sceneryWidth = 0.7;
+  /// Wider than this and at most [bandHeight] tall → a band (ground, a branch) → background
+  /// element.
+  static const bandWidth = 0.85;
+  static const bandHeight = 0.4;
 
-  /// Touching the bottom edge (within [bottomTolerance] of the height) and at least this wide →
-  /// background element (ground, a hill).
+  /// Touching the bottom edge (within [bottomTolerance] of the height), at least this wide and
+  /// at most [groundHeight] tall → ground → background element.
   static const groundWidth = 1 / 3;
+  static const groundHeight = 0.25;
   static const bottomTolerance = 0.01;
 
   /// Smaller in area than this → prop.
-  static const propArea = 0.02;
+  static const propArea = 0.03;
 }
 
-/// The offline pre-sort of a new figure's default role from its size and position in a
-/// [drawingWidth] × [drawingHeight] drawing (any scale): big, wide or ground-like (a background
-/// element) → fixed, small (a prop) → movable, else actor. Set silently; the family changes it
-/// in the figure sheet, the AI scan replaces it in M3.
+/// The offline pre-sort of a new figure's default role from its size, shape and position in a
+/// [drawingWidth] × [drawingHeight] drawing (any scale): a flat stroke, a wide band or ground →
+/// fixed; small (a prop) → movable; else actor, however tall (kids draw people big), stick
+/// figures included. Set
+/// silently; the family changes it in the figure sheet, the AI scan replaces it in M3.
 DefaultRole presortDefaultRole({
   required PixelBox box,
   required int area,
   required int drawingWidth,
   required int drawingHeight,
 }) {
-  final touchesBottom =
-      box.y + box.height >= drawingHeight * (1 - PresortRules.bottomTolerance);
-  if (box.height > drawingHeight * PresortRules.sceneryHeight ||
-      box.width > drawingWidth * PresortRules.sceneryWidth ||
-      (touchesBottom && box.width >= drawingWidth * PresortRules.groundWidth)) {
+  final boxArea = box.width * box.height;
+  final sparse = boxArea > 0 && area < boxArea * PresortRules.strokeFill;
+  if (sparse && box.width >= box.height) return DefaultRole.fixed;
+  if (box.width > drawingWidth * PresortRules.bandWidth &&
+      box.height <= drawingHeight * PresortRules.bandHeight) {
     return DefaultRole.fixed;
   }
-  if (area < drawingWidth * drawingHeight * PresortRules.propArea) {
+  final touchesBottom =
+      box.y + box.height >= drawingHeight * (1 - PresortRules.bottomTolerance);
+  if (touchesBottom &&
+      box.width >= drawingWidth * PresortRules.groundWidth &&
+      box.height <= drawingHeight * PresortRules.groundHeight) {
+    return DefaultRole.fixed;
+  }
+  final size = sparse ? boxArea : area;
+  if (size < drawingWidth * drawingHeight * PresortRules.propArea) {
     return DefaultRole.movable;
   }
   return DefaultRole.actor;
