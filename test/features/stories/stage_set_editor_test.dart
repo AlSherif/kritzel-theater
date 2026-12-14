@@ -7,6 +7,7 @@ import 'package:kritzel_theater/features/stories/presentation/stage_set_editor_s
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/whole_title.dart';
 import '../drawings/library_tab_harness.dart';
 
 void main() {
@@ -119,6 +120,69 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  for (final (size, label) in librarySizes) {
+    testWidgets('the title is shown whole ($label)', (tester) async {
+      await h.fill(tester);
+      await open(tester, size, const StageSetEditorScreen(), locale: 'de');
+      await h.settle(tester);
+      expectWholeTitle(tester, 'Neue Kulisse');
+    });
+  }
+
+  for (final (size, label) in librarySizes) {
+    testWidgets(
+        'the panel: a new figure\'s settings, then adding figures, the '
+        'background and the title; named drawing chips ($label)',
+        (tester) async {
+      await h.fill(tester);
+      await open(tester, size, const StageSetEditorScreen());
+      await h.settle(tester);
+      double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
+      // An empty scene starts with adding figures (U11).
+      expect(top('stageSetFilter-all'), lessThan(top('stageSetPaper-paper')));
+      expect(top('stageSetPaper-paper'), lessThan(top('stageSetTitle')));
+      expect(
+          find.descendant(
+              of: find.byKey(ValueKey('stageSetFilter-${h.sheet.id.value}')),
+              matching: find.textContaining('Drawing from')),
+          findsOneWidget);
+
+      final figurePanel = find.byWidgetPredicate((w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>)
+              .value
+              .startsWith('stageSetFigurePanel-'));
+      final panel = find.byKey(const ValueKey('stageSetPanel'));
+      for (final name in ['Mia', 'Ball']) {
+        await h.tapKey(tester, 'stageSetAdd-${h.figures[name]!.id.value}');
+        await h.settle(tester);
+        // The new figure's settings are above adding figures, and in view.
+        expect(figurePanel, findsOneWidget);
+        expect(tester.getTopLeft(figurePanel).dy,
+            lessThan(top('stageSetFilter-all')));
+        final shown = tester.getRect(panel);
+        final settings = tester.getRect(figurePanel);
+        expect(settings.top, greaterThanOrEqualTo(shown.top - 1),
+            reason: '$name: $settings in $shown');
+        expect(settings.top, lessThan(shown.bottom));
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('the editor fits at text scale 2.0 on a phone', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await h.fill(tester);
+    await open(tester, const Size(390, 844), const StageSetEditorScreen(),
+        locale: 'de');
+    await h.settle(tester);
+    expect(tester.takeException(), isNull);
+    expectWholeTitle(tester, 'Neue Kulisse',
+        // Twice the text size: about 0.7 on a device (see expectWholeTitle).
+        minScale: 0.35);
+  });
 
   testWidgets('discarding a changed title leaves without saving',
       (tester) async {

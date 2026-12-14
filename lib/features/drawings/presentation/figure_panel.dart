@@ -104,6 +104,10 @@ class _FigurePanelState extends State<FigurePanel> {
           Text(l10n.rolesView,
               key: const ValueKey('rolesView'),
               style: theme.textTheme.labelLarge),
+          if (figure.orientationGuessed)
+            Text(l10n.rolesViewGuess,
+                key: const ValueKey('rolesViewGuess'),
+                style: theme.textTheme.bodySmall),
           const SizedBox(height: 4),
           OrientationChoice(
             controller: controller,
@@ -200,11 +204,13 @@ class OrientationChoice extends StatelessWidget {
               ),
             ],
             selected: {orientation.drawnLook},
+            // Tapping the selected side reports an empty set: that confirms the (guessed) look.
+            emptySelectionAllowed: true,
             showSelectedIcon: false,
             style: const ButtonStyle(
                 minimumSize: WidgetStatePropertyAll(Size(0, 56))),
-            onSelectionChanged: (value) =>
-                onChanged(FigureOrientation.side(value.single)),
+            onSelectionChanged: (value) => onChanged(FigureOrientation.side(
+                value.isEmpty ? orientation.drawnLook : value.single)),
           ),
         ],
         if (orientation.view == FigureView.top) ...[

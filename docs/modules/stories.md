@@ -112,7 +112,11 @@ optional name (40) and description (200) that overrule the figure's for this set
   current screen (`StageSetCanvas`, live figures marked) with drag, pinch and tap to select; the selected figure's panel (to front, to back, remove, stage role, makes sounds, name,
   description, its figure's tags), the set's title, setting and tags, the base (paper presets, or any figure as a
   background, plates first, filtered by default role: `BackgroundFigures` in `presentation/background_figures.dart`,
-  shared with the "Add scene" dialog), and the figure picker (filter by drawing or tag). Notes for a missing figure or plate (they are dropped on save) and
+  shared with the "Add scene" dialog), and the figure picker (filter by drawing, labelled by day with
+  `drawingChipLabels` from `drawings`, or by tag). The panel's order (usability review U11): notes; the arrange buttons
+  and the selected figure's settings (once the scene has figures); "Add figures"; the background; the scene's move and
+  delete buttons; title and setting. Adding a figure selects it and scrolls the panel to its settings. Actors stay
+  allowed as backgrounds (owner, 2026-12-14); the role filter hides them. Notes for a missing figure or plate (they are dropped on save) and
   a hint when more than four distinct figures are live over all screens. "Play through" (app bar) plays the unsaved
   draft. Leaving with unsaved changes (back, system back; a new set from an image always counts as changed) asks
   "Save", "Discard" or "Cancel" (`askToLeave` in `lib/core/widgets/leave_dialog.dart`, shared with the figure review).
@@ -128,7 +132,8 @@ optional name (40) and description (200) that overrule the figure's for this set
   outlined and numbered; a tap takes a part out (hatched) or puts it back, "Take all out" and "Keep all" help. Nothing
   is taken out at first, and that is a valid choice: the whole image becomes the background. A preview shows the background with the taken-out parts painted out
   (`BackgroundPlates.preview`, 500 ms after the last change, only the newest result shown, a spinner meanwhile); phone
-  portrait shows it below the chooser, tablets and landscape side by side. "Next" makes the plate (`BackgroundPlates.makePlate`:
+  portrait shows it below the chooser (preview and controls scroll within 55 % of the height at large text sizes),
+  tablets and landscape side by side. "Next" makes the plate (`BackgroundPlates.makePlate`:
   a `ChosenRemoved` plate, empty if nothing is taken out; the automatic plate if every part is taken out) and pops a
   `PlateChoice`; back pops null. The screen only chooses; its callers decide what the choice becomes. The runner, after
   the last image, opens the editor on a new, unsaved stage set (`StageSetEditorScreen.fromImage` with `madePlates`):
@@ -227,7 +232,10 @@ and plays it in `TheaterScreen`. Plans
   cards, the chosen extras entering on its first screen; a wide one carries the "N screens" badge.
 - The cast choice offers every figure ([ADR-0011](../architecture/adr/0011-figures-with-suggested-roles.md): the
   script decides who acts): figures whose default role is actor first, then the rest; figures placed in the chosen
-  stage set are left out, so none shows twice. A chosen figure `speaks` if it makes sounds (`showFigure`).
+  stage set are left out, so none shows twice. A chosen figure `speaks` if it makes sounds (`showFigure`). Unnamed
+  figures are numbered ("Figure 1", "Figure 2"); on paper or a drawing "Play" stays off, with the hint "Tap at least one
+  figure", until someone is chosen (a stage set plays with its own figures). The backdrop heading says "Background", as
+  everywhere else (usability review U15).
 - `buildPreviewScript` (pure): curtain, a narrator line, figures in place start there (a 400 ms `ScaleStep` takes them
   to their mapped size, as `Placement` has no scale; clamped to 0.5–2.0), the others enter from alternating sides;
   each cast figure says a localized hello with its name ("Hi, I'm {name}!", a fallback without a name) if it `speaks`,

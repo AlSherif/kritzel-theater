@@ -12,6 +12,7 @@ import 'package:kritzel_theater/features/stories/presentation/stage_set_from_ima
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/whole_title.dart';
 import '../drawings/library_tab_harness.dart';
 
 void main() {
@@ -191,6 +192,31 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  for (final (size, label) in librarySizes) {
+    testWidgets('the title and the image count are shown whole ($label)',
+        (tester) async {
+      await h.fill(tester);
+      await run(tester, size, [h.sheet.id, h.room.id], locale: 'de');
+      expect(find.text('Bild 1 von 2'), findsOneWidget);
+      expectWholeTitle(tester, 'Kulisse aus einem Bild');
+    });
+  }
+
+  testWidgets(
+      'the two-line title row and the screen fit at text scale 2.0 on a phone',
+      (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await h.fill(tester);
+    await run(tester, const Size(390, 844), [h.sheet.id, h.room.id],
+        locale: 'de');
+    final err = tester.takeException();
+    expect(err, isNull, reason: 'no overflow');
+    final row = tester.getRect(find.byType(AppBar));
+    expect(tester.getRect(find.text('Bild 1 von 2')).bottom,
+        lessThanOrEqualTo(row.bottom));
+  });
 
   testWidgets('every part taken out reuses the automatic plate, never deleted',
       (tester) async {

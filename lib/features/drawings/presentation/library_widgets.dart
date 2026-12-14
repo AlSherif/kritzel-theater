@@ -146,12 +146,19 @@ class _LibraryLoaderState<T> extends ConsumerState<LibraryLoader<T>>
   }
 }
 
-/// The grid of drawing and figure tiles.
-const libraryGrid = SliverGridDelegateWithMaxCrossAxisExtent(
-  maxCrossAxisExtent: 220,
-  mainAxisSpacing: 12,
-  crossAxisSpacing: 12,
-);
+/// The grid of drawing and figure tiles: cards at most [extent] wide at normal text size,
+/// wider with larger text (up to 1.75 ×), so their labels still fit (usability review U16:
+/// "Mova…" at text scale 2.0).
+SliverGridDelegate libraryGridOf(BuildContext context,
+    {double extent = 220, double childAspectRatio = 1}) {
+  final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.75);
+  return SliverGridDelegateWithMaxCrossAxisExtent(
+    maxCrossAxisExtent: extent * scale,
+    mainAxisSpacing: 12,
+    crossAxisSpacing: 12,
+    childAspectRatio: childAspectRatio,
+  );
+}
 
 /// The scanned drawings, newest first (flat images and actor-free versions aren't listed).
 List<Drawing> scannedDrawings(List<Drawing> drawings) => [
@@ -193,11 +200,14 @@ class LibraryViewChooser extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    // With large text the labels need the room; the icons only decorate (usability review
+    // U16: they shrank at text scale 2.0).
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     ButtonSegment<LibraryView> segment(
             LibraryView view, String name, IconData icon, String label) =>
         ButtonSegment(
           value: view,
-          icon: Icon(icon),
+          icon: largeText ? null : Icon(icon),
           label: Text(label, key: ValueKey('libraryView-$tab-$name')),
         );
     return SegmentedButton<LibraryView>(
@@ -215,6 +225,32 @@ class LibraryViewChooser extends ConsumerWidget {
           ref.read(provider.notifier).choose(views.single),
     );
   }
+}
+
+/// Short labels for chips that filter by drawing, as the library names them ("Image from
+/// 14 Dec"); drawings from the same day are numbered in [drawings]' order (usability review
+/// U11: the chips said just "1" and "2").
+Map<DrawingId, String> drawingChipLabels(
+    BuildContext context, List<Drawing> drawings) {
+  final l10n = AppLocalizations.of(context);
+  final local = MaterialLocalizations.of(context);
+  final dates = {
+    for (final d in drawings)
+      d.id: local.formatShortMonthDay(d.createdAt.toLocal()),
+  };
+  final total = <String, int>{};
+  for (final date in dates.values) {
+    total[date] = (total[date] ?? 0) + 1;
+  }
+  final seen = <String, int>{};
+  return {
+    for (final d in drawings)
+      d.id: switch (dates[d.id]!) {
+        final date when total[date]! > 1 =>
+          '${l10n.libraryDrawingFrom(date)} (${seen[date] = (seen[date] ?? 0) + 1})',
+        final date => l10n.libraryDrawingFrom(date),
+      },
+  };
 }
 
 /// A section's header: a drawing's thumbnail and date.

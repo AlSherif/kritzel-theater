@@ -119,7 +119,7 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
         SliverPadding(
           padding: const EdgeInsets.all(12),
           sliver: SliverGrid.builder(
-            gridDelegate: libraryGrid,
+            gridDelegate: libraryGridOf(context),
             itemCount: scanned.length + scanTile,
             itemBuilder: (context, index) {
               if (index < scanTile) return const _ScanTile();

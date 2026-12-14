@@ -397,8 +397,9 @@ void main() {
 
       await tapKey(tester, 'reviewSeparate');
       await settle(tester);
-      // Each bird ends in its own figure, which holds no other actor's seed.
-      expect(controllerOf(tester).note, isNull);
+      // Each bird ends in its own figure, which holds no other actor's seed; the hint says so.
+      expect(controllerOf(tester).note, ReviewNote.separated);
+      expect(controllerOf(tester).separatedParts, greaterThanOrEqualTo(2));
       expect(under(left)!.key, isNot(under(right)!.key));
       for (final (bird, other) in [(left, right), (right, left)]) {
         final mask = under(bird)!.mask;

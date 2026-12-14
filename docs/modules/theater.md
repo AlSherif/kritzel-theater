@@ -104,7 +104,9 @@ flowchart LR
 `TheaterScreen` lays out the largest 16:9 box that fits the screen, centered on a dark letterbox, with the
 `GameWidget` and the caption overlay inside and a close button (top-left, at least 48 dp) on top. While it is open the
 app is landscape-only and immersive; on close both return to the app defaults (Flutter can't read the previous
-preference). It creates a `TheaterGame` and a `TimelineRunner(stage: game, voice: voice ?? FlutterTtsVoice(),
+preference). An iPad with multitasking ignores the landscape lock, so in portrait the band below the stage says "Turn
+the device for a big stage." (`turnDevice`, usability review U15); requiring full screen in `Info.plist` would lock it
+but turns off Split View for the whole app, so it stays a hint. It creates a `TheaterGame` and a `TimelineRunner(stage: game, voice: voice ?? FlutterTtsVoice(),
 language)`, starts `play` once the game has loaded, shows a replay button when `play` completes (a new runner from
 scene 0) and cancels the runner on close and on dispose.
 
@@ -168,7 +170,9 @@ clamped sideways inside the stage box and below the head when there is no room a
 off-stage speaker and a speaker that just left use the band. `TheaterScreen` reads both settings once when it opens
 (`StagePreferences`, reads never fail); the constructor's `cueStyle` / `captionStyle` override them.
 
-The "Stage" section of the settings shows six cue tiles and two caption tiles (saved at once) and `StagePreview`, a
+The "Stage" section of the settings shows six cue tiles and two caption tiles (saved at once; their labels are
+`TileLabel`s from `lib/core/widgets/tile_label.dart`: a single word shrinks to one line instead of breaking, usability
+review U14) and `StagePreview`, a
 small 16:9 `TheaterGame` with two placeholder figures that take turns speaking a localized line every 2.5 s with the
 chosen styles (no voice); a change applies at once (`TheaterGame.cueStyle` is settable). Phone portrait: one column;
 wider: tiles and preview side by side. Because the preview animates continuously, tests of the settings never
