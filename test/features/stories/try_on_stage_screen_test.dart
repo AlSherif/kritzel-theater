@@ -314,8 +314,7 @@ void main() {
             s.speaker is RoleSpeaker &&
             (s.speaker as RoleSpeaker).role == ballRole),
         hasLength(1));
-    expect(steps.whereType<BounceStep>().map((s) => s.role),
-        isNot(contains(ballRole)));
+    expect(steps.whereType<BounceStep>(), isEmpty);
     await closeTheater(tester);
 
     // Played again: the stored flat image is used.

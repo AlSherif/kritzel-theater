@@ -29,12 +29,11 @@ final class ShowFigure {
   /// Says hello (it makes sounds); otherwise it wiggles.
   final bool speaks;
 
-  /// Takes part: says hello or wiggles; otherwise it only stands and bounces along (no show
-  /// sets this since the original setup went, plan default-roles).
+  /// Takes part: says hello or wiggles; otherwise it only stands (no show sets this since the
+  /// original setup went, plan default-roles).
   final bool acts;
 
-  /// Bounces along and exits at the end; a fixed figure of a stage set never moves (it only
-  /// speaks, ADR-0015).
+  /// Exits at the end; a fixed figure of a stage set never moves (it only speaks, ADR-0015).
   final bool moves;
 
   /// In place from the start (a stage set's live figure); null = it enters.
@@ -61,8 +60,8 @@ typedef ShowTexts = ({
 /// The short automatic show of "try on stage": the curtain opens on [backdrop]; figures in
 /// place ([ShowFigure.at]) start there (grown or shrunk to their size), the others enter from
 /// alternating sides; each acting figure says hello with its name (speaking) or wiggles
-/// (silent); all that move bounce together, the narrator ends and they exit (a figure in
-/// place that doesn't move ([ShowFigure.moves]) stays where it is).
+/// (silent); the narrator ends and all that move exit (a figure in place that doesn't move
+/// ([ShowFigure.moves]) stays where it is). Nobody bounces in between (owner, 2026-12-14).
 ///
 /// Throws an [ArgumentError] for more than [ScriptLimits.maxCharacters] figures.
 StoryScript buildPreviewScript({
@@ -134,10 +133,6 @@ StoryScript buildPreviewScript({
       ),
       ...greet(entering[j]),
     ],
-    if (moving.isNotEmpty)
-      together([
-        for (final i in moving) BounceStep(role(i)),
-      ]),
     SayStep(const Narrator(), texts.ending),
     if (moving.isNotEmpty)
       together([
