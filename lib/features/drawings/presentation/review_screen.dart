@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/widgets/leave_dialog.dart';
 import '../domain/drawing.dart';
 import 'drawings_providers.dart';
 import 'review_canvas.dart';
@@ -83,48 +84,20 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
   /// Back with unsaved changes: save and leave, discard and leave, or stay.
   Future<void> _confirmLeave() async {
     final l10n = AppLocalizations.of(context);
-    final choice = await showDialog<_Leave>(
-      context: context,
-      builder: (context) {
-        const size = Size(120, 56);
-        return AlertDialog(
-          key: const ValueKey('reviewLeaveDialog'),
-          title: Text(l10n.reviewLeaveTitle),
-          content: Text(l10n.reviewLeaveMessage),
-          actionsOverflowButtonSpacing: 8,
-          actions: [
-            TextButton(
-              key: const ValueKey('reviewLeaveCancel'),
-              onPressed: () => Navigator.of(context).pop(_Leave.cancel),
-              style: TextButton.styleFrom(minimumSize: size),
-              child: Text(l10n.cancel),
-            ),
-            OutlinedButton(
-              key: const ValueKey('reviewLeaveDiscard'),
-              onPressed: () => Navigator.of(context).pop(_Leave.discard),
-              style: OutlinedButton.styleFrom(minimumSize: size),
-              child: Text(l10n.reviewLeaveDiscard),
-            ),
-            FilledButton(
-              key: const ValueKey('reviewLeaveSave'),
-              onPressed: () => Navigator.of(context).pop(_Leave.save),
-              style: FilledButton.styleFrom(minimumSize: size),
-              child: Text(l10n.reviewLeaveSave),
-            ),
-          ],
-        );
-      },
-    );
+    final choice = await askToLeave(context,
+        title: l10n.reviewLeaveTitle,
+        message: l10n.reviewLeaveMessage,
+        keyPrefix: 'reviewLeave');
     if (!mounted) return;
     switch (choice) {
-      case _Leave.save:
+      case LeaveChoice.save:
         final controller = _controller;
         if (await controller.save() && mounted && controller == _controller) {
           Navigator.of(context).pop();
         }
-      case _Leave.discard:
+      case LeaveChoice.discard:
         Navigator.of(context).pop();
-      case _Leave.cancel || null:
+      case LeaveChoice.cancel:
         break;
     }
   }
@@ -348,8 +321,6 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
         ),
       );
 }
-
-enum _Leave { save, discard, cancel }
 
 /// Phones in portrait: the selected figure's name above the tools, with a button that opens
 /// its name and orientation in a sheet ([FigurePanel]). Keeps its height without a selection,
