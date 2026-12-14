@@ -53,13 +53,13 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Batches:** no batch is current; the next batch starts in a new session. The usability review (PR #60), its
+- **Batches:** the current batch is M3 "Stable base & AI access" (approved by the owner 2026-12-14; plan 1 at
+  revision 1, plans 2–4 at revision 2 after an architecture check: ci-hardening → native-crash → connect-openrouter →
+  parent-consent, `docs/plans/m3-stable-base-ai-access-*`); its first plan starts in a new session. The usability review (PR #60), its
   part-1 fixes and the small follow-ups (PR #61) and the single plan add-scene-dialog (PR #62) were done and merged on
   2026-12-14; usability fixes part 2 (U6, U9, U10, U11, U14–U16) followed the same day, and the layout findings U7, U8,
   U12 and U13 moved to the UI design exploration (`TASKS.md`, "Alongside M4") (PR #64). M2.6 is closed except the
-  owner's device checks. **Next: M3**, which has no plans yet: the next session plans it with `plan-feature`, starting
-  with "CI hardening" (the first M3 plan in `TASKS.md`, with its "With CI hardening" lines), and the owner approves the
-  plans before they run. The M2.6 batch "Library & stage sets" (approved by the owner 2026-12-11, revision 1 of each plan,
+  owner's device checks. After this batch: plan the batch "AI scan", then the tap-to-segment spike (single plan). The M2.6 batch "Library & stage sets" (approved by the owner 2026-12-11, revision 1 of each plan,
   revision 2 of stage-sets, default-roles and stage-set-from-image after the owner's default-role decision the same day:
   background-plates → library-tabs → stage-sets → default-roles → stage-set-from-image → wide-stage-sets) is done,
   merged as PRs #48, #49, #51, #56, #57 and #58. The M2.5 batch "Figure model & library" (approved by the owner 2026-12-10, revision 1

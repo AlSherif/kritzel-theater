@@ -1,0 +1,151 @@
+---
+type: Plan
+title: "M3 · Stable base & AI access · 1/4 · CI hardening"
+description: "The Android integration run retries a hung `flutter drive` after restarting the app and adb, and takes a result the driver already reported; the iOS tablet suite runs as two parallel jobs; `ios_settle.sh` goes; Android screenshots show images or the gap is documented; a self-test for the runner script."
+tags: [plan, ci, github-actions, integration-tests, android, ios, m3]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T16:00:00Z }
+contract_version: 3
+plan_id: ci-hardening
+milestone: M3
+batch: "Stable base & AI access"
+revision: 1
+mode: detailed
+baseline: fdfe8e1
+---
+# M3 · Stable base & AI access · 1/4 · CI hardening
+
+Ticket: none. TASKS.md, M3: "CI hardening, first M3 plan" with its lines "With CI hardening" (`ios_settle.sh`,
+Android screenshots). The third such line (the `opencv_figure_cutter_test` flake) moved to plan 2,
+[native-crash](m3-stable-base-ai-access-2-native-crash.md): its likely cause is the same freed-buffer read as the
+native crash (see there). Batch plan 1 of 4 (M3 "Stable base & AI access", approved scope: owner 2026-12-14).
+Mode **detailed**: it changes the required check's jobs and the runner every platform job uses.
+
+## Outcome and scope
+- **Outcome:** a hung Android `flutter drive` no longer fails a pull request or a `main` run by itself: an attempt
+  whose test result was already reported counts with that result, and an attempt without a result is retried once
+  after restarting the app and adb. The iOS tablet suite runs as two parallel jobs (owner, 2026-12-14), so each has
+  room for launch-hang retries. `ios_settle.sh` is gone. Android screenshots show images, or the gap is documented.
+- **Acceptance:** the runner self-test (T2) passes locally and in `checks`; this PR's `platform` run is green with the
+  full matrix (the workflow change counts as native, so iOS phone, tablet 1/2 and tablet 2/2 run); each iOS tablet
+  shard's integration step ends well inside its budget (target: under 35 min); the job summaries show per-file times.
+- **Non-goals:** no change to the tests' assertions; no paid or larger runners; no repository settings (the required
+  check stays `platform`, which already sums up the matrix by job); no change to the nightly schedule.
+
+## Repository and architecture
+- `.github/scripts/run_integration_tests.sh` (199 lines): runs `integration_test/*_test.dart` one by one with
+  `flutter drive -v` in a bounded process group (`run_bounded`, returns 124 on timeout, 125 on a launch hang);
+  retries only with `$DEVICE_RESET` set; `TIME_BUDGET`, `ATTEMPT_TIMEOUT`, `LAUNCH_TIMEOUT`, `LAUNCH_RETRIES`,
+  `HANG_EVIDENCE`; writes `results.txt` (job summary). Runs under macOS bash 3.2 and Linux bash 5: keep it 3.2-safe
+  (no associative arrays, no `mapfile`).
+- `.github/workflows/platform.yml`: `ios-test` matrix `device: [phone, tablet]` (step limit 70 min, `TIME_BUDGET`
+  3900, `ATTEMPT_TIMEOUT` 720, `LAUNCH_TIMEOUT` 120, `DEVICE_RESET` = simctl shutdown/boot/bootstatus +
+  `ios_settle.sh`); the boot step also calls `ios_settle.sh`; `android-test` matrix phone/tablet inside
+  `reactivecircus/android-emulator-runner` with `ATTEMPT_TIMEOUT` 1500 and no `DEVICE_RESET` (so no retry: the
+  "no device reset configured" failures). `platform-result` reads `needs.ios-test.result` (one result for the whole
+  matrix, so extra matrix entries need no change there or in `platform_result.sh`).
+- `.github/scripts/ios_settle.sh`: theater-hardening experiment 2, did not prevent the launch hang (TASKS.md).
+- `test_driver/integration_test.dart`: host side; `onScreenshot` writes `$SCREENSHOT_DIR/<name>.png`.
+- Android screenshots: tests call `binding.convertFlutterSurfaceToImage()` before `takeScreenshot` (e.g.
+  `integration_test/plates_test.dart:98`); images (thumbnails, segmentation overlays) come out blank.
+- Evidence of the hang (2026-12-13/14, Android only; failed `platform` runs on `main`): 49278341012 and 49180105371
+  and 49124417362 (phone), 49113850254 (tablet). Last nightly (49126900483): iOS tablet integration step 51 min,
+  phone 43 min, Android about 17–18 min.
+- Docs naming these scripts: `docs/plans/m1-script-player-1-platform-ci.md` and
+  `docs/plans/m2-capture-extract-3-theater-hardening.md` (records; not edited), `CLAUDE.md` "Build & test".
+
+```mermaid
+flowchart TD
+  A[flutter drive attempt] -->|exit 0| P[passed]
+  A -->|exit ≠ 0, not a hang| F[failed, no retry]
+  A -->|no exit| R{result line already in the log?}:::new
+  R -->|yes, grace period over| K[kill; take the reported result]:::new
+  R -->|no, ATTEMPT_TIMEOUT| D{DEVICE_RESET set and retry left and fits TIME_BUDGET?}
+  D -->|yes| X[reset: iOS simctl reboot / Android app + adb restart]:::changed --> A
+  D -->|no| F
+  classDef new fill:#d4f7d4,stroke:#2a7a2a
+  classDef changed fill:#fff3c4,stroke:#a07800
+```
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| iOS tablet time | two matrix entries `tablet` shard 1/2 and 2/2, each a full job | owner chose this over a higher budget or only shortening tests: it keeps scaling as M3/M4 add tests; 4 macOS jobs at once (phone, tablet ×2, build) stay under the free concurrency of 5 | owner 2026-12-14 |
+| Shard assignment | `SHARD=k/n`: sorted file list, round-robin; greedy by measured time only if round-robin leaves one shard over 35 min | simple, deterministic, no data file to keep current | planner |
+| Result already reported | if the log holds the driver's final result line and `flutter drive` hasn't exited after a 60 s grace period, kill it and use that result | the hang is often after all tests passed (TASKS.md); a retry would only cost time. The exact line comes from the T1 logs; if the hanging logs hold none, this rule is dropped and noted | planner |
+| Android reset | force-stop and uninstall the app, restart the adb server, wait for the device and `sys.boot_completed`; an emulator reboot (`adb reboot` + boot wait) only if T1 shows the emulator itself stuck | the emulator belongs to the emulator-runner action and can't be relaunched from the script; an app/adb restart is the cheapest reset | planner |
+| Android attempt timeout | 1500 → 600 s, `TIME_BUDGET` 3900 like iOS | a file takes about 1.5 min; 600 leaves room for a retry inside the 70 min step limit | planner, nightly timings |
+| `ios_settle.sh` | remove; boot and reset use `simctl bootstatus -b` only | it did not prevent the hang; the launch-hang retries do the work; saves at least 20 s per boot | TASKS.md |
+| Runner self-test | bash test with a fake `flutter` on `PATH`, run in `checks` | the script decides pass/fail for the required check; its hang paths are otherwise only exercised by real hangs | planner |
+
+## Tasks
+### T1 — Evidence from the hung runs
+- Download the drive logs of the four runs above (`gh run download <id> -n drive-logs-android-<device>`; the
+  artifact exists also for failed runs) into a gitignored folder (`build/`), find the hung file's last lines: did the
+  driver print its final result (e.g. "All tests passed")? Which file, which test, how long? Record the exact result
+  lines (pass and fail) and per-file times in the execution notes.
+- Stop if: no artifact is available for any of the four runs (note it, take the result lines from a passing run's
+  log, keep the rest of the plan).
+
+### T2 — Runner: reported result, Android reset, shards, self-test
+- Paths: `.github/scripts/run_integration_tests.sh`, new `.github/scripts/test_run_integration_tests.sh`,
+  `.github/workflows/ci.yml` (run the self-test in `checks`).
+- Behavior: (1) while an attempt runs, a watcher (in the existing `run_bounded` loop) checks the log for the result
+  line from T1; once seen, it waits `RESULT_GRACE` seconds (default 60) for `flutter drive` to exit, then kills the
+  group and returns the reported result (0 for pass, 1 for failure) with a `results.txt` note "result reported,
+  drive did not exit; killed after the grace period" and a workflow warning. (2) `SHARD=k/n` (optional) selects every
+  n-th file of the sorted list starting at k. (3) `results.txt` gets each file's duration. (4) Header comment updated.
+- Self-test: a fake `flutter` script on `PATH` that, per target file name, passes, fails, hangs after printing the
+  result line, hangs without output, or hangs before the VM Service URL; asserts the runner's exit status and
+  `results.txt` lines for each, with short timeouts (`ATTEMPT_TIMEOUT=5`, `RESULT_GRACE=2`) and a fake
+  `DEVICE_RESET` that counts its calls; and `SHARD` selection. Runs in under a minute.
+- Check: `bash .github/scripts/test_run_integration_tests.sh` in the repo root (macOS bash 3.2) → passes.
+
+### T3 — Workflow: iOS shards, Android reset, no settle script
+- Paths: `.github/workflows/platform.yml`, delete `.github/scripts/ios_settle.sh`.
+- `ios-test` matrix with `include`: `{device: phone, shard: '1/1'}`, `{device: tablet, shard: '1/2'}`,
+  `{device: tablet, shard: '2/2'}`; job name `ios-test (${{ matrix.device }} ${{ matrix.shard }})`; `SHARD` passed to
+  the runner; screenshot, log and summary names carry the shard (e.g. `screenshots-ios-tablet-1of2`); keep the
+  header comment's description of the matrix current. Boot step and `DEVICE_RESET` without `ios_settle.sh`.
+- `android-test`: `ATTEMPT_TIMEOUT: 600`, `TIME_BUDGET: 3900`, `DEVICE_RESET` as decided, with the package
+  `app.kritzeltheater.kritzel_theater` (from `android/app/build.gradle.kts`); the comment above the step updated.
+- Check: `actionlint` is not installed: review the YAML by reading; the PR's own run is the test.
+
+### T4 — Android screenshots with images (time-boxed)
+- Try once: in `test_driver/integration_test.dart`, when `ANDROID_SCREENCAP_SERIAL` is set (set by the Android job
+  to `emulator-5554`), `onScreenshot` ignores the bytes and writes `adb -s <serial> exec-out screencap -p` instead
+  (the test waits for the host's answer, so the screen is still). Compare one CI artifact (`scan-library`,
+  `segmentation-*`) with the previous run's.
+- If images still come out blank or the capture fails: revert that change and document the gap in
+  `integration_test/README.md` (create it if missing: what the Android screenshots don't show and why) instead.
+- Stop if: the attempt needs more than this one approach; document the gap and move on.
+
+### T5 — Docs and TASKS
+- `CLAUDE.md` "Build & test" platform paragraph: the iOS tablet suite runs in two shards; an Android hang is
+  retried after an app/adb restart. `TASKS.md`: tick the CI hardening line and the two "With CI hardening" lines
+  (`ios_settle.sh`, Android screenshots). `docs/log.md` entry. `document-with-okf` impact check.
+
+### T6 — Delivery
+Branch `feat/ci-hardening`. CLAUDE.md batch pipeline (PR, `/code-review` medium, CI green, merge commit, close-out
+onto the next plan's branch `feat/native-crash`).
+
+## Verification
+- Local: the self-test (T2); the CLAUDE.md gates that apply (`dart format` for `test_driver`, `flutter analyze`,
+  `python3 scripts/check_spdx.py` for the new script, docs validator). No Dart app code changes, so `flutter test`
+  only if T4 touched `test_driver`.
+- CI on the PR: `checks` (with the self-test) and the full `platform` matrix (native change). Look at the job
+  summaries: per-file times, tablet shards' durations, any "result reported" or reset lines.
+- Deferred: the next hangs on `main` show whether the reported-result rule and the Android reset work; the next
+  session notes it in this plan's execution notes if it sees one.
+
+## Authority
+Edits to the paths in T2–T5 and adjacent files. Agreed extensions (owner batch approval, CLAUDE.md "Batch
+pipeline"): **no dependency changes**; **external reads:** `gh run view`/`gh run download` of this repository's
+runs (T1); **external runs:** GitHub Actions on this branch and PR (full matrix, because the workflow changes);
+**VCS and remote:** branch `feat/ci-hardening`, commits, push, one PR to `main`, CI status reads, merge with a merge
+commit after green `checks` and `platform`, local branch deletion, `main` pull, prune, the next plan's local branch for
+the close-out; **judgement** as in the batch pipeline. No force push, no push to `main`, no repository settings,
+no paid runners. Blocking questions: none.
+
+## Review
+Revision 1 — self-reviewed by the planning session; approved by the owner 2026-12-14; unchanged by the architecture
+check of the same day.

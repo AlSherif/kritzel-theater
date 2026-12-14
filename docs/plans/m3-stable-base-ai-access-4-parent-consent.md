@@ -1,0 +1,124 @@
+---
+type: Plan
+title: "M3 · Stable base & AI access · 4/4 · Parent consent and the request rules"
+description: "The one-time parent consent (versioned, revocable, asked right after connecting and before a first send) and the rest of the gateway's policy from ADR-0016 - a request without the current consent never leaves the device, every request starts with the kid-safe system prompt, outputs are checked for shape, size and stray characters, a send notice with the estimated cost for consumers; closes the batch."
+tags: [plan, ai_access, privacy, consent, policy, m3]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T17:00:00Z }
+contract_version: 3
+plan_id: parent-consent
+milestone: M3
+batch: "Stable base & AI access"
+revision: 2
+mode: detailed
+baseline: fdfe8e1
+---
+# M3 · Stable base & AI access · 4/4 · Parent consent and the request rules
+
+Ticket: none. TASKS.md, M3: "Parent consent before first upload; `data_collection: deny`". Batch plan 4 of 4 (closes
+the batch). Builds on [connect-openrouter](m3-stable-base-ai-access-3-connect-openrouter.md) and its ADR-0016
+(decision 5 is implemented here). Mode **detailed**: the privacy gate for kids' drawings (a hard rule), persisted
+consent state, the gateway's behaviour for every later AI feature.
+
+## Outcome and scope
+- **Outcome:** after connecting, a grown-up reads a short consent in plain words and agrees (or not); the AI settings
+  show it and let them withdraw it. `AiGateway.complete` sends nothing without the current consent, opens every
+  request with the kid-safe system prompt, and hands out only outputs that pass the check. Consumers get
+  `ensureAiConsent(context)` (asks behind the parent gate if missing) and an `AiSendNotice` widget (what goes out and the
+  estimated cost) for their send buttons.
+- **Acceptance:** tests below; `checks` and `platform` green; owner reviews the consent and notice wording in German
+  and English (pending, from the screenshots).
+- **Non-goals:** a content check of the AI's words (offensive or scary words) stays the M5 line "Parent gate,
+  kid-safe prompt + output check" (the scan describes the family's own drawing; a content check needs its own design
+  before story generation, see the batch summary); any consumer (batch 2); legal review of the wording (before the
+  beta, with the privacy policy of "Website, stage 1").
+
+## Repository and architecture
+- After plan 3: `ai_access` with `AiGateway`, `ConsentCheck` (always false), `AiSettingsScreen`, `estimate`,
+  `shared_preferences` model settings, the logging guard. If plan 3 changed names, follow its module page.
+- Parent gate: `confirmByParent(context, action:)` in `lib/core/widgets/parent_gate.dart`.
+- Facts that bind the wording: FIRST_DRAFT Q7 (only the cropped paper area is sent, never the raw photo; one-time
+  consent plus a small notice on each scan; no automatic or background uploads), decision 6 (`data_collection:
+  deny`, kid-safe system prompt plus output check, no accounts, no analytics), CLAUDE.md "Kids' privacy" (no logging
+  of images, prompts or story text).
+
+```mermaid
+flowchart TD
+  C[consumer: complete request] --> K{key stored?}
+  K -->|no| E1[AiFailure.notConnected]
+  K -->|yes| Q{current consent version?}:::changed
+  Q -->|no| E2[AiFailure.noConsent, nothing sent]
+  Q -->|yes| S[size limits on the request]:::new
+  S -->|too big| E3[ArgumentError before sending]:::new
+  S --> B[body: kid-safe system prompt + consumer instructions, data_collection deny]:::changed
+  B --> H[HTTP]
+  H --> O{output check: JSON object, size, strings cleaned}:::new
+  O -->|fails| E4[AiFailure.invalidOutput]
+  O -->|passes| R[AiResult]
+  classDef new fill:#d4f7d4,stroke:#2a7a2a
+  classDef changed fill:#fff3c4,stroke:#a07800
+```
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| Consent model | one-time, versioned (`consentVersion = 1`), stored with the date **and the provider it was given for** (OpenRouter's base URL) in `shared_preferences`; a new version or another provider (the own endpoint, batch "AI scan") asks again; withdrawable in the AI settings (the key stays) | Q7 "one-time parent consent"; a version lets changed wording ask again | FIRST_DRAFT Q7, ADR-0016 |
+| When asked | right after a successful connect (login or paste), and through `ensureAiConsent` before a consumer's first send | the parent sees it at the moment it matters; a consumer can't forget it (the gateway refuses anyway) | planner |
+| Consent content | what is sent (the paper area of a photo the family chooses to scan, and text like names and tags; never the raw photo, never recordings), to whom (OpenRouter and the model provider it routes to; providers that store or train on data are excluded), when (only when the family starts it, never in the background), cost (on the parent's own OpenRouter account, its limit), withdraw anytime | exactly the binding facts, nothing promised beyond them | FIRST_DRAFT Q7, decisions 1, 6 |
+| Kid-safe system prompt | a fixed preamble (`ai_access/domain/kid_safe_prompt.dart`, German/English not needed: the model instructions are English) placed before the consumer's instructions: the audience is a young child and their family; describe only what is drawn; friendly, simple words; no violence, fear, mockery or personal data; never guess who a real person is | ADR-0005/0016: the gateway owns it so no consumer can drop it | planner |
+| Output check (M3) | the content is one JSON object; at most 64 KB; every string has control characters (except newline) removed and is cut at 500 characters; otherwise `invalidOutput` | protects the UI and storage from broken or runaway outputs; schema meaning stays with the consumer's parser (ADR-0005) | planner |
+| Request limits | at most 4 images per request, each at most 2 MB, text parts at most 20,000 characters | a scan sends one cropped photo; limits stop accidental raw-photo or bulk sends | planner |
+| Send notice | `AiSendNotice(request)` widget: one line with what goes out and the cost estimate from `estimate` (or "cost unknown") | Q7 "a small notice on each scan"; owned by `ai_access` so the wording stays in one place | FIRST_DRAFT Q7, planner |
+| Content check | stays in M5 | see Non-goals | planner |
+
+## Tasks
+### T1 — Consent store and policy
+- Paths: `lib/features/ai_access/domain/{consent.dart, kid_safe_prompt.dart, request_limits.dart,
+  output_check.dart}`, `data/consent_store.dart` (implements `ConsentCheck`), the gateway (`data/` or `domain/`
+  where plan 3 put the policy), `test/features/ai_access/`.
+- Tests: no consent / old version / consent given for another base URL → `noConsent` and the `MockClient` sees no request; current consent → one request
+  whose first system message starts with the kid-safe preamble and whose body has `provider.data_collection: "deny"`;
+  limits throw before sending; output check cases (not an object, too large, control characters, long strings);
+  withdraw → `noConsent` again; consent survives a restart (store re-read).
+
+### T2 — Consent UI and send notice
+- Paths: `presentation/{consent_dialog.dart, ensure_ai_consent.dart, ai_send_notice.dart}`,
+  `ai_settings_screen.dart` (consent row: given on <date> / not given; Give / Withdraw), the connect flow (consent
+  right after connecting), barrel exports (`ensureAiConsent`, `AiSendNotice`), `lib/core/l10n/app_{en,de}.arb`.
+- Behavior: the dialog shows the content as short points with big "Agree" / "Not now"; `ensureAiConsent` returns true
+  at once if consent is current, else asks behind `confirmByParent` and then the dialog; "Not now" returns false and
+  stores nothing.
+- Tests: widget tests at phone and tablet sizes, portrait and landscape, German and English: dialog, settings rows,
+  the notice with a cost, without a cost, offline. Integration: extend `integration_test/ai_settings_test.dart`:
+  paste a key (fake) → consent dialog → agree → settings show consent → withdraw; screenshots
+  `ai-consent-<locale>`, `ai-send-notice-<locale>` (the notice shown in a test harness screen if no consumer exists).
+
+### T3 — Docs, TASKS, batch close
+- `docs/modules/ai_access.md` (consent, policy order, limits, output check, `ensureAiConsent`, `AiSendNotice`),
+  `docs/architecture/architecture.md` §8 if plan 3 left consent as "plan 4"; `TASKS.md`: tick the consent line, and
+  under M5's "Parent gate, kid-safe prompt + output check" note that the prompt and the structural check exist since
+  M3 (content check open); `docs/log.md`; CLAUDE.md "Batches": the M3 batch "Stable base & AI access" is done (PRs),
+  next: plan the batch "AI scan". `document-with-okf` impact check.
+
+### T4 — Delivery (closes the batch)
+Branch `feat/parent-consent`. CLAUDE.md batch pipeline (PR, `/code-review` medium, CI green, merge commit); as the
+last plan of the batch, the close-out notes go on a local `docs/close-stable-base-ai-access` branch that the owner
+lands.
+
+## Verification
+- Local gates from CLAUDE.md "Build & test" (format, analyze, `flutter test` incl. the guards, boundaries, SPDX,
+  docs validator); `scripts/check_licenses.sh` only if a dependency changed (none planned).
+- CI: `checks`; `platform` Android phone + tablet on the PR (iOS nightly).
+- Owner (pending): the consent and notice wording in both languages, from the screenshots or on a device.
+
+## Authority
+Edits to the paths in T1–T3, adjacent tests and l10n. Agreed extensions (owner batch approval, CLAUDE.md "Batch
+pipeline"): **no dependency changes**; **no call to OpenRouter**; **external runs:** GitHub Actions on this branch and
+PR; **VCS and remote:** branch `feat/parent-consent`, commits, push, one PR to `main`, CI status reads, merge with a
+merge commit after green `checks` and `platform`, local branch deletion, `main` pull, prune, the local close-out branch;
+**judgement** as in the batch pipeline. No force push, no push to `main`. Stop if: a privacy rule would have to be
+weakened to make something work (CLAUDE.md hard rules). Blocking questions: none.
+
+## Review
+Revision 1 — self-reviewed by the planning session; approved by the owner 2026-12-14.
+Revision 2 — after the architecture check (2026-12-14): consent is bound to the provider it was given for, so the
+later own endpoint asks again; approved by the owner 2026-12-14.

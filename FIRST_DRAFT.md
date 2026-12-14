@@ -691,6 +691,19 @@ the existing flows more accessible, clearer and better connected.
    it (a script step or a setting).
 7. **Words:** a short glossary in the docs ([docs/glossary.md](docs/glossary.md)).
 
+### AI access (owner, 2026-12-14): **PLANNED, M3 batch "Stable base & AI access"**
+- **Models:** one model per task as a setting (M3: the scan's vision model; M4: the story model). The default for the
+  scan is picked by the AI-scan evaluation on the real photos (quality, cost, time), and the owner confirms it.
+- **Own endpoint:** wanted (an OpenAI-compatible base URL, e.g. a local server); the client takes a base URL from the
+  start, the settings come as the last plan of the batch "AI scan".
+- **Login:** the parent signs in with their own OpenRouter account; every install uses the same return address in the
+  app. The owner's test of an app address (`kritzeltheater://`) ended on the OpenRouter homepage, so the app uses the
+  documented localhost return address (ADR-0016, plan connect-openrouter).
+- **Cost:** the app suggests a **5 USD limit** on the key it creates (the parent can change it); costs are estimated
+  from the model's prices before a send and read from the response afterwards.
+- **Order:** "The story model receives all metadata" moves to M4 (it needs the `ScriptAuthor` port); the
+  tap-to-segment spike is a single plan after the batch "AI scan".
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key
