@@ -14,6 +14,8 @@ import '../domain/stage_set.dart';
 import '../domain/stage_set_library.dart';
 import '../domain/stage_set_plates.dart';
 import '../domain/stage_set_show.dart';
+import 'add_scene_dialog.dart';
+import 'background_figures.dart';
 import 'stage_set_canvas.dart';
 import 'stage_set_from_image_screen.dart';
 import 'stage_set_path.dart';
@@ -78,7 +80,7 @@ enum PaperPreset {
 /// paper. A plate base made from an image offers "Change what stays" (ADR-0015), which reopens
 /// [StageSetFromImageScreen] and swaps in a new plate.
 ///
-/// Plate lifetime ([PlateTidier]): a [ChosenRemoved] plate made for this editor ([madePlate], or
+/// Plate lifetime ([PlateTidier]): a [ChosenRemoved] plate made for this editor ([madePlates], or
 /// by "Change what stays") is deleted when the editor is left without saving, and when "Change
 /// what stays" replaces it; any other plate "Change what stays" replaces is deleted only after a
 /// save, each time only if no stored stage set shows it. An automatic plate
@@ -86,12 +88,12 @@ enum PaperPreset {
 class StageSetEditorScreen extends ConsumerStatefulWidget {
   const StageSetEditorScreen({super.key, this.stageSet, this.copy = false})
       : fromImage = false,
-        madePlate = null;
+        madePlates = const {};
 
-  /// A new, unsaved stage set made from an image ([StageSetFromImageScreen]): [draft] with its
-  /// plate base; [madePlate] is that plate if it was made for it (deleted if left unsaved).
+  /// A new, unsaved stage set made from images ([makeStageSetFromImages]): [draft] with its
+  /// plate bases; [madePlates] are those plates that were made for it (deleted if left unsaved).
   const StageSetEditorScreen.fromImage(
-      {super.key, required StageSet draft, this.madePlate})
+      {super.key, required StageSet draft, this.madePlates = const {}})
       : stageSet = draft,
         copy = false,
         fromImage = true;
@@ -102,8 +104,8 @@ class StageSetEditorScreen extends ConsumerStatefulWidget {
   /// The stage set is a new draft from an image, not stored yet.
   final bool fromImage;
 
-  /// A plate made for this draft, deleted again if the editor is left without saving.
-  final FigureId? madePlate;
+  /// Plates made for this draft, deleted again if the editor is left without saving.
+  final Set<FigureId> madePlates;
 
   @override
   ConsumerState<StageSetEditorScreen> createState() =>
@@ -151,9 +153,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   set _screen(StageScreen screen) => _screens[_current] = screen;
 
   /// Plates made while this editor is open (deleted if it is left unsaved, unless in use).
-  late final Set<FigureId> _made = {
-    if (widget.madePlate case final plate?) plate,
-  };
+  late final Set<FigureId> _made = {...widget.madePlates};
 
   /// Plates replaced by "Change what stays" that this editor did not make (deleted after saving,
   /// unless in use).
@@ -484,13 +484,49 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
         _selected = null;
       });
 
-  /// Adds a screen after the current one, reached by a way [toward] a side, starting with the
-  /// current screen's base; it becomes the current one.
-  void _addScreen(ScreenDirection toward) {
-    if (_screens.length >= StageSetLimits.maxScreens) return;
+  /// "Add scene" ([showAddSceneDialog]): a scene after the current one, reached by a way toward
+  /// the side chosen, on the current scene's base, a figure, or a plate made from an image with
+  /// its taken-out parts placed; it becomes the current one. A plate made in the dialog is the
+  /// editor's to tidy ([_made]).
+  Future<void> _addScene(_Data data) async {
+    final scene = await showAddSceneDialog(context,
+        figures: data.figures, drawings: data.drawings);
+    if (scene == null) return;
+    if (scene case FromImage(:final choice)
+        when choice.plate.plate is ChosenRemoved) {
+      _made.add(choice.plate.id);
+    }
+    if (!mounted || _screens.length >= StageSetLimits.maxScreens) {
+      if (!mounted && _made.isNotEmpty) {
+        await _tidier.deleteUnused(_ids(_made));
+      }
+      return;
+    }
+    final way = ScreenWay(toward: scene.toward);
+    final screen = switch (scene) {
+      SameBackground() => StageScreen(base: _screen.base, way: way),
+      FigureBackground(:final figure) => StageScreen(
+          base: PlateScreenBase(FigureRef(figure.id.value)), way: way),
+      FromImage(:final choice) => StageScreen(
+          base: PlateScreenBase(FigureRef(choice.plate.id.value)),
+          figures: choice.parts,
+          way: way),
+    };
+    // A new plate must be known to the canvas.
+    if (scene is FromImage) {
+      final l10n = AppLocalizations.of(context);
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        await _load();
+      } catch (_) {
+        // The plate stays in _made and is tidied like any other.
+        messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+        return;
+      }
+    }
+    if (!mounted) return;
     setState(() {
-      _screens.insert(_current + 1,
-          StageScreen(base: _screen.base, way: ScreenWay(toward: toward)));
+      _screens.insert(_current + 1, screen);
       _current++;
       _selected = null;
     });
@@ -631,7 +667,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
                     onSelect: _selectScreen,
                     onWay: (index) => _editWay(index, data),
                     onAdd: _screens.length < StageSetLimits.maxScreens
-                        ? _addScreen
+                        ? () => _addScene(data)
                         : null,
                   );
                   final panel = _panel(context, data);
@@ -812,13 +848,6 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     final l10n = AppLocalizations.of(context);
     final base = _screen.base;
     final changeable = _changeablePlate(data);
-    // Background plates first, then the other figures (any figure can be a base).
-    final candidates = [
-      for (final f in data.figures)
-        if (f.plate != null) f,
-      for (final f in data.figures)
-        if (f.plate == null) f,
-    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -846,27 +875,13 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
               label: Text(l10n.stageSetChangeWhatStays),
             ),
           ),
-        if (candidates.isNotEmpty)
-          SizedBox(
-            height: 96,
-            child: ListView(
-              key: const ValueKey('stageSetPlates'),
-              scrollDirection: Axis.horizontal,
-              children: [
-                for (final figure in candidates)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: _FigureTile(
-                      key: ValueKey('stageSetBase-${figure.id.value}'),
-                      figure: figure,
-                      chosen: base is PlateScreenBase &&
-                          base.plate.id == figure.id.value,
-                      onTap: () => setState(() => _screen = _screen.withChanges(
-                          base: PlateScreenBase(FigureRef(figure.id.value)))),
-                    ),
-                  ),
-              ],
-            ),
+        if (data.figures.isNotEmpty)
+          BackgroundFigures(
+            listKey: const ValueKey('stageSetPlates'),
+            figures: data.figures,
+            chosen: base is PlateScreenBase ? FigureId(base.plate.id) : null,
+            onChoose: (figure) => setState(() => _screen = _screen.withChanges(
+                base: PlateScreenBase(FigureRef(figure.id.value)))),
           ),
       ],
     );
@@ -931,7 +946,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
         else
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final figure in offered)
-              _FigureTile(
+              FigureTile(
                 key: ValueKey('stageSetAdd-${figure.id.value}'),
                 figure: figure,
                 chosen:
@@ -1045,52 +1060,6 @@ class _FigurePanelState extends State<_FigurePanel> {
             },
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _FigureTile extends StatelessWidget {
-  const _FigureTile({
-    super.key,
-    required this.figure,
-    required this.chosen,
-    required this.onTap,
-  });
-
-  final Figure figure;
-  final bool chosen;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Semantics(
-      selected: chosen,
-      button: true,
-      label: figure.name,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          width: 88,
-          height: 88,
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: chosen ? colors.primaryContainer : colors.surfaceContainer,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-                color: chosen ? colors.primary : colors.outlineVariant,
-                width: chosen ? 3 : 1),
-          ),
-          child: Stack(children: [
-            Positioned.fill(child: FigureSprite(figure: figure.id)),
-            if (chosen)
-              Align(
-                  alignment: Alignment.topRight,
-                  child: Icon(Icons.check_circle, color: colors.primary)),
-          ]),
-        ),
       ),
     );
   }

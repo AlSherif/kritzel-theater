@@ -11,15 +11,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_plates.dart';
-import 'stage_set_editor_screen.dart';
+import 'stage_set_editor_screen.dart' show startingRole;
 import 'stories_providers.dart';
 
 /// How long the plate preview waits after a change of the parts taken out before painting.
 const plateChoiceDebounce = Duration(milliseconds: 500);
 
-/// What "Next" chose when the screen was opened to change a plate ("Change what stays"): the
-/// new background [plate], the parts it paints out ([takenOut]) and those parts placed as
-/// [takenOutFigures] places them.
+/// What "Next" chose: the new background [plate], the parts it paints out ([takenOut]) and
+/// those parts placed as [takenOutFigures] places them.
 typedef PlateChoice = ({
   Figure plate,
   Set<FigureId> takenOut,
@@ -63,18 +62,21 @@ PlacedFigure _placed(Figure figure, SetupFigure place) {
 /// "Make a stage set" from an image (ADR-0015): the drawing with its cut-outs outlined and
 /// numbered ([DrawingFigureChooser]); a tap takes a part out (hatched) or puts it back. A
 /// preview shows the background with the taken-out parts painted out. "Next" makes the
-/// background plate ([BackgroundPlates.makePlate]; the automatic plate when every part is
-/// taken out) and opens the stage set editor with a new, unsaved stage set: the plate as base
-/// and the taken-out parts at their original places ([takenOutFigures]).
+/// background plate ([BackgroundPlates.makePlate]; the whole image when nothing is taken out,
+/// the automatic plate when everything is) and pops with a [PlateChoice]: the plate and the
+/// taken-out parts at their original places ([takenOutFigures]). Back pops null. It only
+/// chooses (plan add-scene-dialog): [makeStageSetFromImages] turns choices into a new stage set,
+/// the editor's "Change what stays" and "Add scene" into a scene.
 ///
-/// With [current] (a plate's recipe, from the editor's "Change what stays") it starts with that
-/// recipe's parts taken out and "Next" pops with a [PlateChoice] instead.
+/// With [current] (a plate's recipe, from "Change what stays") it starts with that recipe's
+/// parts taken out. [progress] ("Image 2 of 3") is shown under the title.
 class StageSetFromImageScreen extends ConsumerStatefulWidget {
   const StageSetFromImageScreen(
-      {super.key, required this.drawing, this.current});
+      {super.key, required this.drawing, this.current, this.progress});
 
   final DrawingId drawing;
   final PlateRecipe? current;
+  final String? progress;
 
   @override
   ConsumerState<StageSetFromImageScreen> createState() =>
@@ -220,27 +222,7 @@ class _StageSetFromImageScreenState
     }
     if (!mounted) return;
     final parts = takenOutFigures(data.drawing, data.cutOuts, painted);
-    if (widget.current != null) {
-      navigator
-          .pop<PlateChoice>((plate: plate, takenOut: painted, parts: parts));
-      return;
-    }
-    final now = DateTime.now().toUtc();
-    final draft = StageSet(
-      id: StageSetId(newStageSetId()),
-      screens: [
-        StageScreen(
-            base: PlateScreenBase(FigureRef(plate.id.value)), figures: parts),
-      ],
-      createdAt: now,
-      updatedAt: now,
-    );
-    await navigator.pushReplacement(MaterialPageRoute<void>(
-      builder: (_) => StageSetEditorScreen.fromImage(
-        draft: draft,
-        madePlate: plate!.plate is ChosenRemoved ? plate.id : null,
-      ),
-    ));
+    navigator.pop<PlateChoice>((plate: plate, takenOut: painted, parts: parts));
   }
 
   Future<bool> _hasMask(FigureId id) async {
@@ -257,7 +239,18 @@ class _StageSetFromImageScreenState
     final data = _data;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.stageSetFromImageTitle),
+        title: widget.progress == null
+            ? Text(l10n.stageSetFromImageTitle)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.stageSetFromImageTitle),
+                  Text(widget.progress!,
+                      key: const ValueKey('fromImageProgress'),
+                      style: Theme.of(context).textTheme.bodyMedium),
+                ],
+              ),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 8),

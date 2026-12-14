@@ -38,7 +38,9 @@ void main() {
 
   Future<void> addScreen(WidgetTester tester, ScreenDirection toward) async {
     await h.tapKey(tester, 'stageSetAddScreen');
-    await h.tapKey(tester, 'stageSetAddScreen-${toward.name}');
+    await h.tapKey(tester,
+        toward == ScreenDirection.left ? 'addSceneLeft' : 'addSceneRight');
+    await h.tapKey(tester, 'addSceneSame');
   }
 
   /// Taps base [figure] in the editor's base list. The list is lazy and keeps its scroll

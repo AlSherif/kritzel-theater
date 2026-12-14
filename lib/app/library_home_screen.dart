@@ -54,9 +54,8 @@ void _tryStageSet(BuildContext context, StageSetId stageSet) =>
     Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => TryOnStageScreen(choice: StageSetShow(stageSet))));
 
-void _makeStageSet(BuildContext context, DrawingId drawing) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => StageSetFromImageScreen(drawing: drawing)));
+void _makeStageSet(BuildContext context, List<DrawingId> drawings) =>
+    makeStageSetFromImages(context, drawings);
 
 class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
     with SingleTickerProviderStateMixin {
@@ -144,6 +143,7 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
                 LibraryTab.images => ImagesTab(
                     onTryOnStage: widget.onTryOnStage,
                     onMakeStageSet: widget.onMakeStageSet,
+                    maxImagesPerStageSet: StageSetLimits.maxScreens,
                     onShowFigures: _showFigures,
                     onShowStageSets: _showStageSets),
                 LibraryTab.sounds => const _SoundsTab(),
