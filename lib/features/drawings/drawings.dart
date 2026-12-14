@@ -91,7 +91,7 @@ export 'presentation/library_widgets.dart'
         libraryDrawingHeader,
         libraryEmpty,
         libraryFocusNothing,
-        libraryGrid,
+        libraryGridOf,
         libraryLabelHeader,
         librarySection,
         scannedDrawings,

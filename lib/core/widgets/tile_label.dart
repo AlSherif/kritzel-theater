@@ -6,11 +6,16 @@ import 'package:material_ui/material_ui.dart';
 /// usability review U6/U14): it shrinks to fit one line instead. Several words wrap at spaces
 /// onto up to [maxLines] lines, and a word too long for its line shrinks the label as well.
 class TileLabel extends StatelessWidget {
-  const TileLabel(this.text, {super.key, this.style, this.maxLines = 2});
+  const TileLabel(this.text,
+      {super.key,
+      this.style,
+      this.maxLines = 2,
+      this.textAlign = TextAlign.center});
 
   final String text;
   final TextStyle? style;
   final int maxLines;
+  final TextAlign textAlign;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +38,7 @@ class TileLabel extends StatelessWidget {
       final room = constraints.maxWidth;
       final label = Text(
         text,
-        textAlign: TextAlign.center,
+        textAlign: textAlign,
         maxLines: words.length == 1 ? 1 : maxLines,
         overflow: TextOverflow.ellipsis,
         style: style,
@@ -43,6 +48,9 @@ class TileLabel extends StatelessWidget {
         width: room,
         child: FittedBox(
           fit: BoxFit.scaleDown,
+          alignment: textAlign == TextAlign.center
+              ? Alignment.center
+              : AlignmentDirectional.centerStart,
           child: SizedBox(width: widest + 1, child: label),
         ),
       );
