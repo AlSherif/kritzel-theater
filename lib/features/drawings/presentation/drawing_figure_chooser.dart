@@ -190,24 +190,29 @@ class _DrawingFigureChooserState extends ConsumerState<DrawingFigureChooser> {
           onTap: () => widget.onToggle(figure.id),
           child: Align(
             alignment: Alignment.topLeft,
+            // A small badge in the corner: no `alignment` on the Container, which would make
+            // it fill the whole part and hide the drawing.
             child: Container(
               key: ValueKey('chooserNumber-${figure.id.value}'),
               constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
               padding: const EdgeInsets.symmetric(horizontal: 4),
-              alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: marked
-                    ? const Color(0xFFC62828)
+                    ? _OutlinesPainter.markedColor
                     : reviewColorOf(number - 1),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: colors.surface, width: 1.5),
               ),
-              child: Text(
-                '$number',
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Text(
+                  '$number',
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13),
+                ),
               ),
             ),
           ),
@@ -218,7 +223,7 @@ class _DrawingFigureChooserState extends ConsumerState<DrawingFigureChooser> {
 }
 
 /// Every figure's outline (its mask's edge, or its box) in its number's colour; a marked one
-/// red, hatched and lightly filled.
+/// near-black ([markedColor]), hatched and lightly filled.
 class _OutlinesPainter extends CustomPainter {
   _OutlinesPainter(
       {required this.boxes, required this.outlines, required this.marked});
@@ -227,14 +232,16 @@ class _OutlinesPainter extends CustomPainter {
   final List<_Outline?> outlines;
   final List<bool> marked;
 
-  static const _red = Color(0xFFC62828);
+  /// A taken-out part: near-black, a colour the review palette doesn't use (its first colour is
+  /// red, so a red mark looked like part 1).
+  static const markedColor = Color(0xFF212121);
 
   @override
   void paint(Canvas canvas, Size size) {
     for (var i = 0; i < boxes.length; i++) {
       final box = boxes[i];
       final outline = outlines[i];
-      final color = marked[i] ? _red : reviewColorOf(i);
+      final color = marked[i] ? markedColor : reviewColorOf(i);
       if (outline == null) {
         _paintBox(canvas, box, color, marked[i]);
       } else {
