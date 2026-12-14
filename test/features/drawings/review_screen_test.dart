@@ -420,6 +420,8 @@ void main() {
       expect(session.figures, hasLength(3));
       expect(session.selected, hasLength(2));
       expect(controller.seeds, isEmpty);
+      // The hint says what happened (U10).
+      expect(find.textContaining('Separated into 2 figures'), findsOneWidget);
       expect(tester.takeException(), isNull);
       controller.undo();
       await tester.pumpAndSettle();
@@ -906,6 +908,16 @@ void main() {
     expect(find.byKey(const ValueKey('reviewLoadFailed')), findsOneWidget);
   });
 
+  testWidgets(
+      'saving says how many figures were saved, after the review closes',
+      (tester) async {
+    await pump(tester, FigureReviewScreen(drawings: [drawing]),
+        locale: const Locale('de'));
+    await saveReview(tester);
+    expect(find.byType(FigureReviewScreen), findsNothing);
+    expect(find.text('3 Figuren gespeichert.'), findsOneWidget);
+  });
+
   testWidgets('no figures found: the hint points to "New figure"',
       (tester) async {
     await pump(tester, FigureReviewScreen(drawings: [drawing]));
@@ -1121,6 +1133,30 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets(
+        'nothing new found: the hint says so and "New figure" is in view '
+        '(phone portrait, U10)', (tester) async {
+      await tester.runAsync(() => library.saveFigures(drawing.id, [
+            for (final c in _candidates)
+              FigureDraft(
+                spritePng: _encodeMask(c.mask),
+                maskPng: _encodeMask(c.mask),
+                box: c.box,
+                defaultRole: DefaultRole.movable,
+              ),
+          ]));
+      await pump(tester,
+          FigureReviewScreen(drawings: [drawing], mode: ReviewMode.more));
+      expect(controllerOf(tester).session!.figures, isEmpty);
+      expect(find.textContaining('No new figures found'), findsOneWidget);
+      expect(find.textContaining('No figures found'), findsNothing);
+      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+      final newFigure =
+          tester.getRect(find.byKey(const ValueKey('tool-lassoNew')));
+      expect(newFigure.right, lessThanOrEqualTo(screen.width));
+      expect(newFigure.bottom, lessThanOrEqualTo(screen.height));
+    });
 
     testWidgets('copy in, merge and add: the existing figures stay',
         (tester) async {

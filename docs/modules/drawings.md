@@ -356,7 +356,11 @@ saved figure with IoU ≥ 0.8 (`withoutExisting`); every tool works as in "Edit 
 turns a tapped reference into a new figure with the same mask, name, default role and "makes sounds" (not linked to it), so it can be merged
 with other parts into a combined figure. The title says "Cut more" and the save button "Add figures"; save calls
 `addFigures` with the session's figures (none: nothing is saved), which appends them and leaves the existing figures,
-their tags, metadata and the backdrops untouched.
+their tags, metadata and the backdrops untouched. When nothing new was found, the hint says "No new figures found"
+(naming "New figure" and "Copy in") and the tool row scrolls "New figure" into view.
+**Feedback (usability review U10):** after "Separate" the hint says how many figures it made ("Separated into n
+figures. Check each one; join what belongs together."); every save shows a snack bar with the number of figures saved,
+which stays when the review closes.
 Plan [background-plates](../plans/m2.6-library-stage-sets-1-background-plates.md).
 Plans [figure-review](../plans/m2-capture-extract-7-figure-review.md), [review-removed-parts](../plans/m2.5-figure-model-library-2-review-removed-parts.md).
 

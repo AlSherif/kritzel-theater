@@ -65,7 +65,19 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
     if (!await controller.save() || !mounted || controller != _controller) {
       return;
     }
+    _showSaved(controller);
     _skip();
+  }
+
+  /// Says what was saved (usability review U10). The app's messenger keeps the note on screen
+  /// when the review closes.
+  void _showSaved(ReviewController controller) {
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+          key: const ValueKey('reviewSaved'),
+          content: Text(l10n.reviewSaved(controller.savedCount))));
   }
 
   /// Leaves the current drawing unsaved: on to the next one, or closes after the last.
@@ -94,6 +106,7 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
       case LeaveChoice.save:
         final controller = _controller;
         if (await controller.save() && mounted && controller == _controller) {
+          _showSaved(controller);
           Navigator.of(context).pop();
         }
       case LeaveChoice.discard:
@@ -404,6 +417,14 @@ class _HintLine extends StatelessWidget {
       ReviewNote.saveFailed => l10n.reviewSaveFailed,
       ReviewNote.keptParts => l10n.reviewHintKeptParts(controller.keptParts),
       ReviewNote.copyMissed => l10n.reviewHintCopyMissed,
+      ReviewNote.separated =>
+        l10n.reviewHintSeparated(controller.separatedParts),
+      // "Cut more" shows the saved figures beside an empty session: nothing new was found.
+      null
+          when session != null &&
+              session.figures.isEmpty &&
+              controller.mode == ReviewMode.more =>
+        l10n.reviewHintNoNewFigures,
       null when session != null && session.figures.isEmpty =>
         l10n.reviewHintNoFigures,
       null when selected != null && selected.fromSplit =>
@@ -453,10 +474,30 @@ class _ToolBarState extends State<_ToolBar> {
   final _toolEnd = GlobalKey();
   ReviewTool? _shownTool;
 
+  /// "New figure", scrolled into view once when the drawing has no figures (usability review
+  /// U10: the hint names it).
+  final _newFigure = GlobalKey();
+  bool _shownNewFigure = false;
+
   @override
   void dispose() {
     _scroll.dispose();
     super.dispose();
+  }
+
+  void _revealNewFigure() {
+    final session = widget.controller.session;
+    if (_shownNewFigure || session == null || session.figures.isNotEmpty) {
+      return;
+    }
+    _shownNewFigure = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _newFigure.currentContext;
+      if (!mounted || context == null) return;
+      Scrollable.ensureVisible(context,
+          duration: const Duration(milliseconds: 250),
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+    });
   }
 
   void _revealToolControls() {
@@ -477,6 +518,7 @@ class _ToolBarState extends State<_ToolBar> {
     final controller = widget.controller;
     final axis = widget.axis;
     _revealToolControls();
+    _revealNewFigure();
     final l10n = AppLocalizations.of(context);
     final tool = controller.tool;
     final session = controller.session;
@@ -537,7 +579,10 @@ class _ToolBarState extends State<_ToolBar> {
           l10n.reviewToolLassoAdd),
       toolButton(ReviewTool.lassoSubtract, Icons.remove_circle_outline,
           l10n.reviewToolLassoSubtract),
-      toolButton(ReviewTool.lassoNew, Icons.gesture, l10n.reviewToolLassoNew),
+      KeyedSubtree(
+          key: _newFigure,
+          child: toolButton(
+              ReviewTool.lassoNew, Icons.gesture, l10n.reviewToolLassoNew)),
       _ToolButton(
         key: const ValueKey('reviewRefine'),
         icon: Icons.auto_awesome,

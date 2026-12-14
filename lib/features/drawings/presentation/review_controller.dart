@@ -78,6 +78,9 @@ enum ReviewNote {
 
   /// "Copy in" was tapped where no existing figure is.
   copyMissed,
+
+  /// "Separate" made [ReviewController.separatedParts] figures (usability review U10).
+  separated,
 }
 
 /// The state of the review of one drawing: loading (saved figures, or segmentation), the
@@ -150,6 +153,14 @@ class ReviewController extends ChangeNotifier {
 
   /// With [ReviewNote.keptParts]: how many removed parts the last stroke kept as figures.
   int get keptParts => _session?.keptParts ?? 0;
+
+  /// How many figures the last successful [save] stored (new ones in "Cut more").
+  int get savedCount => _savedCount;
+  int _savedCount = 0;
+
+  /// With [ReviewNote.separated]: how many figures "Separate" made.
+  int get separatedParts => _separatedParts;
+  int _separatedParts = 0;
 
   /// Whether the figures changed since they were loaded or last saved.
   bool get isDirty => _session?.isDirty ?? false;
@@ -409,7 +420,13 @@ class ReviewController extends ChangeNotifier {
             await _cutter.separate(image, session.figure(key)!.mask, seeds);
       }
       _note = _noteOf(session.separate(parts));
-      if (_note == null) _seeds = const [];
+      if (_note == null) {
+        _seeds = const [];
+        _separatedParts = parts.values
+            .where((p) => p.length >= 2)
+            .fold(0, (sum, p) => sum + p.length);
+        _note = ReviewNote.separated;
+      }
     } on Object {
       _note = ReviewNote.noChange;
     }
@@ -489,6 +506,7 @@ class ReviewController extends ChangeNotifier {
         await _library.saveFigures(drawing.id, drafts);
       }
       session.markSaved();
+      _savedCount = drafts.length;
       if (_plates case final plates? when changed) {
         // Not awaited: the plate follows in the background; a failure is left to the backfill.
         unawaited(plates.refresh(drawing.id).then((_) {}, onError: (_) {}));
