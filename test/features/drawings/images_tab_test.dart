@@ -127,6 +127,13 @@ void main() {
       await h.tapKey(tester, 'imagesSelectCancel');
       expect(find.byKey(const ValueKey('imagesMakeStageSet')), findsNothing);
       expect(made, [h.room.id, h.sheet.id], reason: 'cancel makes nothing');
+      // System back leaves the selection, not the page.
+      await h.tapKey(tester, 'imagesSelectSeveral');
+      final popped = await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(popped, isTrue);
+      expect(find.byType(ImagesTab), findsOneWidget);
+      expect(find.byKey(const ValueKey('imagesSelectCancel')), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
