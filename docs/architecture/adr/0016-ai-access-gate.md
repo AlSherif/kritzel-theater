@@ -39,7 +39,7 @@ code_challenge=…&code_challenge_method=S256`, optional `key_label`, `limit` (U
    OpenRouter.
 3. **Login:** OAuth PKCE (S256) with `state`; the app listens on a random port on the loopback addresses only, the
    callback is `http://localhost:<port>/callback`, the server lives only while one login waits (at most 10 minutes)
-   and answers one request; the auth page opens in an in-app browser (SFSafariViewController / Custom Tabs).
+   and accepts one callback with the right `state` (others get a failure page, nothing is exchanged); the auth page opens in an in-app browser (SFSafariViewController / Custom Tabs).
    Fallback: paste a key. A pasted or received key is checked with `GET /key` before it is stored.
 4. **Storage:** the key only in `flutter_secure_storage`; the model per slot and the consent state (plan 4) in
    `shared_preferences`; nothing about requests is logged or stored (a guard test for all of `lib/`).

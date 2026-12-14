@@ -43,8 +43,35 @@ void main() {
     final keys = MemoryKeyStore();
     final service =
         AiConnectionService(keys: keys, provider: FakeProvider(info: info));
-    await service.connectByLogin(() async => 'sk-or-v1-login');
+    final connected =
+        await service.connectByLogin(() async => 'sk-or-v1-login');
     expect(keys.key, 'sk-or-v1-login');
+    expect(connected.info, same(info));
+  });
+
+  test('a login key is kept when only the check fails for another reason',
+      () async {
+    // It already exists on the parent's account: dropping it would leave an orphan key.
+    for (final failure in [
+      const AiOffline(),
+      const AiProviderUnavailable(),
+      const AiRateLimited(),
+    ]) {
+      final keys = MemoryKeyStore();
+      final connected = await AiConnectionService(
+              keys: keys, provider: FakeProvider(failure: failure))
+          .connectByLogin(() async => 'sk-or-v1-login');
+      expect(keys.key, 'sk-or-v1-login');
+      expect(connected.info, isNull);
+    }
+    final keys = MemoryKeyStore();
+    await expectLater(
+        AiConnectionService(
+                keys: keys,
+                provider: FakeProvider(failure: const AiInvalidKey()))
+            .connectByLogin(() async => 'sk-or-v1-login'),
+        throwsA(isA<AiInvalidKey>()));
+    expect(keys.key, isNull);
   });
 
   test('the status tells disconnected, connected, rejected and offline apart',
