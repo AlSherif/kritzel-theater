@@ -42,9 +42,6 @@ enum LoginError {
   /// The parent declined, or the callback came without a code.
   denied,
 
-  /// The callback's `state` didn't match: possibly not our login, so nothing was exchanged.
-  stateMismatch,
-
   /// OpenRouter refused the code exchange (expired, used or wrong code).
   exchangeFailed,
 
@@ -96,9 +93,25 @@ final class AiConnectionService {
     return AiConnected(info);
   }
 
-  /// Runs [login] (which returns a new key) and stores the key once it is checked.
-  Future<AiConnected> connectByLogin(Future<String> Function() login) async =>
-      connectWithKey(await login());
+  /// Runs [login] (which returns a new key from OpenRouter) and stores the key. The key is
+  /// checked like a pasted one, but only a rejection ([AiInvalidKey]) discards it: the key
+  /// already exists on the parent's account, so a check that fails for another reason
+  /// (offline, rate limit, provider down) keeps it, shown as connected but unchecked, instead
+  /// of leaving an orphan key behind.
+  Future<AiConnected> connectByLogin(Future<String> Function() login) async {
+    final key = (await login()).trim();
+    if (key.isEmpty) throw const AiInvalidKey();
+    KeyInfo? info;
+    try {
+      info = await _provider.checkKey(key);
+    } on AiInvalidKey {
+      rethrow;
+    } on AiFailure {
+      info = null;
+    }
+    await _keys.write(key);
+    return AiConnected(info);
+  }
 
   /// Deletes the key on this device (the parent can also delete it on OpenRouter).
   Future<void> disconnect() => _keys.delete();

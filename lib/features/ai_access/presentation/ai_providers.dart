@@ -48,7 +48,7 @@ final aiConnectionServiceProvider = Provider<AiConnectionService>((ref) =>
         provider: ref.watch(openRouterClientProvider)));
 
 /// The connection as the settings show it, with the actions that change it. Each action returns
-/// the failure to show (an [AiFailure] or a [LoginFailure]) or null.
+/// the failure to show (usually an [AiFailure] or a [LoginFailure]) or null.
 class AiConnectionNotifier extends AsyncNotifier<AiConnectionState> {
   PkceLogin? _login;
 
@@ -78,7 +78,8 @@ class AiConnectionNotifier extends AsyncNotifier<AiConnectionState> {
     try {
       state = AsyncData(await _service.connectByLogin(login.run));
       return null;
-    } on Exception catch (failure) {
+    } on Object catch (failure) {
+      // Any failure, errors included, ends the waiting state.
       state = AsyncData(before);
       return failure;
     } finally {
@@ -94,7 +95,7 @@ class AiConnectionNotifier extends AsyncNotifier<AiConnectionState> {
     try {
       state = AsyncData(await _service.connectWithKey(key));
       return null;
-    } on Exception catch (failure) {
+    } on Object catch (failure) {
       return failure;
     }
   }

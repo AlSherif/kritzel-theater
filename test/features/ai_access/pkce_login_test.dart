@@ -102,16 +102,35 @@ void main() {
         throwsA(isA<SocketException>()));
   });
 
-  test('a wrong state ends the login without an exchange', () async {
-    late (int, String) page;
-    final run = login(onOpen: (auth) async {
-      page = await get(callbackOf(auth, {'code': 'c', 'state': 'forged'}));
+  test(
+      'a wrong state is refused without an exchange; the real callback still '
+      'works', () async {
+    late (int, String) forged;
+    late (int, String) missing;
+    final key = await login(onOpen: (auth) async {
+      forged = await get(callbackOf(auth, {'code': 'c', 'state': 'forged'}));
+      missing = await get(callbackOf(auth, {'code': 'c'}));
+      expect(exchanged, isEmpty);
+      await get(callbackOf(
+          auth, {'code': 'real', 'state': auth.queryParameters['state']!}));
     }).run();
+    expect(forged, (400, 'Failed'));
+    expect(missing, (400, 'Failed'));
+    expect(exchanged.single.$1, 'real');
+    expect(key, 'sk-or-v1-new');
+  });
+
+  test('only wrong-state callbacks: no exchange, the login times out',
+      () async {
+    final run = login(
+        timeout: const Duration(milliseconds: 500),
+        onOpen: (auth) async {
+          await get(callbackOf(auth, {'code': 'c', 'state': 'forged'}));
+        }).run();
     await expectLater(
         run,
         throwsA(isA<LoginFailure>().having(
-            (failure) => failure.reason, 'reason', LoginError.stateMismatch)));
-    expect(page, (200, 'Failed'));
+            (failure) => failure.reason, 'reason', LoginError.timedOut)));
     expect(exchanged, isEmpty);
   });
 

@@ -49,6 +49,12 @@ class _CallbackBrowser extends InAppBrowser {
   Future<void> close() async => closed++;
 }
 
+/// A browser that fails with an error (not an exception).
+class _BrokenBrowser extends InAppBrowser {
+  @override
+  Future<bool> open(Uri url) async => throw StateError('broken');
+}
+
 /// The settings' connection state with the real service, a fake OpenRouter and a fake browser.
 void main() {
   late List<http.Request> sent;
@@ -112,6 +118,15 @@ void main() {
     expect(ref.read(aiConnectionProvider).value, isA<AiDisconnected>());
     expect(keys.key, isNull);
     expect(sent, isEmpty);
+  });
+
+  test('an error during the login also ends the waiting state', () async {
+    final ref = container(browser: _BrokenBrowser());
+    await ref.read(aiConnectionProvider.future);
+    expect(
+        await ref.read(aiConnectionProvider.notifier).connectByLogin((_) => ''),
+        isA<StateError>());
+    expect(ref.read(aiConnectionProvider).value, isA<AiDisconnected>());
   });
 
   test('paste and disconnect; a rejected key stores nothing', () async {

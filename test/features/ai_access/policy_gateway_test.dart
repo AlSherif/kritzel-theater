@@ -6,9 +6,19 @@ import 'package:http/testing.dart';
 import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
 import 'package:kritzel_theater/features/ai_access/domain/ai_failure.dart';
 import 'package:kritzel_theater/features/ai_access/domain/ai_model.dart';
+import 'package:kritzel_theater/features/ai_access/domain/ai_ports.dart';
+import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
 import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
 
 import 'support.dart';
+
+final class _BrokenModels implements ModelChoice {
+  const _BrokenModels();
+
+  @override
+  Future<String> modelFor(AiModelSlot slot) async =>
+      throw StateError('No default model');
+}
 
 /// The gate's policy (ADR-0016): no consent, no request; no key, not connected; the model of the
 /// slot.
@@ -98,6 +108,15 @@ void main() {
             .estimate(visionRequest()),
         isNull);
     expect(await gateway(consent: true, key: null).estimate(visionRequest()),
+        isNull);
+    // A defaults file without the slot: no estimate rather than an error.
+    expect(
+        await PolicyGateway(
+          consent: const FixedConsent(true),
+          keys: MemoryKeyStore('sk'),
+          models: const _BrokenModels(),
+          provider: FakeProvider(list: [gemini]),
+        ).estimate(visionRequest()),
         isNull);
   });
 }

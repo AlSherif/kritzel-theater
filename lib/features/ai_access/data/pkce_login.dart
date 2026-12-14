@@ -16,7 +16,8 @@ final openRouterAuthUrl = Uri.parse('https://openrouter.ai/auth');
 /// The OpenRouter login by OAuth PKCE with a localhost callback (ADR-0016 item 3): a verifier
 /// and challenge per RFC 7636 (S256) and a random `state`; a server on the loopback addresses
 /// (127.0.0.1, and ::1 on the same port when available) on a random port that lives only while
-/// this one login waits and answers one callback, then closes; the auth page in the in-app
+/// this one login waits and accepts one callback with the right `state`, then closes (a callback
+/// with another `state` gets a failure page and is ignored); the auth page in the in-app
 /// browser; the code exchanged for a key. The key is returned, not stored (the caller checks and
 /// stores it).
 final class PkceLogin {
@@ -97,11 +98,21 @@ final class PkceLogin {
         await response.close();
         return;
       }
-      answered = true;
       final query = request.uri.queryParameters;
-      final success = query['state'] == state &&
-          (query['code'] ?? '').isNotEmpty &&
-          !query.containsKey('error');
+      if (query['state'] != state) {
+        // Not our login (a stray or forged request): a failure page, nothing exchanged, and
+        // the login keeps waiting for OpenRouter's redirect.
+        response
+          ..statusCode = HttpStatus.badRequest
+          ..headers.contentType = ContentType.html
+          ..headers.set(HttpHeaders.cacheControlHeader, 'no-store')
+          ..write(callbackPage(false));
+        await response.close();
+        return;
+      }
+      answered = true;
+      final success =
+          (query['code'] ?? '').isNotEmpty && !query.containsKey('error');
       try {
         response
           ..statusCode = HttpStatus.ok
@@ -148,9 +159,6 @@ final class PkceLogin {
           onTimeout: () => throw const LoginFailure(LoginError.timedOut));
       await closeAll();
       final query = uri.queryParameters;
-      if (query['state'] != state) {
-        throw const LoginFailure(LoginError.stateMismatch);
-      }
       final code = query['code'];
       if (code == null || code.isEmpty || query.containsKey('error')) {
         throw const LoginFailure(LoginError.denied);

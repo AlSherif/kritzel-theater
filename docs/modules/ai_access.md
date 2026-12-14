@@ -39,11 +39,13 @@ consumers (batch "AI scan", M4).
 **Depends on:** no module; OpenRouter over HTTPS (`https://openrouter.ai/api/v1`).
 
 **Invariants:**
-- No request without the parent's current consent: the check runs before any key is read or byte is sent.
+- No AI request without the parent's current consent: the check runs before any key is read or byte is sent. The
+  parent's own settings may talk to OpenRouter before consent: the key check and the public model list, without
+  kids' data.
 - Every OpenRouter chat request sets `provider: {data_collection: "deny", require_parameters: true}` and
   `response_format` with a strict JSON Schema; a base URL other than OpenRouter's gets no `provider` field.
-- The key lives only in secure storage; it is checked with `GET /key` before it is stored, and a failed check stores
-  nothing. Disconnecting deletes it (the parent can also delete the key on OpenRouter's keys page).
+- The key lives only in secure storage; it is checked with `GET /key` before it is stored, and a failed check of a
+  pasted key stores nothing. Disconnecting deletes it (the parent can also delete the key on OpenRouter's keys page).
 - Nothing about requests is logged (`test/architecture/no_logging_guard_test.dart`); only `ai_access/data` uses network
   APIs, including the login's loopback server (`test/architecture/network_guard_test.dart`).
 - No knowledge of figures or stories: model slots are named by capability, not by consumer feature.
@@ -52,9 +54,11 @@ consumers (batch "AI scan", M4).
 **Login (OAuth PKCE, ADR-0016):** a verifier from `Random.secure` (RFC 7636, S256), a random `state`; a loopback
 `HttpServer` on `127.0.0.1` (and `::1` on the same port, best effort) with a random port, callback
 `http://localhost:<port>/callback`; the auth page (`limit=5`, `key_label=Kritzel-Theater`) opens in an in-app browser
-(SFSafariViewController / Custom Tabs); the server answers one request with a short localized page, then closes; it
-gives up after 10 minutes or on Cancel. A wrong `state` or a missing code ends the login without an exchange. The code
-is exchanged with `POST /auth/keys`, the key checked with `GET /key`, then stored.
+(SFSafariViewController / Custom Tabs); the server accepts one callback with the right `state`, answers it with a
+short localized page, then closes; a callback with another `state` gets a failure page and is ignored (nothing is
+exchanged); it gives up after 10 minutes or on Cancel. A declined login (no code) ends it. The code is exchanged with
+`POST /auth/keys` and the key checked with `GET /key`, then stored; only a rejection discards it (a check that fails
+while offline keeps the new key, shown as unchecked, so no orphan key is left on the parent's account).
 
 **Internal layout:** `domain/` request, result, failure and estimate types, the gateway policy and the ports for key
 store, consent, model settings and provider; `data/` the hand-written `OpenRouterClient` (`http`; chat completions,

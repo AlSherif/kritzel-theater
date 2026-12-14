@@ -278,6 +278,8 @@ Future<void> _pasteKey(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
   final failure = await showDialog<Object?>(
     context: context,
+    // While the key is checked the dialog stays, so its result is shown.
+    barrierDismissible: false,
     builder: (_) => const _PasteKeyDialog(),
   );
   if (failure != null && context.mounted) {
@@ -339,7 +341,7 @@ class _PasteKeyDialogState extends ConsumerState<_PasteKeyDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
+    final dialog = AlertDialog(
       title: Text(l10n.aiPasteKeyTitle),
       content: _checking
           ? Row(children: [
@@ -369,6 +371,7 @@ class _PasteKeyDialogState extends ConsumerState<_PasteKeyDialog> {
         ),
       ],
     );
+    return PopScope(canPop: !_checking, child: dialog);
   }
 }
 
@@ -468,10 +471,11 @@ class _ModelPickerState extends ConsumerState<_ModelPicker> {
   var _query = '';
 
   Future<void> _choose(String model) async {
-    final navigator = Navigator.of(context);
     await ref.read(modelSettingsProvider).choose(widget.slot, model);
+    // The parent may have gone back while the choice was saved.
+    if (!mounted) return;
     ref.invalidate(aiSlotModelProvider(widget.slot));
-    navigator.pop();
+    await Navigator.of(context).maybePop();
   }
 
   @override
