@@ -127,7 +127,7 @@ void main() {
       await h.tapKey(tester, 'wayTileFigure-$house');
       await h.tapKey(tester, 'wayScreensMore');
       await h.tapKey(tester, 'wayScreensMore');
-      expect(find.text('For 3 screens'), findsOneWidget);
+      expect(find.text('For 3 scenes'), findsOneWidget);
       await h.tapKey(tester, 'wayDone');
 
       await addScreen(tester, ScreenDirection.left);
@@ -200,7 +200,7 @@ void main() {
     }
     expect(screensShown(), 6);
     expect(find.byKey(const ValueKey('stageSetAddScreen')), findsNothing);
-    expect(find.text('Bühnenbild löschen'), findsOneWidget);
+    expect(find.text('Szene löschen'), findsOneWidget);
 
     await h.tapKey(tester, 'stageSetScreen-0');
     await h.tapKey(tester, 'stageSetDeleteScreen');
@@ -275,7 +275,7 @@ void main() {
                 way: ScreenWay(toward: ScreenDirection.left)),
           ])));
       await h.pump(tester, size, const StageSetsTab());
-      expect(find.text('3 screens'), findsOneWidget);
+      expect(find.text('3 scenes'), findsOneWidget);
       await h.tapKey(tester, 'stageSet-wide');
       await h.tapKey(tester, 'stageSetPlayThrough');
       final script = await theaterScript(tester);
