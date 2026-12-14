@@ -31,7 +31,9 @@ import 'fixtures/real_photos.dart';
 /// part are taken out (screenshot `stage-set-from-image-<locale>`), "Next" paints the
 /// background plate without them and opens the editor with both parts at their places, none
 /// fixed (screenshot `stage-set-from-image-editor-<locale>`); a title and a setting are given,
-/// the stage set is saved and tried on stage.
+/// the stage set is saved and tried on stage. In English, a second image then joins the room in
+/// the Images tab's selection mode (screenshot `images-several-en`): two images make one stage
+/// set with a scene each.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -240,11 +242,59 @@ void main() {
       }
       await tester.tap(find.byKey(const ValueKey('close')));
       await tester.pumpAndSettle();
+      var several = '';
+      if (lang == 'en') {
+        // Several images → one stage set (plan add-scene-dialog): the room with the girl taken
+        // out, then a second image (no cut-outs) as it is; one scene each, joined to the right.
+        final second =
+            await library.addDrawing(realPhotos['cat-by-tree-sideways']!);
+        while (!shows(find.byKey(const ValueKey('libraryTab-images')))) {
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        }
+        await tapKey(tester, 'libraryTab-images');
+        await tapKey(tester, 'imagesSelectSeveral');
+        await tapKey(tester, 'openDrawing-${drawing.id.value}');
+        await tapKey(tester, 'openDrawing-${second.id.value}');
+        await takeScreenshot(tester, 'images-several-$lang');
+        await tapKey(tester, 'imagesMakeStageSet');
+        await waitFor(tester, find.byKey(const ValueKey('figureChooser')));
+        expect(find.text('Image 1 of 2'), findsOneWidget);
+        await tapFigure(tester, mia.id);
+        await tapKey(tester, 'fromImageNext');
+        await waitFor(tester, find.text('Image 2 of 2'),
+            limit: const Duration(minutes: 2));
+        await waitFor(tester, find.byKey(const ValueKey('figureChooser')));
+        await tapKey(tester, 'fromImageNext');
+        await waitFor(tester, find.byType(StageSetEditorScreen),
+            limit: const Duration(minutes: 2));
+        await tapKey(tester, 'stageSetSave');
+        final saving = Stopwatch()..start();
+        while (shows(find.byType(StageSetEditorScreen)) &&
+            saving.elapsed < const Duration(minutes: 2)) {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          await tester.pump();
+        }
+        final made =
+            (await stageSets.stageSets()).singleWhere((s) => s.id != set.id);
+        expect([for (final s in made.screens) s.way?.toward],
+            [null, ScreenDirection.right]);
+        expect([for (final f in made.screens[0].figures) f.figure.id],
+            [mia.id.value]);
+        expect(made.screens[1].figures, isEmpty);
+        final secondPlate =
+            (await library.figures(drawing: second.id, withPlates: true))
+                .singleWhere((f) => f.isPlate);
+        expect((made.screens[1].base as PlateScreenBase).plate.id,
+            secondPlate.id.value);
+        several = '; two images made one stage set with 2 scenes';
+      }
       binding.reportData = {
         ...?binding.reportData,
         'summary': [
           'stage set from an image ($lang): ${cutOuts.length} cut-outs, '
-              '2 taken out, plate ${plates.single.id.value.substring(0, 6)}',
+              '2 taken out, plate ${plates.single.id.value.substring(0, 6)}'
+              '$several',
         ],
       };
     });

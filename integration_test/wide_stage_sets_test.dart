@@ -30,8 +30,8 @@ import 'fixtures/real_photos.dart';
 /// A wide stage set on a real device with the real OpenCV (plan wide-stage-sets): the owner's
 /// real photo `girl-in-her-room.jpg` and a synthetic sheet are scanned, so each drawing gets its
 /// automatic background plate (ADR-0015). In the editor a stage set gets three screens: the
-/// room's plate with the room's largest figure (an actor), to the right the sheet's plate with
-/// the same figure, then to the right again the room's plate, reached over the sheet's plate as
+/// room's plate with the room's largest figure (an actor), to the right the whole sheet, added
+/// through the "Add scene" dialog from its image, with the same figure, then to the right again the room's plate, reached over the sheet's plate as
 /// a repeating tile for two screens (screenshot `wide-stage-set-editor-<locale>`). Saved, it
 /// shows "3 screens" in the Stage sets tab and plays through: the stage pans (screenshot
 /// `wide-stage-set-pan-<locale>`) and travels; the played script has the figure as one role in
@@ -178,14 +178,21 @@ void main() {
       // Screen 1: the room's plate with Mia.
       await tapBase(tester, roomPlate);
       await tapKey(tester, 'stageSetAdd-${traveller.id.value}');
-      // Screen 2, to the right: the sheet's plate, Mia again.
+      // Screen 2, to the right, from the sheet's image through the "Add scene" dialog (nothing
+      // taken out: the whole sheet), Mia again.
       await tapKey(tester, 'stageSetAddScreen');
-      await tapKey(tester, 'stageSetAddScreen-right');
-      await tapBase(tester, sheetPlate);
+      await tapKey(tester, 'addSceneRight');
+      await tapKey(tester, 'addSceneImage');
+      await tapKey(tester, 'addSceneImage-${sheet.id.value}');
+      await waitFor(tester, find.byKey(const ValueKey('figureChooser')));
+      await tapKey(tester, 'fromImageNext');
+      await waitFor(tester, find.byKey(const ValueKey('stageSetScreen-1')),
+          limit: const Duration(minutes: 2));
       await tapKey(tester, 'stageSetAdd-${traveller.id.value}');
       // Screen 3, to the right over the sheet's plate repeating for two screens.
       await tapKey(tester, 'stageSetAddScreen');
-      await tapKey(tester, 'stageSetAddScreen-right');
+      await tapKey(tester, 'addSceneRight');
+      await tapKey(tester, 'addSceneSame');
       await tapBase(tester, roomPlate);
       await tapKey(tester, 'stageSetWay-2');
       await tapKey(tester, 'wayTile');
@@ -208,6 +215,14 @@ void main() {
       expect(set.screens, hasLength(3));
       expect([for (final s in set.screens) s.way?.toward],
           [null, ScreenDirection.right, ScreenDirection.right]);
+      // Scene 2 stands on a plate of the sheet, made in the "Add scene" dialog.
+      final sheetPlates = {
+        for (final f
+            in await library.figures(drawing: sheet.id, withPlates: true))
+          if (f.isPlate) f.id.value
+      };
+      expect(sheetPlates,
+          contains((set.screens[1].base as PlateScreenBase).plate.id));
       final way = set.screens[2].way!;
       expect(
           (way.loop.single as PlateScreenBase).plate.id, sheetPlate.id.value);

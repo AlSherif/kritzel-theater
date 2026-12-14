@@ -110,23 +110,31 @@ optional name (40) and description (200) that overrule the figure's for this set
   through" (several screens), "Edit", "Duplicate and edit", "Rename", "Delete" (behind the parent gate).
 - **Editor** (`StageSetEditorScreen`): the path of screens (`StageSetPath`, see below) and a 16:9 canvas of the
   current screen (`StageSetCanvas`, live figures marked) with drag, pinch and tap to select; the selected figure's panel (to front, to back, remove, stage role, makes sounds, name,
-  description, its figure's tags), the set's title, setting and tags, the base (paper presets or a background plate),
-  and the figure picker (filter by drawing or tag). Notes for a missing figure or plate (they are dropped on save) and
+  description, its figure's tags), the set's title, setting and tags, the base (paper presets, or any figure as a
+  background, plates first, filtered by default role: `BackgroundFigures` in `presentation/background_figures.dart`,
+  shared with the "Add scene" dialog), and the figure picker (filter by drawing or tag). Notes for a missing figure or plate (they are dropped on save) and
   a hint when more than four distinct figures are live over all screens. "Play through" (app bar) plays the unsaved
   draft. Leaving with unsaved changes (back, system back; a new set from an image always counts as changed) asks
   "Save", "Discard" or "Cancel" (`askToLeave` in `lib/core/widgets/leave_dialog.dart`, shared with the figure review).
   "Save" stores the set and paints its flat images (every screen's, and the plate tiles'); the editor pops with
   the saved `StageSet` (keeping the tags stored meanwhile, e.g. from the tab's sheet). A copy gets a new id and new
   placed-figure ids. A stored stage set whose screens can't be read (a newer version) is left out of the lists.
-- **From an image** (`StageSetFromImageScreen`, plan
-  [stage-set-from-image](../plans/m2.6-library-stage-sets-5-stage-set-from-image.md)): the Images tab's "Make a stage
-  set" (wired by `LibraryHomeScreen`) opens the drawing in the `DrawingFigureChooser` of `drawings`, every cut-out
+- **From an image** (`StageSetFromImageScreen`, plans
+  [stage-set-from-image](../plans/m2.6-library-stage-sets-5-stage-set-from-image.md) and
+  [add-scene-dialog](../plans/m2.6-single-add-scene-dialog.md)): the Images tab's "Make a stage set" (one image) or
+  its selection mode (several images, up to six, in tap order; both wired by `LibraryHomeScreen` through
+  `MakeStageSet`) start `makeStageSetFromImages` (`presentation/stage_set_from_images.dart`), which opens the screen
+  once per image ("Image 2 of 3" under the title). The screen opens the drawing in the `DrawingFigureChooser` of `drawings`, every cut-out
   outlined and numbered; a tap takes a part out (hatched) or puts it back, "Take all out" and "Keep all" help. Nothing
   is taken out at first, and that is a valid choice: the whole image becomes the background. A preview shows the background with the taken-out parts painted out
   (`BackgroundPlates.preview`, 500 ms after the last change, only the newest result shown, a spinner meanwhile); phone
   portrait shows it below the chooser, tablets and landscape side by side. "Next" makes the plate (`BackgroundPlates.makePlate`:
-  a `ChosenRemoved` plate, empty if nothing is taken out; the automatic plate if every part is taken out) and replaces the screen with the editor on a new, unsaved stage set
-  (`StageSetEditorScreen.fromImage`): one screen on that plate, the parts painted out placed by `originalPlaces`
+  a `ChosenRemoved` plate, empty if nothing is taken out; the automatic plate if every part is taken out) and pops a
+  `PlateChoice`; back pops null. The screen only chooses; its callers decide what the choice becomes. The runner, after
+  the last image, opens the editor on a new, unsaved stage set (`StageSetEditorScreen.fromImage` with `madePlates`):
+  one scene per image on its plate, joined by ways to the right; back on an image returns to the one before with
+  its choice preselected (a replaced plate is deleted), back on the first cancels the run and deletes the plates made
+  in it. Each scene's parts painted out are placed by `originalPlaces`
   (larger ones behind, at most 24), each with its figure's default role and "makes sounds" (`startingRole`), a fixed
   one becoming movable (taking it out means it stays live), its scale clamped to the live range 0.5–2.0, its drawn look
   and its name; no title. In the editor a plate base with a recipe whose drawing still exists offers "Change what
@@ -171,14 +179,42 @@ until the M4 script format change); the show builder rejects anything else.
 
 **Editor:** the path strip (`StageSetPath` in `presentation/stage_set_path.dart`) shows the screens' thumbnails in
 order with an arrow between each pair for the way's direction (a loop mark and the count when it passes a tile); the
-current screen is highlighted, a tap edits another. "Add screen" (up to six) asks left or right with two big arrow
-buttons and inserts a screen after the current one on the current base. "Earlier", "Later" (the screens change
+current screen is highlighted, a tap edits another. "Add scene" (up to six) opens a dialog (`showAddSceneDialog` in
+`presentation/add_scene_dialog.dart`; full screen on a phone, at most 720 wide on a tablet): left or right (right
+first), then the background: "Same background" (added at once), "A figure" (`BackgroundFigures`, filtered by default
+role) or "From an image" (the same `StageSetFromImageScreen`; back returns to the dialog). The new scene goes after
+the current one and becomes current; a plate made from an image is placed with its taken-out parts and is the
+editor's to tidy like any other it made. "Earlier", "Later" (the screens change
 places, the ways stay where they are: `screensMoved`) and "Delete screen" (after a confirmation, never the last one;
 `screensWithout`) act on the current screen. A tap on an arrow opens the way sheet (`showWaySheet`): a button per
 allowed direction (from `StageSetLimits.wayDirections`, so M4 adds up and down without a redesign), the repeating
 tile on or off, the tile (paper fills or any figure, plates first) and a 1–8 stepper. Phone portrait: the strip
 scrolls sideways between the canvas and the panel; tablet portrait likewise; landscape: under the canvas, the panel
 beside them.
+
+How the flows reuse one screen (plan add-scene-dialog):
+
+```mermaid
+flowchart LR
+  subgraph drawings
+    IT["ImagesTab<br/>(one image or a selection)"]
+  end
+  subgraph app
+    W["LibraryHomeScreen<br/>(wires MakeStageSet)"]
+  end
+  subgraph stories
+    R["makeStageSetFromImages"]
+    F["StageSetFromImageScreen<br/>(pops a PlateChoice)"]
+    E["StageSetEditorScreen"]
+    D["showAddSceneDialog"]
+  end
+  IT -- "MakeStageSet(list of DrawingId)" --> W --> R
+  R -- "once per image" --> F
+  R -- "draft, one scene per image" --> E
+  E -- "Add scene" --> D
+  D -- "From an image" --> F
+  E -- "Change what stays" --> F
+```
 
 ## Try on stage
 The first `stories` screen (M2, nothing is saved): the family picks a backdrop (`ShowChoice`: plain paper, a stage

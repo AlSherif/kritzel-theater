@@ -58,15 +58,82 @@ void main() {
 
     testWidgets('"Make a stage set" shows with its callback ($label)',
         (tester) async {
-      DrawingId? made;
+      List<DrawingId>? made;
       await h.fill(tester);
       await h.pump(tester, size,
-          ImagesTab(onMakeStageSet: (_, drawing) => made = drawing));
+          ImagesTab(onMakeStageSet: (_, drawings) => made = drawings));
       await h.tapKey(tester, 'openDrawing-${h.sheet.id.value}');
       expect(find.byKey(const ValueKey('drawingTryOnStage')), findsNothing);
       expect(find.text('Make a stage set'), findsOneWidget);
       await h.tapKey(tester, 'drawingMakeStageSet');
-      expect(made, h.sheet.id);
+      expect(made, [h.sheet.id]);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'several images → one stage set: numbered in tap order, a limit, '
+        'cancel ($label)', (tester) async {
+      List<DrawingId>? made;
+      await h.fill(tester);
+      final third =
+          (await tester.runAsync(() => h.library.addDrawing(libraryTestJpeg)))!;
+      await h.pump(
+          tester,
+          size,
+          ImagesTab(
+              onMakeStageSet: (_, drawings) => made = drawings,
+              maxImagesPerStageSet: 2));
+      expect(find.byKey(const ValueKey('imagesScan')), findsOneWidget);
+      await h.tapKey(tester, 'imagesSelectSeveral');
+      expect(find.byKey(const ValueKey('imagesScan')), findsNothing,
+          reason: 'no scanning while choosing');
+      final make = find.byKey(const ValueKey('imagesMakeStageSet'));
+      expect(tester.widget<FilledButton>(make).onPressed, isNull);
+      // The sheet first, then the room: that is the scenes' order.
+      await h.tapKey(tester, 'openDrawing-${h.sheet.id.value}');
+      await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+      expect(find.byKey(const ValueKey('drawingMakeStageSet')), findsNothing,
+          reason: 'a tap chooses instead of opening the actions');
+      expect(
+          find.descendant(
+              of: find.byKey(ValueKey('imagesOrder-${h.sheet.id.value}')),
+              matching: find.text('1')),
+          findsOneWidget);
+      expect(
+          find.descendant(
+              of: find.byKey(ValueKey('imagesOrder-${h.room.id.value}')),
+              matching: find.text('2')),
+          findsOneWidget);
+      // A third is one too many; a second tap takes one back.
+      await h.tapKey(tester, 'openDrawing-${third.id.value}');
+      expect(find.text('At most 2 images: one per scene.'), findsOneWidget);
+      expect(
+          find.byKey(ValueKey('imagesOrder-${third.id.value}')), findsNothing);
+      await h.tapKey(tester, 'openDrawing-${h.sheet.id.value}');
+      expect(
+          find.descendant(
+              of: find.byKey(ValueKey('imagesOrder-${h.room.id.value}')),
+              matching: find.text('1')),
+          findsOneWidget);
+      await h.tapKey(tester, 'openDrawing-${h.sheet.id.value}');
+      expect(find.text('Make a stage set (2)'), findsOneWidget);
+      await h.tapKey(tester, 'imagesMakeStageSet');
+      expect(made, [h.room.id, h.sheet.id]);
+      // Back to normal: the scan tile returns.
+      expect(find.byKey(const ValueKey('imagesScan')), findsOneWidget);
+
+      await h.tapKey(tester, 'imagesSelectSeveral');
+      await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+      await h.tapKey(tester, 'imagesSelectCancel');
+      expect(find.byKey(const ValueKey('imagesMakeStageSet')), findsNothing);
+      expect(made, [h.room.id, h.sheet.id], reason: 'cancel makes nothing');
+      // System back leaves the selection, not the page.
+      await h.tapKey(tester, 'imagesSelectSeveral');
+      final popped = await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(popped, isTrue);
+      expect(find.byType(ImagesTab), findsOneWidget);
+      expect(find.byKey(const ValueKey('imagesSelectCancel')), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

@@ -22,8 +22,8 @@ import 'stage_set_editor_screen.dart' show PaperPreset;
 /// The row of a stage set's screens in path order (ADR-0015): a thumbnail per screen (the
 /// [current] one highlighted; tap to edit it) with an arrow between each pair showing the way's
 /// direction (a loop mark when it passes a repeating tile; tap to edit the way), then "Add
-/// screen" ([onAdd] null: the row is full), which asks for the way's direction. Scrolls
-/// sideways.
+/// scene" ([onAdd] null: the row is full; the editor's "Add scene" dialog asks the rest).
+/// Scrolls sideways.
 class StageSetPath extends StatelessWidget {
   const StageSetPath({
     super.key,
@@ -42,7 +42,7 @@ class StageSetPath extends StatelessWidget {
 
   /// Edit the way into the screen at the index (1..).
   final void Function(int index) onWay;
-  final void Function(ScreenDirection toward)? onAdd;
+  final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -114,39 +114,11 @@ class StageSetPath extends StatelessWidget {
             OutlinedButton.icon(
               key: const ValueKey('stageSetAddScreen'),
               style: OutlinedButton.styleFrom(minimumSize: const Size(0, 72)),
-              onPressed: () async {
-                final toward = await _askDirection(context);
-                if (toward != null) add(toward);
-              },
+              onPressed: add,
               icon: const Icon(Icons.add_to_photos, size: 32),
               label: Text(l10n.stageSetAddScreen),
             ),
         ]),
-      ),
-    );
-  }
-
-  /// Asks which way leads to the new screen: two big arrow buttons.
-  Future<ScreenDirection?> _askDirection(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return showDialog<ScreenDirection>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.stageSetAddScreenWhere),
-        content: Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final direction in StageSetLimits.wayDirections)
-              _DirectionButton(
-                key: ValueKey('stageSetAddScreen-${direction.name}'),
-                direction: direction,
-                selected: false,
-                onPressed: () => Navigator.of(context).pop(direction),
-              ),
-          ],
-        ),
       ),
     );
   }
@@ -191,8 +163,9 @@ class _WayArrow extends StatelessWidget {
   }
 }
 
-class _DirectionButton extends StatelessWidget {
-  const _DirectionButton({
+/// A big button for a way's direction (its arrow and word), marked when [selected].
+class DirectionButton extends StatelessWidget {
+  const DirectionButton({
     super.key,
     required this.direction,
     required this.selected,
@@ -279,7 +252,7 @@ class _WaySheetState extends State<_WaySheet> {
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final direction in StageSetLimits.wayDirections)
-                _DirectionButton(
+                DirectionButton(
                   key: ValueKey('wayToward-${direction.name}'),
                   direction: direction,
                   selected: _way.toward == direction,
