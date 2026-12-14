@@ -154,6 +154,10 @@ class FigureComponent extends PositionComponent {
 
   static const double _cueFade = 0.2;
   static const Color glowColor = Color(0xFFFFC94D);
+
+  /// The glow's reach as a share of the art's height (owner's phone check 2026-12-14: at 3 % it
+  /// was barely visible).
+  static const double glowReach = 0.07;
   static const double _glowHz = 1.2;
   static const double _wiggleHz = 2.5;
   static const double _wiggleAngle = 3 * math.pi / 180;
@@ -218,7 +222,7 @@ class FigureComponent extends PositionComponent {
     switch (style) {
       case SpeakerCueStyle.glow:
         _glow.opacity =
-            _cueLevel * (0.625 + 0.175 * math.sin(2 * math.pi * _glowHz * t));
+            _cueLevel * (0.85 + 0.15 * math.sin(2 * math.pi * _glowHz * t));
       case SpeakerCueStyle.wiggle:
         _cue.angle =
             _cueLevel * _wiggleAngle * math.sin(2 * math.pi * _wiggleHz * t);
@@ -501,9 +505,10 @@ class _TurnLayer extends PositionComponent {
   }
 }
 
-/// The speaker glow: the art's silhouette, slightly widened, blurred (radius 3 % of the art
-/// height) and tinted warm gold, drawn behind the art. Works for any art (sprite or placeholder)
-/// because it renders the art itself through a tinting, blurring layer.
+/// The speaker glow: the art's silhouette, widened and tinted warm gold, drawn behind the art
+/// twice: a wide soft halo ([FigureComponent.glowReach] of the art height) and a tight bright
+/// rim, so it shows on paper and on busy plates alike. Works for any art (sprite or
+/// placeholder) because it renders the art itself through a tinting, blurring layer.
 class _Glow extends PositionComponent {
   _Glow(this._art, Vector2 size)
       : super(size: size.clone(), anchor: Anchor.center, priority: -1);
@@ -516,7 +521,13 @@ class _Glow extends PositionComponent {
   @override
   void render(Canvas canvas) {
     if (opacity <= 0) return;
-    final radius = size.y * 0.03;
+    final reach = size.y * FigureComponent.glowReach;
+    // The soft halo, then the tight rim.
+    _layer(canvas, reach, opacity * 0.9);
+    _layer(canvas, reach * 0.35, opacity);
+  }
+
+  void _layer(Canvas canvas, double radius, double alpha) {
     final sigma = radius * 0.57735 + 0.5;
     final bounds = (Offset.zero & size.toSize()).inflate(radius * 4);
     canvas.saveLayer(
@@ -524,15 +535,18 @@ class _Glow extends PositionComponent {
       Paint()
         ..imageFilter = ImageFilter.blur(sigmaX: sigma, sigmaY: sigma)
         ..colorFilter = ColorFilter.mode(
-            FigureComponent.glowColor.withValues(alpha: opacity),
+            FigureComponent.glowColor.withValues(alpha: alpha.clamp(0, 1)),
             BlendMode.srcIn),
     );
     // Widen the silhouette by the radius on every side, so the halo reaches past the outline.
     canvas
+      ..save()
       ..translate(size.x / 2, size.y / 2)
       ..scale(1 + 2 * radius / size.x, 1 + 2 * radius / size.y)
       ..translate(-size.x / 2, -size.y / 2);
     _art.render(canvas);
-    canvas.restore();
+    canvas
+      ..restore()
+      ..restore();
   }
 }
