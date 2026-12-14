@@ -179,6 +179,10 @@ void main() {
           (await library.figures(drawing: drawing.id, withPlates: true))
               .where((f) => f.isPlate),
           hasLength(2));
+      // Nothing taken out: the whole image as a plate.
+      final whole = (await plates.makePlate(drawing.id, const {}))!;
+      expect(whole.plate, ChosenRemoved(const []));
+      expect(whole.isPlate, isTrue);
     });
   });
 
