@@ -1,0 +1,237 @@
+---
+type: Plan
+title: "M3 · Stable base & AI access · 3/4 · Connect OpenRouter (with ADR-0016)"
+description: "ADR-0016 for the AI access gate and the first half of it - the parent connects their own OpenRouter account by OAuth PKCE with a localhost return address served inside the app (or pastes a key), the key lives in secure storage, a model per generic slot is chosen from OpenRouter's list, and the public `AiGateway` sends structured requests through a client built on a base URL, always with `data_collection: deny`, reporting tokens and cost; it refuses every request until plan 4 adds consent."
+tags: [plan, ai_access, openrouter, oauth, pkce, secure-storage, adr, m3]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T17:00:00Z }
+contract_version: 3
+plan_id: connect-openrouter
+milestone: M3
+batch: "Stable base & AI access"
+revision: 2
+mode: detailed
+baseline: fdfe8e1
+---
+# M3 · Stable base & AI access · 3/4 · Connect OpenRouter (with ADR-0016)
+
+Ticket: none. TASKS.md, M3: "Connect OpenRouter (OAuth PKCE, paste-a-key fallback, secure storage)". Batch plan 3
+of 4 (M3 "Stable base & AI access"). Mode **detailed**: the first code in `ai_access`, a public interface every
+later AI feature uses, new dependencies, a secret, a login flow with a local server, native manifest changes.
+
+## Outcome and scope
+- **Outcome:** in the settings (behind the parent gate) a grown-up opens "AI (OpenRouter)" and either **connects**
+  (OpenRouter's login opens in an in-app browser, the parent signs in with their own account and approves a key with
+  a suggested 5 USD limit, the app comes back connected) or **pastes a key**. The screen shows the connection (key
+  label, limit, used), lets the parent pick the **model per slot** (for now the `vision` slot the AI scan will use) with prices, and
+  **disconnect**. Other modules get one public `AiGateway.complete(AiRequest)`; in this plan it refuses every request
+  with `AiFailure.noConsent` (plan 4 adds consent), so nothing can leave the device yet.
+- **Acceptance:** tests below; `checks` and the full `platform` matrix green (native change); owner's device check
+  (pending): connect on an Android phone and an iPad by login and by paste, see limit and usage, disconnect.
+- **Non-goals:** consent, the kid-safe system prompt and the output check (plan 4); an own endpoint's settings
+  (batch 2, last plan; the client already takes a base URL); any consumer (the AI scan, batch 2); a model evaluation
+  (batch 2 picks the default from measurements; this plan sets a first candidate).
+
+## Repository and architecture
+- `lib/features/ai_access/`: only the barrel `ai_access.dart` and empty `domain/`, `data/`, `presentation/`.
+  Module page `docs/modules/ai_access.md`; ADR-0005 (ports in domains, adapters in consumers, `ai_access` the gate,
+  hand-written client tested against recorded responses). Allowed deps: `drawings → ai_access`, `stories →
+  ai_access`; `ai_access` depends on nothing (`architecture-rules.json`). Domain rules forbid `flutter`, `http`,
+  `flutter_secure_storage`, `shared_preferences` in `domain/`.
+- `lib/app/app.dart`: the settings button opens `VoiceSettingsScreen` behind `confirmByParent`
+  (`lib/core/widgets/parent_gate.dart`).
+- `test/architecture/network_guard_test.dart`: network APIs only in `lib/features/ai_access/data/`; its regex lacks
+  `HttpServer`.
+- `android/app/src/main/AndroidManifest.xml`: no `INTERNET` permission (Flutter adds it only to the debug
+  manifest), so a release build can't reach OpenRouter today.
+- Login facts (OpenRouter docs `docs/use-cases/oauth-pkce`, read 2026-12-14): auth URL
+  `https://openrouter.ai/auth?callback_url=…&code_challenge=…&code_challenge_method=S256` with optional `key_label`,
+  `limit` (USD, prefilled, the user can change it), `expiration`, `state` (returned on the callback); exchange
+  `POST https://openrouter.ai/api/v1/auth/keys` with `{code, code_verifier, code_challenge_method: "S256"}` → `{key}`;
+  code valid 10 min, single use; documented callbacks are `https://` and `http://localhost:<any port>`. An app address
+  (`kritzeltheater://openrouter`) is not documented, and the owner's test (2026-12-14) ended on the OpenRouter homepage
+  without a redirect, so the app serves a **localhost** callback.
+
+### ADR-0016 (binding content; T1 writes it)
+`docs/architecture/adr/0016-ai-access-gate.md`, title "ADR-0016: The AI access gate: one gateway, OpenRouter login
+through a localhost callback, consent before any request", status **accepted** with the owner's approval of this
+batch. Context: ADR-0005; FIRST_DRAFT decisions 1, 6, 7 and Q7; the owner's answers of 2026-12-14 (localhost
+callback after the app-address test, 5 USD suggested limit, a base URL for a later own endpoint). Decision:
+1. **One public gateway** `AiGateway.complete(AiRequest) → AiResult` for every task; consumers build prompts and
+   map results (ADR-0005). The request carries the task, the consumer's instructions, text and image parts, a JSON
+   Schema and an output cap; the result carries the parsed JSON object, the model used and the usage (tokens, cost
+   in USD when the provider reports it). Failures are typed (`AiFailure`), never raw HTTP.
+2. **Provider behind a base URL:** the client speaks the OpenAI-compatible chat-completions format against a
+   configurable base URL (`https://openrouter.ai/api/v1` now; an own endpoint later, same gateway and consent).
+   OpenRouter-only fields (`provider.data_collection: "deny"`, usage accounting) are added only for OpenRouter.
+3. **Login:** OAuth PKCE (S256) with `state`; the app listens on a random port on the loopback addresses only, the
+   callback is `http://localhost:<port>/callback`, the server lives only while one login waits (at most 10 min) and
+   answers one request; the auth page opens in an in-app browser (SFSafariViewController / Custom Tabs). Fallback:
+   paste a key. A pasted or received key is checked with `GET /key` before it is stored.
+4. **Storage:** the key only in `flutter_secure_storage`; model per slot and consent state (plan 4) in
+   `shared_preferences`; nothing about requests is logged or stored (a guard test).
+5. **Consent before any request** (implemented in plan 4): a one-time parent consent with a version number; a
+   request without the current consent fails before anything is sent; each send is started by the family (never in
+   the background) and the consumer shows a short notice with the estimated cost.
+6. **Models are configuration, per generic slot:** `ai_access` knows model *slots* named by capability (`vision`:
+   image and text in, structured JSON out; `text` joins in M4), never consumer features such as "scan" or "story"
+   (ADR-0005: the gate knows nothing about figures or stories); a consumer names the slot in its request. Defaults per
+   slot in `assets/ai_access/models.json`, overridden by the parent's choice; the picker offers OpenRouter models
+   that fit the slot (for `vision`: image input and structured outputs).
+7. **Boundary:** consumers use `AiGateway` only in their `data/` adapters, behind ports their own domain defines
+   (`drawings` e.g. a scan port); no consumer domain imports `ai_access`. The barrel exports only the request,
+   result, usage, estimate and failure types, `AiModelSlot`, `AiGateway`, the settings screen and the providers (plan
+   4 adds `ensureAiConsent` and `AiSendNotice`); the client, the login, the key store, the model settings and the
+   consent check stay private. Which bytes a consumer may send (only the cropped paper area, Q7) is the consumer's
+   rule; the gateway enforces consent, limits and the provider settings.
+Options rejected: an app-address callback (not accepted by OpenRouter in the owner's test); an `https://` callback on
+`kritzeltheater.app` with app links (needs the website and the Apple team set up, and still falls back to the browser
+when the link isn't verified); the headless "copy the code" mode (clumsy for parents; paste-a-key covers the
+no-browser case). Consequences: `ai_access/data` may open a loopback server (network guard updated); the gateway is
+the one place to test privacy rules; a stale OpenRouter key shows as "reconnect".
+
+### Interfaces (binding shape; names may be refined, documented in the module page)
+```dart
+// domain/ (pure Dart)
+enum AiModelSlot { vision }              // `text` joins in M4 (story writing)
+sealed class AiPart {}                   // AiText(String text), AiImage(Uint8List bytes, String mimeType)
+final class AiRequest { AiModelSlot slot; String instructions; List<AiPart> parts;
+  String schemaName; Map<String, Object?> jsonSchema; int maxOutputTokens; }
+final class AiUsage { int inputTokens; int outputTokens; double? costUsd; }
+final class AiResult { Map<String, Object?> json; String model; AiUsage usage; }
+sealed class AiFailure implements Exception {}  // notConnected, noConsent, invalidKey, noCredit, rateLimited,
+                                                // offline, providerUnavailable, modelUnsupported, invalidOutput
+abstract interface class AiGateway { Future<AiResult> complete(AiRequest request); }
+abstract interface class ConsentCheck { Future<bool> hasCurrentConsent(); }  // plan 3: always false
+final class CostEstimate { double minUsd; double maxUsd; }  // from model prices: parts + 0 … maxOutputTokens
+// gateway extra: Future<CostEstimate?> estimate(AiRequest request)
+```
+- `presentation/`: `AiSettingsScreen` (connect, paste key, connection state, model per slot, disconnect), Riverpod
+  providers `aiGatewayProvider`, `aiConnectionProvider`; the barrel exports exactly what ADR-0016 item 7 lists, with
+  `show`. `ConsentCheck` is internal (not exported).
+- `data/`: `OpenRouterClient` (`http`; `POST /chat/completions` with `response_format: {type: json_schema,
+  json_schema: {name, strict: true, schema}}`, `provider: {data_collection: "deny", require_parameters: true}`,
+  `usage: {include: true}`; `GET /key`; `GET /models`), `PkceLogin` (verifier from `Random.secure`, challenge with
+  `crypto`, loopback `HttpServer`, `state` check, exchange), `SecureKeyStore`, `ModelSettings`. HTTP status mapping:
+  401/403 → `invalidKey`, 402 → `noCredit`, 429 → `rateLimited`, 5xx and timeouts → `providerUnavailable`,
+  `SocketException` → `offline`, 400 naming an unsupported parameter → `modelUnsupported`, unparsable content →
+  `invalidOutput`. No automatic retries (each call may cost money; the consumer offers "try again").
+
+```mermaid
+sequenceDiagram
+  actor P as Parent
+  participant S as AiSettingsScreen (new)
+  participant L as PkceLogin + loopback server (new)
+  participant B as In-app browser
+  participant O as OpenRouter
+  participant K as Secure storage (new)
+  P->>S: Connect
+  S->>L: start (verifier, state, port)
+  L->>B: open /auth?callback_url=http://localhost:port/callback&limit=5&key_label=Kritzel-Theater&state=…
+  B->>O: sign in, approve key
+  O-->>B: redirect to localhost callback (code, state)
+  B->>L: GET /callback?code&state
+  L-->>B: "Connected – back to the app" page, then the browser closes
+  L->>O: POST /api/v1/auth/keys (code, verifier)
+  O-->>L: key
+  L->>O: GET /api/v1/key (check)
+  L->>K: store key
+  S-->>P: connected: label, limit, used
+```
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| Callback | localhost loopback server | app address not accepted in the owner's test; documented by OpenRouter | owner 2026-12-14 |
+| Suggested limit | `limit=5` (USD), `key_label=Kritzel-Theater`, no expiration | small enough that a mistake stays cheap; the parent can change it on the page | owner 2026-12-14 |
+| New dependencies | `http`, `crypto`, `flutter_secure_storage`, `url_launcher` (all BSD-3-Clause, no Play Services) | allowlisted licences; `scripts/check_licenses.sh` must pass | planner, CLAUDE.md allowlist |
+| Gateway refuses until plan 4 | `ConsentCheck` that is always false in production | nothing leaves the device before consent exists, even between the two PRs | planner |
+| `data_collection: deny` here | in every OpenRouter request body from the first commit | a hard rule; cheaper than adding it later | CLAUDE.md hard rules |
+| Model slots | generic slots (`vision` now, `text` in M4) instead of feature tasks | keeps consumer features out of the gate; a new consumer reuses a slot | architecture check 2026-12-14 |
+| Model defaults | `assets/ai_access/models.json` (slot → model id); first candidate for `vision` picked by the executor from `GET /models`: image input, `structured_outputs` supported, low price; recorded with the reason in the notes | "model names are config"; batch 2's evaluation replaces it by measurement | FIRST_DRAFT decision 7, planner |
+| Settings hub | the settings button opens a small `SettingsScreen` in `lib/app` (Voices, AI) behind the existing parent gate | two settings areas now; one gate for both | planner |
+| Recorded responses | JSON fixtures written from OpenRouter's API reference (source noted in the fixture folder's README), no keys or prompts | no paid call needed in CI; the owner's device check exercises the real API | ADR-0005, planner |
+
+## Tasks
+### T1 — ADR-0016 and docs
+- Write `docs/architecture/adr/0016-ai-access-gate.md` from the binding content (frontmatter as ADR-0015's, tags
+  `[adr, ai, privacy, openrouter, oauth, consent, accepted]`); ADR index; `docs/architecture/architecture.md` §8
+  (privacy: consent and the gateway), §9 (ADR-0016 line), §11 if a risk applies (key loss, OpenRouter changing the
+  login); `docs/modules/ai_access.md` (status, public interface, data, invariants).
+- Doc drift found by the architecture check (2026-12-14), fixed here because this plan adds the settings hub to the
+  shell: architecture §4 and `CLAUDE.md` "Project specifics" (Stack, Outside the modules) name `go_router` and
+  on-device speech-to-text as used, though neither is a dependency yet: mark them "planned" (router when the app
+  needs deep links or many routes; speech-to-text with the M4 prompt screen); architecture §5 app shell row and the
+  doc comment of `KritzelTheaterApp` (`lib/app/app.dart`): "router" and "about" as planned (about: M5), the settings
+  hub as built by this plan (Voices, AI). Check: docs validator conformant.
+
+### T2 — Domain and client
+- Paths: `lib/features/ai_access/domain/*.dart`, `lib/features/ai_access/data/{open_router_client.dart,
+  secure_key_store.dart, model_settings.dart, …}`, `assets/ai_access/models.json` (+ `pubspec.yaml` assets), `pubspec.yaml`
+  / `pubspec.lock` (the four dependencies), `test/features/ai_access/` (unit and contract tests with
+  `package:http/testing.dart` `MockClient`), `test/fixtures/openrouter/` (+ README with sources).
+- Tests: request body (schema, strict, `data_collection: deny`, `require_parameters`, usage, image as base64 data
+  URL, the model of the task); usage and cost parsed; each HTTP status mapped; the gateway fails with `noConsent`
+  without any HTTP call while `ConsentCheck` is false; `notConnected` without a key; `estimate` from model prices
+  (with and without image price); base URL honoured (a non-OpenRouter base URL gets no `provider` field).
+- Network guard: add `HttpServer` to the regex. New `test/architecture/no_logging_guard_test.dart` for all of `lib/`
+  (the crosscutting rule in architecture §8; `lib/` has no such call today): no `print(`, `debugPrint(`,
+  `dart:developer` import or `developer.log`; a plain `log(` only if not `math.log(` (comments ignored).
+
+### T3 — Login and key
+- Paths: `data/pkce_login.dart`, `data/secure_key_store.dart`, presentation provider wiring;
+  `android/app/src/main/AndroidManifest.xml` (`INTERNET` permission; `<queries>` for `android.support.customtabs
+  .action.CustomTabsService` as `url_launcher` documents); iOS: nothing expected (loopback needs no ATS exception for
+  the in-app browser; add `NSAllowsLocalNetworking` only if a device run shows it is needed).
+- Behavior: verifier/challenge per RFC 7636; `state` random and checked (mismatch → error, no exchange); server on
+  `127.0.0.1` and `::1` (same port, best effort for IPv6), one request, then closed; 10 min timeout and a Cancel
+  button; the callback page is a minimal localized HTML "Connected – you can go back to the app"; the in-app browser is
+  closed with `closeInAppWebView()` where supported; key exchanged, checked with `GET /key`, stored. Paste: trimmed,
+  checked with `GET /key`, stored. Disconnect: key deleted, a hint that the key can also be deleted on OpenRouter's
+  keys page.
+- Tests: PKCE vectors (RFC 7636 appendix B), state mismatch, timeout, callback without code (denied), exchange error
+  codes (400/403/405), server closed afterwards (a second request fails), key check failure keeps nothing stored.
+  `PkceLogin` takes the browser opener as a function so tests drive the callback with a real loopback HTTP request.
+
+### T4 — Settings screens
+- Paths: `lib/features/ai_access/presentation/ai_settings_screen.dart` (+ widgets), `lib/app/settings_screen.dart`
+  (new hub), `lib/app/app.dart` (settings button → hub), `lib/core/l10n/app_{en,de}.arb`.
+- Behavior: states "not connected" (Connect, Paste a key), "waiting for OpenRouter" (Cancel), "connected" (label,
+  limit, used, model per slot with a price estimate per image where available, Disconnect), "key no longer valid"
+  (Reconnect). Model picker: OpenRouter's list filtered as decided, searchable, the default marked; offline → the
+  stored choice stays, a message. Big touch targets; German and English.
+- Tests: widget tests at phone and tablet sizes, portrait and landscape, both languages, for each state (fake
+  gateway/connection providers); hub opens both screens.
+- Integration: `integration_test/ai_settings_test.dart`: home → settings (parent gate) → AI → paste a key (fake
+  provider override, no network) → connected → choose a model → disconnect; screenshots `ai-settings-<state>-<locale>`.
+
+### T5 — TASKS and log
+- `TASKS.md`: tick "Connect OpenRouter" and its doc-drift line. `docs/log.md` entry. `document-with-okf` impact check.
+
+### T6 — Delivery
+Branch `feat/connect-openrouter`. CLAUDE.md batch pipeline (PR, `/code-review` medium, CI green, merge commit,
+close-out onto the next plan's branch `feat/parent-consent`). The PR lists the owner's pending device check.
+
+## Verification
+- Local gates from CLAUDE.md "Build & test" (format, analyze, `flutter test` incl. both guards, boundaries, SPDX,
+  docs validator) and `scripts/check_licenses.sh` (dependencies changed).
+- CI: `checks`; full `platform` matrix (manifest and pubspec are native changes).
+- Owner (pending, needs the owner's OpenRouter account; no paid call): connect by login and by paste on an Android
+  phone and an iPad, limit 5 USD shown, a model chosen, disconnect; recorded in this plan's notes by the next session.
+
+## Authority
+Edits to the paths in T1–T5, adjacent tests, generated files and l10n. Agreed extensions (owner batch approval,
+CLAUDE.md "Batch pipeline"): **dependencies** `http`, `crypto`, `flutter_secure_storage`, `url_launcher` at current
+stable versions via `flutter pub add` (licence check must pass; any transitive licence outside the allowlist: stop and
+ask); **external reads:** OpenRouter's public docs and `GET https://openrouter.ai/api/v1/models` (no key, no data
+sent) to pick the first model candidate and write fixtures; **no call with a key and no paid call**; **external runs:**
+GitHub Actions on this branch and PR; **VCS and remote:** branch `feat/connect-openrouter`, commits, push, one PR to
+`main`, CI status reads, merge with a merge commit after green `checks` and `platform`, local branch deletion, `main`
+pull, prune, the next plan's local branch for the close-out; **judgement** as in the batch pipeline. No force push,
+no push to `main`, no accounts, no secrets in the repo. Stop if: OpenRouter's docs now contradict the login facts above
+(e.g. localhost callbacks removed). Blocking questions: none.
+
+## Review
+Revision 1 — self-reviewed by the planning session; approved by the owner 2026-12-14.
+Revision 2 — after the owner-requested architecture check (`isaqb-software-architect`, 2026-12-14): generic model
+slots instead of feature tasks, the barrel's exact exports and the consumer rule (ADR-0016 item 7), a lib-wide
+no-logging guard, the defaults file under `assets/ai_access/`, the doc drift on router, speech-to-text and about (T1); approved by the owner 2026-12-14.
