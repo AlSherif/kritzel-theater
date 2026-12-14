@@ -168,7 +168,9 @@ clamped sideways inside the stage box and below the head when there is no room a
 off-stage speaker and a speaker that just left use the band. `TheaterScreen` reads both settings once when it opens
 (`StagePreferences`, reads never fail); the constructor's `cueStyle` / `captionStyle` override them.
 
-The "Stage" section of the settings shows six cue tiles and two caption tiles (saved at once) and `StagePreview`, a
+The "Stage" section of the settings shows six cue tiles and two caption tiles (saved at once; their labels are
+`TileLabel`s from `lib/core/widgets/tile_label.dart`: a single word shrinks to one line instead of breaking, usability
+review U14) and `StagePreview`, a
 small 16:9 `TheaterGame` with two placeholder figures that take turns speaking a localized line every 2.5 s with the
 chosen styles (no voice); a change applies at once (`TheaterGame.cueStyle` is settable). Phone portrait: one column;
 wider: tiles and preview side by side. Because the preview animates continuously, tests of the settings never

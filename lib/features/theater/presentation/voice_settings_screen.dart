@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/core/widgets/tile_label.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/flutter_tts_voice.dart';
@@ -603,13 +604,8 @@ class _ChoiceTile extends StatelessWidget {
                           ? scheme.onPrimaryContainer
                           : scheme.onSurface),
                   const SizedBox(height: 4),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelLarge,
-                  ),
+                  TileLabel(label,
+                      style: Theme.of(context).textTheme.labelLarge),
                 ],
               ),
             ),
