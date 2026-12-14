@@ -11,6 +11,7 @@ import '../domain/background_plates.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
+import '../domain/ids.dart';
 import '../domain/metadata.dart';
 import '../domain/tags.dart';
 import 'drawings_providers.dart';
@@ -36,18 +37,20 @@ class FiguresTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Watched here, in build, and handed to the body.
     final view = ref.watch(figuresViewProvider);
+    final focus = ref.watch(figuresFocusProvider);
     return LibraryLoader<_Contents>(
       load: (library) async => (
         drawings: await library.drawings(),
         figures: platesFirst(await library.figures(withPlates: true)),
         tags: await library.allTags(),
       ),
-      builder: (context, contents) => _body(context, ref, view, contents),
+      builder: (context, contents) =>
+          _body(context, ref, view, focus, contents),
     );
   }
 
   Widget _body(BuildContext context, WidgetRef ref, LibraryView view,
-      _Contents contents) {
+      DrawingId? focus, _Contents contents) {
     final l10n = AppLocalizations.of(context);
     if (contents.figures.isEmpty) {
       return libraryEmpty(
@@ -72,7 +75,10 @@ class FiguresTab extends ConsumerWidget {
           for (final (:key, :items) in groupByDrawing(
               scannedDrawings(contents.drawings),
               contents.figures,
-              (f) => _drawingOf(f, contents)))
+              (f) => _drawingOf(f, contents),
+              first: focus == null
+                  ? null
+                  : contents.drawings.where((d) => d.id == focus).firstOrNull))
             ...librarySection(
                 'figureSection-${key?.id.value ?? 'other'}',
                 key == null
@@ -95,22 +101,29 @@ class FiguresTab extends ConsumerWidget {
                 libraryGrid),
         ],
     };
-    return CustomScrollView(
-      key: const ValueKey('libraryFigures'),
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-          sliver: SliverToBoxAdapter(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: LibraryViewChooser(
-                  tab: 'figures', provider: figuresViewProvider),
+    final focusNothing = focus != null &&
+        view == LibraryView.byDrawing &&
+        !contents.figures.any((f) => _drawingOf(f, contents)?.id == focus);
+    // A new focus starts at the top, where its image now is.
+    return KeyedSubtree(
+        key: ValueKey(focus),
+        child: CustomScrollView(
+          key: const ValueKey('libraryFigures'),
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+              sliver: SliverToBoxAdapter(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: LibraryViewChooser(
+                      tab: 'figures', provider: figuresViewProvider),
+                ),
+              ),
             ),
-          ),
-        ),
-        ...sections,
-      ],
-    );
+            if (focusNothing) libraryFocusNothing(context),
+            ...sections,
+          ],
+        ));
   }
 
   /// The drawing a figure was cut out of, if it is listed.

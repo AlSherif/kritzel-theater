@@ -49,10 +49,15 @@ void main() {
   Future<void> toggle(WidgetTester tester, String name) =>
       h.tapKey(tester, 'chooserFigure-${h.figures[name]!.id.value}');
 
-  /// Leaves the top page with the app bar's back button.
+  /// Leaves the top page with the app bar's back button, discarding unsaved changes if asked.
   Future<void> leave(WidgetTester tester) async {
     await tester.tap(find.byType(BackButton));
     await h.settle(tester);
+    final discard = find.byKey(const ValueKey('stageSetLeaveDiscard'));
+    if (discard.evaluate().isNotEmpty) {
+      await tester.tap(discard);
+      await h.settle(tester);
+    }
     // The editor tidies up its plates after it is gone (real I/O).
     for (var i = 0; i < 10; i++) {
       await tester.runAsync(
@@ -68,12 +73,12 @@ void main() {
       await h.fill(tester);
       await open(tester, size, StageSetFromImageScreen(drawing: h.room.id));
       expect(find.byKey(const ValueKey('figureChooser')), findsOneWidget);
-      // Nothing is taken out at first, so there is nothing to go on with.
+      // Nothing is taken out at first, and that is a choice too: the whole image as background.
       expect(
           tester
               .widget<FilledButton>(find.byKey(const ValueKey('fromImageNext')))
               .onPressed,
-          isNull);
+          isNotNull);
       await toggle(tester, 'Mia');
       await toggle(tester, 'Tree');
       // The preview paints just those out.
@@ -213,7 +218,9 @@ void main() {
         reason: 'only the plate made in the editor is deleted');
   });
 
-  testWidgets('"Keep all" puts every part back', (tester) async {
+  testWidgets(
+      '"Keep all" puts every part back; then the whole image becomes the '
+      'background with nobody placed', (tester) async {
     await h.fill(tester);
     await open(tester, const Size(1366, 1024),
         StageSetFromImageScreen(drawing: h.room.id));
@@ -221,14 +228,16 @@ void main() {
     await h.tapKey(tester, 'fromImageKeepAll');
     expect(
         tester
-            .widget<FilledButton>(find.byKey(const ValueKey('fromImageNext')))
-            .onPressed,
-        isNull);
-    expect(
-        tester
             .widget<DrawingFigureChooser>(find.byType(DrawingFigureChooser))
             .marked,
         isEmpty);
+    await h.tapKey(tester, 'fromImageNext');
+    expect(find.byType(StageSetEditorScreen), findsOneWidget);
+    final [plate] = await platesOf(tester, h.room.id);
+    expect(plate.plate, ChosenRemoved(const []));
+    expect(find.byKey(const ValueKey('stageSetLive-0')), findsNothing);
+    // The fixture images are not real images: drop their decoding errors.
+    tester.takeException();
   });
 
   test('the tidier deletes only unused plates made on request', () async {

@@ -106,13 +106,15 @@ expected, and the follow-up in `TASKS.md`.
   - What happened: each part's number badge fills the whole part as an opaque coloured block, so the family can't see which part is which. In `drawing_figure_chooser.dart` (about line 193), a `Container` with `alignment` inside an `Align` expands to the loose constraints.
   - Also:
     - The "taken out" colour (`0xFFC62828`) is nearly the same as part 1's own red.
-    - The part's semantics never report `selected`.
+    - Marionette never reported the part as `selected`. Correction (2026-12-14): the chooser's semantics do report it
+      (a widget test checks it); the gap is on Marionette's side.
   - Expected: small badges over the visible drawing, and a clearly different taken-out state.
-  - Follow-up: part 1.
+  - Follow-up: part 1. Fixed on 2026-12-14: small badges, a dark grey taken-out colour.
 - **U5 · Offline role pre-sort marks people as scenery** (flows 2 and 4; iPhone, de).
   - What happened: in the family drawing, 3 of 4 people came out as "Fest" (fixed). `presortDefaultRole` marks anything tall or wide as fixed, and the library labels unnamed figures by role, so people read "Fest". In the animal drawing, noise strokes (grass, pencil lines) came out as "Beweglich"/"Movable" figures.
   - Expected: people and animals presorted as actors, and specks or strokes not kept as figures.
-  - Follow-up: tune the pre-sort against `expected.json`.
+  - Follow-up: tune the pre-sort against `expected.json`. Done on 2026-12-14: people 7/7 as actors (3/7 before),
+    stroke-like leftovers fixed instead of movable; dropping them was not needed (`docs/modules/drawings.md`).
 
 ### Minor
 - **U6 · Truncated titles on phones** (iPhone portrait, de): "Figuren: Bild 1 von 2" shows as "Fig…" and "F…", and "Neue Kulisse" shows as "Neue Kulis…". Follow-up: part 2.

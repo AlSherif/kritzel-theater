@@ -83,6 +83,59 @@ void main() {
     });
   }
 
+  for (final (size, label) in librarySizes) {
+    testWidgets('back asks before unsaved changes are lost ($label)',
+        (tester) async {
+      await h.fill(tester);
+      await open(tester, size, const StageSetEditorScreen());
+      // Unchanged: back leaves at once.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('openEditor')), findsOneWidget);
+
+      await h.tapKey(tester, 'openEditor');
+      await h.tapKey(tester, 'stageSetAdd-${h.figures['Ball']!.id.value}');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('stageSetLeaveDialog')), findsOneWidget);
+      // Stay: the figure is still placed.
+      await h.tapKey(tester, 'stageSetLeaveCancel');
+      expect(find.byKey(const ValueKey('stageSetLive-0')), findsOneWidget);
+      expect(find.byKey(const ValueKey('stageSetLeaveDialog')), findsNothing);
+      // Save from the question: stored, and the editor is gone.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('stageSetLeaveSave')));
+      // Real I/O (saving, painting the flat image) until the editor is gone.
+      final editor = find.byKey(const ValueKey('stageSetSave'));
+      for (var i = 0; i < 200 && editor.evaluate().isNotEmpty; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('openEditor')), findsOneWidget);
+      expect((await onlySet(tester)).screens.single.figures, hasLength(1));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('discarding a changed title leaves without saving',
+      (tester) async {
+    await h.fill(tester);
+    await open(tester, const Size(390, 844), const StageSetEditorScreen());
+    await tester.enterText(
+        find.byKey(const ValueKey('stageSetTitle')), 'Castle');
+    // A frame between typing and back, as on a device.
+    await tester.pump();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await h.tapKey(tester, 'stageSetLeaveDiscard');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('openEditor')), findsOneWidget);
+    expect(await tester.runAsync(() => h.stageSets.stageSets()), isEmpty);
+  });
+
   testWidgets('a plate base starts fixed and silent; going live clamps',
       (tester) async {
     await h.fill(tester);

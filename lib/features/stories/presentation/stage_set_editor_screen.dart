@@ -8,6 +8,8 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/widgets/leave_dialog.dart';
+import '../data/stage_set_codec.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_library.dart';
 import '../domain/stage_set_plates.dart';
@@ -160,6 +162,26 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   bool get _editing =>
       widget.stageSet != null && !widget.copy && !widget.fromImage;
 
+  /// The draft as first shown, to tell whether leaving loses changes.
+  late final String _initialScreens = encodeScreens(_screens);
+  late final String _initialTitle = _title.text;
+  late final String _initialSetting = _setting.text;
+  bool _textChanged = false;
+
+  /// Leaving now would lose something: a draft from an image (its parts were chosen already),
+  /// or any change to the title, the setting or the screens.
+  bool get _changed =>
+      !_saved &&
+      (widget.fromImage ||
+          _textChanged ||
+          encodeScreens(_screens) != _initialScreens);
+
+  void _onText() {
+    final changed =
+        _title.text != _initialTitle || _setting.text != _initialSetting;
+    if (changed != _textChanged) setState(() => _textChanged = changed);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -167,7 +189,34 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     _library;
     _stageSets;
     _tidier;
+    _initialScreens;
+    _initialTitle;
+    _initialSetting;
+    _title.addListener(_onText);
+    _setting.addListener(_onText);
     _load();
+  }
+
+  /// Back with unsaved changes: save (which leaves), discard and leave, or stay.
+  Future<void> _confirmLeave() async {
+    // Still loading: a save now would drop the placed figures (they are checked against the
+    // library); back works again once the editor shows.
+    if (_saving || _data == null) return;
+    final l10n = AppLocalizations.of(context);
+    final choice = await askToLeave(context,
+        title: l10n.stageSetLeaveTitle,
+        message: l10n.stageSetLeaveMessage,
+        keyPrefix: 'stageSetLeave');
+    if (!mounted) return;
+    switch (choice) {
+      case LeaveChoice.save:
+        await _save();
+      case LeaveChoice.discard:
+        // Plates made here are tidied up in dispose.
+        Navigator.of(context).pop();
+      case LeaveChoice.cancel:
+        break;
+    }
   }
 
   Future<void> _load() async {
@@ -530,87 +579,93 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final data = _data;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_editing ? l10n.stageSetEdit : l10n.stageSetNew),
-        actions: [
-          IconButton(
-            key: const ValueKey('stageSetPlayThrough'),
-            iconSize: 32,
-            constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
-            tooltip: l10n.stageSetPlayThrough,
-            onPressed:
-                data == null || _saving || _playing ? null : _playThrough,
-            icon: _playing
-                ? const SizedBox.square(
-                    dimension: 24,
-                    child: CircularProgressIndicator(
-                        key: ValueKey('stageSetPlaying'), strokeWidth: 2))
-                : const Icon(Icons.play_circle),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: FilledButton.icon(
-              key: const ValueKey('stageSetSave'),
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-              onPressed: data == null || _saving ? null : _save,
-              icon: _saving
+    return PopScope<Object?>(
+      canPop: !_changed,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmLeave();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_editing ? l10n.stageSetEdit : l10n.stageSetNew),
+          actions: [
+            IconButton(
+              key: const ValueKey('stageSetPlayThrough'),
+              iconSize: 32,
+              constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
+              tooltip: l10n.stageSetPlayThrough,
+              onPressed:
+                  data == null || _saving || _playing ? null : _playThrough,
+              icon: _playing
                   ? const SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.check),
-              label: Text(l10n.composerSave),
+                      dimension: 24,
+                      child: CircularProgressIndicator(
+                          key: ValueKey('stageSetPlaying'), strokeWidth: 2))
+                  : const Icon(Icons.play_circle),
             ),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: data == null
-            ? const Center(child: CircularProgressIndicator())
-            : LayoutBuilder(builder: (context, constraints) {
-                final canvas = _canvas();
-                final path = StageSetPath(
-                  key: const ValueKey('stageSetPath'),
-                  screens: _screens,
-                  current: _current,
-                  figures: _figures,
-                  onSelect: _selectScreen,
-                  onWay: (index) => _editWay(index, data),
-                  onAdd: _screens.length < StageSetLimits.maxScreens
-                      ? _addScreen
-                      : null,
-                );
-                final panel = _panel(context, data);
-                // Tablet or landscape: the path under the canvas, the panel beside them.
-                if (constraints.maxWidth > constraints.maxHeight) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                          flex: 3,
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(children: [
-                              Expanded(child: Center(child: canvas)),
-                              const SizedBox(height: 8),
-                              path,
-                            ]),
-                          )),
-                      Expanded(flex: 2, child: panel),
-                    ],
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: FilledButton.icon(
+                key: const ValueKey('stageSetSave'),
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+                onPressed: data == null || _saving ? null : _save,
+                icon: _saving
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.check),
+                label: Text(l10n.composerSave),
+              ),
+            ),
+          ],
+        ),
+        body: SafeArea(
+          child: data == null
+              ? const Center(child: CircularProgressIndicator())
+              : LayoutBuilder(builder: (context, constraints) {
+                  final canvas = _canvas();
+                  final path = StageSetPath(
+                    key: const ValueKey('stageSetPath'),
+                    screens: _screens,
+                    current: _current,
+                    figures: _figures,
+                    onSelect: _selectScreen,
+                    onWay: (index) => _editWay(index, data),
+                    onAdd: _screens.length < StageSetLimits.maxScreens
+                        ? _addScreen
+                        : null,
                   );
-                }
-                // Phone portrait: the path scrolls sideways above the panel.
-                return Column(children: [
-                  Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-                      child: canvas),
-                  Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: path),
-                  Expanded(child: panel),
-                ]);
-              }),
+                  final panel = _panel(context, data);
+                  // Tablet or landscape: the path under the canvas, the panel beside them.
+                  if (constraints.maxWidth > constraints.maxHeight) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                            flex: 3,
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(children: [
+                                Expanded(child: Center(child: canvas)),
+                                const SizedBox(height: 8),
+                                path,
+                              ]),
+                            )),
+                        Expanded(flex: 2, child: panel),
+                      ],
+                    );
+                  }
+                  // Phone portrait: the path scrolls sideways above the panel.
+                  return Column(children: [
+                    Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+                        child: canvas),
+                    Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: path),
+                    Expanded(child: panel),
+                  ]);
+                }),
+        ),
       ),
     );
   }

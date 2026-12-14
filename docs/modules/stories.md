@@ -92,7 +92,7 @@ optional name (40) and description (200) that overrule the figure's for this set
   (`ScriptLimits.maxCharacters`) including figures the family adds; the roles that don't fit are painted into a
   preview flat image of each screen they stand on (`StageSetCasting.stillOn`). A fixed silent placement is painted
   into its screen's flat image even where the same figure is live elsewhere. Live figures stand at their places
-  (`ShowFigure.moves` false for fixed figures, so they say their line but never bounce or exit).
+  (`ShowFigure.moves` false for fixed figures, so they say their line but never exit).
   `StageTheaterImages` (the theater's `TheaterImages`) looks a `DrawingRef` up in the stage set flat images first,
   then in the preview images, then as a drawing. `playStageSet` (`presentation/stage_set_play.dart`) paints or looks
   up the images (`stageSetShowImages`: stored flats for a saved set, unstored previews for the editor's draft or a
@@ -113,18 +113,19 @@ optional name (40) and description (200) that overrule the figure's for this set
   description, its figure's tags), the set's title, setting and tags, the base (paper presets or a background plate),
   and the figure picker (filter by drawing or tag). Notes for a missing figure or plate (they are dropped on save) and
   a hint when more than four distinct figures are live over all screens. "Play through" (app bar) plays the unsaved
-  draft. "Save" stores the set and paints its flat images (every screen's, and the plate tiles'); the editor pops with
+  draft. Leaving with unsaved changes (back, system back; a new set from an image always counts as changed) asks
+  "Save", "Discard" or "Cancel" (`askToLeave` in `lib/core/widgets/leave_dialog.dart`, shared with the figure review).
+  "Save" stores the set and paints its flat images (every screen's, and the plate tiles'); the editor pops with
   the saved `StageSet` (keeping the tags stored meanwhile, e.g. from the tab's sheet). A copy gets a new id and new
   placed-figure ids. A stored stage set whose screens can't be read (a newer version) is left out of the lists.
 - **From an image** (`StageSetFromImageScreen`, plan
   [stage-set-from-image](../plans/m2.6-library-stage-sets-5-stage-set-from-image.md)): the Images tab's "Make a stage
   set" (wired by `LibraryHomeScreen`) opens the drawing in the `DrawingFigureChooser` of `drawings`, every cut-out
   outlined and numbered; a tap takes a part out (hatched) or puts it back, "Take all out" and "Keep all" help. Nothing
-  is taken out at first. A preview shows the background with the taken-out parts painted out
+  is taken out at first, and that is a valid choice: the whole image becomes the background. A preview shows the background with the taken-out parts painted out
   (`BackgroundPlates.preview`, 500 ms after the last change, only the newest result shown, a spinner meanwhile); phone
-  portrait shows it below the chooser, tablets and landscape side by side. "Next" (only once something is taken out,
-  or for a drawing without cut-outs) makes the plate (`BackgroundPlates.makePlate`: a `ChosenRemoved` plate, the
-  automatic plate if every part is taken out) and replaces the screen with the editor on a new, unsaved stage set
+  portrait shows it below the chooser, tablets and landscape side by side. "Next" makes the plate (`BackgroundPlates.makePlate`:
+  a `ChosenRemoved` plate, empty if nothing is taken out; the automatic plate if every part is taken out) and replaces the screen with the editor on a new, unsaved stage set
   (`StageSetEditorScreen.fromImage`): one screen on that plate, the parts painted out placed by `originalPlaces`
   (larger ones behind, at most 24), each with its figure's default role and "makes sounds" (`startingRole`), a fixed
   one becoming movable (taking it out means it stays live), its scale clamped to the live range 0.5–2.0, its drawn look
@@ -158,9 +159,10 @@ centred on paper, without figures) that scrolls for 1–8 screens before the scr
 | way with a tile | `Travel(tile, screens: loopScreens, toward)`: a paper tile is a `CanvasBackdrop` fill, a plate tile its `tile-0` flat |
 | live figure on screen *k* | `onStage` placement of its role (the same figure on two screens glides across the pan) |
 
-Each role's first appearance says hello (makes sounds) or wiggles, with that placement's name; actors and movable
-figures (by each screen's own placement: a figure fixed on a screen stays put there) and extras bounce in every
-scene; the last scene ends with the ending line and the exits. A built script always validates: if the estimate
+Each role's first appearance says hello (makes sounds) or wiggles, with that placement's name; nobody bounces in
+between (owner, 2026-12-14: a figure jumps only when a script step or a setting asks for it); the last scene ends with
+the ending line and the exits of the actors, movable figures (by that screen's own placement: a figure fixed on a
+screen stays put there) and extras. A built script always validates: if the estimate
 exceeds 90 s, greetings after the first screen become wiggles, then the travels are shortened to fit (at least 1 s
 each), then every greeting becomes a wiggle. The scene cap is six (`ScriptLimits.maxScenes`, a limit, not a format
 change). **Limits until M4:** the stage-set format v1 holds ways up and down and loops of up to three tiles, but
@@ -193,8 +195,8 @@ and plays it in `TheaterScreen`. Plans
 - `buildPreviewScript` (pure): curtain, a narrator line, figures in place start there (a 400 ms `ScaleStep` takes them
   to their mapped size, as `Placement` has no scale; clamped to 0.5–2.0), the others enter from alternating sides;
   each cast figure says a localized hello with its name ("Hi, I'm {name}!", a fallback without a name) if it `speaks`,
-  otherwise it wiggles; figures in place that don't act only stand; figures that don't move (`ShowFigure.moves` false) neither bounce nor exit; the others bounce together, the narrator ends,
-  everyone exits. The cast is at most `ScriptLimits.maxCharacters` (4).
+  otherwise it wiggles; figures in place that don't act only stand; nobody bounces; the narrator ends and every
+  figure that moves exits (`ShowFigure.moves` false: it stays). The cast is at most `ScriptLimits.maxCharacters` (4).
 - `StageTheaterImages` implements the theater's `TheaterImages` on the `DrawingLibrary` and the `StageSetLibrary`:
   `FigureRef(id)` / `DrawingRef(id)` name `FigureId(id)` / `DrawingId(id)` (or a stage set flat image or a preview);
   a sprite comes as `FigureImage` with the figure's orientation mapped to the theater's `SpriteOrientation`
