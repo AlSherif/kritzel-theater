@@ -11,7 +11,7 @@ import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/data/metadata_backfill.dart';
 import 'package:kritzel_theater/features/drawings/data/metadata_codec.dart';
-import 'package:kritzel_theater/features/drawings/data/opencv_metadata.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_metadata.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/domain/metadata.dart';
 

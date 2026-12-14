@@ -3,8 +3,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/drawings/data/opencv_figure_cutter.dart';
-import 'package:kritzel_theater/features/drawings/data/opencv_metadata.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_figure_cutter.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_metadata.dart';
 import 'package:kritzel_theater/features/drawings/domain/figure.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask.dart';
 import 'package:kritzel_theater/features/drawings/domain/metadata.dart';
