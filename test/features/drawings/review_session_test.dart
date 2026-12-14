@@ -487,6 +487,31 @@ void main() {
       expect(s.figure(1)!.orientation, FigureOrientation.sideRight);
     });
 
+    test(
+        'a new figure\'s orientation is guessed from its role until the '
+        'family picks one, the guessed one included (U9)', () {
+      expect(ReviewFigure.guessOrientation(DefaultRole.fixed),
+          FigureOrientation.none);
+      expect(ReviewFigure.guessOrientation(DefaultRole.movable),
+          FigureOrientation.sideRight);
+      expect(ReviewFigure.guessOrientation(DefaultRole.actor),
+          FigureOrientation.sideRight);
+      final s = ReviewSession([ReviewFigure.suggested(1, left)]);
+      final guess = s.figure(1)!;
+      expect(guess.orientationGuessed, isTrue);
+      expect(
+          guess.orientation, ReviewFigure.guessOrientation(guess.defaultRole));
+      // Confirming the guess is a choice: one undo step, no longer a guess.
+      s.setOrientation(1, guess.orientation);
+      expect(s.figure(1)!.orientationGuessed, isFalse);
+      expect(s.canUndo, isTrue);
+      s.setOrientation(1, guess.orientation);
+      s.undo();
+      expect(s.figure(1)!.orientationGuessed, isTrue);
+      // A figure from the library was chosen before.
+      expect(fig(2, left).orientationGuessed, isFalse);
+    });
+
     test('typing a name is one undo step per figure', () {
       session.setName(1, 'C');
       session.setName(1, 'Ca');

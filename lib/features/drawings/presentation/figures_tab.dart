@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/parent_gate.dart';
+import '../../../core/widgets/tile_label.dart';
 import '../domain/background_plates.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
@@ -65,7 +66,7 @@ class FiguresTab extends ConsumerWidget {
           SliverPadding(
             padding: const EdgeInsets.all(12),
             sliver: SliverGrid.builder(
-              gridDelegate: libraryGrid,
+              gridDelegate: libraryGridOf(context),
               itemCount: contents.figures.length,
               itemBuilder: (context, index) => tile(contents.figures[index]),
             ),
@@ -86,7 +87,7 @@ class FiguresTab extends ConsumerWidget {
                         context, Icons.help_outline, l10n.libraryOtherDrawing)
                     : libraryDrawingHeader(context, key),
                 tiles(items),
-                libraryGrid),
+                libraryGridOf(context)),
         ],
       LibraryView.byTag => [
           for (final (:key, :items)
@@ -98,7 +99,7 @@ class FiguresTab extends ConsumerWidget {
                     key == null ? Icons.label_off : Icons.sell,
                     key ?? l10n.libraryNoTag),
                 tiles(items),
-                libraryGrid),
+                libraryGridOf(context)),
         ],
     };
     final focusNothing = focus != null &&
@@ -177,12 +178,14 @@ class FiguresTab extends ConsumerWidget {
                     size: 24),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(
+                  // A single word (a role) shrinks rather than "Mova…" (U16).
+                  child: TileLabel(
                       figure.name ??
                           (figure.isPlate
                               ? l10n.figureBackgroundBadge
                               : roleLabel(l10n, figure.defaultRole)),
-                      overflow: TextOverflow.ellipsis),
+                      maxLines: 1,
+                      textAlign: TextAlign.start),
                 ),
                 // The automatic plate goes only with its drawing.
                 if (!figure.isAutomaticPlate)

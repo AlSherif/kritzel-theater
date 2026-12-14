@@ -238,6 +238,29 @@ class _TheaterScreenState extends State<TheaterScreen> {
                     ),
                   ),
                 ),
+                // Portrait (an iPad keeps it with multitasking on): the stage is a strip; the
+                // band below it suggests turning the device (usability review U15).
+                if (constraints.maxHeight > constraints.maxWidth &&
+                    constraints.maxHeight - box.bottom >= 64)
+                  Positioned(
+                    left: 16,
+                    right: 16,
+                    top: box.bottom + 16,
+                    child: Row(
+                      key: const ValueKey('turnDevice'),
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.screen_rotation,
+                            color: Colors.white70, size: 32),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Text(l10n.theaterTurnDevice,
+                              style: const TextStyle(
+                                  color: Colors.white70, fontSize: 18)),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             );
           },

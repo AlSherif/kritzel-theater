@@ -122,6 +122,9 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
       ScriptLimits.maxCharacters -
       _stageCast.length.clamp(0, ScriptLimits.maxCharacters);
 
+  /// Nobody would play: no stage set (whose own figures play) and no figure chosen.
+  bool get _nobody => _choice is! StageSetShow && _chosen.isEmpty;
+
   void _toggle(FigureId id) {
     setState(() {
       if (!_chosen.remove(id) && _chosen.length < _room) {
@@ -188,11 +191,18 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
     final l10n = AppLocalizations.of(context);
     final data = _data;
     final busy = data == null || _resolving || _starting;
+    final scheme = Theme.of(context).colorScheme;
+    // Paper or an image with nobody chosen would be an empty show (usability review U15).
+    final ready = !busy && !_nobody;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tryOnStage)),
       floatingActionButton: FloatingActionButton.extended(
         key: const ValueKey('tryPlay'),
-        onPressed: busy ? null : () => _play(context),
+        // A FAB doesn't look disabled by itself.
+        backgroundColor: ready ? null : scheme.surfaceContainerHighest,
+        foregroundColor:
+            ready ? null : scheme.onSurface.withValues(alpha: 0.38),
+        onPressed: ready ? () => _play(context) : null,
         icon: const Icon(Icons.play_arrow, size: 36),
         label: Text(l10n.tryPlay),
       ),
@@ -230,6 +240,17 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
       for (final f in data.figures)
         if (offered(f) && f.defaultRole != DefaultRole.actor) f,
     ];
+
+    // Unnamed figures are numbered so they can be told apart (U15: all said "Figure").
+    var unnamed = 0;
+    final stageLabels = [
+      for (final placed in _stageCast.take(ScriptLimits.maxCharacters))
+        placed.name ?? l10n.figureNumbered(++unnamed),
+    ];
+    final castLabels = {
+      for (final f in castChoices)
+        f.id: f.name ?? l10n.figureNumbered(++unnamed),
+    };
 
     Widget choice(
             String key, ShowChoice choice, String label, Widget preview) =>
@@ -282,6 +303,13 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
         const SizedBox(height: 16),
         Text(l10n.tryCast(ScriptLimits.maxCharacters),
             style: textTheme.titleLarge),
+        if (_nobody && castChoices.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(l10n.tryPickSomeone,
+                key: const ValueKey('tryPickSomeone'),
+                style: textTheme.bodyMedium),
+          ),
         const SizedBox(height: 8),
         if (_resolving)
           const Center(child: CircularProgressIndicator())
@@ -290,10 +318,11 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
         else
           Wrap(spacing: 8, runSpacing: 8, children: [
             // A stage set's live figures play in any case (the first four by role).
-            for (final placed in _stageCast.take(ScriptLimits.maxCharacters))
+            for (final (i, placed)
+                in _stageCast.take(ScriptLimits.maxCharacters).indexed)
               _ChoiceCard(
                 key: ValueKey('tryStageFigure-${placed.id.value}'),
-                label: placed.name ?? l10n.figureUnnamed,
+                label: stageLabels[i],
                 selected: true,
                 onTap: () {},
                 width: 120,
@@ -302,7 +331,7 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
             for (final figure in castChoices)
               _ChoiceCard(
                 key: ValueKey('tryFigure-${figure.id.value}'),
-                label: figure.name ?? l10n.figureUnnamed,
+                label: castLabels[figure.id]!,
                 selected: _chosen.contains(figure.id),
                 onTap: () => _toggle(figure.id),
                 width: 120,

@@ -22,6 +22,7 @@ import 'package:kritzel_theater/features/drawings/presentation/review_controller
 import 'package:kritzel_theater/features/drawings/presentation/review_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/whole_title.dart';
 import '../../support/masks.dart';
 
 /// A 1×1 transparent PNG (thumbnails).
@@ -419,6 +420,8 @@ void main() {
       expect(session.figures, hasLength(3));
       expect(session.selected, hasLength(2));
       expect(controller.seeds, isEmpty);
+      // The hint says what happened (U10).
+      expect(find.textContaining('Separated into 2 figures'), findsOneWidget);
       expect(tester.takeException(), isNull);
       controller.undo();
       await tester.pumpAndSettle();
@@ -691,8 +694,20 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      // A new figure is drawn from the side, looking right.
+      // A new figure is drawn from the side, looking right: the app's guess, and it says so.
       expect(find.text('How is it drawn?'), findsOneWidget);
+      expect(find.text("The app's guess: tap what fits."), findsOneWidget);
+      // Tapping the already chosen "Right" confirms the guess.
+      if (controller.session!.figure(key)!.orientation ==
+          FigureOrientation.sideRight) {
+        await tapIn('facing-right');
+        expect(find.byKey(const ValueKey('rolesViewGuess')), findsNothing);
+        expect(controller.session!.figure(key)!.orientation,
+            FigureOrientation.sideRight);
+        controller.undo();
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('rolesViewGuess')), findsOneWidget);
+      }
       for (final view in ['side', 'top', 'front', 'none']) {
         final tile = find.byKey(ValueKey('view-$view'));
         expect(tile, findsOneWidget);
@@ -705,6 +720,7 @@ void main() {
       await tapIn('view-top');
       expect(controller.session!.figure(key)!.orientation,
           FigureOrientation.top(0));
+      expect(find.byKey(const ValueKey('rolesViewGuess')), findsNothing);
       expect(find.byKey(const ValueKey('facing-left')), findsNothing);
       for (var heading = 0; heading < 360; heading += 45) {
         final arrow = find.byKey(ValueKey('heading-$heading'));
@@ -883,6 +899,28 @@ void main() {
         hasLength(3));
   });
 
+  for (final (size, label) in _sizes) {
+    testWidgets('the step title fits on every screen, whole ($label)',
+        (tester) async {
+      final second = (await tester.runAsync(() => library.addDrawing(_jpeg)))!;
+      await pump(tester, FigureReviewScreen(drawings: [drawing, second]),
+          size: size, locale: const Locale('de'));
+      expectWholeTitle(tester, 'Figuren: Bild 1 von 2');
+    });
+  }
+
+  testWidgets('the review fits at text scale 2.0 on a phone', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final second = (await tester.runAsync(() => library.addDrawing(_jpeg)))!;
+    await pump(tester, FigureReviewScreen(drawings: [drawing, second]),
+        locale: const Locale('de'));
+    expect(tester.takeException(), isNull);
+    expectWholeTitle(tester, 'Figuren: Bild 1 von 2',
+        // Twice the text size: about 0.7 on a device (see expectWholeTitle).
+        minScale: 0.35);
+  });
+
   testWidgets('a drawing without a file shows a message', (tester) async {
     await tester.runAsync(() async {
       for (final file in root.listSync(recursive: true)) {
@@ -891,6 +929,16 @@ void main() {
     });
     await pump(tester, FigureReviewScreen(drawings: [drawing]));
     expect(find.byKey(const ValueKey('reviewLoadFailed')), findsOneWidget);
+  });
+
+  testWidgets(
+      'saving says how many figures were saved, after the review closes',
+      (tester) async {
+    await pump(tester, FigureReviewScreen(drawings: [drawing]),
+        locale: const Locale('de'));
+    await saveReview(tester);
+    expect(find.byType(FigureReviewScreen), findsNothing);
+    expect(find.text('3 Figuren gespeichert.'), findsOneWidget);
   });
 
   testWidgets('no figures found: the hint points to "New figure"',
@@ -1108,6 +1156,30 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets(
+        'nothing new found: the hint says so and "New figure" is in view '
+        '(phone portrait, U10)', (tester) async {
+      await tester.runAsync(() => library.saveFigures(drawing.id, [
+            for (final c in _candidates)
+              FigureDraft(
+                spritePng: _encodeMask(c.mask),
+                maskPng: _encodeMask(c.mask),
+                box: c.box,
+                defaultRole: DefaultRole.movable,
+              ),
+          ]));
+      await pump(tester,
+          FigureReviewScreen(drawings: [drawing], mode: ReviewMode.more));
+      expect(controllerOf(tester).session!.figures, isEmpty);
+      expect(find.textContaining('No new figures found'), findsOneWidget);
+      expect(find.textContaining('No figures found'), findsNothing);
+      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+      final newFigure =
+          tester.getRect(find.byKey(const ValueKey('tool-lassoNew')));
+      expect(newFigure.right, lessThanOrEqualTo(screen.width));
+      expect(newFigure.bottom, lessThanOrEqualTo(screen.height));
+    });
 
     testWidgets('copy in, merge and add: the existing figures stay',
         (tester) async {

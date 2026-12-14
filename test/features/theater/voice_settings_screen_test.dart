@@ -2,6 +2,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/theater/data/stage_preferences.dart';
@@ -280,6 +281,20 @@ void main() {
             final tile = find.byKey(ValueKey('cue-${style.name}'));
             await tester.ensureVisible(tile);
             expect(tester.getSize(tile).height, greaterThanOrEqualTo(48));
+            // A one-word label stays one line, whole, inside its tile (U14: "Scheinwerfer").
+            final label =
+                find.descendant(of: tile, matching: find.byType(Text));
+            final paragraph = tester.renderObject<RenderParagraph>(label);
+            final text = paragraph.text.toPlainText();
+            if (!text.contains(' ')) {
+              expect(paragraph.maxLines, 1, reason: text);
+              expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+              final shown = tester.getRect(label);
+              final room = tester.getRect(tile);
+              expect(
+                  shown.left >= room.left && shown.right <= room.right, isTrue,
+                  reason: '$text: $shown in $room');
+            }
             await tester.tap(tile);
             await tester.pumpAndSettle();
             expect(preview().cueStyle, style);

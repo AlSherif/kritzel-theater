@@ -8,6 +8,7 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/widgets/roomy_title.dart';
 import '../../../core/widgets/leave_dialog.dart';
 import '../data/stage_set_codec.dart';
 import '../domain/stage_set.dart';
@@ -237,8 +238,12 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     }
     _title.dispose();
     _setting.dispose();
+    _panelScroll.dispose();
     super.dispose();
   }
+
+  /// The side panel's scroll; a new figure's settings sit at its top (usability review U11).
+  final _panelScroll = ScrollController();
 
   Map<FigureId, Figure> get _figures =>
       {for (final f in _data?.figures ?? const <Figure>[]) f.id: f};
@@ -294,6 +299,13 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
       ),
     ]);
     setState(() => _selected = _screen.figures.length - 1);
+    // Its role and name are at the panel's top: show them.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _panelScroll.hasClients) {
+        _panelScroll.animateTo(0,
+            duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+      }
+    });
   }
 
   void _update(int index, PlacedFigure Function(PlacedFigure f) change) =>
@@ -615,6 +627,8 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final data = _data;
+    final bar = roomyTitle(
+        context, Text(_editing ? l10n.stageSetEdit : l10n.stageSetNew));
     return PopScope<Object?>(
       canPop: !_changed,
       onPopInvokedWithResult: (didPop, _) {
@@ -622,7 +636,8 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_editing ? l10n.stageSetEdit : l10n.stageSetNew),
+          title: bar.title,
+          bottom: bar.bottom,
           actions: [
             IconButton(
               key: const ValueKey('stageSetPlayThrough'),
@@ -735,6 +750,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     // A column (not a lazy list): every element stays reachable.
     return SingleChildScrollView(
       key: const ValueKey('stageSetPanel'),
+      controller: _panelScroll,
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -745,6 +761,54 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
             _note(l10n.stageSetMissingPlate, 'stageSetMissingPlate'),
           if (roles > ScriptLimits.maxCharacters)
             _note(l10n.stageSetCastHint, 'stageSetCastHint'),
+          // The selected figure first, then adding figures, the background, the scene and
+          // the stage set's own fields (usability review U11).
+          if (_screen.figures.isNotEmpty) ...[
+            Text(l10n.composerHint, style: textTheme.bodyMedium),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              OutlinedButton.icon(
+                key: const ValueKey('stageSetFront'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+                onPressed:
+                    selected == null ? null : () => _reorder(toFront: true),
+                icon: const Icon(Icons.flip_to_front),
+                label: Text(l10n.composerFront),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('stageSetBack'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+                onPressed:
+                    selected == null ? null : () => _reorder(toFront: false),
+                icon: const Icon(Icons.flip_to_back),
+                label: Text(l10n.composerBack),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('stageSetRemove'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+                onPressed: selected == null ? null : _remove,
+                icon: const Icon(Icons.remove_circle_outline),
+                label: Text(l10n.composerRemove),
+              ),
+            ]),
+            if (selected != null && selected < _screen.figures.length)
+              _FigurePanel(
+                key: ValueKey(
+                    'stageSetFigurePanel-${_screen.figures[selected].id.value}'),
+                figure: _screen.figures[selected],
+                suggestions: data.tags,
+                onChanged: (change) => _update(selected, change),
+              ),
+            const SizedBox(height: 16),
+          ],
+          Text(l10n.stageSetAddFigures, style: textTheme.titleMedium),
+          const SizedBox(height: 8),
+          _figurePicker(context, data),
+          const SizedBox(height: 16),
+          Text(l10n.stageSetBase, style: textTheme.titleMedium),
+          const SizedBox(height: 8),
+          _basePicker(context, data),
+          const SizedBox(height: 16),
           if (_screens.length > 1) ...[
             Wrap(spacing: 8, runSpacing: 8, children: [
               OutlinedButton.icon(
@@ -773,42 +837,6 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
             ]),
             const SizedBox(height: 12),
           ],
-          Text(l10n.composerHint, style: textTheme.bodyMedium),
-          const SizedBox(height: 8),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            OutlinedButton.icon(
-              key: const ValueKey('stageSetFront'),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-              onPressed:
-                  selected == null ? null : () => _reorder(toFront: true),
-              icon: const Icon(Icons.flip_to_front),
-              label: Text(l10n.composerFront),
-            ),
-            OutlinedButton.icon(
-              key: const ValueKey('stageSetBack'),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-              onPressed:
-                  selected == null ? null : () => _reorder(toFront: false),
-              icon: const Icon(Icons.flip_to_back),
-              label: Text(l10n.composerBack),
-            ),
-            OutlinedButton.icon(
-              key: const ValueKey('stageSetRemove'),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-              onPressed: selected == null ? null : _remove,
-              icon: const Icon(Icons.remove_circle_outline),
-              label: Text(l10n.composerRemove),
-            ),
-          ]),
-          if (selected != null && selected < _screen.figures.length)
-            _FigurePanel(
-              key: ValueKey(
-                  'stageSetFigurePanel-${_screen.figures[selected].id.value}'),
-              figure: _screen.figures[selected],
-              suggestions: data.tags,
-              onChanged: (change) => _update(selected, change),
-            ),
-          const SizedBox(height: 12),
           TextField(
             key: const ValueKey('stageSetTitle'),
             controller: _title,
@@ -823,13 +851,6 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
             maxLines: 4,
             decoration: InputDecoration(labelText: l10n.stageSetSetting),
           ),
-          Text(l10n.stageSetBase, style: textTheme.titleMedium),
-          const SizedBox(height: 8),
-          _basePicker(context, data),
-          const SizedBox(height: 12),
-          Text(l10n.stageSetAddFigures, style: textTheme.titleMedium),
-          const SizedBox(height: 8),
-          _figurePicker(context, data),
         ],
       ),
     );
@@ -899,6 +920,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
                     .any((t) => t.toLowerCase() == _tagFilter!.toLowerCase())))
           f
     ];
+    final drawingLabels = drawingChipLabels(context, scanned);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -917,7 +939,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
               key: ValueKey('stageSetFilter-${drawing.id.value}'),
               avatar: SizedBox.square(
                   dimension: 32, child: DrawingThumbnail(drawing: drawing)),
-              label: Text('${scanned.indexOf(drawing) + 1}'),
+              label: Text(drawingLabels[drawing.id]!),
               selected: _drawingFilter == drawing.id,
               onSelected: (_) => setState(() {
                 _drawingFilter = drawing.id;

@@ -9,6 +9,7 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/widgets/roomy_title.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_plates.dart';
 import 'stage_set_editor_screen.dart' show startingRole;
@@ -237,20 +238,15 @@ class _StageSetFromImageScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final data = _data;
+    final progress = widget.progress;
+    final bar = roomyTitle(context, Text(l10n.stageSetFromImageTitle),
+        subtitle: progress == null
+            ? null
+            : Text(progress, key: const ValueKey('fromImageProgress')));
     return Scaffold(
       appBar: AppBar(
-        title: widget.progress == null
-            ? Text(l10n.stageSetFromImageTitle)
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(l10n.stageSetFromImageTitle),
-                  Text(widget.progress!,
-                      key: const ValueKey('fromImageProgress'),
-                      style: Theme.of(context).textTheme.bodyMedium),
-                ],
-              ),
+        title: bar.title,
+        bottom: bar.bottom,
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 8),
@@ -315,17 +311,31 @@ class _StageSetFromImageScreenState
                         ],
                       );
                     }
+                    // With large text the preview and controls scroll in at most 55 % of
+                    // the height rather than overflow; the drawing keeps the rest.
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Expanded(child: chooser),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: _previewBox(context, height: 160),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: _controls(context, data),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                              maxHeight: constraints.maxHeight * 0.55),
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12),
+                                  child: _previewBox(context, height: 160),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: _controls(context, data),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ],
                     );

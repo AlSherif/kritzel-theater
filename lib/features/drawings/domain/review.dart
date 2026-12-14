@@ -91,10 +91,12 @@ final class ReviewFigure {
     bool? makesSounds,
     this.name = '',
     this.orientation = FigureOrientation.sideRight,
+    this.orientationGuessed = false,
     this.fromSplit = false,
   }) : makesSounds = makesSounds ?? defaultMakesSounds(defaultRole);
 
-  /// A new figure with the pre-sorted default role ([presortDefaultRole]).
+  /// A new figure with the pre-sorted default role ([presortDefaultRole]) and the orientation
+  /// guessed from it ([guessOrientation]).
   factory ReviewFigure.suggested(int key, Mask mask, {bool fromSplit = false}) {
     final box = mask.bounds;
     final role = box == null
@@ -105,8 +107,22 @@ final class ReviewFigure {
             drawingWidth: mask.width,
             drawingHeight: mask.height);
     return ReviewFigure(
-        key: key, mask: mask, defaultRole: role, fromSplit: fromSplit);
+        key: key,
+        mask: mask,
+        defaultRole: role,
+        orientation: guessOrientation(role),
+        orientationGuessed: true,
+        fromSplit: fromSplit);
   }
+
+  /// The orientation a new figure starts with (usability review U9): background elements (the
+  /// sun, a tree) never move, so they get no direction; actors and props are guessed drawn from
+  /// the side looking right, because a mirrored ball still looks right while an unmirrored car
+  /// would drive backwards.
+  static FigureOrientation guessOrientation(DefaultRole role) =>
+      role == DefaultRole.fixed
+          ? FigureOrientation.none
+          : FigureOrientation.sideRight;
 
   /// Unique within a review session (masks change, the key stays).
   final int key;
@@ -131,6 +147,10 @@ final class ReviewFigure {
   /// How it is drawn (ADR-0012).
   final FigureOrientation orientation;
 
+  /// Whether [orientation] is still the app's guess: the review says so until the family picks
+  /// one (picking the guessed one counts).
+  final bool orientationGuessed;
+
   /// Whether it came from an automatic split and wasn't edited since ("check the cut").
   final bool fromSplit;
 
@@ -138,6 +158,7 @@ final class ReviewFigure {
     Mask? mask,
     String? name,
     FigureOrientation? orientation,
+    bool? orientationGuessed,
     bool? fromSplit,
   }) =>
       ReviewFigure(
@@ -148,6 +169,7 @@ final class ReviewFigure {
         makesSounds: makesSounds,
         name: name ?? this.name,
         orientation: orientation ?? this.orientation,
+        orientationGuessed: orientationGuessed ?? this.orientationGuessed,
         fromSplit: fromSplit ?? this.fromSplit,
       );
 }
@@ -429,6 +451,7 @@ final class ReviewSession {
           defaultRole: target.defaultRole,
           makesSounds: target.makesSounds,
           orientation: target.orientation,
+          orientationGuessed: target.orientationGuessed,
         );
         added.add(f);
         keys.add(f.key);
@@ -586,12 +609,15 @@ final class ReviewSession {
 
   void setOrientation(int key, FigureOrientation orientation) {
     final target = figure(key);
-    if (target == null || target.orientation == orientation) {
+    if (target == null ||
+        (target.orientation == orientation && !target.orientationGuessed)) {
       return; // nothing changed: no undo step, still clean
     }
     _commit([
       for (final f in figures)
-        f.key == key ? f.copyWith(orientation: orientation) : f,
+        f.key == key
+            ? f.copyWith(orientation: orientation, orientationGuessed: false)
+            : f,
     ]);
   }
 
@@ -665,6 +691,7 @@ List<ReviewFigure> carryOver(
           makesSounds: old.makesSounds,
           name: old.name,
           orientation: old.orientation,
+          orientationGuessed: old.orientationGuessed,
           fromSplit: fresh[i].fromSplit,
         )
       else
