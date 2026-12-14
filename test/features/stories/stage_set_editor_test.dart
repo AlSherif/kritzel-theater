@@ -136,6 +136,42 @@ void main() {
     expect(await tester.runAsync(() => h.stageSets.stageSets()), isEmpty);
   });
 
+  for (final (size, label) in librarySizes) {
+    testWidgets('the background list filters by default role ($label)',
+        (tester) async {
+      await h.fill(tester);
+      await open(tester, size, const StageSetEditorScreen());
+      final all = [for (final f in h.figures.values) f.id.value];
+      bool shown(String id) => find
+          .byKey(ValueKey('stageSetBase-$id'), skipOffstage: false)
+          .evaluate()
+          .isNotEmpty;
+      await tester
+          .ensureVisible(find.byKey(const ValueKey('stageSetBaseRole-fixed')));
+      await h.tapKey(tester, 'stageSetBaseRole-fixed');
+      // Room: Tree and House fixed, Mia an actor; sheet: Sun fixed, Ball movable.
+      expect(
+          [
+            for (final id in all)
+              if (shown(id)) id
+          ],
+          [
+            for (final name in ['Tree', 'House', 'Sun'])
+              h.figures[name]!.id.value
+          ]..sort((a, b) => all.indexOf(a).compareTo(all.indexOf(b))));
+      await h.tapKey(tester, 'stageSetBaseRole-actor');
+      expect([
+        for (final id in all)
+          if (shown(id)) id
+      ], [
+        h.figures['Mia']!.id.value
+      ]);
+      await h.tapKey(tester, 'stageSetBaseRole-all');
+      expect(all.where(shown), hasLength(all.length));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('a plate base starts fixed and silent; going live clamps',
       (tester) async {
     await h.fill(tester);
