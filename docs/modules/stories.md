@@ -132,8 +132,9 @@ optional name (40) and description (200) that overrule the figure's for this set
   a `ChosenRemoved` plate, empty if nothing is taken out; the automatic plate if every part is taken out) and pops a
   `PlateChoice`; back pops null. The screen only chooses; its callers decide what the choice becomes. The runner, after
   the last image, opens the editor on a new, unsaved stage set (`StageSetEditorScreen.fromImage` with `madePlates`):
-  one scene per image on its plate, joined by ways to the right; back on any image cancels the run and deletes the
-  plates made in it. Each scene's parts painted out are placed by `originalPlaces`
+  one scene per image on its plate, joined by ways to the right; back on an image returns to the one before with
+  its choice preselected (a replaced plate is deleted), back on the first cancels the run and deletes the plates made
+  in it. Each scene's parts painted out are placed by `originalPlaces`
   (larger ones behind, at most 24), each with its figure's default role and "makes sounds" (`startingRole`), a fixed
   one becoming movable (taking it out means it stays live), its scale clamped to the live range 0.5–2.0, its drawn look
   and its name; no title. In the editor a plate base with a recipe whose drawing still exists offers "Change what

@@ -473,7 +473,7 @@ newest first, sections without items left out; *by tag* is one section per tag (
 item under every tag it has, "No tag" last. The Images tab's "Several images → one stage set" (`imagesSelectSeveral`, shown from two images on) switches to a
 selection mode: the scan tile hides, a tap picks or drops an image, numbered in tap order (the scenes' order), at most
 `maxImagesPerStageSet` (the app passes `StageSetLimits.maxScreens`; one more shows a note), and a bottom bar offers
-"Make a stage set (n)" and "Cancel"; nothing is stored. An image's action sheet in the Images tab offers "Existing figures" and
+"Make a stage set (n)" and "Cancel" (back does the same); nothing is stored. An image's action sheet in the Images tab offers "Existing figures" and
 "Existing stage sets" (owner, 2026-12-14, wired by `LibraryHomeScreen` through `ShowFromDrawing`): each switches to
 that tab in its *by drawing* view with this image's section first (`showFiguresOf`, `figuresFocusProvider`; the
 stories module's `showStageSetsOf`; `groupByDrawing(first:)`). The focus lives as long as the library screen; an image nothing was made from yet gets the note "Nothing made from

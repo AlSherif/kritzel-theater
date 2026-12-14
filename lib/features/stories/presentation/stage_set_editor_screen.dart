@@ -513,7 +513,17 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
           way: way),
     };
     // A new plate must be known to the canvas.
-    if (scene is FromImage) await _load();
+    if (scene is FromImage) {
+      final l10n = AppLocalizations.of(context);
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        await _load();
+      } catch (_) {
+        // The plate stays in _made and is tidied like any other.
+        messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+        return;
+      }
+    }
     if (!mounted) return;
     setState(() {
       _screens.insert(_current + 1, screen);

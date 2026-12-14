@@ -285,13 +285,37 @@ void main() {
     });
   }
 
-  testWidgets('back on the second image cancels the run and its plates',
-      (tester) async {
+  testWidgets(
+      'back on the second image returns to the first with its choice; back '
+      'there cancels the run and its plates', (tester) async {
     await h.fill(tester);
     await run(tester, const Size(390, 844), [h.sheet.id, h.room.id]);
     await toggle(tester, 'Ball');
     await h.tapKey(tester, 'fromImageNext');
-    expect(await platesOf(tester, h.sheet.id), hasLength(1));
+    expect(find.text('Image 2 of 2'), findsOneWidget);
+    final [first] = await platesOf(tester, h.sheet.id);
+    await tester.tap(find.byType(BackButton));
+    await h.settle(tester);
+    expect(find.text('Image 1 of 2'), findsOneWidget);
+    expect(
+        tester
+            .widget<DrawingFigureChooser>(find.byType(DrawingFigureChooser))
+            .marked,
+        {h.figures['Ball']!.id});
+    // Choosing again (the Sun instead of the Ball) replaces the first plate.
+    await toggle(tester, 'Ball');
+    await toggle(tester, 'Sun');
+    await h.tapKey(tester, 'fromImageNext');
+    expect(find.text('Image 2 of 2'), findsOneWidget);
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+    }
+    final [replaced] = await platesOf(tester, h.sheet.id);
+    expect(replaced.id, isNot(first.id));
+    // Back twice: the run is cancelled and its plate goes.
+    await tester.tap(find.byType(BackButton));
+    await h.settle(tester);
     await tester.tap(find.byType(BackButton));
     await h.settle(tester);
     for (var i = 0; i < 10; i++) {
@@ -300,6 +324,7 @@ void main() {
     }
     expect(find.byType(StageSetFromImageScreen), findsNothing);
     expect(find.byType(StageSetEditorScreen), findsNothing);
+    expect(replaced.plate, ChosenRemoved({h.figures['Sun']!.id}));
     expect(await platesOf(tester, h.sheet.id), isEmpty);
     expect(await stageSets(tester), isEmpty);
   });

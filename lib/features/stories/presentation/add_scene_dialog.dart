@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,7 @@ import '../domain/stage_set.dart';
 import 'background_figures.dart';
 import 'stage_set_from_image_screen.dart';
 import 'stage_set_path.dart' show DirectionButton;
+import 'stories_providers.dart';
 
 /// What the "Add scene" dialog chose: a new scene reached by a way [toward] a side.
 sealed class NewScene {
@@ -71,10 +73,18 @@ class _AddSceneDialogState extends State<_AddSceneDialog> {
   Future<void> _fromImage(Drawing drawing) async {
     if (_choosing) return;
     final navigator = Navigator.of(context);
+    final tidier = ProviderScope.containerOf(context, listen: false)
+        .read(plateTidierProvider);
     setState(() => _choosing = true);
     final choice = await navigator.push<PlateChoice>(MaterialPageRoute(
         builder: (_) => StageSetFromImageScreen(drawing: drawing.id)));
-    if (!mounted) return;
+    if (!mounted) {
+      // Nobody takes the plate any more.
+      if (choice != null && choice.plate.plate is ChosenRemoved) {
+        await tidier.deleteUnused([choice.plate.id.value]);
+      }
+      return;
+    }
     setState(() => _choosing = false);
     // Back on that screen returns here.
     if (choice != null) navigator.pop<NewScene>(FromImage(_toward, choice));

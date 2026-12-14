@@ -157,35 +157,42 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
       ],
     );
     if (!selecting) return grid;
-    return Column(children: [
-      Expanded(child: grid),
-      Material(
-        elevation: 3,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(children: [
-            TextButton(
-              key: const ValueKey('imagesSelectCancel'),
-              style: TextButton.styleFrom(minimumSize: const Size(0, 56)),
-              onPressed: () => setState(() => _selection = null),
-              child: Text(l10n.cancel),
+    // Back leaves the selection, not the library.
+    return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) setState(() => _selection = null);
+        },
+        child: Column(children: [
+          Expanded(child: grid),
+          Material(
+            elevation: 3,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(children: [
+                TextButton(
+                  key: const ValueKey('imagesSelectCancel'),
+                  style: TextButton.styleFrom(minimumSize: const Size(0, 56)),
+                  onPressed: () => setState(() => _selection = null),
+                  child: Text(l10n.cancel),
+                ),
+                const Spacer(),
+                Flexible(
+                  flex: 4,
+                  child: FilledButton.icon(
+                    key: const ValueKey('imagesMakeStageSet'),
+                    style:
+                        FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+                    onPressed: selection.isEmpty ? null : _make,
+                    icon: const Icon(Icons.landscape),
+                    label: Text(l10n.imagesMakeStageSet(selection.length),
+                        overflow: TextOverflow.ellipsis),
+                  ),
+                ),
+              ]),
             ),
-            const Spacer(),
-            Flexible(
-              flex: 4,
-              child: FilledButton.icon(
-                key: const ValueKey('imagesMakeStageSet'),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-                onPressed: selection.isEmpty ? null : _make,
-                icon: const Icon(Icons.landscape),
-                label: Text(l10n.imagesMakeStageSet(selection.length),
-                    overflow: TextOverflow.ellipsis),
-              ),
-            ),
-          ]),
-        ),
-      ),
-    ]);
+          ),
+        ]));
   }
 
   Future<void> _drawingActions(BuildContext context, Drawing drawing) async {
