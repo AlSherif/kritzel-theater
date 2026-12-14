@@ -55,7 +55,8 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     `- Done: … Not to be resumed.`
 - **Batches:** no batch is current; the next batch starts in a new session. The usability review (PR #60), its
   part-1 fixes and the small follow-ups (PR #61) and the single plan add-scene-dialog (PR #62) were done and merged on
-  2026-12-14; usability fixes part 2 stay open in `TASKS.md`, M2.6. The M2.6 batch "Library & stage sets" (approved by the owner 2026-12-11, revision 1 of each plan,
+  2026-12-14; usability fixes part 2 (U6, U9, U10, U11, U14–U16) followed the same day, and the layout findings U7, U8,
+  U12 and U13 moved to the UI design exploration (`TASKS.md`, "Alongside M4"). The M2.6 batch "Library & stage sets" (approved by the owner 2026-12-11, revision 1 of each plan,
   revision 2 of stage-sets, default-roles and stage-set-from-image after the owner's default-role decision the same day:
   background-plates → library-tabs → stage-sets → default-roles → stage-set-from-image → wide-stage-sets) is done,
   merged as PRs #48, #49, #51, #56, #57 and #58. The M2.5 batch "Figure model & library" (approved by the owner 2026-12-10, revision 1
