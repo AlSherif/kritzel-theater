@@ -53,17 +53,17 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Batches:** the current batch is M2.6 "Library & stage sets" (approved by the owner 2026-12-11, revision 1 of each
-  plan, revision 2 of stage-sets, default-roles and stage-set-from-image after the owner's default-role decision the
-  same day: background-plates → library-tabs → stage-sets → default-roles → stage-set-from-image → wide-stage-sets;
-  files `docs/plans/m2.6-library-stage-sets-<n>-<plan-id>.md`, branches `feat/<plan-id>`; the last one closes on a local
-  `docs/close-m2.6-batch` branch). The M2.5 batch "Figure model & library" (approved by the owner 2026-12-10, revision 1
+- **Batches:** no batch is current; next comes the usability review with agent tooling (`TASKS.md`, end of M2.6), in a
+  new session. The M2.6 batch "Library & stage sets" (approved by the owner 2026-12-11, revision 1 of each plan,
+  revision 2 of stage-sets, default-roles and stage-set-from-image after the owner's default-role decision the same day:
+  background-plates → library-tabs → stage-sets → default-roles → stage-set-from-image → wide-stage-sets) is done,
+  merged as PRs #48, #49, #51, #56, #57 and #58. The M2.5 batch "Figure model & library" (approved by the owner 2026-12-10, revision 1
   of each plan: speaker-cues → review-removed-parts → segmentation-refinement → figure-roles → figure-orientation →
   saved-backdrops → tags-and-library-views → local-metadata) is done, merged as PRs #32, #33, #34, #35, #37, #39, #42
   and #43; the M2 batch (approved 2026-12-08: demo-drawings → drawing-library →
   theater-hardening → drawing-capture → voice-quality → figure-segmentation → figure-review → backdrops-and-preview)
   is done, merged as PRs #9, #11, #12, #13, #18, #21, #22 and #23; the M1 batch (platform-ci → timeline-runner →
-  flame-player → player-scenery) is done, merged as PRs #3–#6. **To resume after an interruption:** the first plan in the current batch whose
+  flame-player → player-scenery) is done, merged as PRs #3–#6. **To resume after an interruption** (when a batch is current): the first plan in the current batch whose
   execution notes lack a `Done` line is the one in progress; check `git status`, the branch named in its delivery task
   (local and `origin`) and any PR for it (`gh pr list --head <branch> --state all`), then continue it with
   `execute-approved-plan` ("resume `<plan path>`"): confirm done tasks by their checks, finish partial ones from the
@@ -79,6 +79,7 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 - **Small, obvious fixes inside one module** need no plan; the rules below still apply.
 - **Documentation:** after an increment is implemented, run `document-with-okf` as an impact check on the change and apply the targeted updates it finds.
 - **Reviews:** `architecture-review` for an in-depth architecture review; Claude Code's `/code-review` for the code.
+  No GitHub Copilot review (owner, 2026-12-11: free tier only).
 - **Commits and PRs:** commit messages and PR titles follow the Conventional Commits rules under "Workflow"; PR descriptions come from `pr-summary`.
   Whenever a PR description mentions a file or plan, link it to that file in the PR's branch so a reviewer can open it
   in one click (owner, 2026-12-11). Use the head-commit form `https://github.com/AlSherif/kritzel-theater/blob/<head-sha>/<path>`:
