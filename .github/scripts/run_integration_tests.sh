@@ -1,22 +1,31 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Runs every integration test file (integration_test/*_test.dart) on one device with `flutter drive -v`
-# (platform.yml). The driver saves screenshots to <screenshot-dir>; results go to <screenshot-dir>/results.txt,
-# the verbose drive output of every attempt to $LOG_DIR/<file>-attempt<n>.log (default <screenshot-dir>/logs).
-# Runs all files even if one fails, then fails if any failed or no screenshot was written.
+# Runs every integration test file (integration_test/*_test.dart, sorted) on one device with `flutter drive -v`
+# (platform.yml). The driver saves screenshots to <screenshot-dir>; results go to <screenshot-dir>/results.txt
+# (each file with its result, attempt and duration), the verbose drive output of every attempt to
+# $LOG_DIR/<file>-attempt<n>.log (default <screenshot-dir>/logs). Runs all files even if one fails, then fails if any
+# failed or no screenshot was written. With $SHARD=k/n (optional) it runs only every n-th file of the sorted list,
+# starting with the k-th (k = 1..n), so a long suite can be split over parallel jobs.
 #
 # Hang guards. A test that fails is never retried; only an attempt without any result is:
+# - Result reported, drive still running ($RESULT_GRACE seconds, default 60): the log already holds the final
+#   result (the device's test reporter "All tests passed!" / "Some tests failed.", or the driver's "All tests
+#   passed." / "Failure Details:") but `flutter drive` hasn't exited that long after it (seen on the Android
+#   emulator: the driver waits forever for the result data). The attempt is killed and counts with the reported
+#   result (a failure wins over a pass); results.txt and a workflow warning say so. Not retried.
 # - Launch hang ($LAUNCH_TIMEOUT seconds, off when unset): the app was launched ("Waiting for VM Service port")
 #   but no "VM Service URL" line followed in time, so no Dart runs (seen on the iPad simulator: the app starts
 #   paused and never connects). The attempt is killed at once and retried up to $LAUNCH_RETRIES times
 #   (default 2). Before the kill, $HANG_EVIDENCE (a shell command, optional) is run for at most 90 s with its
 #   output in <log>.hang-evidence.txt (iOS: simulator log and app process state, for the root cause).
 # - Attempt timeout ($ATTEMPT_TIMEOUT seconds, default 900): no result at all. Retried once per file.
-# Retries happen only if $DEVICE_RESET is set (that command restarts the device first). With $TIME_BUDGET
-# (seconds since the script started; unset = no limit) a file's first attempt starts only if it fits, and a
-# retry only if it fits together with a reset (a file that doesn't fit is reported as skipped and fails), so a
-# step limit above the budget never cuts a run off before the summary. Every hang, retry and skipped retry is written to
-# results.txt (shown in the job summary) and as a workflow warning or error.
+# Retries happen only if $DEVICE_RESET is set (that command restarts the device first: iOS simulator reboot, Android
+# app and adb restart). With $TIME_BUDGET (seconds since the script started; unset = no limit) a file's first
+# attempt starts only if it fits, and a retry only if it fits together with a reset (a file that doesn't fit is
+# reported as skipped and fails), so a step limit above the budget never cuts a run off before the summary. Every
+# hang, retry and skipped retry is written to results.txt (shown in the job summary) and as a workflow warning or
+# error. Self-test: .github/scripts/test_run_integration_tests.sh (fake `flutter`, runs in the `checks` job).
+# Runs under macOS bash 3.2 and Linux bash 5: no associative arrays, no mapfile.
 # Usage: run_integration_tests.sh <device-id> <screenshot-dir>
 set -euo pipefail
 device="$1"
@@ -25,6 +34,7 @@ log_dir="${LOG_DIR:-$SCREENSHOT_DIR/logs}"
 attempt_timeout="${ATTEMPT_TIMEOUT:-900}"
 launch_timeout="${LAUNCH_TIMEOUT:-}"
 launch_retries="${LAUNCH_RETRIES:-2}"
+result_grace="${RESULT_GRACE:-60}"
 time_budget="${TIME_BUDGET:-}"
 reset_timeout=300
 mkdir -p "$SCREENSHOT_DIR" "$log_dir"
@@ -33,13 +43,17 @@ results="$SCREENSHOT_DIR/results.txt"
 
 # run_bounded <seconds> <log> <command…>: runs the command in its own process group with output to <log>;
 # after <seconds> the whole group is killed. With $launch_timeout set, the group is also killed when the log
-# shows a launch ("Waiting for VM Service port") without a "VM Service URL" line within that many seconds.
-# Returns the command's status, 124 on timeout, or 125 on a launch hang.
+# shows a launch ("Waiting for VM Service port") without a "VM Service URL" line within that many seconds. Once the
+# log shows a final test result (see the header) and the command is still running $result_grace seconds later, the
+# group is killed too and $reported_status is set to that result (0 pass, 1 failure), $reported_note to how it
+# ended. A timeout whose log already holds a result counts the same way.
+# Returns the command's status, 124 on timeout, 125 on a launch hang, or 126 on a reported result.
 run_bounded() {
   local secs="$1" log="$2"
   shift 2
-  local marker="$log.timeout" launch_marker="$log.launchhang"
-  rm -f "$marker" "$launch_marker"
+  local marker="$log.timeout" launch_marker="$log.launchhang" result_marker="$log.reported"
+  rm -f "$marker" "$launch_marker" "$result_marker"
+  reported_status="" reported_note=""
   : > "$log"
   # perl: setpgrp makes the command a process-group leader (pgid = its pid), so the watchdog can kill the
   # whole tree (flutter, xcodebuild, simctl, log stream); macOS has no setsid or GNU timeout.
@@ -90,10 +104,35 @@ run_bounded() {
     ) > /dev/null 2>&1 &
     launch_watchdog=$!
   fi
+  # Result watchdog: polls the log for the final result line; a failure line wins over a pass line.
+  (
+    seen=""
+    while kill -0 "$pid" 2>/dev/null; do
+      if [ -z "$seen" ]; then
+        if grep -q -E "$fail_pattern" "$log"; then
+          seen=$SECONDS result=1
+        elif grep -q -E "$pass_pattern" "$log"; then
+          seen=$SECONDS result=0
+        fi
+      elif grep -q -E "$fail_pattern" "$log"; then
+        result=1
+      fi
+      if [ -n "$seen" ] && [ $((SECONDS - seen)) -ge "$result_grace" ]; then
+        echo "$result" > "$result_marker"
+        kill_group "result reported (exit $result) but no exit ${result_grace}s later"
+        exit 0
+      fi
+      sleep "${RESULT_POLL:-5}"
+    done
+  ) > /dev/null 2>&1 &
+  local result_watchdog=$!
   local status=0
   wait "$pid" || status=$?
   kill "$watchdog" 2>/dev/null || true
   wait "$watchdog" 2>/dev/null || true
+  # If the result watchdog is killing the group, let it finish; otherwise stop it now rather than at its next poll.
+  if [ ! -f "$result_marker" ]; then kill "$result_watchdog" 2>/dev/null || true; fi
+  wait "$result_watchdog" 2>/dev/null || true
   if [ -n "$launch_watchdog" ]; then
     # The launch watchdog may still be in its kill sequence; let it finish, it ends with the group.
     wait "$launch_watchdog" 2>/dev/null || true
@@ -102,23 +141,68 @@ run_bounded() {
     rm -f "$launch_marker" "$marker"
     return 125
   fi
+  if [ -f "$result_marker" ]; then
+    reported_status="$(cat "$result_marker")"
+    reported_note="killed ${result_grace}s after the result"
+    rm -f "$result_marker" "$marker"
+    return 126
+  fi
   if [ -f "$marker" ]; then
     rm -f "$marker"
+    # A result reported within the grace period before the timeout still counts.
+    reported_note="killed at the attempt timeout (${secs}s)"
+    if grep -q -E "$fail_pattern" "$log"; then
+      reported_status=1
+      return 126
+    elif grep -q -E "$pass_pattern" "$log"; then
+      reported_status=0
+      return 126
+    fi
     return 124
   fi
   return "$status"
 }
 
+# Final result lines: the device's test reporter (Android logcat "I/flutter (pid): 00:09 +3: All tests passed!",
+# "… +1 -1: Some tests failed.") and the driver's own lines ("All tests passed.", "Failure Details:").
+pass_pattern='All tests passed[.!][[:space:]]*$'
+fail_pattern='Some tests failed[.][[:space:]]*$|Failure Details:'
+
 shopt -s nullglob
-files=(integration_test/*_test.dart)
-if [ "${#files[@]}" -eq 0 ]; then
+LC_COLLATE=C # the same file order (and so the same shards) on macOS and Linux
+all_files=(integration_test/*_test.dart)
+if [ "${#all_files[@]}" -eq 0 ]; then
   echo "No integration tests in integration_test/" >&2
   exit 1
+fi
+files=()
+if [ -n "${SHARD:-}" ]; then
+  shard_re='^([0-9]+)/([0-9]+)$'
+  if ! [[ "$SHARD" =~ $shard_re ]] || [ "${BASH_REMATCH[1]}" -lt 1 ] ||
+    [ "${BASH_REMATCH[1]}" -gt "${BASH_REMATCH[2]}" ]; then
+    echo "SHARD must be k/n with 1 <= k <= n, got '$SHARD'" >&2
+    exit 2
+  fi
+  shard_k="${BASH_REMATCH[1]}"
+  shard_n="${BASH_REMATCH[2]}"
+  i=0
+  for file in "${all_files[@]}"; do
+    if [ $((i % shard_n)) -eq $((shard_k - 1)) ]; then files+=("$file"); fi
+    i=$((i + 1))
+  done
+  echo "shard $SHARD: ${#files[@]} of ${#all_files[@]} files" >> "$results"
+  if [ "${#files[@]}" -eq 0 ]; then
+    echo "Shard $SHARD has no files (${#all_files[@]} in integration_test/)" >&2
+    exit 1
+  fi
+else
+  files=("${all_files[@]}")
 fi
 
 status=0
 for file in "${files[@]}"; do
   name="$(basename "$file" .dart)"
+  file_start=$SECONDS
   attempt=1
   launch_hangs=0
   timeouts=0
@@ -136,12 +220,26 @@ for file in "${files[@]}"; do
       flutter drive -v --driver=test_driver/integration_test.dart --target="$file" -d "$device" || rc=$?
     cat "$log"
     echo "::endgroup::"
+    took=$((SECONDS - file_start))
+    if [ "$rc" -eq 126 ] && [ -n "$reported_status" ]; then
+      note="result reported, drive did not exit; $reported_note"
+      if [ "$reported_status" = 0 ]; then
+        echo "passed $file (attempt $attempt, ${took}s; $note)" >> "$results"
+        echo "::warning file=$file::attempt $attempt on $device: all tests passed, but flutter drive did not exit; $reported_note"
+      else
+        echo "failed $file (attempt $attempt, ${took}s; $note)" >> "$results"
+        echo "::error file=$file::integration test failed on $device (attempt $attempt; flutter drive did not exit after the reported failure; $reported_note)"
+        tail -n 60 "$log"
+        status=1
+      fi
+      break
+    fi
     if [ "$rc" -eq 0 ]; then
-      echo "passed $file (attempt $attempt)" >> "$results"
+      echo "passed $file (attempt $attempt, ${took}s)" >> "$results"
       break
     fi
     if [ "$rc" -ne 124 ] && [ "$rc" -ne 125 ]; then
-      echo "failed $file (attempt $attempt, exit $rc)" >> "$results"
+      echo "failed $file (attempt $attempt, exit $rc, ${took}s)" >> "$results"
       echo "::error file=$file::integration test failed on $device (attempt $attempt, exit $rc)"
       tail -n 60 "$log"
       status=1
@@ -156,7 +254,7 @@ for file in "${files[@]}"; do
       what="timeout (no result after ${attempt_timeout}s)"
       may_retry=$([ "$timeouts" -le 1 ] && echo yes || echo no)
     fi
-    echo "$what: $file (attempt $attempt)" >> "$results"
+    echo "$what: $file (attempt $attempt, ${took}s)" >> "$results"
     reason=""
     if [ -z "${DEVICE_RESET:-}" ]; then
       reason="no device reset configured"
