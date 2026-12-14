@@ -158,6 +158,15 @@ void main() {
       expect(close.height, greaterThanOrEqualTo(48));
       expect(close.left, lessThan(size.width / 4));
       expect(close.top, lessThan(size.height / 4));
+      // Portrait (an iPad with multitasking keeps it): the band below suggests turning (U15).
+      final turn = find.byKey(const ValueKey('turnDevice'));
+      if (size.height > size.width) {
+        expect(turn, findsOneWidget);
+        expect(tester.getRect(turn).top, greaterThanOrEqualTo(stage.bottom));
+        expect(tester.getRect(turn).bottom, lessThanOrEqualTo(size.height));
+      } else {
+        expect(turn, findsNothing);
+      }
       expect(tester.takeException(), isNull);
     });
   }
