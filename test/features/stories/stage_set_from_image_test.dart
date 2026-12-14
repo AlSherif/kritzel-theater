@@ -49,10 +49,15 @@ void main() {
   Future<void> toggle(WidgetTester tester, String name) =>
       h.tapKey(tester, 'chooserFigure-${h.figures[name]!.id.value}');
 
-  /// Leaves the top page with the app bar's back button.
+  /// Leaves the top page with the app bar's back button, discarding unsaved changes if asked.
   Future<void> leave(WidgetTester tester) async {
     await tester.tap(find.byType(BackButton));
     await h.settle(tester);
+    final discard = find.byKey(const ValueKey('stageSetLeaveDiscard'));
+    if (discard.evaluate().isNotEmpty) {
+      await tester.tap(discard);
+      await h.settle(tester);
+    }
     // The editor tidies up its plates after it is gone (real I/O).
     for (var i = 0; i < 10; i++) {
       await tester.runAsync(
