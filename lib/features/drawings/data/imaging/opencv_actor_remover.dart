@@ -6,7 +6,7 @@ import 'dart:typed_data';
 
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../domain/actor_free.dart';
+import '../../domain/actor_free.dart';
 import 'exemplar_fill.dart';
 import 'opencv_memory.dart';
 import 'pale_fill.dart';

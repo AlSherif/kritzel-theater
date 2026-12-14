@@ -4,8 +4,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/drawings/data/opencv_memory.dart';
-import 'package:kritzel_theater/features/drawings/data/opencv_segmenter.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_memory.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_segmenter.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 

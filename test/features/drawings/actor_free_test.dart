@@ -6,8 +6,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/data/drawing_images.dart';
-import 'package:kritzel_theater/features/drawings/data/opencv_actor_remover.dart';
-import 'package:kritzel_theater/features/drawings/data/opencv_memory.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_actor_remover.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_memory.dart';
 import 'package:kritzel_theater/features/drawings/domain/actor_free.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;

@@ -4,10 +4,10 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/drawings/data/opencv_figure_cutter.dart';
-import 'package:kritzel_theater/features/drawings/data/opencv_memory.dart';
-import 'package:kritzel_theater/features/drawings/data/opencv_paper.dart';
-import 'package:kritzel_theater/features/drawings/data/opencv_segmenter.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_figure_cutter.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_memory.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_paper.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_segmenter.dart';
 import 'package:kritzel_theater/features/drawings/domain/figure.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask_ops.dart';

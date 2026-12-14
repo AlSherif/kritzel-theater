@@ -6,9 +6,9 @@ import 'dart:typed_data';
 
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../domain/colours.dart';
-import '../domain/figure.dart';
-import '../domain/metadata.dart';
+import '../../domain/colours.dart';
+import '../../domain/figure.dart';
+import '../../domain/metadata.dart';
 import 'opencv_memory.dart';
 import 'opencv_segmenter.dart' show inkMap;
 import 'outline_relief.dart' show paperLevelOf;

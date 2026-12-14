@@ -6,9 +6,9 @@ import 'dart:typed_data';
 
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../domain/flat_images.dart';
-import '../domain/scenery_layout.dart';
-import '../domain/stage_layout.dart';
+import '../../domain/flat_images.dart';
+import '../../domain/scenery_layout.dart';
+import '../../domain/stage_layout.dart';
 import 'opencv_memory.dart';
 
 /// JPEG quality of a flattened backdrop image.

@@ -5,7 +5,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:kritzel_theater/features/drawings/data/opencv_paper.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_paper.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 
 /// Ground truth for the owner's real photos (test/fixtures/drawings/real/expected.json, described

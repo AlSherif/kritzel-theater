@@ -23,7 +23,7 @@ import 'drawing_files.dart';
 import 'drawing_images.dart';
 import 'drawings_database.dart';
 import 'metadata_codec.dart';
-import 'opencv_metadata.dart';
+import 'imaging/opencv_metadata.dart';
 import 'row_codec.dart';
 
 /// [DrawingLibrary] on a drift database (`drawings.sqlite`) plus a file folder (ADR-0004).

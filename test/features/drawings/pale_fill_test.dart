@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/drawings/data/pale_fill.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/pale_fill.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 const _size = 200;

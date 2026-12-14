@@ -6,9 +6,9 @@ import 'dart:typed_data';
 
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../domain/figure.dart';
-import '../domain/mask.dart';
-import '../domain/segmenter.dart';
+import '../../domain/figure.dart';
+import '../../domain/mask.dart';
+import '../../domain/segmenter.dart';
 import 'opencv_memory.dart';
 import 'outline_relief.dart';
 

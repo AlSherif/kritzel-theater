@@ -6,12 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Plan native-crash: a view of a Mat's pixels (`.data`, `.dataPtr`) keeps nothing alive, so a
 /// copy taken from it may read memory the Mat's finalizer already freed. In `drawings/data`,
-/// only `opencv_memory.dart` touches them (`bytesOf`, `matFromBytes`, …). Fails when `.data` or
+/// only `imaging/opencv_memory.dart` touches them (`bytesOf`, `matFromBytes`, …). Fails when `.data` or
 /// `.dataPtr` shows up in another file there that imports OpenCV (other `.data` uses, such as
 /// drift rows, are no Mats).
 void main() {
   const dataDir = 'lib/features/drawings/data/';
-  const helper = 'opencv_memory.dart';
+  const helper = '${dataDir}imaging/opencv_memory.dart';
   final importsOpenCv = RegExp(r'''import\s+['"]package:opencv_dart/''');
   final rawPixels = RegExp(r'\.(data|dataPtr)\b');
 
@@ -27,7 +27,7 @@ void main() {
     for (final entity in Directory(dataDir).listSync(recursive: true)) {
       if (entity is! File || !entity.path.endsWith('.dart')) continue;
       final path = entity.path.replaceAll(r'\', '/');
-      if (path.endsWith('/$helper')) continue;
+      if (path == helper) continue;
       final source = entity.readAsStringSync();
       if (!importsOpenCv.hasMatch(source)) continue;
       checked.add(path);
