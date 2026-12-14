@@ -149,7 +149,8 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   simulator app are uploaded as run artifacts. Its job `platform` sums the platform jobs up as one check and lets
   docs-only pull requests skip them ([plan](../plans/m2-capture-extract-3-theater-hardening.md)). A code pull request runs Android only;
   the iOS tests and simulator build run for native changes and nightly on `main` (owner, 2026-12-08 and 2026-12-09:
-  macOS runner capacity). Tests outside `theater` observe the stage
+  macOS runner capacity); the iOS tablet suite runs in two parallel shards
+  ([plan](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). Tests outside `theater` observe the stage
   only through its `@visibleForTesting` `TheaterProbe`.
 
 ## 9. Architecture decisions
@@ -189,6 +190,10 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   service line, so `flutter drive` waits forever (a tool race, not app code; plan
   [theater-hardening](../plans/m2-capture-extract-3-theater-hardening.md)). The platform runner's guard kills such an attempt, resets the
   simulator and retries (a failing test is never retried), and saves evidence in the drive logs.
+- **Android `flutter drive` hang in CI:** on the emulator the driver sometimes never exits, mostly after the device
+  reported "All tests passed!" (plan [ci-hardening](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). The runner counts a
+  reported result after a grace period and retries an attempt without a result once after an adb and app restart;
+  `test_run_integration_tests.sh` covers these paths with a fake `flutter`.
 - **`stories` is the busiest module** (depends on four others, and owns stage sets since ADR-0015). Seams if it grows:
   split `.story` sharing into its own module, or stage sets (editor, library tab, database) into a `stage` module that
   `stories` uses.
