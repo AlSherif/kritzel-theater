@@ -64,21 +64,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Pumps until [finder] shows or [limit] of real time has passed.
+  /// Pumps until [finder] shows; after [limit] of real time it fails, unless [orFail] is false.
   Future<void> waitFor(WidgetTester tester, Finder finder,
-      {Duration limit = const Duration(seconds: 10)}) async {
+      {Duration limit = const Duration(seconds: 10),
+      bool orFail = true}) async {
     final clock = Stopwatch()..start();
     while (!shows(finder) && clock.elapsed < limit) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
     }
+    if (orFail && !shows(finder)) fail('$finder did not show within $limit');
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {
     final finder = find.byKey(ValueKey(key));
     // A tile whose list is still loading (the try-on-stage screen's backdrops on a slow
     // device; nightly iOS phone run 48589895585) appears a little later.
-    await waitFor(tester, finder);
+    await waitFor(tester, finder, orFail: false);
     if (finder.evaluate().isEmpty) {
       // A lazy list (the try-on-stage screen's) drops children far above the spot it was
       // scrolled to, and `ensureVisible` needs a built element: back to the top of each

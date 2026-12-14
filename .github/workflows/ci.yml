@@ -74,6 +74,9 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: ${{ steps.native-cache.outputs.cache-primary-key }}
+      # Exit status and results.txt of the platform runner for pass, fail, hangs and shards (fake `flutter`).
+      - name: Integration test runner self-test
+        run: bash .github/scripts/test_run_integration_tests.sh
       - name: Architecture boundaries
         run: python3 scripts/check_boundaries.py
       - name: SPDX headers

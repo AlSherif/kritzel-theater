@@ -58,7 +58,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Pumps until [finder] shows or [limit] of real time has passed.
+  /// Pumps until [finder] shows; fails when it hasn't after [limit] of real time.
   Future<void> waitFor(WidgetTester tester, Finder finder,
       {Duration limit = const Duration(seconds: 20)}) async {
     final clock = Stopwatch()..start();
@@ -66,6 +66,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
     }
+    if (!shows(finder)) fail('$finder did not show within $limit');
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {
@@ -187,6 +188,17 @@ void main() {
         await tester.pageBack();
         await tester.pumpAndSettle();
       }
+      // The review's "saved" note stays a few seconds. On a phone in landscape (the English
+      // run's show leaves the simulator turned) it covers the lower half of the library
+      // button, where the tap lands: wait until it has gone, as a person would.
+      final savedNote = find.byKey(const ValueKey('reviewSaved'));
+      final noteClock = Stopwatch()..start();
+      while (
+          shows(savedNote) && noteClock.elapsed < const Duration(seconds: 20)) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        await tester.pump();
+      }
+      expect(savedNote, findsNothing, reason: 'the saved note goes away');
       await tapKey(tester, 'library');
       await tapKey(tester, 'libraryTab-images');
       await tapKey(tester, 'openDrawing-${drawing.id.value}');
