@@ -204,11 +204,13 @@ class OrientationChoice extends StatelessWidget {
               ),
             ],
             selected: {orientation.drawnLook},
+            // Tapping the selected side reports an empty set: that confirms the (guessed) look.
+            emptySelectionAllowed: true,
             showSelectedIcon: false,
             style: const ButtonStyle(
                 minimumSize: WidgetStatePropertyAll(Size(0, 56))),
-            onSelectionChanged: (value) =>
-                onChanged(FigureOrientation.side(value.single)),
+            onSelectionChanged: (value) => onChanged(FigureOrientation.side(
+                value.isEmpty ? orientation.drawnLook : value.single)),
           ),
         ],
         if (orientation.view == FigureView.top) ...[

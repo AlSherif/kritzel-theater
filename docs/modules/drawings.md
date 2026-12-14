@@ -432,7 +432,8 @@ eight arrow buttons (45° steps) around the figure's thumbnail; switching to a s
 view from above the current heading. A new figure's orientation is guessed from its pre-sorted role
 (`ReviewFigure.guessOrientation`: background elements without a direction, actors and props from the side looking right,
 usability review U9), and the panel says "The app's guess: tap what fits." until the family picks one (picking the
-guessed one counts, one undo step). Panel and row are inert while the review is busy.
+guessed one counts, one undo step; tapping the already selected "Right" counts too). The tool buttons' labels shrink to
+the button's height at large text sizes instead of overflowing (`TileLabel` in a `FittedBox`, U16). Panel and row are inert while the review is busy.
 "Save"/"Next" saves at once. **Offline pre-sort** (`presortDefaultRole`, silent): filling less than a fifth of its
 box and at least as wide as tall (a hill line, a scribble), a band wider than 85 % and at most 40 % tall (a branch, the ground),
 or touching the bottom edge, at least a third as wide and at most a quarter tall (ground) → fixed; smaller than 3 % of

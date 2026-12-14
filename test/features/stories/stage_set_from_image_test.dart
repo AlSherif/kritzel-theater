@@ -203,6 +203,21 @@ void main() {
     });
   }
 
+  testWidgets(
+      'the two-line title row and the screen fit at text scale 2.0 on a phone',
+      (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await h.fill(tester);
+    await run(tester, const Size(390, 844), [h.sheet.id, h.room.id],
+        locale: 'de');
+    final err = tester.takeException();
+    expect(err, isNull, reason: 'no overflow');
+    final row = tester.getRect(find.byType(AppBar));
+    expect(tester.getRect(find.text('Bild 1 von 2')).bottom,
+        lessThanOrEqualTo(row.bottom));
+  });
+
   testWidgets('every part taken out reuses the automatic plate, never deleted',
       (tester) async {
     await h.fill(tester);

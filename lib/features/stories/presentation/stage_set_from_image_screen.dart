@@ -311,17 +311,31 @@ class _StageSetFromImageScreenState
                         ],
                       );
                     }
+                    // With large text the preview and controls scroll in at most 55 % of
+                    // the height rather than overflow; the drawing keeps the rest.
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Expanded(child: chooser),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: _previewBox(context, height: 160),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: _controls(context, data),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                              maxHeight: constraints.maxHeight * 0.55),
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12),
+                                  child: _previewBox(context, height: 160),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: _controls(context, data),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ],
                     );

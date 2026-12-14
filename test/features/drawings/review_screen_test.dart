@@ -697,6 +697,17 @@ void main() {
       // A new figure is drawn from the side, looking right: the app's guess, and it says so.
       expect(find.text('How is it drawn?'), findsOneWidget);
       expect(find.text("The app's guess: tap what fits."), findsOneWidget);
+      // Tapping the already chosen "Right" confirms the guess.
+      if (controller.session!.figure(key)!.orientation ==
+          FigureOrientation.sideRight) {
+        await tapIn('facing-right');
+        expect(find.byKey(const ValueKey('rolesViewGuess')), findsNothing);
+        expect(controller.session!.figure(key)!.orientation,
+            FigureOrientation.sideRight);
+        controller.undo();
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('rolesViewGuess')), findsOneWidget);
+      }
       for (final view in ['side', 'top', 'front', 'none']) {
         final tile = find.byKey(ValueKey('view-$view'));
         expect(tile, findsOneWidget);
@@ -897,6 +908,18 @@ void main() {
       expectWholeTitle(tester, 'Figuren: Bild 1 von 2');
     });
   }
+
+  testWidgets('the review fits at text scale 2.0 on a phone', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final second = (await tester.runAsync(() => library.addDrawing(_jpeg)))!;
+    await pump(tester, FigureReviewScreen(drawings: [drawing, second]),
+        locale: const Locale('de'));
+    expect(tester.takeException(), isNull);
+    expectWholeTitle(tester, 'Figuren: Bild 1 von 2',
+        // Twice the text size: about 0.7 on a device (see expectWholeTitle).
+        minScale: 0.35);
+  });
 
   testWidgets('a drawing without a file shows a message', (tester) async {
     await tester.runAsync(() async {

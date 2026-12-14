@@ -132,7 +132,8 @@ optional name (40) and description (200) that overrule the figure's for this set
   outlined and numbered; a tap takes a part out (hatched) or puts it back, "Take all out" and "Keep all" help. Nothing
   is taken out at first, and that is a valid choice: the whole image becomes the background. A preview shows the background with the taken-out parts painted out
   (`BackgroundPlates.preview`, 500 ms after the last change, only the newest result shown, a spinner meanwhile); phone
-  portrait shows it below the chooser, tablets and landscape side by side. "Next" makes the plate (`BackgroundPlates.makePlate`:
+  portrait shows it below the chooser (preview and controls scroll within 55 % of the height at large text sizes),
+  tablets and landscape side by side. "Next" makes the plate (`BackgroundPlates.makePlate`:
   a `ChosenRemoved` plate, empty if nothing is taken out; the automatic plate if every part is taken out) and pops a
   `PlateChoice`; back pops null. The screen only chooses; its callers decide what the choice becomes. The runner, after
   the last image, opens the editor on a new, unsaved stage set (`StageSetEditorScreen.fromImage` with `madePlates`):

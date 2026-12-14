@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/roomy_title.dart';
+import '../../../core/widgets/tile_label.dart';
 import '../../../core/widgets/leave_dialog.dart';
 import '../domain/drawing.dart';
 import 'drawings_providers.dart';
@@ -664,14 +665,20 @@ class _ToolButton extends StatelessWidget {
                       child: Icon(icon, size: iconSize, color: foreground)),
                 ),
                 const SizedBox(height: 4),
-                Text(label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelMedium
-                        ?.copyWith(color: foreground)),
+                // Large text shrinks to the button's height instead of overflowing (U16).
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SizedBox(
+                      width: 80,
+                      child: TileLabel(label,
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelMedium
+                              ?.copyWith(color: foreground)),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
