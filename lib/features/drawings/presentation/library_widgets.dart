@@ -146,12 +146,19 @@ class _LibraryLoaderState<T> extends ConsumerState<LibraryLoader<T>>
   }
 }
 
-/// The grid of drawing and figure tiles.
-const libraryGrid = SliverGridDelegateWithMaxCrossAxisExtent(
-  maxCrossAxisExtent: 220,
-  mainAxisSpacing: 12,
-  crossAxisSpacing: 12,
-);
+/// The grid of drawing and figure tiles: cards at most [extent] wide at normal text size,
+/// wider with larger text (up to 1.75 ×), so their labels still fit (usability review U16:
+/// "Mova…" at text scale 2.0).
+SliverGridDelegate libraryGridOf(BuildContext context,
+    {double extent = 220, double childAspectRatio = 1}) {
+  final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.75);
+  return SliverGridDelegateWithMaxCrossAxisExtent(
+    maxCrossAxisExtent: extent * scale,
+    mainAxisSpacing: 12,
+    crossAxisSpacing: 12,
+    childAspectRatio: childAspectRatio,
+  );
+}
 
 /// The scanned drawings, newest first (flat images and actor-free versions aren't listed).
 List<Drawing> scannedDrawings(List<Drawing> drawings) => [
@@ -193,11 +200,14 @@ class LibraryViewChooser extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    // With large text the labels need the room; the icons only decorate (usability review
+    // U16: they shrank at text scale 2.0).
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     ButtonSegment<LibraryView> segment(
             LibraryView view, String name, IconData icon, String label) =>
         ButtonSegment(
           value: view,
-          icon: Icon(icon),
+          icon: largeText ? null : Icon(icon),
           label: Text(label, key: ValueKey('libraryView-$tab-$name')),
         );
     return SegmentedButton<LibraryView>(

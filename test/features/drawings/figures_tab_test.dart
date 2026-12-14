@@ -2,6 +2,7 @@
 
 import 'dart:typed_data';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/presentation/library_widgets.dart';
@@ -17,6 +18,37 @@ void main() {
   Future<List<String>> tagsOf(WidgetTester tester, String name) async =>
       (await tester.runAsync(() => h.library.figure(h.figures[name]!.id)))!
           .tags;
+
+  for (final (size, label) in librarySizes) {
+    testWidgets(
+        'at text scale 2.0 the cards show their labels whole ($label, U16)',
+        (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.runAsync(() async {
+        final drawing = await h.library.addDrawing(libraryTestJpeg);
+        await h.library.saveFigures(drawing.id, [
+          h.draft(DefaultRole.movable, ''),
+          h.draft(DefaultRole.fixed, '', x: 80),
+        ]);
+      });
+      await h.pump(tester, size, const FiguresTab());
+      for (final text in ['Movable', 'Fixed']) {
+        final shown = find.text(text);
+        await tester.scrollUntilVisible(shown, 100,
+            scrollable: h.scrollableOf('libraryFigures'));
+        final paragraph = tester.renderObject<RenderParagraph>(shown);
+        expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+      }
+      // The view chooser keeps its labels, without the squeezed icons.
+      expect(
+          find.descendant(
+              of: find.byKey(const ValueKey('libraryView-figures')),
+              matching: find.byType(Icon)),
+          findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   for (final (size, label) in librarySizes) {
     testWidgets('the tab lists the figures with their role icons ($label)',

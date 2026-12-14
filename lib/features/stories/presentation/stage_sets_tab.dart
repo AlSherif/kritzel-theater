@@ -42,12 +42,8 @@ typedef _Contents = ({
   List<StageSetTagCount> tags,
 });
 
-const _grid = SliverGridDelegateWithMaxCrossAxisExtent(
-  maxCrossAxisExtent: 280,
-  mainAxisSpacing: 12,
-  crossAxisSpacing: 12,
-  childAspectRatio: 1.3,
-);
+SliverGridDelegate _grid(BuildContext context) =>
+    libraryGridOf(context, extent: 280, childAspectRatio: 1.3);
 
 /// The library's stage sets (a tab body without a Scaffold; the app shell hosts it, ADR-0015):
 /// "New stage set" and the stage sets, all together, by the drawing of their background plate
@@ -159,7 +155,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
             SliverPadding(
               padding: const EdgeInsets.all(12),
               sliver: SliverGrid.builder(
-                gridDelegate: _grid,
+                gridDelegate: _grid(context),
                 itemCount: contents.stageSets.length,
                 itemBuilder: (context, index) =>
                     tile(contents.stageSets[index]),
@@ -184,7 +180,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
                           context, Icons.crop_landscape, l10n.libraryEmptyPaper)
                       : libraryDrawingHeader(context, byId[key]!),
                   [for (final set in items) tile(set)],
-                  _grid),
+                  _grid(context)),
           ];
         case LibraryView.byTag:
           final sections = groupByTag(contents.stageSets, (s) => s.tags);
@@ -199,7 +195,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
                       key == null ? Icons.label_off : Icons.sell,
                       key ?? l10n.libraryNoTag),
                   [for (final set in items) tile(set)],
-                  _grid),
+                  _grid(context)),
           ];
       }
     }
