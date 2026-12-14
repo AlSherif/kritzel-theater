@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- OpenRouter (ai_access only, ADR-0016); Flutter adds it only to debug builds. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="kritzel_theater"
         android:name="${applicationName}"
@@ -44,6 +46,15 @@
         <!-- Text-to-speech engines (flutter_tts); needed to find them on Android 11+. -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
+        <!-- The OpenRouter login in an in-app browser (url_launcher: Custom Tabs, or a browser
+             for https as the fallback). -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
         </intent>
     </queries>
 </manifest>

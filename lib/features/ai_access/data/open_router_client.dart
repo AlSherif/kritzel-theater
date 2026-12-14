@@ -29,10 +29,16 @@ final class OpenRouterClient implements AiProvider {
   })  : _http = http,
         baseUrl = baseUrl ?? openRouterBaseUrl;
 
+  /// The client for OpenRouter on this device (its own `http` client).
+  factory OpenRouterClient.onDevice() => OpenRouterClient(http: http.Client());
+
   final http.Client _http;
   final Uri baseUrl;
   final Duration completionTimeout;
   final Duration shortTimeout;
+
+  /// Closes the underlying HTTP client.
+  void close() => _http.close();
 
   /// Whether [baseUrl] is OpenRouter (which gets the OpenRouter-only fields).
   bool get isOpenRouter => baseUrl.host == openRouterBaseUrl.host;
