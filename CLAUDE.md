@@ -166,6 +166,10 @@ that changes only docs (`docs/`, root `*.md`, issue/PR templates, `cla/`, `LICEN
 and still passes it. Code pull requests and pushes to `main` run no iOS jobs (owner, 2026-12-09); native changes, the
 nightly run (03:00 Berlin) and `workflow_dispatch` run the full matrix; a failed nightly run opens or updates the issue
 "Nightly platform run failed". `cache-cleanup.yml` deletes a pull request's caches when it closes (10 GB budget).
+All device jobs use `.github/scripts/run_integration_tests.sh` (self-test `test_run_integration_tests.sh`, run in
+`checks`): the iOS tablet suite runs in two shards (`ios-test (tablet 1/2)`, `(tablet 2/2)`); a `flutter drive` that
+doesn't exit after its result was reported counts with that result, and one without a result is retried once after a
+device reset (iOS: simulator reboot; Android: adb and app restart); per-file times are in the job summaries.
 Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulator>`.
 
 ## Project specifics
