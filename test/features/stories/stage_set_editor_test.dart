@@ -7,6 +7,7 @@ import 'package:kritzel_theater/features/stories/presentation/stage_set_editor_s
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/whole_title.dart';
 import '../drawings/library_tab_harness.dart';
 
 void main() {
@@ -117,6 +118,15 @@ void main() {
       expect(find.byKey(const ValueKey('openEditor')), findsOneWidget);
       expect((await onlySet(tester)).screens.single.figures, hasLength(1));
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final (size, label) in librarySizes) {
+    testWidgets('the title is shown whole ($label)', (tester) async {
+      await h.fill(tester);
+      await open(tester, size, const StageSetEditorScreen(), locale: 'de');
+      await h.settle(tester);
+      expectWholeTitle(tester, 'Neue Kulisse');
     });
   }
 

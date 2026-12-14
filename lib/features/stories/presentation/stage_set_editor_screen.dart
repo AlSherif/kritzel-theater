@@ -8,6 +8,7 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/widgets/roomy_title.dart';
 import '../../../core/widgets/leave_dialog.dart';
 import '../data/stage_set_codec.dart';
 import '../domain/stage_set.dart';
@@ -615,6 +616,8 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final data = _data;
+    final bar = roomyTitle(
+        context, Text(_editing ? l10n.stageSetEdit : l10n.stageSetNew));
     return PopScope<Object?>(
       canPop: !_changed,
       onPopInvokedWithResult: (didPop, _) {
@@ -622,7 +625,8 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_editing ? l10n.stageSetEdit : l10n.stageSetNew),
+          title: bar.title,
+          bottom: bar.bottom,
           actions: [
             IconButton(
               key: const ValueKey('stageSetPlayThrough'),
