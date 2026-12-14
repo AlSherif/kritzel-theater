@@ -101,6 +101,9 @@ class FiguresTab extends ConsumerWidget {
                 libraryGrid),
         ],
     };
+    final focusNothing = focus != null &&
+        view == LibraryView.byDrawing &&
+        !contents.figures.any((f) => _drawingOf(f, contents)?.id == focus);
     // A new focus starts at the top, where its image now is.
     return KeyedSubtree(
         key: ValueKey(focus),
@@ -117,6 +120,7 @@ class FiguresTab extends ConsumerWidget {
                 ),
               ),
             ),
+            if (focusNothing) libraryFocusNothing(context),
             ...sections,
           ],
         ));

@@ -26,8 +26,9 @@ const minKeptPartShare = 0.002;
 /// rarely told apart by size (1 of 8, windows and furniture look like props); the M3 AI scan
 /// sorts it when online.
 abstract final class PresortRules {
-  /// Filling less than this share of its box → a stroke or outline (a hill line, a scribble)
-  /// → background element.
+  /// Filling less than this share of its box → sparse: a stroke or an outline. Sparse and at
+  /// least as wide as tall (a hill line, a scribble) → background element; sparse and taller
+  /// than wide (a stick figure) is sized by its box instead of its ink.
   static const strokeFill = 0.2;
 
   /// Wider than this and at most [bandHeight] tall → a band (ground, a branch) → background
@@ -46,8 +47,9 @@ abstract final class PresortRules {
 }
 
 /// The offline pre-sort of a new figure's default role from its size, shape and position in a
-/// [drawingWidth] × [drawingHeight] drawing (any scale): stroke-like, a wide band or ground →
-/// fixed; small (a prop) → movable; else actor, however tall (kids draw people big). Set
+/// [drawingWidth] × [drawingHeight] drawing (any scale): a flat stroke, a wide band or ground →
+/// fixed; small (a prop) → movable; else actor, however tall (kids draw people big), stick
+/// figures included. Set
 /// silently; the family changes it in the figure sheet, the AI scan replaces it in M3.
 DefaultRole presortDefaultRole({
   required PixelBox box,
@@ -56,9 +58,8 @@ DefaultRole presortDefaultRole({
   required int drawingHeight,
 }) {
   final boxArea = box.width * box.height;
-  if (boxArea > 0 && area < boxArea * PresortRules.strokeFill) {
-    return DefaultRole.fixed;
-  }
+  final sparse = boxArea > 0 && area < boxArea * PresortRules.strokeFill;
+  if (sparse && box.width >= box.height) return DefaultRole.fixed;
   if (box.width > drawingWidth * PresortRules.bandWidth &&
       box.height <= drawingHeight * PresortRules.bandHeight) {
     return DefaultRole.fixed;
@@ -70,7 +71,8 @@ DefaultRole presortDefaultRole({
       box.height <= drawingHeight * PresortRules.groundHeight) {
     return DefaultRole.fixed;
   }
-  if (area < drawingWidth * drawingHeight * PresortRules.propArea) {
+  final size = sparse ? boxArea : area;
+  if (size < drawingWidth * drawingHeight * PresortRules.propArea) {
     return DefaultRole.movable;
   }
   return DefaultRole.actor;

@@ -185,6 +185,7 @@
   "libraryViewAll": "Alle",
   "libraryViewByDrawing": "Nach Bild",
   "libraryViewByTag": "Nach Tag",
+  "libraryFocusNothing": "Aus diesem Bild ist noch nichts gemacht.",
   "libraryNoTag": "Ohne Tag",
   "libraryEmptyPaper": "Leeres Papier",
   "libraryOtherDrawing": "Andere",
