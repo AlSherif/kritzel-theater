@@ -87,6 +87,7 @@ export 'presentation/library_widgets.dart'
         TryOnStage,
         askLibraryName,
         libraryActionTile,
+        drawingChipLabels,
         libraryDrawingHeader,
         libraryEmpty,
         libraryFocusNothing,

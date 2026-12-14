@@ -130,6 +130,47 @@ void main() {
     });
   }
 
+  for (final (size, label) in librarySizes) {
+    testWidgets(
+        'the panel: a new figure\'s settings, then adding figures, the '
+        'background and the title; named drawing chips ($label)',
+        (tester) async {
+      await h.fill(tester);
+      await open(tester, size, const StageSetEditorScreen());
+      await h.settle(tester);
+      double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
+      // An empty scene starts with adding figures (U11).
+      expect(top('stageSetFilter-all'), lessThan(top('stageSetPaper-paper')));
+      expect(top('stageSetPaper-paper'), lessThan(top('stageSetTitle')));
+      expect(
+          find.descendant(
+              of: find.byKey(ValueKey('stageSetFilter-${h.sheet.id.value}')),
+              matching: find.textContaining('Drawing from')),
+          findsOneWidget);
+
+      final figurePanel = find.byWidgetPredicate((w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>)
+              .value
+              .startsWith('stageSetFigurePanel-'));
+      final panel = find.byKey(const ValueKey('stageSetPanel'));
+      for (final name in ['Mia', 'Ball']) {
+        await h.tapKey(tester, 'stageSetAdd-${h.figures[name]!.id.value}');
+        await h.settle(tester);
+        // The new figure's settings are above adding figures, and in view.
+        expect(figurePanel, findsOneWidget);
+        expect(tester.getTopLeft(figurePanel).dy,
+            lessThan(top('stageSetFilter-all')));
+        final shown = tester.getRect(panel);
+        final settings = tester.getRect(figurePanel);
+        expect(settings.top, greaterThanOrEqualTo(shown.top - 1),
+            reason: '$name: $settings in $shown');
+        expect(settings.top, lessThan(shown.bottom));
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('discarding a changed title leaves without saving',
       (tester) async {
     await h.fill(tester);

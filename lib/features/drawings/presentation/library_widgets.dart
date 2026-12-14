@@ -217,6 +217,32 @@ class LibraryViewChooser extends ConsumerWidget {
   }
 }
 
+/// Short labels for chips that filter by drawing, as the library names them ("Image from
+/// 14 Dec"); drawings from the same day are numbered in [drawings]' order (usability review
+/// U11: the chips said just "1" and "2").
+Map<DrawingId, String> drawingChipLabels(
+    BuildContext context, List<Drawing> drawings) {
+  final l10n = AppLocalizations.of(context);
+  final local = MaterialLocalizations.of(context);
+  final dates = {
+    for (final d in drawings)
+      d.id: local.formatShortMonthDay(d.createdAt.toLocal()),
+  };
+  final total = <String, int>{};
+  for (final date in dates.values) {
+    total[date] = (total[date] ?? 0) + 1;
+  }
+  final seen = <String, int>{};
+  return {
+    for (final d in drawings)
+      d.id: switch (dates[d.id]!) {
+        final date when total[date]! > 1 =>
+          '${l10n.libraryDrawingFrom(date)} (${seen[date] = (seen[date] ?? 0) + 1})',
+        final date => l10n.libraryDrawingFrom(date),
+      },
+  };
+}
+
 /// A section's header: a drawing's thumbnail and date.
 Widget libraryDrawingHeader(BuildContext context, Drawing drawing) {
   final l10n = AppLocalizations.of(context);

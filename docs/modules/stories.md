@@ -112,7 +112,11 @@ optional name (40) and description (200) that overrule the figure's for this set
   current screen (`StageSetCanvas`, live figures marked) with drag, pinch and tap to select; the selected figure's panel (to front, to back, remove, stage role, makes sounds, name,
   description, its figure's tags), the set's title, setting and tags, the base (paper presets, or any figure as a
   background, plates first, filtered by default role: `BackgroundFigures` in `presentation/background_figures.dart`,
-  shared with the "Add scene" dialog), and the figure picker (filter by drawing or tag). Notes for a missing figure or plate (they are dropped on save) and
+  shared with the "Add scene" dialog), and the figure picker (filter by drawing, labelled by day with
+  `drawingChipLabels` from `drawings`, or by tag). The panel's order (usability review U11): notes; the arrange buttons
+  and the selected figure's settings (once the scene has figures); "Add figures"; the background; the scene's move and
+  delete buttons; title and setting. Adding a figure selects it and scrolls the panel to its settings. Actors stay
+  allowed as backgrounds (owner, 2026-12-14); the role filter hides them. Notes for a missing figure or plate (they are dropped on save) and
   a hint when more than four distinct figures are live over all screens. "Play through" (app bar) plays the unsaved
   draft. Leaving with unsaved changes (back, system back; a new set from an image always counts as changed) asks
   "Save", "Discard" or "Cancel" (`askToLeave` in `lib/core/widgets/leave_dialog.dart`, shared with the figure review).
