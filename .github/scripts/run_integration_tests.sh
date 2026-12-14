@@ -199,6 +199,11 @@ else
   files=("${all_files[@]}")
 fi
 
+count_shots() {
+  local shots=("$SCREENSHOT_DIR"/*.png)
+  echo "${#shots[@]}"
+}
+
 status=0
 for file in "${files[@]}"; do
   name="$(basename "$file" .dart)"
@@ -215,6 +220,7 @@ for file in "${files[@]}"; do
   while :; do
     log="$log_dir/$name-attempt$attempt.log"
     echo "::group::flutter drive $file (attempt $attempt, log $log)"
+    shots_before=$(count_shots)
     rc=0
     run_bounded "$attempt_timeout" "$log" \
       flutter drive -v --driver=test_driver/integration_test.dart --target="$file" -d "$device" || rc=$?
@@ -226,6 +232,12 @@ for file in "${files[@]}"; do
       if [ "$reported_status" = 0 ]; then
         echo "passed $file (attempt $attempt, ${took}s; $note)" >> "$results"
         echo "::warning file=$file::attempt $attempt on $device: all tests passed, but flutter drive did not exit; $reported_note"
+        # The driver saves a file's screenshots (and summary lines) only once it has the result data, which a
+        # hung drive may never get.
+        if [ "$(count_shots)" -eq "$shots_before" ]; then
+          echo "  no screenshot saved for $file: the driver did not get the result data" >> "$results"
+          echo "::warning file=$file::no screenshot saved for $file on $device (the driver did not get the result data)"
+        fi
       else
         echo "failed $file (attempt $attempt, ${took}s; $note)" >> "$results"
         echo "::error file=$file::integration test failed on $device (attempt $attempt; flutter drive did not exit after the reported failure; $reported_note)"

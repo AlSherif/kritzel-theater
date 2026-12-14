@@ -40,9 +40,8 @@ case "$name" in
     echo "[ +293 ms] I/flutter ( 7952): 00:59 +1 -1: Some tests failed."
     echo "[ +465 ms] Failure Details:"
     exit 1 ;;
-  reported_pass_test)
+  reported_pass_test) # like the real hang: the driver never gets the result data, so it saves no screenshot
     echo "[  +18 ms] I/flutter ( 4630): 00:09 +3: All tests passed!"
-    shot
     exec sleep 300 ;;
   reported_fail_test)
     echo "[ +293 ms] I/flutter ( 7952): 00:59 +1 -1: Some tests failed."
@@ -112,12 +111,14 @@ expect_line pass '^screenshots 1$'
 run_case fail 1 0 fail_test -- "$reset"
 expect_line fail '^failed integration_test/fail_test\.dart \(attempt 1, exit 1, [0-9]+s\)$'
 
-run_case reported_pass 0 0 reported_pass_test -- "$reset"
+run_case reported_pass 0 0 pass_test reported_pass_test -- "$reset"
 expect_line reported_pass '^passed integration_test/reported_pass_test\.dart \(attempt 1, [0-9]+s; result reported, drive did not exit; killed 2s after the result\)$'
 expect_no_line reported_pass 'timeout'
+expect_line reported_pass '^  no screenshot saved for integration_test/reported_pass_test\.dart: the driver did not get the result data$'
+expect_no_line reported_pass 'no screenshot saved for integration_test/pass_test'
 
 # Result reported, but the attempt timeout comes before the end of the grace period: the result still counts.
-run_case reported_at_timeout 0 0 reported_pass_test -- "$reset" RESULT_GRACE=30
+run_case reported_at_timeout 0 0 pass_test reported_pass_test -- "$reset" RESULT_GRACE=30
 expect_line reported_at_timeout '^passed integration_test/reported_pass_test\.dart \(attempt 1, [0-9]+s; result reported, drive did not exit; killed at the attempt timeout \(4s\)\)$'
 
 run_case reported_fail 1 0 reported_fail_test -- "$reset"
