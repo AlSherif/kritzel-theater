@@ -104,6 +104,10 @@ class _FigurePanelState extends State<FigurePanel> {
           Text(l10n.rolesView,
               key: const ValueKey('rolesView'),
               style: theme.textTheme.labelLarge),
+          if (figure.orientationGuessed)
+            Text(l10n.rolesViewGuess,
+                key: const ValueKey('rolesViewGuess'),
+                style: theme.textTheme.bodySmall),
           const SizedBox(height: 4),
           OrientationChoice(
             controller: controller,

@@ -692,8 +692,9 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      // A new figure is drawn from the side, looking right.
+      // A new figure is drawn from the side, looking right: the app's guess, and it says so.
       expect(find.text('How is it drawn?'), findsOneWidget);
+      expect(find.text("The app's guess: tap what fits."), findsOneWidget);
       for (final view in ['side', 'top', 'front', 'none']) {
         final tile = find.byKey(ValueKey('view-$view'));
         expect(tile, findsOneWidget);
@@ -706,6 +707,7 @@ void main() {
       await tapIn('view-top');
       expect(controller.session!.figure(key)!.orientation,
           FigureOrientation.top(0));
+      expect(find.byKey(const ValueKey('rolesViewGuess')), findsNothing);
       expect(find.byKey(const ValueKey('facing-left')), findsNothing);
       for (var heading = 0; heading < 360; heading += 45) {
         final arrow = find.byKey(ValueKey('heading-$heading'));
