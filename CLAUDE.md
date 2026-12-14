@@ -182,11 +182,11 @@ Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulat
 ## Project specifics
 <!-- arch:project-specifics: maintained by isaqb-software-architect. Keep each entry to one line. -->
 - **Architecture:** designed and accepted 2026-12-07 (ADR-0001 to ADR-0005): [docs/architecture/architecture.md](docs/architecture/architecture.md). Modular monolith: one Flutter app, no backend.
-- **Stack:** Flutter 3.50 (Dart 3.14) with `material_ui` + Flame, Riverpod, drift, opencv_dart, flutter_tts, on-device speech-to-text, go_router; Android + iOS, phones and tablets.
+- **Stack:** Flutter 3.50 (Dart 3.14) with `material_ui` + Flame, Riverpod, drift, opencv_dart, flutter_tts, `http` + `flutter_secure_storage` + `url_launcher` (`ai_access`); planned: on-device speech-to-text (M4 prompt screen), go_router (when deep links or many routes need it); Android + iOS, phones and tablets.
 - **Modules:** `lib/features/<module>/`, public entry `lib/features/<module>/<module>.dart` (barrel, exports with `show`): `ai_access`, `drawings`, `stories`, `story_script`, `theater`.
 - **Allowed module dependencies:** `drawings → ai`; `theater → story_script`; `stories → story_script, drawings, theater, ai`; nothing else, no cycles.
 - **Domain code:** `domain/` inside a module (pure Dart: no Flutter, plugins, drift, HTTP or `lib/core`); `data/` is private; `presentation/` holds widgets and Riverpod providers.
-- **Outside the modules:** `lib/main.dart` + `lib/app/` = composition root (router, shell, settings, wiring); `lib/core/` = technical helpers without business rules, imports no module.
+- **Outside the modules:** `lib/main.dart` + `lib/app/` = composition root (shell, settings hub, wiring; a router later); `lib/core/` = technical helpers without business rules, imports no module.
 - **Data:** each module owns its own drift database and file folder; other modules refer to its data by id (ADR-0004).
 - **API contracts:** none provided across a process boundary. OpenRouter is consumed through a hand-written client in `ai_access/data` (ADR-0005, deviation approved by the owner). Story formats are serializers in `stories/data`: the versioned storage/`.story` format (JSON Schema per version, migrations) and the LLM format (ADR-0003).
 - **Boundary check:** `python3 scripts/check_boundaries.py` (config `architecture-rules.json`; also compares the level-1 diagram with the code).

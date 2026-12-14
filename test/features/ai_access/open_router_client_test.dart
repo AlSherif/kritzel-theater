@@ -1,0 +1,281 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
+import 'package:kritzel_theater/features/ai_access/domain/ai_failure.dart';
+import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
+
+import 'support.dart';
+
+/// Contract tests of the hand-written OpenRouter client against recorded responses
+/// (`test/fixtures/openrouter/`, ADR-0005, ADR-0016); no network.
+void main() {
+  late List<http.Request> sent;
+
+  OpenRouterClient clientAnswering(int status, String body, {Uri? baseUrl}) {
+    sent = [];
+    return OpenRouterClient(
+      baseUrl: baseUrl,
+      http: MockClient((request) async {
+        sent.add(request);
+        return http.Response(body, status,
+            headers: {'content-type': 'application/json; charset=utf-8'});
+      }),
+    );
+  }
+
+  Future<Object?> completeError(OpenRouterClient client) async {
+    try {
+      await client.complete(
+          apiKey: 'sk-test', model: 'm', request: visionRequest());
+    } on Object catch (error) {
+      return error;
+    }
+    return null;
+  }
+
+  group('chat completion', () {
+    test('sends the request with the strict schema and data_collection deny',
+        () async {
+      final client = clientAnswering(200, fixture('chat_completion.json'));
+      await client.complete(
+          apiKey: 'sk-test',
+          model: 'google/gemini-3.1-flash-lite',
+          request: visionRequest(maxOutputTokens: 321));
+
+      expect(sent, hasLength(1));
+      final request = sent.single;
+      expect(request.method, 'POST');
+      expect(request.url.toString(),
+          'https://openrouter.ai/api/v1/chat/completions');
+      expect(request.headers['Authorization'], 'Bearer sk-test');
+      final body = jsonDecode(request.body) as Map<String, Object?>;
+      expect(body['model'], 'google/gemini-3.1-flash-lite');
+      expect(body['max_tokens'], 321);
+      expect(body['provider'],
+          {'data_collection': 'deny', 'require_parameters': true});
+      expect(body['response_format'], {
+        'type': 'json_schema',
+        'json_schema': {
+          'name': 'figure_names',
+          'strict': true,
+          'schema': visionRequest().jsonSchema,
+        },
+      });
+      expect(body['messages'], [
+        {'role': 'system', 'content': 'Name the figures.'},
+        {
+          'role': 'user',
+          'content': [
+            {'type': 'text', 'text': 'Boxes 1 and 2.'},
+            {
+              'type': 'image_url',
+              'image_url': {'url': 'data:image/jpeg;base64,AQIDBA=='},
+            },
+          ],
+        },
+      ]);
+      expect(body.keys.toSet(), {
+        'model',
+        'messages',
+        'response_format',
+        'max_tokens',
+        'provider',
+      });
+    });
+
+    test('parses the answer, the model and the usage with its cost', () async {
+      final client = clientAnswering(200, fixture('chat_completion.json'));
+      final result = await client.complete(
+          apiKey: 'sk-test', model: 'asked/model', request: visionRequest());
+      expect(result.json, {
+        'figures': [
+          {'box': 1, 'name': 'Dragon'},
+          {'box': 2, 'name': 'Tree'},
+        ],
+      });
+      expect(result.model, 'google/gemini-3.1-flash-lite');
+      expect(result.usage.inputTokens, 1312);
+      expect(result.usage.outputTokens, 41);
+      expect(result.usage.costUsd, closeTo(0.0003895, 1e-12));
+    });
+
+    test('another base URL gets no OpenRouter-only provider field', () async {
+      final client = clientAnswering(200, fixture('chat_completion.json'),
+          baseUrl: Uri.parse('http://192.168.1.5:8080/v1/'));
+      final result = await client.complete(
+          apiKey: 'local', model: 'llava', request: visionRequest());
+      expect(sent.single.url.toString(),
+          'http://192.168.1.5:8080/v1/chat/completions');
+      final body = jsonDecode(sent.single.body) as Map<String, Object?>;
+      expect(body.containsKey('provider'), isFalse);
+      expect(body['response_format'], isNotNull);
+      expect(result.json, isNotEmpty);
+    });
+
+    test('maps every HTTP error to a typed failure', () async {
+      final cases = {
+        'error_401.json': 401,
+        'error_402.json': 402,
+        'error_403.json': 403,
+        'error_429.json': 429,
+        'error_503.json': 503,
+        'error_400_unsupported.json': 400,
+        'error_404_no_endpoints.json': 404,
+      };
+      final expected = {
+        401: isA<AiInvalidKey>(),
+        402: isA<AiNoCredit>(),
+        403: isA<AiNoCredit>(),
+        429: isA<AiRateLimited>(),
+        503: isA<AiProviderUnavailable>(),
+        400: isA<AiModelUnsupported>(),
+        404: isA<AiModelUnsupported>(),
+      };
+      for (final MapEntry(key: file, value: status) in cases.entries) {
+        final error =
+            await completeError(clientAnswering(status, fixture(file)));
+        expect(error, expected[status], reason: file);
+      }
+      // A 403 is a key problem unless it names the limit or a moderation flag.
+      expect(
+          await completeError(clientAnswering(
+              403, '{"error":{"code":403,"message":"Key is disabled"}}')),
+          isA<AiInvalidKey>());
+      expect(
+          await completeError(clientAnswering(403,
+              '{"error":{"code":403,"message":"Input was flagged by moderation"}}')),
+          isA<AiProviderUnavailable>());
+      // Other errors without a hint at the model, and a 5xx with an HTML body.
+      expect(
+          await completeError(clientAnswering(
+              400, '{"error":{"code":400,"message":"Bad JSON"}}')),
+          isA<AiProviderUnavailable>());
+      expect(
+          await completeError(clientAnswering(502, '<html>Bad gateway</html>')),
+          isA<AiProviderUnavailable>());
+      expect(await completeError(clientAnswering(408, '')),
+          isA<AiProviderUnavailable>());
+    });
+
+    test('an error inside a 200 answer is a failure, not a result', () async {
+      expect(
+          await completeError(
+              clientAnswering(200, fixture('chat_completion_error_200.json'))),
+          isA<AiProviderUnavailable>());
+    });
+
+    test('content that is not a JSON object is invalid output', () async {
+      String answer(Object? content) => jsonEncode({
+            'model': 'm',
+            'choices': [
+              {
+                'finish_reason': 'length',
+                'message': {'role': 'assistant', 'content': content},
+              },
+            ],
+          });
+      for (final content in ['{"figures": [', '[1, 2]', '', null]) {
+        expect(await completeError(clientAnswering(200, answer(content))),
+            isA<AiInvalidOutput>(),
+            reason: '$content');
+      }
+      expect(await completeError(clientAnswering(200, '{"choices": []}')),
+          isA<AiInvalidOutput>());
+    });
+
+    test('network trouble is offline, a timeout is the provider', () async {
+      Future<Object?> failing(Object error) => completeError(
+          OpenRouterClient(http: MockClient((_) async => throw error)));
+      expect(
+          await failing(const SocketException('no route')), isA<AiOffline>());
+      expect(await failing(http.ClientException('closed')), isA<AiOffline>());
+      final slow = OpenRouterClient(
+        completionTimeout: const Duration(milliseconds: 10),
+        http: MockClient((_) => Completer<http.Response>().future),
+      );
+      expect(await completeError(slow), isA<AiProviderUnavailable>());
+    });
+  });
+
+  group('key, models and code exchange', () {
+    test('the key check reads label, limit and usage', () async {
+      final client = clientAnswering(200, fixture('key.json'));
+      final info = await client.checkKey('sk-test');
+      expect(sent.single.method, 'GET');
+      expect(sent.single.url.toString(), 'https://openrouter.ai/api/v1/key');
+      expect(sent.single.headers['Authorization'], 'Bearer sk-test');
+      expect(info.label, 'Kritzel-Theater');
+      expect(info.limitUsd, 5);
+      expect(info.usageUsd, 0.75);
+      expect(info.remainingUsd, 4.25);
+      expect(
+          await (() async {
+            try {
+              await clientAnswering(401, fixture('error_401.json'))
+                  .checkKey('x');
+            } on Object catch (error) {
+              return error;
+            }
+          })(),
+          isA<AiInvalidKey>());
+    });
+
+    test('the model list keeps the prices and what each model takes', () async {
+      final client = clientAnswering(200, fixture('models.json'));
+      final models = await client.models();
+      expect(sent.single.url.toString(), 'https://openrouter.ai/api/v1/models');
+      expect(sent.single.headers.containsKey('Authorization'), isFalse);
+      // The router with variable prices (-1) is left out.
+      expect(models.map((model) => model.id), [
+        'google/gemini-3.1-flash-lite',
+        'qwen/qwen3-vl-8b-instruct',
+        'amazon/ergo-1.0',
+        'google/gemini-nano-banana-3',
+      ]);
+      final vision =
+          models.where((model) => model.fits(AiModelSlot.vision)).toList();
+      expect(vision.map((model) => model.id),
+          ['google/gemini-3.1-flash-lite', 'qwen/qwen3-vl-8b-instruct']);
+      expect(vision.first.promptUsdPerToken, 0.00000025);
+      expect(vision.first.completionUsdPerToken, 0.0000015);
+      expect(vision.first.imageUsdPerImage, 0.00000025);
+      expect(vision.last.imageUsdPerImage, isNull);
+    });
+
+    test('the code exchange posts code and verifier and returns the key',
+        () async {
+      final client = clientAnswering(200, fixture('auth_keys.json'));
+      final key = await client.exchangeCode('the-code', 'the-verifier');
+      expect(key, 'sk-or-v1-placeholder-from-exchange');
+      expect(
+          sent.single.url.toString(), 'https://openrouter.ai/api/v1/auth/keys');
+      expect(sent.single.headers.containsKey('Authorization'), isFalse);
+      expect(jsonDecode(sent.single.body), {
+        'code': 'the-code',
+        'code_verifier': 'the-verifier',
+        'code_challenge_method': 'S256',
+      });
+    });
+
+    test('a refused exchange (400, 403, 405) is a rejected login', () async {
+      for (final status in [400, 403, 405]) {
+        Object? error;
+        try {
+          await clientAnswering(status,
+                  '{"error":{"code":$status,"message":"Invalid code or code_verifier"}}')
+              .exchangeCode('c', 'v');
+        } on Object catch (caught) {
+          error = caught;
+        }
+        expect(error, isA<AiInvalidKey>(), reason: '$status');
+      }
+    });
+  });
+}

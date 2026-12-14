@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'ai_failure.dart';
+import 'ai_model.dart';
+import 'ai_ports.dart';
+import 'ai_request.dart';
+import 'ai_result.dart';
+
+/// The gate's policy in front of the provider (ADR-0016): no consent, no request (checked
+/// before the key is read or anything is sent); no key, [AiNotConnected]; the model of the
+/// request's slot. The provider adds the privacy settings (`data_collection: deny`).
+final class PolicyGateway implements AiGateway {
+  PolicyGateway({
+    required ConsentCheck consent,
+    required KeyStore keys,
+    required ModelChoice models,
+    required AiProvider provider,
+  })  : _consent = consent,
+        _keys = keys,
+        _models = models,
+        _provider = provider;
+
+  final ConsentCheck _consent;
+  final KeyStore _keys;
+  final ModelChoice _models;
+  final AiProvider _provider;
+
+  /// Throws an [AiFailure]; a [StateError] only when the bundled defaults lack the slot (a
+  /// build error, caught by `model_settings_test`).
+  @override
+  Future<AiResult> complete(AiRequest request) async {
+    if (!await _consent.hasCurrentConsent()) throw const AiNoConsent();
+    final key = await _keys.read();
+    if (key == null) throw const AiNotConnected();
+    final model = await _models.modelFor(request.slot);
+    return _provider.complete(apiKey: key, model: model, request: request);
+  }
+
+  @override
+  Future<CostEstimate?> estimate(AiRequest request) async {
+    // The model list is public, but no consumer path contacts the provider before consent
+    // (the parent's settings may: the key check and the model list, without kids' data).
+    if (!await _consent.hasCurrentConsent()) return null;
+    if (await _keys.read() == null) return null;
+    try {
+      final id = await _models.modelFor(request.slot);
+      final models = await _provider.models();
+      for (final model in models) {
+        if (model.id == id) return estimateCost(request, model);
+      }
+      return null;
+    } on AiFailure {
+      return null;
+    } on StateError {
+      return null;
+    } on FormatException {
+      return null;
+    }
+  }
+}
+
+/// The consent check until plan parent-consent: never consented, so nothing leaves the device.
+final class NoConsentYet implements ConsentCheck {
+  const NoConsentYet();
+
+  @override
+  Future<bool> hasCurrentConsent() async => false;
+}

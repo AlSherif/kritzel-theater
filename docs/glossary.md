@@ -51,3 +51,11 @@ current word. None is planned at the moment.
 | Speaker cue | Wer spricht gerade? | How the speaking figure is marked: nothing, glow, wiggle, spotlight, breathe, hop. | `SpeakerCueStyle` |
 | Caption | Text auf der Bühne | Band at the bottom or speech bubble. | `CaptionStyle` |
 | Sample show | Beispiel-Theater | The built-in demo show. | `lib/app/demo/` |
+
+## Settings and AI (`app`, `ai_access`)
+| English | German | Meaning | Code |
+|---|---|---|---|
+| Settings | Einstellungen | The grown-ups' settings hub behind the parent gate: Theater (stage and voices) and AI (OpenRouter). | `SettingsScreen` |
+| AI (OpenRouter) | KI (OpenRouter) | The parent's own OpenRouter account the app uses for AI: connect by signing in or by pasting a key, see the key's limit and usage, choose the models, disconnect (ADR-0016). | `AiSettingsScreen`, `AiConnectionState` |
+| Key | Schlüssel | The OpenRouter key; kept only in the device's secure storage. | `KeyStore` |
+| Model slot ("Pictures") | Modell ("Bilder") | A capability a consumer asks the AI for, with one model chosen per slot: today `vision` (image and text in, structured answer out), shown as "Pictures" / "Bilder"; `text` joins in M4. | `AiModelSlot` |
