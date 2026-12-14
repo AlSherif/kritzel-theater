@@ -6,9 +6,9 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/drawings/data/opencv_actor_remover.dart';
-import 'package:kritzel_theater/features/drawings/data/opencv_segmenter.dart';
-import 'package:kritzel_theater/features/drawings/data/pale_fill.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_actor_remover.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_segmenter.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/pale_fill.dart';
 import 'package:kritzel_theater/features/drawings/domain/actor_free.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;

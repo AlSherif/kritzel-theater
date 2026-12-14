@@ -6,13 +6,13 @@ import 'dart:typed_data';
 
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../domain/colours.dart';
-import '../domain/figure.dart';
-import '../domain/mask.dart';
-import '../domain/mask_ops.dart';
-import '../domain/metadata.dart';
-import '../domain/review.dart';
-import '../domain/review_ports.dart';
+import '../../domain/colours.dart';
+import '../../domain/figure.dart';
+import '../../domain/mask.dart';
+import '../../domain/mask_ops.dart';
+import '../../domain/metadata.dart';
+import '../../domain/review.dart';
+import '../../domain/review_ports.dart';
 import 'opencv_memory.dart';
 import 'opencv_metadata.dart';
 import 'outline_relief.dart';

@@ -4,7 +4,7 @@ import 'dart:ffi' as ffi;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/drawings/data/opencv_memory.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_memory.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 final class _Cell extends ffi.Struct {

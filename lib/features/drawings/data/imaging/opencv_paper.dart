@@ -6,8 +6,8 @@ import 'dart:typed_data';
 
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../domain/paper_corners.dart';
-import '../domain/scan_ports.dart';
+import '../../domain/paper_corners.dart';
+import '../../domain/scan_ports.dart';
 import 'opencv_memory.dart';
 
 /// Long side the photo is reduced to before looking for the paper.
