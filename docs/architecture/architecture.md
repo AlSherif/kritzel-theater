@@ -60,7 +60,7 @@ The app offers no API to other processes. Its only file format crossing devices 
 - **One Flutter app, a modular monolith** (ADR-0001): no backend; the deployable is the app on Android and iOS.
 - **Feature modules by domain, Flutter's layers inside** (ADR-0002): `lib/features/<module>/` with `domain/` (pure Dart),
   `data/` (repositories, drift, plugins, HTTP; private) and `presentation/` (widgets, Riverpod providers). One barrel file
-  `<module>.dart` per module is its public API. Riverpod for state and wiring, `go_router` for navigation (cheap to change, no ADR).
+  `<module>.dart` per module is its public API. Riverpod for state and wiring; navigation with plain `Navigator` routes for now, `go_router` planned for when the app needs deep links or many routes (cheap to change, no ADR).
 - **The story model comes first** (ADR-0003): the pure `story_script` module owns the script model and its validation;
   `stories` owns `Story` (metadata plus a sealed `StoryContent`, v1 only `ScriptedStory`). Every JSON format (storage and
   `.story`, the LLM format) is a serializer in `stories/data`. New ways to perform a story extend the theater (voice
@@ -69,7 +69,8 @@ The app offers no API to other processes. Its only file format crossing devices 
 - **AI behind adapters, one gate off the device** (ADR-0005): domains declare ports (`ScriptAuthor`, `FigureNamer`),
   implemented by adapters in the consuming module's `data/`. Every adapter that calls a provider goes through
   `ai_access`, which owns connection and consent and enforces `data_collection: deny`, kid-safe prompting and output checks.
-- Quality goals: 1 and 3 by ADR-0005; 2 by ADR-0003; 4 by on-device CV/TTS/STT and local storage (ADR-0004).
+- Quality goals: 1 and 3 by ADR-0005 and ADR-0016; 2 by ADR-0003; 4 by on-device CV/TTS and local storage (ADR-0004);
+  on-device speech-to-text is planned with the M4 prompt screen.
 
 | Subdomain | Type | Module |
 |---|---|---|
@@ -113,8 +114,8 @@ it uses no module.
 | [`theater`](../modules/theater.md) | Performs a story script as a paper-puppet show with captions and voices. | voice settings (preferred voice per language, tempo) | `theater.dart`: `TheaterScreen` (a `ValidScript`, the story language, `TheaterImages` for sprites and drawings, optional `VoiceSource`), `VoiceSettingsScreen` |
 | [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. Level 2: [structure](../modules/drawings.md#structure-level-2). | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata (`drawings.sqlite`) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, figure lookup, sprite bytes, `FlatImages` (paints a fill or plate with placed figures), `BackdropHandover` (old saved backdrops, read once), figure import |
 | [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories; owns `Story` and the story formats. | stage sets with their tags and flat images (`stories.sqlite`, ADR-0015); stories with metadata, scripts in the storage format, attachments (M4) | `stories.dart`: Story model (`Story`, sealed `StoryContent`, `ScriptedStory`); `TryOnStageScreen` with `ShowChoice`, the library's `StageSetsTab` and `StoriesTab` (placeholder), `StageSetFromImageScreen`; story screens, story list (M4) |
-| [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per task | `ai_access.dart`: structured completion per task, connect and consent screens |
-| `app shell` (`lib/app`, `lib/main.dart`) | Composition root: router, home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), settings hub, about, wiring. | app settings (language), the library's last tab (in memory) | none |
+| [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per slot (ADR-0016) | `ai_access.dart`: `AiGateway` (structured completion per model slot, cost estimate), request, result and failure types, `AiSettingsScreen` (connect, model per slot), providers; consent (plan 4) |
+| `app shell` (`lib/app`, `lib/main.dart`) | Composition root: home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), the settings hub (`SettingsScreen`: Theater, AI; behind the parent gate), wiring; planned: a router (deep links, many routes) and an about screen (M5). | app settings (language), the library's last tab (in memory) | none |
 | `core` (`lib/core`) | Technical helpers without business rules: storage paths, theme, l10n, parent gate. | none | imported directly |
 
 **Dependency rules:** modules use only each other's barrel file `lib/features/<module>/<module>.dart`; inside a module,
@@ -126,12 +127,21 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 - **Privacy and logging:** no logging, crash reporting or analytics of images, prompts, names or story text in any module.
   Network access to AI providers exists only in `ai_access/data` (ADR-0005). Text-to-speech uses only on-device voices,
   so story text never leaves the device through the voice ([ADR-0009](adr/0009-on-device-voices-only.md)).
+  A guard test (`test/architecture/no_logging_guard_test.dart`) keeps `print`, `debugPrint` and `dart:developer`
+  logging out of all of `lib/`.
+- **AI access and consent** ([ADR-0016](adr/0016-ai-access-gate.md)): every AI request goes through `ai_access`'s one
+  `AiGateway`; it refuses a request without the parent's current consent before anything is sent (until the consent
+  plan lands it refuses every request), adds `provider.data_collection: "deny"` to every OpenRouter request and keeps
+  the OpenRouter key only in `flutter_secure_storage`. The parent connects their own account by OAuth PKCE with a
+  localhost callback the app serves for one login, or pastes a key. Which bytes a consumer may send (only the cropped
+  paper area) is the consumer's rule.
 - **Language:** every user-facing string comes from l10n (German + English, `lib/core`); the story language follows the app language.
 - **Phone and tablet:** layouts adapt by width (one column on phones, side by side on tablets); the stage keeps a fixed
   aspect ratio (16:9) with letterboxing ([ADR-0007](adr/0007-theater-stage.md)); touch targets are large enough for kids.
 - **Parent gate:** settings, OpenRouter connection, costs, sharing and deleting sit behind the parent gate from `lib/core`.
   Now a minimal one (`confirmByParent` in `lib/core/widgets/parent_gate.dart`): a dialog with an adult wording and a
-  button held for 2 s with a progress ring; it guards the voice settings and deleting drawings, figures and stage sets.
+  button held for 2 s with a progress ring; it guards the settings hub (theater and AI settings) and deleting drawings,
+  figures and stage sets.
   The full gate design is an M5 task.
 - **State:** Riverpod providers in each module's `presentation/`, overridden in tests; `ProviderScope` in `lib/main.dart`.
 - **Database migrations:** a module's drift schema change raises `schemaVersion`, adds a `stepByStep` migration step and
@@ -154,7 +164,8 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   ([plan](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). Tests outside `theater` observe the stage
   only through its `@visibleForTesting` `TheaterProbe`.
   Architecture tests in `test/architecture` guard rules the compiler can't: the network guard (only `ai_access/data`
-  uses network APIs) and the OpenCV memory guard (in `drawings/data`, Mat pixels only through `opencv_memory.dart`,
+  uses network APIs, including the login's loopback `HttpServer`), the no-logging guard (no `print`, `debugPrint` or
+  `dart:developer` logging in `lib/`) and the OpenCV memory guard (in `drawings/data`, Mat pixels only through `opencv_memory.dart`,
   [drawings](../modules/drawings.md#opencv-memory)).
 
 ## 9. Architecture decisions
@@ -173,6 +184,7 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 - [ADR-0013](adr/0013-saved-backdrops.md): a saved backdrop is a recipe (paper or drawing base with per-figure keep or remove, placed figures with stable ids) plus a flattened 16:9 image the stage plays, owned by `drawings`; scenery layouts migrate into it; parts can later stay live layers instead of being flattened. Partly superseded by ADR-0015 (ownership part).
 - [ADR-0014](adr/0014-figure-and-drawing-metadata.md): figure knowledge comes in three kinds kept apart: fields the app acts on, user tags for organising and metadata that only describes; metadata is one row per figure and drawing with a `measured` section (colours, brightness, size; OpenCV on the device, recomputable) and a `description` section (M3 AI scan or the family), versioned JSON behind a typed codec; part descriptions later become a section.
 - [ADR-0015](adr/0015-role-free-figures-and-stage-sets.md): figures are library items without a story role (amended 2026-12-11: a default role and "makes sounds" stay as placing defaults, renamed in schema v8); every scanned drawing keeps an automatic background plate, a figure with its cut-outs painted out and the holes filled from the surroundings; stage sets (screens with a base, placed figures with roles and the way between screens) are owned by `stories` in `stories.sqlite`; rendering stays in `drawings` (`FlatImages`, `BackgroundPlates`); saved backdrops are handed over to `stories`.
+- [ADR-0016](adr/0016-ai-access-gate.md): the AI access gate: one public `AiGateway` with typed results and failures; an OpenAI-compatible client behind a base URL that adds `data_collection: deny` for OpenRouter; OAuth PKCE with a localhost callback the app serves (or a pasted key), checked and kept only in secure storage; models per generic slot (`vision`, later `text`) as configuration; no request without the current parent consent.
 
 ## 11. Risks and technical debt
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask
@@ -191,6 +203,10 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   [native-crash](../plans/m3-stable-base-ai-access-2-native-crash.md)). Mitigation: the "OpenCV memory" rule of
   [drawings](../modules/drawings.md#opencv-memory) (scoped disposal, copies only through `opencv_memory.dart`), its
   guard test and a stress test with parallel isolates; a new SIGSEGV in the nightly drive logs reopens the question.
+- **OpenRouter key and login** ([ADR-0016](adr/0016-ai-access-gate.md)): the key lives only in the device's secure
+  storage, so a new device, a reinstall or a cleared Keychain means connecting again (by design: no account, no cloud
+  copy); a key the parent deletes on OpenRouter shows as "reconnect". The login depends on OpenRouter accepting
+  `http://localhost` callbacks; if that changes, paste-a-key keeps working and the login is revisited.
 - **LLM output reliability** (invalid JSON, broken caps, unsafe text): schema-constrained output in the LLM format,
   validation in `story_script`, one repair round-trip, then a clear error (ADR-0003, ADR-0005).
 - **Voice and motion sync** depends on TTS completion events, which differ between Android and iOS: the timeline runner

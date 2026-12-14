@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": 400,
+    "message": "This model does not support the parameter response_format"
+  }
+}

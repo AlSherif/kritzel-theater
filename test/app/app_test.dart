@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/app/library_home_screen.dart';
+import 'package:kritzel_theater/app/settings_screen.dart';
 import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
@@ -148,7 +149,8 @@ void main() {
     (Size(820, 1180), 'tablet portrait'),
     (Size(1366, 1024), 'tablet landscape'),
   ]) {
-    testWidgets('the settings button opens the theater settings on a $label',
+    testWidgets(
+        'the settings button opens the hub and the theater settings on a $label',
         (tester) async {
       SharedPreferences.setMockInitialValues({});
       // A text-to-speech engine without voices (unanswered platform calls never complete in
@@ -161,7 +163,7 @@ void main() {
       await pumpApp(tester, size: size);
       final button = find.byKey(const ValueKey('settings'));
       expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
-      expect(find.byTooltip('Theater settings'), findsOneWidget);
+      expect(find.byTooltip('Settings'), findsOneWidget);
       // It doesn't cover the start buttons.
       for (final key in ['playSampleShow', 'scanDrawing', 'library']) {
         expect(
@@ -178,12 +180,17 @@ void main() {
       expect(hold, findsOneWidget);
       await tester.tap(hold);
       await tester.pumpAndSettle();
-      expect(find.byType(VoiceSettingsScreen), findsNothing);
+      expect(find.byType(SettingsScreen), findsNothing);
       final gesture = await tester.startGesture(tester.getCenter(hold));
       for (var i = 0; i < 22; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       await gesture.up();
+      await tester.pumpAndSettle();
+      // The hub: theater and AI.
+      expect(find.byType(SettingsScreen), findsOneWidget);
+      expect(find.byKey(const ValueKey('settingsAi')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('settingsTheater')));
       // The stage preview runs continuously: pump frames instead of settling.
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -196,6 +203,7 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(find.byType(VoiceSettingsScreen), findsNothing);
+      expect(find.byType(SettingsScreen), findsOneWidget);
     });
   }
 }

@@ -12,7 +12,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The voice part of the theater settings on a real device (iOS simulator, Android emulator), in
-/// English: open them from the start screen, see the voice lists, pick the slower tempo, go back and play the sample
+/// English: open them from the start screen through the settings hub, see the voice lists, pick the slower tempo, go back and play the sample
 /// show to its end (spoken with that tempo by the device voice, or as timed captions at the normal
 /// pace when the device has no voice: the tempo applies to speech only). Screenshot `voice-settings-en`. The device's local voices per language and the
 /// automatic choice go into the job summary.
@@ -73,6 +73,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await hold.up();
+    // The settings hub, then the theater settings.
+    await waitFor('settings hub',
+        () => shows(find.byKey(const ValueKey('settingsTheater'))),
+        limit: const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('settingsTheater')));
     await waitFor('theater settings',
         () => shows(find.byKey(const ValueKey('voiceSettingsList'))),
         limit: const Duration(seconds: 30));
@@ -91,6 +97,12 @@ void main() {
     await binding.takeScreenshot('voice-settings-${locale.languageCode}');
     report('tempo set to slower');
 
+    // Theater settings → settings hub → start screen.
+    await tester.pageBack();
+    await waitFor('settings hub',
+        () => !shows(find.byKey(const ValueKey('voiceSettingsList'))),
+        limit: const Duration(seconds: 10));
+    await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.playSampleShow));
