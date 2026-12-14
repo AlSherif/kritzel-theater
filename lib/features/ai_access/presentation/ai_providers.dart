@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/in_app_browser.dart';
+import '../data/model_settings.dart';
+import '../data/open_router_client.dart';
+import '../data/pkce_login.dart';
+import '../data/secure_key_store.dart';
+import '../domain/ai_connection.dart';
+import '../domain/ai_ports.dart';
+import '../domain/policy_gateway.dart';
+
+/// The OpenRouter client (tests override it with one on a fake HTTP client).
+final openRouterClientProvider = Provider<OpenRouterClient>((ref) {
+  final client = OpenRouterClient.onDevice();
+  ref.onDispose(client.close);
+  return client;
+});
+
+/// Where the key is kept: the device's secure storage (tests override it).
+final keyStoreProvider = Provider<KeyStore>((ref) => SecureKeyStore());
+
+/// The model per slot (parent's choice over the bundled default).
+final modelSettingsProvider = Provider<ModelSettings>((ref) => ModelSettings());
+
+/// The parent's consent; until plan parent-consent never given, so the gateway refuses every
+/// request.
+final consentCheckProvider =
+    Provider<ConsentCheck>((ref) => const NoConsentYet());
+
+/// The in-app browser for the login (tests override it).
+final inAppBrowserProvider =
+    Provider<InAppBrowser>((ref) => const InAppBrowser());
+
+/// The one gateway for AI requests (ADR-0016); consumers use it in their `data/` adapters.
+final aiGatewayProvider = Provider<AiGateway>((ref) => PolicyGateway(
+      consent: ref.watch(consentCheckProvider),
+      keys: ref.watch(keyStoreProvider),
+      models: ref.watch(modelSettingsProvider),
+      provider: ref.watch(openRouterClientProvider),
+    ));
+
+/// Connecting, checking and disconnecting the key.
+final aiConnectionServiceProvider = Provider<AiConnectionService>((ref) =>
+    AiConnectionService(
+        keys: ref.watch(keyStoreProvider),
+        provider: ref.watch(openRouterClientProvider)));
+
+/// The connection as the settings show it, with the actions that change it. Each action returns
+/// the failure to show (an [AiFailure] or a [LoginFailure]) or null.
+class AiConnectionNotifier extends AsyncNotifier<AiConnectionState> {
+  PkceLogin? _login;
+
+  AiConnectionService get _service => ref.read(aiConnectionServiceProvider);
+
+  @override
+  Future<AiConnectionState> build() => _service.status();
+
+  /// Checks the stored key again.
+  Future<void> refresh() async {
+    state = await AsyncValue.guard(_service.status);
+  }
+
+  /// Signs in on OpenRouter's page; [callbackPage] is the page the browser shows afterwards.
+  Future<Object?> connectByLogin(String Function(bool success) callbackPage) async {
+    final before = state.value ?? const AiDisconnected();
+    final client = ref.read(openRouterClientProvider);
+    final browser = ref.read(inAppBrowserProvider);
+    final login = _login = PkceLogin(
+      openBrowser: browser.open,
+      closeBrowser: browser.close,
+      exchange: client.exchangeCode,
+      callbackPage: callbackPage,
+    );
+    state = const AsyncData(AiWaitingForLogin());
+    try {
+      state = AsyncData(await _service.connectByLogin(login.run));
+      return null;
+    } on Exception catch (failure) {
+      state = AsyncData(before);
+      return failure;
+    } finally {
+      _login = null;
+    }
+  }
+
+  /// Ends a waiting login.
+  void cancelLogin() => _login?.cancel();
+
+  /// Checks and stores a pasted key.
+  Future<Object?> pasteKey(String key) async {
+    try {
+      state = AsyncData(await _service.connectWithKey(key));
+      return null;
+    } on Exception catch (failure) {
+      return failure;
+    }
+  }
+
+  /// Deletes the key on this device.
+  Future<void> disconnect() async {
+    await _service.disconnect();
+    state = const AsyncData(AiDisconnected());
+  }
+}
+
+/// The connection state of the AI settings (tests override it with a fake notifier).
+final aiConnectionProvider =
+    AsyncNotifierProvider<AiConnectionNotifier, AiConnectionState>(
+        AiConnectionNotifier.new);
