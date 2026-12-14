@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
+import 'package:kritzel_theater/features/ai_access/domain/ai_failure.dart';
+import 'package:kritzel_theater/features/ai_access/domain/ai_model.dart';
+import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
+
+import 'support.dart';
+
+/// The gate's policy (ADR-0016): no consent, no request; no key, not connected; the model of the
+/// slot.
+void main() {
+  const gemini = AiModelInfo(
+    id: 'google/gemini-3.1-flash-lite',
+    name: 'Gemini',
+    takesImages: true,
+    structuredOutputs: true,
+    promptUsdPerToken: 0.00000025,
+    completionUsdPerToken: 0.0000015,
+  );
+
+  PolicyGateway gateway(
+          {required bool consent,
+          String? key = 'sk-test',
+          FakeProvider? provider,
+          MemoryKeyStore? keys}) =>
+      PolicyGateway(
+        consent: FixedConsent(consent),
+        keys: keys ?? MemoryKeyStore(key),
+        models: const FixedModels('google/gemini-3.1-flash-lite'),
+        provider: provider ?? FakeProvider(),
+      );
+
+  test('without consent it fails before reading the key or calling anything',
+      () async {
+    var httpCalls = 0;
+    final keys = MemoryKeyStore('sk-test');
+    final noConsent = PolicyGateway(
+      consent: const NoConsentYet(),
+      keys: keys,
+      models: const FixedModels('m'),
+      provider: OpenRouterClient(http: MockClient((_) async {
+        httpCalls++;
+        return http.Response('{}', 200);
+      })),
+    );
+    await expectLater(
+        noConsent.complete(visionRequest()), throwsA(isA<AiNoConsent>()));
+    expect(await noConsent.estimate(visionRequest()), isNull);
+    expect(httpCalls, 0);
+    expect(keys.reads, 0);
+  });
+
+  test('without a key it is not connected', () async {
+    final provider = FakeProvider();
+    await expectLater(
+        gateway(consent: true, key: null, provider: provider)
+            .complete(visionRequest()),
+        throwsA(isA<AiNotConnected>()));
+    expect(provider.calls, isEmpty);
+  });
+
+  test('with consent and a key it sends with the model of the slot', () async {
+    final provider = FakeProvider();
+    final result = await gateway(consent: true, provider: provider)
+        .complete(visionRequest());
+    expect(provider.calls, ['complete google/gemini-3.1-flash-lite']);
+    expect(result.model, 'google/gemini-3.1-flash-lite');
+  });
+
+  test('provider failures pass through unchanged (no retry)', () async {
+    final provider = FakeProvider(failure: const AiRateLimited());
+    await expectLater(
+        gateway(consent: true, provider: provider).complete(visionRequest()),
+        throwsA(isA<AiRateLimited>()));
+    expect(provider.calls, hasLength(1));
+  });
+
+  test('estimate uses the prices of the slot model', () async {
+    final provider = FakeProvider(list: [gemini]);
+    final estimate = await gateway(consent: true, provider: provider)
+        .estimate(visionRequest(maxOutputTokens: 1000));
+    final expected = estimateCost(visionRequest(maxOutputTokens: 1000), gemini);
+    expect(estimate!.minUsd, expected.minUsd);
+    expect(estimate.maxUsd, expected.maxUsd);
+    // Unknown model, offline or not connected: no estimate.
+    expect(
+        await gateway(consent: true, provider: FakeProvider())
+            .estimate(visionRequest()),
+        isNull);
+    expect(
+        await gateway(
+                consent: true,
+                provider: FakeProvider(failure: const AiOffline()))
+            .estimate(visionRequest()),
+        isNull);
+    expect(await gateway(consent: true, key: null).estimate(visionRequest()),
+        isNull);
+  });
+}

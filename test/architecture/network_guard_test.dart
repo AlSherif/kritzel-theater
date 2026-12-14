@@ -5,11 +5,12 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Quality goal 1 (kids' privacy, ADR-0005): only `ai_access/data` may talk to the network.
-/// Fails when network APIs show up anywhere else in `lib/`.
+/// Fails when network APIs show up anywhere else in `lib/` (the OpenRouter login's loopback
+/// `HttpServer` included, ADR-0016).
 void main() {
   const allowedDir = 'lib/features/ai_access/data/';
   final networkApi = RegExp(
-    r'''package:(http|dio|web_socket_channel|grpc|chopper|retrofit)/|\bHttpClient\b|\bWebSocket\b|\bSocket\.connect\b|\bRawSocket\b''',
+    r'''package:(http|dio|web_socket_channel|grpc|chopper|retrofit)/|\bHttpClient\b|\bHttpServer\b|\bWebSocket\b|\bSocket\.connect\b|\bRawSocket\b''',
   );
 
   test('only ai_access/data uses network APIs', () {
