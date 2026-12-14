@@ -18,13 +18,24 @@ import 'scan_screen.dart';
 /// edit the cut-outs, try it on stage, make a stage set from it, and delete it behind the parent
 /// gate.
 class ImagesTab extends ConsumerWidget {
-  const ImagesTab({super.key, this.onTryOnStage, this.onMakeStageSet});
+  const ImagesTab(
+      {super.key,
+      this.onTryOnStage,
+      this.onMakeStageSet,
+      this.onShowFigures,
+      this.onShowStageSets});
 
   /// Null: no "try on stage" actions.
   final TryOnStage? onTryOnStage;
 
   /// Null: no "make a stage set" actions.
   final MakeStageSet? onMakeStageSet;
+
+  /// "Existing figures": the Figures tab by image, at this one. Null: no such action.
+  final ShowFromDrawing? onShowFigures;
+
+  /// "Existing stage sets": the Stage sets tab by image, at this one. Null: no such action.
+  final ShowFromDrawing? onShowStageSets;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -79,6 +90,12 @@ class ImagesTab extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (onShowFigures != null)
+                libraryActionTile(context, 'drawingShowFigures',
+                    Icons.emoji_people, l10n.drawingShowFigures),
+              if (onShowStageSets != null)
+                libraryActionTile(context, 'drawingShowStageSets',
+                    Icons.view_carousel, l10n.drawingShowStageSets),
               libraryActionTile(context, 'drawingCutMore', Icons.library_add,
                   l10n.drawingCutMore),
               libraryActionTile(context, 'drawingReview', Icons.content_cut,
@@ -98,6 +115,10 @@ class ImagesTab extends ConsumerWidget {
     );
     if (!context.mounted) return;
     switch (action) {
+      case 'drawingShowFigures':
+        onShowFigures?.call(context, drawing.id);
+      case 'drawingShowStageSets':
+        onShowStageSets?.call(context, drawing.id);
       case 'drawingCutMore':
         await Navigator.of(context).push(MaterialPageRoute<void>(
             builder: (_) => FigureReviewScreen(

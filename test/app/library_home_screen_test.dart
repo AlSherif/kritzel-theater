@@ -7,6 +7,8 @@ import 'package:kritzel_theater/app/library_home_screen.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/domain/stage_set.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/drawings/library_tab_harness.dart';
@@ -149,6 +151,65 @@ void main() {
             .pixels,
         offset);
   });
+
+  for (final (size, label) in librarySizes) {
+    testWidgets(
+        '"Existing figures" and "Existing stage sets" open that tab by image, '
+        'at the image ($label)', (tester) async {
+      await h.fill(tester);
+      // Stage sets on the room (its Tree), on the sheet (its Sun) and on paper.
+      await tester.runAsync(() async {
+        for (final (id, base) in [
+          ('onRoom', PlateScreenBase(FigureRef(h.figures['Tree']!.id.value))),
+          ('onSheet', PlateScreenBase(FigureRef(h.figures['Sun']!.id.value))),
+          ('onPaper', const PaperScreenBase()),
+        ]) {
+          await h.stageSets.save(StageSet(
+            id: StageSetId(id),
+            screens: [StageScreen(base: base, figures: const [])],
+            createdAt: DateTime.utc(2026),
+            updatedAt: DateTime.utc(2026),
+          ));
+        }
+      });
+      await pump(tester, size);
+      final sheet = h.sheet.id.value, room = h.room.id.value;
+
+      Future<void> imageAction(String action) async {
+        await h.tapKey(tester, 'libraryTab-images');
+        await h.tapKey(tester, 'openDrawing-$sheet');
+        await h.tapKey(tester, action);
+      }
+
+      double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
+
+      await imageAction('drawingShowFigures');
+      expect(tabBar(tester).controller!.index, 1);
+      expect(
+          tester
+              .widget<SegmentedButton<LibraryView>>(
+                  find.byKey(const ValueKey('libraryView-figures')))
+              .selected,
+          {LibraryView.byDrawing});
+      // The sheet's section comes first, though the room was scanned first.
+      expect(top('figureSection-$sheet'), lessThan(size.height));
+      if (find.byKey(ValueKey('figureSection-$room')).evaluate().isNotEmpty) {
+        expect(
+            top('figureSection-$sheet'), lessThan(top('figureSection-$room')));
+      }
+
+      await imageAction('drawingShowStageSets');
+      expect(tabBar(tester).controller!.index, 2);
+      expect(find.byKey(ValueKey('stageSetSection-$sheet')), findsOneWidget);
+      expect(top('stageSetSection-$sheet'), lessThan(size.height));
+      // The room's section follows it (built only if it fits on screen).
+      if (find.byKey(ValueKey('stageSetSection-$room')).evaluate().isNotEmpty) {
+        expect(top('stageSetSection-$sheet'),
+            lessThan(top('stageSetSection-$room')));
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('the tab bar scrolls when side insets leave too little room',
       (tester) async {

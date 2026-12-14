@@ -130,6 +130,8 @@
   "reviewHintCopyMissed": "Nichts zu übernehmen: Tipp in eine graue, nummerierte Figur.",
   "figureBackgroundBadge": "Hintergrund",
   "drawingReview": "Ausschnitte bearbeiten",
+  "drawingShowFigures": "Vorhandene Figuren",
+  "drawingShowStageSets": "Vorhandene Kulissen",
   "drawingMakeStageSet": "Kulisse daraus machen",
   "drawingDelete": "Bild löschen",
   "deleteDrawingQuestion": "Dieses Bild mit seinen Figuren löschen?",

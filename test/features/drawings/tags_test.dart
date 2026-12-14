@@ -102,4 +102,23 @@ void main() {
       'null: b, e'
     ]);
   });
+
+  test('groupByDrawing puts the first drawing at the front', () {
+    List<String?> keys(String? first) => [
+          for (final s in groupByDrawing<String, (String, String?)>([
+            'd2',
+            'd1',
+            'd3'
+          ], [
+            ('a', 'd1'),
+            ('b', null),
+            ('c', 'd2'),
+            ('d', 'd3')
+          ], (item) => item.$2, first: first))
+            s.key
+        ];
+    expect(keys('d3'), ['d3', 'd2', 'd1', null]);
+    expect(keys('d1'), ['d1', 'd2', 'd3', null]);
+    expect(keys('gone'), ['d2', 'd1', 'd3', null], reason: 'not listed');
+  });
 }
