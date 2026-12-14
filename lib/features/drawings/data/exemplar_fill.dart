@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:ffi' as ffi;
 import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:opencv_dart/opencv_dart.dart' as cv;
+
+import 'opencv_memory.dart';
 
 // A patch-based exemplar fill (after Criminisi, Pérez and Toyama 2004) for the large holes the
 // actor remover paints out: the hole is filled from its rim inward, patch by patch, in the order
@@ -127,9 +128,8 @@ ExemplarResult exemplarFill({
   if (tx1 < 0) return none;
 
   var spent = 0;
-  final search = cv.Mat.zeros(sh, sw, cv.MatType.CV_8UC3);
+  final search = matFromBytes(work, sw, sh, cv.MatType.CV_8UC3);
   try {
-    search.data.setAll(0, work);
     while (remaining > 0) {
       // The front pixel with the highest priority (first in scan order on ties).
       var best = -1;
@@ -210,17 +210,17 @@ ExemplarResult exemplarFill({
 /// interpolation), as BGR bytes.
 Uint8List _workingCopy(Uint8List image, int width, int x0, int y0, int ww,
     int wh, int sw, int sh) {
+  final data = Uint8List(3 * ww * wh);
+  for (var y = 0; y < wh; y++) {
+    final from = 3 * ((y0 + y) * width + x0);
+    data.setRange(3 * y * ww, 3 * (y + 1) * ww, image, from);
+  }
+  if (sw == ww && sh == wh) return data;
   cv.Mat? window, small;
   try {
-    window = cv.Mat.zeros(wh, ww, cv.MatType.CV_8UC3);
-    final data = window.data;
-    for (var y = 0; y < wh; y++) {
-      final from = 3 * ((y0 + y) * width + x0);
-      data.setRange(3 * y * ww, 3 * (y + 1) * ww, image, from);
-    }
-    if (sw == ww && sh == wh) return Uint8List.fromList(window.data);
+    window = matFromBytes(data, ww, wh, cv.MatType.CV_8UC3);
     small = cv.resize(window, (sw, sh), interpolation: cv.INTER_AREA);
-    return Uint8List.fromList(small.data);
+    return bytesOf(small);
   } finally {
     window?.dispose();
     small?.dispose();
@@ -340,13 +340,10 @@ int _bestSource(cv.Mat search, Uint8List work, Uint8List known, Uint8List valid,
   cv.Mat? templMat, maskMat, result;
   final Float32List scores;
   try {
-    templMat = cv.Mat.zeros(p, p, cv.MatType.CV_8UC3);
-    templMat.data.setAll(0, templ);
-    maskMat = cv.Mat.zeros(p, p, cv.MatType.CV_8UC1);
-    maskMat.data.setAll(0, mask);
+    templMat = matFromBytes(templ, p, p, cv.MatType.CV_8UC3);
+    maskMat = matFromBytes(mask, p, p);
     result = cv.matchTemplate(search, templMat, cv.TM_SQDIFF, mask: maskMat);
-    scores = Float32List.fromList(
-        result.dataPtr.cast<ffi.Float>().asTypedList(result.total));
+    scores = floatsOf(result);
   } finally {
     templMat?.dispose();
     maskMat?.dispose();

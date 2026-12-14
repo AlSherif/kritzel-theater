@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:ffi' as ffi;
 import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -9,6 +8,7 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../domain/actor_free.dart';
 import 'exemplar_fill.dart';
+import 'opencv_memory.dart';
 import 'pale_fill.dart';
 
 /// JPEG quality of an actor-free drawing or plate (like a captured drawing).
@@ -76,7 +76,7 @@ cv.Mat actorMask(int width, int height, List<ActorCutout> actors) {
       if (!box.fitsIn(width, height)) {
         throw ArgumentError('$box lies outside the $width × $height drawing');
       }
-      pixels = Uint8List.fromList(mask.data);
+      pixels = bytesOf(mask);
     } finally {
       mask.dispose();
     }
@@ -87,9 +87,7 @@ cv.Mat actorMask(int width, int height, List<ActorCutout> actors) {
       }
     }
   }
-  final mat = cv.Mat.zeros(height, width, cv.MatType.CV_8UC1);
-  mat.data.setAll(0, union);
-  return mat;
+  return matFromBytes(union, width, height);
 }
 
 /// [image] (BGR) with the pixels of [mask] (8-bit, before dilation) painted out, filled from
@@ -113,28 +111,25 @@ cv.Mat removeActorsMat(cv.Mat image, cv.Mat mask,
     kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE,
         (2 * actorMaskDilation + 1, 2 * actorMaskDilation + 1));
     dilated = cv.dilate(mask, kernel);
-    holes = Uint8List.fromList(dilated.data);
+    holes = bytesOf(dilated);
     if (!holes.any((v) => v != 0)) {
       report?.call(const []);
       return image.clone();
     }
-    source = Uint8List.fromList(image.data);
+    source = bytesOf(image);
     labelMat = cv.Mat.empty();
     stats = cv.Mat.empty();
     centroids = cv.Mat.empty();
     count = cv.connectedComponentsWithStats(dilated, labelMat, stats, centroids,
         8, cv.MatType.CV_32S, cv.CCL_DEFAULT);
-    labels = Int32List.fromList(
-        labelMat.dataPtr.cast<ffi.Int32>().asTypedList(labelMat.total));
-    stat = Int32List.fromList(
-        stats.dataPtr.cast<ffi.Int32>().asTypedList(stats.total));
+    labels = int32sOf(labelMat);
+    stat = int32sOf(stats);
     // Distance of each hole pixel to the nearest pixel outside the holes.
     final (d, l) = cv.distanceTransform(
         dilated, cv.DIST_L2, cv.DIST_MASK_5, cv.DIST_LABEL_CCOMP);
     distance = d;
     distLabels = l;
-    distances =
-        Float32List.fromList(d.dataPtr.cast<ffi.Float>().asTypedList(d.total));
+    distances = floatsOf(d);
   } finally {
     kernel?.dispose();
     dilated?.dispose();
@@ -200,16 +195,14 @@ cv.Mat removeActorsMat(cv.Mat image, cv.Mat mask,
 
   cv.Mat? filled, next, maskMat;
   try {
-    filled = cv.Mat.zeros(height, width, cv.MatType.CV_8UC3);
-    filled.data.setAll(0, out);
+    filled = matFromBytes(out, width, height, cv.MatType.CV_8UC3);
     // Thin holes and leftovers first, so the seam pass reads no actor pixels.
     for (final (pass, radius) in [
       (telea, inpaintRadius),
       (seam, _seamWidth),
     ]) {
       if (!pass.contains(255)) continue;
-      maskMat = cv.Mat.zeros(height, width, cv.MatType.CV_8UC1);
-      maskMat.data.setAll(0, pass);
+      maskMat = matFromBytes(pass, width, height);
       next = cv.inpaint(filled!, maskMat, radius, cv.INPAINT_TELEA);
       filled.dispose();
       filled = next;

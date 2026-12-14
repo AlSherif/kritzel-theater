@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/data/opencv_figure_cutter.dart';
+import 'package:kritzel_theater/features/drawings/data/opencv_memory.dart';
 import 'package:kritzel_theater/features/drawings/data/opencv_paper.dart';
 import 'package:kritzel_theater/features/drawings/data/opencv_segmenter.dart';
 import 'package:kritzel_theater/features/drawings/domain/figure.dart';
@@ -30,8 +31,7 @@ Mask dilated(Mask mask, int by) {
   mat.data.setAll(0, mask.pixels);
   final kernel =
       cv.getStructuringElement(cv.MORPH_ELLIPSE, (2 * by + 1, 2 * by + 1));
-  return Mask(
-      mask.width, mask.height, Uint8List.fromList(cv.dilate(mat, kernel).data));
+  return Mask(mask.width, mask.height, bytesOf(cv.dilate(mat, kernel)));
 }
 
 void main() {
@@ -134,7 +134,7 @@ void main() {
       final sprite = cv.imdecode(cut.spritePng, cv.IMREAD_UNCHANGED);
       expect((sprite.cols, sprite.rows, sprite.channels),
           (cut.box.width, cut.box.height, 4));
-      expect(cv.split(sprite)[3].data, softAlpha(expected.mask));
+      expect(bytesOf(cv.split(sprite)[3]), softAlpha(expected.mask));
       final mask = readMaskSync(cut.maskPng);
       expect(mask.samePixels(expected.mask), isTrue);
       // Within a pixel of the nearest-neighbour scaling.
@@ -238,8 +238,8 @@ void main() {
             .$2;
         final cut = cutOutSync(drawing, [edge(0.5)]).single!;
         final mask = readMaskSync(cut.maskPng);
-        final alpha =
-            cv.split(cv.imdecode(cut.spritePng, cv.IMREAD_UNCHANGED))[3].data;
+        final alpha = bytesOf(
+            cv.split(cv.imdecode(cut.spritePng, cv.IMREAD_UNCHANGED))[3]);
         var soft = 0;
         for (var y = 0; y < mask.height; y++) {
           for (var x = 0; x < mask.width; x++) {

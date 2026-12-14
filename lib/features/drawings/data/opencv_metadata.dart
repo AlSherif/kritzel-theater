@@ -9,6 +9,7 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 import '../domain/colours.dart';
 import '../domain/figure.dart';
 import '../domain/metadata.dart';
+import 'opencv_memory.dart';
 import 'opencv_segmenter.dart' show inkMap;
 import 'outline_relief.dart' show paperLevelOf;
 
@@ -115,11 +116,10 @@ Sheet sheetOf(cv.Mat image) {
             interpolation: cv.INTER_AREA)
         : image;
     gray = cv.cvtColor(small, cv.COLOR_BGR2GRAY);
-    final grayBytes = Uint8List.fromList(gray.data);
+    final grayBytes = bytesOf(gray);
     final w = small.cols, h = small.rows;
     ink = inkMap(small, gray, paperLevelOf(grayBytes), w * h, math.max(w, h));
-    return Sheet(
-        w, h, Uint8List.fromList(small.data), Uint8List.fromList(ink.data));
+    return Sheet(w, h, bytesOf(small), bytesOf(ink));
   } finally {
     if (owned) small?.dispose();
     gray?.dispose();
@@ -230,7 +230,7 @@ MeasuredLook measureCut(
   try {
     region = image.region(cv.Rect(box.x, box.y, box.width, box.height));
     copy = region.clone();
-    bgr = Uint8List.fromList(copy.data);
+    bgr = bytesOf(copy);
   } finally {
     region?.dispose();
     copy?.dispose();
@@ -307,7 +307,7 @@ MeasuredLook? _spriteLook(
         !box.fitsIn(width, height)) {
       return null;
     }
-    bgra = Uint8List.fromList(sprite.data);
+    bgra = bytesOf(sprite);
   } finally {
     sprite.dispose();
   }

@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/data/drawing_images.dart';
 import 'package:kritzel_theater/features/drawings/data/opencv_actor_remover.dart';
+import 'package:kritzel_theater/features/drawings/data/opencv_memory.dart';
 import 'package:kritzel_theater/features/drawings/domain/actor_free.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
@@ -114,13 +115,12 @@ void main() {
       actors = [cutout(sheet.figures[0].mask), cutout(sheet.figures[1].mask)];
       final mask = actorMask(sheet.width, sheet.height, actors);
       final watch = Stopwatch()..start();
-      result = Uint8List.fromList(
-          removeActorsMat(image, mask, report: (f) => fills = f).data);
+      result = bytesOf(removeActorsMat(image, mask, report: (f) => fills = f));
       // ignore: avoid_print
       print('removeActorsMat: ${watch.elapsedMilliseconds} ms');
       final kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE,
           (2 * actorMaskDilation + 1, 2 * actorMaskDilation + 1));
-      band = Uint8List.fromList(cv.dilate(mask, kernel).data);
+      band = bytesOf(cv.dilate(mask, kernel));
     });
 
     test('the big hole is filled from the paper around it', () {
@@ -151,7 +151,7 @@ void main() {
 
     test('no actors leave the image as it is', () {
       final empty = cv.Mat.zeros(sheet.height, sheet.width, cv.MatType.CV_8UC1);
-      expect(removeActorsMat(image, empty).data, image.data);
+      expect(bytesOf(removeActorsMat(image, empty)), bytesOf(image));
     });
 
     test('runs on JPEG bytes through the port and keeps the size', () async {
