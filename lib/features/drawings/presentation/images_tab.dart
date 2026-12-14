@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/parent_gate.dart';
 import '../domain/drawing.dart';
+import '../domain/ids.dart';
 import 'drawing_thumbnail.dart';
 import 'drawings_providers.dart';
 import 'library_widgets.dart';
@@ -14,16 +15,19 @@ import 'review_screen.dart';
 import 'scan_screen.dart';
 
 /// The library's Images tab (a body without a Scaffold; the app shell hosts it): a big "Scan a
-/// drawing" tile, then the scanned drawings. Tapping a drawing opens its actions: cut more,
-/// edit the cut-outs, try it on stage, make a stage set from it, and delete it behind the parent
-/// gate.
-class ImagesTab extends ConsumerWidget {
+/// drawing" tile, then the scanned drawings. Tapping a drawing opens its actions: what was made
+/// of it, cut more, edit the cut-outs, try it on stage, make a stage set from it, and delete it
+/// behind the parent gate. "Several images → one stage set" switches to a selection mode: taps
+/// pick up to [maxImagesPerStageSet] images, numbered in tap order (the scenes' order), and a
+/// bottom bar makes the stage set from them (plan add-scene-dialog).
+class ImagesTab extends ConsumerStatefulWidget {
   const ImagesTab(
       {super.key,
       this.onTryOnStage,
       this.onMakeStageSet,
       this.onShowFigures,
-      this.onShowStageSets});
+      this.onShowStageSets,
+      this.maxImagesPerStageSet = 6});
 
   /// Null: no "try on stage" actions.
   final TryOnStage? onTryOnStage;
@@ -37,33 +41,110 @@ class ImagesTab extends ConsumerWidget {
   /// "Existing stage sets": the Stage sets tab by image, at this one. Null: no such action.
   final ShowFromDrawing? onShowStageSets;
 
+  /// How many images one stage set takes (one scene each; the app passes the stage set limit).
+  final int maxImagesPerStageSet;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ImagesTab> createState() => _ImagesTabState();
+}
+
+class _ImagesTabState extends ConsumerState<ImagesTab> {
+  /// Null: not selecting; else the chosen images in tap order.
+  List<DrawingId>? _selection;
+
+  @override
+  Widget build(BuildContext context) {
     return LibraryLoader<List<Drawing>>(
       load: (library) => library.drawings(),
-      builder: (context, drawings) => _body(context, ref, drawings),
+      builder: (context, drawings) => _body(context, drawings),
     );
   }
 
-  Widget _body(BuildContext context, WidgetRef ref, List<Drawing> drawings) {
+  void _toggle(DrawingId id) {
+    final selection = _selection!;
+    // The limit's note goes with the next choice.
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    if (selection.contains(id)) {
+      setState(() => selection.remove(id));
+    } else if (selection.length >= widget.maxImagesPerStageSet) {
+      // Floating above the bottom bar, so "Make a stage set" stays reachable.
+      messenger.showSnackBar(SnackBar(
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(12, 0, 12, 96),
+          content: Text(AppLocalizations.of(context)
+              .imagesSelectLimit(widget.maxImagesPerStageSet))));
+    } else {
+      setState(() => selection.add(id));
+    }
+  }
+
+  void _make() {
+    final chosen = [...?_selection];
+    setState(() => _selection = null);
+    if (chosen.isNotEmpty) widget.onMakeStageSet?.call(context, chosen);
+  }
+
+  Widget _body(BuildContext context, List<Drawing> drawings) {
     final l10n = AppLocalizations.of(context);
     final scanned = scannedDrawings(drawings);
-    return CustomScrollView(
+    // Images deleted meanwhile drop out of the selection.
+    _selection?.removeWhere((id) => !scanned.any((d) => d.id == id));
+    final selection = _selection;
+    final selecting = selection != null;
+    final scanTile = selecting ? 0 : 1;
+    final grid = CustomScrollView(
       key: const ValueKey('libraryImages'),
       slivers: [
+        if (widget.onMakeStageSet != null && scanned.length > 1)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            sliver: SliverToBoxAdapter(
+              child: selecting
+                  ? Text(l10n.imagesSelectHint,
+                      key: const ValueKey('imagesSelectHint'),
+                      style: Theme.of(context).textTheme.titleMedium)
+                  : Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        key: const ValueKey('imagesSelectSeveral'),
+                        style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 56)),
+                        onPressed: () => setState(() => _selection = []),
+                        icon: const Icon(Icons.collections),
+                        label: Text(l10n.imagesSelectSeveral),
+                      ),
+                    ),
+            ),
+          ),
         SliverPadding(
           padding: const EdgeInsets.all(12),
           sliver: SliverGrid.builder(
             gridDelegate: libraryGrid,
-            itemCount: scanned.length + 1,
+            itemCount: scanned.length + scanTile,
             itemBuilder: (context, index) {
-              if (index == 0) return const _ScanTile();
-              final drawing = scanned[index - 1];
-              return InkWell(
-                key: ValueKey('openDrawing-${drawing.id.value}'),
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => _drawingActions(context, ref, drawing),
-                child: DrawingThumbnail(drawing: drawing),
+              if (index < scanTile) return const _ScanTile();
+              final drawing = scanned[index - scanTile];
+              final order = selection?.indexOf(drawing.id) ?? -1;
+              return Semantics(
+                selected: selecting ? order >= 0 : null,
+                child: InkWell(
+                  key: ValueKey('openDrawing-${drawing.id.value}'),
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: selecting
+                      ? () => _toggle(drawing.id)
+                      : () => _drawingActions(context, drawing),
+                  child: Stack(children: [
+                    Positioned.fill(child: DrawingThumbnail(drawing: drawing)),
+                    if (order >= 0)
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: _OrderBadge(
+                            key: ValueKey('imagesOrder-${drawing.id.value}'),
+                            number: order + 1),
+                      ),
+                  ]),
+                ),
               );
             },
           ),
@@ -75,10 +156,43 @@ class ImagesTab extends ConsumerWidget {
           ),
       ],
     );
+    if (!selecting) return grid;
+    return Column(children: [
+      Expanded(child: grid),
+      Material(
+        elevation: 3,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(children: [
+            TextButton(
+              key: const ValueKey('imagesSelectCancel'),
+              style: TextButton.styleFrom(minimumSize: const Size(0, 56)),
+              onPressed: () => setState(() => _selection = null),
+              child: Text(l10n.cancel),
+            ),
+            const Spacer(),
+            Flexible(
+              flex: 4,
+              child: FilledButton.icon(
+                key: const ValueKey('imagesMakeStageSet'),
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+                onPressed: selection.isEmpty ? null : _make,
+                icon: const Icon(Icons.landscape),
+                label: Text(l10n.imagesMakeStageSet(selection.length),
+                    overflow: TextOverflow.ellipsis),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    ]);
   }
 
-  Future<void> _drawingActions(
-      BuildContext context, WidgetRef ref, Drawing drawing) async {
+  Future<void> _drawingActions(BuildContext context, Drawing drawing) async {
+    final onTryOnStage = widget.onTryOnStage;
+    final onMakeStageSet = widget.onMakeStageSet;
+    final onShowFigures = widget.onShowFigures;
+    final onShowStageSets = widget.onShowStageSets;
     final l10n = AppLocalizations.of(context);
     // Read before waiting: the tab may be gone once the sheet closes.
     final library = ref.read(drawingLibraryProvider);
@@ -129,13 +243,40 @@ class ImagesTab extends ConsumerWidget {
       case 'drawingTryOnStage':
         onTryOnStage?.call(context, drawing.id);
       case 'drawingMakeStageSet':
-        onMakeStageSet?.call(context, drawing.id);
+        onMakeStageSet?.call(context, [drawing.id]);
       case 'drawingDelete':
         if (await confirmByParent(context,
             action: l10n.deleteDrawingQuestion)) {
           await library.deleteDrawing(drawing.id);
         }
     }
+  }
+}
+
+/// An image's place in the selection, 1 first.
+class _OrderBadge extends StatelessWidget {
+  const _OrderBadge({super.key, required this.number});
+
+  final int number;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: colors.primary,
+        shape: BoxShape.circle,
+        border: Border.all(color: colors.onPrimary, width: 2),
+      ),
+      alignment: Alignment.center,
+      child: Text('$number',
+          style: Theme.of(context)
+              .textTheme
+              .titleMedium
+              ?.copyWith(color: colors.onPrimary, fontWeight: FontWeight.bold)),
+    );
   }
 }
 

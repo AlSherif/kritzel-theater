@@ -8,6 +8,7 @@ import 'package:kritzel_theater/features/stories/domain/stage_set_plates.dart';
 import 'package:kritzel_theater/features/stories/presentation/stage_set_canvas.dart';
 import 'package:kritzel_theater/features/stories/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/stories/presentation/stage_set_from_image_screen.dart';
+import 'package:kritzel_theater/features/stories/presentation/stage_set_from_images.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,6 +30,21 @@ void main() {
                 key: const ValueKey('openPage'),
                 onPressed: () => Navigator.of(context)
                     .push(MaterialPageRoute<void>(builder: (_) => page)),
+                child: const Text('open'))),
+        locale: locale);
+    await h.tapKey(tester, 'openPage');
+  }
+
+  /// Runs "make a stage set" on [images] from a start page, at [size].
+  Future<void> run(WidgetTester tester, Size size, List<DrawingId> images,
+      {String? locale}) async {
+    await h.pump(
+        tester,
+        size,
+        Builder(
+            builder: (context) => TextButton(
+                key: const ValueKey('openPage'),
+                onPressed: () => makeStageSetFromImages(context, images),
                 child: const Text('open'))),
         locale: locale);
     await h.tapKey(tester, 'openPage');
@@ -71,7 +87,7 @@ void main() {
         'with their default roles; leaving unsaved deletes the plate ($label)',
         (tester) async {
       await h.fill(tester);
-      await open(tester, size, StageSetFromImageScreen(drawing: h.room.id));
+      await run(tester, size, [h.room.id]);
       expect(find.byKey(const ValueKey('figureChooser')), findsOneWidget);
       // Nothing is taken out at first, and that is a choice too: the whole image as background.
       expect(
@@ -117,7 +133,7 @@ void main() {
     testWidgets('saving keeps the plate; "Change what stays" swaps it ($label)',
         (tester) async {
       await h.fill(tester);
-      await open(tester, size, StageSetFromImageScreen(drawing: h.room.id));
+      await run(tester, size, [h.room.id]);
       await toggle(tester, 'Mia');
       await h.tapKey(tester, 'fromImageNext');
       final [first] = await platesOf(tester, h.room.id);
@@ -181,9 +197,7 @@ void main() {
     await h.fill(tester);
     final auto = (await tester.runAsync(
         () => BackgroundPlates(h.library, h.remover).refresh(h.room.id)))!;
-    await open(tester, const Size(390, 844),
-        StageSetFromImageScreen(drawing: h.room.id),
-        locale: 'de');
+    await run(tester, const Size(390, 844), [h.room.id], locale: 'de');
     expect(find.text('Kulisse aus einem Bild'), findsOneWidget);
     await h.tapKey(tester, 'fromImageTakeAll');
     await h.tapKey(tester, 'fromImageNext');
@@ -222,8 +236,7 @@ void main() {
       '"Keep all" puts every part back; then the whole image becomes the '
       'background with nobody placed', (tester) async {
     await h.fill(tester);
-    await open(tester, const Size(1366, 1024),
-        StageSetFromImageScreen(drawing: h.room.id));
+    await run(tester, const Size(1366, 1024), [h.room.id]);
     await h.tapKey(tester, 'fromImageTakeAll');
     await h.tapKey(tester, 'fromImageKeepAll');
     expect(
@@ -238,6 +251,57 @@ void main() {
     expect(find.byKey(const ValueKey('stageSetLive-0')), findsNothing);
     // The fixture images are not real images: drop their decoding errors.
     tester.takeException();
+  });
+
+  for (final (size, label) in librarySizes) {
+    testWidgets(
+        'two images make one stage set: a scene each, joined to the right '
+        '($label)', (tester) async {
+      await h.fill(tester);
+      await run(tester, size, [h.sheet.id, h.room.id]);
+      expect(find.text('Image 1 of 2'), findsOneWidget);
+      await toggle(tester, 'Ball');
+      await h.tapKey(tester, 'fromImageNext');
+      expect(find.byType(StageSetEditorScreen), findsNothing);
+      expect(find.text('Image 2 of 2'), findsOneWidget);
+      await toggle(tester, 'Mia');
+      await h.tapKey(tester, 'fromImageNext');
+      expect(find.byType(StageSetEditorScreen), findsOneWidget);
+      final [sheetPlate] = await platesOf(tester, h.sheet.id);
+      final [roomPlate] = await platesOf(tester, h.room.id);
+      final editor = tester.state(find.byType(StageSetEditorScreen));
+      final screens = (editor.widget as StageSetEditorScreen).stageSet!.screens;
+      expect([for (final s in screens) (s.base as PlateScreenBase).plate.id],
+          [sheetPlate.id.value, roomPlate.id.value]);
+      expect([for (final s in screens) s.way?.toward],
+          [null, ScreenDirection.right]);
+      expect([for (final s in screens) s.figures.single.name], ['Ball', 'Mia']);
+      // Left unsaved: both plates made for it go.
+      await leave(tester);
+      expect(await platesOf(tester, h.sheet.id), isEmpty);
+      expect(await platesOf(tester, h.room.id), isEmpty);
+      // The fixture images are not real images: drop their decoding errors.
+      tester.takeException();
+    });
+  }
+
+  testWidgets('back on the second image cancels the run and its plates',
+      (tester) async {
+    await h.fill(tester);
+    await run(tester, const Size(390, 844), [h.sheet.id, h.room.id]);
+    await toggle(tester, 'Ball');
+    await h.tapKey(tester, 'fromImageNext');
+    expect(await platesOf(tester, h.sheet.id), hasLength(1));
+    await tester.tap(find.byType(BackButton));
+    await h.settle(tester);
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+    }
+    expect(find.byType(StageSetFromImageScreen), findsNothing);
+    expect(find.byType(StageSetEditorScreen), findsNothing);
+    expect(await platesOf(tester, h.sheet.id), isEmpty);
+    expect(await stageSets(tester), isEmpty);
   });
 
   test('the tidier deletes only unused plates made on request', () async {

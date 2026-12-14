@@ -19,9 +19,10 @@ import 'drawings_providers.dart';
 /// Opens a show on the stage on [drawing] (wired by the app: the stories module plays it).
 typedef TryOnStage = void Function(BuildContext context, DrawingId drawing);
 
-/// Makes a stage set from [drawing] (wired by the app: the stories module's "stage set from an
-/// image", ADR-0015).
-typedef MakeStageSet = void Function(BuildContext context, DrawingId drawing);
+/// Makes one stage set from [drawings], one scene each in this order (wired by the app: the
+/// stories module's "stage set from an image", ADR-0015).
+typedef MakeStageSet = void Function(
+    BuildContext context, List<DrawingId> drawings);
 
 /// Shows in another library tab what was made from [drawing] (wired by the app: the Figures or
 /// the Stage sets tab in its by-image view, starting at that image).
