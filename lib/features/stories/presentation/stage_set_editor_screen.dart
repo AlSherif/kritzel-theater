@@ -14,6 +14,7 @@ import '../domain/stage_set.dart';
 import '../domain/stage_set_library.dart';
 import '../domain/stage_set_plates.dart';
 import '../domain/stage_set_show.dart';
+import 'background_figures.dart';
 import 'stage_set_canvas.dart';
 import 'stage_set_from_image_screen.dart';
 import 'stage_set_path.dart';
@@ -810,13 +811,6 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     final l10n = AppLocalizations.of(context);
     final base = _screen.base;
     final changeable = _changeablePlate(data);
-    // Background plates first, then the other figures (any figure can be a base).
-    final candidates = [
-      for (final f in data.figures)
-        if (f.plate != null) f,
-      for (final f in data.figures)
-        if (f.plate == null) f,
-    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -844,27 +838,13 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
               label: Text(l10n.stageSetChangeWhatStays),
             ),
           ),
-        if (candidates.isNotEmpty)
-          SizedBox(
-            height: 96,
-            child: ListView(
-              key: const ValueKey('stageSetPlates'),
-              scrollDirection: Axis.horizontal,
-              children: [
-                for (final figure in candidates)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: _FigureTile(
-                      key: ValueKey('stageSetBase-${figure.id.value}'),
-                      figure: figure,
-                      chosen: base is PlateScreenBase &&
-                          base.plate.id == figure.id.value,
-                      onTap: () => setState(() => _screen = _screen.withChanges(
-                          base: PlateScreenBase(FigureRef(figure.id.value)))),
-                    ),
-                  ),
-              ],
-            ),
+        if (data.figures.isNotEmpty)
+          BackgroundFigures(
+            listKey: const ValueKey('stageSetPlates'),
+            figures: data.figures,
+            chosen: base is PlateScreenBase ? FigureId(base.plate.id) : null,
+            onChoose: (figure) => setState(() => _screen = _screen.withChanges(
+                base: PlateScreenBase(FigureRef(figure.id.value)))),
           ),
       ],
     );
@@ -929,7 +909,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
         else
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final figure in offered)
-              _FigureTile(
+              FigureTile(
                 key: ValueKey('stageSetAdd-${figure.id.value}'),
                 figure: figure,
                 chosen:
@@ -1043,52 +1023,6 @@ class _FigurePanelState extends State<_FigurePanel> {
             },
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _FigureTile extends StatelessWidget {
-  const _FigureTile({
-    super.key,
-    required this.figure,
-    required this.chosen,
-    required this.onTap,
-  });
-
-  final Figure figure;
-  final bool chosen;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Semantics(
-      selected: chosen,
-      button: true,
-      label: figure.name,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          width: 88,
-          height: 88,
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: chosen ? colors.primaryContainer : colors.surfaceContainer,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-                color: chosen ? colors.primary : colors.outlineVariant,
-                width: chosen ? 3 : 1),
-          ),
-          child: Stack(children: [
-            Positioned.fill(child: FigureSprite(figure: figure.id)),
-            if (chosen)
-              Align(
-                  alignment: Alignment.topRight,
-                  child: Icon(Icons.check_circle, color: colors.primary)),
-          ]),
-        ),
       ),
     );
   }
