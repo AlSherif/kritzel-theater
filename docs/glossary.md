@@ -14,7 +14,7 @@ clear. Columns:
 - **Code:** the type that holds it.
 
 A word marked **planned** is decided but not yet in the UI; until the change lands, the column also shows the
-current word.
+current word. None is planned at the moment.
 
 ## Images and figures (`drawings`)
 | English | German | Meaning | Code |
@@ -30,13 +30,14 @@ current word.
 | English | German | Meaning | Code |
 |---|---|---|---|
 | Stage set | Kulisse | A reusable setting for stories: one to six scenes joined by ways, with title, setting text and tags. Library tab "Stage sets" / "Kulissen". | `StageSet` |
-| Scene (planned; today "screen") | Szene (planned; today "Bühnenbild") | One stage-wide view inside a stage set. It has its own background and its own placed figures, and plays as one scene; hence the name (owner, 2026-12-14). If a scene ever spans several of them, the word changes. | `StageScreen` |
-| Background of a scene | Hintergrund | Paper (a fill such as meadow or sky) or a figure, usually a background plate. The list will get a filter by default role, and "Add scene" can start from an image (owner, 2026-12-14, `TASKS.md`). | `ScreenBase`: `PaperScreenBase`, `PlateScreenBase` |
+| Scene | Szene | One stage-wide view inside a stage set. It has its own background and its own placed figures, and plays as one scene; hence the name (owner, 2026-12-14). If a scene ever spans several of them, the word changes. The code keeps the name `StageScreen`. | `StageScreen` |
+| Background of a scene | Hintergrund | Paper (a fill such as meadow or sky) or a figure, usually a background plate. The list filters by default role. | `ScreenBase`: `PaperScreenBase`, `PlateScreenBase` |
 | Placed figure, stage role | Fest / Beweglich / Spielt mit | A figure placed in a scene. Its role in this stage set starts as the default role and is the only one a story uses. | `Placement`, `StageRole` |
 | Way | Der Weg hierher | How the stage moves from one scene to the next: direction (left or right; up and down come with M4), optional tile, length in scenes. | `ScreenWay` |
 | Tile | Eine Strecke, die sich unterwegs wiederholt | A paper fill or a figure repeated along a way. | `ScreenWay.loop`, `loopScreens` |
 | Play through | Durchspielen | Plays a stage set's scenes one after another, joined by pans. | `stage_set_show.dart` |
-| Stage set from an image | Kulisse daraus machen | Choose which parts of an image stand on the stage. The rest becomes the background plate, and the editor opens with those parts placed. | `stage_set_from_image_screen.dart` |
+| Stage set from an image | Kulisse daraus machen | Choose which parts of an image stand on the stage (none is fine: the whole image becomes the background). The rest becomes the background plate, and the editor opens with those parts placed. | `stage_set_from_image_screen.dart` |
+| Existing figures, existing stage sets | Vorhandene Figuren, Vorhandene Kulissen | In an image's menu: the Figures or Stage sets tab, sorted by image, at this image. | `showFiguresOf`, `showStageSetsOf` |
 
 ## Theater and stories (`theater`, `story_script`, `stories`)
 | English | German | Meaning | Code |
