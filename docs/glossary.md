@@ -31,6 +31,8 @@ current word. None is planned at the moment.
 |---|---|---|---|
 | Stage set | Kulisse | A reusable setting for stories: one to six scenes joined by ways, with title, setting text and tags. Library tab "Stage sets" / "Kulissen". | `StageSet` |
 | Scene | Szene | One stage-wide view inside a stage set. It has its own background and its own placed figures, and plays as one scene; hence the name (owner, 2026-12-14). If a scene ever spans several of them, the word changes. The code keeps the name `StageScreen`. | `StageScreen` |
+| Add scene | Szene hinzufügen | Adds a scene after the current one: which way (left or right), then its background: the same as now, a figure (filtered by default role) or an image through "Make a stage set"'s screen. | `showAddSceneDialog` |
+| Several images → one stage set | Mehrere Bilder → eine Kulisse | In the Images tab: pick up to six images in the scenes' order; each goes through "Make a stage set"'s screen, then one stage set opens with a scene per image. | `makeStageSetFromImages` |
 | Background of a scene | Hintergrund | Paper (a fill such as meadow or sky) or a figure, usually a background plate. The list filters by default role. | `ScreenBase`: `PaperScreenBase`, `PlateScreenBase` |
 | Placed figure, stage role | Fest / Beweglich / Spielt mit | A figure placed in a scene. Its role in this stage set starts as the default role and is the only one a story uses. | `Placement`, `StageRole` |
 | Way | Der Weg hierher | How the stage moves from one scene to the next: direction (left or right; up and down come with M4), optional tile, length in scenes. | `ScreenWay` |
