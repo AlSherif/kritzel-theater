@@ -14,6 +14,7 @@ import '../domain/stage_set.dart';
 import '../domain/stage_set_library.dart';
 import '../domain/stage_set_plates.dart';
 import '../domain/stage_set_show.dart';
+import 'add_scene_dialog.dart';
 import 'background_figures.dart';
 import 'stage_set_canvas.dart';
 import 'stage_set_from_image_screen.dart';
@@ -483,13 +484,39 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
         _selected = null;
       });
 
-  /// Adds a screen after the current one, reached by a way [toward] a side, starting with the
-  /// current screen's base; it becomes the current one.
-  void _addScreen(ScreenDirection toward) {
-    if (_screens.length >= StageSetLimits.maxScreens) return;
+  /// "Add scene" ([showAddSceneDialog]): a scene after the current one, reached by a way toward
+  /// the side chosen, on the current scene's base, a figure, or a plate made from an image with
+  /// its taken-out parts placed; it becomes the current one. A plate made in the dialog is the
+  /// editor's to tidy ([_made]).
+  Future<void> _addScene(_Data data) async {
+    final scene = await showAddSceneDialog(context,
+        figures: data.figures, drawings: data.drawings);
+    if (scene == null) return;
+    if (scene case FromImage(:final choice)
+        when choice.plate.plate is ChosenRemoved) {
+      _made.add(choice.plate.id);
+    }
+    if (!mounted || _screens.length >= StageSetLimits.maxScreens) {
+      if (!mounted && _made.isNotEmpty) {
+        await _tidier.deleteUnused(_ids(_made));
+      }
+      return;
+    }
+    final way = ScreenWay(toward: scene.toward);
+    final screen = switch (scene) {
+      SameBackground() => StageScreen(base: _screen.base, way: way),
+      FigureBackground(:final figure) => StageScreen(
+          base: PlateScreenBase(FigureRef(figure.id.value)), way: way),
+      FromImage(:final choice) => StageScreen(
+          base: PlateScreenBase(FigureRef(choice.plate.id.value)),
+          figures: choice.parts,
+          way: way),
+    };
+    // A new plate must be known to the canvas.
+    if (scene is FromImage) await _load();
+    if (!mounted) return;
     setState(() {
-      _screens.insert(_current + 1,
-          StageScreen(base: _screen.base, way: ScreenWay(toward: toward)));
+      _screens.insert(_current + 1, screen);
       _current++;
       _selected = null;
     });
@@ -630,7 +657,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
                     onSelect: _selectScreen,
                     onWay: (index) => _editWay(index, data),
                     onAdd: _screens.length < StageSetLimits.maxScreens
-                        ? _addScreen
+                        ? () => _addScene(data)
                         : null,
                   );
                   final panel = _panel(context, data);

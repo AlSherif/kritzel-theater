@@ -180,12 +180,14 @@ void main() {
       await tapKey(tester, 'stageSetAdd-${traveller.id.value}');
       // Screen 2, to the right: the sheet's plate, Mia again.
       await tapKey(tester, 'stageSetAddScreen');
-      await tapKey(tester, 'stageSetAddScreen-right');
+      await tapKey(tester, 'addSceneRight');
+      await tapKey(tester, 'addSceneSame');
       await tapBase(tester, sheetPlate);
       await tapKey(tester, 'stageSetAdd-${traveller.id.value}');
       // Screen 3, to the right over the sheet's plate repeating for two screens.
       await tapKey(tester, 'stageSetAddScreen');
-      await tapKey(tester, 'stageSetAddScreen-right');
+      await tapKey(tester, 'addSceneRight');
+      await tapKey(tester, 'addSceneSame');
       await tapBase(tester, roomPlate);
       await tapKey(tester, 'stageSetWay-2');
       await tapKey(tester, 'wayTile');
