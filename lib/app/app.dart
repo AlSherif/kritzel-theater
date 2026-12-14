@@ -10,13 +10,15 @@ import '../features/theater/theater.dart';
 import 'demo/demo_images.dart';
 import 'demo/sample_show.dart';
 import 'library_home_screen.dart';
+import 'settings_screen.dart';
 
 /// App shell and composition root: the only place that may wire all feature modules together
-/// (router, home, settings hub, Riverpod overrides). See docs/architecture/architecture.md, section 5.
+/// (home, settings hub, Riverpod overrides). See docs/architecture/architecture.md, section 5.
 ///
-/// For now a start screen that plays the sample show, scans drawings, opens the library (tabs
-/// for stories, figures, stage sets, images and sounds) and the voice settings; the router
-/// arrives later (see TASKS.md).
+/// A start screen that plays the sample show, scans drawings, opens the library (tabs for
+/// stories, figures, stage sets, images and sounds) and the settings hub (theater and AI,
+/// behind the parent gate). Planned: a router (when deep links or many routes need it) and an
+/// about screen (M5).
 class KritzelTheaterApp extends StatelessWidget {
   const KritzelTheaterApp({super.key});
 
@@ -54,7 +56,7 @@ class _StartScreen extends StatelessWidget {
             child: IconButton.filledTonal(
               key: const ValueKey('settings'),
               onPressed: () => _openSettings(context),
-              tooltip: l10n.theaterSettings,
+              tooltip: l10n.settings,
               iconSize: 36,
               constraints: const BoxConstraints(minWidth: 64, minHeight: 64),
               icon: const Icon(Icons.settings),
@@ -107,12 +109,12 @@ void _open(BuildContext context, Widget screen) {
   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 }
 
-/// Opens the voice settings once a grown-up passed the parent gate.
+/// Opens the settings hub once a grown-up passed the parent gate.
 Future<void> _openSettings(BuildContext context) async {
   final l10n = AppLocalizations.of(context);
   if (await confirmByParent(context, action: l10n.parentGateSettings) &&
       context.mounted) {
-    _open(context, const VoiceSettingsScreen());
+    _open(context, const SettingsScreen());
   }
 }
 

@@ -63,7 +63,8 @@ class AiConnectionNotifier extends AsyncNotifier<AiConnectionState> {
   }
 
   /// Signs in on OpenRouter's page; [callbackPage] is the page the browser shows afterwards.
-  Future<Object?> connectByLogin(String Function(bool success) callbackPage) async {
+  Future<Object?> connectByLogin(
+      String Function(bool success) callbackPage) async {
     final before = state.value ?? const AiDisconnected();
     final client = ref.read(openRouterClientProvider);
     final browser = ref.read(inAppBrowserProvider);
