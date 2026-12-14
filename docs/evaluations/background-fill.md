@@ -18,7 +18,7 @@ exemplar fill's texture is kept at only 35 %. On the result: "in some cases it c
 for now" (a follow-up in TASKS.md, Evaluations, "Hole filling research and test").
 
 ## Method
-- **Code:** `OpenCvActorRemover` (`lib/features/drawings/data/opencv_actor_remover.dart`,
+- **Code:** `OpenCvActorRemover` (`lib/features/drawings/data/imaging/opencv_actor_remover.dart`,
   `exemplar_fill.dart`). The figures' union mask is dilated by 4 px; each connected hole whose distance-transform
   maximum is at most 6 px is inpainted by Telea (radius 5); a larger hole gets the exemplar fill: 9 × 9 patches,
   filled from the rim inward in the order confidence × edge strength (Criminisi), each copied from the best-matching
