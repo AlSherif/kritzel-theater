@@ -670,6 +670,25 @@ one background = one scene, and a stage set is a sequence of them.
   snapshot for `.story` export), as input to the M4 script format change; quality, cost and time per scene measured on
   the real photos.
 
+### Stage sets from images, and where things come from (owner, 2026-12-14): **PLANNED, see TASKS.md (M2.6 follow-ups)**
+From the owner's phone check of the M2.6 batch:
+1. **Several images make one stage set.** Choose several images in the library and make one stage set from them, one
+   screen per image (up to six). Today this only works by hand: cut each image, then add a screen and pick the other
+   image's background plate. The M3 AI scan drafts (one stage set with one screen per photo) build on this manual flow.
+2. **A new screen can come from an image.** Inside a stage set, "add screen" can start from an image, through the same
+   "stage set from an image" flow.
+3. **A stage set from an image doesn't need a cut.** The whole image can become the background, with nothing taken out.
+4. **Backgrounds are images and paper, not arbitrary figures.** A screen's background is offered from images (made
+   into a plate on the way) and paper fills. Today every figure is offered and images aren't. A repeating tile may stay
+   any figure.
+5. **What comes from an image is visible.** An image shows what was made from it: figures, background plates and stage
+   sets. The library can sort or filter by source image, not only figures "by drawing". Today the link is implicit:
+   "Edit cut-outs" knows the figures, but nothing shows it.
+6. **Show:** the speaking glow must be clearly visible, and figures don't bounce in between unless something asks for
+   it (a script step or a setting).
+7. **Words:** a short glossary in the docs ([docs/glossary.md](docs/glossary.md)). The German word for one screen of a
+   stage set is still open (usability review U3).
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key

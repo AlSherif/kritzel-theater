@@ -1,0 +1,50 @@
+---
+type: Glossary
+title: "Glossary"
+description: The app's terms in English and German as the UI shows them, what each means and which code type holds it; terms that are still open or used inconsistently are marked.
+tags: [glossary, terminology, i18n, ui, stage-sets, figures]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T12:00:00Z }
+---
+
+# Glossary
+Asked for by the owner on 2026-12-14 after the phone check, because the words for a stage set and its screens weren't
+clear. Columns:
+- **English and German:** the words the UI uses (`app_en.arb`, `app_de.arb`).
+- **Meaning:** what the term means in the product.
+- **Code:** the type that holds it.
+
+A word marked **open** waits for the owner's choice; when it is chosen, change it here, in the ARB files and in
+`FIRST_DRAFT.md`.
+
+## Images and figures (`drawings`)
+| English | German | Meaning | Code |
+|---|---|---|---|
+| Image | Bild | A scanned photo of a drawing, cropped to the paper. Library tab "Images" / "Bilder". The UI sometimes says "drawing" / "Zeichnung" too (e.g. "Cut out a figure from a drawing first"); prefer "image" / "Bild". | `Drawing` |
+| Figure, cut-out | Figur, Ausschnitt | A part cut out of an image: mask, name, tags, orientation, default role, "makes sounds". "Edit cut-outs" / "Ausschnitte bearbeiten" edits an image's figures. | `Figure` |
+| Background (plate) | Hintergrund | An image with chosen parts painted out, kept as a special figure that remembers how it was made (its recipe). Made automatically by the review or by "Make a stage set". | `Figure` with `plate` (`isPlate`), `PlateRecipe` |
+| Default role | Fest / Beweglich / Spielt mit | How a figure starts when placed in a stage set: fixed (part of the scenery), movable (a prop), actor. Pre-sorted offline, changed in the figure sheet. | `DefaultRole` |
+| Makes sounds | Spricht / macht Geräusche | The figure can speak or make sounds, so it glows while it talks. | `Figure.makesSounds` |
+| Orientation | Wie ist es gemalt? | View (side, top, front) and heading (left, right), so the theater can turn the figure. | `FigureOrientation` |
+
+## Stage sets (`stories`)
+| English | German | Meaning | Code |
+|---|---|---|---|
+| Stage set | Kulisse | A reusable setting for stories: one to six screens joined by ways, with title, setting text and tags. Library tab "Stage sets" / "Kulissen". | `StageSet` |
+| Screen | Bühnenbild (**open**, usability review U3) | One stage-wide view inside a stage set. It has its own background and its own placed figures, and plays as one scene. German readers take "Bühnenbild" to mean the whole stage set, so the word is to be replaced. | `StageScreen` |
+| Background of a screen | Hintergrund | Paper (a fill such as meadow or sky) or a background plate. Today any figure is offered; the owner wants images instead of arbitrary figures (2026-12-14, `TASKS.md`). | `ScreenBase`: `PaperScreenBase`, `PlateScreenBase` |
+| Placed figure, stage role | Fest / Beweglich / Spielt mit | A figure placed on a screen. Its role in this stage set starts as the default role and is the only one a story uses. | `Placement`, `StageRole` |
+| Way | Der Weg hierher | How the stage moves from one screen to the next: direction (left or right; up and down come with M4), optional tile, length in screens. | `ScreenWay` |
+| Tile | Eine Strecke, die sich unterwegs wiederholt | A paper fill or a figure repeated along a way. | `ScreenWay.loop`, `loopScreens` |
+| Play through | Durchspielen | Plays a stage set's screens as scenes joined by pans. | `stage_set_show.dart` |
+| Stage set from an image | Kulisse daraus machen | Choose which parts of an image stand on the stage. The rest becomes the background plate, and the editor opens with those parts placed. | `stage_set_from_image_screen.dart` |
+
+## Theater and stories (`theater`, `story_script`, `stories`)
+| English | German | Meaning | Code |
+|---|---|---|---|
+| Story | Geschichte | A saved story with its content (today a script). Library tab "Stories"; story storage comes in M4. | `Story`, `StoryContent` |
+| Script | — | The validated play: cast, scenes, timed steps. The contract between LLM, player and editor (ADR-0003). | `story_script` |
+| Scene | — | One part of a script on one background. A screen of a stage set plays as one scene. | `Scene` |
+| Try on stage | Auf der Bühne ausprobieren | A short show with up to four figures of one image on plain paper or the whole image. Its background is labelled "Backdrop" / "**Kulisse**", which clashes with the stage set in German. | `try_on_stage_screen.dart`, `Backdrop` |
+| Speaker cue | Wer spricht gerade? | How the speaking figure is marked: nothing, glow, wiggle, spotlight, breathe, hop. | `SpeakerCueStyle` |
+| Caption | Text auf der Bühne | Band at the bottom or speech bubble. | `CaptionStyle` |
+| Sample show | Beispiel-Theater | The built-in demo show. | `lib/app/demo/` |
