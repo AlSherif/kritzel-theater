@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:ffi' as ffi;
 import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -10,6 +9,7 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 import '../domain/figure.dart';
 import '../domain/mask.dart';
 import '../domain/segmenter.dart';
+import 'opencv_memory.dart';
 import 'outline_relief.dart';
 
 /// Long side the drawing is reduced to for segmentation; masks are scaled back up.
@@ -86,56 +86,50 @@ Future<Uint8List> spriteFor(Uint8List drawing, Candidate candidate) =>
     Isolate.run(() => spriteForSync(drawing, candidate));
 
 /// [spriteFor] on the calling isolate.
-Uint8List spriteForSync(Uint8List drawing, Candidate candidate) =>
-    spritePngOf(_decode(drawing), candidate.box, candidate.mask);
+Uint8List spriteForSync(Uint8List drawing, Candidate candidate) {
+  final image = _decode(drawing);
+  try {
+    return spritePngOf(image, candidate.box, candidate.mask);
+  } finally {
+    image.dispose();
+  }
+}
 
-/// The RGBA PNG of [box] in [image] (BGR) whose alpha channel is [mask] (of [box]'s size).
+/// The RGBA PNG of [box] in [image] (BGR, not disposed here) whose alpha channel is [mask] (of
+/// [box]'s size).
 Uint8List spritePngOf(cv.Mat image, PixelBox box, Mask mask) {
   if (!box.fitsIn(image.cols, image.rows)) {
     throw ArgumentError.value(box, 'box', 'outside the drawing');
   }
-  final crop = image.region(cv.Rect(box.x, box.y, box.width, box.height));
-  final channels = cv.split(crop);
-  final alpha = _matOf(mask.pixels, box.width, box.height);
-  final rgba = cv.merge(
-      cv.VecMat.fromList([channels[0], channels[1], channels[2], alpha]));
-  final (ok, png) = cv.imencode('.png', rgba);
-  if (!ok) throw StateError('PNG encoding failed');
-  return png;
+  return withMats((mats) {
+    final crop =
+        mats.track(image.region(cv.Rect(box.x, box.y, box.width, box.height)));
+    final channels = mats.track(cv.split(crop));
+    final alpha = mats.track(matFromBytes(mask.pixels, box.width, box.height));
+    final rgba = mats.track(cv.merge(mats.track(cv.VecMat.fromList([
+      mats.track(channels[0]),
+      mats.track(channels[1]),
+      mats.track(channels[2]),
+      alpha,
+    ]))));
+    final (ok, png) = cv.imencode('.png', rgba);
+    if (!ok) throw StateError('PNG encoding failed');
+    return png;
+  });
 }
 
+/// The decoded drawing; the caller owns it.
 cv.Mat _decode(Uint8List bytes) {
   if (bytes.isEmpty) throw ArgumentError('Not a readable image');
   final mat = cv.imdecode(bytes, cv.IMREAD_COLOR);
-  if (mat.isEmpty) throw ArgumentError('Not a readable image');
+  if (mat.isEmpty) {
+    mat.dispose();
+    throw ArgumentError('Not a readable image');
+  }
   return mat;
 }
 
-/// A single-channel 8-bit Mat holding a copy of [pixels].
-cv.Mat _matOf(Uint8List pixels, int width, int height) {
-  final mat = cv.Mat.zeros(height, width, cv.MatType.CV_8UC1);
-  mat.data.setAll(0, pixels);
-  return mat;
-}
-
-// The pixel readers below copy into Dart memory: a view of a Mat's buffer would dangle once
-// the Mat is no longer referenced and its finalizer frees the buffer.
-
-Uint8List _bytes(cv.Mat mat) => Uint8List.fromList(mat.data);
-
-Int32List _int32s(cv.Mat mat) =>
-    Int32List.fromList(mat.dataPtr.cast<ffi.Int32>().asTypedList(mat.total));
-
-Float32List _floats(cv.Mat mat) =>
-    Float32List.fromList(mat.dataPtr.cast<ffi.Float>().asTypedList(mat.total));
-
-/// A single-channel 32-bit integer Mat holding a copy of [values].
-cv.Mat _int32Mat(Int32List values, int width, int height) {
-  final mat = cv.Mat.zeros(height, width, cv.MatType.CV_32SC1);
-  mat.dataPtr.cast<ffi.Int32>().asTypedList(mat.total).setAll(0, values);
-  return mat;
-}
-
+/// An elliptic structuring element; the caller owns it.
 cv.Mat _ellipse(int size) =>
     cv.getStructuringElement(cv.MORPH_ELLIPSE, (size, size));
 
@@ -173,79 +167,82 @@ typedef _Part = ({
 /// Segments [drawingJpeg] on the calling isolate (see [Segmenter.segment] and
 /// docs/modules/drawings.md for the pipeline).
 List<Candidate> segmentSync(Uint8List drawingJpeg) {
-  final image = _decode(drawingJpeg);
-  final fullWidth = image.cols, fullHeight = image.rows;
-  final scale = math.min(1.0, _workLongSide / math.max(fullWidth, fullHeight));
-  final small = scale < 1
-      ? cv.resize(
-          image, ((fullWidth * scale).round(), (fullHeight * scale).round()),
-          interpolation: cv.INTER_AREA)
-      : image;
-  final width = small.cols, height = small.rows;
-  final area = width * height;
-  final longSide = math.max(width, height);
+  final mats = MatScope();
+  try {
+    final image = mats.track(_decode(drawingJpeg));
+    final fullWidth = image.cols, fullHeight = image.rows;
+    final scale =
+        math.min(1.0, _workLongSide / math.max(fullWidth, fullHeight));
+    final small = scale < 1
+        ? mats.track(cv.resize(
+            image, ((fullWidth * scale).round(), (fullHeight * scale).round()),
+            interpolation: cv.INTER_AREA))
+        : image;
+    final width = small.cols, height = small.rows;
+    final area = width * height;
+    final longSide = math.max(width, height);
 
-  // 1. Ink map, 2. bridge gaps, 3. solid silhouettes.
-  final grayMat = cv.cvtColor(small, cv.COLOR_BGR2GRAY);
-  final gray = _bytes(grayMat);
-  final paperLevel = paperLevelOf(gray);
-  final lab = _bytes(cv.cvtColor(small, cv.COLOR_BGR2Lab));
-  final ink = inkMap(small, grayMat, paperLevel, area, longSide);
-  final closeSize = math.max(3, (longSide * _closeShare).round()) | 1;
-  final closed = cv.morphologyEx(ink, cv.MORPH_CLOSE, _ellipse(closeSize));
-  final silhouettes = _fillHoles(closed, area);
+    // 1. Ink map, 2. bridge gaps, 3. solid silhouettes.
+    final grayMat = mats.track(cv.cvtColor(small, cv.COLOR_BGR2GRAY));
+    final gray = bytesOf(grayMat);
+    final paperLevel = paperLevelOf(gray);
+    final lab = bytesOf(mats.track(cv.cvtColor(small, cv.COLOR_BGR2Lab)));
+    final ink = mats.track(inkMap(small, grayMat, paperLevel, area, longSide));
+    final closeSize = math.max(3, (longSide * _closeShare).round()) | 1;
+    final closed = mats.track(
+        cv.morphologyEx(ink, cv.MORPH_CLOSE, mats.track(_ellipse(closeSize))));
+    final silhouettes = mats.track(_fillHoles(closed, area));
 
-  // 4. Components.
-  final labelMat = cv.Mat.empty(), stats = cv.Mat.empty();
-  final count = cv.connectedComponentsWithStats(silhouettes, labelMat, stats,
-      cv.Mat.empty(), 8, cv.MatType.CV_32S, cv.CCL_DEFAULT);
-  final labels = _int32s(labelMat);
-  final regions = <_Region>[];
-  for (var i = 1; i < count; i++) {
-    final x = stats.at<int>(i, 0), y = stats.at<int>(i, 1);
-    final w = stats.at<int>(i, 2), h = stats.at<int>(i, 3);
-    final a = stats.at<int>(i, 4);
-    if (a < _minComponentShare * area) continue;
-    regions.add(_Region({i}, x, y, x + w, y + h, a));
+    // 4. Components.
+    final labelMat = mats.track(cv.Mat.empty()),
+        stats = mats.track(cv.Mat.empty());
+    final count = cv.connectedComponentsWithStats(silhouettes, labelMat, stats,
+        mats.track(cv.Mat.empty()), 8, cv.MatType.CV_32S, cv.CCL_DEFAULT);
+    final labels = int32sOf(labelMat);
+    final regions = <_Region>[];
+    for (var i = 1; i < count; i++) {
+      final x = stats.at<int>(i, 0), y = stats.at<int>(i, 1);
+      final w = stats.at<int>(i, 2), h = stats.at<int>(i, 3);
+      final a = stats.at<int>(i, 4);
+      if (a < _minComponentShare * area) continue;
+      regions.add(_Region({i}, x, y, x + w, y + h, a));
+    }
+    // Border junk first, so no small figure is merged into it and dropped with it.
+    // The closing erodes up to its radius along the image border, so "touching" allows for that.
+    final borderMargin = closeSize ~/ 2 + 1;
+    regions.removeWhere((r) =>
+        _bordersTouched(r, width, height, borderMargin) >= 3 &&
+        _isEdgeShaped(r, labels, width, height,
+            touches: _bordersTouched(r, width, height, 0) >= 3));
+    _mergeSmall(regions, labels, width, height, area, longSide);
+
+    // 5. Split touching figures.
+    final parts = <_Part>[];
+    for (final region in regions) {
+      parts.addAll(_split(region, labels, gray, lab, paperLevel, width, area));
+    }
+
+    // 6. Largest first, capped; scaled back to the drawing's pixels.
+    final candidates = [
+      for (final part in parts)
+        if (_toCandidate(part, scale, fullWidth, fullHeight) case final c?)
+          (candidate: c, area: c.mask.area),
+    ]..sort((a, b) => b.area.compareTo(a.area));
+    return [for (final c in candidates.take(maxCandidates)) c.candidate];
+  } finally {
+    mats.dispose();
   }
-  // Border junk first, so no small figure is merged into it and dropped with it.
-  // The closing erodes up to its radius along the image border, so "touching" allows for that.
-  final borderMargin = closeSize ~/ 2 + 1;
-  regions.removeWhere((r) =>
-      _bordersTouched(r, width, height, borderMargin) >= 3 &&
-      _isEdgeShaped(r, labels, width, height,
-          touches: _bordersTouched(r, width, height, 0) >= 3));
-  _mergeSmall(regions, labels, width, height, area, longSide);
-
-  // 5. Split touching figures.
-  final parts = <_Part>[];
-  for (final region in regions) {
-    parts.addAll(_split(region, labels, gray, lab, paperLevel, width, area));
-  }
-
-  // 6. Largest first, capped; scaled back to the drawing's pixels.
-  final candidates = [
-    for (final part in parts)
-      if (_toCandidate(part, scale, fullWidth, fullHeight) case final c?)
-        (candidate: c, area: c.mask.area),
-  ]..sort((a, b) => b.area.compareTo(a.area));
-  return [for (final c in candidates.take(maxCandidates)) c.candidate];
 }
 
 /// Strokes and paint: darker than the neighbourhood (adaptive threshold), coloured (saturation)
 /// or clearly darker than the paper, without specks. Shared with the measured metadata
-/// (`opencv_metadata.dart`, ADR-0014). Every intermediate Mat stays referenced until its pixels
-/// are copied and is disposed at the end.
+/// (`opencv_metadata.dart`, ADR-0014). Every intermediate Mat is disposed at the end; the
+/// caller owns the result.
 cv.Mat inkMap(
     cv.Mat small, cv.Mat gray, int paperLevel, int area, int longSide) {
   final block = math.max(3, (longSide * _adaptiveBlockShare).round()) | 1;
-  final temps = <cv.Mat>[];
-  cv.Mat keep(cv.Mat mat) {
-    temps.add(mat);
-    return mat;
-  }
-
-  cv.VecMat? channels;
+  final mats = MatScope();
+  final keep = mats.track<cv.Mat>;
   try {
     final strokes = keep(cv.adaptiveThreshold(
         gray,
@@ -255,7 +252,7 @@ cv.Mat inkMap(
         block,
         _adaptiveOffset));
     final hsv = keep(cv.cvtColor(small, cv.COLOR_BGR2HSV));
-    channels = cv.split(hsv);
+    final channels = mats.track(cv.split(hsv));
     final saturation = keep(channels[1]);
     final (_, coloured) =
         cv.threshold(saturation, _minSaturation, 255, cv.THRESH_BINARY);
@@ -273,49 +270,52 @@ cv.Mat inkMap(
     for (var i = 1; i < count; i++) {
       if (stats.at<int>(i, 4) >= _speckShare * area) keepLabel[i] = 255;
     }
-    final labels = _int32s(labelMat);
+    final labels = int32sOf(labelMat);
     final pixels = Uint8List(labels.length);
     for (var p = 0; p < pixels.length; p++) {
       pixels[p] = keepLabel[labels[p]];
     }
-    return _matOf(pixels, ink.cols, ink.rows);
+    return matFromBytes(pixels, ink.cols, ink.rows);
   } finally {
-    for (final mat in temps) {
-      mat.dispose();
-    }
-    channels?.dispose();
+    mats.dispose();
   }
 }
 
 /// Fills every hole of the silhouettes (an outlined figure with an unpainted inside becomes
 /// solid), except holes around an island of at least [_smallShare] of the area: an enclosure or
-/// frame drawn around other figures stays a ring.
+/// frame drawn around other figures stays a ring. The caller owns the result.
 cv.Mat _fillHoles(cv.Mat closed, int area) {
   final filled = closed.clone();
   final (contours, hierarchy) =
       cv.findContours(closed, cv.RETR_TREE, cv.CHAIN_APPROX_SIMPLE);
-  final parents = [for (final h in hierarchy) h.val4];
-  final children = <int, List<int>>{};
-  for (var i = 0; i < parents.length; i++) {
-    if (parents[i] >= 0) children.putIfAbsent(parents[i], () => []).add(i);
-  }
-  int depth(int i) {
-    var d = 0;
-    for (var p = parents[i]; p >= 0; p = parents[p]) {
-      d++;
+  try {
+    final parents = [for (final h in hierarchy) h.val4];
+    final children = <int, List<int>>{};
+    for (var i = 0; i < parents.length; i++) {
+      if (parents[i] >= 0) children.putIfAbsent(parents[i], () => []).add(i);
     }
-    return d;
-  }
+    int depth(int i) {
+      var d = 0;
+      for (var p = parents[i]; p >= 0; p = parents[p]) {
+        d++;
+      }
+      return d;
+    }
 
-  for (var i = 0; i < contours.length; i++) {
-    if (depth(i).isEven) continue; // An outer contour, not a hole.
-    final islands = children[i] ?? const [];
-    if (islands.any((c) => cv.contourArea(contours[c]) >= _smallShare * area)) {
-      continue;
+    for (var i = 0; i < contours.length; i++) {
+      if (depth(i).isEven) continue; // An outer contour, not a hole.
+      final islands = children[i] ?? const [];
+      if (islands
+          .any((c) => cv.contourArea(contours[c]) >= _smallShare * area)) {
+        continue;
+      }
+      cv.drawContours(filled, contours, i, cv.Scalar(255), thickness: -1);
     }
-    cv.drawContours(filled, contours, i, cv.Scalar(255), thickness: -1);
+    return filled;
+  } finally {
+    contours.dispose();
+    hierarchy.dispose();
   }
-  return filled;
 }
 
 /// Merges each region below [_smallShare] of the area into the larger region it is nearest to
@@ -336,8 +336,7 @@ void _mergeSmall(List<_Region> regions, Int32List labels, int width, int height,
     final x1 = math.min(width, region.x1 + reach),
         y1 = math.min(height, region.y1 + reach);
     final w = x1 - x0, h = y1 - y0;
-    final own = cv.Mat.zeros(h, w, cv.MatType.CV_8UC1);
-    final ownPixels = own.data;
+    final ownPixels = Uint8List(w * h);
     for (var y = 0; y < h; y++) {
       for (var x = 0; x < w; x++) {
         if (region.labels.contains(labels[(y0 + y) * width + x0 + x])) {
@@ -345,7 +344,9 @@ void _mergeSmall(List<_Region> regions, Int32List labels, int width, int height,
         }
       }
     }
-    final near = _bytes(cv.dilate(own, _ellipse(2 * reach + 1)));
+    final near = withMats((mats) => bytesOf(mats.track(cv.dilate(
+        mats.track(matFromBytes(ownPixels, w, h)),
+        mats.track(_ellipse(2 * reach + 1))))));
     final votes = <_Region, int>{};
     for (var y = 0; y < h; y++) {
       for (var x = 0; x < w; x++) {
@@ -414,197 +415,212 @@ List<_Part> _split(_Region region, Int32List labels, Uint8List gray,
   _Part whole() =>
       _trimmed(mask, w, h, region.x0 - pad, region.y0 - pad, split: false);
 
-  final maskMat = _matOf(mask, w, h);
-  final (contours, _) =
-      cv.findContours(maskMat, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
-  var hullArea = 0.0;
-  for (final contour in contours) {
-    hullArea += cv.contourArea(cv.VecPoint.fromMat(cv.convexHull(contour)));
-  }
-  if (hullArea <= 0 || region.area / hullArea >= _maxSolidityToSplit) {
-    return [whole()];
-  }
+  final mats = MatScope();
+  try {
+    final maskMat = mats.track(matFromBytes(mask, w, h));
+    final (contours, hierarchy) =
+        cv.findContours(maskMat, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+    mats
+      ..track(contours)
+      ..track(hierarchy);
+    var hullArea = 0.0;
+    for (final contour in contours) {
+      hullArea += cv.contourArea(
+          mats.track(cv.VecPoint.fromMat(mats.track(cv.convexHull(contour)))));
+    }
+    if (hullArea <= 0 || region.area / hullArea >= _maxSolidityToSplit) {
+      return [whole()];
+    }
 
-  final (distMat, _) = cv.distanceTransform(
-      maskMat, cv.DIST_L2, cv.DIST_MASK_5, cv.DIST_LABEL_CCOMP);
-  final dist = _floats(distMat);
-  final (_, maxDist, _, _) = cv.minMaxLoc(distMat);
-  final diagonal = math.sqrt(
-      region.width * region.width + region.height * region.height.toDouble());
-  final separation = _peakSeparationShare * diagonal;
-  final peaks =
-      distancePeaks(distMat, dist, w, h, maxDist * _peakShare, separation);
-  if (peaks.length < 2) return [whole()];
+    final (distMat, distLabels) = cv.distanceTransform(
+        maskMat, cv.DIST_L2, cv.DIST_MASK_5, cv.DIST_LABEL_CCOMP);
+    mats
+      ..track(distMat)
+      ..track(distLabels);
+    final dist = floatsOf(distMat);
+    final (_, maxDist, _, _) = cv.minMaxLoc(distMat);
+    final diagonal = math.sqrt(
+        region.width * region.width + region.height * region.height.toDouble());
+    final separation = _peakSeparationShare * diagonal;
+    final peaks =
+        distancePeaks(distMat, dist, w, h, maxDist * _peakShare, separation);
+    if (peaks.length < 2) return [whole()];
 
-  // Watershed on the inverted distance, seeded with a disc per peak; outside is background.
-  final seeds = Int32List(w * h);
-  for (var i = 0; i < peaks.length; i++) {
-    final (px, py, d) = peaks[i];
-    final radius = math.max(1.0, d * 0.3);
-    for (var y = (py - radius).floor(); y <= (py + radius).ceil(); y++) {
-      for (var x = (px - radius).floor(); x <= (px + radius).ceil(); x++) {
-        if (x < 0 || y < 0 || x >= w || y >= h) continue;
-        if ((x - px) * (x - px) + (y - py) * (y - py) > radius * radius) {
+    // Watershed on the inverted distance, seeded with a disc per peak; outside is background.
+    final seeds = Int32List(w * h);
+    for (var i = 0; i < peaks.length; i++) {
+      final (px, py, d) = peaks[i];
+      final radius = math.max(1.0, d * 0.3);
+      for (var y = (py - radius).floor(); y <= (py + radius).ceil(); y++) {
+        for (var x = (px - radius).floor(); x <= (px + radius).ceil(); x++) {
+          if (x < 0 || y < 0 || x >= w || y >= h) continue;
+          if ((x - px) * (x - px) + (y - py) * (y - py) > radius * radius) {
+            continue;
+          }
+          if (mask[y * w + x] != 0) seeds[y * w + x] = i + 2;
+        }
+      }
+    }
+    for (var p = 0; p < mask.length; p++) {
+      if (mask[p] == 0) seeds[p] = 1;
+    }
+    // Relief: outlines are ridges, the inverted distance breaks ties (outline_relief.dart).
+    final crop = Int16List(w * h);
+    for (var p = 0; p < crop.length; p++) {
+      final y = p ~/ w + region.y0 - pad, x = p % w + region.x0 - pad;
+      crop[p] = y < 0 || x < 0 || y >= gray.length ~/ width || x >= width
+          ? -1
+          : gray[y * width + x];
+    }
+    final outline = outlineMap(crop, paperLevel);
+    final relief = outlineRelief(outline, dist, maxDist, w, h);
+    final markers = mats.track(matFromInt32s(seeds, w, h));
+    cv.watershed(
+        mats.track(cv.cvtColor(
+            mats.track(matFromBytes(relief, w, h)), cv.COLOR_GRAY2BGR)),
+        markers);
+    final markerPixels = int32sOf(markers);
+
+    // Part per peak; silhouette pixels left without a peak (watershed lines, edge pixels the
+    // background reached) go to a neighbouring part.
+    final part = Int32List(w * h);
+    final queue = <int>[];
+    for (var p = 0; p < part.length; p++) {
+      if (mask[p] == 0) {
+        part[p] = -1;
+      } else if (markerPixels[p] >= 2) {
+        part[p] = markerPixels[p] - 2;
+        queue.add(p);
+      } else {
+        part[p] = -2;
+      }
+    }
+    for (var i = 0; i < queue.length; i++) {
+      final p = queue[i];
+      final x = p % w;
+      for (final q in [if (x > 0) p - 1, if (x + 1 < w) p + 1, p - w, p + w]) {
+        if (q < 0 || q >= part.length || part[q] != -2) continue;
+        part[q] = part[p];
+        queue.add(q);
+      }
+    }
+
+    _fillUnassigned(part, w, h);
+    _regroupRegions(part, outline, seeds, w, h, peaks.length);
+
+    // Merge parts: small ones into the neighbour they share most boundary with, then
+    // neighbours painted in the same colour (one figure's head and body, not two figures).
+    final group = List.generate(peaks.length, (i) => i);
+    int find(int i) => group[i] == i ? i : (group[i] = find(group[i]));
+    final minSize = math.max(_smallShare * area, _minPartShare * region.area);
+    while (true) {
+      final sizes = <int, int>{};
+      final colour = <int, List<double>>{};
+      for (var p = 0; p < part.length; p++) {
+        if (part[p] < 0) continue;
+        final g = find(part[p]);
+        sizes[g] = (sizes[g] ?? 0) + 1;
+        if (outline[p] != 0) continue;
+        final y = p ~/ w + region.y0 - pad, x = p % w + region.x0 - pad;
+        if (y < 0 || x < 0 || y * width + x >= lab.length ~/ 3 || x >= width) {
           continue;
         }
-        if (mask[y * w + x] != 0) seeds[y * w + x] = i + 2;
+        final sum = colour.putIfAbsent(g, () => [0, 0, 0, 0]);
+        final q = (y * width + x) * 3;
+        sum[0] += lab[q];
+        sum[1] += lab[q + 1];
+        sum[2] += lab[q + 2];
+        sum[3]++;
       }
-    }
-  }
-  for (var p = 0; p < mask.length; p++) {
-    if (mask[p] == 0) seeds[p] = 1;
-  }
-  // Relief: outlines are ridges, the inverted distance breaks ties (outline_relief.dart).
-  final crop = Int16List(w * h);
-  for (var p = 0; p < crop.length; p++) {
-    final y = p ~/ w + region.y0 - pad, x = p % w + region.x0 - pad;
-    crop[p] = y < 0 || x < 0 || y >= gray.length ~/ width || x >= width
-        ? -1
-        : gray[y * width + x];
-  }
-  final outline = outlineMap(crop, paperLevel);
-  final relief = outlineRelief(outline, dist, maxDist, w, h);
-  final markers = _int32Mat(seeds, w, h);
-  cv.watershed(cv.cvtColor(_matOf(relief, w, h), cv.COLOR_GRAY2BGR), markers);
-  final markerPixels = _int32s(markers);
-
-  // Part per peak; silhouette pixels left without a peak (watershed lines, edge pixels the
-  // background reached) go to a neighbouring part.
-  final part = Int32List(w * h);
-  final queue = <int>[];
-  for (var p = 0; p < part.length; p++) {
-    if (mask[p] == 0) {
-      part[p] = -1;
-    } else if (markerPixels[p] >= 2) {
-      part[p] = markerPixels[p] - 2;
-      queue.add(p);
-    } else {
-      part[p] = -2;
-    }
-  }
-  for (var i = 0; i < queue.length; i++) {
-    final p = queue[i];
-    final x = p % w;
-    for (final q in [if (x > 0) p - 1, if (x + 1 < w) p + 1, p - w, p + w]) {
-      if (q < 0 || q >= part.length || part[q] != -2) continue;
-      part[q] = part[p];
-      queue.add(q);
-    }
-  }
-
-  _fillUnassigned(part, w, h);
-  _regroupRegions(part, outline, seeds, w, h, peaks.length);
-
-  // Merge parts: small ones into the neighbour they share most boundary with, then
-  // neighbours painted in the same colour (one figure's head and body, not two figures).
-  final group = List.generate(peaks.length, (i) => i);
-  int find(int i) => group[i] == i ? i : (group[i] = find(group[i]));
-  final minSize = math.max(_smallShare * area, _minPartShare * region.area);
-  while (true) {
-    final sizes = <int, int>{};
-    final colour = <int, List<double>>{};
-    for (var p = 0; p < part.length; p++) {
-      if (part[p] < 0) continue;
-      final g = find(part[p]);
-      sizes[g] = (sizes[g] ?? 0) + 1;
-      if (outline[p] != 0) continue;
-      final y = p ~/ w + region.y0 - pad, x = p % w + region.x0 - pad;
-      if (y < 0 || x < 0 || y * width + x >= lab.length ~/ 3 || x >= width) {
-        continue;
-      }
-      final sum = colour.putIfAbsent(g, () => [0, 0, 0, 0]);
-      final q = (y * width + x) * 3;
-      sum[0] += lab[q];
-      sum[1] += lab[q + 1];
-      sum[2] += lab[q + 2];
-      sum[3]++;
-    }
-    if (sizes.length < 2) break;
-    final contact = <(int, int), int>{};
-    for (var p = 0; p < part.length; p++) {
-      if (part[p] < 0) continue;
-      final a = find(part[p]);
-      for (final q in [
-        if (p % w + 1 < w) p + 1,
-        if (p + w < part.length) p + w
-      ]) {
-        if (part[q] < 0) continue;
-        final b = find(part[q]);
-        if (a == b) continue;
-        final key = a < b ? (a, b) : (b, a);
-        contact[key] = (contact[key] ?? 0) + 1;
-      }
-    }
-    // Infinite unless both parts are painted: unpainted paper inside pencil outlines looks
-    // the same in every figure.
-    double colourDistance(int a, int b) {
-      final ca = colour[a], cb = colour[b];
-      if (ca == null || cb == null || ca[3] == 0 || cb[3] == 0) {
-        return double.infinity;
-      }
-      double chroma(List<double> c) => math.sqrt(
-          math.pow(c[1] / c[3] - 128, 2) + math.pow(c[2] / c[3] - 128, 2));
-      if (chroma(ca) < _minPaintChroma || chroma(cb) < _minPaintChroma) {
-        return double.infinity;
-      }
-      var sum = 0.0;
-      for (var k = 0; k < 3; k++) {
-        final d = ca[k] / ca[3] - cb[k] / cb[3];
-        sum += d * d;
-      }
-      return math.sqrt(sum);
-    }
-
-    int? smallest;
-    for (final g in sizes.keys) {
-      if (sizes[g]! >= minSize) continue;
-      if (smallest == null || sizes[g]! < sizes[smallest]!) smallest = g;
-    }
-    (int, int)? join;
-    if (smallest != null) {
-      for (final MapEntry(key: (a, b), value: n) in contact.entries) {
-        if (a != smallest && b != smallest) continue;
-        if (join == null || n > contact[join]!) join = (a, b);
-      }
-      if (join == null) {
-        // Cut off from every other part: drop its pixels.
-        for (var p = 0; p < part.length; p++) {
-          if (part[p] >= 0 && find(part[p]) == smallest) part[p] = -1;
-        }
-        continue;
-      }
-      if (join.$1 == smallest) join = (join.$2, join.$1);
-    } else {
-      var best = _sameColour;
-      for (final (a, b) in contact.keys) {
-        final d = colourDistance(a, b);
-        if (d < best) {
-          best = d;
-          join = (a, b);
+      if (sizes.length < 2) break;
+      final contact = <(int, int), int>{};
+      for (var p = 0; p < part.length; p++) {
+        if (part[p] < 0) continue;
+        final a = find(part[p]);
+        for (final q in [
+          if (p % w + 1 < w) p + 1,
+          if (p + w < part.length) p + w
+        ]) {
+          if (part[q] < 0) continue;
+          final b = find(part[q]);
+          if (a == b) continue;
+          final key = a < b ? (a, b) : (b, a);
+          contact[key] = (contact[key] ?? 0) + 1;
         }
       }
+      // Infinite unless both parts are painted: unpainted paper inside pencil outlines looks
+      // the same in every figure.
+      double colourDistance(int a, int b) {
+        final ca = colour[a], cb = colour[b];
+        if (ca == null || cb == null || ca[3] == 0 || cb[3] == 0) {
+          return double.infinity;
+        }
+        double chroma(List<double> c) => math.sqrt(
+            math.pow(c[1] / c[3] - 128, 2) + math.pow(c[2] / c[3] - 128, 2));
+        if (chroma(ca) < _minPaintChroma || chroma(cb) < _minPaintChroma) {
+          return double.infinity;
+        }
+        var sum = 0.0;
+        for (var k = 0; k < 3; k++) {
+          final d = ca[k] / ca[3] - cb[k] / cb[3];
+          sum += d * d;
+        }
+        return math.sqrt(sum);
+      }
+
+      int? smallest;
+      for (final g in sizes.keys) {
+        if (sizes[g]! >= minSize) continue;
+        if (smallest == null || sizes[g]! < sizes[smallest]!) smallest = g;
+      }
+      (int, int)? join;
+      if (smallest != null) {
+        for (final MapEntry(key: (a, b), value: n) in contact.entries) {
+          if (a != smallest && b != smallest) continue;
+          if (join == null || n > contact[join]!) join = (a, b);
+        }
+        if (join == null) {
+          // Cut off from every other part: drop its pixels.
+          for (var p = 0; p < part.length; p++) {
+            if (part[p] >= 0 && find(part[p]) == smallest) part[p] = -1;
+          }
+          continue;
+        }
+        if (join.$1 == smallest) join = (join.$2, join.$1);
+      } else {
+        var best = _sameColour;
+        for (final (a, b) in contact.keys) {
+          final d = colourDistance(a, b);
+          if (d < best) {
+            best = d;
+            join = (a, b);
+          }
+        }
+      }
+      if (join == null) break;
+      group[find(join.$2)] = find(join.$1);
     }
-    if (join == null) break;
-    group[find(join.$2)] = find(join.$1);
+    final groups = {
+      for (final p in part)
+        if (p >= 0) find(p)
+    };
+    if (groups.length < 2) return [whole()];
+    return [
+      for (final g in groups)
+        _trimmed(
+            Uint8List.fromList([
+              for (var p = 0; p < part.length; p++)
+                part[p] >= 0 && find(part[p]) == g ? 255 : 0
+            ]),
+            w,
+            h,
+            region.x0 - pad,
+            region.y0 - pad,
+            split: true),
+    ];
+  } finally {
+    mats.dispose();
   }
-  final groups = {
-    for (final p in part)
-      if (p >= 0) find(p)
-  };
-  if (groups.length < 2) return [whole()];
-  return [
-    for (final g in groups)
-      _trimmed(
-          Uint8List.fromList([
-            for (var p = 0; p < part.length; p++)
-              part[p] >= 0 && find(part[p]) == g ? 255 : 0
-          ]),
-          w,
-          h,
-          region.x0 - pad,
-          region.y0 - pad,
-          split: true),
-  ];
 }
 
 /// Corrects the watershed where its flood order decided: the silhouette falls into regions
@@ -617,11 +633,17 @@ void _regroupRegions(Int32List part, Uint8List outline, Int32List markers,
   for (var p = 0; p < part.length; p++) {
     if (part[p] >= 0 && outline[p] == 0) regionMask[p] = 255;
   }
-  final labelMat = cv.Mat.empty();
-  final count = cv.connectedComponents(
-      _matOf(regionMask, w, h), labelMat, 4, cv.MatType.CV_32S, cv.CCL_DEFAULT);
-  if (count < 3) return;
-  final region = _int32s(labelMat);
+  final (count, region) = withMats((mats) {
+    final labelMat = mats.track(cv.Mat.empty());
+    final count = cv.connectedComponents(
+        mats.track(matFromBytes(regionMask, w, h)),
+        labelMat,
+        4,
+        cv.MatType.CV_32S,
+        cv.CCL_DEFAULT);
+    return (count, count < 3 ? null : int32sOf(labelMat));
+  });
+  if (region == null) return;
   // Votes per region for its part (majority), and anchors (regions holding a peak's marker).
   final votes = List.generate(count, (_) => List.filled(partCount, 0));
   final anchored = List<int?>.filled(count, null);
@@ -773,11 +795,14 @@ Candidate? _toCandidate(
   if (scale == 1) {
     pixels = part.mask;
   } else {
-    final scaled = cv.resize(
-        _matOf(part.mask, part.width, part.height), (x1 - x0, y1 - y0),
-        interpolation: cv.INTER_LINEAR);
-    final (_, binary) = cv.threshold(scaled, 127, 255, cv.THRESH_BINARY);
-    pixels = Uint8List.fromList(binary.data);
+    pixels = withMats((mats) {
+      final scaled = mats.track(cv.resize(
+          mats.track(matFromBytes(part.mask, part.width, part.height)),
+          (x1 - x0, y1 - y0),
+          interpolation: cv.INTER_LINEAR));
+      final (_, binary) = cv.threshold(scaled, 127, 255, cv.THRESH_BINARY);
+      return bytesOf(mats.track(binary));
+    });
   }
   final mask = Mask(x1 - x0, y1 - y0, pixels);
   final bounds = mask.bounds;

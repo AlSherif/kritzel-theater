@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/drawings/data/opencv_memory.dart';
 import 'package:kritzel_theater/features/drawings/data/opencv_segmenter.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
@@ -147,7 +148,7 @@ void main() {
       final sprite = cv.imdecode(png, cv.IMREAD_UNCHANGED);
       expect((sprite.cols, sprite.rows, sprite.channels),
           (candidate.box.width, candidate.box.height, 4));
-      final alpha = cv.split(sprite)[3].data;
+      final alpha = bytesOf(cv.split(sprite)[3]);
       expect(alpha, candidate.mask.pixels);
       final drawing = cv.imdecode(sheet.jpeg, cv.IMREAD_COLOR);
       final cx = candidate.box.width ~/ 2, cy = candidate.box.height ~/ 2;
