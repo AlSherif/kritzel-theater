@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:ffi' as ffi;
 import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:opencv_dart/opencv_dart.dart' as cv;
+
+import 'opencv_memory.dart';
 
 /// Share of a filled hole's texture (its detail above a soft blur) that stays inside the hole;
 /// the rest gives way to a smooth colour from the surroundings, so copied line snippets fade
@@ -66,8 +67,7 @@ cv.Mat fadeFillTexture(cv.Mat filled, Uint8List holes) {
   cv.Mat? view, crop, cropFloat, blur, regionMat, distance, distLabels;
   try {
     // The smooth colour of the surroundings, on a small copy.
-    holeMat = cv.Mat.zeros(height, width, cv.MatType.CV_8UC1);
-    holeMat.data.setAll(0, holes);
+    holeMat = matFromBytes(holes, width, height);
     final sw = math.max(1, width * _baseSide ~/ long);
     final sh = math.max(1, height * _baseSide ~/ long);
     small = cv.resize(filled, (sw, sh), interpolation: cv.INTER_AREA);
@@ -84,7 +84,7 @@ cv.Mat fadeFillTexture(cv.Mat filled, Uint8List holes) {
     full = cv.resize(soft, (width, height), interpolation: cv.INTER_CUBIC);
     view = full.region(region);
     crop = view.clone();
-    base = Uint8List.fromList(crop.data);
+    base = bytesOf(crop);
     view.dispose();
     view = null;
     crop.dispose();
@@ -95,21 +95,18 @@ cv.Mat fadeFillTexture(cv.Mat filled, Uint8List holes) {
     crop = view.clone();
     cropFloat = crop.convertTo(cv.MatType.CV_32FC3);
     blur = cv.gaussianBlur(cropFloat, (0, 0), sigma);
-    blurred = Float32List.fromList(
-        blur.dataPtr.cast<ffi.Float>().asTypedList(3 * rw * rh));
+    blurred = floatsOf(blur);
 
     // Distance of each hole pixel to the nearest pixel outside the holes. The region reaches
     // past the holes by the margin, so its border lies outside them except where the region
     // meets the drawing's border; there, as on the whole drawing, the distance is measured to
     // the nearest non-hole pixel inside the drawing.
-    regionMat = cv.Mat.zeros(rh, rw, cv.MatType.CV_8UC1);
-    regionMat.data.setAll(0, regionHoles);
+    regionMat = matFromBytes(regionHoles, rw, rh);
     final (d, l) = cv.distanceTransform(
         regionMat, cv.DIST_L2, cv.DIST_MASK_5, cv.DIST_LABEL_CCOMP);
     distance = d;
     distLabels = l;
-    distances =
-        Float32List.fromList(d.dataPtr.cast<ffi.Float>().asTypedList(rw * rh));
+    distances = floatsOf(d);
   } finally {
     holeMat?.dispose();
     small?.dispose();
@@ -128,26 +125,20 @@ cv.Mat fadeFillTexture(cv.Mat filled, Uint8List holes) {
     distLabels?.dispose();
   }
 
-  final result = filled.clone();
-  try {
-    final pixels = result.data;
-    for (var y = 0; y < rh; y++) {
-      for (var x = 0; x < rw; x++) {
-        final local = y * rw + x;
-        if (regionHoles[local] == 0) continue;
-        final rim = math.min(1.0, distances[local] / ramp);
-        final at = 3 * ((ry + y) * width + rx + x);
-        for (var c = 0; c < 3; c++) {
-          final f = pixels[at + c].toDouble();
-          final inner = base[3 * local + c] +
-              keptFillTexture * (f - blurred[3 * local + c]);
-          pixels[at + c] = (rim * inner + (1 - rim) * f).round().clamp(0, 255);
-        }
+  final pixels = bytesOf(filled);
+  for (var y = 0; y < rh; y++) {
+    for (var x = 0; x < rw; x++) {
+      final local = y * rw + x;
+      if (regionHoles[local] == 0) continue;
+      final rim = math.min(1.0, distances[local] / ramp);
+      final at = 3 * ((ry + y) * width + rx + x);
+      for (var c = 0; c < 3; c++) {
+        final f = pixels[at + c].toDouble();
+        final inner = base[3 * local + c] +
+            keptFillTexture * (f - blurred[3 * local + c]);
+        pixels[at + c] = (rim * inner + (1 - rim) * f).round().clamp(0, 255);
       }
     }
-    return result;
-  } catch (_) {
-    result.dispose();
-    rethrow;
   }
+  return matFromBytes(pixels, width, height, filled.type);
 }

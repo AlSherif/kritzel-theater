@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
-import 'package:kritzel_theater/features/drawings/data/opencv_backdrop_renderer.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_backdrop_renderer.dart';
 import 'package:kritzel_theater/features/drawings/domain/flat_images.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;

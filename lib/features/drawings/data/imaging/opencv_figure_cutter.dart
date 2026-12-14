@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:ffi' as ffi;
 import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../domain/colours.dart';
-import '../domain/figure.dart';
-import '../domain/mask.dart';
-import '../domain/mask_ops.dart';
-import '../domain/metadata.dart';
-import '../domain/review.dart';
-import '../domain/review_ports.dart';
+import '../../domain/colours.dart';
+import '../../domain/figure.dart';
+import '../../domain/mask.dart';
+import '../../domain/mask_ops.dart';
+import '../../domain/metadata.dart';
+import '../../domain/review.dart';
+import '../../domain/review_ports.dart';
+import 'opencv_memory.dart';
 import 'opencv_metadata.dart';
 import 'outline_relief.dart';
 
@@ -60,32 +60,36 @@ final class OpenCvFigureCutter implements FigureCutter {
   Future<Mask> readMask(Uint8List png) => Isolate.run(() => readMaskSync(png));
 }
 
+/// The decoded image; the caller owns it.
 cv.Mat _decode(Uint8List bytes, [int flags = cv.IMREAD_COLOR]) {
   if (bytes.isEmpty) throw ArgumentError('Not a readable image');
   final mat = cv.imdecode(bytes, flags);
-  if (mat.isEmpty) throw ArgumentError('Not a readable image');
-  return mat;
-}
-
-cv.Mat _maskMat(Uint8List pixels, int width, int height) {
-  final mat = cv.Mat.zeros(height, width, cv.MatType.CV_8UC1);
-  mat.data.setAll(0, pixels);
+  if (mat.isEmpty) {
+    mat.dispose();
+    throw ArgumentError('Not a readable image');
+  }
   return mat;
 }
 
 /// [OpenCvFigureCutter.prepare] on the calling isolate: the drawing scaled down (area
 /// interpolation) to a long side of at most [maxLongSide], as PNG.
 ReviewImage prepareSync(Uint8List drawing, {int maxLongSide = reviewLongSide}) {
-  final image = _decode(drawing);
-  final scale = math.min(1.0, maxLongSide / math.max(image.cols, image.rows));
-  final width = math.max(1, (image.cols * scale).round());
-  final height = math.max(1, (image.rows * scale).round());
-  final small = scale < 1
-      ? cv.resize(image, (width, height), interpolation: cv.INTER_AREA)
-      : image;
-  final (ok, png) = cv.imencode('.png', small);
-  if (!ok) throw StateError('PNG encoding failed');
-  return ReviewImage(width: width, height: height, bytes: png);
+  final mats = MatScope();
+  try {
+    final image = mats.track(_decode(drawing));
+    final scale = math.min(1.0, maxLongSide / math.max(image.cols, image.rows));
+    final width = math.max(1, (image.cols * scale).round());
+    final height = math.max(1, (image.rows * scale).round());
+    final small = scale < 1
+        ? mats.track(
+            cv.resize(image, (width, height), interpolation: cv.INTER_AREA))
+        : image;
+    final (ok, png) = cv.imencode('.png', small);
+    if (!ok) throw StateError('PNG encoding failed');
+    return ReviewImage(width: width, height: height, bytes: png);
+  } finally {
+    mats.dispose();
+  }
 }
 
 /// Seed taps: radius of the marker disc at each seed, as a share of the working image's long
@@ -181,135 +185,142 @@ bool _markRest(Int32List markers, Uint8List mask, Uint8List relief, int w,
 /// the figure) and the outside of the figure; relief: the segmenter's outline relief. Pixels
 /// the watershed leaves on its lines go to the nearest part.
 List<Mask> separateSync(ReviewImage image, Mask figure, List<MaskPoint> seeds) {
-  final picture = _decode(image.bytes);
-  if (picture.cols != figure.width || picture.rows != figure.height) {
-    throw ArgumentError('The mask (${figure.width} × ${figure.height}) must '
-        'have the image\'s size (${picture.cols} × ${picture.rows})');
-  }
-  final bounds = figure.bounds;
-  if (bounds == null || seeds.isEmpty) return [figure];
-  const pad = 2;
-  final x0 = math.max(0, bounds.x - pad), y0 = math.max(0, bounds.y - pad);
-  final x1 = math.min(figure.width, bounds.x + bounds.width + pad);
-  final y1 = math.min(figure.height, bounds.y + bounds.height + pad);
-  final w = x1 - x0, h = y1 - y0;
-
-  final grayAll =
-      Uint8List.fromList(cv.cvtColor(picture, cv.COLOR_BGR2GRAY).data);
-  final paperLevel = paperLevelOf(grayAll);
-  final mask = Uint8List(w * h);
-  final gray = Int16List(w * h);
-  for (var y = 0; y < h; y++) {
-    for (var x = 0; x < w; x++) {
-      final q = (y0 + y) * figure.width + x0 + x;
-      mask[y * w + x] = figure.pixels[q];
-      gray[y * w + x] = grayAll[q];
+  final mats = MatScope();
+  try {
+    final picture = mats.track(_decode(image.bytes));
+    if (picture.cols != figure.width || picture.rows != figure.height) {
+      throw ArgumentError('The mask (${figure.width} × ${figure.height}) must '
+          'have the image\'s size (${picture.cols} × ${picture.rows})');
     }
-  }
-  final maskMat = _maskMat(mask, w, h);
-  final (distMat, _) = cv.distanceTransform(
-      maskMat, cv.DIST_L2, cv.DIST_MASK_5, cv.DIST_LABEL_CCOMP);
-  final dist = Float32List.fromList(
-      distMat.dataPtr.cast<ffi.Float>().asTypedList(distMat.total));
-  final (_, maxDist, _, _) = cv.minMaxLoc(distMat);
-  final outline = outlineMap(gray, paperLevel);
-  final relief = outlineRelief(outline, dist, maxDist, w, h);
+    final bounds = figure.bounds;
+    if (bounds == null || seeds.isEmpty) return [figure];
+    const pad = 2;
+    final x0 = math.max(0, bounds.x - pad), y0 = math.max(0, bounds.y - pad);
+    final x1 = math.min(figure.width, bounds.x + bounds.width + pad);
+    final y1 = math.min(figure.height, bounds.y + bounds.height + pad);
+    final w = x1 - x0, h = y1 - y0;
 
-  // Markers: 1 outside the figure, 2 + i around seed i (only on the figure's pixels).
-  final markers = Int32List(w * h);
-  for (var p = 0; p < mask.length; p++) {
-    if (mask[p] == 0) markers[p] = 1;
-  }
-  final radius =
-      math.max(2.0, _seedRadiusShare * math.max(figure.width, figure.height));
-  // Each seed's own pixel first, then its disc where no other seed has claimed a pixel, so
-  // seeds tapped close together keep a marker each.
-  for (var i = 0; i < seeds.length; i++) {
-    final x = (seeds[i].x - x0).floor(), y = (seeds[i].y - y0).floor();
-    if (x < 0 || y < 0 || x >= w || y >= h || mask[y * w + x] == 0) continue;
-    if (markers[y * w + x] < 2) markers[y * w + x] = i + 2;
-  }
-  for (var i = 0; i < seeds.length; i++) {
-    final sx = seeds[i].x - x0, sy = seeds[i].y - y0;
-    for (var y = (sy - radius).floor(); y <= (sy + radius).ceil(); y++) {
-      for (var x = (sx - radius).floor(); x <= (sx + radius).ceil(); x++) {
-        if (x < 0 || y < 0 || x >= w || y >= h) continue;
-        if ((x - sx) * (x - sx) + (y - sy) * (y - sy) > radius * radius) {
-          continue;
-        }
-        if (mask[y * w + x] == 0 || markers[y * w + x] >= 2) continue;
-        markers[y * w + x] = i + 2;
+    final grayAll =
+        bytesOf(mats.track(cv.cvtColor(picture, cv.COLOR_BGR2GRAY)));
+    final paperLevel = paperLevelOf(grayAll);
+    final mask = Uint8List(w * h);
+    final gray = Int16List(w * h);
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        final q = (y0 + y) * figure.width + x0 + x;
+        mask[y * w + x] = figure.pixels[q];
+        gray[y * w + x] = grayAll[q];
       }
     }
-  }
-  final placed = {
-    for (final m in markers)
-      if (m >= 2) m
-  };
-  if (placed.isEmpty) return [figure];
-  // One seed alone: the rest of the figure is seeded automatically at its distance peaks far
-  // from the tap (where the automatic split would put its markers), so the tapped part comes
-  // off the scribble or neighbour it is stuck to.
-  final rest = seeds.length + 2;
-  if (placed.length == 1) {
-    final tap = seeds[placed.single - 2];
-    if (!_markRest(markers, mask, relief, w, h, (tap.x - x0).floor(),
-        (tap.y - y0).floor(), rest)) {
-      return [figure];
-    }
-  }
-  final markerMat = cv.Mat.zeros(h, w, cv.MatType.CV_32SC1);
-  markerMat.dataPtr.cast<ffi.Int32>().asTypedList(w * h).setAll(0, markers);
-  cv.watershed(
-      cv.cvtColor(_maskMat(relief, w, h), cv.COLOR_GRAY2BGR), markerMat);
-  final flooded = Int32List.fromList(
-      markerMat.dataPtr.cast<ffi.Int32>().asTypedList(w * h));
+    final maskMat = mats.track(matFromBytes(mask, w, h));
+    final (distMat, distLabels) = cv.distanceTransform(
+        maskMat, cv.DIST_L2, cv.DIST_MASK_5, cv.DIST_LABEL_CCOMP);
+    mats
+      ..track(distMat)
+      ..track(distLabels);
+    final dist = floatsOf(distMat);
+    final (_, maxDist, _, _) = cv.minMaxLoc(distMat);
+    final outline = outlineMap(gray, paperLevel);
+    final relief = outlineRelief(outline, dist, maxDist, w, h);
 
-  // Part per seed. Outlines are ridges the first flood to reach runs along, so outline pixels,
-  // like those left on watershed lines (or reached by the outside), go to the nearest part's
-  // inside: every pixel of the figure ends in exactly one part.
-  final part = Int32List(w * h)..fillRange(0, w * h, -1);
-  final queue = <int>[];
-  for (var p = 0; p < part.length; p++) {
-    if (mask[p] != 0 && outline[p] == 0 && flooded[p] >= 2) {
-      part[p] = flooded[p] - 2;
-      queue.add(p);
+    // Markers: 1 outside the figure, 2 + i around seed i (only on the figure's pixels).
+    final markers = Int32List(w * h);
+    for (var p = 0; p < mask.length; p++) {
+      if (mask[p] == 0) markers[p] = 1;
     }
-  }
-  // A seed whose whole region is stroke (a stick figure) starts from its outline pixels.
-  final started = {for (final p in queue) part[p]};
-  for (var p = 0; p < part.length; p++) {
-    final label = flooded[p] - 2;
-    if (mask[p] != 0 && label >= 0 && !started.contains(label)) {
-      part[p] = label;
-      queue.add(p);
+    final radius =
+        math.max(2.0, _seedRadiusShare * math.max(figure.width, figure.height));
+    // Each seed's own pixel first, then its disc where no other seed has claimed a pixel, so
+    // seeds tapped close together keep a marker each.
+    for (var i = 0; i < seeds.length; i++) {
+      final x = (seeds[i].x - x0).floor(), y = (seeds[i].y - y0).floor();
+      if (x < 0 || y < 0 || x >= w || y >= h || mask[y * w + x] == 0) continue;
+      if (markers[y * w + x] < 2) markers[y * w + x] = i + 2;
     }
-  }
-  for (var i = 0; i < queue.length; i++) {
-    final p = queue[i];
-    final x = p % w;
-    for (final q in [if (x > 0) p - 1, if (x + 1 < w) p + 1, p - w, p + w]) {
-      if (q < 0 || q >= part.length || part[q] >= 0) continue;
-      part[q] = part[p];
-      queue.add(q);
+    for (var i = 0; i < seeds.length; i++) {
+      final sx = seeds[i].x - x0, sy = seeds[i].y - y0;
+      for (var y = (sy - radius).floor(); y <= (sy + radius).ceil(); y++) {
+        for (var x = (sx - radius).floor(); x <= (sx + radius).ceil(); x++) {
+          if (x < 0 || y < 0 || x >= w || y >= h) continue;
+          if ((x - sx) * (x - sx) + (y - sy) * (y - sy) > radius * radius) {
+            continue;
+          }
+          if (mask[y * w + x] == 0 || markers[y * w + x] >= 2) continue;
+          markers[y * w + x] = i + 2;
+        }
+      }
     }
-  }
-  final parts = [
-    for (var i = 0; i <= seeds.length; i++)
-      Mask.empty(figure.width, figure.height)
-  ];
-  for (var y = 0; y < h; y++) {
-    for (var x = 0; x < w; x++) {
-      final p = y * w + x;
-      if (mask[p] == 0 || part[p] < 0) continue;
-      parts[part[p]].pixels[(y0 + y) * figure.width + x0 + x] = 255;
+    final placed = {
+      for (final m in markers)
+        if (m >= 2) m
+    };
+    if (placed.isEmpty) return [figure];
+    // One seed alone: the rest of the figure is seeded automatically at its distance peaks far
+    // from the tap (where the automatic split would put its markers), so the tapped part comes
+    // off the scribble or neighbour it is stuck to.
+    final rest = seeds.length + 2;
+    if (placed.length == 1) {
+      final tap = seeds[placed.single - 2];
+      if (!_markRest(markers, mask, relief, w, h, (tap.x - x0).floor(),
+          (tap.y - y0).floor(), rest)) {
+        return [figure];
+      }
     }
+    final markerMat = mats.track(matFromInt32s(markers, w, h));
+    cv.watershed(
+        mats.track(cv.cvtColor(
+            mats.track(matFromBytes(relief, w, h)), cv.COLOR_GRAY2BGR)),
+        markerMat);
+    final flooded = int32sOf(markerMat);
+
+    // Part per seed. Outlines are ridges the first flood to reach runs along, so outline pixels,
+    // like those left on watershed lines (or reached by the outside), go to the nearest part's
+    // inside: every pixel of the figure ends in exactly one part.
+    final part = Int32List(w * h)..fillRange(0, w * h, -1);
+    final queue = <int>[];
+    for (var p = 0; p < part.length; p++) {
+      if (mask[p] != 0 && outline[p] == 0 && flooded[p] >= 2) {
+        part[p] = flooded[p] - 2;
+        queue.add(p);
+      }
+    }
+    // A seed whose whole region is stroke (a stick figure) starts from its outline pixels.
+    final started = {for (final p in queue) part[p]};
+    for (var p = 0; p < part.length; p++) {
+      final label = flooded[p] - 2;
+      if (mask[p] != 0 && label >= 0 && !started.contains(label)) {
+        part[p] = label;
+        queue.add(p);
+      }
+    }
+    for (var i = 0; i < queue.length; i++) {
+      final p = queue[i];
+      final x = p % w;
+      for (final q in [if (x > 0) p - 1, if (x + 1 < w) p + 1, p - w, p + w]) {
+        if (q < 0 || q >= part.length || part[q] >= 0) continue;
+        part[q] = part[p];
+        queue.add(q);
+      }
+    }
+    final parts = [
+      for (var i = 0; i <= seeds.length; i++)
+        Mask.empty(figure.width, figure.height)
+    ];
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        final p = y * w + x;
+        if (mask[p] == 0 || part[p] < 0) continue;
+        parts[part[p]].pixels[(y0 + y) * figure.width + x0 + x] = 255;
+      }
+    }
+    final nonEmpty = [
+      for (final m in parts)
+        if (!m.isEmpty) m
+    ]..sort((a, b) => b.area.compareTo(a.area));
+    return nonEmpty;
+  } finally {
+    mats.dispose();
   }
-  final nonEmpty = [
-    for (final m in parts)
-      if (!m.isEmpty) m
-  ]..sort((a, b) => b.area.compareTo(a.area));
-  return nonEmpty;
 }
 
 /// [OpenCvFigureCutter.refineEdge] on the calling isolate. GrabCut runs on the mask's box plus
@@ -317,75 +328,78 @@ List<Mask> separateSync(ReviewImage image, Mask figure, List<MaskPoint> seeds) {
 /// = sure background, the band between = probable foreground (inside the mask) or probable
 /// background (outside).
 Mask refineEdgeSync(ReviewImage image, Mask mask) {
-  final picture = _decode(image.bytes);
-  if (picture.cols != mask.width || picture.rows != mask.height) {
-    throw ArgumentError('The mask (${mask.width} × ${mask.height}) must have '
-        'the image\'s size (${picture.cols} × ${picture.rows})');
-  }
-  final bounds = mask.bounds;
-  if (bounds == null) return mask;
-  final band = math.max(
-      _minBand, (math.max(mask.width, mask.height) * _bandShare).round());
-  final margin = band * 3;
-  final x0 = math.max(0, bounds.x - margin);
-  final y0 = math.max(0, bounds.y - margin);
-  final x1 = math.min(mask.width, bounds.x + bounds.width + margin);
-  final y1 = math.min(mask.height, bounds.y + bounds.height + margin);
-  final w = x1 - x0, h = y1 - y0;
-
-  final region = Uint8List(w * h);
-  for (var y = 0; y < h; y++) {
-    region.setRange(
-        y * w, (y + 1) * w, mask.pixels, (y0 + y) * mask.width + x0);
-  }
-  final regionMat = _maskMat(region, w, h);
-  final kernel =
-      cv.getStructuringElement(cv.MORPH_ELLIPSE, (2 * band + 1, 2 * band + 1));
-  // Copies: a view of a Mat's buffer dangles once the Mat is collected.
-  final erodedMat = cv.erode(regionMat, kernel);
-  final eroded = Uint8List.fromList(erodedMat.data);
-  final dilatedMat = cv.dilate(regionMat, kernel);
-  final dilated = Uint8List.fromList(dilatedMat.data);
-  final seeds = Uint8List(w * h);
-  var background = 0;
-  for (var i = 0; i < seeds.length; i++) {
-    if (eroded[i] != 0) {
-      seeds[i] = cv.GC_FGD;
-    } else if (dilated[i] == 0) {
-      seeds[i] = cv.GC_BGD;
-      background++;
-    } else {
-      seeds[i] = region[i] != 0 ? cv.GC_PR_FGD : cv.GC_PR_BGD;
-    }
-  }
-  // GrabCut needs background samples; a mask covering the whole image has none.
-  if (background == 0) return mask;
-  final crop = picture.region(cv.Rect(x0, y0, w, h)).clone();
-  final gcMask = _maskMat(seeds, w, h);
+  final mats = MatScope();
   try {
-    cv.grabCut(crop, gcMask, cv.Rect(0, 0, w, h), cv.Mat.empty(),
-        cv.Mat.empty(), _grabCutIterations,
-        mode: cv.GC_INIT_WITH_MASK);
-  } on cv.CvException {
-    return mask;
-  }
-  final labels = Uint8List.fromList(gcMask.data);
-  final foreground = Uint8List(w * h);
-  for (var i = 0; i < foreground.length; i++) {
-    final label = labels[i];
-    if (label == cv.GC_FGD || label == cv.GC_PR_FGD) foreground[i] = 1;
-  }
-  _peelPaper(crop, foreground, eroded, seeds, w, h);
-  _dropLooseBits(foreground, eroded, w, h);
-  final result = Mask.empty(mask.width, mask.height);
-  for (var y = 0; y < h; y++) {
-    for (var x = 0; x < w; x++) {
-      if (foreground[y * w + x] != 0) {
-        result.pixels[(y0 + y) * mask.width + x0 + x] = 255;
+    final picture = mats.track(_decode(image.bytes));
+    if (picture.cols != mask.width || picture.rows != mask.height) {
+      throw ArgumentError('The mask (${mask.width} × ${mask.height}) must have '
+          'the image\'s size (${picture.cols} × ${picture.rows})');
+    }
+    final bounds = mask.bounds;
+    if (bounds == null) return mask;
+    final band = math.max(
+        _minBand, (math.max(mask.width, mask.height) * _bandShare).round());
+    final margin = band * 3;
+    final x0 = math.max(0, bounds.x - margin);
+    final y0 = math.max(0, bounds.y - margin);
+    final x1 = math.min(mask.width, bounds.x + bounds.width + margin);
+    final y1 = math.min(mask.height, bounds.y + bounds.height + margin);
+    final w = x1 - x0, h = y1 - y0;
+
+    final region = Uint8List(w * h);
+    for (var y = 0; y < h; y++) {
+      region.setRange(
+          y * w, (y + 1) * w, mask.pixels, (y0 + y) * mask.width + x0);
+    }
+    final regionMat = mats.track(matFromBytes(region, w, h));
+    final kernel = mats.track(cv
+        .getStructuringElement(cv.MORPH_ELLIPSE, (2 * band + 1, 2 * band + 1)));
+    final eroded = bytesOf(mats.track(cv.erode(regionMat, kernel)));
+    final dilated = bytesOf(mats.track(cv.dilate(regionMat, kernel)));
+    final seeds = Uint8List(w * h);
+    var background = 0;
+    for (var i = 0; i < seeds.length; i++) {
+      if (eroded[i] != 0) {
+        seeds[i] = cv.GC_FGD;
+      } else if (dilated[i] == 0) {
+        seeds[i] = cv.GC_BGD;
+        background++;
+      } else {
+        seeds[i] = region[i] != 0 ? cv.GC_PR_FGD : cv.GC_PR_BGD;
       }
     }
+    // GrabCut needs background samples; a mask covering the whole image has none.
+    if (background == 0) return mask;
+    final crop =
+        mats.track(mats.track(picture.region(cv.Rect(x0, y0, w, h))).clone());
+    final gcMask = mats.track(matFromBytes(seeds, w, h));
+    try {
+      cv.grabCut(crop, gcMask, cv.Rect(0, 0, w, h), mats.track(cv.Mat.empty()),
+          mats.track(cv.Mat.empty()), _grabCutIterations,
+          mode: cv.GC_INIT_WITH_MASK);
+    } on cv.CvException {
+      return mask;
+    }
+    final labels = bytesOf(gcMask);
+    final foreground = Uint8List(w * h);
+    for (var i = 0; i < foreground.length; i++) {
+      final label = labels[i];
+      if (label == cv.GC_FGD || label == cv.GC_PR_FGD) foreground[i] = 1;
+    }
+    _peelPaper(crop, foreground, eroded, seeds, w, h);
+    _dropLooseBits(foreground, eroded, w, h);
+    final result = Mask.empty(mask.width, mask.height);
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        if (foreground[y * w + x] != 0) {
+          result.pixels[(y0 + y) * mask.width + x0 + x] = 255;
+        }
+      }
+    }
+    return result.isEmpty ? mask : result;
+  } finally {
+    mats.dispose();
   }
-  return result.isEmpty ? mask : result;
 }
 
 /// Paper-coloured pixels (Lab distance to the paper below this) at the edge of a figure are
@@ -400,7 +414,13 @@ const _paperDistance = 20.0;
 /// the median of the sure background ([seeds] == `GC_BGD`).
 void _peelPaper(cv.Mat crop, Uint8List foreground, Uint8List eroded,
     Uint8List seeds, int w, int h) {
-  final lab = Uint8List.fromList(cv.cvtColor(crop, cv.COLOR_BGR2Lab).data);
+  final labMat = cv.cvtColor(crop, cv.COLOR_BGR2Lab);
+  final Uint8List lab;
+  try {
+    lab = bytesOf(labMat);
+  } finally {
+    labMat.dispose();
+  }
   final histograms = List.generate(3, (_) => List.filled(256, 0));
   var count = 0;
   for (var i = 0; i < seeds.length; i++) {
@@ -468,15 +488,21 @@ const _speckShare = 0.005;
 /// removed if there is no sure foreground (a thin figure).
 void _dropLooseBits(Uint8List foreground, Uint8List eroded, int w, int h) {
   if (!eroded.any((v) => v != 0)) return;
-  final labelMat = cv.Mat.empty(),
-      stats = cv.Mat.empty(),
-      centroids = cv.Mat.empty();
-  final binary = _maskMat(
-      Uint8List.fromList([for (final v in foreground) v != 0 ? 255 : 0]), w, h);
-  final count = cv.connectedComponentsWithStats(
-      binary, labelMat, stats, centroids, 8, cv.MatType.CV_32S, cv.CCL_DEFAULT);
-  final labels = Int32List.fromList(
-      labelMat.dataPtr.cast<ffi.Int32>().asTypedList(labelMat.total));
+  final int count;
+  final Int32List labels;
+  final mats = MatScope();
+  try {
+    final labelMat = mats.track(cv.Mat.empty()),
+        stats = mats.track(cv.Mat.empty()),
+        centroids = mats.track(cv.Mat.empty());
+    final binary = mats.track(
+        matFromBytes([for (final v in foreground) v != 0 ? 255 : 0], w, h));
+    count = cv.connectedComponentsWithStats(binary, labelMat, stats, centroids,
+        8, cv.MatType.CV_32S, cv.CCL_DEFAULT);
+    labels = int32sOf(labelMat);
+  } finally {
+    mats.dispose();
+  }
   final areas = List.filled(count, 0);
   var total = 0;
   for (final label in labels) {
@@ -581,51 +607,54 @@ FigureCut _cut(cv.Mat image, PixelBox box, Mask mask, Lab? paper) {
   final w = x1 - x0, h = y1 - y0;
   // Pixel centres map onto pixel centres: drawing pixel x0 + x sits at working position
   // (x0 + x + 0.5) / sx - 0.5, i.e. crop pixel x / sx + (x0 + 0.5) / sx - 0.5 - cx0.
-  final transform = cv.Mat.fromList(2, 3, cv.MatType.CV_64FC1, <double>[
-    sx, 0.0, sx * (cx0 + 0.5) - (x0 + 0.5), //
-    0.0, sy, sy * (cy0 + 0.5) - (y0 + 0.5),
-  ]);
-  final cropMat = _maskMat(crop, cw, ch);
-  var scaled = cv.warpAffine(cropMat, transform, (w, h),
-      flags: cv.INTER_LINEAR, borderMode: cv.BORDER_REPLICATE);
-  final scale = math.max(sx, sy);
-  if (scale > 1) {
-    scaled = cv.gaussianBlur(scaled, (0, 0), _contourSigma * scale,
-        borderType: cv.BORDER_REPLICATE);
-  }
-  final pixels = Uint8List.fromList(scaled.data);
-  for (var i = 0; i < pixels.length; i++) {
-    pixels[i] = pixels[i] >= 128 ? 255 : 0;
-  }
-  // The thin parts: what an opening with a 3 × 3 square takes away.
-  final opened = Uint8List.fromList(cv
-      .morphologyEx(cropMat, cv.MORPH_OPEN,
-          cv.getStructuringElement(cv.MORPH_RECT, (3, 3)))
-      .data);
-  final thin = Uint8List(crop.length);
-  var anyThin = false;
-  for (var i = 0; i < crop.length; i++) {
-    if (crop[i] != 0 && opened[i] == 0) {
-      thin[i] = 255;
-      anyThin = true;
+  final mats = MatScope();
+  try {
+    final transform =
+        mats.track(cv.Mat.fromList(2, 3, cv.MatType.CV_64FC1, <double>[
+      sx, 0.0, sx * (cx0 + 0.5) - (x0 + 0.5), //
+      0.0, sy, sy * (cy0 + 0.5) - (y0 + 0.5),
+    ]));
+    final cropMat = mats.track(matFromBytes(crop, cw, ch));
+    var scaled = mats.track(cv.warpAffine(cropMat, transform, (w, h),
+        flags: cv.INTER_LINEAR, borderMode: cv.BORDER_REPLICATE));
+    final scale = math.max(sx, sy);
+    if (scale > 1) {
+      scaled = mats.track(cv.gaussianBlur(scaled, (0, 0), _contourSigma * scale,
+          borderType: cv.BORDER_REPLICATE));
     }
-  }
-  if (anyThin) {
-    final thinScaled = Uint8List.fromList(cv
-        .warpAffine(_maskMat(thin, cw, ch), transform, (w, h),
-            flags: cv.INTER_NEAREST, borderMode: cv.BORDER_CONSTANT)
-        .data);
+    final pixels = bytesOf(scaled);
     for (var i = 0; i < pixels.length; i++) {
-      if (thinScaled[i] != 0) pixels[i] = 255;
+      pixels[i] = pixels[i] >= 128 ? 255 : 0;
     }
+    // The thin parts: what an opening with a 3 × 3 square takes away.
+    final opened = bytesOf(mats.track(cv.morphologyEx(cropMat, cv.MORPH_OPEN,
+        mats.track(cv.getStructuringElement(cv.MORPH_RECT, (3, 3))))));
+    final thin = Uint8List(crop.length);
+    var anyThin = false;
+    for (var i = 0; i < crop.length; i++) {
+      if (crop[i] != 0 && opened[i] == 0) {
+        thin[i] = 255;
+        anyThin = true;
+      }
+    }
+    if (anyThin) {
+      final thinScaled = bytesOf(mats.track(cv.warpAffine(
+          mats.track(matFromBytes(thin, cw, ch)), transform, (w, h),
+          flags: cv.INTER_NEAREST, borderMode: cv.BORDER_CONSTANT)));
+      for (var i = 0; i < pixels.length; i++) {
+        if (thinScaled[i] != 0) pixels[i] = 255;
+      }
+    }
+    final trimmed = Mask(w, h, pixels).trimmed();
+    if (trimmed == null) return null;
+    final b = trimmed.box;
+    return (
+      box: PixelBox(x: x0 + b.x, y: y0 + b.y, width: b.width, height: b.height),
+      mask: trimmed.mask,
+    );
+  } finally {
+    mats.dispose();
   }
-  final trimmed = Mask(w, h, pixels).trimmed();
-  if (trimmed == null) return null;
-  final b = trimmed.box;
-  return (
-    box: PixelBox(x: x0 + b.x, y: y0 + b.y, width: b.width, height: b.height),
-    mask: trimmed.mask,
-  );
 }
 
 /// The sprite alpha of [mask]: opaque inside the mask, and outside it the mask blurred with a
@@ -633,50 +662,55 @@ FigureCut _cut(cv.Mat image, PixelBox box, Mask mask, Lab? paper) {
 /// mask's tight box (the stage stands figures on its bottom), so the soft edge ends at the
 /// box's border. Thresholded at 128 it gives the mask back except that 1 px notches fill, so a
 /// sprite still stands in for a lost mask file ([readMaskSync]).
-Uint8List softAlpha(Mask mask) {
-  final maskMat = _maskMat(mask.pixels, mask.width, mask.height);
-  final blurred = cv.gaussianBlur(maskMat, (0, 0), _spriteEdgeSigma,
-      borderType: cv.BORDER_CONSTANT);
-  return Uint8List.fromList(cv.max(blurred, maskMat).data);
-}
+Uint8List softAlpha(Mask mask) => withMats((mats) {
+      final maskMat =
+          mats.track(matFromBytes(mask.pixels, mask.width, mask.height));
+      final blurred = mats.track(cv.gaussianBlur(
+          maskMat, (0, 0), _spriteEdgeSigma,
+          borderType: cv.BORDER_CONSTANT));
+      return bytesOf(mats.track(cv.max(blurred, maskMat)));
+    });
 
 /// The RGBA PNG of [box] in [image] (BGR) with [alpha] (of [box]'s size).
 Uint8List _spritePng(cv.Mat image, PixelBox box, Uint8List alpha) {
   if (!box.fitsIn(image.cols, image.rows)) {
     throw ArgumentError.value(box, 'box', 'outside the drawing');
   }
-  final crop = image.region(cv.Rect(box.x, box.y, box.width, box.height));
-  final channels = cv.split(crop);
-  final rgba = cv.merge(cv.VecMat.fromList([
-    channels[0],
-    channels[1],
-    channels[2],
-    _maskMat(alpha, box.width, box.height),
-  ]));
-  final (ok, png) = cv.imencode('.png', rgba);
-  if (!ok) throw StateError('PNG encoding failed');
-  return png;
+  return withMats((mats) {
+    final crop =
+        mats.track(image.region(cv.Rect(box.x, box.y, box.width, box.height)));
+    final channels = mats.track(cv.split(crop));
+    final rgba = mats.track(cv.merge(mats.track(cv.VecMat.fromList([
+      mats.track(channels[0]),
+      mats.track(channels[1]),
+      mats.track(channels[2]),
+      mats.track(matFromBytes(alpha, box.width, box.height)),
+    ]))));
+    final (ok, png) = cv.imencode('.png', rgba);
+    if (!ok) throw StateError('PNG encoding failed');
+    return png;
+  });
 }
 
-Uint8List _maskPng(Mask mask) {
-  final (ok, png) =
-      cv.imencode('.png', _maskMat(mask.pixels, mask.width, mask.height));
-  if (!ok) throw StateError('PNG encoding failed');
-  return png;
-}
+Uint8List _maskPng(Mask mask) => withMats((mats) {
+      final (ok, png) = cv.imencode('.png',
+          mats.track(matFromBytes(mask.pixels, mask.width, mask.height)));
+      if (!ok) throw StateError('PNG encoding failed');
+      return png;
+    });
 
 /// [OpenCvFigureCutter.readMask] on the calling isolate: grey levels (or a sprite's alpha) from
 /// 128 on are inside.
-Mask readMaskSync(Uint8List png) {
-  final mat = _decode(png, cv.IMREAD_UNCHANGED);
-  final channel = switch (mat.channels) {
-    1 => mat,
-    4 => cv.split(mat)[3],
-    _ => cv.cvtColor(mat, cv.COLOR_BGR2GRAY),
-  };
-  final pixels = Uint8List.fromList(channel.data);
-  for (var i = 0; i < pixels.length; i++) {
-    pixels[i] = pixels[i] >= 128 ? 255 : 0;
-  }
-  return Mask(mat.cols, mat.rows, pixels);
-}
+Mask readMaskSync(Uint8List png) => withMats((mats) {
+      final mat = mats.track(_decode(png, cv.IMREAD_UNCHANGED));
+      final channel = switch (mat.channels) {
+        1 => mat,
+        4 => mats.track(mats.track(cv.split(mat))[3]),
+        _ => mats.track(cv.cvtColor(mat, cv.COLOR_BGR2GRAY)),
+      };
+      final pixels = bytesOf(channel);
+      for (var i = 0; i < pixels.length; i++) {
+        pixels[i] = pixels[i] >= 128 ? 255 : 0;
+      }
+      return Mask(mat.cols, mat.rows, pixels);
+    });

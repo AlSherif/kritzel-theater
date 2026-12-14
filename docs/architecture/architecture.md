@@ -111,7 +111,7 @@ it uses no module.
 |---|---|---|---|
 | [`story_script`](../modules/story_script.md) | Defines the story script model and validates scripts (no wire format). | none | `story_script.dart`: script model (cast, scenes with backdrops, transitions and travel, sealed steps), `validateScript` → `ValidScript` |
 | [`theater`](../modules/theater.md) | Performs a story script as a paper-puppet show with captions and voices. | voice settings (preferred voice per language, tempo) | `theater.dart`: `TheaterScreen` (a `ValidScript`, the story language, `TheaterImages` for sprites and drawings, optional `VoiceSource`), `VoiceSettingsScreen` |
-| [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata (`drawings.sqlite`) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, figure lookup, sprite bytes, `FlatImages` (paints a fill or plate with placed figures), `BackdropHandover` (old saved backdrops, read once), figure import |
+| [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. Level 2: [structure](../modules/drawings.md#structure-level-2). | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata (`drawings.sqlite`) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, figure lookup, sprite bytes, `FlatImages` (paints a fill or plate with placed figures), `BackdropHandover` (old saved backdrops, read once), figure import |
 | [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories; owns `Story` and the story formats. | stage sets with their tags and flat images (`stories.sqlite`, ADR-0015); stories with metadata, scripts in the storage format, attachments (M4) | `stories.dart`: Story model (`Story`, sealed `StoryContent`, `ScriptedStory`); `TryOnStageScreen` with `ShowChoice`, the library's `StageSetsTab` and `StoriesTab` (placeholder), `StageSetFromImageScreen`; story screens, story list (M4) |
 | [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per task | `ai_access.dart`: structured completion per task, connect and consent screens |
 | `app shell` (`lib/app`, `lib/main.dart`) | Composition root: router, home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), settings hub, about, wiring. | app settings (language), the library's last tab (in memory) | none |
@@ -153,6 +153,9 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   iPad simulator and reports them in its pull request; the iOS tablet suite runs in two parallel shards
   ([plan](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). Tests outside `theater` observe the stage
   only through its `@visibleForTesting` `TheaterProbe`.
+  Architecture tests in `test/architecture` guard rules the compiler can't: the network guard (only `ai_access/data`
+  uses network APIs) and the OpenCV memory guard (in `drawings/data`, Mat pixels only through `opencv_memory.dart`,
+  [drawings](../modules/drawings.md#opencv-memory)).
 
 ## 9. Architecture decisions
 - [ADR-0001](adr/0001-flutter-app-without-backend.md): one Flutter app without own backend; given stack.
@@ -183,6 +186,11 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   macOS host build for `flutter test` takes 5.2 min. Mitigation: the CI cache of the hook output (only the first run
   after a dependency or toolchain change builds OpenCV); drop modules that a plan no longer needs; a faster CMake
   generator (Ninja) for iOS if cold builds become frequent.
+- **Native memory through FFI (OpenCV):** a Mat's pixels are freed by its finalizer once the Mat is unreachable, and a
+  pixel view keeps nothing alive; reading one from a temporary Mat crashed a worker isolate and flaked a test (plan
+  [native-crash](../plans/m3-stable-base-ai-access-2-native-crash.md)). Mitigation: the "OpenCV memory" rule of
+  [drawings](../modules/drawings.md#opencv-memory) (scoped disposal, copies only through `opencv_memory.dart`), its
+  guard test and a stress test with parallel isolates; a new SIGSEGV in the nightly drive logs reopens the question.
 - **LLM output reliability** (invalid JSON, broken caps, unsafe text): schema-constrained output in the LLM format,
   validation in `story_script`, one repair round-trip, then a clear error (ADR-0003, ADR-0005).
 - **Voice and motion sync** depends on TTS completion events, which differ between Android and iOS: the timeline runner
