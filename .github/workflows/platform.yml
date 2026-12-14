@@ -4,13 +4,14 @@
 # tablet suite runs as two parallel shards (ios-test (tablet 1/2) and (tablet 2/2), plan ci-hardening; owner,
 # 2026-12-14), so each has room for launch-hang retries.
 # The job `platform` (id platform-result) sums them up as the one required check. Which jobs run (job `changes`,
-# owner decision 2026-12-08, to spare the scarce macOS runners):
+# owner decisions 2026-12-08 and 2026-12-14, to spare the scarce macOS runners):
 # - pull request, docs only: nothing; `platform` still passes;
-# - pull request, code: Android phone + tablet and the Android APK; only a native change (ios/, pubspec, workflows,
-#   CI scripts) also runs the iOS phone + tablet tests and the iOS simulator build (owner, 2026-12-09: the macOS
-#   queues kept blocking merges even with the iOS phone alone);
-# - push to main: like a code pull request without a native change (no iOS);
-# - nightly (schedule) and workflow_dispatch: everything; a failed nightly run opens or updates an issue.
+# - pull request, code (native changes included), push to main and workflow_dispatch: Android phone + tablet and
+#   the Android APK, no iOS (owner, 2026-12-14: iOS runs on GitHub only at night; a change that needs an iOS check
+#   runs the integration tests locally on an iPhone and an iPad simulator and reports them in its pull request, see
+#   CLAUDE.md);
+# - nightly (schedule): everything, iOS included; a failed nightly run opens or updates an issue and can be rerun
+#   with `gh run rerun` (the rerun keeps the schedule event).
 name: Platform
 
 on:
@@ -34,16 +35,14 @@ env:
   ANDROID_API_LEVEL: 34
 
 jobs:
-  # code=false only for a pull request whose changed files are all docs-only; native=true for a pull request with a
-  # native change (.github/scripts/classify_changes.sh) and for the nightly and manual runs. push always tests code,
-  # without iOS (the nightly run covers it).
+  # code=false only for a pull request whose changed files are all docs-only (.github/scripts/classify_changes.sh);
+  # push, nightly and manual runs always test code. iOS runs on the nightly schedule only (see the header).
   changes:
     name: changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       code: ${{ steps.classify.outputs.code }}
-      native: ${{ steps.classify.outputs.native }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,12 +55,11 @@ jobs:
         run: |
           case "$EVENT" in
             pull_request) ;;
-            push) printf 'code=true\nnative=false\n' | tee -a "$GITHUB_OUTPUT"; exit 0 ;;
-            *) printf 'code=true\nnative=true\n' | tee -a "$GITHUB_OUTPUT"; exit 0 ;;
+            *) echo 'code=true' | tee -a "$GITHUB_OUTPUT"; exit 0 ;;
           esac
           if ! files="$(git diff --name-only --no-renames "$BASE...HEAD")"; then
-            echo "::warning::could not diff $BASE...HEAD; running all platform tests"
-            printf 'code=true\nnative=true\n' | tee -a "$GITHUB_OUTPUT"
+            echo "::warning::could not diff $BASE...HEAD; running the platform tests"
+            echo 'code=true' | tee -a "$GITHUB_OUTPUT"
             exit 0
           fi
           printf '%s\n' "$files"
@@ -70,8 +68,8 @@ jobs:
   ios-test:
     name: ios-test (${{ matrix.device }} ${{ matrix.shard }})
     needs: changes
-    # Native changes, nightly and on demand only (see the header).
-    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.native == 'true'
+    # Nightly only (see the header).
+    if: github.event_name == 'schedule'
     runs-on: macos-latest
     timeout-minutes: 130
     strategy:
@@ -306,9 +304,8 @@ jobs:
   ios-build:
     name: ios-build
     needs: changes
-    # The iOS tests build the app anyway; this separate simulator build (and its artifact) runs for native changes,
-    # nightly and on demand.
-    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.native == 'true'
+    # The iOS tests build the app anyway; this separate simulator build (and its artifact) runs nightly only.
+    if: github.event_name == 'schedule'
     runs-on: macos-latest
     timeout-minutes: 75
     steps:
@@ -421,14 +418,14 @@ jobs:
         env:
           CHANGES: ${{ needs.changes.result }}
           CODE: ${{ needs.changes.outputs.code }}
-          NATIVE: ${{ needs.changes.outputs.native }}
+          EVENT: ${{ github.event_name }}
           IOS_TEST: ${{ needs.ios-test.result }}
           ANDROID_TEST: ${{ needs.android-test.result }}
           IOS_BUILD: ${{ needs.ios-build.result }}
           ANDROID_BUILD: ${{ needs.android-build.result }}
         run: |
           rc=0
-          line="$(.github/scripts/platform_result.sh "$CHANGES" "$CODE" "$NATIVE" "$IOS_TEST" "$ANDROID_TEST" "$IOS_BUILD" "$ANDROID_BUILD")" || rc=$?
+          line="$(.github/scripts/platform_result.sh "$CHANGES" "$CODE" "$EVENT" "$IOS_TEST" "$ANDROID_TEST" "$IOS_BUILD" "$ANDROID_BUILD")" || rc=$?
           echo "$line"
           echo "### platform: $line" >> "$GITHUB_STEP_SUMMARY"
           exit "$rc"
