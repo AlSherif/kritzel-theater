@@ -80,17 +80,27 @@ class ScanSession extends ChangeNotifier {
 
   bool _closed = false;
 
+  /// Whether the camera or the picker is open (a second tap meanwhile does nothing).
+  bool _choosing = false;
+
   /// Takes one photo with the camera and starts a round with it.
-  Future<void> takePhoto() async {
-    if (_phase != ScanPhase.pick) return;
-    final photo = await _source.takePhoto();
-    if (photo != null) await start([photo]);
-  }
+  Future<void> takePhoto() => _choose(() async {
+        final photo = await _source.takePhoto();
+        return photo == null ? const [] : [photo];
+      });
 
   /// Picks photos from the gallery and starts a round with them.
-  Future<void> pickPhotos() async {
-    if (_phase != ScanPhase.pick) return;
-    final photos = await _source.pickPhotos();
+  Future<void> pickPhotos() => _choose(_source.pickPhotos);
+
+  Future<void> _choose(Future<List<PickedPhoto>> Function() choose) async {
+    if (_phase != ScanPhase.pick || _choosing) return;
+    _choosing = true;
+    final List<PickedPhoto> photos;
+    try {
+      photos = await choose();
+    } finally {
+      _choosing = false;
+    }
     if (photos.isNotEmpty) await start(photos);
   }
 
