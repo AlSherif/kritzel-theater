@@ -49,7 +49,8 @@ class AiConsentDialog extends StatelessWidget {
             ],
           ),
         );
-    const buttonSize = Size(160, 64);
+    // Wide enough for a thumb, narrow enough to sit side by side in a phone's dialog.
+    const buttonSize = Size(120, 64);
     return AlertDialog(
       key: const ValueKey('aiConsentDialog'),
       scrollable: true,
