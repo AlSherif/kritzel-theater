@@ -234,9 +234,10 @@ final class OpenRouterClient implements AiProvider {
     bool says(String pattern) =>
         RegExp(pattern, caseSensitive: false).hasMatch(message);
     return switch (status) {
-      // OpenRouter answers 403 for a used-up key limit and for moderation flags, too.
+      // OpenRouter answers 403 for a used-up key limit and for moderation flags, too (a
+      // provider's own filter: "Output data may contain inappropriate content", Alibaba).
       403 when says(r'limit|credit') => const AiNoCredit(),
-      403 when says(r'moderat|flagged|guardrail') =>
+      403 when says(r'moderat|flagged|guardrail|inappropriate') =>
         const AiProviderUnavailable(),
       401 || 403 => const AiInvalidKey(),
       402 => const AiNoCredit(),
