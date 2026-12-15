@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/ai_access/data/consent_store.dart';
 import 'package:kritzel_theater/features/ai_access/data/model_settings.dart';
 import 'package:kritzel_theater/features/ai_access/domain/ai_connection.dart';
 import 'package:kritzel_theater/features/ai_access/domain/ai_model.dart';
@@ -18,11 +19,15 @@ const _info = KeyInfo(
 
 /// A connection whose actions only record what was asked.
 class _FakeConnection extends AiConnectionNotifier {
-  _FakeConnection(this.initial, this.calls, {this.failure});
+  _FakeConnection(this.initial, this.calls,
+      {this.failure, this.connectsAtOnce = false});
 
   final AiConnectionState initial;
   final List<String> calls;
   final Object? failure;
+
+  /// Whether a login connects at once (instead of staying in the waiting state).
+  final bool connectsAtOnce;
 
   @override
   Future<AiConnectionState> build() async => initial;
@@ -31,7 +36,11 @@ class _FakeConnection extends AiConnectionNotifier {
   Future<Object?> connectByLogin(String Function(bool success) page) async {
     calls.add('login');
     expect(page(true), contains('<!DOCTYPE html>'));
-    if (failure == null) state = const AsyncData(AiWaitingForLogin());
+    if (failure == null) {
+      state = AsyncData(connectsAtOnce
+          ? const AiConnected(_info)
+          : const AiWaitingForLogin());
+    }
     return failure;
   }
 
@@ -100,18 +109,23 @@ void main() {
       {Size size = const Size(390, 844),
       Locale locale = const Locale('en'),
       Object? failure,
-      bool offline = false}) async {
+      bool offline = false,
+      bool connectsAtOnce = false,
+      Map<String, Object> prefs = const {}}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(prefs);
     calls = [];
     await tester.pumpWidget(ProviderScope(
+      key: UniqueKey(),
       overrides: [
-        aiConnectionProvider.overrideWith(
-            () => _FakeConnection(state, calls, failure: failure)),
+        aiConnectionProvider.overrideWith(() => _FakeConnection(state, calls,
+            failure: failure, connectsAtOnce: connectsAtOnce)),
         aiModelsProvider.overrideWith(
             (ref) async => offline ? throw const AiOffline() : _models),
+        consentStoreProvider.overrideWithValue(
+            ConsentStore(provider: 'https://openrouter.ai/api/v1')),
         modelSettingsProvider.overrideWithValue(ModelSettings(
             defaults: () async =>
                 '{"vision": "google/gemini-3.1-flash-lite"}')),
@@ -210,8 +224,9 @@ void main() {
         findsOneWidget);
   });
 
-  testWidgets('pasting a key checks it and shows the connection',
-      (tester) async {
+  testWidgets(
+      'pasting a key checks it, shows the connection and asks for the '
+      'consent', (tester) async {
     await pump(tester, const AiDisconnected());
     await tester.tap(find.byKey(const ValueKey('aiPasteKey')));
     await tester.pumpAndSettle();
@@ -221,6 +236,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(calls, ['paste sk-or-v1-test']);
     expect(find.text('Connected'), findsOneWidget);
+    // Right after connecting: the consent.
+    expect(find.byKey(const ValueKey('aiConsentDialog')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('aiConsentAgree')));
+    await tester.tap(find.byKey(const ValueKey('aiConsentAgree')));
+    await tester.pumpAndSettle();
+    final given = find.byKey(const ValueKey('aiConsent-given'));
+    await tester.ensureVisible(given);
+    expect(given, findsOneWidget);
+  });
+
+  testWidgets('after a login the consent is asked too, unless it is current',
+      (tester) async {
+    await pump(tester, const AiDisconnected(), connectsAtOnce: true);
+    await tester.tap(find.byKey(const ValueKey('aiConnect')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('aiConsentDialog')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('aiConsentNotNow')));
+    await tester.tap(find.byKey(const ValueKey('aiConsentNotNow')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('aiConsent-none')), findsOneWidget);
+
+    // With the current consent stored, connecting again asks nothing.
+    await pump(tester, const AiDisconnected(), connectsAtOnce: true, prefs: {
+      'ai_access.consent.version': 1,
+      'ai_access.consent.givenAt': '2026-12-15T09:00:00.000Z',
+      'ai_access.consent.provider': 'https://openrouter.ai/api/v1',
+    });
+    await tester.tap(find.byKey(const ValueKey('aiConnect')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('aiConsentDialog')), findsNothing);
+  });
+
+  testWidgets('a cancelled paste asks no consent', (tester) async {
+    await pump(tester, const AiDisconnected());
+    await tester.tap(find.byKey(const ValueKey('aiPasteKey')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(calls, isEmpty);
+    expect(find.byKey(const ValueKey('aiConsentDialog')), findsNothing);
   });
 
   testWidgets('a rejected key shows why', (tester) async {
