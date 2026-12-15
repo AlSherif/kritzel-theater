@@ -27,7 +27,7 @@ void main() {
       DrawingFiles(() async => Directory('${temp.path}/drawings')),
       // Every drawing is 1600 × 900 (16:9: the stage fit is exact).
       inspect: (encoded) async =>
-          (width: 1600, height: 900, thumbnailPng: Uint8List.fromList([7])),
+          (width: 1600, height: 900, thumbnail: Uint8List.fromList([7])),
     );
   });
 

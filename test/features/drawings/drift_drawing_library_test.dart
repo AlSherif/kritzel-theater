@@ -17,7 +17,7 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 /// A stand-in for the image codec: every "JPEG" is a 400 × 300 image.
 Future<InspectedDrawing> fakeInspect(Uint8List encoded) async {
   if (encoded.isEmpty) throw ArgumentError('Not a readable image');
-  return (width: 400, height: 300, thumbnailPng: Uint8List.fromList([7, 7]));
+  return (width: 400, height: 300, thumbnail: Uint8List.fromList([7, 7]));
 }
 
 Uint8List bytes(List<int> values) => Uint8List.fromList(values);
@@ -84,7 +84,12 @@ void main() {
         widthPx: 400,
         heightPx: 300,
         origin: WithoutActors(source))));
-    for (final file in await DrawingFiles(() async => root).drawingFiles(id)) {
+    final files = DrawingFiles(() async => root);
+    // Its thumbnail in the format of that time (PNG).
+    for (final file in [
+      await files.drawing(id),
+      await files.legacyThumbnail(id)
+    ]) {
       await file.create(recursive: true);
       await file.writeAsBytes(jpeg([body]));
     }
@@ -116,7 +121,7 @@ void main() {
       final drawing = await library.addDrawing(jpeg([1]));
       expect(File('${root.path}/drawings/${drawing.id.value}.jpg').existsSync(),
           isTrue);
-      expect(File('${root.path}/thumbs/${drawing.id.value}.png').existsSync(),
+      expect(File('${root.path}/thumbs/${drawing.id.value}.jpg').existsSync(),
           isTrue);
       expect(await fileCount(), 2, reason: 'no temporary files left');
     });
@@ -484,7 +489,8 @@ void main() {
     expect(await reopened.spriteBytes(fox.id), [1, 1]);
   });
 
-  test('the real codec reads the size and makes a 512 px thumbnail', () async {
+  test('the real codec reads the size and makes a 512 px JPEG thumbnail',
+      () async {
     final real = open(DrawingsDatabase(NativeDatabase.memory()),
         inspect: inspectDrawing);
     addTearDown(real.close);
@@ -497,8 +503,12 @@ void main() {
     final inspected = await inspectDrawing(owl);
     expect(drawing.widthPx, inspected.width);
     expect(drawing.heightPx, inspected.height);
-    final thumbnail =
-        await inspectDrawing((await real.thumbnailBytes(drawing.id))!);
+    final thumbnailBytes = (await real.thumbnailBytes(drawing.id))!;
+    expect(thumbnailBytes.take(3), [0xFF, 0xD8, 0xFF]);
+    expect(await File('${root.path}/thumbs/${drawing.id.value}.jpg').exists(),
+        isTrue);
+    expect(thumbnailBytes.length, lessThan(owl.length));
+    final thumbnail = await inspectDrawing(thumbnailBytes);
     expect(
         thumbnail.width > thumbnail.height ? thumbnail.width : thumbnail.height,
         512);

@@ -7,8 +7,10 @@ import 'dart:typed_data';
 import '../domain/ids.dart';
 
 /// The library's files under one root folder (`<app documents>/drawings/` on the device):
-/// `drawings/<id>.jpg`, `thumbs/<id>.png`, `sprites/<id>.png`, `masks/<id>.png`, and
-/// `sprites/<id>.jpg` for a background plate (an opaque JPEG, no mask; ADR-0015).
+/// `drawings/<id>.jpg`, `thumbs/<id>.jpg`, `sprites/<id>.png`, `masks/<id>.png`, and
+/// `sprites/<id>.jpg` for a background plate (an opaque JPEG, no mask; ADR-0015). Thumbnails
+/// made before plan scan-session are `thumbs/<id>.png` until the thumbnail backfill converts
+/// them.
 ///
 /// Writes go to a temporary name and are renamed, so a crash leaves no half file. A missing file
 /// reads as null.
@@ -24,14 +26,21 @@ class DrawingFiles {
   Future<Directory> get root => _resolved ??= _root();
 
   Future<File> drawing(DrawingId id) => _file('drawings', '${id.value}.jpg');
-  Future<File> thumbnail(DrawingId id) => _file('thumbs', '${id.value}.png');
+  Future<File> thumbnail(DrawingId id) => _file('thumbs', '${id.value}.jpg');
+
+  /// A thumbnail in the old PNG format, if it is still there.
+  Future<File> legacyThumbnail(DrawingId id) =>
+      _file('thumbs', '${id.value}.png');
   Future<File> sprite(FigureId id) => _file('sprites', '${id.value}.png');
   Future<File> mask(FigureId id) => _file('masks', '${id.value}.png');
   Future<File> plateSprite(FigureId id) => _file('sprites', '${id.value}.jpg');
 
-  /// The files of [drawing] (its image and thumbnail).
-  Future<List<File>> drawingFiles(DrawingId drawing) async =>
-      [await this.drawing(drawing), await thumbnail(drawing)];
+  /// The files of [drawing] (its image and thumbnail, an old PNG thumbnail included).
+  Future<List<File>> drawingFiles(DrawingId drawing) async => [
+        await this.drawing(drawing),
+        await thumbnail(drawing),
+        await legacyThumbnail(drawing),
+      ];
 
   /// The files of [figure] (its sprite and mask; a plate's JPEG sprite).
   Future<List<File>> figureFiles(FigureId figure) async =>

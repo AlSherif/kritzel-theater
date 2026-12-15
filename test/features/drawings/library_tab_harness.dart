@@ -134,7 +134,7 @@ class LibraryTabHarness {
         DrawingsDatabase(NativeDatabase.memory()),
         DrawingFiles(() async => harness._root),
         inspect: (_) async =>
-            (width: 300, height: 200, thumbnailPng: libraryTestPng),
+            (width: 300, height: 200, thumbnail: libraryTestPng),
         // One minute apart: the newest drawing is listed first.
         clock: () =>
             DateTime.utc(2026, 12, 10).add(Duration(minutes: harness._tick++)),

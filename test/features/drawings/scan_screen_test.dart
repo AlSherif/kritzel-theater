@@ -135,7 +135,7 @@ void main() {
     library = DriftDrawingLibrary(
       DrawingsDatabase(NativeDatabase.memory()),
       DrawingFiles(() async => root),
-      inspect: (_) async => (width: 300, height: 200, thumbnailPng: _png),
+      inspect: (_) async => (width: 300, height: 200, thumbnail: _png),
     );
     scanner = _FakeScanner();
   });
