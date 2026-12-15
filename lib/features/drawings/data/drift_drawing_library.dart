@@ -201,9 +201,13 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
       _files.read(await _files.drawing(id));
 
   @override
-  Future<Uint8List?> thumbnailBytes(DrawingId id) async =>
-      await _files.read(await _files.thumbnail(id)) ??
-      await _files.read(await _files.legacyThumbnail(id));
+  Future<Uint8List?> thumbnailBytes(DrawingId id) async {
+    final jpeg = await _files.thumbnail(id);
+    return await _files.read(jpeg) ??
+        await _files.read(await _files.legacyThumbnail(id)) ??
+        // Converted between the two reads (ThumbnailBackfill writes the JPEG first).
+        await _files.read(jpeg);
+  }
 
   /// The drawings whose thumbnail is still an old PNG (plan scan-session), oldest first.
   Future<List<DrawingId>> legacyThumbnails() async {

@@ -43,6 +43,28 @@ class _Source implements PhotoSource {
   }
 }
 
+class _GatedSource extends _Source {
+  _GatedSource(super.photos);
+
+  final gate = Completer<void>();
+  int calls = 0;
+
+  @override
+  Future<PickedPhoto?> takePhoto() async {
+    calls++;
+    await gate.future;
+    return super.takePhoto();
+  }
+
+  @override
+  Future<List<PickedPhoto>> pickPhotos(
+      {int limit = maxPhotosPerSession}) async {
+    calls++;
+    await gate.future;
+    return super.pickPhotos(limit: limit);
+  }
+}
+
 final _found = PaperCorners.inset(400, 300, inset: 0.1);
 
 class _Scanner implements PaperScanner {
@@ -255,6 +277,20 @@ void main() {
     expect(library.added, hasLength(1));
     expect(s.index, 1);
     expect([for (final p in photos) p.discarded], [1, 0, 0]);
+  });
+
+  test('a second tap while the picker is open does nothing', () async {
+    final source = _GatedSource([_Photo()]);
+    final s = ScanSession(source: source, scanner: scanner, library: library);
+    addTearDown(s.dispose);
+    final first = s.pickPhotos();
+    final second = s.pickPhotos();
+    final camera = s.takePhoto();
+    source.gate.complete();
+    await Future.wait([first, second, camera]);
+    expect(source.calls, 1);
+    expect(s.phase, ScanPhase.adjust);
+    expect(source.photos.single.discarded, 0);
   });
 
   test('photos beyond the session limit are discarded at once', () async {
