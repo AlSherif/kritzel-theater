@@ -9,7 +9,9 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T23:00:00Z }
 # ADR-0016: The AI access gate: one gateway, OpenRouter login through a localhost callback, consent before any request
 Status: **accepted** by the owner on 2026-12-14 with the approval of the M3 batch "Stable base & AI access" (plan
 [connect-openrouter](../../plans/m3-stable-base-ai-access-3-connect-openrouter.md) writes it and builds items 1–4, 6
-and 7; plan [parent-consent](../../plans/m3-stable-base-ai-access-4-parent-consent.md) builds item 5).
+and 7; plan [parent-consent](../../plans/m3-stable-base-ai-access-4-parent-consent.md) builds item 5, done 2026-12-15:
+the consent is stored with its version, date and the provider's base URL; see the
+[module page](../../modules/ai_access.md)).
 
 ## Context
 [ADR-0005](0005-ai-behind-adapters.md) put AI behind ports in the domains, with `ai_access` as the one gate off the

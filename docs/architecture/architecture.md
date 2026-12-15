@@ -114,7 +114,7 @@ it uses no module.
 | [`theater`](../modules/theater.md) | Performs a story script as a paper-puppet show with captions and voices. | voice settings (preferred voice per language, tempo) | `theater.dart`: `TheaterScreen` (a `ValidScript`, the story language, `TheaterImages` for sprites and drawings, optional `VoiceSource`), `VoiceSettingsScreen` |
 | [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. Level 2: [structure](../modules/drawings.md#structure-level-2). | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata (`drawings.sqlite`) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, figure lookup, sprite bytes, `FlatImages` (paints a fill or plate with placed figures), `BackdropHandover` (old saved backdrops, read once), figure import |
 | [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories; owns `Story` and the story formats. | stage sets with their tags and flat images (`stories.sqlite`, ADR-0015); stories with metadata, scripts in the storage format, attachments (M4) | `stories.dart`: Story model (`Story`, sealed `StoryContent`, `ScriptedStory`); `TryOnStageScreen` with `ShowChoice`, the library's `StageSetsTab` and `StoriesTab` (placeholder), `StageSetFromImageScreen`; story screens, story list (M4) |
-| [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per slot (ADR-0016) | `ai_access.dart`: `AiGateway` (structured completion per model slot, cost estimate), request, result and failure types, `AiSettingsScreen` (connect, model per slot), providers; consent (plan 4) |
+| [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per slot (ADR-0016) | `ai_access.dart`: `AiGateway` (structured completion per model slot, cost estimate), request, result and failure types, `AiSettingsScreen` (connect, consent, model per slot), `ensureAiConsent`, `AiSendNotice`, providers |
 | `app shell` (`lib/app`, `lib/main.dart`) | Composition root: home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), the settings hub (`SettingsScreen`: Theater, AI; behind the parent gate), wiring; planned: a router (deep links, many routes) and an about screen (M5). | app settings (language), the library's last tab (in memory) | none |
 | `core` (`lib/core`) | Technical helpers without business rules: storage paths, theme, l10n, parent gate. | none | imported directly |
 
@@ -130,9 +130,12 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   A guard test (`test/architecture/no_logging_guard_test.dart`) keeps `print`, `debugPrint` and `dart:developer`
   logging out of all of `lib/`.
 - **AI access and consent** ([ADR-0016](adr/0016-ai-access-gate.md)): every AI request goes through `ai_access`'s one
-  `AiGateway`; it refuses a request without the parent's current consent before anything is sent (until the consent
-  plan lands it refuses every request), adds `provider.data_collection: "deny"` to every OpenRouter request and keeps
-  the OpenRouter key only in `flutter_secure_storage`. The parent connects their own account by OAuth PKCE with a
+  `AiGateway`; it refuses a request without the parent's current consent (versioned, bound to the provider) before
+  anything is sent, checks the request limits, opens every system message with a fixed kid-safe preamble, adds
+  `provider.data_collection: "deny"` to every OpenRouter request, hands out only answers that pass the structural
+  output check, and keeps the OpenRouter key only in `flutter_secure_storage`. Consumers ask for the consent with
+  `ensureAiConsent` (behind the parent gate) and show `AiSendNotice` (what goes out, the estimated cost) at their send
+  button. The parent connects their own account by OAuth PKCE with a
   localhost callback the app serves for one login, or pastes a key. Which bytes a consumer may send (only the cropped
   paper area) is the consumer's rule.
 - **Language:** every user-facing string comes from l10n (German + English, `lib/core`); the story language follows the app language.
