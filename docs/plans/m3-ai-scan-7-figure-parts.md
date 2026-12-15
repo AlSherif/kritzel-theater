@@ -133,5 +133,6 @@ for VCS. Stop if a needed change touches `ai_access`'s public interface beyond w
 ## Review
 Revision 1 — self-reviewed by the planning session (2026-12-15), after the owner's parts decision; the architecture
 check of the batch covers it (inside `drawings`, existing dependency, data owned by `drawings`).
+Approved by the owner on 2026-12-15 (the batch of seven, with the evaluation run of up to 2 USD on the owner's key).
 
 ## Execution notes (nonbinding)

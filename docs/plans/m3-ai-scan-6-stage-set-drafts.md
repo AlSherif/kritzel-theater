@@ -134,5 +134,6 @@ need a stage set format change, or if reaching drawings' analysis would need imp
 ## Review
 Revision 1 — self-reviewed by the planning session, after the architecture check of the batch (2026-12-15).
 Revision 2 (2026-12-15) — plan 7 (figure parts) follows; the batch close-out moves there unless the owner drops it.
+Approved by the owner on 2026-12-15 (the batch of seven, with the evaluation run of up to 2 USD on the owner's key).
 
 ## Execution notes (nonbinding)
