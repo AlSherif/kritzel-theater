@@ -152,6 +152,23 @@ void main() {
           await completeError(clientAnswering(403,
               '{"error":{"code":403,"message":"Input was flagged by moderation"}}')),
           isA<AiProviderUnavailable>());
+      // A provider's own content filter inside a 200 answer (Alibaba, 2026-12-15).
+      expect(
+          await completeError(clientAnswering(
+              200,
+              jsonEncode({
+                'choices': [
+                  {
+                    'finish_reason': 'error',
+                    'error': {
+                      'code': 403,
+                      'message':
+                          'Output data may contain inappropriate content.'
+                    },
+                  }
+                ],
+              }))),
+          isA<AiProviderUnavailable>());
       // Other errors without a hint at the model, and a 5xx with an HTML body.
       expect(
           await completeError(clientAnswering(
