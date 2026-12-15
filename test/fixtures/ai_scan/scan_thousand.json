@@ -1,0 +1,77 @@
+{
+  "figures": [
+    {
+      "what": "rabbit",
+      "box": [
+        100,
+        200,
+        300,
+        500
+      ],
+      "name": null,
+      "role": null,
+      "makesSounds": null,
+      "view": null,
+      "heading": null,
+      "sizeClass": null,
+      "colours": [],
+      "summary": null,
+      "tags": {
+        "kind": [],
+        "form": [],
+        "style": [],
+        "mood": [],
+        "character": [],
+        "pose": []
+      }
+    },
+    {
+      "what": "sun",
+      "box": [
+        800,
+        0,
+        1000,
+        200
+      ],
+      "name": null,
+      "role": null,
+      "makesSounds": null,
+      "view": null,
+      "heading": null,
+      "sizeClass": null,
+      "colours": [],
+      "summary": null,
+      "tags": {
+        "kind": [],
+        "form": [],
+        "style": [],
+        "mood": [],
+        "character": [],
+        "pose": []
+      }
+    }
+  ],
+  "drawing": {
+    "title": "Der Hase im Gehege",
+    "summary": "Ein Hase, ein Frosch und eine Eule leben in einem Gehege.",
+    "tags": {
+      "theme": [
+        "Tiere"
+      ],
+      "setting": [
+        "Zoo"
+      ],
+      "style": [
+        "fröhlich"
+      ],
+      "mood": [
+        "heiter"
+      ],
+      "technique": [
+        "Filzstift"
+      ]
+    },
+    "stageSetTitle": "Im Tiergehege",
+    "setting": "ein Gehege mit Zaun"
+  }
+}

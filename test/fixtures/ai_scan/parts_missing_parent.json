@@ -1,0 +1,36 @@
+{
+  "parts": [
+    {
+      "label": "head",
+      "summary": null,
+      "box": [
+        0.3,
+        0.0,
+        0.7,
+        0.3
+      ],
+      "attach": [
+        0.5,
+        0.3
+      ],
+      "attachedTo": 5,
+      "link": "joint"
+    },
+    {
+      "label": "hat",
+      "summary": null,
+      "box": [
+        0.3,
+        0.0,
+        0.7,
+        0.1
+      ],
+      "attach": [
+        1.4,
+        -0.2
+      ],
+      "attachedTo": 0,
+      "link": "hat"
+    }
+  ]
+}
