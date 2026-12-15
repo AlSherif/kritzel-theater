@@ -58,4 +58,6 @@ current word. None is planned at the moment.
 | Settings | Einstellungen | The grown-ups' settings hub behind the parent gate: Theater (stage and voices) and AI (OpenRouter). | `SettingsScreen` |
 | AI (OpenRouter) | KI (OpenRouter) | The parent's own OpenRouter account the app uses for AI: connect by signing in or by pasting a key, see the key's limit and usage, choose the models, disconnect (ADR-0016). | `AiSettingsScreen`, `AiConnectionState` |
 | Key | Schlüssel | The OpenRouter key; kept only in the device's secure storage. | `KeyStore` |
+| Consent | Zustimmung | The parent's one-time consent to send data to OpenRouter (what, to whom, when, cost, withdrawing); given after connecting or before a first send behind the parent gate, withdrawable in the AI settings; without it nothing is sent. | `AiConsent`, `ensureAiConsent` |
+| Send notice | Hinweis beim Senden | The small line at a send button: what goes to OpenRouter and the estimated cost. | `AiSendNotice` |
 | Model slot ("Pictures") | Modell ("Bilder") | A capability a consumer asks the AI for, with one model chosen per slot: today `vision` (image and text in, structured answer out), shown as "Pictures" / "Bilder"; `text` joins in M4. | `AiModelSlot` |

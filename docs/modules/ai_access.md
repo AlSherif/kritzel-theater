@@ -1,10 +1,10 @@
 ---
 type: Module
 title: ai_access
-description: The access and privacy gate for AI providers - owns the OpenRouter connection (OAuth PKCE or a pasted key, kept in secure storage), parent consent and the model per slot, and applies the privacy policy to every request that leaves the device through one AiGateway.
-tags: [module, generic, privacy, ai, openrouter]
+description: The access and privacy gate for AI providers - owns the OpenRouter connection (OAuth PKCE or a pasted key, kept in secure storage), the versioned parent consent and the model per slot, and applies the privacy policy (consent, limits, kid-safe preamble, output check, data_collection deny) to every request that leaves the device through one AiGateway.
+tags: [module, generic, privacy, ai, openrouter, consent]
 status: draft
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T23:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T12:00:00Z }
 ---
 
 # ai_access
@@ -14,13 +14,14 @@ the meaning of results stay with the adapters in `drawings` and `stories`
 ([ADR-0005](../architecture/adr/0005-ai-behind-adapters.md), [ADR-0016](../architecture/adr/0016-ai-access-gate.md)).
 
 **Status:** connection, model choice and the gateway are built (plan
-[connect-openrouter](../plans/m3-stable-base-ai-access-3-connect-openrouter.md)); consent follows with plan
-[parent-consent](../plans/m3-stable-base-ai-access-4-parent-consent.md). Until then the gateway refuses every request
-with `AiNoConsent`, so nothing leaves the device. The kid-safe system prompt and the output check come with the
-consumers (batch "AI scan", M4).
+[connect-openrouter](../plans/m3-stable-base-ai-access-3-connect-openrouter.md)); the parent consent, the request
+limits, the kid-safe preamble and the structural output check too (plan
+[parent-consent](../plans/m3-stable-base-ai-access-4-parent-consent.md)). No consumer uses the gateway yet (batch "AI
+scan"); a check of the answer's words (offensive or scary content) is an M5 task.
 
 **Owns data:** the OpenRouter key (`flutter_secure_storage`, one entry); the parent's model per slot
-(`shared_preferences`, `ai_access.model.<slot>`); consent state (plan 4). Defaults per slot in
+(`shared_preferences`, `ai_access.model.<slot>`); the consent (`shared_preferences`, `ai_access.consent.version`,
+`.givenAt`, `.provider`). Defaults per slot in
 `assets/ai_access/models.json`. Nothing about requests (prompts, images, results) is stored or logged.
 
 **Public interface:** `lib/features/ai_access/ai_access.dart` (exports with `show`):
@@ -32,16 +33,29 @@ consumers (batch "AI scan", M4).
 - `AiFailure` (sealed): `AiNotConnected`, `AiNoConsent`, `AiInvalidKey`, `AiNoCredit`, `AiRateLimited`, `AiOffline`,
   `AiProviderUnavailable`, `AiModelUnsupported`, `AiInvalidOutput`. No automatic retries: each call may cost money,
   the consumer offers "try again".
-- `AiSettingsScreen` (connect by login or pasted key, connection with label, limit and usage, model per slot with
-  prices, disconnect; opened from the app's settings hub behind the parent gate).
+- `AiSettingsScreen` (connect by login or pasted key, then the consent; connection with label, limit and usage; the
+  consent given on a date or not, give or withdraw it; model per slot with prices; disconnect; opened from the app's
+  settings hub behind the parent gate).
+- `ensureAiConsent(context) → Future<bool>` for a consumer's send button: true at once with the current consent,
+  otherwise the parent gate ("Allow sending to OpenRouter?") and the consent dialog; false for a closed gate or
+  "Not now" (nothing stored).
+- `AiSendNotice(request)`: the small notice at a send button: how many pictures and that some text go to OpenRouter,
+  and the estimated cost (from `estimate`) or "the cost can't be estimated right now" (offline, not connected, or no
+  consent yet: then nothing is fetched).
 - Providers `aiGatewayProvider`, `aiConnectionProvider` (tests override them).
 
 **Depends on:** no module; OpenRouter over HTTPS (`https://openrouter.ai/api/v1`).
 
 **Invariants:**
-- No AI request without the parent's current consent: the check runs before any key is read or byte is sent. The
-  parent's own settings may talk to OpenRouter before consent: the key check and the public model list, without
-  kids' data.
+- No AI request without the parent's current consent (today's `consentVersion`, given for the provider's base URL):
+  the check runs before any key is read or byte is sent. The parent's own settings may talk to OpenRouter before
+  consent: the key check and the public model list, without kids' data.
+- The gateway's order for `complete`: consent (`AiNoConsent`) → key (`AiNotConnected`) → limits (`ArgumentError`, a
+  consumer bug: at most 4 images of at most 2 MB each, at most 20,000 characters of instructions and text parts) →
+  the kid-safe preamble before the consumer's instructions in the system message
+  (`domain/kid_safe_prompt.dart`) → the slot's model → the provider → the output check (`AiInvalidOutput`: one JSON
+  object of at most 64 KB; every string value loses its control characters except the newline and is cut at 500
+  characters). `estimate` counts the preamble too.
 - Every OpenRouter chat request sets `provider: {data_collection: "deny", require_parameters: true}` and
   `response_format` with a strict JSON Schema; a base URL other than OpenRouter's gets no `provider` field.
 - The key lives only in secure storage; it is checked with `GET /key` before it is stored, and a failed check of a
@@ -60,10 +74,20 @@ exchanged); it gives up after 10 minutes or on Cancel. A declined login (no code
 `POST /auth/keys` and the key checked with `GET /key`, then stored; only a rejection discards it (a check that fails
 while offline keeps the new key, shown as unchecked, so no orphan key is left on the parent's account).
 
-**Internal layout:** `domain/` request, result, failure and estimate types, the gateway policy and the ports for key
-store, consent, model settings and provider; `data/` the hand-written `OpenRouterClient` (`http`; chat completions,
-`GET /key`, `GET /models`, `POST /auth/keys`), `PkceLogin`, `SecureKeyStore`, `ModelSettings`; `presentation/` the
-settings screen, the model picker and the providers. Contract tests run the client against recorded responses in
+**Consent (ADR-0016 item 5, FIRST_DRAFT Q7):** one-time and versioned (`consentVersion = 1`; a new version asks
+every family again), stored with its date and the provider's base URL, so the own endpoint (batch "AI scan") asks
+again. Asked right after a successful login or paste in the AI settings, and by `ensureAiConsent` before a
+consumer's first send. The dialog says in short points what is sent (the paper area of a photo the family chooses
+to scan and text such as names and tags, never the whole photo or recordings), to whom (OpenRouter and the provider
+it routes to; providers that store data or train on it are excluded by `data_collection: deny`), when (only when
+someone in the family starts it, never in the background), the cost (the parent's own account, up to the key's
+limit) and how to withdraw it. Withdrawing keeps the key; disconnecting keeps the consent.
+
+**Internal layout:** `domain/` request, result, failure and estimate types, the consent, the kid-safe preamble, the
+request limits, the output check, the gateway policy (`PolicyGateway`) and the ports for key store, consent, model
+settings and provider; `data/` the hand-written `OpenRouterClient` (`http`; chat completions, `GET /key`,
+`GET /models`, `POST /auth/keys`), `PkceLogin`, `SecureKeyStore`, `ModelSettings`, `ConsentStore`; `presentation/` the
+settings screen, the model picker, the consent dialog, `ensureAiConsent`, `AiSendNotice` and the providers. Contract tests run the client against recorded responses in
 `test/fixtures/openrouter/` (written from OpenRouter's API reference, no keys or prompts).
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).
