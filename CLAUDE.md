@@ -54,7 +54,10 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Batches:** no batch is current; next: plan the batch "AI scan", then the tap-to-segment spike (single plan). The M3
+- **Batches:** current: the M3 batch "AI scan" (approved by the owner 2026-12-15; plans 1, 4, 5 and 7 at revision 1, plans
+  2, 3 and 6 at revision 2: scan-session → ai-scan-contract → ai-scan → ai-cut-assist → ai-results-review →
+  stage-set-drafts → figure-parts, `docs/plans/m3-ai-scan-*`; figure-parts only if the owner says go at plan 2's T5).
+  The offline batch (own endpoint, on-device classifier, tap-to-segment spike) comes after M4's story flow. The M3
   batch "Stable base & AI access" (approved by the owner 2026-12-14; plan 1 at revision 1, plans 2–4 at revision 2 after
   an architecture check: ci-hardening → native-crash → connect-openrouter → parent-consent,
   `docs/plans/m3-stable-base-ai-access-*`) is done, merged as PRs #67, #73, #74 and #75 (the owner's device checks of
