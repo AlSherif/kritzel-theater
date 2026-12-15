@@ -148,8 +148,7 @@ final class RecordingClient extends http.BaseClient {
     final error = body['error'];
     if (error is Map && error['message'] is String) {
       final message = (error['message'] as String).replaceAll(_apiKey, '<key>');
-      record.errorMessage =
-          message.length > 300 ? '${message.substring(0, 300)}…' : message;
+      record.errorMessage = message;
     }
     if (body['model'] is String) record.answeredBy = body['model'] as String;
     final choices = body['choices'];
@@ -327,10 +326,13 @@ List<(int, int, double)> greedyMatch(
 final class PhotoScore {
   PhotoScore(this.photo, this.analysis) {
     final targets = [...photo.actors, ...photo.items];
-    final answers = [
-      for (final f in analysis?.figures ?? const <FigureFinding>[])
-        toNormBox(f.box)
+    // Figures without a usable box are kept by the parser; they match nothing.
+    final figures = analysis?.figures ?? const <FigureFinding>[];
+    final withBox = [
+      for (final (i, f) in figures.indexed)
+        if (f.box != null) i
     ];
+    final answers = [for (final i in withBox) toNormBox(figures[i].box!)];
     final truth = [for (final t in targets) t.box];
     final at05 = greedyMatch(truth, answers, 0.5);
     final at03 = greedyMatch(truth, answers, 0.3);
@@ -342,24 +344,25 @@ final class PhotoScore {
     items05 = at05.where((m) => !isActor(m.$1)).length;
     items03 = at03.where((m) => !isActor(m.$1)).length;
     ious = [for (final m in at03) m.$3];
-    unmatched = answers.length - at03.length;
-    answered = answers.length;
+    unmatched = figures.length - at03.length;
+    answered = figures.length;
+    withoutBox = figures.length - answers.length;
     for (final (t, a, _) in at03) {
-      final role = analysis!.figures[a].role;
+      final role = figures[withBox[a]].role;
       roleChecks++;
       if (role != null &&
           expectedRoles(photo.name, targets[t]).contains(role)) {
         roleAgreements++;
       }
     }
-    matchOf = {for (final (t, a, iou) in at03) t: (a, iou)};
+    matchOf = {for (final (t, a, iou) in at03) t: (withBox[a], iou)};
   }
 
   final TruthPhoto photo;
   final DrawingAnalysis? analysis;
   late final int actors, items, actors05, actors03, items05, items03;
   late final List<double> ious;
-  late final int unmatched, answered;
+  late final int unmatched, answered, withoutBox;
   int roleChecks = 0, roleAgreements = 0;
 
   /// Truth index (actors, then items) → matched answer index and IoU at ≥ 0.3.
@@ -592,7 +595,7 @@ Map<String, Object?> analysisJson(DrawingAnalysis a) => {
       'figures': [
         for (final f in a.figures)
           {
-            'box': f.box.toList(),
+            'box': f.box?.toList(),
             'what': f.what,
             'name': f.name,
             'role': f.role?.name,
@@ -603,8 +606,11 @@ Map<String, Object?> analysisJson(DrawingAnalysis a) => {
             'colours': [for (final c in f.colours) c.name],
             'summary': f.summary,
             'tags': f.tags.prefixed,
+            if (f.extras.isNotEmpty) 'extras': f.extras,
           },
       ],
+      if (a.drawing.extras.isNotEmpty) 'drawingExtras': a.drawing.extras,
+      if (a.extras.isNotEmpty) 'extras': a.extras,
     };
 
 Map<String, Object?> partsJson(FigureParts p) => {
@@ -617,12 +623,14 @@ Map<String, Object?> partsJson(FigureParts p) => {
           {
             'label': part.label,
             'summary': part.summary,
-            'box': part.box.toList(),
+            'box': part.box?.toList(),
             'attach': part.attach?.toList(),
             'attachedTo': part.attachedTo,
             'link': part.link?.name,
+            if (part.extras.isNotEmpty) 'extras': part.extras,
           },
       ],
+      if (p.extras.isNotEmpty) 'extras': p.extras,
     };
 
 Map<String, Object?> _callJson(Call call) => {
@@ -753,7 +761,8 @@ void writeOverlays(
               thickness: 1);
         }
         for (final f in analysis.figures) {
-          final r = _rect(toNormBox(f.box), w, h);
+          if (f.box == null) continue;
+          final r = _rect(toNormBox(f.box!), w, h);
           cv.rectangle(image, r, cv.Scalar(0, 0, 220), thickness: 2);
           _label(image, f.what ?? f.name ?? '?', r.x + 3, r.y + 14,
               cv.Scalar(0, 0, 220));
@@ -773,15 +782,16 @@ void writeOverlays(
       try {
         final w = image.cols, h = image.rows;
         for (final (i, part) in result.parts.indexed) {
-          final r = _rect(toNormBox(part.box), w, h);
+          if (part.box == null) continue;
+          final r = _rect(toNormBox(part.box!), w, h);
           cv.rectangle(image, r, _colour(i), thickness: 2);
           final attach = part.attach;
           if (attach != null) {
             final p = cv.Point((attach.x * w).round(), (attach.y * h).round());
             cv.circle(image, p, 5, _colour(i), thickness: -1);
             final parent = part.attachedTo;
-            if (parent != null) {
-              final pb = result.parts[parent].box;
+            final pb = parent == null ? null : result.parts[parent].box;
+            if (pb != null) {
               cv.line(
                   image,
                   p,
@@ -794,9 +804,9 @@ void writeOverlays(
           final link = part.link?.name ?? '?';
           final to = part.attachedTo == null
               ? 'body'
-              : result.parts[part.attachedTo!].label;
-          _label(image, '$i ${part.label} ($link>$to)', r.x + 3, r.y + 14,
-              _colour(i));
+              : result.parts[part.attachedTo!].label ?? '#${part.attachedTo}';
+          _label(image, '$i ${part.label ?? '?'} ($link>$to)', r.x + 3,
+              r.y + 14, _colour(i));
         }
         _writePng(
             '${config.overlayDir}/${modelSlug(run.model)}/${call.photo}-${call.actor}.png',
@@ -833,28 +843,16 @@ String _failureText(Map<String, int> failures) => failures.isEmpty
             '${e.key.replaceFirst('Ai', '').replaceFirst('Analysis', '')} ${e.value}')
         .join(', ');
 
-/// Raw links of a parts answer that the parser had to drop (missing part, the part itself, a
-/// cycle) and raw attach points outside the image.
-({int brokenLinks, int attachOutside}) partsDefects(Call call) {
-  final raw = call.raw?['parts'];
-  final parsed = call.parts;
-  if (raw is! List || parsed == null) return (brokenLinks: 0, attachOutside: 0);
-  var outside = 0;
-  for (final part in raw) {
-    if (part is! Map) continue;
-    final attach = part['attach'];
-    if (attach is List &&
-        attach.length == 2 &&
-        attach.any((v) => v is num && (v < 0 || v > 1))) {
-      outside++;
-    }
-  }
-  var rawLinks = 0;
-  for (final part in raw.take(AnalysisLimits.maxParts)) {
-    if (part is Map && part['attachedTo'] is num) rawLinks++;
-  }
-  final kept = parsed.parts.where((p) => p.attachedTo != null).length;
-  return (brokenLinks: math.max(0, rawLinks - kept), attachOutside: outside);
+/// Links of a parts answer the parser couldn't use (a missing part, the part itself, a cycle),
+/// attach points outside the image, and parts without a usable box: the parser keeps the values
+/// as written in each part's extras.
+({int brokenLinks, int attachOutside, int withoutBox}) partsDefects(Call call) {
+  final parts = call.parts?.parts ?? const <PartFinding>[];
+  return (
+    brokenLinks: parts.where((p) => p.extras.containsKey('attachedTo')).length,
+    attachOutside: parts.where((p) => p.extras.containsKey('attach')).length,
+    withoutBox: parts.where((p) => p.box == null).length,
+  );
 }
 
 /// Writes the Markdown report (an OKF concept of the docs bundle).
@@ -899,7 +897,8 @@ void writeReport(EvalConfig config, List<PreparedPhoto> photos,
         '- **Boxes:** greedy one-to-one matching on box IoU against the actors and the items of '
         '`test/fixtures/drawings/real/expected.json` (all targets together, best pairs first), at IoU ≥ 0.5 '
         'and ≥ 0.3. Recall counts every photo run, an invalid answer as nothing found. "Unmatched" are '
-        'answer boxes without a target at ≥ 0.3 (unlisted things or bad boxes). Mean IoU over the matches '
+        'answer figures without a target at ≥ 0.3 (unlisted things, bad boxes, or no usable box: the '
+        'parser keeps those figures without a box, owner 2026-12-15). Mean IoU over the matches '
         'at ≥ 0.3.')
     ..writeln(
         '- **Roles:** on the matches at ≥ 0.3: expected actor → `actor`, item `prop` → `movable`, '
@@ -982,7 +981,8 @@ void writeReport(EvalConfig config, List<PreparedPhoto> photos,
         '${sum((p) => p.items05)}/${sum((p) => p.items)} | '
         '${sum((p) => p.items03)}/${sum((p) => p.items)} | '
         '${_mean(s.expand((p) => p.ious)).toStringAsFixed(2)} | '
-        '${sum((p) => p.unmatched)}/${sum((p) => p.answered)} | '
+        '${sum((p) => p.unmatched)}/${sum((p) => p.answered)}'
+        '${sum((p) => p.withoutBox) == 0 ? '' : ' (${sum((p) => p.withoutBox)} without box)'} | '
         '${sum((p) => p.roleAgreements)}/${sum((p) => p.roleChecks)} | '
         '${(_mean(times) / 1000).toStringAsFixed(1)} s / ${((times.isEmpty ? 0 : times.reduce(math.max)) / 1000).toStringAsFixed(1)} s | '
         '${_usd(scanCost)} (${_usd(run.scans.isEmpty ? 0 : scanCost / run.scans.length)}) | '
@@ -1018,13 +1018,14 @@ void writeReport(EvalConfig config, List<PreparedPhoto> photos,
   } else {
     out
       ..writeln(
-          '| Model | Valid | Parts per figure | Attach points outside | Broken links | Time mean | Cost | Failures |')
-      ..writeln('|---|---|---|---|---|---|---|---|');
+          '| Model | Valid | Parts per figure | Without box | Attach points outside | Broken links | Time mean | Cost | Failures |')
+      ..writeln('|---|---|---|---|---|---|---|---|---|');
     for (final run in withParts) {
       final valid = run.parts.where((c) => c.valid).toList();
       final defects = valid.map(partsDefects).toList();
       out.writeln('| `${run.model}` | ${valid.length}/${run.parts.length} | '
           '${_mean(valid.map((c) => c.parts!.parts.length)).toStringAsFixed(1)} | '
+          '${defects.fold(0, (a, d) => a + d.withoutBox)} | '
           '${defects.fold(0, (a, d) => a + d.attachOutside)} | '
           '${defects.fold(0, (a, d) => a + d.brokenLinks)} | '
           '${(_mean(run.parts.map((c) => c.latencyMs)) / 1000).toStringAsFixed(1)} s | '
@@ -1053,8 +1054,8 @@ void writeReport(EvalConfig config, List<PreparedPhoto> photos,
             Call(:final parts?) => parts.parts.isEmpty
                 ? '(none)'
                 : parts.parts
-                    .map((p) => '${p.label} (${p.link?.name ?? '?'} → '
-                        '${p.attachedTo == null ? 'body' : parts.parts[p.attachedTo!].label})')
+                    .map((p) => '${p.label ?? '?'} (${p.link?.name ?? '?'} → '
+                        '${p.attachedTo == null ? 'body' : parts.parts[p.attachedTo!].label ?? '#${p.attachedTo}'})')
                     .join('; '),
             Call(:final failure) => failure ?? '?',
           };
@@ -1106,7 +1107,7 @@ void writeReport(EvalConfig config, List<PreparedPhoto> photos,
     out
       ..writeln()
       ..writeln(
-          'Figures per model: what · name · role · size · view · matched target (IoU) · tags')
+          'Figures per model: what · name · role · size · view · matched target (IoU) · tags · extras (what the parser could not map, as written)')
       ..writeln();
     for (final run in ran) {
       final call = run.scans.where((c) => c.photo == name).firstOrNull;
@@ -1124,7 +1125,8 @@ void writeReport(EvalConfig config, List<PreparedPhoto> photos,
             '  - ${_cell(f.what)} · ${_cell(f.name)} · ${f.role?.name ?? '–'} · '
             '${f.sizeClass?.name ?? '–'} · ${f.orientation?.view.name ?? '–'}'
             '${f.orientation?.headingDeg == null ? '' : ' ${f.orientation!.headingDeg}°'} · '
-            '${matched[i] ?? 'no match'} · ${f.tags.prefixed.join(', ')}');
+            '${matched[i] ?? (f.box == null ? 'no box' : 'no match')} · ${f.tags.prefixed.join(', ')}'
+            '${f.extras.isEmpty ? '' : ' · extras: `${_cell(jsonEncode(f.extras))}`'}');
       }
     }
     out.writeln();

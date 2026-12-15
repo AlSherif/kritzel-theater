@@ -82,6 +82,11 @@ MockClient _fakeOpenRouter(TruthPhoto cat) {
                   'role': 'movable',
                 },
                 {
+                  'what': 'cloud',
+                  'box': [2, 2, 3, 3],
+                  'role': 'fixed',
+                },
+                {
                   'what': 'speck',
                   'box': [0.9, 0.9, 0.99, 0.99],
                   'role': 'fixed',
@@ -176,13 +181,15 @@ void main() {
     expect(paid.parts.map((c) => c.failure), [null, 'AnalysisInvalidOutput']);
     expect(
         paid.parts.first.parts!.parts.map((p) => p.attachedTo), [null, null]);
-    expect(partsDefects(paid.parts.first), (brokenLinks: 1, attachOutside: 1));
+    expect(partsDefects(paid.parts.first),
+        (brokenLinks: 1, attachOutside: 1, withoutBox: 0));
     expect(paid.costUsd, closeTo(0.008, 1e-9));
 
     final score = PhotoScore(cat, paid.scans.first.scan);
     expect((score.actors05, score.actors03, score.actors), (1, 1, 1));
     expect((score.items05, score.items03), (1, 1));
-    expect(score.unmatched, 1);
+    expect(score.unmatched, 2, reason: 'the speck and the cloud without box');
+    expect(score.withoutBox, 1);
     expect((score.roleAgreements, score.roleChecks), (2, 2));
     expect(PhotoScore(owl, null).actors03, 0);
 
@@ -197,12 +204,15 @@ void main() {
     expect(report, contains('### cat-by-tree-sideways'));
     expect(report, contains('cat · Minka · actor · small · side'));
     expect(report, contains('theme:animals'));
+    expect(report, contains('2/4 (1 without box)'));
+    expect(report, contains('cloud · – · fixed · – · – · no box'));
+    expect(report, contains('extras: `{"box":[2,2,3,3]}`'));
     expect(report, isNot(contains(_fakeKey)));
 
     final raw =
         File('${dir.path}/docs/ai-scan/test-paid/cat-by-tree-sideways.json');
     final rawJson = jsonDecode(raw.readAsStringSync()) as Map<String, Object?>;
-    expect((rawJson['parsed']! as Map)['figures'], hasLength(3));
+    expect((rawJson['parsed']! as Map)['figures'], hasLength(4));
     expect(rawJson['finishReason'], 'stop');
     expect(
         File('${dir.path}/docs/ai-scan/test-paid/painted-owl-on-branch.json')

@@ -45,7 +45,7 @@ String scanInstructions(String language) {
   return '''
 The image is a photo of a child's drawing: the paper, straightened. List what is drawn on it, so that the app can cut the figures out and use them in a paper puppet theater.
 
-FIGURES: every separate thing a family would want as a figure of its own: characters (people, animals, creatures), things that could be held or moved (a ball, a cake), and scenery (a house, a tree, the sun, a cloud). Not: the ground, the sky, scribbled or painted background areas, frames, writing or tiny marks. At most ${AnalysisLimits.maxFigures}, the most important first.
+FIGURES: every separate thing a family would want as a figure of its own: characters (people, animals, creatures), things that could be held or moved (a ball, a cake), and scenery (a house, a tree, the sun, a cloud). Not: the ground, the sky, scribbled or painted background areas, frames, writing or tiny marks. At most ${AnalysisLimits.askedFigures}, the most important first.
 
 For each figure:
 - what: what it is, in a few words ("rabbit", "princess with a crown").
@@ -56,9 +56,9 @@ For each figure:
 - view: how it is drawn: "side_left" (from the side, facing left), "side_right" (from the side, facing right), "front", "top" (from above, like a boat or a car seen from above), "none" (no direction, like a ball or the sun).
 - heading: only for view "top": the direction it points in, in degrees counter-clockwise, 0 = right, 90 = up; otherwise null.
 - sizeClass: how big it is in its own world, not on the paper: "tiny" (a ladybird, a ring), "small" (a mouse, a cup), "medium" (a child, a dog, a chair), "large" (a horse, a car, a tree), "huge" (a house, a mountain, the sun).
-- colours: up to ${AnalysisLimits.maxColours} main colours, from the list.
+- colours: up to ${AnalysisLimits.askedColours} main colours, from the list.
 - summary: one or two short sentences about how it looks.
-- tags: short words (one or two words each, up to ${AnalysisLimits.maxWordsPerCategory} per category, an empty list where nothing fits): kind (what kind of thing: animal, person, plant, vehicle, building, food, toy, …), form (its shape), style (how it is drawn or how it looks), mood (the feeling it gives), character (its personality; characters only), pose (how it stands or moves).
+- tags: short words (one or two words each, up to ${AnalysisLimits.askedWordsPerCategory} per category, an empty list where nothing fits): kind (what kind of thing: animal, person, plant, vehicle, building, food, toy, …), form (its shape), style (how it is drawn or how it looks), mood (the feeling it gives), character (its personality; characters only), pose (how it stands or moves).
 
 DRAWING, as a whole:
 - title: a short title for the drawing.
@@ -96,9 +96,9 @@ Map<String, Object?> _tags(List<TagCategory> categories) => {
             'type': 'array',
             'items': {
               'type': 'string',
-              'maxLength': AnalysisLimits.maxTagWordLength,
+              'maxLength': AnalysisLimits.askedTagWordLength,
             },
-            'maxItems': AnalysisLimits.maxWordsPerCategory,
+            'maxItems': AnalysisLimits.askedWordsPerCategory,
           },
       },
       'required': [for (final category in categories) category.name],
@@ -116,15 +116,15 @@ Map<String, Object?> _object(Map<String, Map<String, Object?>> properties) => {
 const scanViews = ['side_left', 'side_right', 'front', 'top', 'none'];
 
 /// The strict JSON schema of the answer: every string has a `maxLength` (all below the
-/// gateway's 500 characters), every field is required and may be null where it can be unknown.
+/// gateway's 500 characters; what the model is asked for, the parser keeps longer texts), every field is required and may be null where it can be unknown.
 final Map<String, Object?> scanSchema = _object({
   'figures': {
     'type': 'array',
-    'maxItems': AnalysisLimits.maxFigures,
+    'maxItems': AnalysisLimits.askedFigures,
     'items': _object({
-      'what': _text(AnalysisLimits.maxWhatLength),
+      'what': _text(AnalysisLimits.askedWhatLength),
       'box': numberList(4),
-      'name': _text(AnalysisLimits.maxNameLength),
+      'name': _text(AnalysisLimits.askedNameLength),
       'role': _choice(DefaultRole.values.map((r) => r.name)),
       'makesSounds': {
         'type': ['boolean', 'null']
@@ -140,17 +140,17 @@ final Map<String, Object?> scanSchema = _object({
           'type': 'string',
           'enum': [for (final colour in ColourWord.values) colour.name],
         },
-        'maxItems': AnalysisLimits.maxColours,
+        'maxItems': AnalysisLimits.askedColours,
       },
-      'summary': _text(AnalysisLimits.maxSummaryLength),
+      'summary': _text(AnalysisLimits.askedSummaryLength),
       'tags': _tags(TagCategory.figureCategories),
     }),
   },
   'drawing': _object({
-    'title': _text(AnalysisLimits.maxTitleLength),
-    'summary': _text(AnalysisLimits.maxSummaryLength),
+    'title': _text(AnalysisLimits.askedTitleLength),
+    'summary': _text(AnalysisLimits.askedSummaryLength),
     'tags': _tags(TagCategory.drawingCategories),
-    'stageSetTitle': _text(AnalysisLimits.maxTitleLength),
-    'setting': _text(AnalysisLimits.maxSettingLength),
+    'stageSetTitle': _text(AnalysisLimits.askedTitleLength),
+    'setting': _text(AnalysisLimits.askedSettingLength),
   }),
 });

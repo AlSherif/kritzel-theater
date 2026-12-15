@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
 import '../../domain/drawing_analysis.dart';
-import 'answer_reading.dart';
 import 'scan_request.dart';
 
 /// The parts request (ADR-0017): one figure, cut out and laid on white, in; its parts that could
@@ -43,8 +42,9 @@ AiRequest partsRequest(Uint8List jpeg, String language,
 
 /// The text part naming the figure; null when neither [name] nor [what] is known.
 String? partsFigureText({String? name, String? what}) {
-  final n = readText(name, AnalysisLimits.maxNameLength);
-  final w = readText(what, AnalysisLimits.maxWhatLength);
+  String? trimmed(String? text) =>
+      text == null || text.trim().isEmpty ? null : text.trim();
+  final n = trimmed(name), w = trimmed(what);
   return switch ((n, w)) {
     (null, null) => null,
     (final n?, null) => 'The figure is called "$n".',
@@ -58,7 +58,7 @@ String partsInstructions(String language) {
   final name = languageNames[language] ??
       (throw ArgumentError.value(language, 'language', 'must be de or en'));
   return '''
-The image shows one figure from a child's drawing, cut out and laid on white. List its parts that could move on their own or be taken off or swapped: limbs, head, tail, wings, ears, and things it holds or wears (a crown, a wand, a hat). Not: the body itself (the rest, which the parts are attached to), eyes, mouth, buttons or patterns. At most ${AnalysisLimits.maxParts}, the biggest first. A figure without such parts (a ball, a house) gets an empty list.
+The image shows one figure from a child's drawing, cut out and laid on white. List its parts that could move on their own or be taken off or swapped: limbs, head, tail, wings, ears, and things it holds or wears (a crown, a wand, a hat). Not: the body itself (the rest, which the parts are attached to), eyes, mouth, buttons or patterns. At most ${AnalysisLimits.askedParts}, the biggest first. A figure without such parts (a ball, a house) gets an empty list.
 
 For each part:
 - label: a short name ("left arm", "tail", "crown").
@@ -78,17 +78,17 @@ final Map<String, Object?> partsSchema = {
   'properties': {
     'parts': {
       'type': 'array',
-      'maxItems': AnalysisLimits.maxParts,
+      'maxItems': AnalysisLimits.askedParts,
       'items': {
         'type': 'object',
         'properties': {
           'label': {
             'type': 'string',
-            'maxLength': AnalysisLimits.maxPartLabelLength,
+            'maxLength': AnalysisLimits.askedPartLabelLength,
           },
           'summary': {
             'type': ['string', 'null'],
-            'maxLength': AnalysisLimits.maxPartSummaryLength,
+            'maxLength': AnalysisLimits.askedPartSummaryLength,
           },
           'box': numberList(4),
           'attach': {

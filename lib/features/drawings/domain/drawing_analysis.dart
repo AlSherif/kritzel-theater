@@ -30,44 +30,52 @@ abstract interface class DrawingAnalyzer {
 /// The languages the AI writes names, summaries and tag words in.
 const analysisLanguages = {'de', 'en'};
 
-/// Limits of the scan's and the parts request's answers (the JSON schemas use them as
-/// `maxLength` and `maxItems`; the parsers apply them again).
+/// Limits of the scan and the parts request. The `asked…` limits are what the requests ask the
+/// model for (the JSON schemas' `maxLength` and `maxItems`); an answer above them is kept as it is:
+/// nothing is cut or dropped (owner, 2026-12-15). The only limit on an answer is the gateway's
+/// whole-answer check (a string over 500 user-perceived characters fails the whole answer,
+/// owner 2026-12-14).
 abstract final class AnalysisLimits {
-  /// Most figures in one scan.
-  static const maxFigures = 24;
+  /// Figures the scan asks for at most.
+  static const askedFigures = 24;
 
-  /// Most parts of one figure.
-  static const maxParts = 8;
+  /// Parts of one figure the parts request asks for at most.
+  static const askedParts = 8;
 
-  /// Most words per tag category.
-  static const maxWordsPerCategory = 6;
+  /// Words per tag category asked for at most.
+  static const askedWordsPerCategory = 6;
 
-  /// Longest tag word, in user-perceived characters.
-  static const maxTagWordLength = 30;
+  /// Tag word length asked for, in characters.
+  static const askedTagWordLength = 30;
 
-  /// Longest figure name (as [FigureLimits.maxNameLength]).
-  static const maxNameLength = FigureLimits.maxNameLength;
+  /// Figure name length asked for (as [FigureLimits.maxNameLength]).
+  static const askedNameLength = FigureLimits.maxNameLength;
 
-  /// Longest "what it is" of a figure.
-  static const maxWhatLength = 40;
+  /// Length of "what it is" asked for.
+  static const askedWhatLength = 40;
 
-  /// Longest description of a figure or a drawing.
-  static const maxSummaryLength = 300;
+  /// Length of a figure's or a drawing's description asked for.
+  static const askedSummaryLength = 300;
 
-  /// Longest drawing or stage set title.
-  static const maxTitleLength = 60;
+  /// Length of a drawing or stage set title asked for.
+  static const askedTitleLength = 60;
 
-  /// Longest stage setting ("a meadow under a rainbow").
-  static const maxSettingLength = 150;
+  /// Length of a stage setting ("a meadow under a rainbow") asked for.
+  static const askedSettingLength = 150;
 
-  /// Most main colours of a figure.
-  static const maxColours = 3;
+  /// Main colours of a figure asked for at most.
+  static const askedColours = 3;
 
-  /// Longest part label.
-  static const maxPartLabelLength = 30;
+  /// Length of a part label asked for.
+  static const askedPartLabelLength = 30;
 
-  /// Longest part description.
-  static const maxPartSummaryLength = 150;
+  /// Length of a part description asked for.
+  static const askedPartSummaryLength = 150;
+
+  /// The longest text an analysis can hold, in user-perceived characters: a safe margin above
+  /// the gateway's 500 (which no answer passes). Not enforced here; whatever stores an analysis
+  /// (plan 3: the metadata, the figure's name and tags) must hold texts at least this long.
+  static const maxTextLength = 1000;
 
   /// A box thinner than this share of the image's side (either side) is no box.
   static const minBoxSide = 0.01;
@@ -224,58 +232,69 @@ enum TagCategory {
   }
 }
 
-/// Descriptive tags by category, each list normalized: words trimmed with inner whitespace
-/// collapsed, empty ones and ones longer than [AnalysisLimits.maxTagWordLength] characters
-/// dropped (a cut word says something else), duplicates (case-insensitively) removed with the
-/// first spelling kept, at most [AnalysisLimits.maxWordsPerCategory] words in answer order;
-/// categories without words are left out.
+/// Descriptive tags by category. Each list is tidied without losing anything: words trimmed with
+/// inner whitespace collapsed, empty ones left out, duplicates (case-insensitively) merged with the
+/// first spelling kept, in answer order; categories without words are left out. Words of a
+/// category the app doesn't know are kept in [extra] by the category's id (`''`: words without a
+/// category); nothing is cut or dropped (owner, 2026-12-15).
 final class TagSet {
-  TagSet(Map<TagCategory, Iterable<String>> words)
+  TagSet(Map<TagCategory, Iterable<String>> words,
+      {Map<String, Iterable<String>> extra = const {}})
       : words = Map.unmodifiable({
           for (final MapEntry(:key, :value) in words.entries)
-            if (_normalized(value) case final list when list.isNotEmpty)
-              key: list,
+            if (_tidied(value) case final list when list.isNotEmpty) key: list,
+        }),
+        extra = Map.unmodifiable({
+          for (final MapEntry(:key, :value) in extra.entries)
+            if (_tidied(value) case final list when list.isNotEmpty) key: list,
         });
 
   /// No tags.
   static final empty = TagSet(const {});
 
-  /// The tags of [prefixed] (`style:elegant`); entries without a known category are dropped.
+  /// The tags of [prefixed] (`style:elegant`): known categories in [words], others in [extra],
+  /// words without a prefix in `extra['']`.
   factory TagSet.fromPrefixed(Iterable<String> prefixed) {
     final words = <TagCategory, List<String>>{};
+    final extra = <String, List<String>>{};
     for (final tag in prefixed) {
       final colon = tag.indexOf(':');
-      if (colon <= 0) continue;
-      final category = TagCategory.byId(tag.substring(0, colon).trim());
-      if (category == null) continue;
-      (words[category] ??= []).add(tag.substring(colon + 1));
+      final id = colon < 0 ? '' : tag.substring(0, colon).trim();
+      final word = colon < 0 ? tag : tag.substring(colon + 1);
+      final category = TagCategory.byId(id);
+      if (category != null) {
+        (words[category] ??= []).add(word);
+      } else {
+        (extra[id] ??= []).add(word);
+      }
     }
-    return TagSet(words);
+    return TagSet(words, extra: extra);
   }
 
   final Map<TagCategory, List<String>> words;
 
-  bool get isEmpty => words.isEmpty;
+  /// Words of categories the app doesn't know, by the category's id.
+  final Map<String, List<String>> extra;
 
-  /// Every tag as `category:word`, by category in [TagCategory] order, words in answer order.
+  bool get isEmpty => words.isEmpty && extra.isEmpty;
+
+  /// Every tag as `category:word`: the known categories in [TagCategory] order, then [extra] in
+  /// answer order (words without a category without a prefix); words in answer order.
   List<String> get prefixed => [
         for (final category in TagCategory.values)
           for (final word in words[category] ?? const <String>[])
             '${category.name}:$word',
+        for (final MapEntry(key: id, value: list) in extra.entries)
+          for (final word in list) id.isEmpty ? word : '$id:$word',
       ];
 
-  static List<String> _normalized(Iterable<String> words) {
+  static List<String> _tidied(Iterable<String> words) {
     final seen = <String>{};
     final kept = <String>[];
     for (final word in words) {
       final collapsed = word.trim().replaceAll(RegExp(r'\s+'), ' ');
-      if (collapsed.isEmpty ||
-          collapsed.runes.length > AnalysisLimits.maxTagWordLength) {
-        continue;
-      }
-      if (!seen.add(collapsed.toLowerCase())) continue;
+      if (collapsed.isEmpty || !seen.add(collapsed.toLowerCase())) continue;
       kept.add(collapsed);
-      if (kept.length == AnalysisLimits.maxWordsPerCategory) break;
     }
     return List.unmodifiable(kept);
   }
@@ -320,8 +339,15 @@ final class AnalysisInput {
   final String language;
 }
 
+/// Fields of an answer the parser couldn't map, with their values as the model wrote them (an
+/// unknown word for a choice, a value of the wrong type, a field the format doesn't have, a box
+/// that was clamped or unusable): kept, so nothing an answer said is lost (owner, 2026-12-15).
+typedef AnswerExtras = Map<String, Object?>;
+
 /// What the scan found in one drawing. [formatVersion] is the scan format's version, stored
 /// with the result; [model] the model that answered and [costUsd] what it charged, when known.
+/// [extras] holds the answer's top-level fields the parser didn't map (entries of `figures`
+/// that weren't objects under `figures`).
 final class DrawingAnalysis {
   DrawingAnalysis({
     required this.formatVersion,
@@ -330,7 +356,9 @@ final class DrawingAnalysis {
     required this.language,
     required this.drawing,
     required List<FigureFinding> figures,
-  }) : figures = List.unmodifiable(figures);
+    AnswerExtras extras = const {},
+  })  : figures = List.unmodifiable(figures),
+        extras = Map.unmodifiable(extras);
 
   final int formatVersion;
   final String model;
@@ -338,6 +366,7 @@ final class DrawingAnalysis {
   final String language;
   final DrawingFindings drawing;
   final List<FigureFinding> figures;
+  final AnswerExtras extras;
 }
 
 /// What the scan says about the drawing as a whole.
@@ -347,8 +376,10 @@ final class DrawingFindings {
       this.summary,
       TagSet? tags,
       this.stageSetTitle,
-      this.setting})
-      : tags = tags ?? TagSet.empty;
+      this.setting,
+      AnswerExtras extras = const {}})
+      : tags = tags ?? TagSet.empty,
+        extras = Map.unmodifiable(extras);
 
   final String? title;
 
@@ -361,13 +392,15 @@ final class DrawingFindings {
 
   /// Where it takes place ("a meadow under a rainbow").
   final String? setting;
+  final AnswerExtras extras;
 }
 
-/// One figure the scan found: its rough [box] (a seed for the local cut) and what it is.
-/// Every field but the box may be missing.
+/// One figure the scan found: its rough [box] (a seed for the local cut) and what it is. Every
+/// field may be missing; a figure without a usable box is kept (its raw box in [extras]) and
+/// matches no cut figure.
 final class FigureFinding {
   FigureFinding({
-    required this.box,
+    this.box,
     this.name,
     this.role,
     this.makesSounds,
@@ -378,10 +411,12 @@ final class FigureFinding {
     TagSet? tags,
     List<ColourWord> colours = const [],
     this.sameAs,
+    AnswerExtras extras = const {},
   })  : tags = tags ?? TagSet.empty,
-        colours = List.unmodifiable(colours);
+        colours = List.unmodifiable(colours),
+        extras = Map.unmodifiable(extras);
 
-  final NormRect box;
+  final NormRect? box;
   final String? name;
 
   /// The default role the scan suggests.
@@ -399,6 +434,7 @@ final class FigureFinding {
   /// Reserved, not filled yet: the index of the same character in an earlier photo of the scan
   /// session (the character link across photos; a spike in M4 decides how characters work).
   final int? sameAs;
+  final AnswerExtras extras;
 }
 
 /// What the parts request gets: one figure cut out of the straightened drawing ([image]: its
@@ -426,7 +462,8 @@ final class PartsInput {
 }
 
 /// The parts of one figure. [formatVersion] is the parts format's version, stored with the
-/// result.
+/// result; [extras] holds the answer's top-level fields the parser didn't map (entries of
+/// `parts` that weren't objects under `parts`).
 final class FigureParts {
   FigureParts({
     required this.formatVersion,
@@ -434,13 +471,16 @@ final class FigureParts {
     this.costUsd,
     required this.language,
     required List<PartFinding> parts,
-  }) : parts = List.unmodifiable(parts);
+    AnswerExtras extras = const {},
+  })  : parts = List.unmodifiable(parts),
+        extras = Map.unmodifiable(extras);
 
   final int formatVersion;
   final String model;
   final double? costUsd;
   final String language;
   final List<PartFinding> parts;
+  final AnswerExtras extras;
 }
 
 /// How a part is connected to what it is attached to.
@@ -458,22 +498,25 @@ enum PartLink {
   fixed,
 }
 
-/// One part of a figure: a part that could move on its own or be taken off or swapped.
+/// One part of a figure: a part that could move on its own or be taken off or swapped. Every
+/// field may be missing; what the parser couldn't map (a raw box, a link to a missing part, an
+/// unknown link word) is in [extras].
 final class PartFinding {
   PartFinding({
-    required this.label,
+    this.label,
     this.summary,
-    required this.box,
+    this.box,
     this.attach,
     this.attachedTo,
     this.link,
-  });
+    AnswerExtras extras = const {},
+  }) : extras = Map.unmodifiable(extras);
 
-  final String label;
+  final String? label;
   final String? summary;
 
   /// In 0..1 of the figure image that was sent.
-  final NormRect box;
+  final NormRect? box;
 
   /// Where the part joins what it is attached to, in 0..1 of the figure image.
   final NormPoint? attach;
@@ -481,6 +524,7 @@ final class PartFinding {
   /// The index of the part it is attached to in the list; null = the figure's body.
   final int? attachedTo;
   final PartLink? link;
+  final AnswerExtras extras;
 }
 
 /// Why a scan or a parts request failed. Nothing is retried automatically: each call may cost
