@@ -729,6 +729,8 @@ Answers while planning the batch "AI scan" (`docs/plans/m3-ai-scan-*`):
   (b) cutting it out as a figure of its own and attaching it again, with the attachment point on both figures and the
   kind of attachment, so characters can be recomposed and joints adjusted (M6 parts spike). The app action is built
   only if the evaluation's parts look useful to the owner.
+- **Figure editor as a goal for the parts work:** build figures from different parts and define their relationships;
+  explored with the M6 parts spike.
 - **Same figure, characters and roles:** a figure is one cut-out; a character groups figures that are the same being
   (the scan's reserved "same as" across photos, set by hand, also from a stage set, or hinted by the same name); a role
   is a story's cast member and may later change its figure from scene to scene. Where these live, scene transitions
