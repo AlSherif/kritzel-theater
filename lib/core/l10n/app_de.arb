@@ -347,5 +347,7 @@
   "aiSendNoticeCostUnknown": "Die Kosten lassen sich gerade nicht schätzen.",
   "aiConsentGiven": "Erteilt am {date}",
   "aiSendNoticePictures": "{count, plural, =1{Ein Bild und etwas Text gehen an OpenRouter.} other{{count} Bilder und etwas Text gehen an OpenRouter.}}",
-  "aiSendNoticeCost": "Geschätzte Kosten auf deinem OpenRouter-Konto: {min} bis {max}."
+  "aiSendNoticeCost": "Geschätzte Kosten auf deinem OpenRouter-Konto: etwa {min} bis {max} USD.",
+  "aiSendNoticeCostAbout": "Geschätzte Kosten auf deinem OpenRouter-Konto: etwa {amount} USD.",
+  "aiSendNoticeCostUnderCent": "Geschätzte Kosten auf deinem OpenRouter-Konto: weniger als 1 Cent."
 }

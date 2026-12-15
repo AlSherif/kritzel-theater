@@ -217,11 +217,14 @@ void main() {
           .widget<Text>(find.byKey(const ValueKey('aiSendNoticeText')))
           .data!;
       // The estimate fetches the model list (a real async call): wait for the cost.
-      for (var i = 0; i < 100 && !notice().contains('USD'); i++) {
+      // The fake prices make it cost less than a cent.
+      for (var i = 0;
+          i < 100 && !notice().contains(l10n.aiSendNoticeCostUnderCent);
+          i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(notice(), startsWith(l10n.aiSendNoticePictures(1)));
-      expect(notice(), contains('USD'));
+      expect(notice(), endsWith(l10n.aiSendNoticeCostUnderCent));
       expect(notice(), isNot(contains(l10n.aiSendNoticeCostUnknown)));
       // Let the frame with the cost reach the screen before the screenshot.
       await tester.pumpAndSettle();

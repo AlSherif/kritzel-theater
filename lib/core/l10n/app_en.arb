@@ -697,6 +697,10 @@
   "@aiConsentGiven": {"description": "AI settings: the consent and the day it was given.", "placeholders": {"date": {"type": "DateTime", "format": "yMMMMd"}}},
   "aiSendNoticePictures": "{count, plural, =1{One picture and a little text go to OpenRouter.} other{{count} pictures and a little text go to OpenRouter.}}",
   "@aiSendNoticePictures": {"description": "Send notice: what a request with pictures sends.", "placeholders": {"count": {"type": "int"}}},
-  "aiSendNoticeCost": "Estimated cost on your OpenRouter account: {min} to {max}.",
-  "@aiSendNoticeCost": {"description": "Send notice: the cost range of the request.", "placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}}
+  "aiSendNoticeCost": "Estimated cost on your OpenRouter account: about {min} to {max} USD.",
+  "@aiSendNoticeCost": {"description": "Send notice: the cost range of the request in whole cents (amounts without the currency).", "placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}},
+  "aiSendNoticeCostAbout": "Estimated cost on your OpenRouter account: about {amount} USD.",
+  "@aiSendNoticeCostAbout": {"description": "Send notice: both bounds round to the same whole cents.", "placeholders": {"amount": {"type": "String"}}},
+  "aiSendNoticeCostUnderCent": "Estimated cost on your OpenRouter account: less than 1 cent.",
+  "@aiSendNoticeCostUnderCent": {"description": "Send notice: the request costs less than 1 cent (0.01 USD)."}
 }
