@@ -1,0 +1,65 @@
+---
+type: Plan
+title: "M3 · AI scan · 1/6 · Scan session controller and JPEG thumbnails"
+description: "Moves the scan session's rules (photo queue, discard after each step, skip/save/unreadable, the saved list) from ScanScreen into a session controller in drawings with unit tests, so the AI scan can add its step to it; drawing thumbnails become JPEG (OpenCV encode) with a backfill of the old PNG thumbnails."
+tags: [plan, drawings, scan, refactor, thumbnails, m3]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
+contract_version: 3
+plan_id: scan-session
+milestone: M3
+batch: "AI scan"
+revision: 1
+mode: compact
+baseline: 0ee9a6c
+---
+# M3 · AI scan · 1/6 · Scan session controller and JPEG thumbnails
+
+Ticket: none. TASKS.md, M3: "**With the AI-scan plan** … Move the scan-session rules (photo queue, discard after each
+step, skip/save/unreadable) from `ScanScreen` into a session controller in `drawings` with unit tests" and "**With the
+scan-session plan** … Drawing thumbnails as JPEG". Batch plan 1 of 6. Mode **compact**: a behaviour-preserving move
+inside one module plus a file-format change of a cache-like file with a backfill; no public contract changes.
+
+## Goal and preserved boundary
+- **Goal:** `ScanScreen` only renders and forwards taps; the session's rules live in a testable controller that plan 3
+  (ai-scan) extends with its "Let the AI analyze" step. Thumbnails are JPEG and smaller.
+- **Unchanged behaviour:** every photo is discarded once its step is done (also on skip, unreadable, leaving the
+  screen); only the cropped, straightened drawing is stored; at most `maxPhotosPerSession` photos; the end step lists
+  the saved drawings and opens `FigureReviewScreen(drawings: …)`. Existing widget and integration tests
+  (`scan_test.dart`) keep passing without changed expectations.
+
+## Changes
+- **T1 — Controller** (`lib/features/drawings/presentation/scan_session.dart`, new; Riverpod `Notifier` like
+  `review_controller.dart`): state = phase (`pick`, `adjust`, `saving`, `done`), queue, index, detected corners and
+  quarter turns of the current photo, `unreadable`, saved drawings. Operations: `start(photos)`, `analyseCurrent()`
+  (find paper; on failure discard, mark unreadable, next), `skip()`, `save(corners, quarterTurns)` (straighten,
+  `addDrawing`, discard, next; on error back to `adjust`), `cancel()` (discard every photo not yet done). It talks to the
+  ports only (`PhotoSource`, `PaperScanner`, `DrawingLibrary`). `ScanScreen` keeps the UI and calls the controller.
+  Unit tests (`test/features/drawings/scan_session_test.dart`) with fake ports: discard on every path (save, skip,
+  unreadable, error, cancel mid-queue), order and count of saved drawings, the session limit, a save error leaves the
+  photo in `adjust` without discarding it.
+- **T2 — JPEG thumbnails:** `drawing_images.dart` makes the thumbnail with OpenCV (`cv.imencode('.jpg', …)`, quality
+  85, through the `opencv_memory.dart` helpers, off the UI isolate like the other imaging work) instead of the
+  `dart:ui` PNG; `DrawingFiles.thumbnail` becomes `thumbs/<id>.jpg`. `thumbnailBytes` returns whichever file exists
+  (`.jpg` first, then the old `.png`); a backfill (same pattern as `plate_backfill.dart` / `metadata_backfill.dart`:
+  one drawing at a time, idempotent, safe to stop) rewrites old PNG thumbnails as JPEG from the stored drawing and
+  deletes the PNG. Widgets that decode thumbnails need no change (`Image.memory` reads both). Tests: the thumbnail is
+  a JPEG of the expected size; the backfill converts a PNG thumbnail and deletes it; a missing drawing file leaves the
+  PNG in place.
+- **T3 — Docs:** `docs/modules/drawings.md` (scan session controller in the level-2 view; thumbnail format);
+  `TASKS.md` ticks both lines with this plan's link; `docs/log.md`.
+
+## Checks (repo root)
+CLAUDE.md "Build & test" gates (format, `build_runner` only if drift files change — none expected, analyze,
+`flutter test`, boundaries, SPDX, docs validator). Integration: `scan_test.dart`, `review_test.dart` and `app_test.dart`
+locally on one Android emulator or the iPhone simulator (no native change, so no full local iOS suite); CI `checks` and
+`platform` (Android).
+
+## Authority
+Edits to the paths above and adjacent tests. Batch pipeline as in CLAUDE.md: branch `feat/scan-session`, commits, push,
+one PR, `/code-review` medium, merge commit after green CI, close-out onto `feat/ai-scan-contract`. No dependency
+changes. Stop if keeping the discard guarantees would need a change to `PhotoSource`'s contract.
+
+## Review
+Revision 1 — self-reviewed by the planning session, after the architecture check of the batch (2026-12-15).
+
+## Execution notes (nonbinding)

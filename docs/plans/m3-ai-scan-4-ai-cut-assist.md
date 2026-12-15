@@ -1,0 +1,108 @@
+---
+type: Plan
+title: "M3 · AI scan · 4/6 · The AI's boxes help the cut (cut assist)"
+description: "Figures the AI found but the local search missed are cut out on the device inside their box (GrabCut from the rectangle, limited to ink), and a local figure that holds several AI figures is split at their centres with the existing watershed; both appear in the review marked 'found by the AI' with the AI's name and role. Masks never come from the AI. Measured offline on the six real photos with the recorded answers of plan 2."
+tags: [plan, drawings, ai, segmentation, grabcut, review, evaluation, m3]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
+contract_version: 3
+plan_id: ai-cut-assist
+milestone: M3
+batch: "AI scan"
+revision: 1
+mode: detailed
+baseline: 0ee9a6c
+---
+# M3 · AI scan · 4/6 · The AI's boxes help the cut (cut assist)
+
+Ticket: none. TASKS.md, M3: "AI scan returns a rough box per figure as a seed for the local cut (masks stay local)" and
+the owner's decision of 2026-12-15: the AI scan helps with cutting, the cut itself stays on the device. Batch plan 4 of
+6; builds on plan 2 (findings with boxes, the evaluation's recorded answers) and plan 3 (stored analysis with unmatched
+findings, `finding_match.dart`, the review taking an analysis). Mode **detailed**: changes what the review proposes on
+every analysed drawing; quality has to be measured, not assumed.
+
+## Outcome and scope
+- **Outcome:** in the review of an analysed drawing, AI findings without a local figure become figures cut inside their
+  box, and local figures holding several findings are split; each is marked "found by the AI", carries the finding's
+  name, role and "makes sounds", and can be removed or refined with the existing tools. An existing analysed drawing
+  offers "Cut out the N figures the AI found" from its summary and its menu.
+- **Acceptance:** on the six real photos, with the default model's recorded answers, the share of actors at
+  *acceptable* (IoU ≥ 0.6 against `expected.json`, as in `real_photos.dart`) rises compared with the local presort
+  alone, and no photo loses an actor it had; the numbers are in `docs/evaluations/ai-scan.md`. Unit, widget and
+  integration tests; CI green.
+- **Non-goals:** no new AI request (all from the stored analysis); no learned segmentation (tap-to-segment stays in the
+  offline batch after M4); no change to masks of figures the family already saved, except through the family's own
+  "Cut more" review.
+
+## Repository and architecture
+- `FigureCutter` (`review_ports.dart`): `prepare`, `refineEdge(image, mask)` (GrabCut with `GC_INIT_WITH_MASK`,
+  `opencv_figure_cutter.dart`), `separate(image, figure, seeds)` (marker watershed on the outline relief), `cutOut`,
+  `readMask`. Presort: `PresortRules` and `ReviewSession` in `review.dart`; the ink map from the segmenter.
+- Plan 3: `StoredAnalysis.unmatchedFindings`, `finding_match.dart` (one-to-one), the review taking an analysis.
+- Recorded answers: `docs/evaluations/ai-scan/<model-slug>/<photo>.json` (plan 2); ground truth and metrics in
+  `test/support/real_photos.dart`.
+
+```mermaid
+flowchart LR
+  F["unmatched finding (box)"] --> B["FigureCutter.cutInBox (new): GrabCut from the rectangle, AND ink, largest part"]
+  M["local figure holding 2+ findings"] --> S["FigureCutter.separate (existing), seeds = finding centres"]
+  B --> R["ReviewFigure, foundByAi, name and role from the finding (changed)"]
+  S --> R
+  R --> V["review screen (changed: mark, remove, refine)"]
+```
+
+## Decisions
+1. **`FigureCutter.cutInBox(ReviewImage image, NormRect box) → Mask?`** (new port method): GrabCut initialised with the
+   rectangle (`GC_INIT_WITH_RECT`, the box grown by 4 % per side, clamped), foreground AND the segmenter's ink map
+   dilated by 2 px, the largest connected part; null if that part is under 15 % of the box area or touches more than
+   three box sides along their full length (a background band). Through the `opencv_memory.dart` helpers, off the UI
+   isolate.
+2. **Merges (`finding_match.dart`, extended):** a local figure is a merge when it holds the centres of two or more
+   findings whose boxes each cover less than 70 % of the figure's box; it is split with `separate` and the parts are
+   matched one-to-one to those findings (by centre).
+3. **Order in the review's presort:** local auto-found figures → merges split → matching (plan 3) → cut-in-box for the
+   rest. Findings with role `fixed` are cut only if no local background element covers their centre (a sun the
+   presort dropped is useful; a second copy of the ground is not).
+4. **Marking:** `ReviewFigure.foundByAi` (shown as a small sparkle badge with a tooltip "found by the AI"); saved
+   figures keep no such flag (after saving they are ordinary figures; the scan record knows which finding they came
+   from).
+5. **Measuring (`test/features/drawings/ai_cut_assist_eval_test.dart`, runs in `flutter test`, no network):** for each
+   real photo, local presort alone vs presort + assist with the recorded answers of the confirmed default model;
+   counts of actors and items at ideal (0.7) and acceptable (0.6); writes the table into
+   `docs/evaluations/ai-scan.md` ("Cut assist") and a line into `docs/evaluations/tap-to-segment.md` (the baseline the
+   offline spike must beat). If the recorded answers are missing (plan 2 not run), the test is skipped with a message.
+   Tuning of Decision 1's thresholds against this test is allowed and recorded; the thresholds stay constants in one
+   place.
+
+## Tasks
+### T1 — `cutInBox` and merges
+`review_ports.dart`, `opencv_figure_cutter.dart`, `finding_match.dart`; unit tests on synthetic sheets (a figure the
+presort misses, two touching figures, a background band refused).
+### T2 — Review presort with assist
+`review.dart`, `review_controller.dart`, `review_screen.dart`, strings; tests for the order and the marking; widget
+tests at four sizes, both languages.
+### T3 — Existing drawings
+The plan-3 summary and the image menu offer "Cut out the N figures the AI found" (`drawingCutAiFound`), which opens
+the review in "Cut more" mode with only those proposals; integration test in `integration_test/ai_scan_test.dart`
+(fake analyzer) for a new photo and an existing image.
+### T4 — Measuring
+The evaluation test and the docs tables (Decision 5).
+### T5 — Docs
+ADR-0017 amendment (cut assist), `docs/modules/drawings.md`, `TASKS.md` (tick the rough-box line with this plan's link;
+the tap-to-segment lines get the new baseline), `docs/log.md`.
+### T6 — Delivery
+Branch `feat/ai-cut-assist`; batch pipeline; close-out onto `feat/ai-results-review`. Local iOS: the affected
+integration files on the iPhone and iPad simulators.
+
+## Verification
+Local gates, `flutter test` (includes the stress test of `opencv_memory` and the new eval test), integration files on
+Android and the iOS simulators, CI `checks`, `platform`.
+
+## Authority
+Edits to the paths in T1–T5 and adjacent tests. No dependency changes, no network. Batch pipeline for VCS. Stop if the
+measurement shows the assist makes the real photos worse overall and no threshold fixes it: report the numbers and
+ask the owner whether to ship it off by default.
+
+## Review
+Revision 1 — self-reviewed by the planning session, after the architecture check of the batch (2026-12-15).
+
+## Execution notes (nonbinding)

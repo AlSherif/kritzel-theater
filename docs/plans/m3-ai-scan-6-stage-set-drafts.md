@@ -1,0 +1,135 @@
+---
+type: Plan
+title: "M3 · AI scan · 6/6 · Stage set drafts from the scan, starting sizes, and analysing a stage set"
+description: "After analysing photos, the family can make stage set drafts through the existing 'stage set from an image' flow pre-filled by the AI (one stage set with one scene per photo by default, or one per photo; movable figures and actors taken out where they were drawn; title and setting from the AI). A figure placed from the chooser starts at a size from its size class. A hand-built stage set can be analysed (its scenes rendered as one image plus its figures' names as text): it gets a description and tags, marked, with undo. Stage set format unchanged; the description lives in a new table."
+tags: [plan, stories, drawings, ai, stage-sets, migration, m3]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
+contract_version: 3
+plan_id: stage-set-drafts
+milestone: M3
+batch: "AI scan"
+revision: 1
+mode: detailed
+baseline: 0ee9a6c
+---
+# M3 · AI scan · 6/6 · Stage set drafts from the scan, starting sizes, and analysing a stage set
+
+Ticket: none. TASKS.md, M3: "Stage set drafts from the AI scan (owner, 2026-12-13) …" and the owner's decisions of
+2026-12-15: a recommended starting scale per figure; a hand-built stage set can be analysed and gets a description and
+tags from its whole composition; a description, not a story prompt. Batch plan 6 of 6 (last); builds on plans 3–5.
+Mode **detailed**: a second module sends data off the device, a stories schema change, and reuse of the existing
+stage-set-from-image flow.
+
+## Outcome and scope
+- **Outcome:**
+  - after analysing a scan session's photos (and reviewing them), "Make a stage set from these" opens the existing
+    `makeStageSetFromImages` flow pre-filled: per image the AI's movable figures and actors taken out (fixed ones stay
+    in the plate), placed where drawn with their default roles; the stage set's title and setting from the first
+    photo's `stageSetTitle` / `setting`; a switch "one stage set per photo" saves one draft stage set per photo instead;
+  - placing a figure from the figure chooser in the stage set editor starts it at a height from its size class;
+  - "Let the AI describe this stage set" in a stage set's menu: one request, the result (description, tags by category,
+    a title and setting suggestion where the family left them empty) is applied, marked, and checkable with the same
+    field rows and undo as plan 5; analysing again asks first.
+- **Acceptance:** unit, widget (four sizes, both languages) and integration tests with fake analyzers; migration test
+  for `stories.sqlite` 1 → 2; CI green; owner's device check pending.
+- **Non-goals:** no change to the stage set format or codec (owner decision 2026-12-13, item 4: until the M4 format
+  change); no story generation; no AI call to build drafts (they are built on the device).
+
+## Repository and architecture
+- `stories`: `makeStageSetFromImages` (`stage_set_from_images.dart`), `StageSetFromImageScreen` (chooses `takenOut`,
+  `takenOutFigures(drawing, cutOuts, takenOut)` places them at their original places with default roles), the stage
+  set editor and its figure chooser (`stage_set_editor_screen.dart`, `PlacedFigure.scale` relative to the base figure,
+  `scaleRange(isLive)`), `StageSet` (`title`, `setting`, `screens`, `tags`), `stories_database.dart` schema **1**,
+  `FlatPainter.paint(FlatRecipe)` (2048 × 1152 JPEG of a base with figures, `library_flat_painter.dart`).
+- Allowed: `stories → drawings, ai_access` (`architecture-rules.json`). Drawings' analysis results reach stories only
+  through the `drawings` barrel (export what is needed: `DrawingFindings` fields via a read method such as
+  `DrawingLibrary.analysis`, `FigureDescription.sizeClass`).
+- Plan 5's field rows: if its row widget (label, value, edit, undo) is generic, it moves to `lib/core/widgets/` so
+  `stories` can reuse it (no business rule in it); otherwise stories builds its rows from the same core pieces.
+- Level-1 diagram: `stories -- "LLM adapter: write script" --> ai_access`.
+
+```mermaid
+flowchart LR
+  subgraph drawings
+    SA["StoredAnalysis (plan 3)"]
+  end
+  subgraph stories
+    D["drafts: makeStageSetFromImages pre-filled (changed)"]
+    Z["figure chooser: start size from size class (changed)"]
+    P["StageSetAnalyzer port + adapter (new)"]
+    T["stage_set_descriptions table, schema 2 (new)"]
+  end
+  G["ai_access: AiGateway"]
+  SA -- "barrel: findings, size class" --> D
+  SA --> Z
+  P -- "contact sheet + names as text" --> G
+  P --> T
+```
+
+## Decisions
+1. **Drafts reuse the flow:** `makeStageSetFromImages` gets an optional `preselect` per image (the takenOut set and
+   the title/setting); the screen shows the preselection and the family can change it as today. Preselection = the
+   drawing's figures whose default role is movable or actor. Images without an analysis start as today.
+2. **One stage set per photo:** runs the single-image flow per photo and saves each result directly as a stage set
+   with the photo's suggested title (no editor per photo); the Stage sets tab then shows them. Default stays one stage
+   set with one scene per photo (owner 2026-12-13).
+3. **Start size from the size class** (figure chooser and drafts' figures added later, not the drafts' drawn places):
+   target height as a share of the stage height — tiny 0.12, small 0.22, medium 0.35, large 0.55, huge 0.8 —
+   converted to `scale` relative to the base figure and clamped to `scaleRange`; no size class → today's default.
+   Constants in one place in `stories/domain`.
+4. **Stage set analysis (`stories/domain/stage_set_analysis.dart`, port `StageSetAnalyzer`; adapter
+   `stories/data/ai/openrouter_stage_set_analyzer.dart` on `AiGateway`, slot `vision`):** one request with **one
+   image**: the scenes painted by `FlatPainter` and composed into a contact sheet (up to six scenes, 2 or 3 columns,
+   long side ≤ 1536 px, JPEG 85); text: the scene count, the ways between scenes and, per placed figure, its name,
+   role and description words (text metadata from `drawings`, never image data beyond the sheet). Output (strict JSON
+   schema with `maxLength`s, same tag categories as ADR-0017's drawing level): `summary`, `tags`, `title`, `setting`.
+   Consent, notice, failures and "analyse again?" as in plan 3.
+5. **Storage (`stories.sqlite` 1 → 2, additive):** table `stage_set_descriptions(stage_set_id PK → stage sets,
+   cascade, description_json, version, source, family_edited, analysed_at, model, applied_json)`; the stage set
+   format and codec stay unchanged; a `.story` export doesn't carry it (M4 decides). Apply: `title` / `setting`
+   only when empty (the family's words win); description and tags always into the new table; before/after values for
+   undo as in plan 3.
+6. **Where:** "Let the AI describe this stage set" in the stage set's menu (Stage sets tab and editor); its result
+   shows in the stage set's details (the editor's info sheet) with the shared rows and undo; a mark on the stage set's
+   card once analysed.
+
+## Tasks
+### T1 — Drafts and the switch
+`stage_set_from_images.dart`, `stage_set_from_image_screen.dart`, the scan end step / review done step entry ("Make a
+stage set from these", from `drawings` via the app's wiring or the existing cross-module callback pattern used by
+"Make a stage set"; executor follows the existing pattern and records it), strings; tests.
+### T2 — Start size
+`stories/domain` constants and conversion, figure chooser in `stage_set_editor_screen.dart`; unit and widget tests.
+### T3 — Stage set analysis
+Port, adapter, contact sheet painter (`stories/data`), schema 2 with migration and generated code, apply rules,
+menu entries, details rows with undo (core row widget per "Repository"), mark; tests with a fake gateway (request:
+one image, text parts without image data; failure mapping), migration test.
+### T4 — Integration test
+`integration_test/stage_set_drafts_test.dart` with fake analyzers: analyse two photos → make one stage set → two scenes
+with taken-out actors at their places and the AI title; switch → two stage sets; place a figure with size class large;
+describe a stage set → description shown, undo the title. Screenshots `stage-set-drafts-<locale>`.
+### T5 — Docs
+ADR-0017 amendment (stage sets), ADR-0015 note (drafts, start sizes), `docs/architecture/architecture.md` (level-1
+arrow `stories → ai_access` relabelled "AI: write script, describe stage sets"; boundary check must match),
+`docs/modules/stories.md`, glossary, `TASKS.md` (tick the drafts line; new ticked lines for start sizes and stage set
+analysis), `FIRST_DRAFT.md` (nothing new unless a decision changed), `docs/log.md`, and `CLAUDE.md` "Batches" (no batch
+current; the AI scan batch done with its PRs; next: M4 planning — the offline batch comes after M4's story flow).
+### T6 — Delivery
+Branch `feat/stage-set-drafts`; batch pipeline; as the last plan of the batch, the close-out on
+`docs/close-ai-scan`, pushed, opened as a docs-only PR and merged once green (CLAUDE.md). Local iOS: the affected
+integration files on the iPhone and iPad simulators.
+
+## Verification
+Local gates (`build_runner` for the stories schema), `flutter test`, boundaries (diagram labels), SPDX, docs validator;
+integration files on Android and the iOS simulators; CI `checks`, `platform`. Pending manual acceptance: the owner
+makes drafts and describes a stage set on a device with their key.
+
+## Authority
+Edits to the paths in T1–T5, adjacent tests, generated drift code, moving the generic row widget to `lib/core/widgets/`.
+No new dependency; no change to the stage set codec or `.story` format. Batch pipeline for VCS. Stop if the drafts
+need a stage set format change, or if reaching drawings' analysis would need importing drawings internals.
+
+## Review
+Revision 1 — self-reviewed by the planning session, after the architecture check of the batch (2026-12-15).
+
+## Execution notes (nonbinding)
