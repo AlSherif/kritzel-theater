@@ -915,8 +915,8 @@ void writeReport(EvalConfig config, List<PreparedPhoto> photos,
     ..writeln()
     ..writeln('# AI scan: vision models on the six real photos')
     ..writeln('Status: measured $date with plan '
-        '[ai-scan-contract](../plans/m3-ai-scan-2-ai-scan-contract.md) (T4 harness, run by the owner '
-        'with the owner\'s key); findings and recommendation: T5.')
+        '[ai-scan-contract](../plans/m3-ai-scan-2-ai-scan-contract.md) (T4 harness, run with a '
+        'credit-limited key of the owner); findings and recommendation: T5.')
     ..writeln()
     ..writeln('## Findings')
     ..writeln('To be written after the run (plan ai-scan-contract, T5).')
