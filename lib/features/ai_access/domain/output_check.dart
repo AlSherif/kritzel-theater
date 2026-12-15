@@ -2,19 +2,23 @@
 
 import 'dart:convert';
 
+import 'package:characters/characters.dart';
+
 import 'ai_failure.dart';
 
 /// At most this many bytes of JSON (UTF-8) in an answer.
 const maxOutputBytes = 64 * 1024;
 
-/// Every string in an answer is cut to this many characters (Unicode code points).
+/// At most this many user-perceived characters (grapheme clusters) in any string of an answer.
 const maxOutputStringLength = 500;
 
 /// The structural check of an answer (M3): it must be one JSON object of at most
-/// [maxOutputBytes]; every string value loses its control characters (all but the newline) and
-/// is cut at [maxOutputStringLength] characters. Throws [AiInvalidOutput] otherwise. What the
-/// fields mean stays with the consumer's parser (ADR-0005); a check of the words themselves is
-/// an M5 task.
+/// [maxOutputBytes]; every string value loses its control characters (all but the newline), and
+/// a string still longer than [maxOutputStringLength] characters fails the whole answer. Throws
+/// [AiInvalidOutput] otherwise. Nothing is cut (owner, 2026-12-15): a cut story line would be
+/// read aloud broken off, so the consumer retries or shows the error instead. What the fields
+/// mean stays with the consumer's parser (ADR-0005); a check of the words themselves is an M5
+/// task.
 Map<String, Object?> checkOutput(Object? answer) {
   if (answer is! Map<String, Object?>) throw const AiInvalidOutput();
   final List<int> encoded;
@@ -41,11 +45,13 @@ Object? _clean(Object? value) => switch (value) {
 /// C0 and C1 control characters except the newline (U+000A).
 final _controlCharacters = RegExp(r'[\x00-\x09\x0B-\x1F\x7F-\x9F]');
 
-/// [text] without control characters (but newlines) and cut at [maxOutputStringLength]
-/// characters, never inside a character.
+/// [text] without control characters (but newlines). Throws [AiInvalidOutput] when it is still
+/// longer than [maxOutputStringLength] user-perceived characters (an emoji sequence or a letter
+/// with its accents counts as one).
 String cleanOutputString(String text) {
   final cleaned = text.replaceAll(_controlCharacters, '');
-  final runes = cleaned.runes;
-  if (runes.length <= maxOutputStringLength) return cleaned;
-  return String.fromCharCodes(runes.take(maxOutputStringLength));
+  if (cleaned.characters.length > maxOutputStringLength) {
+    throw const AiInvalidOutput();
+  }
+  return cleaned;
 }
