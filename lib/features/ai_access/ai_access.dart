@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /// ai_access: connects the parent's OpenRouter account and is the only way off the device for AI
-/// requests (consent, `data_collection: deny`, model per slot; ADR-0005, ADR-0016).
+/// requests (consent, kid-safe preamble, limits, output check, `data_collection: deny`, model per
+/// slot; ADR-0005, ADR-0016). Consumers ask for consent with [ensureAiConsent] and show
+/// [AiSendNotice] at their send button.
 ///
 /// Public entry point of the module: other modules import only this file, and use the gateway
 /// only in their `data/` adapters behind their own domain ports. The client, the login, the key
@@ -26,4 +28,6 @@ export 'domain/ai_request.dart'
 export 'domain/ai_result.dart' show AiResult, AiUsage, CostEstimate;
 export 'presentation/ai_providers.dart'
     show aiConnectionProvider, aiGatewayProvider;
+export 'presentation/ai_send_notice.dart' show AiSendNotice;
 export 'presentation/ai_settings_screen.dart' show AiSettingsScreen;
+export 'presentation/ensure_ai_consent.dart' show ensureAiConsent;

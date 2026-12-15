@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'ai_request.dart';
+
+/// At most this many images per request (a scan sends one cropped photo).
+const maxImagesPerRequest = 4;
+
+/// At most this many bytes per image (a cropped, downscaled photo is far smaller; a raw camera
+/// photo is not).
+const maxImageBytes = 2 * 1024 * 1024;
+
+/// At most this many characters of text per request: the consumer's instructions and the text
+/// parts together (the kid-safe preamble is not counted).
+const maxTextCharacters = 20000;
+
+/// Throws an [ArgumentError] when [request] is beyond the limits, before anything is sent: the
+/// limits stop accidental raw-photo or bulk sends (a consumer bug, not a user error).
+void checkRequestLimits(AiRequest request) {
+  var images = 0;
+  var characters = request.instructions.length;
+  for (final part in request.parts) {
+    switch (part) {
+      case AiImage(:final bytes):
+        images++;
+        if (bytes.length > maxImageBytes) {
+          throw ArgumentError.value(bytes.length, 'image bytes',
+              'more than $maxImageBytes bytes in one image');
+        }
+      case AiText(:final text):
+        characters += text.length;
+    }
+  }
+  if (images > maxImagesPerRequest) {
+    throw ArgumentError.value(
+        images, 'images', 'more than $maxImagesPerRequest images');
+  }
+  if (characters > maxTextCharacters) {
+    throw ArgumentError.value(
+        characters, 'text', 'more than $maxTextCharacters characters');
+  }
+}

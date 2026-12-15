@@ -14,6 +14,7 @@ import '../domain/ai_failure.dart';
 import '../domain/ai_model.dart';
 import '../domain/ai_request.dart';
 import 'ai_providers.dart';
+import 'consent_dialog.dart';
 
 /// The OpenRouter models offered for any slot (tests override it).
 final aiModelsProvider = FutureProvider.autoDispose<List<AiModelInfo>>(
@@ -34,8 +35,9 @@ final aiSlotModelProvider = FutureProvider.autoDispose
 });
 
 /// The grown-ups' AI settings ("AI (OpenRouter)", behind the parent gate of the settings hub;
-/// ADR-0016): connect by signing in on OpenRouter or by pasting a key, see the key's label,
-/// limit and usage, choose the model per slot with its price, disconnect.
+/// ADR-0016): connect by signing in on OpenRouter or by pasting a key (the consent follows right
+/// after), see the key's label, limit and usage, give or withdraw the consent, choose the model
+/// per slot with its price, disconnect.
 class AiSettingsScreen extends ConsumerWidget {
   const AiSettingsScreen({super.key});
 
@@ -66,6 +68,8 @@ class AiSettingsScreen extends ConsumerWidget {
                         child: Center(child: CircularProgressIndicator()),
                       ),
                   },
+                  const SizedBox(height: 16),
+                  const _ConsentCard(),
                   if (connection.value is AiConnected) ...[
                     const SizedBox(height: 32),
                     Text(l10n.aiModels,
@@ -216,6 +220,74 @@ class _ConnectionCard extends ConsumerWidget {
   }
 }
 
+/// The parent's consent: given on a date, or not; give it (the consent dialog) or withdraw it.
+class _ConsentCard extends ConsumerWidget {
+  const _ConsentCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final consent = ref.watch(aiConsentProvider);
+    final given = consent.value;
+    return Card(
+      key: ValueKey(given == null ? 'aiConsent-none' : 'aiConsent-given'),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [
+              Icon(given == null ? Icons.shield_outlined : Icons.verified_user,
+                  size: 36),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: Text(l10n.aiConsentHeading,
+                      style: textTheme.headlineSmall)),
+            ]),
+            const SizedBox(height: 12),
+            if (consent.isLoading)
+              const LinearProgressIndicator()
+            else ...[
+              Text(given == null
+                  ? l10n.aiConsentNotGiven
+                  : l10n.aiConsentGiven(given.givenAt.toLocal())),
+              const SizedBox(height: 16),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: given == null
+                    ? FilledButton.icon(
+                        key: const ValueKey('aiConsentGive'),
+                        style: _bigButton,
+                        onPressed: () => askForAiConsent(context),
+                        icon: const Icon(Icons.fact_check_outlined),
+                        label: Text(l10n.aiConsentGive),
+                      )
+                    : OutlinedButton.icon(
+                        key: const ValueKey('aiConsentWithdraw'),
+                        style: _bigOutlined,
+                        onPressed: () =>
+                            ref.read(aiConsentProvider.notifier).withdraw(),
+                        icon: const Icon(Icons.undo),
+                        label: Text(l10n.aiConsentWithdrawButton),
+                      ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Right after connecting: the consent, unless the current one is stored already.
+Future<void> _askForConsentAfterConnecting(
+    BuildContext context, WidgetRef ref) async {
+  if (ref.read(aiConnectionProvider).value is! AiConnected) return;
+  if (await ref.read(consentStoreProvider).hasCurrentConsent()) return;
+  if (context.mounted) await askForAiConsent(context);
+}
+
 /// [amount] in USD for [language]: two decimals, more for small amounts (prices per picture).
 String formatUsd(double amount, String language) {
   final digits = amount <= 0
@@ -269,8 +341,11 @@ Future<void> _connectByLogin(BuildContext context, WidgetRef ref) async {
   final failure = await ref
       .read(aiConnectionProvider.notifier)
       .connectByLogin((success) => _callbackPage(l10n, language, success));
-  if (failure != null && context.mounted) {
+  if (!context.mounted) return;
+  if (failure != null) {
     _show(context, failureMessage(l10n, failure));
+  } else {
+    await _askForConsentAfterConnecting(context, ref);
   }
 }
 
@@ -282,8 +357,12 @@ Future<void> _pasteKey(BuildContext context, WidgetRef ref) async {
     barrierDismissible: false,
     builder: (_) => const _PasteKeyDialog(),
   );
-  if (failure != null && context.mounted) {
+  if (!context.mounted) return;
+  if (failure != null) {
     _show(context, failureMessage(l10n, failure));
+  } else {
+    // Null also when the dialog was cancelled: then still not connected, no consent asked.
+    await _askForConsentAfterConnecting(context, ref);
   }
 }
 

@@ -53,13 +53,15 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Batches:** the current batch is M3 "Stable base & AI access" (approved by the owner 2026-12-14; plan 1 at
-  revision 1, plans 2–4 at revision 2 after an architecture check: ci-hardening → native-crash → connect-openrouter →
-  parent-consent, `docs/plans/m3-stable-base-ai-access-*`); its first plan starts in a new session. The usability review (PR #60), its
+- **Batches:** no batch is current; next: plan the batch "AI scan", then the tap-to-segment spike (single plan). The M3
+  batch "Stable base & AI access" (approved by the owner 2026-12-14; plan 1 at revision 1, plans 2–4 at revision 2 after
+  an architecture check: ci-hardening → native-crash → connect-openrouter → parent-consent,
+  `docs/plans/m3-stable-base-ai-access-*`) is done, merged as PRs #67, #73, #74 and #75 (the owner's device checks of
+  the OpenRouter connection on an Android phone and an iPad are open). The usability review (PR #60), its
   part-1 fixes and the small follow-ups (PR #61) and the single plan add-scene-dialog (PR #62) were done and merged on
   2026-12-14; usability fixes part 2 (U6, U9, U10, U11, U14–U16) followed the same day, and the layout findings U7, U8,
   U12 and U13 moved to the UI design exploration (`TASKS.md`, "Alongside M4") (PR #64). M2.6 is closed except the
-  owner's device checks. After this batch: plan the batch "AI scan", then the tap-to-segment spike (single plan). The M2.6 batch "Library & stage sets" (approved by the owner 2026-12-11, revision 1 of each plan,
+  owner's device checks. The M2.6 batch "Library & stage sets" (approved by the owner 2026-12-11, revision 1 of each plan,
   revision 2 of stage-sets, default-roles and stage-set-from-image after the owner's default-role decision the same day:
   background-plates → library-tabs → stage-sets → default-roles → stage-set-from-image → wide-stage-sets) is done,
   merged as PRs #48, #49, #51, #56, #57 and #58. The M2.5 batch "Figure model & library" (approved by the owner 2026-12-10, revision 1
@@ -182,7 +184,7 @@ Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulat
 ## Project specifics
 <!-- arch:project-specifics: maintained by isaqb-software-architect. Keep each entry to one line. -->
 - **Architecture:** designed and accepted 2026-12-07 (ADR-0001 to ADR-0005): [docs/architecture/architecture.md](docs/architecture/architecture.md). Modular monolith: one Flutter app, no backend.
-- **Stack:** Flutter 3.50 (Dart 3.14) with `material_ui` + Flame, Riverpod, drift, opencv_dart, flutter_tts, `http` + `flutter_secure_storage` + `url_launcher` (`ai_access`); planned: on-device speech-to-text (M4 prompt screen), go_router (when deep links or many routes need it); Android + iOS, phones and tablets.
+- **Stack:** Flutter 3.50 (Dart 3.14) with `material_ui` + Flame, Riverpod, drift, opencv_dart, flutter_tts, `http` + `flutter_secure_storage` + `url_launcher` + `characters` (`ai_access`); planned: on-device speech-to-text (M4 prompt screen), go_router (when deep links or many routes need it); Android + iOS, phones and tablets.
 - **Modules:** `lib/features/<module>/`, public entry `lib/features/<module>/<module>.dart` (barrel, exports with `show`): `ai_access`, `drawings`, `stories`, `story_script`, `theater`.
 - **Allowed module dependencies:** `drawings → ai`; `theater → story_script`; `stories → story_script, drawings, theater, ai`; nothing else, no cycles.
 - **Domain code:** `domain/` inside a module (pure Dart: no Flutter, plugins, drift, HTTP or `lib/core`); `data/` is private; `presentation/` holds widgets and Riverpod providers.
