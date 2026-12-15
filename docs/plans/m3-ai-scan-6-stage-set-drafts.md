@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M3 · AI scan · 6/6 · Stage set drafts from the scan, starting sizes, and analysing a stage set"
+title: "M3 · AI scan · 6/7 · Stage set drafts from the scan, starting sizes, and analysing a stage set"
 description: "After analysing photos, the family can make stage set drafts through the existing 'stage set from an image' flow pre-filled by the AI (one stage set with one scene per photo by default, or one per photo; movable figures and actors taken out where they were drawn; title and setting from the AI). A figure placed from the chooser starts at a size from its size class. A hand-built stage set can be analysed (its scenes rendered as one image plus its figures' names as text): it gets a description and tags, marked, with undo. Stage set format unchanged; the description lives in a new table."
 tags: [plan, stories, drawings, ai, stage-sets, migration, m3]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
@@ -8,15 +8,15 @@ contract_version: 3
 plan_id: stage-set-drafts
 milestone: M3
 batch: "AI scan"
-revision: 1
+revision: 2
 mode: detailed
 baseline: 0ee9a6c
 ---
-# M3 · AI scan · 6/6 · Stage set drafts from the scan, starting sizes, and analysing a stage set
+# M3 · AI scan · 6/7 · Stage set drafts from the scan, starting sizes, and analysing a stage set
 
 Ticket: none. TASKS.md, M3: "Stage set drafts from the AI scan (owner, 2026-12-13) …" and the owner's decisions of
 2026-12-15: a recommended starting scale per figure; a hand-built stage set can be analysed and gets a description and
-tags from its whole composition; a description, not a story prompt. Batch plan 6 of 6 (last); builds on plans 3–5.
+tags from its whole composition; a description, not a story prompt. Batch plan 6 of 7; builds on plans 3–5. It is the last plan if the owner dropped plan 7 at plan 2's T5 (see plan 7's execution notes).
 Mode **detailed**: a second module sends data off the device, a stories schema change, and reuse of the existing
 stage-set-from-image flow.
 
@@ -112,11 +112,13 @@ describe a stage set → description shown, undo the title. Screenshots `stage-s
 ADR-0017 amendment (stage sets), ADR-0015 note (drafts, start sizes), `docs/architecture/architecture.md` (level-1
 arrow `stories → ai_access` relabelled "AI: write script, describe stage sets"; boundary check must match),
 `docs/modules/stories.md`, glossary, `TASKS.md` (tick the drafts line; new ticked lines for start sizes and stage set
-analysis), `FIRST_DRAFT.md` (nothing new unless a decision changed), `docs/log.md`, and `CLAUDE.md` "Batches" (no batch
-current; the AI scan batch done with its PRs; next: M4 planning — the offline batch comes after M4's story flow).
+analysis), `FIRST_DRAFT.md` (nothing new unless a decision changed), `docs/log.md`; only if plan 7 was dropped also
+`CLAUDE.md` "Batches" (no batch current; the AI scan batch done with its PRs; next: M4 planning — the offline batch
+comes after M4's story flow).
 ### T6 — Delivery
-Branch `feat/stage-set-drafts`; batch pipeline; as the last plan of the batch, the close-out on
-`docs/close-ai-scan`, pushed, opened as a docs-only PR and merged once green (CLAUDE.md). Local iOS: the affected
+Branch `feat/stage-set-drafts`; batch pipeline; close-out onto `feat/figure-parts` (plan 7). If plan 7 was dropped,
+this is the last plan: the close-out on `docs/close-ai-scan`, pushed, opened as a docs-only PR and merged once green
+(CLAUDE.md). Local iOS: the affected
 integration files on the iPhone and iPad simulators.
 
 ## Verification
@@ -131,5 +133,6 @@ need a stage set format change, or if reaching drawings' analysis would need imp
 
 ## Review
 Revision 1 — self-reviewed by the planning session, after the architecture check of the batch (2026-12-15).
+Revision 2 (2026-12-15) — plan 7 (figure parts) follows; the batch close-out moves there unless the owner drops it.
 
 ## Execution notes (nonbinding)

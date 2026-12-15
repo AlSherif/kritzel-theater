@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M3 · AI scan · 1/6 · Scan session controller and JPEG thumbnails"
+title: "M3 · AI scan · 1/7 · Scan session controller and JPEG thumbnails"
 description: "Moves the scan session's rules (photo queue, discard after each step, skip/save/unreadable, the saved list) from ScanScreen into a session controller in drawings with unit tests, so the AI scan can add its step to it; drawing thumbnails become JPEG (OpenCV encode) with a backfill of the old PNG thumbnails."
 tags: [plan, drawings, scan, refactor, thumbnails, m3]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
@@ -12,11 +12,11 @@ revision: 1
 mode: compact
 baseline: 0ee9a6c
 ---
-# M3 · AI scan · 1/6 · Scan session controller and JPEG thumbnails
+# M3 · AI scan · 1/7 · Scan session controller and JPEG thumbnails
 
 Ticket: none. TASKS.md, M3: "**With the AI-scan plan** … Move the scan-session rules (photo queue, discard after each
 step, skip/save/unreadable) from `ScanScreen` into a session controller in `drawings` with unit tests" and "**With the
-scan-session plan** … Drawing thumbnails as JPEG". Batch plan 1 of 6. Mode **compact**: a behaviour-preserving move
+scan-session plan** … Drawing thumbnails as JPEG". Batch plan 1 of 7. Mode **compact**: a behaviour-preserving move
 inside one module plus a file-format change of a cache-like file with a backfill; no public contract changes.
 
 ## Goal and preserved boundary

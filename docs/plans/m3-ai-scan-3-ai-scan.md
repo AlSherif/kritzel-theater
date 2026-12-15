@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M3 · AI scan · 3/6 · Let the AI analyze and name the figures"
+title: "M3 · AI scan · 3/7 · Let the AI analyze and name the figures"
 description: "Wires the AI scan into the app: 'Let the AI analyze and name the figures' at the end of a scan session (one request per photo, in the foreground, with consent, send notice, progress and retry) and from an image's menu; stores a scan record per drawing (what the AI said and the values it replaced), applies the results directly to the drawing and to the figures it matches by box (fields the family edited are never overwritten), writes the description metadata (codec v2 with categorized tags, summary, size class), marks analysed drawings and asks before analysing again."
 tags: [plan, drawings, ai, scan, metadata, migration, privacy, m3]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
@@ -8,15 +8,15 @@ contract_version: 3
 plan_id: ai-scan
 milestone: M3
 batch: "AI scan"
-revision: 1
+revision: 2
 mode: detailed
 baseline: 0ee9a6c
 ---
-# M3 · AI scan · 3/6 · Let the AI analyze and name the figures
+# M3 · AI scan · 3/7 · Let the AI analyze and name the figures
 
 Ticket: none. TASKS.md, M3: "AI scan (owner decisions 2026-12-13 …)" and "The AI scan writes the `description` section
 of `figure_metadata` / `drawing_metadata` through ADR-0014 …"; owner decisions 2026-12-15 (plan 2's list, plus below).
-Batch plan 3 of 6; builds on plan 1 (scan session controller) and plan 2 (`DrawingAnalyzer`, ADR-0017, the confirmed
+Batch plan 3 of 7; builds on plan 1 (scan session controller) and plan 2 (`DrawingAnalyzer`, ADR-0017, the confirmed
 default model). Mode **detailed**: data leaves the device, a drift schema change with migration, a metadata codec
 version bump, and new rules about whose value wins.
 
@@ -36,7 +36,7 @@ version bump, and new rules about whose value wins.
 - **Acceptance:** unit, widget (phone + tablet, portrait + landscape, de + en) and integration tests with a fake
   analyzer; migration tests; CI green; the owner's check on a device with their key (pending manual acceptance).
 - **Non-goals:** no figures made from unmatched AI boxes (plan 4: they are stored, not shown); no review pager or undo
-  UI (plan 5); no stage set drafts (plan 6); no use of `sameAs` or parts.
+  UI (plan 5); no stage set drafts (plan 6); no use of `sameAs`; parts only as the empty field in the description (plan 7).
 
 ## Repository and architecture
 - Scan: `ScanSession` controller (plan 1) and `scan_screen.dart`; its end step lists the saved drawings and opens
@@ -87,7 +87,9 @@ sequenceDiagram
    isn't family-edited; an orientation also only if it was guessed or never set; a name also when it equals the name
    the previous analysis set.
 3. **Description codec v2** (`descriptionVersion` 2, migration from v1 in the codec): figure `what`, `summary`,
-   `sizeClass`, `tags` (`{category: [words]}`), `colours`, `source`, `editedByFamily`; v1 `category` → `tags.kind`,
+   `sizeClass`, `tags` (`{category: [words]}`), `colours`, `parts` (a list, always empty here; plan 7 fills it with the
+   `PartFinding` fields of ADR-0017, box and attach point in 0..1 of the figure's sprite, so that plan needs no format
+   change), `source`, `editedByFamily`; v1 `category` → `tags.kind`,
    `attributes` → `tags.form`. Drawing: `title`, `summary`, `tags`, `stageSetTitle`, `setting`, `source`,
    `editedByFamily`; v1 `themes` → `tags.theme`, `style` → `tags.style`, `mood` → `tags.mood`. Domain types change
    accordingly (`metadata.dart`). The port gains `setDescription` for figures and drawings (`byFamily` flag; a
@@ -161,5 +163,6 @@ Edits to the paths in T1–T6, adjacent tests, generated drift code, the additiv
 
 ## Review
 Revision 1 — self-reviewed by the planning session, after the architecture check of the batch (2026-12-15).
+Revision 2 (2026-12-15) — the figure description v2 gets the `parts` field (empty here; filled by plan 7).
 
 ## Execution notes (nonbinding)
