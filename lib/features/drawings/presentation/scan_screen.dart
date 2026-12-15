@@ -1,25 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:typed_data';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
-import '../domain/drawing.dart';
-import '../domain/paper_corners.dart';
-import '../domain/scan_ports.dart';
 import 'corner_editor.dart';
 import 'drawings_providers.dart';
 import 'drawing_thumbnail.dart';
 import 'review_screen.dart';
-
-enum _Phase { choose, working, adjust, summary }
+import 'scan_session.dart';
 
 /// The scan flow: take a photo or pick several, then one crop step per photo (drag the corners,
-/// turn, skip or save), and at the end the drawings saved in this session. Only the cropped,
-/// straightened drawing is stored; every picked photo is discarded once its step is done (also
-/// when the screen closes early).
+/// turn, skip or save), and at the end the drawings saved in this session. The session's rules
+/// (photo queue, discarding every photo once its step is done or the screen closes early) live
+/// in [ScanSession]; this screen renders its state and forwards taps.
 class ScanScreen extends ConsumerStatefulWidget {
   const ScanScreen({super.key});
 
@@ -28,135 +22,41 @@ class ScanScreen extends ConsumerStatefulWidget {
 }
 
 class _ScanScreenState extends ConsumerState<ScanScreen> {
-  _Phase _phase = _Phase.choose;
-  String? _working;
-  List<PickedPhoto> _queue = const [];
-  int _index = 0;
-  Uint8List? _photo;
-  PaperDetection? _detection;
-  PaperCorners? _corners;
-  final List<Drawing> _saved = [];
-  bool _unreadable = false;
+  late final ScanSession _session = ScanSession(
+    source: ref.read(photoSourceProvider),
+    scanner: ref.read(paperScannerProvider),
+    library: ref.read(drawingLibraryProvider),
+  )..addListener(_changed);
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
 
   @override
   void dispose() {
-    for (final photo in _queue.skip(_index)) {
-      photo.discard();
-    }
+    // Discards every photo not yet done.
+    _session
+      ..removeListener(_changed)
+      ..dispose();
     super.dispose();
-  }
-
-  Future<void> _takePhoto() async {
-    final photo = await ref.read(photoSourceProvider).takePhoto();
-    if (photo != null) await _start([photo]);
-  }
-
-  Future<void> _pickPhotos() async {
-    final photos = await ref.read(photoSourceProvider).pickPhotos();
-    if (photos.isNotEmpty) await _start(photos);
-  }
-
-  Future<void> _start(List<PickedPhoto> photos) async {
-    if (!mounted) {
-      for (final photo in photos) {
-        await photo.discard();
-      }
-      return;
-    }
-    _queue = photos;
-    _index = 0;
-    _unreadable = false;
-    await _load();
-  }
-
-  /// Reads the current photo and finds its paper, or ends the session after the last one. A
-  /// photo that can't be read or analysed is discarded and noted; the next one follows.
-  Future<void> _load() async {
-    if (!mounted) return;
-    if (_index >= _queue.length) {
-      setState(() {
-        _phase = _Phase.summary;
-        _photo = null;
-        _detection = null;
-      });
-      return;
-    }
-    setState(() {
-      _phase = _Phase.working;
-      _working = AppLocalizations.of(context).scanFinding;
-    });
-    final photo = _queue[_index];
-    try {
-      final bytes = await photo.readBytes();
-      final detection = await ref.read(paperScannerProvider).findPaper(bytes);
-      if (!mounted) return;
-      setState(() {
-        _photo = bytes;
-        _detection = detection;
-        _corners = detection.corners;
-        _phase = _Phase.adjust;
-      });
-    } on Object {
-      // Unreadable or undecodable (also when the screen closed and the file is gone). No
-      // details are logged: they could describe the family's photo.
-      await photo.discard();
-      _unreadable = true;
-      _index++;
-      await _load();
-    }
-  }
-
-  /// Leaves the crop step at once (so a second tap does nothing), discards the photo and goes on.
-  Future<void> _next() async {
-    final photo = _queue[_index];
-    _unreadable = false;
-    _index++;
-    await photo.discard();
-    await _load();
-  }
-
-  Future<void> _skip() async {
-    if (_phase != _Phase.adjust) return;
-    setState(() => _phase = _Phase.working);
-    await _next();
-  }
-
-  Future<void> _save() async {
-    final photo = _photo, corners = _corners;
-    if (_phase != _Phase.adjust || photo == null || corners == null) return;
-    setState(() {
-      _phase = _Phase.working;
-      _working = AppLocalizations.of(context).scanSaving;
-    });
-    try {
-      final jpeg =
-          await ref.read(paperScannerProvider).straighten(photo, corners);
-      // Closed meanwhile: the family left the flow, so nothing is saved.
-      if (!mounted) return;
-      final drawing = await ref.read(drawingLibraryProvider).addDrawing(jpeg);
-      _saved.add(drawing);
-    } on Object {
-      // Back to the crop step; the family can try again or skip. Nothing is logged (no images).
-      if (mounted) setState(() => _phase = _Phase.adjust);
-      return;
-    }
-    await _next();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final title = _phase == _Phase.adjust && _queue.length > 1
-        ? l10n.scanStep(_index + 1, _queue.length)
+    final phase = _session.phase;
+    final title = phase == ScanPhase.adjust && _session.count > 1
+        ? l10n.scanStep(_session.index + 1, _session.count)
         : l10n.scanDrawing;
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: SafeArea(
-        child: switch (_phase) {
-          _Phase.choose => _choose(l10n),
-          _Phase.working => _workingView(),
-          _Phase.adjust => _adjust(l10n),
-          _Phase.summary => _summary(l10n),
+        child: switch (phase) {
+          ScanPhase.pick => _choose(l10n),
+          ScanPhase.finding => _workingView(l10n.scanFinding),
+          ScanPhase.saving => _workingView(l10n.scanSaving),
+          ScanPhase.adjust => _adjust(l10n),
+          ScanPhase.done => _summary(l10n),
         },
       ),
     );
@@ -179,14 +79,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 key: const ValueKey('scanTakePhoto'),
                 icon: Icons.photo_camera,
                 label: l10n.scanTakePhoto,
-                onPressed: _takePhoto,
+                onPressed: _session.takePhoto,
               ),
               const SizedBox(height: 16),
               _BigButton(
                 key: const ValueKey('scanPickPhotos'),
                 icon: Icons.photo_library,
                 label: l10n.scanPickPhotos,
-                onPressed: _pickPhotos,
+                onPressed: _session.pickPhotos,
                 tonal: true,
               ),
             ],
@@ -196,58 +96,57 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     );
   }
 
-  Widget _workingView() {
+  Widget _workingView(String text) {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           const CircularProgressIndicator(),
           const SizedBox(height: 16),
-          Text(_working ?? ''),
+          Text(text),
         ],
       ),
     );
   }
 
   Widget _adjust(AppLocalizations l10n) {
-    final detection = _detection!;
+    final detection = _session.detection!;
     final editor = Padding(
       padding: const EdgeInsets.all(cornerHandleSize / 2),
       child: CornerEditor(
-        key: ValueKey('cornerEditor$_index'),
+        key: ValueKey('cornerEditor${_session.index}'),
         preview: detection.preview,
         photoWidth: detection.width,
         photoHeight: detection.height,
-        corners: _corners!,
-        onChanged: (corners) => setState(() => _corners = corners),
+        corners: _session.corners!,
+        onChanged: _session.moveCorners,
       ),
     );
     final buttons = <Widget>[
       OutlinedButton.icon(
         key: const ValueKey('scanReset'),
-        onPressed: () => setState(() => _corners = detection.corners),
+        onPressed: _session.resetCorners,
         icon: const Icon(Icons.restart_alt),
         label: Text(l10n.scanReset),
         style: _buttonStyle,
       ),
       OutlinedButton.icon(
         key: const ValueKey('scanRotate'),
-        onPressed: () =>
-            setState(() => _corners = _corners!.rotatedCounterClockwise()),
+        onPressed: _session.rotate,
         icon: const Icon(Icons.rotate_90_degrees_cw),
         label: Text(l10n.scanRotate),
         style: _buttonStyle,
       ),
       OutlinedButton.icon(
         key: const ValueKey('scanSkip'),
-        onPressed: _skip,
+        onPressed: _session.skip,
         icon: const Icon(Icons.skip_next),
         label: Text(l10n.scanSkip),
         style: _buttonStyle,
       ),
       FilledButton.icon(
         key: const ValueKey('scanSave'),
-        onPressed: _save,
+        onPressed: _session.save,
         icon: const Icon(Icons.check),
         label: Text(l10n.scanSave),
         style: _buttonStyle,
@@ -256,7 +155,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     final hint = Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Text(
-        _unreadable
+        _session.unreadable
             ? '${l10n.scanUnreadable} ${l10n.scanAdjustHint}'
             : l10n.scanAdjustHint,
         textAlign: TextAlign.center,
@@ -307,17 +206,18 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   }
 
   Widget _summary(AppLocalizations l10n) {
+    final saved = _session.saved;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l10n.scanSaved(_saved.length),
+            Text(l10n.scanSaved(saved.length),
                 key: const ValueKey('scanSummary'),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall),
-            if (_unreadable) ...[
+            if (_session.unreadable) ...[
               const SizedBox(height: 8),
               Text(l10n.scanUnreadable, textAlign: TextAlign.center),
             ],
@@ -327,7 +227,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
               runSpacing: 12,
               alignment: WrapAlignment.center,
               children: [
-                for (final drawing in _saved)
+                for (final drawing in saved)
                   SizedBox.square(
                       dimension: 120,
                       child: DrawingThumbnail(drawing: drawing)),
@@ -341,15 +241,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
               children: [
                 OutlinedButton.icon(
                   key: const ValueKey('scanMore'),
-                  onPressed: () => setState(() {
-                    _phase = _Phase.choose;
-                    _unreadable = false;
-                  }),
+                  onPressed: _session.more,
                   icon: const Icon(Icons.add_a_photo),
                   label: Text(l10n.scanMore),
                   style: _buttonStyle,
                 ),
-                if (_saved.isEmpty)
+                if (saved.isEmpty)
                   FilledButton.icon(
                     key: const ValueKey('scanDone'),
                     onPressed: () => Navigator.of(context).pop(),
@@ -371,7 +268,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     onPressed: () => Navigator.of(context).pushReplacement(
                         MaterialPageRoute<void>(
                             builder: (_) =>
-                                FigureReviewScreen(drawings: List.of(_saved)))),
+                                FigureReviewScreen(drawings: saved))),
                     icon: const Icon(Icons.auto_fix_high),
                     label: Text(l10n.scanReviewFigures),
                     style: _buttonStyle,
