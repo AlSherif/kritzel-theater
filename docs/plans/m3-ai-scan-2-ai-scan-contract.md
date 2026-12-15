@@ -241,5 +241,6 @@ Poor parts results are not a stop: they go to the owner at T5.
 Revision 1 — self-reviewed by the planning session, after the architecture check of the batch (2026-12-15).
 Revision 2 (2026-12-15) — the owner's parts decision: a separate parts request on one cut-out figure, defined and
 evaluated here, built in the app by plan 7 if the owner says go at T5; `parts` removed from the scan's figure result.
+Approved by the owner on 2026-12-15 (the batch of seven, with the evaluation run of up to 2 USD on the owner's key).
 
 ## Execution notes (nonbinding)

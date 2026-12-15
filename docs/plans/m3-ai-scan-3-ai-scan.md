@@ -164,5 +164,6 @@ Edits to the paths in T1–T6, adjacent tests, generated drift code, the additiv
 ## Review
 Revision 1 — self-reviewed by the planning session, after the architecture check of the batch (2026-12-15).
 Revision 2 (2026-12-15) — the figure description v2 gets the `parts` field (empty here; filled by plan 7).
+Approved by the owner on 2026-12-15 (the batch of seven, with the evaluation run of up to 2 USD on the owner's key).
 
 ## Execution notes (nonbinding)
