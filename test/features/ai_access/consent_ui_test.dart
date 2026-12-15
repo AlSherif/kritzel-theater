@@ -13,7 +13,7 @@ import 'package:kritzel_theater/features/ai_access/domain/ai_model.dart';
 import 'package:kritzel_theater/features/ai_access/domain/kid_safe_prompt.dart';
 import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
 import 'package:kritzel_theater/features/ai_access/presentation/ai_providers.dart';
-import 'package:kritzel_theater/features/ai_access/presentation/ai_settings_screen.dart';
+import 'package:kritzel_theater/features/ai_access/presentation/ai_send_notice.dart';
 import 'package:kritzel_theater/features/ai_access/presentation/consent_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,6 +26,16 @@ const _sizes = [
   (Size(820, 1180), 'tablet portrait'),
   (Size(1366, 1024), 'tablet landscape'),
 ];
+
+/// The same model id with prices that make a request cost a few cents.
+const _pricey = AiModelInfo(
+  id: 'google/gemini-3.1-flash-lite',
+  name: 'Gemini',
+  takesImages: true,
+  structuredOutputs: true,
+  promptUsdPerToken: 0.00001,
+  completionUsdPerToken: 0.00005,
+);
 
 const _gemini = AiModelInfo(
   id: 'google/gemini-3.1-flash-lite',
@@ -151,20 +161,28 @@ void main() {
         expect(await stored(), isFalse);
       });
 
-      testWidgets('the send notice with a cost, without one, offline ($name)',
-          (tester) async {
+      testWidgets(
+          'the send notice under a cent, with a range, without consent, '
+          'offline ($name)', (tester) async {
         final language = locale.toLanguageTag();
         final request = visionRequest(maxOutputTokens: 1000);
-        final expected = estimateCost(
+        CostEstimate expected(AiModelInfo model) => estimateCost(
             visionRequest(
                 maxOutputTokens: 1000,
                 instructions: withKidSafePreamble(request.instructions)),
-            _gemini);
+            model);
+        expect(expected(_gemini).maxUsd, lessThan(0.01));
+        expect(expected(_pricey).minUsd, greaterThan(0.01));
         for (final (consent, provider, text) in [
           (
             true,
             FakeProvider(list: [_gemini]),
-            '${l10n.aiSendNoticePictures(1)} ${l10n.aiSendNoticeCost(formatUsd(expected.minUsd, language), formatUsd(expected.maxUsd, language))}'
+            '${l10n.aiSendNoticePictures(1)} ${l10n.aiSendNoticeCostUnderCent}'
+          ),
+          (
+            true,
+            FakeProvider(list: [_pricey]),
+            '${l10n.aiSendNoticePictures(1)} ${costLine(l10n, expected(_pricey), language)}'
           ),
           // No consent yet: nothing is fetched, the cost is unknown.
           (
@@ -227,7 +245,7 @@ void main() {
     final first = tester
         .widget<Text>(find.byKey(const ValueKey('aiSendNoticeText')))
         .data;
-    expect(first, contains('USD0.01'));
+    expect(first, contains('0.01 to 0.02 USD'));
     for (var i = 0; i < 3; i++) {
       rebuild(() {});
       await tester.pump();
@@ -242,6 +260,30 @@ void main() {
     rebuild(() => images = 2);
     await tester.pumpAndSettle();
     expect(gateway.estimates, 2);
+  });
+
+  test('the cost line: under a cent, whole cents, one value when equal', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final de = lookupAppLocalizations(const Locale('de'));
+    String line(
+            AppLocalizations l10n, double min, double max, String language) =>
+        costLine(l10n, CostEstimate(minUsd: min, maxUsd: max), language);
+    expect(line(en, 0.00042, 0.0019, 'en'),
+        'Estimated cost on your OpenRouter account: less than 1 cent.');
+    expect(line(de, 0.00042, 0.0099, 'de'),
+        'Geschätzte Kosten auf deinem OpenRouter-Konto: weniger als 1 Cent.');
+    expect(line(en, 0.0204, 0.0496, 'en'),
+        'Estimated cost on your OpenRouter account: about 0.02 to 0.05 USD.');
+    expect(line(de, 0.0204, 0.0496, 'de'),
+        'Geschätzte Kosten auf deinem OpenRouter-Konto: etwa 0,02 bis 0,05 USD.');
+    // Equal after rounding: one value.
+    expect(line(en, 0.031, 0.034, 'en'),
+        'Estimated cost on your OpenRouter account: about 0.03 USD.');
+    // A lower bound below half a cent shows as 1 cent.
+    expect(line(en, 0.002, 0.012, 'en'),
+        'Estimated cost on your OpenRouter account: about 0.01 USD.');
+    expect(line(de, 1.5, 12.345, 'de'),
+        'Geschätzte Kosten auf deinem OpenRouter-Konto: etwa 1,50 bis 12,35 USD.');
   });
 
   testWidgets('"Not now" stores nothing', (tester) async {
