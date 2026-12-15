@@ -3,7 +3,9 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
+import '../data/ai/openrouter_drawing_analyzer.dart';
 import '../data/drift_drawing_library.dart';
 import '../data/metadata_backfill.dart';
 import '../data/plate_backfill.dart';
@@ -17,6 +19,7 @@ import '../data/picker_photo_source.dart';
 import '../domain/actor_free.dart';
 import '../domain/backdrop_handover.dart';
 import '../domain/background_plates.dart';
+import '../domain/drawing_analysis.dart';
 import '../domain/drawing_library.dart';
 import '../domain/ids.dart';
 import '../domain/flat_images.dart';
@@ -61,6 +64,11 @@ final photoSourceProvider = Provider<PhotoSource>((ref) => PickerPhotoSource());
 /// Finds and straightens the paper in a photo (OpenCV, off the UI isolate).
 final paperScannerProvider =
     Provider<PaperScanner>((ref) => const OpenCvPaper());
+
+/// The AI scan of a drawing and the parts of a figure, through `ai_access`'s gateway (ADR-0017;
+/// used from plan 3 on). Tests override it with a fake.
+final drawingAnalyzerProvider = Provider<DrawingAnalyzer>(
+    (ref) => OpenRouterDrawingAnalyzer(ref.watch(aiGatewayProvider)));
 
 /// Finds the figure candidates in a saved drawing (OpenCV on the device, off the UI isolate).
 final segmenterProvider = Provider<Segmenter>((ref) => const OpenCvSegmenter());
