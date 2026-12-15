@@ -19,9 +19,9 @@ import 'legacy_rows.dart';
 /// Every "JPEG" is a 400 × 300 image, except one whose body starts with 9 (200 × 100).
 Future<InspectedDrawing> _inspect(Uint8List encoded) async {
   if (encoded.length > 3 && encoded[3] == 9) {
-    return (width: 200, height: 100, thumbnailPng: Uint8List.fromList([7]));
+    return (width: 200, height: 100, thumbnail: Uint8List.fromList([7]));
   }
-  return (width: 400, height: 300, thumbnailPng: Uint8List.fromList([7, 7]));
+  return (width: 400, height: 300, thumbnail: Uint8List.fromList([7, 7]));
 }
 
 Uint8List _jpeg(List<int> body) =>
