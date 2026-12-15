@@ -179,7 +179,7 @@ void main() {
         DrawingsDatabase(NativeDatabase.memory()),
         DrawingFiles(() async => Directory('${temp.path}/drawings')),
         inspect: (encoded) async =>
-            (width: 400, height: 300, thumbnailPng: Uint8List.fromList([7])),
+            (width: 400, height: 300, thumbnail: Uint8List.fromList([7])),
       );
     });
 

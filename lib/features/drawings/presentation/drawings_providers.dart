@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/drift_drawing_library.dart';
 import '../data/metadata_backfill.dart';
 import '../data/plate_backfill.dart';
+import '../data/thumbnail_backfill.dart';
 import '../data/imaging/opencv_actor_remover.dart';
 import '../data/imaging/opencv_backdrop_renderer.dart';
 import '../data/imaging/opencv_figure_cutter.dart';
@@ -28,23 +29,26 @@ import '../domain/segmenter.dart';
 ///
 /// When it is first used, the M2.5 actor-free drawings are deleted (plan default-roles), the
 /// scanned drawings without an automatic background plate get one (ADR-0015), then the drawings
-/// and figures without a measurement of the current rules are measured (ADR-0014), all in the
-/// background.
+/// and figures without a measurement of the current rules are measured (ADR-0014), and last the
+/// old PNG thumbnails become JPEG (plan scan-session), all in the background.
 final drawingLibraryProvider = Provider<DrawingLibrary>((ref) {
   final library = DriftDrawingLibrary.onDevice();
   final plates = PlateBackfill(
       library, BackgroundPlates(library, const OpenCvActorRemover()));
   final measuring = MetadataBackfill(library);
-  // One after the other: both decode whole drawings. The plates first, so they are measured in
+  final thumbnails = ThumbnailBackfill(library);
+  // One after the other: all decode whole drawings. The plates first, so they are measured in
   // the same start.
   unawaited(library
       .removeActorFreeDrawings()
       .then((_) => 0, onError: (Object _) => 0)
       .then((_) => plates.run())
-      .then((_) => measuring.run()));
+      .then((_) => measuring.run())
+      .then((_) => thumbnails.run()));
   ref.onDispose(() {
     plates.stop();
     measuring.stop();
+    thumbnails.stop();
     library.close();
   });
   return library;

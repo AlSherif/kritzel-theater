@@ -717,7 +717,7 @@ void main() {
         DrawingsDatabase(schema.newConnection()),
         DrawingFiles(() async => Directory('${temp.path}/drawings')),
         inspect: (_) async =>
-            (width: 400, height: 300, thumbnailPng: Uint8List(1)),
+            (width: 400, height: 300, thumbnail: Uint8List(1)),
       );
       addTearDown(library.close);
 
