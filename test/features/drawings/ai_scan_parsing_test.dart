@@ -1,0 +1,323 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/drawings/data/ai/answer_reading.dart';
+import 'package:kritzel_theater/features/drawings/data/ai/parts_request.dart';
+import 'package:kritzel_theater/features/drawings/data/ai/parts_response.dart';
+import 'package:kritzel_theater/features/drawings/data/ai/scan_request.dart';
+import 'package:kritzel_theater/features/drawings/data/ai/scan_response.dart';
+import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+
+/// The AI scan's and the parts request's requests and parsers (plan ai-scan-contract, T2), on
+/// hand-written answers in test/fixtures/ai_scan/.
+Map<String, Object?> answer(String name) =>
+    jsonDecode(File('test/fixtures/ai_scan/$name.json').readAsStringSync())
+        as Map<String, Object?>;
+
+DrawingAnalysis scan(String name, {BoxConvention? convention}) =>
+    parseScan(answer(name),
+        model: 'test/model',
+        costUsd: 0.001,
+        language: 'de',
+        convention: convention);
+
+FigureParts parts(String name) =>
+    parseParts(answer(name), model: 'test/model', language: 'en');
+
+/// Every node of [schema] that may be a string, with its path.
+Iterable<(String, Map<String, Object?>)> stringNodes(Object? schema,
+    [String path = r'$']) sync* {
+  if (schema is Map<String, Object?>) {
+    final type = schema['type'];
+    if (type == 'string' || (type is List && type.contains('string'))) {
+      yield (path, schema);
+    }
+    for (final MapEntry(:key, :value) in schema.entries) {
+      yield* stringNodes(value, '$path.$key');
+    }
+  } else if (schema is List) {
+    for (final (i, item) in schema.indexed) {
+      yield* stringNodes(item, '$path[$i]');
+    }
+  }
+}
+
+void main() {
+  final jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF]);
+
+  group('scan request', () {
+    test('one JPEG image, the vision slot, the schema and the token cap', () {
+      final request = scanRequest(jpeg, 'de');
+      expect(request.slot, AiModelSlot.vision);
+      expect(request.parts, hasLength(1));
+      final image = request.parts.single as AiImage;
+      expect(image.bytes, jpeg);
+      expect(image.mimeType, 'image/jpeg');
+      expect(request.schemaName, 'drawing_analysis');
+      expect(request.jsonSchema, same(scanSchema));
+      expect(request.maxOutputTokens, 3000);
+      expect(scanFormatVersion, 1);
+    });
+
+    test('asks for text in the app language and for boxes in 0..1', () {
+      expect(scanInstructions('de'), contains('in German'));
+      expect(scanInstructions('en'), contains('in English'));
+      expect(scanInstructions('en'), contains('[x0, y0, x1, y1]'));
+      expect(() => scanInstructions('fr'), throwsArgumentError);
+    });
+
+    test('the schema is strict: every object closed, every property required',
+        () {
+      void check(Object? node, String path) {
+        if (node is Map<String, Object?>) {
+          if (node['type'] == 'object') {
+            final properties = node['properties']! as Map<String, Object?>;
+            expect(node['additionalProperties'], isFalse, reason: path);
+            expect((node['required']! as List).toSet(), properties.keys.toSet(),
+                reason: path);
+          }
+          node.forEach((key, value) => check(value, '$path.$key'));
+        } else if (node is List) {
+          for (final item in node) {
+            check(item, path);
+          }
+        }
+      }
+
+      check(scanSchema, r'$');
+      check(partsSchema, r'$');
+    });
+
+    test(
+        'every schema string of both schemas has a maxLength up to 500 '
+        '(or is a fixed choice)', () {
+      for (final schema in [scanSchema, partsSchema]) {
+        final nodes = stringNodes(schema).toList();
+        expect(nodes, isNotEmpty);
+        for (final (path, node) in nodes) {
+          if (node.containsKey('enum')) continue;
+          expect(node['maxLength'], isA<int>(), reason: path);
+          expect(node['maxLength']! as int, lessThanOrEqualTo(500),
+              reason: path);
+        }
+      }
+    });
+
+    test('the request fits the gateway limits', () {
+      final request = scanRequest(jpeg, 'en');
+      final text = request.instructions.length;
+      expect(text, lessThan(20000));
+    });
+  });
+
+  group('scan parser', () {
+    test('reads a valid answer', () {
+      final analysis = scan('scan_valid');
+      expect(analysis.formatVersion, scanFormatVersion);
+      expect(analysis.model, 'test/model');
+      expect(analysis.costUsd, 0.001);
+      expect(analysis.language, 'de');
+      expect(analysis.drawing.title, 'Der Hase im Gehege');
+      expect(analysis.drawing.stageSetTitle, 'Im Tiergehege');
+      expect(analysis.drawing.setting, 'ein Gehege mit Zaun');
+      expect(analysis.drawing.tags.prefixed, [
+        'style:fröhlich',
+        'mood:heiter',
+        'theme:Tiere',
+        'setting:Zoo',
+        'technique:Filzstift',
+      ]);
+      expect(analysis.figures, hasLength(3));
+      final hare = analysis.figures[0];
+      expect(hare.box, NormRect(0.1, 0.2, 0.3, 0.5));
+      expect(hare.name, 'Hoppel');
+      expect(hare.what, 'Hase');
+      expect(hare.role, DefaultRole.actor);
+      expect(hare.makesSounds, isTrue);
+      expect(hare.orientation, FigureOrientation.sideLeft);
+      expect(hare.sizeClass, SizeClass.small);
+      expect(hare.colours, [ColourWord.brown, ColourWord.white]);
+      expect(hare.summary, 'Ein brauner Hase mit langen Ohren.');
+      expect(hare.tags.words[TagCategory.character], ['neugierig']);
+      expect(hare.sameAs, isNull);
+      expect(analysis.figures[1].orientation, FigureOrientation.top(90));
+      expect(analysis.figures[1].role, DefaultRole.movable);
+      expect(analysis.figures[2].name, isNull);
+      expect(analysis.figures[2].orientation, FigureOrientation.none);
+      expect(analysis.figures[2].sizeClass, SizeClass.huge);
+    });
+
+    test('ignores extra fields and tag categories that do not belong', () {
+      final analysis = scan('scan_extra_fields');
+      expect(analysis.figures, hasLength(3));
+      expect(analysis.figures[0].tags.words.keys,
+          everyElement(isIn(TagCategory.figureCategories)));
+      expect(
+          analysis.figures[0].tags.prefixed
+              .where((t) => t.startsWith('colour')),
+          isEmpty);
+      expect(analysis.drawing.tags.words.containsKey(TagCategory.kind), isFalse,
+          reason: 'kind is a figure category');
+    });
+
+    test('clamps and swaps boxes and drops figures without a usable box', () {
+      final analysis = scan('scan_boxes');
+      expect(analysis.figures.map((f) => f.what), ['inverted', 'out of range']);
+      expect(analysis.figures[0].box, NormRect(0.2, 0.1, 0.4, 0.5));
+      expect(analysis.figures[1].box, NormRect(0, 0.9, 0.3, 1));
+    });
+
+    test('unknown enum values become null, unknown colours are dropped', () {
+      final analysis = scan('scan_unknown_enums');
+      final dragon = analysis.figures[0];
+      expect(dragon.role, isNull);
+      expect(dragon.orientation, isNull);
+      expect(dragon.sizeClass, isNull);
+      expect(dragon.makesSounds, isNull);
+      expect(
+          dragon.colours, [ColourWord.red, ColourWord.blue, ColourWord.green]);
+      expect(analysis.figures[1].orientation, isNull,
+          reason: 'a top view without a heading');
+      expect(analysis.drawing.title, 'A very long day');
+      expect(analysis.drawing.stageSetTitle, isNull);
+      expect(analysis.drawing.setting, isNull);
+      expect(analysis.drawing.tags.isEmpty, isTrue);
+    });
+
+    test('an answer without a figures list is invalid output', () {
+      expect(
+          () => scan('scan_no_figures'), throwsA(isA<AnalysisInvalidOutput>()));
+      expect(
+          () =>
+              parseScan(const {'figures': 'none'}, model: 'm', language: 'en'),
+          throwsA(isA<AnalysisInvalidOutput>()));
+    });
+
+    test('an answer without a drawing object keeps empty drawing findings', () {
+      final analysis =
+          parseScan(const {'figures': []}, model: 'm', language: 'en');
+      expect(analysis.figures, isEmpty);
+      expect(analysis.drawing.title, isNull);
+      expect(analysis.drawing.tags.isEmpty, isTrue);
+    });
+
+    test('a 0–1000 answer loses its boxes unless the model has that convention',
+        () {
+      expect(scan('scan_thousand').figures, isEmpty);
+      final scaled = scan('scan_thousand', convention: BoxConvention.thousand);
+      expect(scaled.figures.map((f) => f.box),
+          [NormRect(0.1, 0.2, 0.3, 0.5), NormRect(0.8, 0, 1, 0.2)]);
+      final yFirst =
+          scan('scan_thousand', convention: BoxConvention.thousandYFirst);
+      expect(yFirst.figures.first.box, NormRect(0.2, 0.1, 0.5, 0.3));
+      expect(boxConventionOf('test/model'), BoxConvention.unit);
+    });
+
+    test('texts are cut to their limits', () {
+      final analysis = parseScan({
+        'figures': [
+          {
+            'box': [0, 0, 1, 1],
+            'name': 'N' * 45,
+            'summary': 'S' * 320,
+          }
+        ],
+        'drawing': {'title': '🐉' * 70},
+      }, model: 'm', language: 'en');
+      expect(analysis.figures.single.name, 'N' * 40);
+      expect(analysis.figures.single.summary, 'S' * 300);
+      expect(analysis.drawing.title, '🐉' * 60);
+    });
+
+    test('keeps at most 24 figures', () {
+      final analysis = parseScan({
+        'figures': [
+          for (var i = 0; i < 30; i++)
+            {
+              'box': [0, 0, 0.5, 0.5],
+              'what': '$i',
+            },
+        ],
+      }, model: 'm', language: 'en');
+      expect(analysis.figures, hasLength(24));
+    });
+  });
+
+  group('parts request', () {
+    test('one image, then the known name and what as text', () {
+      final request = partsRequest(jpeg, 'en', name: 'Hoppel', what: 'rabbit');
+      expect(request.slot, AiModelSlot.vision);
+      expect(request.schemaName, 'figure_parts');
+      expect(request.maxOutputTokens, 1000);
+      expect(request.jsonSchema, same(partsSchema));
+      expect((request.parts[0] as AiImage).mimeType, 'image/jpeg');
+      expect((request.parts[1] as AiText).text,
+          'The figure is called "Hoppel". It is: rabbit.');
+      expect(partsRequest(jpeg, 'de').parts, hasLength(1));
+      expect(partsFigureText(what: 'rabbit'), 'The figure is: rabbit.');
+      expect(partsFigureText(name: ' '), isNull);
+      expect(partsInstructions('de'), contains('in German'));
+      expect(partsFormatVersion, 1);
+    });
+  });
+
+  group('parts parser', () {
+    test('reads a valid answer', () {
+      final figure = parts('parts_valid');
+      expect(figure.formatVersion, partsFormatVersion);
+      expect(figure.language, 'en');
+      expect(figure.parts.map((p) => p.label),
+          ['Kopf', 'Krone', 'linker Arm', 'Zauberstab']);
+      expect(figure.parts.map((p) => p.attachedTo), [null, 0, null, 2]);
+      expect(figure.parts.map((p) => p.link),
+          [PartLink.joint, PartLink.worn, PartLink.joint, PartLink.held]);
+      expect(figure.parts[0].attach, NormPoint(0.5, 0.35));
+      expect(figure.parts[0].summary, 'Ein runder Kopf mit Krone.');
+      expect(figure.parts[1].box, NormRect(0.35, 0, 0.65, 0.1));
+    });
+
+    test('breaks a cycle and a link to itself', () {
+      final figure = parts('parts_cycle');
+      expect(figure.parts.map((p) => p.attachedTo), [null, 0, 1, null]);
+    });
+
+    test('a link to a missing part becomes null; points are clamped', () {
+      final figure = parts('parts_missing_parent');
+      expect(figure.parts.map((p) => p.attachedTo), [null, 0]);
+      expect(figure.parts[1].attach, NormPoint(1, 0));
+      expect(figure.parts[1].link, isNull, reason: 'unknown link kind');
+    });
+
+    test('drops parts without a box or label and re-indexes the links', () {
+      final figure = parts('parts_no_box');
+      expect(figure.parts.map((p) => p.label), ['leg', 'ear']);
+      expect(figure.parts.map((p) => p.attachedTo), [null, 0]);
+    });
+
+    test('an answer without a parts list is invalid output', () {
+      expect(
+          () => parseParts(const {'figures': []}, model: 'm', language: 'en'),
+          throwsA(isA<AnalysisInvalidOutput>()));
+    });
+
+    test('keeps at most 8 parts', () {
+      final figure = parseParts({
+        'parts': [
+          for (var i = 0; i < 10; i++)
+            {
+              'label': 'p$i',
+              'box': [0, 0, 0.5, 0.5],
+              'attachedTo': i == 9 ? 0 : null,
+            },
+        ],
+      }, model: 'm', language: 'en');
+      expect(figure.parts, hasLength(8));
+    });
+  });
+}

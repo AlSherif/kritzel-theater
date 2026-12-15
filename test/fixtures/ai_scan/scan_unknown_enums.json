@@ -1,0 +1,68 @@
+{
+  "figures": [
+    {
+      "what": "dragon",
+      "box": [
+        0.1,
+        0.1,
+        0.5,
+        0.5
+      ],
+      "name": null,
+      "role": "villain",
+      "makesSounds": "yes",
+      "view": "diagonal",
+      "heading": 45,
+      "sizeClass": "gigantic",
+      "colours": [
+        "red",
+        "turquoise",
+        "red",
+        "blue",
+        "green",
+        "black"
+      ],
+      "summary": null,
+      "tags": {
+        "kind": [],
+        "form": [],
+        "style": [],
+        "mood": [],
+        "character": [],
+        "pose": []
+      }
+    },
+    {
+      "what": "boat",
+      "box": [
+        0.5,
+        0.5,
+        0.9,
+        0.9
+      ],
+      "name": null,
+      "role": null,
+      "makesSounds": null,
+      "view": "top",
+      "heading": null,
+      "sizeClass": null,
+      "colours": [],
+      "summary": null,
+      "tags": {
+        "kind": [],
+        "form": [],
+        "style": [],
+        "mood": [],
+        "character": [],
+        "pose": []
+      }
+    }
+  ],
+  "drawing": {
+    "title": "  A   very\nlong day ",
+    "summary": null,
+    "tags": null,
+    "stageSetTitle": 7,
+    "setting": ""
+  }
+}
