@@ -4,8 +4,10 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-/// Size and thumbnail of a stored drawing.
-typedef InspectedDrawing = ({int width, int height, Uint8List thumbnailPng});
+import 'imaging/opencv_thumbnail.dart';
+
+/// Size and thumbnail (JPEG) of a stored drawing.
+typedef InspectedDrawing = ({int width, int height, Uint8List thumbnail});
 
 /// Reads an encoded drawing and makes its thumbnail; throws an [ArgumentError] if the bytes are
 /// not a readable image.
@@ -14,8 +16,9 @@ typedef DrawingInspector = Future<InspectedDrawing> Function(Uint8List encoded);
 /// Longest side of a thumbnail, in pixels.
 const thumbnailLongSide = 512;
 
-/// Decodes with the engine's codecs and encodes the thumbnail as PNG (`dart:ui` has no JPEG
-/// encoder; drawing-capture's OpenCV can switch it to JPEG later).
+/// Decodes with the engine's codecs at the thumbnail's size (they refuse a cut-off file, where
+/// OpenCV's decoder fills the rest in) and encodes the thumbnail as JPEG with OpenCV, in a
+/// background isolate.
 Future<InspectedDrawing> inspectDrawing(Uint8List encoded) async {
   final buffer = await ui.ImmutableBuffer.fromUint8List(encoded);
   final ui.ImageDescriptor descriptor;
@@ -47,13 +50,16 @@ Future<InspectedDrawing> inspectDrawing(Uint8List encoded) async {
         throw ArgumentError('Not a readable image: $error');
       }
       try {
-        final png =
-            await frame.image.toByteData(format: ui.ImageByteFormat.png);
-        if (png == null) throw ArgumentError('The image could not be encoded');
+        final image = frame.image;
+        final rgba = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+        if (rgba == null) throw ArgumentError('The image could not be read');
         return (
           width: width,
           height: height,
-          thumbnailPng: png.buffer.asUint8List(),
+          thumbnail: await encodeThumbnailJpeg(
+              rgba.buffer.asUint8List(rgba.offsetInBytes, rgba.lengthInBytes),
+              image.width,
+              image.height),
         );
       } finally {
         frame.image.dispose();

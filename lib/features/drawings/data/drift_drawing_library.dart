@@ -151,7 +151,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     final image = await _files.drawing(drawing.id);
     final thumbnail = await _files.thumbnail(drawing.id);
     await _files.write(image, jpeg);
-    await _files.write(thumbnail, inspected.thumbnailPng);
+    await _files.write(thumbnail, inspected.thumbnail);
     try {
       await insert(drawing);
     } catch (_) {
@@ -202,7 +202,37 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
 
   @override
   Future<Uint8List?> thumbnailBytes(DrawingId id) async =>
-      _files.read(await _files.thumbnail(id));
+      await _files.read(await _files.thumbnail(id)) ??
+      await _files.read(await _files.legacyThumbnail(id));
+
+  /// The drawings whose thumbnail is still an old PNG (plan scan-session), oldest first.
+  Future<List<DrawingId>> legacyThumbnails() async {
+    final found = <DrawingId>[];
+    for (final drawing in (await drawings()).reversed) {
+      if (await (await _files.legacyThumbnail(drawing.id)).exists()) {
+        found.add(drawing.id);
+      }
+    }
+    return found;
+  }
+
+  /// Makes [id]'s thumbnail again as JPEG from the stored drawing and deletes the old PNG.
+  /// Returns false (the PNG stays) if the drawing or its file is gone or there is no PNG.
+  Future<bool> convertLegacyThumbnail(DrawingId id) async {
+    final legacy = await _files.legacyThumbnail(id);
+    if (!await legacy.exists()) return false;
+    final jpeg = await drawingBytes(id);
+    if (jpeg == null || await drawing(id) == null) return false;
+    final inspected = await _inspect(jpeg);
+    await _files.write(await _files.thumbnail(id), inspected.thumbnail);
+    // Deleted meanwhile: its files go too.
+    if (await drawing(id) == null) {
+      await _files.delete(await _files.drawingFiles(id));
+      return false;
+    }
+    await _files.delete([legacy]);
+    return true;
+  }
 
   @override
   Future<void> deleteDrawing(DrawingId id) async {

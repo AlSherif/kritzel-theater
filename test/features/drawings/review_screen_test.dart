@@ -189,7 +189,7 @@ void main() {
       DrawingsDatabase(NativeDatabase.memory()),
       DrawingFiles(() async => root),
       inspect: (_) async =>
-          (width: _drawingW, height: _drawingH, thumbnailPng: _png),
+          (width: _drawingW, height: _drawingH, thumbnail: _png),
     );
     segmenter = _FakeSegmenter();
     cutter = _FakeCutter();

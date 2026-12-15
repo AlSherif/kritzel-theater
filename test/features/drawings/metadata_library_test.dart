@@ -50,7 +50,7 @@ void main() {
       db,
       DrawingFiles(() async => root),
       inspect: (_) async =>
-          (width: 400, height: 300, thumbnailPng: Uint8List.fromList([7])),
+          (width: 400, height: 300, thumbnail: Uint8List.fromList([7])),
       measure: (jpeg) => measurer == null
           ? Future.error(StateError('not measuring'))
           : measurer!(jpeg),

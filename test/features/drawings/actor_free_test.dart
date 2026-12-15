@@ -98,7 +98,7 @@ class CountingRemover implements ActorRemover {
 }
 
 Future<InspectedDrawing> fakeInspect(Uint8List encoded) async =>
-    (width: 400, height: 300, thumbnailPng: Uint8List.fromList([7]));
+    (width: 400, height: 300, thumbnail: Uint8List.fromList([7]));
 
 void main() {
   group('removeActorsMat (fill from the surroundings)', () {
