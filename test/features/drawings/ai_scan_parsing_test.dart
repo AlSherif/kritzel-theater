@@ -30,20 +30,17 @@ DrawingAnalysis scan(String name, {BoxConvention? convention}) =>
 FigureParts parts(String name) =>
     parseParts(answer(name), model: 'test/model', language: 'en');
 
-/// Every node of [schema] that may be a string, with its path.
-Iterable<(String, Map<String, Object?>)> stringNodes(Object? schema,
+/// Every schema node of [schema] (maps with a `type`), with its path.
+Iterable<(String, Map<String, Object?>)> schemaNodes(Object? schema,
     [String path = r'$']) sync* {
   if (schema is Map<String, Object?>) {
-    final type = schema['type'];
-    if (type == 'string' || (type is List && type.contains('string'))) {
-      yield (path, schema);
-    }
+    if (schema.containsKey('type')) yield (path, schema);
     for (final MapEntry(:key, :value) in schema.entries) {
-      yield* stringNodes(value, '$path.$key');
+      yield* schemaNodes(value, '$path.$key');
     }
   } else if (schema is List) {
     for (final (i, item) in schema.indexed) {
-      yield* stringNodes(item, '$path[$i]');
+      yield* schemaNodes(item, '$path[$i]');
     }
   }
 }
@@ -61,7 +58,7 @@ void main() {
       expect(image.mimeType, 'image/jpeg');
       expect(request.schemaName, 'drawing_analysis');
       expect(request.jsonSchema, same(scanSchema));
-      expect(request.maxOutputTokens, 3000);
+      expect(request.maxOutputTokens, 12000);
       expect(scanFormatVersion, 1);
     });
 
@@ -95,18 +92,88 @@ void main() {
     });
 
     test(
-        'every schema string of both schemas has a maxLength up to 500 '
-        '(or is a fixed choice)', () {
+        'both schemas use only the portable subset: no union types, no null, '
+        'no length, count or number limits', () {
+      // Anthropic rejects maxLength/minLength, number limits and array limits beyond minItems
+      // 0/1 and allows few union types; Gemini drops length limits; null in an enum differs.
+      const unportable = {
+        'maxLength',
+        'minLength',
+        'maxItems',
+        'minItems',
+        'minimum',
+        'maximum',
+        'multipleOf',
+        'pattern',
+        'oneOf',
+        'anyOf',
+        'not',
+      };
       for (final schema in [scanSchema, partsSchema]) {
-        final nodes = stringNodes(schema).toList();
-        expect(nodes, isNotEmpty);
+        final nodes = schemaNodes(schema).toList();
+        expect(nodes.length, greaterThan(10));
         for (final (path, node) in nodes) {
-          if (node.containsKey('enum')) continue;
-          expect(node['maxLength'], isA<int>(), reason: path);
-          expect(node['maxLength']! as int, lessThanOrEqualTo(500),
+          expect(node['type'], isA<String>(), reason: '$path: one type');
+          expect(node.keys.toSet().intersection(unportable), isEmpty,
               reason: path);
+          if (node['enum'] case final List values) {
+            expect(values, everyElement(isA<String>()), reason: path);
+          }
         }
       }
+    });
+
+    test('the limits asked for are in the instructions', () {
+      final scan = scanInstructions('en');
+      for (final limit in [
+        'At most 24',
+        'at most 40 characters',
+        'at most 300 characters',
+        'at most 60 characters',
+        'at most 150 characters',
+        'at most 30 characters, up to 6 per category',
+        'up to 3 main colours',
+      ]) {
+        expect(scan, contains(limit));
+      }
+      final parts = partsInstructions('en');
+      for (final limit in [
+        'At most 8',
+        'at most 30 characters',
+        'at most 150 characters'
+      ]) {
+        expect(parts, contains(limit));
+      }
+    });
+
+    test('"unknown", "" and a top heading of 0 elsewhere mean "not known"', () {
+      final analysis = parseScan({
+        'figures': [
+          {
+            'box': [0, 0, 0.5, 0.5],
+            'what': 'ball',
+            'name': '',
+            'role': 'unknown',
+            'view': 'front',
+            'heading': 0,
+            'sizeClass': 'unknown',
+            'makesSounds': false,
+          },
+          {
+            'box': [0, 0, 0.5, 0.5],
+            'view': 'unknown',
+            'heading': 0,
+          },
+        ],
+      }, model: 'm', language: 'en');
+      final ball = analysis.figures.first;
+      expect(ball.name, isNull);
+      expect(ball.role, isNull);
+      expect(ball.sizeClass, isNull);
+      expect(ball.orientation, FigureOrientation.front);
+      expect(ball.extras, isEmpty);
+      expect(analysis.figures[1].orientation, isNull);
+      expect(analysis.figures[1].extras, isEmpty);
     });
 
     test('the request fits the gateway limits', () {
@@ -295,7 +362,7 @@ void main() {
       final request = partsRequest(jpeg, 'en', name: 'Hoppel', what: 'rabbit');
       expect(request.slot, AiModelSlot.vision);
       expect(request.schemaName, 'figure_parts');
-      expect(request.maxOutputTokens, 1000);
+      expect(request.maxOutputTokens, 6000);
       expect(request.jsonSchema, same(partsSchema));
       expect((request.parts[0] as AiImage).mimeType, 'image/jpeg');
       expect((request.parts[1] as AiText).text,
@@ -381,6 +448,35 @@ void main() {
         'note': 'n',
         'parts': ['a tail'],
       });
+    });
+
+    test('-1 is the body and [] an unknown attach point, kept as such', () {
+      final figure = parseParts({
+        'parts': [
+          {
+            'label': 'arm',
+            'summary': '',
+            'box': [0, 0, 0.5, 0.5],
+            'attach': <Object?>[],
+            'attachedTo': -1,
+            'link': 'unknown',
+          },
+          {
+            'label': 'hand',
+            'box': [0, 0, 0.2, 0.2],
+            'attach': [0.1, 0.1],
+            'attachedTo': -2,
+          },
+        ],
+      }, model: 'm', language: 'en');
+      final arm = figure.parts.first;
+      expect(arm.attach, isNull);
+      expect(arm.attachedTo, isNull);
+      expect(arm.link, isNull);
+      expect(arm.summary, isNull);
+      expect(arm.extras, isEmpty);
+      expect(figure.parts[1].attachedTo, isNull);
+      expect(figure.parts[1].extras, {'attachedTo': -2});
     });
 
     test('an answer without a parts list is invalid output', () {

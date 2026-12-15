@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
 import '../../domain/drawing_analysis.dart';
+import 'answer_reading.dart';
 import 'scan_request.dart';
 
 /// The parts request (ADR-0017): one figure, cut out and laid on white, in; its parts that could
@@ -18,8 +19,9 @@ const partsFormatVersion = 1;
 /// The schema's name for the provider.
 const partsSchemaName = 'figure_parts';
 
-/// The answer's token cap.
-const partsMaxOutputTokens = 1000;
+/// The answer's token cap: room for a reasoning model's thinking plus the answer (see
+/// [scanMaxOutputTokens]). A cut answer (`finish_reason: length`) is invalid output.
+const partsMaxOutputTokens = 6000;
 
 /// The figure is sent with at most this long side, in pixels.
 const partsMaxLongSide = 768;
@@ -61,48 +63,35 @@ String partsInstructions(String language) {
 The image shows one figure from a child's drawing, cut out and laid on white. List its parts that could move on their own or be taken off or swapped: limbs, head, tail, wings, ears, and things it holds or wears (a crown, a wand, a hat). Not: the body itself (the rest, which the parts are attached to), eyes, mouth, buttons or patterns. At most ${AnalysisLimits.askedParts}, the biggest first. A figure without such parts (a ball, a house) gets an empty list.
 
 For each part:
-- label: a short name ("left arm", "tail", "crown").
-- summary: a short description of how it looks.
-- box: [x0, y0, x1, y1], the smallest box around the part, as fractions of this image's width and height measured from its top left corner: x0 left edge, y0 top edge, x1 right edge, y1 bottom edge, each from 0 to 1, with x0 < x1 and y0 < y1. Not pixels, not 0 to 1000, not y first.
-- attach: [x, y], the point where the part joins what it is attached to, as fractions like the box; null if unclear.
-- attachedTo: the position (counting from 0) in your list of the part it is attached to, such as a hand to its arm; null when it is attached to the body.
-- link: "joint" (it moves around a joint: an arm, a leg, the head, a tail, a wing), "held" (held in a hand or paw), "worn" (worn: a hat, a crown, a scarf), "fixed" (firmly attached: a wheel, a chimney).
+- label: a short name, at most ${AnalysisLimits.askedPartLabelLength} characters ("left arm", "tail", "crown").
+- summary: a short description of how it looks, at most ${AnalysisLimits.askedPartSummaryLength} characters; "" if there is nothing to say.
+- box: [x0, y0, x1, y1], exactly four numbers: the smallest box around the part, as fractions of this image's width and height measured from its top left corner: x0 left edge, y0 top edge, x1 right edge, y1 bottom edge, each from 0 to 1, with x0 < x1 and y0 < y1. Not pixels, not 0 to 1000, not y first.
+- attach: [x, y], two numbers: the point where the part joins what it is attached to, as fractions like the box; [] if unclear.
+- attachedTo: the position (counting from 0) in your list of the part it is attached to, such as a hand to its arm; -1 when it is attached to the body.
+- link: "joint" (it moves around a joint: an arm, a leg, the head, a tail, a wing), "held" (held in a hand or paw), "worn" (worn: a hat, a crown, a scarf), "fixed" (firmly attached: a wheel, a chimney); "unknown" if you can't tell.
 
 Write every label and summary in $name. Describe only what is drawn.''';
 }
 
-/// The strict JSON schema of the answer (every string with a `maxLength` below the gateway's
-/// 500 characters).
+/// The strict JSON schema of the answer, in the portable subset of [scanSchema]: no union types,
+/// no null, no length or count limits (asked for in the instructions); `attachedTo` -1 is the
+/// body, an empty `attach` is unknown.
 final Map<String, Object?> partsSchema = {
   'type': 'object',
   'properties': {
     'parts': {
       'type': 'array',
-      'maxItems': AnalysisLimits.askedParts,
       'items': {
         'type': 'object',
         'properties': {
-          'label': {
-            'type': 'string',
-            'maxLength': AnalysisLimits.askedPartLabelLength,
-          },
-          'summary': {
-            'type': ['string', 'null'],
-            'maxLength': AnalysisLimits.askedPartSummaryLength,
-          },
-          'box': numberList(4),
-          'attach': {
-            'type': ['array', 'null'],
-            'items': {'type': 'number'},
-            'minItems': 2,
-            'maxItems': 2,
-          },
-          'attachedTo': {
-            'type': ['integer', 'null']
-          },
+          'label': const {'type': 'string'},
+          'summary': const {'type': 'string'},
+          'box': numberList,
+          'attach': numberList,
+          'attachedTo': const {'type': 'integer'},
           'link': {
-            'type': ['string', 'null'],
-            'enum': [...PartLink.values.map((l) => l.name), null],
+            'type': 'string',
+            'enum': [...PartLink.values.map((l) => l.name), unknownChoice],
           },
         },
         'required': ['label', 'summary', 'box', 'attach', 'attachedTo', 'link'],

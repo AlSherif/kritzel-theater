@@ -8,7 +8,7 @@ import 'parts_request.dart';
 /// cut or dropped (owner, 2026-12-15): every part is kept, also beyond the 8 asked for and
 /// without a usable box or label; boxes and attach points are clamped to 0..1 (corners swapped
 /// when inverted), with the values as written kept in the part's extras when they changed.
-/// `attachedTo` refers to the answer's list (re-indexed when entries that weren't objects are set
+/// `attachedTo` refers to the answer's list (-1: the body) (re-indexed when entries that weren't objects are set
 /// aside in the extras); it becomes null when it points at a missing entry, at the part itself,
 /// or closes a cycle (each part in list order whose chain leads back to it is attached to the
 /// body instead), and the value as written is kept in the part's extras. Throws
@@ -41,7 +41,7 @@ FigureParts parseParts(
 
   final parents = <int?>[
     for (final (i, read) in readers.indexed)
-      if (read.integer('attachedTo') case final to?)
+      if (read.integer('attachedTo') case final to? when to != -1)
         newIndex[to] == i ? null : newIndex[to]
       else
         null,
@@ -70,7 +70,7 @@ FigureParts parseParts(
 
 PartFinding _part(FieldReader read, int? parent) {
   final raw = read.source['attachedTo'];
-  if (raw != null && parent == null) read.keep('attachedTo');
+  if (raw != null && raw != -1 && parent == null) read.keep('attachedTo');
   return PartFinding(
     label: read.text('label'),
     summary: read.text('summary'),

@@ -16,6 +16,15 @@ import 'ai_scan_eval.dart';
 /// KRITZEL_EVAL_OPENROUTER_KEY=<key> flutter test test/eval/ai_scan_eval_test.dart
 /// ```
 ///
+/// A cheap probe first (one photo, its one actor's parts, all models; shows schema or provider
+/// problems in a minute or two):
+///
+/// ```sh
+/// KRITZEL_EVAL_PHOTOS=cat-by-tree-sideways KRITZEL_EVAL_OPENROUTER_KEY=<key> flutter test test/eval/ai_scan_eval_test.dart
+/// ```
+///
+/// Each run replaces the previous run's report, raw answers and overlays.
+///
 /// Optional: `KRITZEL_EVAL_MODELS` (comma-separated ids instead of `ai_scan_models.json`),
 /// `KRITZEL_EVAL_BUDGET_USD` (default 2.00), `KRITZEL_EVAL_LANGUAGE` (`de` or `en`, default
 /// `de`), `KRITZEL_EVAL_PHOTOS` (comma-separated photo names, default all six),

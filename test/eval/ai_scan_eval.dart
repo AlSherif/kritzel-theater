@@ -102,6 +102,13 @@ final class CallRecord {
   int? reasoningTokens;
   double? costUsd;
   String? answeredBy;
+
+  /// The provider OpenRouter routed to (`provider` of an answer, `error.metadata.provider_name`
+  /// of an error).
+  String? provider;
+
+  /// The provider's own error (`error.metadata.raw`), key redacted.
+  String? providerError;
 }
 
 /// An HTTP client that records the metadata of the last chat completion (status, error message
@@ -145,16 +152,35 @@ final class RecordingClient extends http.BaseClient {
       body = null;
     }
     if (body is! Map) return;
-    final error = body['error'];
-    if (error is Map && error['message'] is String) {
-      final message = (error['message'] as String).replaceAll(_apiKey, '<key>');
-      record.errorMessage = message;
+    void readError(Object? error) {
+      if (error is! Map) return;
+      if (error['message'] is String) {
+        record.errorMessage =
+            (error['message'] as String).replaceAll(_apiKey, '<key>');
+      }
+      final metadata = error['metadata'];
+      if (metadata is! Map) return;
+      if (metadata['provider_name'] is String) {
+        record.provider = metadata['provider_name'] as String;
+      }
+      final raw = metadata['raw'];
+      if (raw != null) {
+        record.providerError = (raw is String ? raw : jsonEncode(raw))
+            .replaceAll(_apiKey, '<key>');
+      }
     }
+
+    readError(body['error']);
     if (body['model'] is String) record.answeredBy = body['model'] as String;
+    if (body['provider'] is String) {
+      record.provider = body['provider'] as String;
+    }
     final choices = body['choices'];
     if (choices is List && choices.isNotEmpty && choices.first is Map) {
-      final reason = (choices.first as Map)['finish_reason'];
+      final choice = choices.first as Map;
+      final reason = choice['finish_reason'];
       if (reason is String) record.finishReason = reason;
+      readError(choice['error']);
     }
     final usage = body['usage'];
     if (usage is Map) {
@@ -402,6 +428,14 @@ Future<List<ModelRun>> runEvaluation(EvalConfig config,
     listing.close();
   }
 
+  // Each run replaces the previous run's raw answers and overlays.
+  for (final dir in [
+    config.rawDir,
+    config.overlayDir,
+    '${Directory(config.overlayDir).parent.path}/ai-scan-boxes',
+  ]) {
+    if (Directory(dir).existsSync()) Directory(dir).deleteSync(recursive: true);
+  }
   final photos = [for (final p in config.photos) PreparedPhoto(p)];
   var spent = 0.0;
   bool overBudget() => spent >= config.budgetUsd;
@@ -643,6 +677,8 @@ Map<String, Object?> _callJson(Call call) => {
       'reasoningTokens': call.record.reasoningTokens,
       'failure': call.failure,
       'error': call.record.errorMessage,
+      'provider': call.record.provider,
+      'providerError': call.record.providerError,
       'raw': call.raw,
       if (call.scan != null) 'parsed': analysisJson(call.scan!),
       if (call.parts != null) 'parsed': partsJson(call.parts!),
@@ -1064,6 +1100,34 @@ void writeReport(EvalConfig config, List<PreparedPhoto> photos,
         out.writeln();
       }
     }
+  }
+
+  // Errors, as the provider gave them.
+  final errors = <String, Map<String, int>>{};
+  for (final run in runs) {
+    for (final call in [...run.scans, ...run.parts]) {
+      if (call.failure == null || call.failure == 'skipped: budget') continue;
+      final r = call.record;
+      final text = [
+        call.failure,
+        if (r.finishReason != null) 'finish ${r.finishReason}',
+        if (r.status != null && r.status != 200) 'HTTP ${r.status}',
+        if (r.errorMessage != null) r.errorMessage,
+        if (r.provider != null) 'provider ${r.provider}',
+        if (r.providerError != null) 'provider says: ${r.providerError}',
+      ].join(' · ');
+      final byText = errors[run.model] ??= {};
+      byText[text] = (byText[text] ?? 0) + 1;
+    }
+  }
+  if (errors.isNotEmpty) {
+    out.writeln('## Errors');
+    for (final MapEntry(key: model, value: byText) in errors.entries) {
+      for (final MapEntry(key: text, value: count) in byText.entries) {
+        out.writeln('- `$model` ($count×): ${_cell(text)}');
+      }
+    }
+    out.writeln();
   }
 
   // Per photo.

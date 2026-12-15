@@ -40,6 +40,7 @@ MockClient _fakeOpenRouter(TruthPhoto cat) {
       return _json({
         'data': [
           model('test/paid', '0.000001'),
+          model('test/broken', '0.000001'),
           model('test/free:free', '0'),
         ]
       });
@@ -53,6 +54,19 @@ MockClient _fakeOpenRouter(TruthPhoto cat) {
               'No endpoints found matching your data policy (Free model training).'
         }
       }, 404);
+    }
+    if (body['model'] == 'test/broken') {
+      return _json({
+        'error': {
+          'code': 400,
+          'message': 'Provider returned error',
+          'metadata': {
+            'raw':
+                '{"error":{"message":"maxLength is not supported ($_fakeKey)"}}',
+            'provider_name': 'Anthropic',
+          },
+        }
+      }, 400);
     }
     final schema =
         ((body['response_format']! as Map)['json_schema']! as Map)['name'];
@@ -148,7 +162,7 @@ void main() {
 
   EvalConfig config({double budgetUsd = 2.0}) => EvalConfig(
         apiKey: _fakeKey,
-        models: ['test/paid', 'test/free:free'],
+        models: ['test/paid', 'test/free:free', 'test/broken'],
         photos: [cat, owl],
         budgetUsd: budgetUsd,
         language: 'en',
@@ -207,6 +221,14 @@ void main() {
     expect(report, contains('2/4 (1 without box)'));
     expect(report, contains('cloud · – · fixed · – · – · no box'));
     expect(report, contains('extras: `{"box":[2,2,3,3]}`'));
+    expect(report, contains('## Errors'));
+    expect(
+        report,
+        contains('`test/broken` (2×): AiProviderUnavailable · HTTP 400 · '
+            'Provider returned error · provider Anthropic · provider says: '));
+    expect(report, contains('maxLength is not supported (<key>)'));
+    final broken = runs.firstWhere((r) => r.model == 'test/broken');
+    expect(broken.scans.first.record.provider, 'Anthropic');
     expect(report, isNot(contains(_fakeKey)));
 
     final raw =

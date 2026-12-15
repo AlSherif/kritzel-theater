@@ -176,7 +176,7 @@ void main() {
             'model': 'm',
             'choices': [
               {
-                'finish_reason': 'length',
+                'finish_reason': 'stop',
                 'message': {'role': 'assistant', 'content': content},
               },
             ],
@@ -187,6 +187,21 @@ void main() {
             reason: '$content');
       }
       expect(await completeError(clientAnswering(200, '{"choices": []}')),
+          isA<AiInvalidOutput>());
+    });
+
+    test('an answer cut off at the token cap is invalid output, even as JSON',
+        () async {
+      final cut = jsonEncode({
+        'model': 'm',
+        'choices': [
+          {
+            'finish_reason': 'length',
+            'message': {'role': 'assistant', 'content': '{"figures": []}'},
+          },
+        ],
+      });
+      expect(await completeError(clientAnswering(200, cut)),
           isA<AiInvalidOutput>());
     });
 

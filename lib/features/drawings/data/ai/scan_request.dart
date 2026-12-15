@@ -7,6 +7,7 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import '../../domain/drawing_analysis.dart';
 import '../../domain/figure.dart';
 import '../../domain/metadata.dart';
+import 'answer_reading.dart';
 
 /// The AI scan's request (ADR-0017): one straightened drawing in, per figure a rough box and
 /// what it is, per drawing a title, a description and tags.
@@ -17,8 +18,10 @@ const scanFormatVersion = 1;
 /// The schema's name for the provider.
 const scanSchemaName = 'drawing_analysis';
 
-/// The answer's token cap.
-const scanMaxOutputTokens = 3000;
+/// The answer's token cap: room for a reasoning model's thinking (the first run, 2026-12-15:
+/// Qwen 3.8 Flash used about 2,000 reasoning tokens before about 1,500 of answer, and 3000 cut 4
+/// answers of 6) plus a long answer. A cut answer (`finish_reason: length`) is invalid output.
+const scanMaxOutputTokens = 12000;
 
 /// The drawing is sent with at most this long side, in pixels.
 const scanMaxLongSide = 1280;
@@ -38,7 +41,8 @@ AiRequest scanRequest(Uint8List jpeg, String language) => AiRequest(
     );
 
 /// The instructions for [language] (in English, like all model instructions; the gateway puts
-/// its kid-safe preamble before them).
+/// its kid-safe preamble before them). The limits the answer is asked to keep are here, not in
+/// the schema: not every provider accepts length or count limits in a schema (ADR-0017).
 String scanInstructions(String language) {
   final name = languageNames[language] ??
       (throw ArgumentError.value(language, 'language', 'must be de or en'));
@@ -48,62 +52,49 @@ The image is a photo of a child's drawing: the paper, straightened. List what is
 FIGURES: every separate thing a family would want as a figure of its own: characters (people, animals, creatures), things that could be held or moved (a ball, a cake), and scenery (a house, a tree, the sun, a cloud). Not: the ground, the sky, scribbled or painted background areas, frames, writing or tiny marks. At most ${AnalysisLimits.askedFigures}, the most important first.
 
 For each figure:
-- what: what it is, in a few words ("rabbit", "princess with a crown").
-- box: [x0, y0, x1, y1], the smallest box around the whole figure (hair, ears, tail, feet and anything it holds included), as fractions of the image's width and height measured from its top left corner: x0 left edge, y0 top edge, x1 right edge, y1 bottom edge, each from 0 to 1, with x0 < x1 and y0 < y1. Not pixels, not 0 to 1000, not y first.
-- name: a short, friendly name a child might give it ("Hoppel", "the big tree"); null if none fits.
-- role: "actor" for a character that could speak and act in a story, "movable" for a thing that is moved in a story, "fixed" for scenery that stays in its place.
+- what: what it is, in a few words, at most ${AnalysisLimits.askedWhatLength} characters ("rabbit", "princess with a crown").
+- box: [x0, y0, x1, y1], exactly four numbers: the smallest box around the whole figure (hair, ears, tail, feet and anything it holds included), as fractions of the image's width and height measured from its top left corner: x0 left edge, y0 top edge, x1 right edge, y1 bottom edge, each from 0 to 1, with x0 < x1 and y0 < y1. Not pixels, not 0 to 1000, not y first.
+- name: a short, friendly name a child might give it, at most ${AnalysisLimits.askedNameLength} characters ("Hoppel", "the big tree"); "" if none fits.
+- role: "actor" for a character that could speak and act in a story, "movable" for a thing that is moved in a story, "fixed" for scenery that stays in its place; "unknown" if you can't tell.
 - makesSounds: true if it would make sounds in a story (a barking dog, a ringing clock), otherwise false.
-- view: how it is drawn: "side_left" (from the side, facing left), "side_right" (from the side, facing right), "front", "top" (from above, like a boat or a car seen from above), "none" (no direction, like a ball or the sun).
-- heading: only for view "top": the direction it points in, in degrees counter-clockwise, 0 = right, 90 = up; otherwise null.
-- sizeClass: how big it is in its own world, not on the paper: "tiny" (a ladybird, a ring), "small" (a mouse, a cup), "medium" (a child, a dog, a chair), "large" (a horse, a car, a tree), "huge" (a house, a mountain, the sun).
+- view: how it is drawn: "side_left" (from the side, facing left), "side_right" (from the side, facing right), "front", "top" (from above, like a boat or a car seen from above), "none" (no direction, like a ball or the sun); "unknown" if you can't tell.
+- heading: only for view "top": the direction it points in, in whole degrees counter-clockwise, 0 = right, 90 = up; 0 for every other view.
+- sizeClass: how big it is in its own world, not on the paper: "tiny" (a ladybird, a ring), "small" (a mouse, a cup), "medium" (a child, a dog, a chair), "large" (a horse, a car, a tree), "huge" (a house, a mountain, the sun); "unknown" if you can't tell.
 - colours: up to ${AnalysisLimits.askedColours} main colours, from the list.
-- summary: one or two short sentences about how it looks.
-- tags: short words (one or two words each, up to ${AnalysisLimits.askedWordsPerCategory} per category, an empty list where nothing fits): kind (what kind of thing: animal, person, plant, vehicle, building, food, toy, …), form (its shape), style (how it is drawn or how it looks), mood (the feeling it gives), character (its personality; characters only), pose (how it stands or moves).
+- summary: one or two short sentences about how it looks, at most ${AnalysisLimits.askedSummaryLength} characters.
+- tags: short words (one or two words each, at most ${AnalysisLimits.askedTagWordLength} characters, up to ${AnalysisLimits.askedWordsPerCategory} per category, an empty list where nothing fits): kind (what kind of thing: animal, person, plant, vehicle, building, food, toy, …), form (its shape), style (how it is drawn or how it looks), mood (the feeling it gives), character (its personality; characters only), pose (how it stands or moves).
 
 DRAWING, as a whole:
-- title: a short title for the drawing.
-- summary: two or three short sentences about what the drawing shows.
-- tags: theme (what it is about), setting (where it takes place), style, mood, technique (pencil, paint, felt pen, crayon, …).
-- stageSetTitle: a short title for a puppet theater scene made from this drawing.
-- setting: where a story with this drawing would take place, in a few words ("a meadow under a rainbow").
+- title: a short title for the drawing, at most ${AnalysisLimits.askedTitleLength} characters.
+- summary: two or three short sentences about what the drawing shows, at most ${AnalysisLimits.askedSummaryLength} characters.
+- tags: as for the figures: theme (what it is about), setting (where it takes place), style, mood, technique (pencil, paint, felt pen, crayon, …).
+- stageSetTitle: a short title for a puppet theater scene made from this drawing, at most ${AnalysisLimits.askedTitleLength} characters.
+- setting: where a story with this drawing would take place, in a few words, at most ${AnalysisLimits.askedSettingLength} characters ("a meadow under a rainbow").
 
-Write every name, what, title, summary, setting and tag word in $name. Describe only what is drawn; when unsure, leave a field out (null or an empty list).''';
+Write every name, what, title, summary, setting and tag word in $name. Describe only what is drawn; when unsure about a text, answer "" (or an empty list).''';
 }
 
-Map<String, Object?> _text(int maxLength) => {
-      'type': ['string', 'null'],
-      'maxLength': maxLength,
-    };
+/// A text field: no length limit in the schema (Anthropic rejects `maxLength`, Gemini ignores
+/// it); the limit asked for is in the instructions, and "" means unknown.
+const Map<String, Object?> _text = {'type': 'string'};
 
+/// A choice of [values] or [unknownChoice] (no null: providers differ on null in `enum`).
 Map<String, Object?> _choice(Iterable<String> values) => {
-      'type': ['string', 'null'],
-      'enum': [...values, null],
+      'type': 'string',
+      'enum': [...values, unknownChoice],
     };
 
-/// A box or a point: [count] numbers.
-Map<String, Object?> numberList(int count) => {
-      'type': 'array',
-      'items': {'type': 'number'},
-      'minItems': count,
-      'maxItems': count,
-    };
+/// A box or a point: a list of numbers (no `minItems`/`maxItems`: Anthropic accepts only
+/// `minItems` 0 or 1; the count is asked for in the instructions and checked by the parser).
+const Map<String, Object?> numberList = {
+  'type': 'array',
+  'items': {'type': 'number'},
+};
 
-Map<String, Object?> _tags(List<TagCategory> categories) => {
-      'type': 'object',
-      'properties': {
-        for (final category in categories)
-          category.name: {
-            'type': 'array',
-            'items': {
-              'type': 'string',
-              'maxLength': AnalysisLimits.askedTagWordLength,
-            },
-            'maxItems': AnalysisLimits.askedWordsPerCategory,
-          },
-      },
-      'required': [for (final category in categories) category.name],
-      'additionalProperties': false,
-    };
+Map<String, Object?> _tags(List<TagCategory> categories) => _object({
+      for (final category in categories)
+        category.name: const {'type': 'array', 'items': _text},
+    });
 
 Map<String, Object?> _object(Map<String, Map<String, Object?>> properties) => {
       'type': 'object',
@@ -115,24 +106,21 @@ Map<String, Object?> _object(Map<String, Map<String, Object?>> properties) => {
 /// The figure views the scan offers, as the answer names them.
 const scanViews = ['side_left', 'side_right', 'front', 'top', 'none'];
 
-/// The strict JSON schema of the answer: every string has a `maxLength` (all below the
-/// gateway's 500 characters; what the model is asked for, the parser keeps longer texts), every field is required and may be null where it can be unknown.
+/// The strict JSON schema of the answer, in the subset every candidate provider accepts
+/// (ADR-0017; OpenRouter passes it on as it is): every object closed and every field required,
+/// no union types, no null, no length or count limits (they are in the instructions; the parser
+/// keeps whatever comes, owner 2026-12-15).
 final Map<String, Object?> scanSchema = _object({
   'figures': {
     'type': 'array',
-    'maxItems': AnalysisLimits.askedFigures,
     'items': _object({
-      'what': _text(AnalysisLimits.askedWhatLength),
-      'box': numberList(4),
-      'name': _text(AnalysisLimits.askedNameLength),
+      'what': _text,
+      'box': numberList,
+      'name': _text,
       'role': _choice(DefaultRole.values.map((r) => r.name)),
-      'makesSounds': {
-        'type': ['boolean', 'null']
-      },
+      'makesSounds': const {'type': 'boolean'},
       'view': _choice(scanViews),
-      'heading': {
-        'type': ['integer', 'null']
-      },
+      'heading': const {'type': 'integer'},
       'sizeClass': _choice(SizeClass.values.map((s) => s.name)),
       'colours': {
         'type': 'array',
@@ -140,17 +128,16 @@ final Map<String, Object?> scanSchema = _object({
           'type': 'string',
           'enum': [for (final colour in ColourWord.values) colour.name],
         },
-        'maxItems': AnalysisLimits.askedColours,
       },
-      'summary': _text(AnalysisLimits.askedSummaryLength),
+      'summary': _text,
       'tags': _tags(TagCategory.figureCategories),
     }),
   },
   'drawing': _object({
-    'title': _text(AnalysisLimits.askedTitleLength),
-    'summary': _text(AnalysisLimits.askedSummaryLength),
+    'title': _text,
+    'summary': _text,
     'tags': _tags(TagCategory.drawingCategories),
-    'stageSetTitle': _text(AnalysisLimits.askedTitleLength),
-    'setting': _text(AnalysisLimits.askedSettingLength),
+    'stageSetTitle': _text,
+    'setting': _text,
   }),
 });
