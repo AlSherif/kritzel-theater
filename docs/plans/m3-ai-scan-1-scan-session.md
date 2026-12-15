@@ -72,3 +72,5 @@ Approved by the owner on 2026-12-15 (the batch of seven, with the evaluation run
 - Intent: push `feat/scan-session` to origin (GitHub AlSherif/kritzel-theater) and open a PR into `main`.
 - Pushed `feat/scan-session` at e067357; PR #78 https://github.com/AlSherif/kritzel-theater/pull/78; runs: CI 49637834059, Platform 49637834049 (CLA 49637834230 completed). Waiting for CI; merge and close-out by the resumed session (this notes commit stays local, to be cherry-picked onto `feat/ai-scan-contract`).
 - CI green on e067357 (checks, android-build, android-test phone and tablet, platform, cla). Intent: merge PR #78 with a merge commit.
+- Merged PR #78 as af05de9 (merge commit; state MERGED). Close-out: `feat/ai-scan-contract` created from origin/main af05de9 with these notes cherry-picked; `feat/scan-session` deleted locally.
+- Done: merged as PR #78 (af05de9), 2026-12-15. Not to be resumed.
