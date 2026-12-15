@@ -138,9 +138,10 @@ void main() {
       expect(TagSet.fromPrefixed(tags.prefixed).prefixed, tags.prefixed);
     });
 
-    test('the figure and drawing categories are as planned', () {
+    test('the figure and drawing categories are as fixed by the evaluation',
+        () {
       expect(TagCategory.figureCategories.map((c) => c.name),
-          ['kind', 'form', 'style', 'mood', 'character', 'pose']);
+          ['kind', 'form', 'mood', 'character', 'pose']);
       expect(TagCategory.drawingCategories.map((c) => c.name),
           ['theme', 'setting', 'style', 'mood', 'technique']);
       expect(TagCategory.byId('style'), TagCategory.style);

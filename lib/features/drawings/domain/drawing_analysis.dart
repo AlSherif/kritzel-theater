@@ -188,15 +188,17 @@ final class NormPoint {
 enum SizeClass { tiny, small, medium, large, huge }
 
 /// The categories of the AI's descriptive tags. Their ids are fixed English keys (shown
-/// localized); the words are in the scan's language. Shown as `category:word`.
+/// localized); the words are open (no word lists) and in the scan's language. Shown as
+/// `category:word`. Fixed from the evaluation of 2026-12-15 (docs/evaluations/ai-scan.md).
 enum TagCategory {
-  /// What kind of thing a figure is (animal, person, plant, vehicle, …).
+  /// What kind of thing a figure is, general to specific (animal, cat; person, princess; …).
   kind,
 
-  /// Its shape (round, tall, long, …).
+  /// A figure's outline shape (round, long, angular, heart-shaped, …).
   form,
 
-  /// How it is drawn or how it looks (elegant, wild, cute, …); figure and drawing.
+  /// A drawing's look beyond being a child's drawing (comic, detailed, scribbly, …). Not a
+  /// figure category: per figure the models answered the drawing's technique or "child-like".
   style,
 
   /// The feeling it gives (cheerful, sinister, calm, …); figure and drawing.
@@ -205,7 +207,7 @@ enum TagCategory {
   /// Personality, actors only (brave, shy, cheeky, …).
   character,
 
-  /// How it stands or moves (standing, flying, sitting, …).
+  /// What a figure's body does (standing, flying, sitting, …); not its view.
   pose,
 
   /// What a drawing is about (family, animals, princesses, …).
@@ -218,7 +220,7 @@ enum TagCategory {
   technique;
 
   /// The categories of a figure's tags.
-  static const figureCategories = [kind, form, style, mood, character, pose];
+  static const figureCategories = [kind, form, mood, character, pose];
 
   /// The categories of a drawing's tags.
   static const drawingCategories = [theme, setting, style, mood, technique];
