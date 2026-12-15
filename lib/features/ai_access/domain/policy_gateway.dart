@@ -5,10 +5,16 @@ import 'ai_model.dart';
 import 'ai_ports.dart';
 import 'ai_request.dart';
 import 'ai_result.dart';
+import 'kid_safe_prompt.dart';
+import 'output_check.dart';
+import 'request_limits.dart';
 
-/// The gate's policy in front of the provider (ADR-0016): no consent, no request (checked
-/// before the key is read or anything is sent); no key, [AiNotConnected]; the model of the
-/// request's slot. The provider adds the privacy settings (`data_collection: deny`).
+/// The gate's policy in front of the provider (ADR-0016), in this order: no current consent, no
+/// request ([AiNoConsent], checked before the key is read or anything is sent); no key,
+/// [AiNotConnected]; a request beyond the limits throws an [ArgumentError] before sending; the
+/// system message starts with the [kidSafePreamble]; the model of the request's slot; the
+/// answer must pass [checkOutput] ([AiInvalidOutput]). The provider adds the privacy settings
+/// (`data_collection: deny`).
 final class PolicyGateway implements AiGateway {
   PolicyGateway({
     required ConsentCheck consent,
@@ -25,28 +31,49 @@ final class PolicyGateway implements AiGateway {
   final ModelChoice _models;
   final AiProvider _provider;
 
-  /// Throws an [AiFailure]; a [StateError] only when the bundled defaults lack the slot (a
-  /// build error, caught by `model_settings_test`).
+  /// Throws an [AiFailure]; an [ArgumentError] for a request beyond the limits (a consumer bug);
+  /// a [StateError] only when the bundled defaults lack the slot (a build error, caught by
+  /// `model_settings_test`).
   @override
   Future<AiResult> complete(AiRequest request) async {
     if (!await _consent.hasCurrentConsent()) throw const AiNoConsent();
     final key = await _keys.read();
     if (key == null) throw const AiNotConnected();
+    checkRequestLimits(request);
     final model = await _models.modelFor(request.slot);
-    return _provider.complete(apiKey: key, model: model, request: request);
+    final result = await _provider.complete(
+        apiKey: key, model: model, request: _withPreamble(request));
+    return AiResult(
+        json: checkOutput(result.json),
+        model: result.model,
+        usage: result.usage);
   }
+
+  /// [request] as it is sent: the kid-safe preamble before the consumer's instructions.
+  static AiRequest _withPreamble(AiRequest request) => AiRequest(
+        slot: request.slot,
+        instructions: withKidSafePreamble(request.instructions),
+        parts: request.parts,
+        schemaName: request.schemaName,
+        jsonSchema: request.jsonSchema,
+        maxOutputTokens: request.maxOutputTokens,
+      );
 
   @override
   Future<CostEstimate?> estimate(AiRequest request) async {
     // The model list is public, but no consumer path contacts the provider before consent
     // (the parent's settings may: the key check and the model list, without kids' data).
+    // A request beyond the limits fails here too, so no cost is shown for it.
+    checkRequestLimits(request);
     if (!await _consent.hasCurrentConsent()) return null;
     if (await _keys.read() == null) return null;
     try {
       final id = await _models.modelFor(request.slot);
       final models = await _provider.models();
       for (final model in models) {
-        if (model.id == id) return estimateCost(request, model);
+        if (model.id == id) {
+          return estimateCost(_withPreamble(request), model);
+        }
       }
       return null;
     } on AiFailure {
@@ -57,12 +84,4 @@ final class PolicyGateway implements AiGateway {
       return null;
     }
   }
-}
-
-/// The consent check until plan parent-consent: never consented, so nothing leaves the device.
-final class NoConsentYet implements ConsentCheck {
-  const NoConsentYet();
-
-  @override
-  Future<bool> hasCurrentConsent() async => false;
 }

@@ -10,9 +10,11 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/ai_access/data/in_app_browser.dart';
+import 'package:kritzel_theater/features/ai_access/data/model_settings.dart';
 import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
 import 'package:kritzel_theater/features/ai_access/domain/ai_connection.dart';
 import 'package:kritzel_theater/features/ai_access/presentation/ai_providers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
 
@@ -78,6 +80,8 @@ void main() {
       openRouterClientProvider.overrideWithValue(client),
       keyStoreProvider.overrideWithValue(keys),
       inAppBrowserProvider.overrideWithValue(browser),
+      modelSettingsProvider.overrideWithValue(ModelSettings(
+          defaults: () async => '{"vision": "google/gemini-3.1-flash-lite"}')),
     ]);
     addTearDown(container.dispose);
     return container;
@@ -150,12 +154,26 @@ void main() {
     expect(rejecting.read(aiConnectionProvider).value, isA<AiDisconnected>());
   });
 
-  test('the gateway from the providers refuses every request (no consent yet)',
-      () async {
+  test(
+      'the gateway from the providers refuses without consent and sends once '
+      'it is given', () async {
+    SharedPreferences.setMockInitialValues({});
     final ref = container(browser: _CallbackBrowser(redirect: false));
     keys.key = 'sk-stored';
     await expectLater(ref.read(aiGatewayProvider).complete(visionRequest()),
         throwsA(isA<AiNoConsent>()));
     expect(sent, isEmpty);
+
+    await ref.read(aiConsentProvider.notifier).give();
+    // The fake OpenRouter has no chat endpoint: the request went out and failed there.
+    await expectLater(ref.read(aiGatewayProvider).complete(visionRequest()),
+        throwsA(isA<AiFailure>()));
+    expect(
+        sent.map((request) => request.url.path), ['/api/v1/chat/completions']);
+
+    await ref.read(aiConsentProvider.notifier).withdraw();
+    await expectLater(ref.read(aiGatewayProvider).complete(visionRequest()),
+        throwsA(isA<AiNoConsent>()));
+    expect(sent, hasLength(1));
   });
 }

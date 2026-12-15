@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -7,17 +9,20 @@ import 'package:http/testing.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/ai_access/data/consent_store.dart';
 import 'package:kritzel_theater/features/ai_access/data/model_settings.dart';
 import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
 import 'package:kritzel_theater/features/ai_access/data/secure_key_store.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
 import 'package:kritzel_theater/features/ai_access/presentation/ai_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The AI settings on a real device (iOS simulator, Android emulator) with the real secure
-/// storage and a fake OpenRouter (no network): start screen → settings (parent gate) → AI →
-/// paste a key → connected (label, limit, usage) → choose a model → disconnect. Screenshots
-/// `ai-settings-<state>-<locale>` (disconnected, connected, models).
+/// storage, the real preferences and a fake OpenRouter (no network): start screen → settings
+/// (parent gate) → AI → paste a key → the consent → agree → connected (label, limit, usage) and
+/// consent given → choose a model → withdraw the consent → disconnect. Then the send notice in a
+/// test harness (no consumer yet). Screenshots `ai-settings-<state>-<locale>` (disconnected,
+/// connected, models), `ai-consent-<locale>` and `ai-send-notice-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -37,6 +42,19 @@ void main() {
     };
   });
 
+  /// Pumps until [finder] shows; fails with a clear message after [limit] of real time. The
+  /// consent is written through a platform channel that `pumpAndSettle` doesn't wait for.
+  Future<void> waitFor(WidgetTester tester, Finder finder, String what,
+      {Duration limit = const Duration(seconds: 20)}) async {
+    final clock = Stopwatch()..start();
+    while (finder.evaluate().isEmpty && clock.elapsed < limit) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+    }
+    if (finder.evaluate().isEmpty) fail('$what did not show within $limit');
+    await tester.pumpAndSettle();
+  }
+
   for (final locale in const [Locale('en'), Locale('de')]) {
     testWidgets(
         'pastes a key, chooses a model and disconnects in '
@@ -47,9 +65,12 @@ void main() {
       final language = locale.languageCode;
       final keys = SecureKeyStore();
       final models = ModelSettings();
-      // Leave the device as other tests expect it: no key, the default model.
+      final consent = ConsentStore(provider: openRouterBaseUrl.toString());
+      // Leave the device as other tests expect it: no key, the default model, no consent.
       await keys.delete();
+      await consent.withdraw();
       addTearDown(keys.delete);
+      addTearDown(consent.withdraw);
       addTearDown(() => models.choose(AiModelSlot.vision, null));
       requests.clear();
 
@@ -86,6 +107,24 @@ void main() {
           '  sk-or-v1-integration  ');
       await tester.tap(find.byKey(const ValueKey('aiPasteKeyConfirm')));
       await tester.pumpAndSettle();
+      // Right after connecting: the consent, in short points.
+      await waitFor(tester, find.byKey(const ValueKey('aiConsentDialog')),
+          'the consent dialog after connecting');
+      expect(find.text(l10n.aiConsentTitle), findsOneWidget);
+      await binding.takeScreenshot('ai-consent-$language');
+      final agree = find.byKey(const ValueKey('aiConsentAgree'));
+      await tester.ensureVisible(agree);
+      await tester.pumpAndSettle();
+      await tester.tap(agree);
+      await tester.pumpAndSettle();
+      final given = find.byKey(const ValueKey('aiConsent-given'));
+      await waitFor(tester, given, 'the consent card "given" after agreeing');
+      expect(await consent.hasCurrentConsent(), isTrue);
+      await tester.ensureVisible(given);
+      await tester.pumpAndSettle();
+      expect(given, findsOneWidget);
+      await tester.ensureVisible(find.text(l10n.aiConnected));
+      await tester.pumpAndSettle();
       expect(find.text(l10n.aiConnected), findsOneWidget);
       expect(find.text(l10n.aiKeyLabel('Kritzel-Theater')), findsOneWidget);
       // The key went into the secure storage, trimmed.
@@ -110,6 +149,17 @@ void main() {
       expect(await models.modelFor(AiModelSlot.vision),
           'qwen/qwen3-vl-8b-instruct');
 
+      // Withdraw the consent: the key stays, nothing can be sent.
+      final withdraw = find.byKey(const ValueKey('aiConsentWithdraw'));
+      await tester.ensureVisible(withdraw);
+      await tester.pumpAndSettle();
+      await tester.tap(withdraw);
+      await waitFor(tester, find.byKey(const ValueKey('aiConsent-none')),
+          'the consent card "not given" after withdrawing');
+      expect(find.text(l10n.aiConsentNotGiven), findsOneWidget);
+      expect(await consent.hasCurrentConsent(), isFalse);
+      expect(await keys.read(), 'sk-or-v1-integration');
+
       final disconnect = find.byKey(const ValueKey('aiDisconnect'));
       await tester.ensureVisible(disconnect);
       await tester.pumpAndSettle();
@@ -122,8 +172,81 @@ void main() {
       // Only the key check and the model list were asked; nothing else left the app.
       expect(requests.toSet(), {'GET /api/v1/key', 'GET /api/v1/models'});
     });
+
+    testWidgets(
+        'the send notice shows what goes out and its cost in '
+        '${locale.languageCode}', (tester) async {
+      tester.platformDispatcher.localesTestValue = [locale];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      final l10n = lookupAppLocalizations(locale);
+      final language = locale.languageCode;
+      final keys = SecureKeyStore();
+      final consent = ConsentStore(provider: openRouterBaseUrl.toString());
+      await keys.write('sk-or-v1-integration');
+      await consent.give();
+      addTearDown(keys.delete);
+      addTearDown(consent.withdraw);
+      requests.clear();
+
+      await binding.convertFlutterSurfaceToImage();
+      // A harness screen: no consumer shows the notice yet (batch "AI scan").
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          openRouterClientProvider
+              .overrideWithValue(OpenRouterClient(http: openRouter)),
+        ],
+        child: MaterialApp(
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            appBar: AppBar(title: const Text('AiSendNotice')),
+            body: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(children: [
+                AiSendNotice(_scanLikeRequest()),
+                const SizedBox(height: 24),
+                FilledButton(onPressed: () {}, child: const Text('Send')),
+              ]),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      String notice() => tester
+          .widget<Text>(find.byKey(const ValueKey('aiSendNoticeText')))
+          .data!;
+      // The estimate fetches the model list (a real async call): wait for the cost.
+      // The fake prices make it cost less than a cent.
+      for (var i = 0;
+          i < 100 && !notice().contains(l10n.aiSendNoticeCostUnderCent);
+          i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(notice(), startsWith(l10n.aiSendNoticePictures(1)));
+      expect(notice(), endsWith(l10n.aiSendNoticeCostUnderCent));
+      expect(notice(), isNot(contains(l10n.aiSendNoticeCostUnknown)));
+      // Let the frame with the cost reach the screen before the screenshot.
+      await tester.pumpAndSettle();
+      await binding.takeScreenshot('ai-send-notice-$language');
+      // Only the public model list for the estimate; nothing was sent.
+      expect(requests.toSet(), {'GET /api/v1/models'});
+    });
   }
 }
+
+/// A request like the scan's: instructions, a little text and one small picture.
+AiRequest _scanLikeRequest() => AiRequest(
+      slot: AiModelSlot.vision,
+      instructions: 'Name the figures in the boxes.',
+      parts: [
+        const AiText('Boxes 1 to 3.'),
+        AiImage(Uint8List(200 * 1024), 'image/jpeg'),
+      ],
+      schemaName: 'figures',
+      jsonSchema: const {'type': 'object'},
+      maxOutputTokens: 1000,
+    );
 
 const _keyJson = '{"data": {"label": "Kritzel-Theater", "limit": 5, '
     '"limit_remaining": 4.25, "usage": 0.75, "is_free_tier": false}}';
