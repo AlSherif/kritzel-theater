@@ -156,7 +156,8 @@ flutter run                                                  # device, emulator 
 ```
 Native builds compile OpenCV from source (ADR-0008) and need `cmake` and `ninja` on the `PATH` (e.g.
 `brew install cmake ninja`); the first build per platform takes a while, later ones reuse `.dart_tool/hooks_runner`. If a native build fails once (e.g. "Check size of size_t - failed", then `jsimd.c: expected
-expression`), CMake keeps the failed check: delete `.dart_tool/hooks_runner` and build again.
+expression`), CMake keeps the failed check: delete `.dart_tool/hooks_runner` and build again. The same after an Xcode
+update: the cached OpenCV build still points at the old SDK (`ld: framework 'UIKit' not found` when building for iOS).
 Material comes from `package:material_ui` (not `package:flutter/material.dart`, deprecated since Flutter 3.47).
 UI strings: add them to `lib/core/l10n/app_en.arb` and `app_de.arb`.
 
