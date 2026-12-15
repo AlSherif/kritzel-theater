@@ -237,25 +237,67 @@ void main() {
       ]);
     });
 
-    test('long strings are cut at 500 characters, never inside a character',
+    test('a string over 500 characters fails the whole answer, nothing is cut',
         () {
-      expect(cleanOutputString('a' * 600), 'a' * maxOutputStringLength);
-      // Emoji are two UTF-16 code units: the cut keeps whole characters.
-      final emoji = '\u{1F409}' * 600;
-      final cut = cleanOutputString(emoji);
-      expect(cut.runes.length, maxOutputStringLength);
-      expect(cut, '\u{1F409}' * maxOutputStringLength);
+      expect(cleanOutputString('a' * maxOutputStringLength),
+          'a' * maxOutputStringLength);
+      expect(() => cleanOutputString('a' * (maxOutputStringLength + 1)),
+          throwsA(isA<AiInvalidOutput>()));
+      expect(
+          () => checkOutput({
+                'figures': [
+                  {'name': 'Owl', 'description': 'o' * 501},
+                ],
+              }),
+          throwsA(isA<AiInvalidOutput>()));
+      // Control characters are removed before counting.
+      expect(cleanOutputString('${'a' * maxOutputStringLength}\u0007\u0007'),
+          'a' * maxOutputStringLength);
+    });
+
+    test(
+        'characters are counted as seen: emoji sequences and accents count once',
+        () {
+      // A family emoji: four people joined by zero-width joiners, 11 UTF-16 code units, one
+      // character on screen.
+      const family = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F466}';
+      final exactly = '${'a' * (maxOutputStringLength - 1)}$family';
+      expect(exactly.length, greaterThan(maxOutputStringLength));
+      expect(cleanOutputString(exactly), exactly);
+      expect(() => cleanOutputString('$exactly$family'),
+          throwsA(isA<AiInvalidOutput>()));
+      const eAcute = 'e\u0301';
+      expect(cleanOutputString(eAcute * maxOutputStringLength),
+          eAcute * maxOutputStringLength);
+      expect(() => cleanOutputString(eAcute * (maxOutputStringLength + 1)),
+          throwsA(isA<AiInvalidOutput>()));
+    });
+
+    test('the kid-safe preamble keeps its rules', () {
+      for (final rule in [
+        'describe only what is drawn',
+        'friendly, simple words',
+        'a little suspense, as in a fairy tale, is fine',
+        'nothing gory, cruel or truly frightening, and no mockery',
+        'Never include personal data',
+        'Never guess or say who a real person is',
+        'answer only in the requested format',
+      ]) {
+        expect(kidSafePreamble, contains(rule));
+      }
     });
 
     test('the gateway cleans the answer and refuses a broken one', () async {
       SharedPreferences.setMockInitialValues({});
       final store = ConsentStore(provider: openRouter);
       await store.give();
-      answer = jsonEncode({'title': 'The \u0007owl ${'o' * 600}'});
+      answer = jsonEncode({'title': 'The \u0007owl'});
       final result = await gatewayWith(store).complete(visionRequest());
-      final title = result.json['title']! as String;
-      expect(title, startsWith('The owl '));
-      expect(title.length, maxOutputStringLength);
+      expect(result.json['title'], 'The owl');
+
+      answer = jsonEncode({'title': 'The owl ${'o' * 600}'});
+      await expectLater(gatewayWith(store).complete(visionRequest()),
+          throwsA(isA<AiInvalidOutput>()));
 
       answer = jsonEncode({'big': 'b' * (maxOutputBytes + 1)});
       await expectLater(gatewayWith(store).complete(visionRequest()),
