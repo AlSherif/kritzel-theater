@@ -1,0 +1,13 @@
+{
+  "description": "Models of the AI scan evaluation (plan ai-scan-contract, Decision 7; test/eval/ai_scan_eval_test.dart). Paid candidates picked from OpenRouter's live model list on 2026-12-15: image input, structured outputs, at most about 1 USD per million input tokens, from different families. Free models qualify only if a provider serves them with data_collection deny. Prices in USD per million tokens (input / output) as listed that day.",
+  "models": [
+    { "id": "google/gemini-3.1-flash-lite", "why": "the current vision default (placeholder); 0.25 / 1.50" },
+    { "id": "google/gemini-3.8-flash", "why": "a Gemini Flash: Google's newest Flash; 0.825 / 4.125" },
+    { "id": "qwen/qwen3.8-flash", "why": "a Qwen VL: Alibaba's multimodal Qwen 3.8 Flash; 0.15 / 0.47" },
+    { "id": "anthropic/claude-haiku-5.5", "why": "a small Claude: Claude Haiku 5.5; 0.10 / 0.50" },
+    { "id": "google/gemma-4-31b-it:free", "why": "free; listed without structured outputs" },
+    { "id": "google/gemma-4-26b-a4b-it:free", "why": "free; listed without structured outputs" },
+    { "id": "nvidia/nemotron-3.5-super-vl:free", "why": "free; structured outputs" },
+    { "id": "meta/muse-ember-1.1:free", "why": "free; structured outputs" }
+  ]
+}
