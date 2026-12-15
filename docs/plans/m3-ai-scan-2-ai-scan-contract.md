@@ -1,23 +1,23 @@
 ---
 type: Plan
-title: "M3 · AI scan · 2/6 · The AI scan's contract, the model comparison and the box evaluation"
-description: "Defines what one AI scan of a drawing asks and returns (domain types behind a drawings port, the request with its JSON schema, the parser; tag categories with prefixes, a size class, rough boxes, room for parts and 'same as'), builds an evaluation that runs it on the six real photos for several paid and free vision models (boxes against expected.json, roles, names and tags, cost, time), lets the owner run it with their own key, fixes the tag categories from the results and makes the winner the vision default. Not yet in the app's UI (plan 3)."
+title: "M3 · AI scan · 2/7 · The AI scan's contract, the model comparison and the box evaluation"
+description: "Defines what one AI scan of a drawing asks and returns (domain types behind a drawings port, the request with its JSON schema, the parser; tag categories with prefixes, a size class, rough boxes, room for 'same as'; plus a separate parts request for one cut-out figure), builds an evaluation that runs both on the six real photos for several paid and free vision models (boxes against expected.json, roles, names and tags, parts for the owner to judge, cost, time), lets the owner run it with their own key, fixes the tag categories from the results, makes the winner the vision default and lets the owner decide whether the parts action (plan 7) goes ahead. Not yet in the app's UI (plan 3)."
 tags: [plan, drawings, ai_access, ai, evaluation, openrouter, tags, m3]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
 contract_version: 3
 plan_id: ai-scan-contract
 milestone: M3
 batch: "AI scan"
-revision: 1
+revision: 2
 mode: detailed
 baseline: 0ee9a6c
 ---
-# M3 · AI scan · 2/6 · The AI scan's contract, the model comparison and the box evaluation
+# M3 · AI scan · 2/7 · The AI scan's contract, the model comparison and the box evaluation
 
 Ticket: none. TASKS.md, M3: "**First plan of the batch "AI scan"**: vision model comparison …", "AI scan returns a rough
 box per figure as a seed for the local cut …; its evaluation measures the boxes on the real photos against the actors
 and the items … of `test/fixtures/drawings/real/expected.json`", "The AI scan's JSON schema and the metadata store leave
-room for parts per figure", and the owner's decisions of 2026-12-15 (below). Batch plan 2 of 6. Mode **detailed**: a
+room for parts per figure", and the owner's decisions of 2026-12-15 (below). Batch plan 2 of 7. Mode **detailed**: a
 new contract with an external service, money spent on real requests, and the shape every later plan of the batch
 builds on.
 
@@ -32,15 +32,25 @@ builds on.
 - Role suggestions are the scan's default role; no separate role-suggestion call (TASKS line removed by the batch
   planning). Whether story generation may change roles is an M4 research line.
 - Models compared include the free image models, which qualify only if they accept `provider.data_collection: "deny"`.
+- **Parts are a separate request, not part of the scan** (owner, 2026-12-15: "the main scan stays focused and only
+  where needed we do an additional scan"). It is run on one cut-out figure at a time, from an action on selected
+  figures (plan 7). Per part: a label, a short description, a rough box, the point where it is attached, what it is
+  attached to (the body or another part) and the kind of connection (joint, held, worn, fixed). This is the groundwork
+  for both later uses: animating a part inside its figure, and cutting it out as a figure of its own that is attached
+  again (M6 parts spike). This plan defines and evaluates the request; whether plan 7 builds the action is the owner's
+  call after seeing the results (T5).
+- **"Same as" stays reserved** in the scan's types: the character link across photos. Characters, roles that change
+  their figure between scenes, and transformations are a spike first in M4 (owner, 2026-12-15).
 
 ## Outcome and scope
 - **Outcome:** `drawings` has a domain port `DrawingAnalyzer` with typed results, implemented on `AiGateway`; an
   evaluation run on the six real photos is in `docs/evaluations/ai-scan.md`; the tag categories are fixed; the owner
-  has confirmed the `vision` default in `assets/ai_access/models.json`; ADR-0017 records the contract.
+  has confirmed the `vision` default in `assets/ai_access/models.json` and decided on the parts action (plan 7);
+  ADR-0017 records the contract, the parts request included.
 - **Acceptance:** unit tests for the request, the parser and the adapter; the evaluation's dry run with a fake client
   passes in `flutter test`; the owner's real run is reported; CI green.
 - **Non-goals:** no UI, no metadata writes, no matching to cut figures (plans 3–5); no request from the app yet; no
-  image other than the straightened drawing is ever sent; no prompt-tuning beyond what the evaluation needs to get
+  image other than the straightened drawing or a figure cut from it is ever sent; no prompt-tuning beyond what the evaluation needs to get
   valid output (one round of fixes after the run is allowed and recorded).
 
 ## Repository and architecture
@@ -78,6 +88,8 @@ flowchart LR
    abstract interface class DrawingAnalyzer {
      Future<DrawingAnalysis> analyze(AnalysisInput input);   // throws AnalysisFailure
      Future<AnalysisCost?> estimate(AnalysisInput input);    // null: can't be estimated now
+     Future<FigureParts> findParts(PartsInput input);        // throws AnalysisFailure; used by plan 7
+     Future<AnalysisCost?> estimateParts(PartsInput input);
    }
    final class AnalysisInput { Uint8List jpeg; int width; int height; String language; } // 'de' | 'en'
    final class DrawingAnalysis {
@@ -89,14 +101,24 @@ flowchart LR
      NormRect box; String? name; DefaultRole? role; bool? makesSounds; FigureOrientation? orientation;
      SizeClass? sizeClass; String? what; String? summary; TagSet tags; List<ColourWord> colours;
      int? sameAs;              // reserved: index of the same character in an earlier photo of the session; not filled yet
-     List<PartFinding> parts;  // reserved: empty until M6 (label, rough box, pivot hint)
    }
+   final class PartsInput { Uint8List jpeg; int width; int height; String language; String? name; String? what; }
+   final class FigureParts { int formatVersion; String model; double? costUsd; String language; List<PartFinding> parts; }
+   final class PartFinding {
+     String label; String? summary;
+     NormRect box;             // in 0..1 of the figure image that was sent
+     NormPoint? attach;        // where the part joins what it is attached to
+     int? attachedTo;          // index of another part in the list; null = the figure's body
+     PartLink? link;
+   }
+   enum PartLink { joint, held, worn, fixed }
    enum SizeClass { tiny, small, medium, large, huge }
    final class TagSet { Map<TagCategory, List<String>> words; }  // shown as "style:elegant"
    sealed class AnalysisFailure  // notConnected, noConsent, invalidKey, noCredit, rateLimited, offline,
                                  // providerUnavailable, modelUnsupported, invalidOutput
    ```
-   `NormRect` is `[x0, y0, x1, y1]` in 0..1 of the analysed image (the same convention as `expected.json`).
+   `NormRect` is `[x0, y0, x1, y1]` in 0..1 of the analysed image (the same convention as `expected.json`); `NormPoint`
+   is `[x, y]` in 0..1. Both are new, in this file.
    `DefaultRole`, `FigureOrientation` and `ColourWord` are the existing domain types. `AnalysisCost` is `minUsd`,
    `maxUsd`. Every field the model may leave out is nullable; a finding without a usable box is dropped by the parser.
 2. **Language:** names, summaries and tag words in the app's language at scan time (`AnalysisInput.language`); tag
@@ -117,8 +139,8 @@ flowchart LR
    dropped, duplicate words removed; a top-level shape it can't read is `AnalysisFailure.invalidOutput`. If the run
    shows a model answering in another box convention (e.g. 0–1000, y first) **consistently**, the parser may get a
    per-model normaliser keyed by the model id; record the evidence. No other model-specific code.
-6. **Adapter (`openrouter_drawing_analyzer.dart`)** on `AiGateway` with slot `vision`; maps `AiFailure` to
-   `AnalysisFailure` one to one; `estimate` delegates. Provider `drawingAnalyzerProvider` in
+6. **Adapter (`openrouter_drawing_analyzer.dart`)** on `AiGateway` with slot `vision` for both requests; maps `AiFailure` to
+   `AnalysisFailure` one to one; `estimate` and `estimateParts` delegate. Provider `drawingAnalyzerProvider` in
    `drawings/presentation/drawings_providers.dart`, built from `aiGatewayProvider`.
 7. **Evaluation (`test/eval/ai_scan_eval_test.dart`):** skipped unless `KRITZEL_EVAL_OPENROUTER_KEY` is set (CI never
    sets it). It uses `OpenRouterClient` directly with that key (read from the environment only; never written to a
@@ -137,25 +159,45 @@ flowchart LR
    - **Output:** `docs/evaluations/ai-scan.md` (summary table, the free-model qualification, per photo the names and
      tags each model gave, side by side) and the raw parsed answers as
      `docs/evaluations/ai-scan/<model-slug>/<photo>.json` (text only; the photos are public fixtures).
-   - A dry run with a fake client (two canned answers, one malformed) runs in normal `flutter test` and checks the
-     metrics code.
+   - **Parts:** after the scan runs, every model with valid scan answers on at least 4 of the 6 photos gets the parts
+     request once for each expected actor of the six photos. The eval has no masks, so it sends the actor's expected
+     box cut from the straightened photo on white; the app sends the cut-out figure (a difference to note in the
+     report). There is no ground truth for parts. The report gives per model the valid-answer rate, parts per figure,
+     attach points outside the image, broken `attachedTo` links, cost and time, and per actor the labels and links of
+     each model side by side. For the owner's judgement the run draws every answer onto its crop (boxes, attach points,
+     a line to the parent part, labels) as `build/eval/ai-scan-parts/<model-slug>/<photo>-<n>.png`. These are local
+     only and never committed.
+   - A dry run with a fake client (two canned answers, one malformed, plus one parts answer and one broken parts
+     answer) runs in normal `flutter test` and checks the metrics code.
 8. **ADR-0017 "AI scan"** (new, accepted with the batch approval): one request per drawing, port and types, the box
-   convention, language, tag categories and size class, the reserved fields, the evaluation and how the default is
-   chosen; plans 3–6 amend it (scan record and matching, cut assist, review, stage sets).
+   convention, language, tag categories and size class, the reserved `sameAs`, the parts request, the evaluation and
+   how the default is chosen; plans 3–7 amend it (scan record and matching, cut assist, review, stage sets).
+9. **Parts request (`lib/features/drawings/data/ai/parts_request.dart`, `parts_response.dart`):** one `AiImage`, the
+   figure cut out of the straightened drawing and laid on white (neighbouring figures don't show), long side at most
+   768 px, JPEG quality 85; as text only the figure's name and `what` when known. English instructions: list the parts
+   that could move on their own or be taken off or swapped (limbs, head, tail, wings, things held or worn), at most 8;
+   boxes and attach points in 0..1 of this image. `schemaName: 'figure_parts'`, label ≤ 30 and summary ≤ 150
+   characters, `maxOutputTokens` 1000, `partsFormatVersion = 1`, stored with each result (plan 7). The parser clamps
+   boxes and points, drops parts without a usable box, and sets `attachedTo` to null when it points at a missing part,
+   at the part itself or into a cycle. Same slot `vision`; a separate model for parts only if the run shows a clearly
+   better one, and that needs a new slot in `ai_access` (ask first).
 
 ## Tasks
 ### T1 — Domain types and port
 `lib/features/drawings/domain/drawing_analysis.dart` (+ export of what plan 3 needs from `drawings.dart` only when
 plan 3 uses it; nothing exported here). Unit tests for `TagSet` (prefix form, limits) and `NormRect` helpers.
-### T2 — Request and parser
-`lib/features/drawings/data/ai/scan_request.dart`, `scan_response.dart`; tests with recorded-shape fixtures in
-`test/fixtures/ai_scan/` (hand-written answers: valid, extra fields, inverted and out-of-range boxes, unknown enum
-values, missing figures array, a 0–1000 answer) and a test that every schema string has a `maxLength` ≤ 500.
+### T2 — Requests and parsers
+`lib/features/drawings/data/ai/scan_request.dart`, `scan_response.dart`, `parts_request.dart`, `parts_response.dart`;
+tests with recorded-shape fixtures in `test/fixtures/ai_scan/` (hand-written answers: valid, extra fields, inverted
+and out-of-range boxes, unknown enum values, missing figures array, a 0–1000 answer; parts: valid, a cycle, a missing
+parent, a part without a box) and a test that every schema string of both schemas has a `maxLength` ≤ 500.
 ### T3 — Adapter and provider
 `openrouter_drawing_analyzer.dart`, provider; tests with a fake `AiGateway`: request shape (one image, slot, schema),
-failure mapping for every `AiFailure`, `estimate` passthrough, image scaling (long side ≤ 1280, under 2 MB).
+failure mapping for every `AiFailure`, `estimate` and `estimateParts` passthrough, image scaling (long side ≤ 1280
+for a drawing, ≤ 768 for a figure, under 2 MB), the figure laid on white.
 ### T4 — Evaluation harness
-`test/eval/ai_scan_eval_test.dart`, `test/eval/ai_scan_models.json`, report writer; the fake-client dry run. Then
+`test/eval/ai_scan_eval_test.dart`, `test/eval/ai_scan_models.json`, report writer, the parts overlays; the
+fake-client dry run. Then
 **stop and hand back** with the exact command for the owner (run in the owner's own terminal, from the repo root, so
 the key never enters a session):
 `KRITZEL_EVAL_OPENROUTER_KEY=<key> flutter test test/eval/ai_scan_eval_test.dart`
@@ -166,13 +208,16 @@ qualification; a ranking by box recall at 0.5 (the cut assist's input), role agr
 the README's prose; mark judgement), cost per photo and time; a **recommendation** for the `vision` default with the
 runner-up. The **tag-category spike:** from all answers, fix the categories and the word lists (Decision 3), update
 schema, parser and tests; if that changes the request materially, one confirmation run of the top two models on two
-photos (owner runs it again; note the cost). **Stop for the owner** to confirm the default model (one message with the
-table and the recommendation); then set it in `assets/ai_access/models.json`.
+photos (owner runs it again; note the cost). Parts: summarise the numbers, pick a few typical and a few bad overlays
+for the owner, and recommend go or no-go for plan 7. **Stop for the owner** with one message: the table and the
+recommendation for the default model, and the parts summary with the overlay folder to look at. The owner confirms
+the default (then set it in `assets/ai_access/models.json`) and says whether plan 7 goes ahead. If not, record that in
+plan 7's execution notes ("Dropped by the owner at plan 2 T5 … Not to be resumed.") and plan 6 closes the batch.
 ### T6 — Docs
 ADR-0017 and `docs/architecture/adr/index.md`; `docs/evaluations/index.md`; `docs/modules/drawings.md` (the `data/ai`
 folder in the level-2 view, the port); `docs/modules/ai_access.md` (the first consumer is coming; default chosen by the
 evaluation); `TASKS.md` (tick the model-comparison line and the box-evaluation line with this plan's link; the parts
-line stays open with "room reserved in the contract (ADR-0017)"); `FIRST_DRAFT.md` ("AI access": the default model as
+line stays open for plan 7, or goes back to the M6 parts spike with the evaluation's link if the owner dropped it); `FIRST_DRAFT.md` ("AI access": the default model as
 confirmed, with date); `docs/log.md`.
 ### T7 — Delivery
 Branch `feat/ai-scan-contract`. Batch pipeline (PR, `/code-review` medium, CI green, merge commit, close-out onto
@@ -190,8 +235,11 @@ of OpenRouter's public docs and model list; **money:** the owner's evaluation ru
 by default (the session itself never holds a key and never calls OpenRouter); **VCS and remote** as in the batch
 pipeline. Stop if: no model reaches an actor recall of 0.5 at IoU ≥ 0.3 (the cut assist of plan 4 would then be moot:
 report and ask the owner how to continue), or a needed change touches `ai_access`'s public interface (ask first).
+Poor parts results are not a stop: they go to the owner at T5.
 
 ## Review
 Revision 1 — self-reviewed by the planning session, after the architecture check of the batch (2026-12-15).
+Revision 2 (2026-12-15) — the owner's parts decision: a separate parts request on one cut-out figure, defined and
+evaluated here, built in the app by plan 7 if the owner says go at T5; `parts` removed from the scan's figure result.
 
 ## Execution notes (nonbinding)

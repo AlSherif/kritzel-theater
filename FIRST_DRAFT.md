@@ -723,6 +723,17 @@ Answers while planning the batch "AI scan" (`docs/plans/m3-ai-scan-*`):
   analysed as a whole composition (description and tags).
 - **Role suggestions** are the scan's default role (the separate line is dropped); whether story generation may change
   roles is researched in M4.
+- **Parts are a separate action, not part of the scan:** on one figure or on figures picked in an image, a request per
+  cut-out figure returns its parts (label, short description, rough box, attach point, what it is attached to, the
+  kind of connection: joint, held, worn, fixed). They are the groundwork for (a) animating a part inside its figure and
+  (b) cutting it out as a figure of its own and attaching it again, with the attachment point on both figures and the
+  kind of attachment, so characters can be recomposed and joints adjusted (M6 parts spike). The app action is built
+  only if the evaluation's parts look useful to the owner.
+- **Same figure, characters and roles:** a figure is one cut-out; a character groups figures that are the same being
+  (the scan's reserved "same as" across photos, set by hand, also from a stage set, or hinted by the same name); a role
+  is a story's cast member and may later change its figure from scene to scene. Where these live, scene transitions
+  for such changes, and whether stage set figures need an actor id are a spike with the first M4 spike; stage set
+  figures get no actor id in M3 (stage sets are reused across stories, and their format stays until M4).
 - **Offline batch after M4's story flow:** the own endpoint (plain http allowed only in the home network and on the
   device, behind the parent gate with a warning), the on-device tag classifier and the tap-to-segment spike, bundled as
   "offline" features.

@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M3 · AI scan · 4/6 · The AI's boxes help the cut (cut assist)"
+title: "M3 · AI scan · 4/7 · The AI's boxes help the cut (cut assist)"
 description: "Figures the AI found but the local search missed are cut out on the device inside their box (GrabCut from the rectangle, limited to ink), and a local figure that holds several AI figures is split at their centres with the existing watershed; both appear in the review marked 'found by the AI' with the AI's name and role. Masks never come from the AI. Measured offline on the six real photos with the recorded answers of plan 2."
 tags: [plan, drawings, ai, segmentation, grabcut, review, evaluation, m3]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
@@ -12,7 +12,7 @@ revision: 1
 mode: detailed
 baseline: 0ee9a6c
 ---
-# M3 · AI scan · 4/6 · The AI's boxes help the cut (cut assist)
+# M3 · AI scan · 4/7 · The AI's boxes help the cut (cut assist)
 
 Ticket: none. TASKS.md, M3: "AI scan returns a rough box per figure as a seed for the local cut (masks stay local)" and
 the owner's decision of 2026-12-15: the AI scan helps with cutting, the cut itself stays on the device. Batch plan 4 of

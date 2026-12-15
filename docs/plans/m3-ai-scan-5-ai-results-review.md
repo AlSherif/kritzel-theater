@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M3 · AI scan · 5/6 · Check the AI's results: a pager with per-field edit and undo"
+title: "M3 · AI scan · 5/7 · Check the AI's results: a pager with per-field edit and undo"
 description: "After an analysis the family swipes through the drawing and each figure; every field the AI filled can be edited in place and has a small undo back to its value before the AI. Built from the library's existing field widgets, which the figure sheet then shares, so the same fields look and behave the same everywhere. Edits and undos count as the family's and are never overwritten by a later analysis."
 tags: [plan, drawings, ai, review, ui, undo, m3]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
@@ -12,11 +12,11 @@ revision: 1
 mode: detailed
 baseline: 0ee9a6c
 ---
-# M3 · AI scan · 5/6 · Check the AI's results: a pager with per-field edit and undo
+# M3 · AI scan · 5/7 · Check the AI's results: a pager with per-field edit and undo
 
 Ticket: none. Owner decision 2026-12-15: "Apply directly. Review step afterwards where you can swipe through all elements
 and then per field can edit and have a small 'undo' button to revert to pre-AI state. This should be done in a simple
-economical easy to use way." Batch plan 5 of 6; builds on plan 3 (scan record with before/after values, family-edited
+economical easy to use way." Batch plan 5 of 7; builds on plan 3 (scan record with before/after values, family-edited
 fields, description v2, `setDescription`) and plan 4 (figures found by the AI). Mode **detailed**: a new user-facing
 flow over persisted values with undo semantics, reused in the figure sheet.
 
