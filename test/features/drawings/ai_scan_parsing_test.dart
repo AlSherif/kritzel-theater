@@ -311,12 +311,25 @@ void main() {
           {'drawing': 'a cat'});
     });
 
-    test(
-        'a 0–1000 answer keeps its figures without boxes unless the model has '
-        'that convention', () {
+    test('a 0–1000 answer is read per axis, or as the model\'s convention', () {
+      // An axis with a value above 1.5 is in thousandths (Gemini 3.1 Flash Lite).
       final unit = scan('scan_thousand');
-      expect(unit.figures.map((f) => f.box), [null, null]);
-      expect(unit.figures.first.extras['box'], [100, 200, 300, 500]);
+      expect(unit.figures.map((f) => f.box),
+          [NormRect(0.1, 0.2, 0.3, 0.5), NormRect(0.8, 0, 1, 0.2)]);
+      expect(unit.figures.first.extras, isEmpty);
+      final mixed = parseScan({
+        'figures': [
+          {
+            'box': [0.398, 131, 0.536, 502],
+          },
+          {
+            'box': [1, 200, 300, 1],
+          },
+        ],
+      }, model: 'm', language: 'en');
+      expect(mixed.figures.first.box, NormRect(0.398, 0.131, 0.536, 0.502));
+      expect(mixed.figures.last.box, NormRect(0.001, 0.001, 0.3, 0.2));
+      expect(mixed.figures.last.extras['box'], [1, 200, 300, 1]);
       final scaled = scan('scan_thousand', convention: BoxConvention.thousand);
       expect(scaled.figures.map((f) => f.box),
           [NormRect(0.1, 0.2, 0.3, 0.5), NormRect(0.8, 0, 1, 0.2)]);
@@ -362,7 +375,7 @@ void main() {
       final request = partsRequest(jpeg, 'en', name: 'Hoppel', what: 'rabbit');
       expect(request.slot, AiModelSlot.vision);
       expect(request.schemaName, 'figure_parts');
-      expect(request.maxOutputTokens, 6000);
+      expect(request.maxOutputTokens, 12000);
       expect(request.jsonSchema, same(partsSchema));
       expect((request.parts[0] as AiImage).mimeType, 'image/jpeg');
       expect((request.parts[1] as AiText).text,

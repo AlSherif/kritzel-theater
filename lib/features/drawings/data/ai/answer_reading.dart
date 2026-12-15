@@ -14,7 +14,10 @@ const unknownChoice = 'unknown';
 /// consistently in another convention gets an entry in [modelBoxConventions] (with the
 /// evaluation's evidence, plan ai-scan-contract Decision 5).
 enum BoxConvention {
-  /// `[x0, y0, x1, y1]` and `[x, y]` in 0..1, as asked.
+  /// `[x0, y0, x1, y1]` and `[x, y]` in 0..1, as asked. An axis with a value above
+  /// [thousandthsAbove] is read in 0..1000 instead: Gemini 3.1 Flash Lite answered most boxes in
+  /// 0..1000 and some with x in 0..1 and y in 0..1000 within one box (evaluation 2026-12-15);
+  /// a model answering in 0..1 never writes such a value.
   unit,
 
   /// `[x0, y0, x1, y1]` and `[x, y]` in 0..1000.
@@ -47,10 +50,13 @@ List<double>? numbers(Object? value, int count) {
   return result;
 }
 
+/// Above this, a coordinate in the [BoxConvention.unit] convention is in thousandths.
+const thousandthsAbove = 1.5;
+
 /// [v] (`[x0, y0, x1, y1]` or `[x, y]` as written) in 0..1 coordinates, x first.
 List<double> _converted(List<double> v, BoxConvention convention) =>
     switch (convention) {
-      BoxConvention.unit => v,
+      BoxConvention.unit => _unitOrThousandths(v),
       BoxConvention.thousand => [for (final n in v) n / 1000],
       BoxConvention.thousandYFirst => [
           for (var i = 0; i < v.length; i += 2) ...[
@@ -59,6 +65,18 @@ List<double> _converted(List<double> v, BoxConvention convention) =>
           ],
         ],
     };
+
+/// [v] with each axis that has a value above [thousandthsAbove] divided by 1000: x is every
+/// even index, y every odd one.
+List<double> _unitOrThousandths(List<double> v) {
+  bool inThousandths(int axis) => [
+        for (var i = axis; i < v.length; i += 2) v[i],
+      ].any((n) => n > thousandthsAbove);
+  final x = inThousandths(0), y = inThousandths(1);
+  return [
+    for (var i = 0; i < v.length; i++) (i.isEven ? x : y) ? v[i] / 1000 : v[i],
+  ];
+}
 
 /// Reads the fields of one answer object ([source]) and collects what it can't map, and every
 /// field nobody read, in [extras].

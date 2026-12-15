@@ -20,8 +20,9 @@ const partsFormatVersion = 1;
 const partsSchemaName = 'figure_parts';
 
 /// The answer's token cap: room for a reasoning model's thinking plus the answer (see
-/// [scanMaxOutputTokens]). A cut answer (`finish_reason: length`) is invalid output.
-const partsMaxOutputTokens = 6000;
+/// [scanMaxOutputTokens]; the probe of 2026-12-15: Muse Ember spent about 7,000 reasoning
+/// tokens on one figure and 6000 cut it). A cut answer (`finish_reason: length`) is invalid output.
+const partsMaxOutputTokens = 12000;
 
 /// The figure is sent with at most this long side, in pixels.
 const partsMaxLongSide = 768;
