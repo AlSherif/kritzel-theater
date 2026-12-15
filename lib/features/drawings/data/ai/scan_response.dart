@@ -79,9 +79,9 @@ FigureFinding _figure(FieldReader read) => FigureFinding(
       extras: read.extras,
     );
 
-/// The orientation of `view` and, for a top view, `heading`. A view or heading it can't use (an
-/// unknown view, a top view without a whole-number heading, a heading on another view) is kept as
-/// written.
+/// The orientation of `view` and, for a top view, `heading`. A view it can't use (an unknown
+/// word, a top view without a whole-number heading) and a heading that says something it
+/// doesn't use (not 0 on another view, or not the heading kept) are kept as written.
 FigureOrientation? _orientation(FieldReader read) {
   final view = read.text('view');
   final heading = read.source['heading'];
@@ -95,10 +95,8 @@ FigureOrientation? _orientation(FieldReader read) {
       FigureOrientation.top(heading.round()),
     _ => null,
   };
-  if (orientation == null) read.keep('view');
-  if (heading != null &&
-      (orientation?.headingDeg == null || orientation!.headingDeg != heading)) {
-    read.keep('heading');
-  }
+  if (orientation == null && view != unknownChoice) read.keep('view');
+  final used = orientation?.headingDeg;
+  if (heading != null && heading != 0 && heading != used) read.keep('heading');
   return orientation;
 }

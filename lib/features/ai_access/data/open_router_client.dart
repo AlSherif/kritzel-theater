@@ -97,6 +97,9 @@ final class OpenRouterClient implements AiProvider {
     final choice = choices.first;
     if (choice is! Map) throw const AiInvalidOutput();
     if (choice['error'] is Map) _throwIfError({'error': choice['error']});
+    // An answer cut off at the token cap is never read as an answer, even if what came is
+    // valid JSON (plan ai-scan-contract, 2026-12-15).
+    if (choice['finish_reason'] == 'length') throw const AiInvalidOutput();
     final message = choice['message'];
     final content = message is Map ? message['content'] : null;
     if (content is! String) throw const AiInvalidOutput();

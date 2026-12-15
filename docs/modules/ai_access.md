@@ -62,10 +62,13 @@ scan"); a check of the answer's words (offensive or scary content) is an M5 task
 - The kid-safe preamble (owner, 2026-12-15): describe only what is drawn; friendly, simple words; gentle and suitable
   for young children (a little fairy-tale suspense is fine; nothing gory, cruel or truly frightening, no mockery); no
   personal data; never identify real people. A parent-gated audience choice is an M4 task.
-- String limits in a consumer's JSON Schema: the gateway passes the consumer's schema unchanged, so a consumer states
-  `maxLength` on its string fields (at most 500 until per-field limits come in M4) and says the limit in its
-  instructions too, since a provider in strict mode may not enforce `maxLength`; an answer over the limit comes back as
-  `AiInvalidOutput`, and the consumer retries or shows the error.
+- Limits in a consumer's JSON Schema: the gateway passes the consumer's schema unchanged. A schema keeps to the subset
+  every candidate provider accepts (the AI scan's first run, 2026-12-15: Anthropic answers 400 to `maxLength`,
+  `minLength`, number limits and array limits beyond `minItems` 0/1 and allows few union types; Gemini drops length
+  limits): so a consumer says its limits (at most 500 characters per string) in its instructions, not in the schema;
+  an answer over 500 comes back as `AiInvalidOutput`, and the consumer retries or shows the error.
+- An answer cut off at the token cap (`finish_reason: "length"`) is `AiInvalidOutput`, even when what came is valid
+  JSON; reasoning models need a cap with room for their thinking.
 - Every OpenRouter chat request sets `provider: {data_collection: "deny", require_parameters: true}` and
   `response_format` with a strict JSON Schema; a base URL other than OpenRouter's gets no `provider` field.
 - The key lives only in secure storage; it is checked with `GET /key` before it is stored, and a failed check of a

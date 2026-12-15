@@ -6,6 +6,10 @@ import '../../domain/drawing_analysis.dart';
 /// answer says (owner, 2026-12-15: "We never want to drop or cut anything"): a value they can't
 /// map, and every field the format doesn't have, is kept as written in the finding's extras.
 
+/// The word a choice field answers when it can't tell (the schemas have no null: not every
+/// provider accepts null in an `enum` or a union type). Read as "not known", not kept.
+const unknownChoice = 'unknown';
+
 /// How a model writes its boxes and points. The scan asks for [unit]; a model that answers
 /// consistently in another convention gets an entry in [modelBoxConventions] (with the
 /// evaluation's evidence, plan ai-scan-contract Decision 5).
@@ -91,10 +95,11 @@ final class FieldReader {
     return trimmed.isEmpty ? null : trimmed;
   }
 
-  /// The value of [values] that [key] names; an unknown word is kept as written.
+  /// The value of [values] that [key] names; null for [unknownChoice]; any other word is kept
+  /// as written.
   T? choice<T extends Enum>(String key, List<T> values) {
     final value = _take(key);
-    if (value == null) return null;
+    if (value == null || value == unknownChoice) return null;
     for (final candidate in values) {
       if (candidate.name == value) return candidate;
     }
@@ -137,11 +142,11 @@ final class FieldReader {
     return box;
   }
 
-  /// The point [key] means under [convention], clamped to 0..1; the value as written is kept
-  /// when it was clamped or isn't two numbers.
+  /// The point [key] means under [convention], clamped to 0..1; null for an empty list ("not
+  /// known"); the value as written is kept when it was clamped or isn't two numbers.
   NormPoint? point(String key) {
     final value = _take(key);
-    if (value == null) return null;
+    if (value == null || (value is List && value.isEmpty)) return null;
     final v = numbers(value, 2);
     if (v == null) {
       keep(key);
