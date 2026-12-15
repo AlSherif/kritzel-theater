@@ -122,13 +122,18 @@ class AiConsentNotifier extends AsyncNotifier<AiConsent?> {
   Future<AiConsent?> build() =>
       ref.watch(consentStoreProvider).currentConsent();
 
-  /// Stores the consent the parent just agreed to.
+  /// Stores the consent the parent just agreed to. The state changes once it is written (the
+  /// card updates a moment after "Agree", when the device has stored it).
   Future<void> give() async {
+    // Safeguard: let a first read that is still running end first, so its result can never
+    // replace the new state.
+    await future.catchError((Object _) => null);
     state = AsyncData(await _store.give());
   }
 
   /// Withdraws it: from now on the gateway refuses every request.
   Future<void> withdraw() async {
+    await future.catchError((Object _) => null);
     await _store.withdraw();
     state = const AsyncData(null);
   }
