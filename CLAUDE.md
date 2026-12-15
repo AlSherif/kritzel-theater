@@ -45,7 +45,8 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     Once the head is green it pushes no notes-only commits (each push reruns the ~35-minute platform run): after the
     merge it creates the next plan's branch from `main`, cherry-picks its unpushed notes commits, adds the `Done` line
     there and deletes its own local branch with `-D` after checking that only its plan file differed. The next session
-    starts on that branch. The last plan of a batch does this on a local `docs/close-<batch>` branch that the owner lands;
+    starts on that branch. The last plan of a batch does this on a `docs/close-<batch>` branch, pushed, opened as a docs-only PR and merged
+    once green, without waiting for the owner (owner, 2026-12-15);
   - lists in the PR: what was delivered, every decision and answered question, deviations from the plan, the checks run,
     and pending manual acceptance (e.g. real phone/tablet runs).
   - **stays resumable:** after every finished task it appends a line to the plan's `## Execution notes (nonbinding)`
@@ -156,7 +157,8 @@ flutter run                                                  # device, emulator 
 ```
 Native builds compile OpenCV from source (ADR-0008) and need `cmake` and `ninja` on the `PATH` (e.g.
 `brew install cmake ninja`); the first build per platform takes a while, later ones reuse `.dart_tool/hooks_runner`. If a native build fails once (e.g. "Check size of size_t - failed", then `jsimd.c: expected
-expression`), CMake keeps the failed check: delete `.dart_tool/hooks_runner` and build again.
+expression`), CMake keeps the failed check: delete `.dart_tool/hooks_runner` and build again. The same after an Xcode
+update: the cached OpenCV build still points at the old SDK (`ld: framework 'UIKit' not found` when building for iOS).
 Material comes from `package:material_ui` (not `package:flutter/material.dart`, deprecated since Flutter 3.47).
 UI strings: add them to `lib/core/l10n/app_en.arb` and `app_de.arb`.
 
