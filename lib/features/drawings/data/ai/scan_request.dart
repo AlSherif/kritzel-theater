@@ -62,16 +62,16 @@ For each figure:
 - sizeClass: how big it is in its own world, not on the paper: "tiny" (a ladybird, a ring), "small" (a mouse, a cup), "medium" (a child, a dog, a chair), "large" (a horse, a car, a tree), "huge" (a house, a mountain, the sun); "unknown" if you can't tell.
 - colours: up to ${AnalysisLimits.askedColours} main colours, from the list.
 - summary: one or two short sentences about how it looks, at most ${AnalysisLimits.askedSummaryLength} characters.
-- tags: short words (one or two words each, at most ${AnalysisLimits.askedTagWordLength} characters, up to ${AnalysisLimits.askedWordsPerCategory} per category, an empty list where nothing fits): kind (what kind of thing: animal, person, plant, vehicle, building, food, toy, …), form (its shape), style (how it is drawn or how it looks), mood (the feeling it gives), character (its personality; characters only), pose (how it stands or moves).
+- tags: short words (one or two words each, at most ${AnalysisLimits.askedTagWordLength} characters, up to ${AnalysisLimits.askedWordsPerCategory} per category, an empty list where nothing fits): kind (what it is, from general to specific: "animal", "cat"; "person", "princess"; "plant", "tree"; also vehicle, building, food, toy, furniture, …), form (its outline shape only: round, long, angular, heart-shaped, …; not its pose or how it is drawn), mood (the feeling it shows or gives: cheerful, calm, sad, …), character (its personality, for characters only: brave, shy, curious, …; an empty list for things), pose (what its body does: standing, sitting, flying, lying, …; not the view).
 
 DRAWING, as a whole:
 - title: a short title for the drawing, at most ${AnalysisLimits.askedTitleLength} characters.
 - summary: two or three short sentences about what the drawing shows, at most ${AnalysisLimits.askedSummaryLength} characters.
-- tags: as for the figures: theme (what it is about), setting (where it takes place), style, mood, technique (pencil, paint, felt pen, crayon, …).
+- tags: as for the figures: theme (what it is about: family, animals, friendship, …), setting (where it takes place: meadow, bedroom, zoo, …), style (how it looks beyond being a child's drawing: comic, detailed, scribbly, …; an empty list if nothing stands out), mood (the feeling it gives), technique (what it was made with: pencil, coloured pencil, felt pen, crayon, watercolour, paint, …).
 - stageSetTitle: a short title for a puppet theater scene made from this drawing, at most ${AnalysisLimits.askedTitleLength} characters.
 - setting: where a story with this drawing would take place, in a few words, at most ${AnalysisLimits.askedSettingLength} characters ("a meadow under a rainbow").
 
-Write every name, what, title, summary, setting and tag word in $name. Describe only what is drawn; when unsure about a text, answer "" (or an empty list).''';
+Write every name, what, title, summary, setting and tag word in $name, with its own letters (in German ä, ö, ü and ß, not ae, oe or ue). Describe only what is drawn; when unsure about a text, answer "" (or an empty list).''';
 }
 
 /// A text field: no length limit in the schema (Anthropic rejects `maxLength`, Gemini ignores

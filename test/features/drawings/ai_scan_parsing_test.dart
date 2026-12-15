@@ -320,15 +320,17 @@ void main() {
       final mixed = parseScan({
         'figures': [
           {
-            'box': [0.398, 131, 0.536, 502],
+            'box': [0.026, 145, 0.194, 0.62],
           },
           {
             'box': [1, 200, 300, 1],
           },
         ],
       }, model: 'm', language: 'en');
-      expect(mixed.figures.first.box, NormRect(0.398, 0.131, 0.536, 0.502));
-      expect(mixed.figures.last.box, NormRect(0.001, 0.001, 0.3, 0.2));
+      expect(mixed.figures.first.box, NormRect(0.026, 0.145, 0.194, 0.62));
+      expect(mixed.figures.first.extras, isEmpty);
+      // The one value it can't tell apart: a 1 is read as the far edge.
+      expect(mixed.figures.last.box, NormRect(0.3, 0.2, 1, 1));
       expect(mixed.figures.last.extras['box'], [1, 200, 300, 1]);
       final scaled = scan('scan_thousand', convention: BoxConvention.thousand);
       expect(scaled.figures.map((f) => f.box),

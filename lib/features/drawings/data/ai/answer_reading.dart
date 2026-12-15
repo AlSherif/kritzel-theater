@@ -14,10 +14,11 @@ const unknownChoice = 'unknown';
 /// consistently in another convention gets an entry in [modelBoxConventions] (with the
 /// evaluation's evidence, plan ai-scan-contract Decision 5).
 enum BoxConvention {
-  /// `[x0, y0, x1, y1]` and `[x, y]` in 0..1, as asked. An axis with a value above
-  /// [thousandthsAbove] is read in 0..1000 instead: Gemini 3.1 Flash Lite answered most boxes in
-  /// 0..1000 and some with x in 0..1 and y in 0..1000 within one box (evaluation 2026-12-15);
-  /// a model answering in 0..1 never writes such a value.
+  /// `[x0, y0, x1, y1]` and `[x, y]` in 0..1, as asked. A value above [thousandthsAbove] is
+  /// read in 0..1000 instead: Gemini 3.1 Flash Lite answered most boxes in 0..1000 and mixed
+  /// both within one box, even within one axis (`[0.026, 145, 0.194, 0.62]`; evaluation
+  /// 2026-12-15); a model answering in 0..1 never writes such a value. A 1 meant as a
+  /// thousandth is read as 1 (the far edge): the one value this can't tell apart.
   unit,
 
   /// `[x0, y0, x1, y1]` and `[x, y]` in 0..1000.
@@ -66,17 +67,10 @@ List<double> _converted(List<double> v, BoxConvention convention) =>
         ],
     };
 
-/// [v] with each axis that has a value above [thousandthsAbove] divided by 1000: x is every
-/// even index, y every odd one.
-List<double> _unitOrThousandths(List<double> v) {
-  bool inThousandths(int axis) => [
-        for (var i = axis; i < v.length; i += 2) v[i],
-      ].any((n) => n > thousandthsAbove);
-  final x = inThousandths(0), y = inThousandths(1);
-  return [
-    for (var i = 0; i < v.length; i++) (i.isEven ? x : y) ? v[i] / 1000 : v[i],
-  ];
-}
+/// [v] with each value above [thousandthsAbove] divided by 1000.
+List<double> _unitOrThousandths(List<double> v) => [
+      for (final n in v) n > thousandthsAbove ? n / 1000 : n,
+    ];
 
 /// Reads the fields of one answer object ([source]) and collects what it can't map, and every
 /// field nobody read, in [extras].
