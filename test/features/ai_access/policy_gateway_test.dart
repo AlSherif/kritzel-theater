@@ -8,6 +8,7 @@ import 'package:kritzel_theater/features/ai_access/domain/ai_failure.dart';
 import 'package:kritzel_theater/features/ai_access/domain/ai_model.dart';
 import 'package:kritzel_theater/features/ai_access/domain/ai_ports.dart';
 import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
+import 'package:kritzel_theater/features/ai_access/domain/kid_safe_prompt.dart';
 import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
 
 import 'support.dart';
@@ -49,7 +50,7 @@ void main() {
     var httpCalls = 0;
     final keys = MemoryKeyStore('sk-test');
     final noConsent = PolicyGateway(
-      consent: const NoConsentYet(),
+      consent: const FixedConsent(false),
       keys: keys,
       models: const FixedModels('m'),
       provider: OpenRouterClient(http: MockClient((_) async {
@@ -93,7 +94,12 @@ void main() {
     final provider = FakeProvider(list: [gemini]);
     final estimate = await gateway(consent: true, provider: provider)
         .estimate(visionRequest(maxOutputTokens: 1000));
-    final expected = estimateCost(visionRequest(maxOutputTokens: 1000), gemini);
+    // The estimate counts what is sent: the kid-safe preamble too.
+    final expected = estimateCost(
+        visionRequest(
+            maxOutputTokens: 1000,
+            instructions: withKidSafePreamble('Name the figures.')),
+        gemini);
     expect(estimate!.minUsd, expected.minUsd);
     expect(estimate.maxUsd, expected.maxUsd);
     // Unknown model, offline or not connected: no estimate.

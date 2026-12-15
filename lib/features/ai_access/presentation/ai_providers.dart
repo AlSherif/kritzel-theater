@@ -2,6 +2,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/consent_store.dart';
 import '../data/in_app_browser.dart';
 import '../data/model_settings.dart';
 import '../data/open_router_client.dart';
@@ -9,6 +10,7 @@ import '../data/pkce_login.dart';
 import '../data/secure_key_store.dart';
 import '../domain/ai_connection.dart';
 import '../domain/ai_ports.dart';
+import '../domain/consent.dart';
 import '../domain/policy_gateway.dart';
 
 /// The OpenRouter client (tests override it with one on a fake HTTP client).
@@ -24,10 +26,9 @@ final keyStoreProvider = Provider<KeyStore>((ref) => SecureKeyStore());
 /// The model per slot (parent's choice over the bundled default).
 final modelSettingsProvider = Provider<ModelSettings>((ref) => ModelSettings());
 
-/// The parent's consent; until plan parent-consent never given, so the gateway refuses every
-/// request.
-final consentCheckProvider =
-    Provider<ConsentCheck>((ref) => const NoConsentYet());
+/// The parent's consent for the provider the client talks to (tests override it).
+final consentStoreProvider = Provider<ConsentStore>((ref) => ConsentStore(
+    provider: ref.watch(openRouterClientProvider).baseUrl.toString()));
 
 /// The in-app browser for the login (tests override it).
 final inAppBrowserProvider =
@@ -35,7 +36,7 @@ final inAppBrowserProvider =
 
 /// The one gateway for AI requests (ADR-0016); consumers use it in their `data/` adapters.
 final aiGatewayProvider = Provider<AiGateway>((ref) => PolicyGateway(
-      consent: ref.watch(consentCheckProvider),
+      consent: ref.watch(consentStoreProvider),
       keys: ref.watch(keyStoreProvider),
       models: ref.watch(modelSettingsProvider),
       provider: ref.watch(openRouterClientProvider),
@@ -111,3 +112,28 @@ class AiConnectionNotifier extends AsyncNotifier<AiConnectionState> {
 final aiConnectionProvider =
     AsyncNotifierProvider<AiConnectionNotifier, AiConnectionState>(
         AiConnectionNotifier.new);
+
+/// The parent's current consent (null: not given, withdrawn, or given for an older text or
+/// another provider), with the actions that change it.
+class AiConsentNotifier extends AsyncNotifier<AiConsent?> {
+  ConsentStore get _store => ref.read(consentStoreProvider);
+
+  @override
+  Future<AiConsent?> build() =>
+      ref.watch(consentStoreProvider).currentConsent();
+
+  /// Stores the consent the parent just agreed to.
+  Future<void> give() async {
+    state = AsyncData(await _store.give());
+  }
+
+  /// Withdraws it: from now on the gateway refuses every request.
+  Future<void> withdraw() async {
+    await _store.withdraw();
+    state = const AsyncData(null);
+  }
+}
+
+/// The consent as the settings and `ensureAiConsent` see it.
+final aiConsentProvider =
+    AsyncNotifierProvider<AiConsentNotifier, AiConsent?>(AiConsentNotifier.new);

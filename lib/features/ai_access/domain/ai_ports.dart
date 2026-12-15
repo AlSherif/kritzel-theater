@@ -14,8 +14,8 @@ abstract interface class AiGateway {
   Future<CostEstimate?> estimate(AiRequest request);
 }
 
-/// Whether the parent has given the current consent (plan parent-consent; until then always
-/// false, so the gateway refuses every request).
+/// Whether the parent has given the current consent: today's consent version, for the provider
+/// the requests go to (ADR-0016 item 5). Without it the gateway refuses every request.
 abstract interface class ConsentCheck {
   Future<bool> hasCurrentConsent();
 }

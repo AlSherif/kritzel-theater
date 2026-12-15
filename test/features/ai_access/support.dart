@@ -13,13 +13,18 @@ String fixture(String name) =>
     File('test/fixtures/openrouter/$name').readAsStringSync();
 
 /// A small vision request: instructions, one text and one image part.
-AiRequest visionRequest({int maxOutputTokens = 500}) => AiRequest(
+AiRequest visionRequest(
+        {int maxOutputTokens = 500,
+        String instructions = 'Name the figures.',
+        List<AiPart>? parts}) =>
+    AiRequest(
       slot: AiModelSlot.vision,
-      instructions: 'Name the figures.',
-      parts: [
-        const AiText('Boxes 1 and 2.'),
-        AiImage(Uint8List.fromList([1, 2, 3, 4]), 'image/jpeg'),
-      ],
+      instructions: instructions,
+      parts: parts ??
+          [
+            const AiText('Boxes 1 and 2.'),
+            AiImage(Uint8List.fromList([1, 2, 3, 4]), 'image/jpeg'),
+          ],
       schemaName: 'figure_names',
       jsonSchema: const {
         'type': 'object',
@@ -74,12 +79,22 @@ final class FixedModels implements ModelChoice {
 
 /// A provider that records its calls and answers from fields.
 final class FakeProvider implements AiProvider {
-  FakeProvider({this.info, this.failure, this.list = const []});
+  FakeProvider(
+      {this.info,
+      this.failure,
+      this.list = const [],
+      this.answer = const {'ok': true}});
 
   KeyInfo? info;
   Object? failure;
   List<AiModelInfo> list;
+
+  /// The JSON object [complete] answers with.
+  Map<String, Object?> answer;
   final calls = <String>[];
+
+  /// The request [complete] got last, as the gateway passed it on.
+  AiRequest? lastRequest;
 
   @override
   Future<AiResult> complete(
@@ -87,9 +102,10 @@ final class FakeProvider implements AiProvider {
       required String model,
       required AiRequest request}) async {
     calls.add('complete $model');
+    lastRequest = request;
     if (failure case final failure?) throw failure;
     return AiResult(
-        json: const {'ok': true},
+        json: answer,
         model: model,
         usage: const AiUsage(inputTokens: 1, outputTokens: 1));
   }
