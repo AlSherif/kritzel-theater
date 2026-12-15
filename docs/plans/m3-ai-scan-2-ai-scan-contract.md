@@ -252,3 +252,4 @@ Approved by the owner on 2026-12-15 (the batch of seven, with the evaluation run
 - Checks after T4: format clean, `flutter analyze` no issues, `flutter test` 1329 passed, 1 skipped (the owner run), boundaries 0 violations, SPDX ok, docs validator conformant (2 known warnings).
 - Stop (T4 → owner): waiting for the owner's run `KRITZEL_EVAL_OPENROUTER_KEY=<key> flutter test test/eval/ai_scan_eval_test.dart` from the worktree root; T5 resumes with `docs/evaluations/ai-scan.md` and `docs/evaluations/ai-scan/` in the working tree.
 - Intent: push `feat/ai-scan-contract` to origin as a backup (no PR yet; a branch push runs no CI).
+- Pushed `feat/ai-scan-contract` at 688634f (backup, no PR). This result line stays local until the next push.
