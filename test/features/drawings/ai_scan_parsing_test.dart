@@ -153,39 +153,70 @@ void main() {
       expect(analysis.figures[2].sizeClass, SizeClass.huge);
     });
 
-    test('ignores extra fields and tag categories that do not belong', () {
+    test('keeps extra fields and tags of other categories', () {
       final analysis = scan('scan_extra_fields');
       expect(analysis.figures, hasLength(3));
-      expect(analysis.figures[0].tags.words.keys,
-          everyElement(isIn(TagCategory.figureCategories)));
-      expect(
-          analysis.figures[0].tags.prefixed
-              .where((t) => t.startsWith('colour')),
-          isEmpty);
-      expect(analysis.drawing.tags.words.containsKey(TagCategory.kind), isFalse,
-          reason: 'kind is a figure category');
+      final hare = analysis.figures[0];
+      expect(hare.extras, {'confidence': 0.8});
+      expect(hare.tags.extra, {
+        'colour': ['braun'],
+      });
+      expect(hare.tags.prefixed, contains('colour:braun'));
+      expect(analysis.drawing.tags.words[TagCategory.kind], ['Bild'],
+          reason: 'a figure category on the drawing is kept');
+      expect(analysis.drawing.extras, {'notes': 'extra'});
+      expect(analysis.extras, {'confidence': 0.9});
     });
 
-    test('clamps and swaps boxes and drops figures without a usable box', () {
+    test('clamps and swaps boxes; keeps figures without a usable box', () {
       final analysis = scan('scan_boxes');
-      expect(analysis.figures.map((f) => f.what), ['inverted', 'out of range']);
+      expect(analysis.figures.map((f) => f.what),
+          ['inverted', 'out of range', 'too thin', 'three numbers', 'no box']);
       expect(analysis.figures[0].box, NormRect(0.2, 0.1, 0.4, 0.5));
+      expect(analysis.figures[0].extras['box'], [0.4, 0.5, 0.2, 0.1]);
       expect(analysis.figures[1].box, NormRect(0, 0.9, 0.3, 1));
+      expect(analysis.figures[1].extras['box'], [-0.1, 0.9, 0.3, 1.2]);
+      expect(analysis.figures[2].box, isNull);
+      expect(analysis.figures[2].extras['box'], [0.5, 0.5, 0.505, 0.9]);
+      expect(analysis.figures[3].box, isNull);
+      expect(analysis.figures[3].extras['box'], [0.1, 0.2, 0.3]);
+      expect(analysis.figures[4].box, isNull);
+      expect(analysis.figures[4].extras, isEmpty);
+      expect(analysis.extras['figures'], ['not an object']);
     });
 
-    test('unknown enum values become null, unknown colours are dropped', () {
+    test('a box as asked keeps no raw copy', () {
+      expect(scan('scan_valid').figures.every((f) => f.extras.isEmpty), isTrue);
+    });
+
+    test('unknown enum values are kept as written, known colours merged', () {
       final analysis = scan('scan_unknown_enums');
       final dragon = analysis.figures[0];
       expect(dragon.role, isNull);
       expect(dragon.orientation, isNull);
       expect(dragon.sizeClass, isNull);
       expect(dragon.makesSounds, isNull);
-      expect(
-          dragon.colours, [ColourWord.red, ColourWord.blue, ColourWord.green]);
-      expect(analysis.figures[1].orientation, isNull,
-          reason: 'a top view without a heading');
-      expect(analysis.drawing.title, 'A very long day');
+      expect(dragon.colours, [
+        ColourWord.red,
+        ColourWord.blue,
+        ColourWord.green,
+        ColourWord.black,
+      ]);
+      expect(dragon.extras, {
+        'role': 'villain',
+        'view': 'diagonal',
+        'heading': 45,
+        'sizeClass': 'gigantic',
+        'makesSounds': 'yes',
+        'colours': ['turquoise'],
+      });
+      final boat = analysis.figures[1];
+      expect(boat.orientation, isNull, reason: 'a top view without a heading');
+      expect(boat.extras, {'view': 'top'});
+      expect(analysis.drawing.title, 'A   very\nlong day',
+          reason: 'only trimmed');
       expect(analysis.drawing.stageSetTitle, isNull);
+      expect(analysis.drawing.extras, {'stageSetTitle': 7});
       expect(analysis.drawing.setting, isNull);
       expect(analysis.drawing.tags.isEmpty, isTrue);
     });
@@ -205,21 +236,31 @@ void main() {
       expect(analysis.figures, isEmpty);
       expect(analysis.drawing.title, isNull);
       expect(analysis.drawing.tags.isEmpty, isTrue);
+      expect(analysis.extras, isEmpty);
+      expect(
+          parseScan(const {'figures': [], 'drawing': 'a cat'},
+                  model: 'm', language: 'en')
+              .extras,
+          {'drawing': 'a cat'});
     });
 
-    test('a 0–1000 answer loses its boxes unless the model has that convention',
-        () {
-      expect(scan('scan_thousand').figures, isEmpty);
+    test(
+        'a 0–1000 answer keeps its figures without boxes unless the model has '
+        'that convention', () {
+      final unit = scan('scan_thousand');
+      expect(unit.figures.map((f) => f.box), [null, null]);
+      expect(unit.figures.first.extras['box'], [100, 200, 300, 500]);
       final scaled = scan('scan_thousand', convention: BoxConvention.thousand);
       expect(scaled.figures.map((f) => f.box),
           [NormRect(0.1, 0.2, 0.3, 0.5), NormRect(0.8, 0, 1, 0.2)]);
+      expect(scaled.figures.first.extras, isEmpty);
       final yFirst =
           scan('scan_thousand', convention: BoxConvention.thousandYFirst);
       expect(yFirst.figures.first.box, NormRect(0.2, 0.1, 0.5, 0.3));
       expect(boxConventionOf('test/model'), BoxConvention.unit);
     });
 
-    test('texts are cut to their limits', () {
+    test('texts over the asked length are kept whole', () {
       final analysis = parseScan({
         'figures': [
           {
@@ -230,12 +271,12 @@ void main() {
         ],
         'drawing': {'title': '🐉' * 70},
       }, model: 'm', language: 'en');
-      expect(analysis.figures.single.name, 'N' * 40);
-      expect(analysis.figures.single.summary, 'S' * 300);
-      expect(analysis.drawing.title, '🐉' * 60);
+      expect(analysis.figures.single.name, 'N' * 45);
+      expect(analysis.figures.single.summary, 'S' * 320);
+      expect(analysis.drawing.title, '🐉' * 70);
     });
 
-    test('keeps at most 24 figures', () {
+    test('keeps every figure, also beyond the 24 asked for', () {
       final analysis = parseScan({
         'figures': [
           for (var i = 0; i < 30; i++)
@@ -245,7 +286,7 @@ void main() {
             },
         ],
       }, model: 'm', language: 'en');
-      expect(analysis.figures, hasLength(24));
+      expect(analysis.figures, hasLength(30));
     });
   });
 
@@ -282,22 +323,64 @@ void main() {
       expect(figure.parts[1].box, NormRect(0.35, 0, 0.65, 0.1));
     });
 
-    test('breaks a cycle and a link to itself', () {
+    test('breaks a cycle and a link to itself, keeping the links as written',
+        () {
       final figure = parts('parts_cycle');
       expect(figure.parts.map((p) => p.attachedTo), [null, 0, 1, null]);
+      expect(figure.parts[0].extras, {'attachedTo': 1});
+      expect(figure.parts[3].extras, {'attachedTo': 3});
+      expect(figure.parts[1].extras, isEmpty);
     });
 
-    test('a link to a missing part becomes null; points are clamped', () {
+    test('a link to a missing part becomes null; points are clamped; all kept',
+        () {
       final figure = parts('parts_missing_parent');
       expect(figure.parts.map((p) => p.attachedTo), [null, 0]);
+      expect(figure.parts[0].extras, {'attachedTo': 5});
       expect(figure.parts[1].attach, NormPoint(1, 0));
       expect(figure.parts[1].link, isNull, reason: 'unknown link kind');
+      expect(figure.parts[1].extras, {
+        'attach': [1.4, -0.2],
+        'link': 'hat',
+      });
     });
 
-    test('drops parts without a box or label and re-indexes the links', () {
+    test('keeps parts without a box or label', () {
       final figure = parts('parts_no_box');
-      expect(figure.parts.map((p) => p.label), ['leg', 'ear']);
-      expect(figure.parts.map((p) => p.attachedTo), [null, 0]);
+      expect(figure.parts.map((p) => p.label), ['wing', 'leg', null, 'ear']);
+      expect(
+          figure.parts.map((p) => p.box == null), [true, false, false, false]);
+      expect(figure.parts.map((p) => p.attachedTo), [null, 0, null, 1]);
+    });
+
+    test('entries that are no objects go to the extras; links re-indexed', () {
+      final figure = parseParts({
+        'parts': [
+          'a tail',
+          {
+            'label': 'head',
+            'box': [0, 0, 0.5, 0.5],
+          },
+          {
+            'label': 'hat',
+            'box': [0, 0, 0.5, 0.2],
+            'attachedTo': 1,
+          },
+          {
+            'label': 'bow',
+            'box': [0, 0, 0.1, 0.1],
+            'attachedTo': 0,
+          },
+        ],
+        'note': 'n',
+      }, model: 'm', language: 'en');
+      expect(figure.parts.map((p) => p.label), ['head', 'hat', 'bow']);
+      expect(figure.parts.map((p) => p.attachedTo), [null, 0, null]);
+      expect(figure.parts[2].extras, {'attachedTo': 0});
+      expect(figure.extras, {
+        'note': 'n',
+        'parts': ['a tail'],
+      });
     });
 
     test('an answer without a parts list is invalid output', () {
@@ -306,7 +389,7 @@ void main() {
           throwsA(isA<AnalysisInvalidOutput>()));
     });
 
-    test('keeps at most 8 parts', () {
+    test('keeps every part, also beyond the 8 asked for', () {
       final figure = parseParts({
         'parts': [
           for (var i = 0; i < 10; i++)
@@ -317,7 +400,8 @@ void main() {
             },
         ],
       }, model: 'm', language: 'en');
-      expect(figure.parts, hasLength(8));
+      expect(figure.parts, hasLength(10));
+      expect(figure.parts.last.attachedTo, 0);
     });
   });
 }

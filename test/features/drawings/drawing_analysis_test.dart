@@ -3,6 +3,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/ai_access/domain/output_check.dart';
 import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 
@@ -68,7 +69,9 @@ void main() {
       expect(tags.prefixed, ['style:elegant', 'style:wild', 'mood:sinister']);
     });
 
-    test('normalizes words: trimmed, duplicates and long words dropped', () {
+    test(
+        'tidies words without losing any: trimmed, duplicates merged, long kept',
+        () {
       final tags = TagSet({
         TagCategory.kind: [
           '  big   cat ',
@@ -81,19 +84,39 @@ void main() {
         TagCategory.pose: const [],
       });
       expect(tags.words, {
-        TagCategory.kind: ['big cat', '🐉' * 30],
+        TagCategory.kind: ['big cat', 'x' * 31, '🐉' * 30],
       });
     });
 
-    test('keeps at most 6 words per category, in answer order', () {
+    test('keeps every word, also beyond the 6 asked for, in answer order', () {
       final tags = TagSet({
         TagCategory.theme: [for (var i = 0; i < 9; i++) 'w$i'],
       });
       expect(
-          tags.words[TagCategory.theme], ['w0', 'w1', 'w2', 'w3', 'w4', 'w5']);
+          tags.words[TagCategory.theme], [for (var i = 0; i < 9; i++) 'w$i']);
     });
 
-    test('reads the prefix form back and drops unknown categories', () {
+    test('keeps words of unknown categories in extra, after the known ones',
+        () {
+      final tags = TagSet({
+        TagCategory.mood: ['calm'],
+      }, extra: {
+        'colour': ['red', 'Red'],
+        'empty': ['  '],
+      });
+      expect(tags.extra, {
+        'colour': ['red'],
+      });
+      expect(tags.prefixed, ['mood:calm', 'colour:red']);
+      expect(
+          TagSet(const {}, extra: {
+            'x': ['y']
+          }).isEmpty,
+          isFalse);
+    });
+
+    test('reads the prefix form back, unknown categories and bare words too',
+        () {
       final tags = TagSet.fromPrefixed([
         'style:elegant',
         'mood: sinister ',
@@ -101,7 +124,17 @@ void main() {
         'no prefix',
         ':empty',
       ]);
-      expect(tags.prefixed, ['style:elegant', 'mood:sinister']);
+      expect(tags.prefixed, [
+        'style:elegant',
+        'mood:sinister',
+        'colour:red',
+        'no prefix',
+        'empty',
+      ]);
+      expect(tags.extra, {
+        'colour': ['red'],
+        '': ['no prefix', 'empty'],
+      });
       expect(TagSet.fromPrefixed(tags.prefixed).prefixed, tags.prefixed);
     });
 
@@ -135,6 +168,21 @@ void main() {
           () => PartsInput(image: bytes, width: 5, height: 5, language: 'fr'),
           throwsArgumentError);
     });
+  });
+
+  test('the text limit stores must hold is above the gateway check', () {
+    expect(AnalysisLimits.maxTextLength,
+        greaterThanOrEqualTo(maxOutputStringLength));
+    expect(AnalysisLimits.askedNameLength, FigureLimits.maxNameLength);
+  });
+
+  test('a finding may have no box and keeps its extras', () {
+    final finding = FigureFinding(extras: const {
+      'box': [5, 5, 5, 5],
+    });
+    expect(finding.box, isNull);
+    expect(finding.extras['box'], [5, 5, 5, 5]);
+    expect(PartFinding().label, isNull);
   });
 
   test('a finding keeps sameAs empty unless set and its lists unmodifiable',
