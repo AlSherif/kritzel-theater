@@ -40,8 +40,9 @@ scan"); a check of the answer's words (offensive or scary content) is an M5 task
   otherwise the parent gate ("Allow sending to OpenRouter?") and the consent dialog; false for a closed gate or
   "Not now" (nothing stored).
 - `AiSendNotice(request)`: the small notice at a send button: how many pictures and that some text go to OpenRouter,
-  and the estimated cost (from `estimate`) or "the cost can't be estimated right now" (offline, not connected, or no
-  consent yet: then nothing is fetched).
+  and the estimated cost (from `estimate`): "less than 1 cent" below 0.01 USD, otherwise whole cents ("about 0.02 to
+  0.05 USD", one value when both round equal), or "the cost can't be estimated right now" (offline, not connected, or
+  no consent yet: then nothing is fetched).
 - Providers `aiGatewayProvider`, `aiConnectionProvider` (tests override them).
 
 **Depends on:** no module; OpenRouter over HTTPS (`https://openrouter.ai/api/v1`).
@@ -54,8 +55,17 @@ scan"); a check of the answer's words (offensive or scary content) is an M5 task
   consumer bug: at most 4 images of at most 2 MB each, at most 20,000 characters of instructions and text parts) →
   the kid-safe preamble before the consumer's instructions in the system message
   (`domain/kid_safe_prompt.dart`) → the slot's model → the provider → the output check (`AiInvalidOutput`: one JSON
-  object of at most 64 KB; every string value loses its control characters except the newline and is cut at 500
-  characters). `estimate` counts the preamble too.
+  object of at most 64 KB; every string value loses its control characters except the newline; a string still longer
+  than 500 user-perceived characters, counted as grapheme clusters with `package:characters`, fails the whole answer:
+  nothing is cut, since a cut story line would be read aloud broken off, owner 2026-12-15). `estimate` counts the
+  preamble too.
+- The kid-safe preamble (owner, 2026-12-15): describe only what is drawn; friendly, simple words; gentle and suitable
+  for young children (a little fairy-tale suspense is fine; nothing gory, cruel or truly frightening, no mockery); no
+  personal data; never identify real people. A parent-gated audience choice is an M4 task.
+- String limits in a consumer's JSON Schema: the gateway passes the consumer's schema unchanged, so a consumer states
+  `maxLength` on its string fields (at most 500 until per-field limits come in M4) and says the limit in its
+  instructions too, since a provider in strict mode may not enforce `maxLength`; an answer over the limit comes back as
+  `AiInvalidOutput`, and the consumer retries or shows the error.
 - Every OpenRouter chat request sets `provider: {data_collection: "deny", require_parameters: true}` and
   `response_format` with a strict JSON Schema; a base URL other than OpenRouter's gets no `provider` field.
 - The key lives only in secure storage; it is checked with `GET /key` before it is stored, and a failed check of a
