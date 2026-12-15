@@ -244,3 +244,5 @@ evaluated here, built in the app by plan 7 if the owner says go at T5; `parts` r
 Approved by the owner on 2026-12-15 (the batch of seven, with the evaluation run of up to 2 USD on the owner's key).
 
 ## Execution notes (nonbinding)
+- Start: baseline 0ee9a6c, now on `feat/ai-scan-contract` from af05de9 (plan 1 `scan-session` merged as PR #78; it changed nothing this plan relies on: `ai_access` and `real_photos.dart` as planned). Files changed before the first edit: none.
+- T1 done: `domain/drawing_analysis.dart` (port, inputs, results, `NormRect`/`NormPoint` with `sanitized`, `iou`, `toPixels`; `TagCategory` with figure and drawing categories; `TagSet` with prefix form; `AnalysisLimits`; sealed `AnalysisFailure`), 13 tests in `drawing_analysis_test.dart`. Decisions: `PartsInput.image` instead of `jpeg` (a figure's sprite is an RGBA PNG; the adapter lays it on white, T3); tag words longer than 30 characters are dropped, not cut (a cut word says something else); `AnalysisLimits` holds the schema limits (also setting ≤ 150, what ≤ 40, colours ≤ 3); nothing exported from `drawings.dart` yet (plan 3).
