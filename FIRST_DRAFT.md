@@ -704,6 +704,42 @@ the existing flows more accessible, clearer and better connected.
 - **Order:** "The story model receives all metadata" moves to M4 (it needs the `ScriptAuthor` port); the
   tap-to-segment spike is a single plan after the batch "AI scan".
 
+### AI scan, details (owner, 2026-12-15): **PLANNED, M3 batch "AI scan"**
+Answers while planning the batch "AI scan" (`docs/plans/m3-ai-scan-*`):
+- **The AI scan helps with cutting; the cut stays on the device.** One request per drawing (the straightened sheet)
+  returns rough boxes with names and roles; the phone cuts inside the boxes (GrabCut) and splits merged figures. Masks
+  never come from the AI. Without this, scanning per figure or per stage set would have been the simpler way.
+- **Output:** per figure a name, default role, "makes sounds", orientation, a size class as a starting scale (a mouse
+  is smaller than a house even when drawn the same size), what it is, a short description and tags; per drawing a
+  title, a description, tags and a suggested stage set title and setting. A description, not a story prompt: it flows
+  into stories later.
+- **Tags by category with a prefix** (`style:elegant`, `mood:sinister`, `form:…`), with a word list per category where
+  it helps; a small spike on the evaluation's answers fixes them. They help story generation build a better story.
+- **The step:** "Let the AI analyze and name the figures". Analysed drawings and stage sets are marked; analysing again
+  asks first and shows the cost.
+- **Results are applied directly**, then a simple pager through all elements: each field editable, with a small undo
+  back to its value before the AI. What the family set itself is never overwritten.
+- **Stage sets:** drafts from the scan through the "stage set from an image" flow; a hand-built stage set can be
+  analysed as a whole composition (description and tags).
+- **Role suggestions** are the scan's default role (the separate line is dropped); whether story generation may change
+  roles is researched in M4.
+- **Parts are a separate action, not part of the scan:** on one figure or on figures picked in an image, a request per
+  cut-out figure returns its parts (label, short description, rough box, attach point, what it is attached to, the
+  kind of connection: joint, held, worn, fixed). They are the groundwork for (a) animating a part inside its figure and
+  (b) cutting it out as a figure of its own and attaching it again, with the attachment point on both figures and the
+  kind of attachment, so characters can be recomposed and joints adjusted (M6 parts spike). The app action is built
+  only if the evaluation's parts look useful to the owner.
+- **Figure editor as a goal for the parts work:** build figures from different parts and define their relationships;
+  explored with the M6 parts spike.
+- **Same figure, characters and roles:** a figure is one cut-out; a character groups figures that are the same being
+  (the scan's reserved "same as" across photos, set by hand, also from a stage set, or hinted by the same name); a role
+  is a story's cast member and may later change its figure from scene to scene. Where these live, scene transitions
+  for such changes, and whether stage set figures need an actor id are a spike with the first M4 spike; stage set
+  figures get no actor id in M3 (stage sets are reused across stories, and their format stays until M4).
+- **Offline batch after M4's story flow:** the own endpoint (plain http allowed only in the home network and on the
+  device, behind the parent gate with a warning), the on-device tag classifier and the tap-to-segment spike, bundled as
+  "offline" features.
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key

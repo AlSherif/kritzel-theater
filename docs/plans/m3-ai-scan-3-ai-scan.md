@@ -1,0 +1,169 @@
+---
+type: Plan
+title: "M3 · AI scan · 3/7 · Let the AI analyze and name the figures"
+description: "Wires the AI scan into the app: 'Let the AI analyze and name the figures' at the end of a scan session (one request per photo, in the foreground, with consent, send notice, progress and retry) and from an image's menu; stores a scan record per drawing (what the AI said and the values it replaced), applies the results directly to the drawing and to the figures it matches by box (fields the family edited are never overwritten), writes the description metadata (codec v2 with categorized tags, summary, size class), marks analysed drawings and asks before analysing again."
+tags: [plan, drawings, ai, scan, metadata, migration, privacy, m3]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
+contract_version: 3
+plan_id: ai-scan
+milestone: M3
+batch: "AI scan"
+revision: 2
+mode: detailed
+baseline: 0ee9a6c
+---
+# M3 · AI scan · 3/7 · Let the AI analyze and name the figures
+
+Ticket: none. TASKS.md, M3: "AI scan (owner decisions 2026-12-13 …)" and "The AI scan writes the `description` section
+of `figure_metadata` / `drawing_metadata` through ADR-0014 …"; owner decisions 2026-12-15 (plan 2's list, plus below).
+Batch plan 3 of 7; builds on plan 1 (scan session controller) and plan 2 (`DrawingAnalyzer`, ADR-0017, the confirmed
+default model). Mode **detailed**: data leaves the device, a drift schema change with migration, a metadata codec
+version bump, and new rules about whose value wins.
+
+## Owner decisions (2026-12-15)
+- The step is called **"Let the AI analyze and name the figures"** ("Von der KI analysieren und benennen lassen").
+- **Apply directly:** the AI's values go straight into the drawing and its figures as a first result; the family
+  corrects them (the per-field review with undo is plan 5). **What the family set itself is never overwritten.**
+- **Analysed things are marked;** analysing again asks first and shows the cost.
+- Every request is started by the family, in the foreground, one per photo (its own cost and retry); never in the
+  background (CLAUDE.md hard rule).
+
+## Outcome and scope
+- **Outcome:** a family can analyse the photos of a scan session right after saving them, and any existing image from
+  its menu; names, default roles, "makes sounds", orientation and descriptions appear on the drawing and its figures;
+  analysed images carry a mark; the stored scan record makes plan 4 (cut assist) and plan 5 (review with undo)
+  possible.
+- **Acceptance:** unit, widget (phone + tablet, portrait + landscape, de + en) and integration tests with a fake
+  analyzer; migration tests; CI green; the owner's check on a device with their key (pending manual acceptance).
+- **Non-goals:** no figures made from unmatched AI boxes (plan 4: they are stored, not shown); no review pager or undo
+  UI (plan 5); no stage set drafts (plan 6); no use of `sameAs`; parts only as the empty field in the description (plan 7).
+
+## Repository and architecture
+- Scan: `ScanSession` controller (plan 1) and `scan_screen.dart`; its end step lists the saved drawings and opens
+  `FigureReviewScreen(drawings: …)`. Review: `review.dart` (`ReviewSession`, `ReviewFigure` with `orientationGuessed`,
+  `PresortRules`), `review_controller.dart`, `FigureDraft` (`name`, `defaultRole`, `makesSounds`, box). Library port
+  `DrawingLibrary` (`updateFigure(id, defaultRole, name, makesSounds, orientation)`, `figureMetadata`,
+  `drawingMetadata`; `setDescription` "comes with M3"). Drift `drawings_database.dart` schema **8**. Metadata codec
+  `metadata_codec.dart` (`descriptionVersion` 1; `FigureDescription(what, category, attributes, colours, source,
+  editedByFamily)`, `DrawingDescription(title, themes, style, mood, source, editedByFamily)`). Image menu in
+  `images_tab.dart` (`drawingShowFigures`, `drawingCutMore`, `drawingReview`, `drawingMakeStageSet`, …).
+- `ai_access`: `ensureAiConsent(context)`, `AiSendNotice(request)`; `aiGatewayProvider`. Level-1 diagram in
+  `docs/architecture/architecture.md`: `drawings -- "LLM adapter: name figures" --> ai_access`.
+
+```mermaid
+sequenceDiagram
+  participant F as Family
+  participant S as Scan end step / image menu (changed)
+  participant C as ensureAiConsent
+  participant A as DrawingAnalyzer (plan 2)
+  participant L as DrawingLibrary (changed)
+  participant R as Figure review (changed)
+  F->>S: "Let the AI analyze" (N photos, notice with cost)
+  S->>C: consent (gate + dialog once)
+  loop each photo, in the foreground
+    S->>A: analyze(straightened drawing)
+    A-->>S: DrawingAnalysis or failure (retry per photo)
+    S->>L: saveAnalysis(drawing, analysis)
+  end
+  alt new photos (no figures yet)
+    S->>R: open review; presort matched to findings
+    R->>L: saveFigures + applyAnalysis (fields, descriptions, record)
+  else existing image with figures
+    S->>L: applyAnalysis (match by box, protect family edits)
+  end
+```
+
+## Decisions
+1. **Scan record (drift schema 8 → 9, new table `drawing_analyses`):** `drawing_id` (PK → drawings, cascade),
+   `analysed_at`, `model`, `format_version`, `language`, `result_json` (the parsed `DrawingAnalysis`, text only), and
+   `applied_json` (per element — the drawing, and each matched figure by id and finding index — per field: the value
+   before and the AI's value; findings left unmatched by index). One row per drawing; analysing again replaces it
+   (its "before" values are the values just before that run). Codec in `drawings/data` with typed domain
+   `StoredAnalysis` (`analysis`, `analysedAt`, `applied`, `unmatchedFindings`). No image data, no prompt.
+2. **Whose value wins (fields):** schema 9 adds `figures.family_edited` (text, comma-separated field names, default
+   empty). `updateFigure` gets a `byFamily` flag (default true): the UI's edits mark the field; the AI's apply passes
+   false. Migration marks `name` as family-edited where a name exists (it was typed by the family; no AI existed);
+   roles, sounds and orientation stay unmarked (they were automatic). Apply rule: a field is set by the AI only if it
+   isn't family-edited; an orientation also only if it was guessed or never set; a name also when it equals the name
+   the previous analysis set.
+3. **Description codec v2** (`descriptionVersion` 2, migration from v1 in the codec): figure `what`, `summary`,
+   `sizeClass`, `tags` (`{category: [words]}`), `colours`, `parts` (a list, always empty here; plan 7 fills it with the
+   `PartFinding` fields of ADR-0017, box and attach point in 0..1 of the figure's sprite, so that plan needs no format
+   change), `source`, `editedByFamily`; v1 `category` → `tags.kind`,
+   `attributes` → `tags.form`. Drawing: `title`, `summary`, `tags`, `stageSetTitle`, `setting`, `source`,
+   `editedByFamily`; v1 `themes` → `tags.theme`, `style` → `tags.style`, `mood` → `tags.mood`. Domain types change
+   accordingly (`metadata.dart`). The port gains `setDescription` for figures and drawings (`byFamily` flag; a
+   description with `editedByFamily` is never replaced by an AI apply, field by field as in Decision 2: the family's
+   edited keys win).
+4. **Matching (pure, `drawings/domain/finding_match.dart`, reused by plan 4):** figure boxes normalized to the
+   drawing; greedy one-to-one on IoU ≥ 0.3, best first; then remaining pairs where each box holds the other's centre;
+   the rest unmatched. Plates and fixed background figures take part like any figure.
+5. **Applying (`DrawingLibrary.applyAnalysis(drawingId, StoredAnalysis)`, data layer, one transaction):** drawing
+   description; for each match the fields (Decision 2) and the figure description; the record with before/after
+   values. For **new photos** the review applies instead: `ReviewSession` takes the analysis, matches its auto-found
+   figures to the findings before the family sees them (name, role, "makes sounds", orientation not guessed), and
+   `saveFigures` is followed by `applyAnalysis` for the descriptions and the record.
+6. **Flow at the scan end step** (in `ScanSession`): a button "Let the AI analyze and name the figures" with
+   `AiSendNotice` for N pictures (additive `AiSendNotice.forRequests(List<AiRequest>)` in `ai_access`, which counts
+   pictures and sums the estimates; drawings builds the requests through the analyzer's request builder — or, if that
+   leaks `AiRequest` into domain code, the notice takes the count and an `estimate` callback; executor decides and
+   records); `ensureAiConsent` first; then one request per photo in order, each row showing waiting / running / done /
+   failed with "try again"; "Stop" ends after the current request; leaving the screen stops too. Then "Review figures"
+   opens the review with the analyses. "Skip" keeps today's path.
+7. **From an image's menu:** "Let the AI analyze" (`drawingAnalyze`); an analysed image shows a small mark on its
+   thumbnail (and in the figure sheet: "named by the AI"); analysing again shows "Analysed on {date}. Analyse again?
+   This costs about …" first. After the apply: a short summary ("5 figures named, 2 more found" — the latter only
+   counted until plan 4).
+8. **Failures:** mapped to friendly per-photo messages (not connected → opens the AI settings behind the gate; no
+   credit; offline; rate limited; model unsupported → suggests another model in the settings; invalid output → try
+   again). Nothing is retried automatically. Nothing about requests is logged (guard test).
+
+## Tasks
+### T1 — Schema 9, codec v2, port additions
+`drawings_database.dart` (+ steps, generated code), `metadata_codec.dart`, `metadata.dart`, new
+`domain/stored_analysis.dart`, `data/analysis_codec.dart`, `drawing_library.dart` (`saveAnalysis`, `analysis`,
+`applyAnalysis`, `setDescription`, `updateFigure(byFamily:)`), `drift_drawing_library.dart`. Tests: migration 8 → 9
+(names marked, empty table), codec v1 → v2 for both sections, unreadable newer versions read as absent, the apply
+rules (every protection case), the record's before/after values, re-analysis replacing the record.
+### T2 — Matching
+`domain/finding_match.dart` with tests (IoU, centre fallback, one-to-one, empty lists).
+### T3 — Review takes an analysis
+`review.dart`, `review_controller.dart`, `review_screen.dart`: presort matched to findings; tests for named and
+role-set review figures and for the apply after saving.
+### T4 — Scan end step and image menu
+`scan_session.dart`, `scan_screen.dart`, `images_tab.dart`, `drawing_thumbnail.dart` (mark), `figure_sheet.dart`
+("named by the AI" and the family-edited marking through `updateFigure`), `ai_access` notice addition (+ its test),
+strings in `app_en.arb` / `app_de.arb`. Widget tests at four sizes in both languages: progress rows, stop, retry,
+re-analysis question, failure messages.
+### T5 — Integration test
+`integration_test/ai_scan_test.dart` with the analyzer overridden by a fake (recorded answers for two demo drawings):
+scan two photos → analyse → review shows AI names and roles → save → library shows the mark and names; an existing
+image → analyse → names applied, a family-edited name kept; analyse again → question → cancel sends nothing.
+Screenshots `ai-scan-*-<locale>`.
+### T6 — Docs
+ADR-0017 amendment (record, matching, whose value wins, codec v2) and ADR-0014 note (description v2);
+`docs/architecture/architecture.md`: level-1 arrow `drawings → ai_access` relabelled "AI scan: describe, name, find
+figures" and the context view's OpenRouter exchange ("the straightened drawing; names, roles, descriptions, boxes");
+`docs/modules/drawings.md`, `docs/modules/ai_access.md` (first consumer), glossary ("analyse"), `TASKS.md` (tick the AI
+scan line and the description-metadata line with this plan's link), `docs/log.md`. Boundary check must still match
+the diagram.
+### T7 — Delivery
+Branch `feat/ai-scan`; batch pipeline; close-out onto `feat/ai-cut-assist`. Local iOS: the affected integration files
+(`ai_scan_test.dart`, `scan_test.dart`, `review_test.dart`) on the iPhone and iPad simulators (no native change).
+
+## Verification
+Local gates (`build_runner` for the drift change; its output committed), `flutter test`, boundaries (diagram labels),
+SPDX, docs validator; integration files above on Android emulator and the iOS simulators; CI `checks`, `platform`.
+Pending manual acceptance: the owner analyses a real drawing on a device with their key.
+
+## Authority
+Edits to the paths in T1–T6, adjacent tests, generated drift code, the additive `AiSendNotice` constructor in
+`ai_access`. No new dependency. Batch pipeline for VCS. Stop if the apply rules can't be kept without changing what
+`saveFigures` does for existing callers, or if a change to `ai_access` beyond the notice is needed.
+
+## Review
+Revision 1 — self-reviewed by the planning session, after the architecture check of the batch (2026-12-15).
+Revision 2 (2026-12-15) — the figure description v2 gets the `parts` field (empty here; filled by plan 7).
+Approved by the owner on 2026-12-15 (the batch of seven, with the evaluation run of up to 2 USD on the owner's key).
+
+## Execution notes (nonbinding)

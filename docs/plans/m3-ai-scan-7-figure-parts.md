@@ -1,0 +1,138 @@
+---
+type: Plan
+title: "M3 · AI scan · 7/7 · Find a figure's parts"
+description: "An action on one figure (figure sheet, AI results pager) or on several figures of an image (chosen with the existing figure chooser) asks the AI for the figure's parts: label, short description, rough box, attach point, what it is attached to and the kind of connection. The parts are stored in the figure's description, shown on the figure with an undo, and are the groundwork for animating parts and re-attaching cut-out parts in M6. Runs only if the owner says go after plan 2's evaluation."
+tags: [plan, drawings, ai, parts, ui, m3]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T19:00:00Z }
+contract_version: 3
+plan_id: figure-parts
+milestone: M3
+batch: "AI scan"
+revision: 1
+mode: detailed
+baseline: 0ee9a6c
+---
+# M3 · AI scan · 7/7 · Find a figure's parts
+
+Ticket: none. TASKS.md, M3: "The AI scan's JSON schema and the metadata store leave room for parts per figure …", as
+the owner decided on 2026-12-15: parts are not part of the scan but "a direct action to be executed on one or more
+selected figures. That way the main scan stays focused and only where needed we do an additional scan." Batch plan 7
+of 7 (last); builds on plan 2 (`DrawingAnalyzer.findParts`, the parts request and its evaluation, ADR-0017), plan 3
+(description v2 with the empty `parts` field, the run rows, consent and send notice) and plan 5 (shared field rows,
+undo rule, pager). Mode **detailed**: a new persisted table, a new request to an external service from the app, and
+new UI.
+
+**Precondition:** the owner said go for this plan at plan 2's T5 (recorded in plan 2's execution notes and its PR). If
+the owner said no, this plan is not executed: its execution notes carry "Dropped by the owner at plan 2 T5 … Not to be
+resumed." and plan 6 closed the batch.
+
+## Owner decisions this plan rests on (2026-12-15)
+- **Purpose:** the main use is animation, and parts also serve composition. (a) A part is marked inside its figure
+  (name, description, outline or box) and animated there. (b) A part is cut out as a figure of its own and attached
+  again through a relationship that marks the attachment point on both figures and says what kind of attachment it is,
+  so characters can be recomposed with new parts and the joint adjusted. This plan records the AI's groundwork for
+  both; cutting parts out, outlines, relationships between figures, joints and weights are the M6 parts spike.
+- Parts are a separate request per figure, run only on the figures the family picks.
+
+## Outcome and scope
+- **Outcome:** "Find parts (AI)" / "Teile finden (KI)" works on one figure from the figure sheet and the AI results
+  pager, and on several figures of an image from the image menu. The parts are saved with the figure and shown on it,
+  with an undo back to what was there before.
+- **Acceptance:** unit tests (record, apply, undo, re-run), widget tests (four sizes, de and en), the integration test
+  with a fake analyzer; CI green; the owner's check on a device with their key (pending manual acceptance).
+- **Non-goals:** no animation and no use of parts in the theater; no cutting out of parts, no outlines, no
+  relationships between figures (M6 parts spike); no editing of a part's box or attach point by hand (only removing a
+  part); parts are never asked for automatically, also not after a scan.
+
+## Repository and architecture
+- After plans 2–5: `DrawingAnalyzer.findParts(PartsInput)` / `estimateParts`, `FigureParts`, `PartFinding`,
+  `PartLink`, `partsFormatVersion` (`drawings/domain/drawing_analysis.dart`, `drawings/data/ai/`); figure description
+  v2 with `parts` (empty) in `metadata_codec.dart`; the scan record table `drawing_analyses` (schema 9); the run rows
+  with waiting / running / done / failed and "try again", "Stop", `ensureAiConsent`, `AiSendNotice.forRequests` (plan
+  3); `FigureFields` with the undo rule `canUndo` / `beforeValue` (plan 5, `drawings/domain/stored_analysis.dart`).
+- `DrawingFigureChooser` (`drawings/presentation/drawing_figure_chooser.dart`, exported): a drawing with its figures'
+  outlines, numbered and tappable, the marked ones hatched; used today by "stage set from an image". CLAUDE.md "Reuse
+  screens and flows": the parts selection uses it, not a new selection UI.
+- Everything stays inside `drawings`; no new module dependency (`drawings → ai_access` exists).
+
+```mermaid
+flowchart LR
+  S["figure sheet / AI results pager (changed): Find parts"] --> R
+  M["image menu: Find parts of figures (new)"] --> C["DrawingFigureChooser (unchanged)"] --> R
+  R["parts run: consent, send notice, one request per figure (new)"] --> A["DrawingAnalyzer.findParts (plan 2)"]
+  R --> L["DrawingLibrary.applyParts (new)"]
+  L --> D[("figure description v2 parts + figure_part_analyses (new, schema 10)")]
+  S --> O["parts row + overlay on the sprite (new)"]
+  O --> D
+```
+
+## Decisions
+1. **Record (drift schema 9 → 10, new table `figure_part_analyses`):** `figure_id` (PK → figures, cascade),
+   `analysed_at`, `model`, `format_version` (`partsFormatVersion`), `language`, `result_json` (the parts the AI
+   returned), `before_json` (the figure's parts before this run). Additive migration; nothing existing changes.
+2. **Where parts live:** in the figure description v2 `parts` (plan 3), each with `label`, `summary`, `box` and
+   `attach` in 0..1 of the figure's sprite, `attachedTo` (index or null = body), `link`. No format version change.
+3. **Applying (`DrawingLibrary.applyParts(figureId, FigureParts)`, one transaction):** writes the record (before =
+   current parts) and replaces the description's `parts`. A run is always explicitly asked for, so it replaces the
+   parts after the confirmation (Decision 5), also parts the family edited; undo brings them back.
+4. **Undo and edits:** the parts row follows plan 5's undo rule with the parts list as one field: undo shows while the
+   current parts equal the record's result and differ from `before`, and writes `before` with `byFamily: true`.
+   Removing a part (✕ on its chip) is a family edit of the field.
+5. **Entry points:**
+   - Figure sheet and the pager's figure page: the parts row of `FigureFields` has "Find parts (AI)" when the figure
+     has none, and "Find again" in its menu when it has some.
+   - Image menu: "Find parts of figures" (`drawingFindParts`) opens a screen with `DrawingFigureChooser`; actors are
+     marked at the start, a tap toggles; the button reads "Find parts of N figures". Figures that already have parts
+     show a small mark in the list below the chooser.
+   - Before sending: `ensureAiConsent`, then `AiSendNotice.forRequests` for the N requests. If any chosen figure
+     already has parts: "3 of 5 figures already have parts. Find them again? This replaces them." Then the run rows
+     of plan 3, one row per figure, "Stop" ends after the current request; nothing is retried automatically. If plan
+     3's run rows are tied to the scan session, extract them into a shared widget (executor decides, records).
+6. **Request input:** the library builds `PartsInput` from the stored sprite (laid on white, scaled as plan 2
+   defines) with the figure's name and `what`. Only the figure goes out: a cut of the paper area, within the privacy
+   rule (consent and `data_collection: deny` through the gateway).
+7. **Display:** the parts row shows the labels as chips; while it is open, the sprite above shows each part's box,
+   attach point and a line to its parent part (`presentation/parts_overlay.dart`, a `CustomPainter`); tapping a chip
+   highlights that part. A short summary like "left wing · joint at the shoulder" as the chip's tooltip.
+8. **Failures:** as plan 3 (friendly per-figure messages; not connected opens the AI settings behind the gate).
+   Nothing about requests is logged (the existing guard test covers the new code).
+
+## Tasks
+### T1 — Schema 10, record, apply, undo
+`drawings/data` (drift table, migration 9 → 10, `applyParts`, record read), the port additions in
+`drawings/domain`, `build_runner` output; unit tests: migration (empty table), apply (record, replace), undo, re-run
+keeps the latest record, removing a part.
+### T2 — Parts row and overlay
+`figure_fields.dart` (parts row), `parts_overlay.dart`, `figure_sheet.dart`, `ai_results_pager.dart`; strings in
+`app_en.arb` / `app_de.arb`; widget tests at four sizes in both languages (row empty and filled, overlay, undo).
+### T3 — Run from the image menu
+`images_tab.dart` (`drawingFindParts`), a screen `find_parts_screen.dart` with `DrawingFigureChooser`, the run rows,
+confirmation; widget tests at four sizes; integration test `integration_test/figure_parts_test.dart` with a fake
+analyzer: image menu → choose two figures → find parts → figure sheet shows the parts → undo → empty again.
+Screenshots `figure-parts-<locale>`.
+### T4 — Docs
+ADR-0017 amendment (the parts action, record, undo), `docs/modules/drawings.md` (schema 10, the parts flow),
+glossary ("part"), `TASKS.md` (tick the parts line with this plan's link; the M6 parts spike line notes the parts the
+AI found as its input), `docs/log.md`, `CLAUDE.md` "Batches" (no batch current; the AI scan batch done with its PRs;
+next: M4 planning — the offline batch comes after M4's story flow).
+### T5 — Delivery
+Branch `feat/figure-parts`; batch pipeline; as the last plan of the batch, the close-out on `docs/close-ai-scan`,
+pushed, opened as a docs-only PR and merged once green (CLAUDE.md). Local iOS: the affected integration files on the
+iPhone and iPad simulators.
+
+## Verification
+Local gates (`build_runner` for the drift change; its output committed), `flutter test`, boundaries, SPDX, docs
+validator; integration files on Android and the iOS simulators; CI `checks`, `platform`. Each UI change at phone and
+tablet sizes in portrait and landscape. Pending manual acceptance: the owner finds parts of a few figures on a device
+with their key.
+
+## Authority
+Edits to the paths in T1–T4, adjacent tests and generated files; the schema bump with its migration. Batch pipeline
+for VCS. Stop if a needed change touches `ai_access`'s public interface beyond what plans 2 and 3 added (ask first).
+
+## Review
+Revision 1 — self-reviewed by the planning session (2026-12-15), after the owner's parts decision; the architecture
+check of the batch covers it (inside `drawings`, existing dependency, data owned by `drawings`).
+Approved by the owner on 2026-12-15 (the batch of seven, with the evaluation run of up to 2 USD on the owner's key).
+
+## Execution notes (nonbinding)

@@ -1,0 +1,102 @@
+---
+type: Plan
+title: "M3 · AI scan · 5/7 · Check the AI's results: a pager with per-field edit and undo"
+description: "After an analysis the family swipes through the drawing and each figure; every field the AI filled can be edited in place and has a small undo back to its value before the AI. Built from the library's existing field widgets, which the figure sheet then shares, so the same fields look and behave the same everywhere. Edits and undos count as the family's and are never overwritten by a later analysis."
+tags: [plan, drawings, ai, review, ui, undo, m3]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T18:00:00Z }
+contract_version: 3
+plan_id: ai-results-review
+milestone: M3
+batch: "AI scan"
+revision: 1
+mode: detailed
+baseline: 0ee9a6c
+---
+# M3 · AI scan · 5/7 · Check the AI's results: a pager with per-field edit and undo
+
+Ticket: none. Owner decision 2026-12-15: "Apply directly. Review step afterwards where you can swipe through all elements
+and then per field can edit and have a small 'undo' button to revert to pre-AI state. This should be done in a simple
+economical easy to use way." Batch plan 5 of 7; builds on plan 3 (scan record with before/after values, family-edited
+fields, description v2, `setDescription`) and plan 4 (figures found by the AI). Mode **detailed**: a new user-facing
+flow over persisted values with undo semantics, reused in the figure sheet.
+
+## Outcome and scope
+- **Outcome:** right after an analysis (both entry points of plan 3) the family lands in "Check the AI's results": page
+  1 the drawing, then one page per figure; each AI-filled field shows its value, a tap edits it, a small undo restores
+  the value it had before the AI. The image menu offers the same pager later ("AI results") for analysed drawings. The
+  library's figure sheet shows the same fields with the same widgets (name, role, sounds, orientation, size, what,
+  description, tags by category, colours) and the same undo while a scan record exists.
+- **Acceptance:** widget tests (four sizes, both languages, light text scale 1.0 and 1.3), unit tests for the undo
+  rules, an integration test through the flow; CI green.
+- **Non-goals:** no re-analysis of a single field or figure; no editing of masks here (the review does that); no stage
+  set fields (plan 6).
+
+## Repository and architecture
+- Existing widgets: `figure_sheet.dart` (sprite, name, default role with "makes sounds", the family's tags, measured
+  colours), `figure_panel.dart` (review: name and view tiles), `role_tiles.dart`, `tag_editor.dart` (the family's tags:
+  chips with ✕, add field, suggestions), `figure_thumb.dart` / `figure_sprite.dart`. Library port after plan 3:
+  `analysis(drawingId) → StoredAnalysis?` (before/after per field), `updateFigure(…, byFamily)`, `setDescription(…,
+  byFamily)`, figure and drawing metadata v2.
+- CLAUDE.md "Reuse screens and flows": the fields are built once and used by the pager and the figure sheet.
+
+```mermaid
+flowchart LR
+  A["after analysis (plan 3) / image menu 'AI results' (new)"] --> P["AiResultsPager (new): drawing page, figure pages"]
+  P --> FF["FigureFields / DrawingFields (new, shared)"]
+  S["figure sheet (changed: uses FigureFields)"] --> FF
+  FF --> U["undo to 'before' (StoredAnalysis)"]
+  FF --> L["DrawingLibrary: updateFigure / setDescription, byFamily (plan 3)"]
+```
+
+## Decisions
+1. **Shared field widgets** (`presentation/figure_fields.dart`, `drawing_fields.dart`): one compact row per field —
+   label, value, a tap target that edits in place (text field, role tiles, orientation tiles from `figure_panel.dart`,
+   size class as five big chips, category tags as chips with the category's localized label), and the undo button.
+   Order for a figure: name, default role + makes sounds, orientation, size class, what, description, tags by category,
+   colours (read-only: measured). Drawing: title, description, tags by category, stage set title, setting. The
+   family's own tags (`tag_editor.dart`) stay a separate block below and are never touched by the AI.
+2. **Undo rule:** the undo button shows on a field whose current value equals the AI's value from the record and
+   differs from the "before" value; tapping it writes the "before" value with `byFamily: true` (the family chose it, so
+   a later analysis keeps it). A field the family edited shows no undo (its edit is the decision); the AI value is not
+   offered back (re-analysis exists). Fields with no record show no undo.
+3. **Pager:** `presentation/ai_results_pager.dart`, a `PageView` with big previous/next buttons and a page dot row,
+   "Done" on every page; page 1 shows the drawing's thumbnail, figure pages the sprite large; landscape and tablets
+   show the image left and the fields right. Figure pages follow the drawing's own order (left to right by box); a
+   figure found by the AI (plan 4) is marked "found by the AI" on its page. Writes happen at once
+   (like the figure sheet today); no save button.
+4. **Entry points:** after an existing drawing's analysis (plan 3's summary gets "Check the results"), after the review
+   of new photos ("Check the AI's results" on the review's done step for analysed drawings), and the image menu entry
+   `drawingAiResults` for analysed drawings.
+
+## Tasks
+### T1 — Shared fields and undo rule
+`figure_fields.dart`, `drawing_fields.dart`, a small pure helper for the undo rule (`domain/` or the widget's view
+model; the rule itself in `drawings/domain/stored_analysis.dart` as `canUndo(field)` / `beforeValue(field)`); unit
+tests for the rule (AI value kept, family edit, undo then re-analysis keeps it).
+### T2 — Figure sheet on the shared fields
+`figure_sheet.dart` uses `FigureFields`; existing figure sheet tests keep passing with updated finders where keys move
+(keys keep their names where possible).
+### T3 — Pager and entry points
+`ai_results_pager.dart`, `images_tab.dart`, the plan-3 summary and review done step, strings (de, en); widget tests at
+four sizes; integration test `integration_test/ai_scan_test.dart` extended: analyse → pager → edit a name, undo a role,
+swipe through → library shows the result. Screenshots `ai-results-<locale>`.
+### T4 — Docs
+ADR-0017 amendment (review and undo), `docs/modules/drawings.md`, glossary ("AI results"), `TASKS.md` (new line ticked:
+"Check the AI's results: pager with per-field edit and undo (owner, 2026-12-15)"), `docs/log.md`.
+### T5 — Delivery
+Branch `feat/ai-results-review`; batch pipeline; close-out onto `feat/stage-set-drafts`. Local iOS: the affected
+integration files on the iPhone and iPad simulators.
+
+## Verification
+Local gates, `flutter test`, integration files on Android and the iOS simulators, CI `checks`, `platform`. Each UI
+change checked at phone and tablet sizes in portrait and landscape (widget tests and screenshots).
+
+## Authority
+Edits to the paths in T1–T4 and adjacent tests. No dependency, schema or codec change (plan 3 made them); if one turns
+out necessary, it is a version bump with migration as CLAUDE.md requires, recorded. Batch pipeline for VCS.
+
+## Review
+Revision 1 — self-reviewed by the planning session, after the architecture check of the batch (2026-12-15).
+Approved by the owner on 2026-12-15 (the batch of seven, with the evaluation run of up to 2 USD on the owner's key).
+
+## Execution notes (nonbinding)
