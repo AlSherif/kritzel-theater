@@ -4,13 +4,18 @@ import 'ai_model.dart';
 import 'ai_request.dart';
 import 'ai_result.dart';
 
-/// The public gateway every AI task goes through (ADR-0016 item 1). Throws an [AiFailure].
+/// The public gateway every AI task goes through (ADR-0016 item 1). Throws an [AiFailure] for
+/// everything the family can run into; a request beyond the limits (`request_limits.dart`: too
+/// many or too large images, too much text) is a consumer bug and throws an [ArgumentError]
+/// before anything is sent.
 abstract interface class AiGateway {
-  /// Sends [request] with the model of its slot and returns the parsed answer.
+  /// Sends [request] with the model of its slot and returns the parsed answer. Throws an
+  /// [AiFailure], or an [ArgumentError] for a request beyond the limits.
   Future<AiResult> complete(AiRequest request);
 
   /// What [request] would cost with the model of its slot; null when the prices are unknown
-  /// (offline, not connected, no consent yet).
+  /// (offline, not connected, no consent yet). Throws an [ArgumentError] for a request beyond
+  /// the limits, like [complete].
   Future<CostEstimate?> estimate(AiRequest request);
 }
 

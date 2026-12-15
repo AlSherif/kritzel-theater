@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
@@ -204,6 +206,44 @@ void main() {
     }
   }
 
+  testWidgets(
+      'the send notice estimates once for a request rebuilt with the same '
+      'content, and again when it changes', (tester) async {
+    final gateway = _CountingGateway();
+    late StateSetter rebuild;
+    var images = 1;
+    await pump(
+        tester,
+        (_) => StatefulBuilder(builder: (context, setState) {
+              rebuild = setState;
+              // A new request on every build, as a consumer would make it.
+              return AiSendNotice(visionRequest(parts: [
+                for (var i = 0; i < images; i++)
+                  AiImage(Uint8List(8), 'image/jpeg'),
+              ]));
+            }),
+        overrides: [aiGatewayProvider.overrideWithValue(gateway)]);
+    expect(gateway.estimates, 1);
+    final first = tester
+        .widget<Text>(find.byKey(const ValueKey('aiSendNoticeText')))
+        .data;
+    expect(first, contains('USD0.01'));
+    for (var i = 0; i < 3; i++) {
+      rebuild(() {});
+      await tester.pump();
+      // The cost stays while nothing changed.
+      expect(
+          tester
+              .widget<Text>(find.byKey(const ValueKey('aiSendNoticeText')))
+              .data,
+          first);
+    }
+    expect(gateway.estimates, 1);
+    rebuild(() => images = 2);
+    await tester.pumpAndSettle();
+    expect(gateway.estimates, 2);
+  });
+
   testWidgets('"Not now" stores nothing', (tester) async {
     await pump(
         tester, (context) => opener(context, () => askForAiConsent(context)));
@@ -300,6 +340,20 @@ void main() {
       expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
     });
   });
+}
+
+/// A gateway that counts its estimates.
+class _CountingGateway implements AiGateway {
+  var estimates = 0;
+
+  @override
+  Future<AiResult> complete(AiRequest request) => throw UnimplementedError();
+
+  @override
+  Future<CostEstimate?> estimate(AiRequest request) async {
+    estimates++;
+    return const CostEstimate(minUsd: 0.01, maxUsd: 0.02);
+  }
 }
 
 /// A connection in a fixed state.

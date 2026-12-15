@@ -181,6 +181,8 @@ void main() {
         await store.give();
         await expectLater(
             gatewayWith(store).complete(request), throwsArgumentError);
+        await expectLater(
+            gatewayWith(store).estimate(request), throwsArgumentError);
         expect(sent, isEmpty);
       });
     }

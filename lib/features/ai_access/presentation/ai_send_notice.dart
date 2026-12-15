@@ -21,10 +21,45 @@ class AiSendNotice extends ConsumerStatefulWidget {
   ConsumerState<AiSendNotice> createState() => _AiSendNoticeState();
 }
 
+/// What the estimate depends on: equal for requests a consumer rebuilds with the same content,
+/// so a rebuild doesn't fetch the prices again.
+typedef _RequestShape = (
+  AiModelSlot,
+  int instructions,
+  int texts,
+  int images,
+  int imageBytes,
+  int maxOutputTokens
+);
+
+_RequestShape _shapeOf(AiRequest request) {
+  var texts = 0, images = 0, imageBytes = 0;
+  for (final part in request.parts) {
+    switch (part) {
+      case AiText(:final text):
+        texts += text.length;
+      case AiImage(:final bytes):
+        images++;
+        imageBytes += bytes.length;
+    }
+  }
+  return (
+    request.slot,
+    request.instructions.length,
+    texts,
+    images,
+    imageBytes,
+    request.maxOutputTokens
+  );
+}
+
 class _AiSendNoticeState extends ConsumerState<AiSendNotice> {
   Future<CostEstimate?>? _estimate;
-  AiRequest? _estimated;
+  _RequestShape? _estimated;
   Object? _consent;
+
+  /// The last cost text, kept while a new estimate loads (no flicker).
+  String? _lastCost;
 
   @override
   Widget build(BuildContext context) {
@@ -32,10 +67,9 @@ class _AiSendNoticeState extends ConsumerState<AiSendNotice> {
     final language = Localizations.localeOf(context).toLanguageTag();
     // A new estimate when the request or the consent changes (none is fetched without it).
     final consent = ref.watch(aiConsentProvider).value;
-    if (_estimate == null ||
-        !identical(_estimated, widget.request) ||
-        _consent != consent) {
-      _estimated = widget.request;
+    final shape = _shapeOf(widget.request);
+    if (_estimate == null || _estimated != shape || _consent != consent) {
+      _estimated = shape;
       _consent = consent;
       _estimate = ref.read(aiGatewayProvider).estimate(widget.request);
     }
@@ -49,8 +83,8 @@ class _AiSendNoticeState extends ConsumerState<AiSendNotice> {
         final done = snapshot.connectionState == ConnectionState.done;
         final estimate = snapshot.data;
         final cost = !done
-            ? null
-            : estimate == null
+            ? _lastCost
+            : _lastCost = estimate == null
                 ? l10n.aiSendNoticeCostUnknown
                 : l10n.aiSendNoticeCost(formatUsd(estimate.minUsd, language),
                     formatUsd(estimate.maxUsd, language));

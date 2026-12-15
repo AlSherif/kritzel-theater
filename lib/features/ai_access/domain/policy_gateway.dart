@@ -31,8 +31,9 @@ final class PolicyGateway implements AiGateway {
   final ModelChoice _models;
   final AiProvider _provider;
 
-  /// Throws an [AiFailure]; a [StateError] only when the bundled defaults lack the slot (a
-  /// build error, caught by `model_settings_test`).
+  /// Throws an [AiFailure]; an [ArgumentError] for a request beyond the limits (a consumer bug);
+  /// a [StateError] only when the bundled defaults lack the slot (a build error, caught by
+  /// `model_settings_test`).
   @override
   Future<AiResult> complete(AiRequest request) async {
     if (!await _consent.hasCurrentConsent()) throw const AiNoConsent();
@@ -62,6 +63,8 @@ final class PolicyGateway implements AiGateway {
   Future<CostEstimate?> estimate(AiRequest request) async {
     // The model list is public, but no consumer path contacts the provider before consent
     // (the parent's settings may: the key check and the model list, without kids' data).
+    // A request beyond the limits fails here too, so no cost is shown for it.
+    checkRequestLimits(request);
     if (!await _consent.hasCurrentConsent()) return null;
     if (await _keys.read() == null) return null;
     try {

@@ -197,11 +197,16 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
-      final notice = tester
+      String notice() => tester
           .widget<Text>(find.byKey(const ValueKey('aiSendNoticeText')))
           .data!;
-      expect(notice, startsWith(l10n.aiSendNoticePictures(1)));
-      expect(notice, isNot(contains(l10n.aiSendNoticeCostUnknown)));
+      // The estimate fetches the model list (a real async call): wait for the cost.
+      for (var i = 0; i < 100 && !notice().contains('USD'); i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(notice(), startsWith(l10n.aiSendNoticePictures(1)));
+      expect(notice(), contains('USD'));
+      expect(notice(), isNot(contains(l10n.aiSendNoticeCostUnknown)));
       await binding.takeScreenshot('ai-send-notice-$language');
       // Only the public model list for the estimate; nothing was sent.
       expect(requests.toSet(), {'GET /api/v1/models'});
