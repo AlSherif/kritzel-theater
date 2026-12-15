@@ -207,6 +207,8 @@ void main() {
       expect(notice(), startsWith(l10n.aiSendNoticePictures(1)));
       expect(notice(), contains('USD'));
       expect(notice(), isNot(contains(l10n.aiSendNoticeCostUnknown)));
+      // Let the frame with the cost reach the screen before the screenshot.
+      await tester.pumpAndSettle();
       await binding.takeScreenshot('ai-send-notice-$language');
       // Only the public model list for the estimate; nothing was sent.
       expect(requests.toSet(), {'GET /api/v1/models'});
