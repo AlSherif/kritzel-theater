@@ -42,6 +42,19 @@ void main() {
     };
   });
 
+  /// Pumps until [finder] shows; fails with a clear message after [limit] of real time. The
+  /// consent is written through a platform channel that `pumpAndSettle` doesn't wait for.
+  Future<void> waitFor(WidgetTester tester, Finder finder, String what,
+      {Duration limit = const Duration(seconds: 20)}) async {
+    final clock = Stopwatch()..start();
+    while (finder.evaluate().isEmpty && clock.elapsed < limit) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+    }
+    if (finder.evaluate().isEmpty) fail('$what did not show within $limit');
+    await tester.pumpAndSettle();
+  }
+
   for (final locale in const [Locale('en'), Locale('de')]) {
     testWidgets(
         'pastes a key, chooses a model and disconnects in '
@@ -95,7 +108,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('aiPasteKeyConfirm')));
       await tester.pumpAndSettle();
       // Right after connecting: the consent, in short points.
-      expect(find.byKey(const ValueKey('aiConsentDialog')), findsOneWidget);
+      await waitFor(tester, find.byKey(const ValueKey('aiConsentDialog')),
+          'the consent dialog after connecting');
       expect(find.text(l10n.aiConsentTitle), findsOneWidget);
       await binding.takeScreenshot('ai-consent-$language');
       final agree = find.byKey(const ValueKey('aiConsentAgree'));
@@ -103,8 +117,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(agree);
       await tester.pumpAndSettle();
-      expect(await consent.hasCurrentConsent(), isTrue);
       final given = find.byKey(const ValueKey('aiConsent-given'));
+      await waitFor(tester, given, 'the consent card "given" after agreeing');
+      expect(await consent.hasCurrentConsent(), isTrue);
       await tester.ensureVisible(given);
       await tester.pumpAndSettle();
       expect(given, findsOneWidget);
@@ -139,7 +154,8 @@ void main() {
       await tester.ensureVisible(withdraw);
       await tester.pumpAndSettle();
       await tester.tap(withdraw);
-      await tester.pumpAndSettle();
+      await waitFor(tester, find.byKey(const ValueKey('aiConsent-none')),
+          'the consent card "not given" after withdrawing');
       expect(find.text(l10n.aiConsentNotGiven), findsOneWidget);
       expect(await consent.hasCurrentConsent(), isFalse);
       expect(await keys.read(), 'sk-or-v1-integration');
