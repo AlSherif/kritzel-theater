@@ -1,0 +1,192 @@
+{
+  "model": "anthropic/claude-haiku-5.5@low",
+  "photo": "cat-by-tree-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 6747,
+      "costUsd": 0.0008311,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1551,
+      "outputTokens": 1352,
+      "reasoningTokens": 842,
+      "failure": null,
+      "error": null,
+      "provider": "Azure",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "rechtes Vorderbein",
+            "summary": "Ein Bein mit Pfote, unten rechts am Körper, leicht nach außen gebogen.",
+            "box": [
+              0.6,
+              0.55,
+              0.87,
+              0.93
+            ],
+            "attach": [
+              0.7,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "Ein gestreifter Schwanz, der seitlich vom Körper nach oben geschwungen ist.",
+            "box": [
+              0.82,
+              0.46,
+              0.97,
+              0.72
+            ],
+            "attach": [
+              0.84,
+              0.68
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Vorderbein",
+            "summary": "Ein gestreiftes Bein, das unten links vom Körper nach unten geht.",
+            "box": [
+              0.33,
+              0.6,
+              0.47,
+              0.97
+            ],
+            "attach": [
+              0.4,
+              0.62
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Ein spitzes Ohr oben links mit gestreifter Farbe.",
+            "box": [
+              0.12,
+              0.02,
+              0.31,
+              0.26
+            ],
+            "attach": [
+              0.22,
+              0.22
+            ],
+            "attachedTo": -1,
+            "link": "fixed"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Ein spitzes Ohr oben rechts mit dunklem Innenteil.",
+            "box": [
+              0.54,
+              0.02,
+              0.79,
+              0.24
+            ],
+            "attach": [
+              0.66,
+              0.2
+            ],
+            "attachedTo": -1,
+            "link": "fixed"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0008311,
+        "language": "de",
+        "parts": [
+          {
+            "label": "rechtes Vorderbein",
+            "summary": "Ein Bein mit Pfote, unten rechts am Körper, leicht nach außen gebogen.",
+            "box": [
+              0.6,
+              0.55,
+              0.87,
+              0.93
+            ],
+            "attach": [
+              0.7,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "Ein gestreifter Schwanz, der seitlich vom Körper nach oben geschwungen ist.",
+            "box": [
+              0.82,
+              0.46,
+              0.97,
+              0.72
+            ],
+            "attach": [
+              0.84,
+              0.68
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Vorderbein",
+            "summary": "Ein gestreiftes Bein, das unten links vom Körper nach unten geht.",
+            "box": [
+              0.33,
+              0.6,
+              0.47,
+              0.97
+            ],
+            "attach": [
+              0.4,
+              0.62
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Ein spitzes Ohr oben links mit gestreifter Farbe.",
+            "box": [
+              0.12,
+              0.02,
+              0.31,
+              0.26
+            ],
+            "attach": [
+              0.22,
+              0.22
+            ],
+            "attachedTo": null,
+            "link": "fixed"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Ein spitzes Ohr oben rechts mit dunklem Innenteil.",
+            "box": [
+              0.54,
+              0.02,
+              0.79,
+              0.24
+            ],
+            "attach": [
+              0.66,
+              0.2
+            ],
+            "attachedTo": null,
+            "link": "fixed"
+          }
+        ]
+      }
+    }
+  ]
+}

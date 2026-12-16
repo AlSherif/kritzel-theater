@@ -1,0 +1,575 @@
+{
+  "model": "qwen/qwen3-vl-235b-a22b-instruct",
+  "photo": "family-on-meadow-sideways",
+  "latencyMs": 37229,
+  "costUsd": 0.00357142,
+  "answeredBy": "qwen/qwen3-vl-235b-a22b-instruct",
+  "finishReason": "stop",
+  "inputTokens": 2308,
+  "outputTokens": 1695,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Parasail",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mädchen mit rotem Kleid",
+        "box": [
+          0.02,
+          0.18,
+          0.21,
+          0.63
+        ],
+        "name": "Lotte",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "brown",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit langen braunen Haaren und einem roten Kleid steht lächelnd da. Es hat einen runden Kopf und einfache Arme und Beine.",
+        "tags": {
+          "kind": [
+            "person",
+            "mädchen"
+          ],
+          "form": [
+            "rund",
+            "einfach"
+          ],
+          "mood": [
+            "freundlich",
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich",
+            "glücklich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Junge mit blauem Shirt",
+        "box": [
+          0.21,
+          0.15,
+          0.39,
+          0.57
+        ],
+        "name": "Max",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Junge mit einem blauen Shirt und grauen Hosen steht da. Er hat einen runden Kopf und kurze Haare. Sein Gesicht lächelt.",
+        "tags": {
+          "kind": [
+            "person",
+            "junge"
+          ],
+          "form": [
+            "rund",
+            "einfach"
+          ],
+          "mood": [
+            "fröhlich",
+            "ruhig"
+          ],
+          "character": [
+            "freundlich",
+            "lustig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Mädchen mit Pferdeschwanz",
+        "box": [
+          0.41,
+          0.13,
+          0.56,
+          0.55
+        ],
+        "name": "Pia",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "grey",
+          "white"
+        ],
+        "summary": "Ein Mädchen mit einem hohen Pferdeschwanz und einem grauen Kleid steht da. Es hat einen runden Kopf und einen freundlichen Gesichtsausdruck.",
+        "tags": {
+          "kind": [
+            "person",
+            "mädchen"
+          ],
+          "form": [
+            "rund",
+            "einfach"
+          ],
+          "mood": [
+            "freundlich",
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich",
+            "lebhaft"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Mädchen mit rosa Kleid",
+        "box": [
+          0.57,
+          0.21,
+          0.69,
+          0.53
+        ],
+        "name": "Lena",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Mädchen mit einem rosa Kleid und einem Pferdeschwanz steht da. Es hat einen runden Kopf und einen freundlichen Gesichtsausdruck.",
+        "tags": {
+          "kind": [
+            "person",
+            "mädchen"
+          ],
+          "form": [
+            "rund",
+            "einfach"
+          ],
+          "mood": [
+            "freundlich",
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich",
+            "süß"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Mädchen mit grünem Kleid",
+        "box": [
+          0.68,
+          0.27,
+          0.79,
+          0.53
+        ],
+        "name": "Greta",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "green",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Mädchen mit einem grünen Kleid und einem Pferdeschwanz steht da. Es hat einen runden Kopf und einen freundlichen Gesichtsausdruck.",
+        "tags": {
+          "kind": [
+            "person",
+            "mädchen"
+          ],
+          "form": [
+            "rund",
+            "einfach"
+          ],
+          "mood": [
+            "freundlich",
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich",
+            "lebhaft"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Sonne mit Strahlen",
+        "box": [
+          0.72,
+          0.0,
+          1.0,
+          0.44
+        ],
+        "name": "Sonnenschein",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange",
+          "black"
+        ],
+        "summary": "Eine große gelbe Sonne mit orangefarbenen Strahlen, die in alle Richtungen zeigen. Sie hat ein freundliches Gesicht mit Augen und einem Lächeln.",
+        "tags": {
+          "kind": [
+            "sonne",
+            "wetter"
+          ],
+          "form": [
+            "rund",
+            "strahlend"
+          ],
+          "mood": [
+            "fröhlich",
+            "warm"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Regenbogen in der Wolke",
+        "box": [
+          0.28,
+          0.02,
+          0.44,
+          0.24
+        ],
+        "name": "Bogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "yellow",
+          "blue"
+        ],
+        "summary": "Ein bunter Regenbogen in einer weißen Wolke. Der Regenbogen hat rote, gelbe und blaue Streifen und biegt sich über die Szene.",
+        "tags": {
+          "kind": [
+            "regenbogen",
+            "wetter"
+          ],
+          "form": [
+            "bogenförmig",
+            "farbenfroh"
+          ],
+          "mood": [
+            "fröhlich",
+            "magisch"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Freunde im Regenbogenland",
+      "summary": "Eine Gruppe von fünf Kindern steht nebeneinander auf einer grünen Wiese. Über ihnen leuchtet eine große Sonne und ein Regenbogen in einer Wolke. Der Hintergrund ist mit blauen Linien bemalt, die Regen oder Bäume darstellen könnten.",
+      "tags": {
+        "theme": [
+          "freundschaft",
+          "kinder",
+          "wetter"
+        ],
+        "setting": [
+          "wiese",
+          "himmel"
+        ],
+        "style": [
+          "kindlich",
+          "bunt"
+        ],
+        "mood": [
+          "fröhlich",
+          "friedlich"
+        ],
+        "technique": [
+          "buntstift"
+        ]
+      },
+      "stageSetTitle": "Die Regenbogenfreunde",
+      "setting": "auf einer grünen Wiese unter einem Regenbogen und einer strahlenden Sonne"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "qwen/qwen3-vl-235b-a22b-instruct",
+    "costUsd": 0.00357142,
+    "language": "de",
+    "drawing": {
+      "title": "Freunde im Regenbogenland",
+      "summary": "Eine Gruppe von fünf Kindern steht nebeneinander auf einer grünen Wiese. Über ihnen leuchtet eine große Sonne und ein Regenbogen in einer Wolke. Der Hintergrund ist mit blauen Linien bemalt, die Regen oder Bäume darstellen könnten.",
+      "tags": [
+        "style:kindlich",
+        "style:bunt",
+        "mood:fröhlich",
+        "mood:friedlich",
+        "theme:freundschaft",
+        "theme:kinder",
+        "theme:wetter",
+        "setting:wiese",
+        "setting:himmel",
+        "technique:buntstift"
+      ],
+      "stageSetTitle": "Die Regenbogenfreunde",
+      "setting": "auf einer grünen Wiese unter einem Regenbogen und einer strahlenden Sonne"
+    },
+    "figures": [
+      {
+        "box": [
+          0.02,
+          0.18,
+          0.21,
+          0.63
+        ],
+        "what": "Mädchen mit rotem Kleid",
+        "name": "Lotte",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "brown",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit langen braunen Haaren und einem roten Kleid steht lächelnd da. Es hat einen runden Kopf und einfache Arme und Beine.",
+        "tags": [
+          "kind:person",
+          "kind:mädchen",
+          "form:rund",
+          "form:einfach",
+          "mood:freundlich",
+          "mood:fröhlich",
+          "character:freundlich",
+          "character:glücklich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.21,
+          0.15,
+          0.39,
+          0.57
+        ],
+        "what": "Junge mit blauem Shirt",
+        "name": "Max",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Junge mit einem blauen Shirt und grauen Hosen steht da. Er hat einen runden Kopf und kurze Haare. Sein Gesicht lächelt.",
+        "tags": [
+          "kind:person",
+          "kind:junge",
+          "form:rund",
+          "form:einfach",
+          "mood:fröhlich",
+          "mood:ruhig",
+          "character:freundlich",
+          "character:lustig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.41,
+          0.13,
+          0.56,
+          0.55
+        ],
+        "what": "Mädchen mit Pferdeschwanz",
+        "name": "Pia",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "grey",
+          "white"
+        ],
+        "summary": "Ein Mädchen mit einem hohen Pferdeschwanz und einem grauen Kleid steht da. Es hat einen runden Kopf und einen freundlichen Gesichtsausdruck.",
+        "tags": [
+          "kind:person",
+          "kind:mädchen",
+          "form:rund",
+          "form:einfach",
+          "mood:freundlich",
+          "mood:fröhlich",
+          "character:freundlich",
+          "character:lebhaft",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.57,
+          0.21,
+          0.69,
+          0.53
+        ],
+        "what": "Mädchen mit rosa Kleid",
+        "name": "Lena",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Mädchen mit einem rosa Kleid und einem Pferdeschwanz steht da. Es hat einen runden Kopf und einen freundlichen Gesichtsausdruck.",
+        "tags": [
+          "kind:person",
+          "kind:mädchen",
+          "form:rund",
+          "form:einfach",
+          "mood:freundlich",
+          "mood:fröhlich",
+          "character:freundlich",
+          "character:süß",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.68,
+          0.27,
+          0.79,
+          0.53
+        ],
+        "what": "Mädchen mit grünem Kleid",
+        "name": "Greta",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "green",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Mädchen mit einem grünen Kleid und einem Pferdeschwanz steht da. Es hat einen runden Kopf und einen freundlichen Gesichtsausdruck.",
+        "tags": [
+          "kind:person",
+          "kind:mädchen",
+          "form:rund",
+          "form:einfach",
+          "mood:freundlich",
+          "mood:fröhlich",
+          "character:freundlich",
+          "character:lebhaft",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.72,
+          0.0,
+          1.0,
+          0.44
+        ],
+        "what": "Sonne mit Strahlen",
+        "name": "Sonnenschein",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange",
+          "black"
+        ],
+        "summary": "Eine große gelbe Sonne mit orangefarbenen Strahlen, die in alle Richtungen zeigen. Sie hat ein freundliches Gesicht mit Augen und einem Lächeln.",
+        "tags": [
+          "kind:sonne",
+          "kind:wetter",
+          "form:rund",
+          "form:strahlend",
+          "mood:fröhlich",
+          "mood:warm"
+        ]
+      },
+      {
+        "box": [
+          0.28,
+          0.02,
+          0.44,
+          0.24
+        ],
+        "what": "Regenbogen in der Wolke",
+        "name": "Bogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "yellow",
+          "blue"
+        ],
+        "summary": "Ein bunter Regenbogen in einer weißen Wolke. Der Regenbogen hat rote, gelbe und blaue Streifen und biegt sich über die Szene.",
+        "tags": [
+          "kind:regenbogen",
+          "kind:wetter",
+          "form:bogenförmig",
+          "form:farbenfroh",
+          "mood:fröhlich",
+          "mood:magisch"
+        ]
+      }
+    ]
+  }
+}

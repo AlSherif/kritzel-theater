@@ -1,0 +1,224 @@
+{
+  "model": "z-ai/glm-5.3-flash@low",
+  "photo": "painted-owl-on-branch",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 4358,
+      "costUsd": 0.000303736,
+      "answeredBy": "z-ai/glm-5.3-flash",
+      "finishReason": "stop",
+      "inputTokens": 1364,
+      "outputTokens": 845,
+      "reasoningTokens": 291,
+      "failure": null,
+      "error": null,
+      "provider": "Cohere",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Ein großer, braun gemalter Flügel links am Körper, mit wirbelnden Pinselstrichen.",
+            "box": [
+              0.0,
+              0.28,
+              0.36,
+              0.79
+            ],
+            "attach": [
+              0.35,
+              0.42
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Ein großer, braun gemalter Flügel rechts am Körper, etwas dunkler braun.",
+            "box": [
+              0.68,
+              0.26,
+              1.0,
+              0.86
+            ],
+            "attach": [
+              0.7,
+              0.42
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein dünnes, schwarzes Bein mit Krallenfüßchen unter der Eule.",
+            "box": [
+              0.35,
+              0.72,
+              0.48,
+              0.97
+            ],
+            "attach": [
+              0.42,
+              0.73
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein langes, schwarzes Strichbein, das bis zum Boden reicht, mit Fuß.",
+            "box": [
+              0.49,
+              0.62,
+              0.63,
+              1.0
+            ],
+            "attach": [
+              0.55,
+              0.68
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohrecke",
+            "summary": "Eine spitze, braune Ohrecke oben am Kopf.",
+            "box": [
+              0.3,
+              0.0,
+              0.46,
+              0.22
+            ],
+            "attach": [
+              0.42,
+              0.22
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohrecke",
+            "summary": "Eine spitze, braune Ohrecke oben rechts am Kopf.",
+            "box": [
+              0.6,
+              0.06,
+              0.76,
+              0.26
+            ],
+            "attach": [
+              0.62,
+              0.25
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "z-ai/glm-5.3-flash",
+        "costUsd": 0.000303736,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Ein großer, braun gemalter Flügel links am Körper, mit wirbelnden Pinselstrichen.",
+            "box": [
+              0.0,
+              0.28,
+              0.36,
+              0.79
+            ],
+            "attach": [
+              0.35,
+              0.42
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Ein großer, braun gemalter Flügel rechts am Körper, etwas dunkler braun.",
+            "box": [
+              0.68,
+              0.26,
+              1.0,
+              0.86
+            ],
+            "attach": [
+              0.7,
+              0.42
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein dünnes, schwarzes Bein mit Krallenfüßchen unter der Eule.",
+            "box": [
+              0.35,
+              0.72,
+              0.48,
+              0.97
+            ],
+            "attach": [
+              0.42,
+              0.73
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein langes, schwarzes Strichbein, das bis zum Boden reicht, mit Fuß.",
+            "box": [
+              0.49,
+              0.62,
+              0.63,
+              1.0
+            ],
+            "attach": [
+              0.55,
+              0.68
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohrecke",
+            "summary": "Eine spitze, braune Ohrecke oben am Kopf.",
+            "box": [
+              0.3,
+              0.0,
+              0.46,
+              0.22
+            ],
+            "attach": [
+              0.42,
+              0.22
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohrecke",
+            "summary": "Eine spitze, braune Ohrecke oben rechts am Kopf.",
+            "box": [
+              0.6,
+              0.06,
+              0.76,
+              0.26
+            ],
+            "attach": [
+              0.62,
+              0.25
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

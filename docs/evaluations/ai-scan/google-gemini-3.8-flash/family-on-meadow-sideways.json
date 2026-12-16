@@ -1,0 +1,553 @@
+{
+  "model": "google/gemini-3.8-flash",
+  "photo": "family-on-meadow-sideways",
+  "latencyMs": 13660,
+  "costUsd": 0.01013175,
+  "answeredBy": "google/gemini-3.8-flash",
+  "finishReason": "stop",
+  "inputTokens": 3329,
+  "outputTokens": 2036,
+  "reasoningTokens": 459,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Sonne mit Strahlen",
+        "box": [
+          0.707,
+          0.007,
+          1.0,
+          0.418
+        ],
+        "name": "Liebe Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "white"
+        ],
+        "summary": "Eine gelbe Sonne am Himmel mit großen, spitzen Strahlen.",
+        "tags": {
+          "kind": [
+            "himmelsobjekt",
+            "sonne"
+          ],
+          "form": [
+            "rund",
+            "sternförmig"
+          ],
+          "mood": [
+            "fröhlich",
+            "hell"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Frau im Kleid",
+        "box": [
+          0.026,
+          0.148,
+          0.197,
+          0.63
+        ],
+        "name": "Mama",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "black",
+          "white"
+        ],
+        "summary": "Eine Figur im gestreiften Kleid mit Zopf und freundlichem Lächeln.",
+        "tags": {
+          "kind": [
+            "person",
+            "frau"
+          ],
+          "form": [
+            "aufrecht"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "herzlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Mann im blauen T-Shirt",
+        "box": [
+          0.203,
+          0.13,
+          0.38,
+          0.548
+        ],
+        "name": "Papa",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Mann im blauen Hemd und blauer Hose, der lächelt.",
+        "tags": {
+          "kind": [
+            "person",
+            "mann"
+          ],
+          "form": [
+            "aufrecht"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Großes Mädchen",
+        "box": [
+          0.403,
+          0.13,
+          0.552,
+          0.515
+        ],
+        "name": "Große Schwester",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "grey",
+          "white"
+        ],
+        "summary": "Ein Mädchen mit Pferdeschwanz und dunkler Kleidung, das auf der Wiese steht.",
+        "tags": {
+          "kind": [
+            "person",
+            "kind",
+            "mädchen"
+          ],
+          "form": [
+            "aufrecht"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "aufgeweckt"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Mittleres Mädchen",
+        "box": [
+          0.558,
+          0.204,
+          0.672,
+          0.495
+        ],
+        "name": "Mittlere Schwester",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "pink",
+          "black"
+        ],
+        "summary": "Ein kleineres Mädchen im violetten Kleid mit Zopf.",
+        "tags": {
+          "kind": [
+            "person",
+            "kind",
+            "mädchen"
+          ],
+          "form": [
+            "aufrecht"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "lieb"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Kleines Mädchen",
+        "box": [
+          0.669,
+          0.261,
+          0.776,
+          0.509
+        ],
+        "name": "Kleine Schwester",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "black",
+          "white"
+        ],
+        "summary": "Das kleinste Mädchen mit einem Pferdeschwanz und einem rosa Kleidchen.",
+        "tags": {
+          "kind": [
+            "person",
+            "kind",
+            "mädchen"
+          ],
+          "form": [
+            "aufrecht",
+            "klein"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "neugierig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Regenbogen mit Wolke",
+        "box": [
+          0.279,
+          0.012,
+          0.472,
+          0.195
+        ],
+        "name": "Bunter Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "green",
+          "blue"
+        ],
+        "summary": "Ein kleiner bunter Bogen mit einer Wolke am Himmel.",
+        "tags": {
+          "kind": [
+            "wetter",
+            "himmelsobjekt"
+          ],
+          "form": [
+            "gebogen"
+          ],
+          "mood": [
+            "bunt",
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Familie unter der Sonne",
+      "summary": "Eine fünfköpfige Familie steht nebeneinander auf einem Hügel. Am Himmel scheinen eine große gelbe Sonne und ein kleiner Regenbogen.",
+      "tags": {
+        "theme": [
+          "familie",
+          "natur",
+          "ausflug"
+        ],
+        "setting": [
+          "wiese",
+          "draussen",
+          "hügel"
+        ],
+        "style": [
+          "bunt",
+          "naiv"
+        ],
+        "mood": [
+          "fröhlich",
+          "geborgen",
+          "sonnig"
+        ],
+        "technique": [
+          "buntstift"
+        ]
+      },
+      "stageSetTitle": "Familienausflug auf dem grünen Hügel",
+      "setting": "ein sonniger grüner Hügel unter Regenbogen und Sommersonne"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "google/gemini-3.8-flash",
+    "costUsd": 0.01013175,
+    "language": "de",
+    "drawing": {
+      "title": "Familie unter der Sonne",
+      "summary": "Eine fünfköpfige Familie steht nebeneinander auf einem Hügel. Am Himmel scheinen eine große gelbe Sonne und ein kleiner Regenbogen.",
+      "tags": [
+        "style:bunt",
+        "style:naiv",
+        "mood:fröhlich",
+        "mood:geborgen",
+        "mood:sonnig",
+        "theme:familie",
+        "theme:natur",
+        "theme:ausflug",
+        "setting:wiese",
+        "setting:draussen",
+        "setting:hügel",
+        "technique:buntstift"
+      ],
+      "stageSetTitle": "Familienausflug auf dem grünen Hügel",
+      "setting": "ein sonniger grüner Hügel unter Regenbogen und Sommersonne"
+    },
+    "figures": [
+      {
+        "box": [
+          0.707,
+          0.007,
+          1.0,
+          0.418
+        ],
+        "what": "Sonne mit Strahlen",
+        "name": "Liebe Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "white"
+        ],
+        "summary": "Eine gelbe Sonne am Himmel mit großen, spitzen Strahlen.",
+        "tags": [
+          "kind:himmelsobjekt",
+          "kind:sonne",
+          "form:rund",
+          "form:sternförmig",
+          "mood:fröhlich",
+          "mood:hell"
+        ]
+      },
+      {
+        "box": [
+          0.026,
+          0.148,
+          0.197,
+          0.63
+        ],
+        "what": "Frau im Kleid",
+        "name": "Mama",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "black",
+          "white"
+        ],
+        "summary": "Eine Figur im gestreiften Kleid mit Zopf und freundlichem Lächeln.",
+        "tags": [
+          "kind:person",
+          "kind:frau",
+          "form:aufrecht",
+          "mood:fröhlich",
+          "character:herzlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.203,
+          0.13,
+          0.38,
+          0.548
+        ],
+        "what": "Mann im blauen T-Shirt",
+        "name": "Papa",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Mann im blauen Hemd und blauer Hose, der lächelt.",
+        "tags": [
+          "kind:person",
+          "kind:mann",
+          "form:aufrecht",
+          "mood:fröhlich",
+          "character:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.403,
+          0.13,
+          0.552,
+          0.515
+        ],
+        "what": "Großes Mädchen",
+        "name": "Große Schwester",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "grey",
+          "white"
+        ],
+        "summary": "Ein Mädchen mit Pferdeschwanz und dunkler Kleidung, das auf der Wiese steht.",
+        "tags": [
+          "kind:person",
+          "kind:kind",
+          "kind:mädchen",
+          "form:aufrecht",
+          "mood:fröhlich",
+          "character:aufgeweckt",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.558,
+          0.204,
+          0.672,
+          0.495
+        ],
+        "what": "Mittleres Mädchen",
+        "name": "Mittlere Schwester",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "pink",
+          "black"
+        ],
+        "summary": "Ein kleineres Mädchen im violetten Kleid mit Zopf.",
+        "tags": [
+          "kind:person",
+          "kind:kind",
+          "kind:mädchen",
+          "form:aufrecht",
+          "mood:fröhlich",
+          "character:lieb",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.669,
+          0.261,
+          0.776,
+          0.509
+        ],
+        "what": "Kleines Mädchen",
+        "name": "Kleine Schwester",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "black",
+          "white"
+        ],
+        "summary": "Das kleinste Mädchen mit einem Pferdeschwanz und einem rosa Kleidchen.",
+        "tags": [
+          "kind:person",
+          "kind:kind",
+          "kind:mädchen",
+          "form:aufrecht",
+          "form:klein",
+          "mood:fröhlich",
+          "character:neugierig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.279,
+          0.012,
+          0.472,
+          0.195
+        ],
+        "what": "Regenbogen mit Wolke",
+        "name": "Bunter Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "green",
+          "blue"
+        ],
+        "summary": "Ein kleiner bunter Bogen mit einer Wolke am Himmel.",
+        "tags": [
+          "kind:wetter",
+          "kind:himmelsobjekt",
+          "form:gebogen",
+          "mood:bunt",
+          "mood:fröhlich"
+        ]
+      }
+    ]
+  }
+}

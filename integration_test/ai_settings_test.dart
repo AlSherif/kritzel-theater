@@ -132,6 +132,11 @@ void main() {
       await tester.pumpAndSettle();
       await binding.takeScreenshot('ai-settings-connected-$language');
 
+      // The bundled default: Muse Ember 1.1 (owner, 2026-12-16), with its price.
+      await tester.ensureVisible(find.byKey(const ValueKey('aiSlot-vision')));
+      await tester.pumpAndSettle();
+      expect(find.text('Meta: Muse Ember 1.1'), findsOneWidget);
+
       final choose = find.byKey(const ValueKey('aiChooseModel-vision'));
       await tester.ensureVisible(choose);
       await tester.pumpAndSettle();
@@ -140,6 +145,16 @@ void main() {
       final qwen =
           find.byKey(const ValueKey('aiModel-qwen/qwen3-vl-8b-instruct'));
       expect(qwen, findsOneWidget);
+      // The recommended models first: the free variant (shown as free), then the default.
+      final free =
+          find.byKey(const ValueKey('aiModel-meta/muse-ember-1.1:free'));
+      final paid = find.byKey(const ValueKey('aiModel-meta/muse-ember-1.1'));
+      expect(tester.getTopLeft(free).dy, lessThan(tester.getTopLeft(paid).dy));
+      expect(tester.getTopLeft(paid).dy, lessThan(tester.getTopLeft(qwen).dy));
+      expect(
+          find.descendant(
+              of: free, matching: find.textContaining(l10n.aiPriceFree)),
+          findsOneWidget);
       expect(
           find.byKey(const ValueKey('aiModel-amazon/ergo-1.0')), findsNothing);
       await binding.takeScreenshot('ai-settings-models-$language');
@@ -252,6 +267,14 @@ const _keyJson = '{"data": {"label": "Kritzel-Theater", "limit": 5, '
     '"limit_remaining": 4.25, "usage": 0.75, "is_free_tier": false}}';
 
 const _modelsJson = '{"data": ['
+    '{"id": "meta/muse-ember-1.1:free", "name": "Meta: Muse Ember 1.1 (free)", '
+    '"architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]}, '
+    '"pricing": {"prompt": "0", "completion": "0"}, '
+    '"supported_parameters": ["max_tokens", "reasoning", "response_format", "structured_outputs"]}, '
+    '{"id": "meta/muse-ember-1.1", "name": "Meta: Muse Ember 1.1", '
+    '"architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]}, '
+    '"pricing": {"prompt": "0.00000007", "completion": "0.00000035"}, '
+    '"supported_parameters": ["max_tokens", "reasoning", "response_format", "structured_outputs"]}, '
     '{"id": "google/gemini-3.1-flash-lite", "name": "Google: Gemini 3.1 Flash Lite", '
     '"architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]}, '
     '"pricing": {"prompt": "0.00000025", "completion": "0.0000015", "image": "0.00000025"}, '

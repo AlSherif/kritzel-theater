@@ -1,0 +1,513 @@
+{
+  "model": "mistralai/mistral-small-2603",
+  "photo": "family-on-meadow-sideways",
+  "latencyMs": 7212,
+  "costUsd": 0.0011007,
+  "answeredBy": "mistralai/mistral-small-2603",
+  "finishReason": "stop",
+  "inputTokens": 2742,
+  "outputTokens": 1149,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Mistral",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Pferd mit Reiter",
+        "box": [
+          0.05,
+          0.15,
+          0.25,
+          0.4
+        ],
+        "name": "Pferd Lotte",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "brown",
+          "blue"
+        ],
+        "summary": "Ein braunes Pferd mit Reiterin in blauem Kleid, galoppiert nach links.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Pferd"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "flink"
+          ],
+          "pose": [
+            "galoppierend"
+          ]
+        }
+      },
+      {
+        "what": "Mädchen mit Zöpfen",
+        "box": [
+          0.2,
+          0.15,
+          0.35,
+          0.4
+        ],
+        "name": "Anna",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue"
+        ],
+        "summary": "Ein Mädchen mit zwei Zöpfen und blauem Kleid reitet auf dem Pferd.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Kind"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "mutig"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "Hund",
+        "box": [
+          0.3,
+          0.25,
+          0.45,
+          0.4
+        ],
+        "name": "Bello",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Ein kleiner brauner Hund läuft neben dem Pferd her.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Hund"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "verspielt"
+          ],
+          "pose": [
+            "laufend"
+          ]
+        }
+      },
+      {
+        "what": "Baum",
+        "box": [
+          0.45,
+          0.1,
+          0.65,
+          0.4
+        ],
+        "name": "großer Baum",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "green",
+          "brown"
+        ],
+        "summary": "Ein großer Baum mit breiter Krone steht am Wegesrand.",
+        "tags": {
+          "kind": [
+            "Pflanze",
+            "Baum"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Wolke",
+        "box": [
+          0.7,
+          0.1,
+          0.9,
+          0.2
+        ],
+        "name": "Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "white"
+        ],
+        "summary": "Eine große weiße Wolke am Himmel.",
+        "tags": {
+          "kind": [
+            "Natur",
+            "Wolke"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "friedlich"
+          ],
+          "character": [],
+          "pose": [
+            "schwebend"
+          ]
+        }
+      },
+      {
+        "what": "Haus",
+        "box": [
+          0.75,
+          0.25,
+          0.95,
+          0.45
+        ],
+        "name": "kleines Haus",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "yellow",
+          "brown"
+        ],
+        "summary": "Ein kleines gelbes Haus mit braunem Dach am Wegesrand.",
+        "tags": {
+          "kind": [
+            "Gebäude",
+            "Haus"
+          ],
+          "form": [
+            "rechteckig"
+          ],
+          "mood": [
+            "gemütlich"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Straße",
+        "box": [
+          0.05,
+          0.6,
+          0.95,
+          0.75
+        ],
+        "name": "Landstraße",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine gewundene graue Straße führt durch die Landschaft.",
+        "tags": {
+          "kind": [
+            "Gebäude",
+            "Straße"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": [
+            "liegend"
+          ]
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Anna reitet mit Bello zum Haus",
+      "summary": "Ein Mädchen reitet auf einem Pferd durch eine grüne Landschaft. Ein Hund läuft nebenher. Am Wegesrand steht ein Haus und ein großer Baum.",
+      "tags": {
+        "theme": [
+          "Abenteuer",
+          "Freundschaft"
+        ],
+        "setting": [
+          "Landschaft",
+          "Weg"
+        ],
+        "style": [
+          "kindlich",
+          "einfach"
+        ],
+        "mood": [
+          "fröhlich",
+          "entspannt"
+        ],
+        "technique": [
+          "Buntstift"
+        ]
+      },
+      "stageSetTitle": "Annas Ausritt",
+      "setting": "eine Landstraße mit einem Haus und einem Baum"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "mistralai/mistral-small-2603",
+    "costUsd": 0.0011007,
+    "language": "de",
+    "drawing": {
+      "title": "Anna reitet mit Bello zum Haus",
+      "summary": "Ein Mädchen reitet auf einem Pferd durch eine grüne Landschaft. Ein Hund läuft nebenher. Am Wegesrand steht ein Haus und ein großer Baum.",
+      "tags": [
+        "style:kindlich",
+        "style:einfach",
+        "mood:fröhlich",
+        "mood:entspannt",
+        "theme:Abenteuer",
+        "theme:Freundschaft",
+        "setting:Landschaft",
+        "setting:Weg",
+        "technique:Buntstift"
+      ],
+      "stageSetTitle": "Annas Ausritt",
+      "setting": "eine Landstraße mit einem Haus und einem Baum"
+    },
+    "figures": [
+      {
+        "box": [
+          0.05,
+          0.15,
+          0.25,
+          0.4
+        ],
+        "what": "Pferd mit Reiter",
+        "name": "Pferd Lotte",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "large",
+        "colours": [
+          "brown",
+          "blue"
+        ],
+        "summary": "Ein braunes Pferd mit Reiterin in blauem Kleid, galoppiert nach links.",
+        "tags": [
+          "kind:Tier",
+          "kind:Pferd",
+          "form:lang",
+          "mood:fröhlich",
+          "character:flink",
+          "pose:galoppierend"
+        ]
+      },
+      {
+        "box": [
+          0.2,
+          0.15,
+          0.35,
+          0.4
+        ],
+        "what": "Mädchen mit Zöpfen",
+        "name": "Anna",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "medium",
+        "colours": [
+          "blue"
+        ],
+        "summary": "Ein Mädchen mit zwei Zöpfen und blauem Kleid reitet auf dem Pferd.",
+        "tags": [
+          "kind:Person",
+          "kind:Kind",
+          "form:rund",
+          "mood:fröhlich",
+          "character:mutig",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.3,
+          0.25,
+          0.45,
+          0.4
+        ],
+        "what": "Hund",
+        "name": "Bello",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Ein kleiner brauner Hund läuft neben dem Pferd her.",
+        "tags": [
+          "kind:Tier",
+          "kind:Hund",
+          "form:lang",
+          "mood:fröhlich",
+          "character:verspielt",
+          "pose:laufend"
+        ]
+      },
+      {
+        "box": [
+          0.45,
+          0.1,
+          0.65,
+          0.4
+        ],
+        "what": "Baum",
+        "name": "großer Baum",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "large",
+        "colours": [
+          "green",
+          "brown"
+        ],
+        "summary": "Ein großer Baum mit breiter Krone steht am Wegesrand.",
+        "tags": [
+          "kind:Pflanze",
+          "kind:Baum",
+          "form:rund",
+          "mood:ruhig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.7,
+          0.1,
+          0.9,
+          0.2
+        ],
+        "what": "Wolke",
+        "name": "Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "white"
+        ],
+        "summary": "Eine große weiße Wolke am Himmel.",
+        "tags": [
+          "kind:Natur",
+          "kind:Wolke",
+          "form:rund",
+          "mood:friedlich",
+          "pose:schwebend"
+        ]
+      },
+      {
+        "box": [
+          0.75,
+          0.25,
+          0.95,
+          0.45
+        ],
+        "what": "Haus",
+        "name": "kleines Haus",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "medium",
+        "colours": [
+          "yellow",
+          "brown"
+        ],
+        "summary": "Ein kleines gelbes Haus mit braunem Dach am Wegesrand.",
+        "tags": [
+          "kind:Gebäude",
+          "kind:Haus",
+          "form:rechteckig",
+          "mood:gemütlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.05,
+          0.6,
+          0.95,
+          0.75
+        ],
+        "what": "Straße",
+        "name": "Landstraße",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine gewundene graue Straße führt durch die Landschaft.",
+        "tags": [
+          "kind:Gebäude",
+          "kind:Straße",
+          "form:lang",
+          "mood:ruhig",
+          "pose:liegend"
+        ]
+      }
+    ]
+  }
+}

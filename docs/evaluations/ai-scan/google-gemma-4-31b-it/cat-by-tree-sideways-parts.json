@@ -1,0 +1,128 @@
+{
+  "model": "google/gemma-4-31b-it",
+  "photo": "cat-by-tree-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 5192,
+      "costUsd": 0.000204115,
+      "answeredBy": "google/gemma-4-31b-it",
+      "finishReason": "stop",
+      "inputTokens": 883,
+      "outputTokens": 351,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "ModelRun",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Schwanz",
+            "summary": "Ein gestreifter Schwanz, der nach oben gebogen ist.",
+            "box": [
+              0.747,
+              0.467,
+              0.971,
+              0.713
+            ],
+            "attach": [
+              0.754,
+              0.668
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein beiges Bein auf der linken Seite.",
+            "box": [
+              0.302,
+              0.641,
+              0.465,
+              0.975
+            ],
+            "attach": [
+              0.41,
+              0.641
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein beiges Bein auf der rechten Seite.",
+            "box": [
+              0.455,
+              0.641,
+              0.625,
+              0.934
+            ],
+            "attach": [
+              0.54,
+              0.641
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemma-4-31b-it",
+        "costUsd": 0.000204115,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Schwanz",
+            "summary": "Ein gestreifter Schwanz, der nach oben gebogen ist.",
+            "box": [
+              0.747,
+              0.467,
+              0.971,
+              0.713
+            ],
+            "attach": [
+              0.754,
+              0.668
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein beiges Bein auf der linken Seite.",
+            "box": [
+              0.302,
+              0.641,
+              0.465,
+              0.975
+            ],
+            "attach": [
+              0.41,
+              0.641
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein beiges Bein auf der rechten Seite.",
+            "box": [
+              0.455,
+              0.641,
+              0.625,
+              0.934
+            ],
+            "attach": [
+              0.54,
+              0.641
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

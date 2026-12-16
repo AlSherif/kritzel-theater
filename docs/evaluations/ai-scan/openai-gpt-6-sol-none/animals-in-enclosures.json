@@ -1,0 +1,565 @@
+{
+  "model": "openai/gpt-6-sol@none",
+  "photo": "animals-in-enclosures",
+  "latencyMs": 9201,
+  "costUsd": 0.0139744,
+  "answeredBy": "openai/gpt-6-sol",
+  "finishReason": "stop",
+  "inputTokens": 2852,
+  "outputTokens": 1045,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "OpenAI",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Tier mit Kapuze",
+        "box": [
+          0.502,
+          0.229,
+          0.629,
+          0.45
+        ],
+        "name": "Kapuzi",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "red",
+          "white"
+        ],
+        "summary": "Ein Tier mit spitzen Ohren trägt eine braunrote Kapuze. Es hat große Augen und rosige Wangen.",
+        "tags": {
+          "kind": [
+            "Tier"
+          ],
+          "form": [
+            "spitz",
+            "rund"
+          ],
+          "mood": [
+            "freundlich"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "grüner Frosch",
+        "box": [
+          0.343,
+          0.254,
+          0.44,
+          0.441
+        ],
+        "name": "Fröschlein",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "green",
+          "grey"
+        ],
+        "summary": "Ein hellgrüner Frosch mit großen runden Augen sitzt aufrecht.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Frosch"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "kleines Tier auf einem Kasten",
+        "box": [
+          0.204,
+          0.245,
+          0.289,
+          0.362
+        ],
+        "name": "Öhrchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "grey"
+        ],
+        "summary": "Ein weißes Tier mit langen Ohren und kleinen Pfoten schaut über einen karierten Kasten.",
+        "tags": {
+          "kind": [
+            "Tier"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "karierter Kasten",
+        "box": [
+          0.204,
+          0.343,
+          0.302,
+          0.431
+        ],
+        "name": "Karo-Kasten",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "white",
+          "grey"
+        ],
+        "summary": "Ein viereckiger Kasten hat ein feines rosa Karomuster.",
+        "tags": {
+          "kind": [
+            "Kasten"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "linker roter Vogel",
+        "box": [
+          0.755,
+          0.46,
+          0.81,
+          0.582
+        ],
+        "name": "Pieps",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "brown",
+          "white"
+        ],
+        "summary": "Ein kleiner roter Vogel hat große Augen, einen Schnabel und dünne Beine.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Vogel"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "freundlich"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "rechter roter Vogel",
+        "box": [
+          0.87,
+          0.466,
+          0.925,
+          0.598
+        ],
+        "name": "Piepser",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "brown",
+          "white"
+        ],
+        "summary": "Ein kleiner roter Vogel mit großen Augen steht neben dem Häuschen.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Vogel"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "freundlich"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleines Häuschen",
+        "box": [
+          0.817,
+          0.436,
+          0.877,
+          0.585
+        ],
+        "name": "das Häuschen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "pink",
+          "grey",
+          "white"
+        ],
+        "summary": "Ein schmales Häuschen hat ein spitzes rosa Dach und eine Tür.",
+        "tags": {
+          "kind": [
+            "Gebäude",
+            "Haus"
+          ],
+          "form": [
+            "eckig",
+            "spitz"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Sonne",
+        "box": [
+          0.028,
+          0.002,
+          0.097,
+          0.088
+        ],
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Oben links ist eine blassgelbe runde Sonne.",
+        "tags": {
+          "kind": [
+            "Himmelskörper",
+            "Sonne"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "heiter"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Tiere auf der Wiese",
+      "summary": "Drei Tiere sind auf einer Wiese zu sehen. Weiter rechts stehen zwei rote Vögel neben einem kleinen Häuschen. Oben links scheint eine blasse Sonne.",
+      "tags": {
+        "theme": [
+          "Tiere"
+        ],
+        "setting": [
+          "Wiese"
+        ],
+        "style": [
+          "zart"
+        ],
+        "mood": [
+          "fröhlich",
+          "ruhig"
+        ],
+        "technique": [
+          "Buntstift",
+          "Bleistift"
+        ]
+      },
+      "stageSetTitle": "Die Tiere und das kleine Häuschen",
+      "setting": "eine Wiese mit einem kleinen Häuschen unter der Sonne"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "openai/gpt-6-sol",
+    "costUsd": 0.0139744,
+    "language": "de",
+    "drawing": {
+      "title": "Tiere auf der Wiese",
+      "summary": "Drei Tiere sind auf einer Wiese zu sehen. Weiter rechts stehen zwei rote Vögel neben einem kleinen Häuschen. Oben links scheint eine blasse Sonne.",
+      "tags": [
+        "style:zart",
+        "mood:fröhlich",
+        "mood:ruhig",
+        "theme:Tiere",
+        "setting:Wiese",
+        "technique:Buntstift",
+        "technique:Bleistift"
+      ],
+      "stageSetTitle": "Die Tiere und das kleine Häuschen",
+      "setting": "eine Wiese mit einem kleinen Häuschen unter der Sonne"
+    },
+    "figures": [
+      {
+        "box": [
+          0.502,
+          0.229,
+          0.629,
+          0.45
+        ],
+        "what": "Tier mit Kapuze",
+        "name": "Kapuzi",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "red",
+          "white"
+        ],
+        "summary": "Ein Tier mit spitzen Ohren trägt eine braunrote Kapuze. Es hat große Augen und rosige Wangen.",
+        "tags": [
+          "kind:Tier",
+          "form:spitz",
+          "form:rund",
+          "mood:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.343,
+          0.254,
+          0.44,
+          0.441
+        ],
+        "what": "grüner Frosch",
+        "name": "Fröschlein",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "green",
+          "grey"
+        ],
+        "summary": "Ein hellgrüner Frosch mit großen runden Augen sitzt aufrecht.",
+        "tags": [
+          "kind:Tier",
+          "kind:Frosch",
+          "form:rund",
+          "mood:ruhig",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.204,
+          0.245,
+          0.289,
+          0.362
+        ],
+        "what": "kleines Tier auf einem Kasten",
+        "name": "Öhrchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "grey"
+        ],
+        "summary": "Ein weißes Tier mit langen Ohren und kleinen Pfoten schaut über einen karierten Kasten.",
+        "tags": [
+          "kind:Tier",
+          "form:rund",
+          "mood:ruhig",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.204,
+          0.343,
+          0.302,
+          0.431
+        ],
+        "what": "karierter Kasten",
+        "name": "Karo-Kasten",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "white",
+          "grey"
+        ],
+        "summary": "Ein viereckiger Kasten hat ein feines rosa Karomuster.",
+        "tags": [
+          "kind:Kasten",
+          "form:eckig"
+        ]
+      },
+      {
+        "box": [
+          0.755,
+          0.46,
+          0.81,
+          0.582
+        ],
+        "what": "linker roter Vogel",
+        "name": "Pieps",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "brown",
+          "white"
+        ],
+        "summary": "Ein kleiner roter Vogel hat große Augen, einen Schnabel und dünne Beine.",
+        "tags": [
+          "kind:Tier",
+          "kind:Vogel",
+          "form:rund",
+          "mood:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.87,
+          0.466,
+          0.925,
+          0.598
+        ],
+        "what": "rechter roter Vogel",
+        "name": "Piepser",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "brown",
+          "white"
+        ],
+        "summary": "Ein kleiner roter Vogel mit großen Augen steht neben dem Häuschen.",
+        "tags": [
+          "kind:Tier",
+          "kind:Vogel",
+          "form:rund",
+          "mood:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.817,
+          0.436,
+          0.877,
+          0.585
+        ],
+        "what": "kleines Häuschen",
+        "name": "das Häuschen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "pink",
+          "grey",
+          "white"
+        ],
+        "summary": "Ein schmales Häuschen hat ein spitzes rosa Dach und eine Tür.",
+        "tags": [
+          "kind:Gebäude",
+          "kind:Haus",
+          "form:eckig",
+          "form:spitz",
+          "mood:ruhig"
+        ]
+      },
+      {
+        "box": [
+          0.028,
+          0.002,
+          0.097,
+          0.088
+        ],
+        "what": "Sonne",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Oben links ist eine blassgelbe runde Sonne.",
+        "tags": [
+          "kind:Himmelskörper",
+          "kind:Sonne",
+          "form:rund",
+          "mood:heiter"
+        ]
+      }
+    ]
+  }
+}

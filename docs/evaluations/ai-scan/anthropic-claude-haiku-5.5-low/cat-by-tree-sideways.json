@@ -1,0 +1,255 @@
+{
+  "model": "anthropic/claude-haiku-5.5@low",
+  "photo": "cat-by-tree-sideways",
+  "latencyMs": 5588,
+  "costUsd": 0.0008635,
+  "answeredBy": "anthropic/claude-haiku-5.5",
+  "finishReason": "stop",
+  "inputTokens": 4645,
+  "outputTokens": 798,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Katze mit großen Augen",
+        "box": [
+          0.59,
+          0.2,
+          0.84,
+          0.63
+        ],
+        "name": "Mieze",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "white",
+          "black"
+        ],
+        "summary": "Eine kleine gestreifte Katze mit großen Augen und rosa Bäckchen sitzt da. Über ihr schweben drei rote Herzen.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Katze"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich",
+            "lieb"
+          ],
+          "character": [
+            "verschmust",
+            "neugierig"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "rote Herzen",
+        "box": [
+          0.53,
+          0.16,
+          0.83,
+          0.32
+        ],
+        "name": "",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Drei kleine rote Herzen schweben um den Kopf der Katze.",
+        "tags": {
+          "kind": [
+            "Zeichen"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "lieb",
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": [
+            "schwebend"
+          ]
+        }
+      },
+      {
+        "what": "graue Schattenfläche",
+        "box": [
+          0.43,
+          0.58,
+          0.99,
+          0.75
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine graue, gekritzelte Fläche unter der Katze, wie ein Schatten oder Boden.",
+        "tags": {
+          "kind": [
+            "Hintergrund"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Die kleine gestreifte Katze",
+      "summary": "Eine gestreifte Katze mit großen Augen sitzt auf einer grauen Fläche. Drei rote Herzen schweben über ihr. Die Katze wirkt süß und freundlich.",
+      "tags": {
+        "theme": [
+          "Freundschaft",
+          "Tiere"
+        ],
+        "setting": [
+          "Boden"
+        ],
+        "style": [
+          "Comic"
+        ],
+        "mood": [
+          "fröhlich",
+          "lieb"
+        ],
+        "technique": [
+          "Bleistift",
+          "Buntstift"
+        ]
+      },
+      "stageSetTitle": "Mieze auf der grauen Wiese",
+      "setting": "ein ruhiger Platz mit einer süßen Katze"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "anthropic/claude-haiku-5.5",
+    "costUsd": 0.0008635,
+    "language": "de",
+    "drawing": {
+      "title": "Die kleine gestreifte Katze",
+      "summary": "Eine gestreifte Katze mit großen Augen sitzt auf einer grauen Fläche. Drei rote Herzen schweben über ihr. Die Katze wirkt süß und freundlich.",
+      "tags": [
+        "style:Comic",
+        "mood:fröhlich",
+        "mood:lieb",
+        "theme:Freundschaft",
+        "theme:Tiere",
+        "setting:Boden",
+        "technique:Bleistift",
+        "technique:Buntstift"
+      ],
+      "stageSetTitle": "Mieze auf der grauen Wiese",
+      "setting": "ein ruhiger Platz mit einer süßen Katze"
+    },
+    "figures": [
+      {
+        "box": [
+          0.59,
+          0.2,
+          0.84,
+          0.63
+        ],
+        "what": "Katze mit großen Augen",
+        "name": "Mieze",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "white",
+          "black"
+        ],
+        "summary": "Eine kleine gestreifte Katze mit großen Augen und rosa Bäckchen sitzt da. Über ihr schweben drei rote Herzen.",
+        "tags": [
+          "kind:Tier",
+          "kind:Katze",
+          "form:rund",
+          "mood:fröhlich",
+          "mood:lieb",
+          "character:verschmust",
+          "character:neugierig",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.53,
+          0.16,
+          0.83,
+          0.32
+        ],
+        "what": "rote Herzen",
+        "name": null,
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Drei kleine rote Herzen schweben um den Kopf der Katze.",
+        "tags": [
+          "kind:Zeichen",
+          "form:herzförmig",
+          "mood:lieb",
+          "mood:fröhlich",
+          "pose:schwebend"
+        ]
+      },
+      {
+        "box": [
+          0.43,
+          0.58,
+          0.99,
+          0.75
+        ],
+        "what": "graue Schattenfläche",
+        "name": null,
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine graue, gekritzelte Fläche unter der Katze, wie ein Schatten oder Boden.",
+        "tags": [
+          "kind:Hintergrund",
+          "form:lang"
+        ]
+      }
+    ]
+  }
+}

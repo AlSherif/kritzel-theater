@@ -1,0 +1,145 @@
+{
+  "model": "qwen/qwen3-vl-235b-a22b-instruct",
+  "photo": "cat-by-tree-sideways",
+  "latencyMs": 10984,
+  "costUsd": 0.00119012,
+  "answeredBy": "qwen/qwen3-vl-235b-a22b-instruct",
+  "finishReason": "stop",
+  "inputTokens": 2468,
+  "outputTokens": 424,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Parasail",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "kleine Katze mit Herzen",
+        "box": [
+          0.58,
+          0.21,
+          0.83,
+          0.63
+        ],
+        "name": "Miezi",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "grey",
+          "red"
+        ],
+        "summary": "Eine niedliche kleine Katze mit großen Augen und rosa Wangen. Sie hat orangefarbene Streifen und drei rote Herzen schweben um ihren Kopf. Sie sitzt auf einem grauen Schatten.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Katze"
+          ],
+          "form": [
+            "rund",
+            "flauschig"
+          ],
+          "mood": [
+            "liebevoll",
+            "süß"
+          ],
+          "character": [
+            "freundlich",
+            "verspielt"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Miezi mit Herzen",
+      "summary": "Ein Kind hat eine kleine, flauschige Katze gezeichnet, die auf einem grauen Schatten sitzt. Um ihren Kopf schweben drei rote Herzen. Die Katze hat große Augen und orangefarbene Streifen.",
+      "tags": {
+        "theme": [
+          "Tiere",
+          "Liebe"
+        ],
+        "setting": [
+          "unbestimmt"
+        ],
+        "style": [
+          "kindlich",
+          "süß"
+        ],
+        "mood": [
+          "freundlich",
+          "liebevoll"
+        ],
+        "technique": [
+          "Bleistift",
+          "Buntstift"
+        ]
+      },
+      "stageSetTitle": "Miezis Liebesgeschichte",
+      "setting": "auf einem weichen, grauen Fleck, umgeben von Luft und Liebe"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "qwen/qwen3-vl-235b-a22b-instruct",
+    "costUsd": 0.00119012,
+    "language": "de",
+    "drawing": {
+      "title": "Miezi mit Herzen",
+      "summary": "Ein Kind hat eine kleine, flauschige Katze gezeichnet, die auf einem grauen Schatten sitzt. Um ihren Kopf schweben drei rote Herzen. Die Katze hat große Augen und orangefarbene Streifen.",
+      "tags": [
+        "style:kindlich",
+        "style:süß",
+        "mood:freundlich",
+        "mood:liebevoll",
+        "theme:Tiere",
+        "theme:Liebe",
+        "setting:unbestimmt",
+        "technique:Bleistift",
+        "technique:Buntstift"
+      ],
+      "stageSetTitle": "Miezis Liebesgeschichte",
+      "setting": "auf einem weichen, grauen Fleck, umgeben von Luft und Liebe"
+    },
+    "figures": [
+      {
+        "box": [
+          0.58,
+          0.21,
+          0.83,
+          0.63
+        ],
+        "what": "kleine Katze mit Herzen",
+        "name": "Miezi",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "grey",
+          "red"
+        ],
+        "summary": "Eine niedliche kleine Katze mit großen Augen und rosa Wangen. Sie hat orangefarbene Streifen und drei rote Herzen schweben um ihren Kopf. Sie sitzt auf einem grauen Schatten.",
+        "tags": [
+          "kind:Tier",
+          "kind:Katze",
+          "form:rund",
+          "form:flauschig",
+          "mood:liebevoll",
+          "mood:süß",
+          "character:freundlich",
+          "character:verspielt",
+          "pose:sitzend"
+        ]
+      }
+    ]
+  }
+}

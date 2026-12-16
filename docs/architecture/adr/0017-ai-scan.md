@@ -1,0 +1,95 @@
+---
+type: Decision
+title: "ADR-0017: The AI scan: one request per drawing, a portable strict schema, a parser that keeps everything, English tags"
+description: Accepted - drawings asks the vision slot once per straightened drawing through its DrawingAnalyzer port (per figure a rough box in 0..1, name, default role, makes sounds, view and heading, size class, what, colours, description and tags; per drawing title, description, tags, stage set title and setting) and once per cut-out figure for its parts; the JSON schema uses only the subset every candidate provider accepts and asks for limits in the instructions; the parser cuts and drops nothing and keeps what it can't map; tags are stored in English, six categories with fixed word lists; the default model and its reasoning effort are configuration chosen by the evaluation.
+tags: [adr, ai, drawings, openrouter, vision, schema, tags, accepted]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-16T18:00:00Z }
+---
+
+# ADR-0017: The AI scan: one request per drawing, a portable strict schema, a parser that keeps everything, English tags
+Status: **accepted** with the owner's approval of the M3 batch "AI scan" (2026-12-15); written by plan
+[ai-scan-contract](../../plans/m3-ai-scan-2-ai-scan-contract.md) with the owner's decisions of 2026-12-15 and
+2026-12-16 recorded there. Plans 3–7 of the batch amend it (the scan record and matching, the cut assist, the review of
+the results, stage set drafts, the parts action).
+
+## Context
+M3 lets the AI help with a scanned drawing: name and describe the figures, suggest their default role, orientation and
+size, and give the drawing a title, a description and tags, so the family has less to type and the library can be
+searched (FIRST_DRAFT.md, "Scenes and AI scan output", "AI access"). [ADR-0016](0016-ai-access-gate.md) gives one
+`AiGateway` with typed results and failures; [ADR-0005](0005-ai-behind-adapters.md) puts AI behind ports in the
+domains. The owner decided on 2026-12-15 that the AI helps with cutting but the cut stays local (no masks from the AI),
+that tags have categories shown as prefixes (`style:elegant`), that every figure gets a size class, and that the parts
+of a figure are a separate request on one cut-out figure. The evaluation of 2026-12-15/16
+([ai-scan](../../evaluations/ai-scan.md), 19 models on the six real photos) showed what providers accept and how
+models answer: Anthropic rejects `maxLength` and most array limits, Gemini ignores them, providers differ on `null`
+in an `enum`; one model wrote boxes in 0..1000 and mixed both scales within a box; answers cut at the token cap.
+
+## Decision
+1. **Port in the domain.** `drawings/domain/drawing_analysis.dart` (pure Dart): `DrawingAnalyzer` with `analyze` and
+   `estimate` for a drawing (`AnalysisInput`: the straightened JPEG, its size, the app language) and `findParts` and
+   `estimateParts` for a figure (`PartsInput`); results `DrawingAnalysis` (`DrawingFindings`, `FigureFinding`s) and
+   `FigureParts` (`PartFinding`s with box, attach point, `attachedTo` and `PartLink`), each with its format version,
+   model, reported cost and language; failures `AnalysisFailure`, one per `AiFailure` plus `AnalysisImageUnusable` (the image couldn't be prepared; nothing sent)
+   (`AnalysisRateLimited.dailyLimitResetsAt` carries the free models' daily limit). Boxes are `NormRect`
+   `[x0, y0, x1, y1]` and points `NormPoint` in 0..1 of the image sent, the convention of `expected.json`.
+   `FigureFinding.sameAs` is reserved for "the same character as in an earlier photo" and not asked for yet. The
+   adapter `OpenRouterDrawingAnalyzer` (`data/ai/`) sends both requests on the `vision` slot through
+   `aiGatewayProvider`; `drawingAnalyzerProvider` exposes it.
+2. **One request per drawing, one per figure for parts.** The scan sends only the straightened drawing (long side at
+   most 1280 px); the parts request only one figure cut out on white (768 px) plus its name and "what" as text. No
+   masks come from the AI. Parts are asked only when the family asks for them on figures it picks (owner,
+   2026-12-16; plan 7), never in the normal scan.
+3. **A portable strict schema.** Every object closed (`additionalProperties: false`), every property required, one
+   type per node, no `null`, enums of strings only, and no length, count or number limits (`maxLength`, `minItems`,
+   `maximum`, …): the limits the answer should keep (24 figures, 8 parts, name 40, what 40, summary 300, title 60,
+   tag words 30 characters, 6 words per category, 3 colours) are in the English instructions; an unknown value is
+   the choice `unknown` or `""`. The token cap is 12,000 for both requests (room for reasoning); a cut answer
+   (`finish_reason: length`) is invalid output.
+4. **The parser cuts and drops nothing** (owner, 2026-12-15): texts are only trimmed; every figure and part is kept,
+   also beyond the number asked for and without a usable box; a box is clamped to 0..1 and its corners swapped, the
+   value as written then kept too; whatever can't be mapped (an unknown choice, a wrong type, a field the format
+   doesn't have) goes into the extras of the figure, the drawing or the analysis, which the scan record stores
+   (plan 3). Boxes: a value above 1.5 is read as thousandths, per value (Gemini 3.1 Flash Lite); a model that
+   answers consistently in another convention gets an entry in `modelBoxConventions` (none needed so far).
+5. **Language.** Names, "what", descriptions, titles, the stage set title and the setting are written in the app's
+   language at scan time, which the analysis stores. **Tags are stored in English** (owner, 2026-12-16, "we do not
+   need to return words twice"), each word once: the categories form, style, mood, character, pose and technique
+   have fixed word lists (`TagCategory.fixedWords`, English ids such as `heart_shaped`, sent as enums; built from
+   the evaluation's answers), shown in the app language by the app; kind, theme and setting are open English words,
+   shown in English for now (owner, 2026-12-16; a translation is a later research line). A fixed-list word written
+   loosely becomes its id; a word outside the list stays in its category as written. Categories: figure kind, form,
+   mood, character, pose; drawing theme, setting, style, mood, technique. Role, view, size class and colours are
+   English choices already. The family's own tags stay as typed. Scan format 2 (format 1: tags in the app language,
+   only in the evaluation's records).
+6. **The model is configuration, chosen by the evaluation.** `assets/ai_access/models.json` holds the `vision`
+   default, the recommended models in order (the model picker lists them first, with their price) and a reasoning
+   effort per slot and model (`reasoning.effort`, sent only for the models named there, since a model without
+   reasoning support has no endpoint under `require_parameters`). The owner chose on 2026-12-16 from the evaluation, and
+   again the same day after OpenRouter withdrew the free variant: default `meta/muse-ember-1.1` (paid, about 0.08
+   cent per drawing) at `minimal`; recommended in this order: `meta/muse-ember-1.1:free` at `minimal` (listed only
+   while OpenRouter offers it, since the picker shows the live model list), `meta/muse-ember-1.1` at `minimal`,
+   `anthropic/claude-haiku-5.5` at `medium`. The evaluation harness (`test/eval/ai_scan_eval_test.dart`, skipped
+   without a key, never in CI) runs the app's own request path and is how a default is chosen again.
+
+## Consequences
+- Plans 3–7 build on typed results; the review (plan 5) shows the extras and lets the family correct every field;
+  the codec that stores the scan (plan 3) keeps the English tag ids and words, and the display translates the fixed
+  lists through the ARB files.
+- A provider that tightens or loosens schema support needs no change as long as it accepts the subset; a model with
+  another box convention needs one map entry.
+- Free models come and go: `meta/muse-ember-1.1:free` lost its endpoints on 2026-12-16, the day it was chosen as
+  default (a 404 "unavailable for free", mapped to `AiModelUnsupported`, so a parent who chose it is asked to choose
+  another model). The default is therefore a paid model; a recommended model missing from the live list is simply
+  not shown. The default is a one-line configuration change; the owner decides it.
+- The free models' daily limit (50 requests, 1,000 with 10 USD of credits bought) is told apart from the per-minute
+  limit and shown with its reset time and the way out (`ai_access`, `rateLimitMessage`).
+- `drawings` grows (about 1,400 lines for the contract and its parser); the split question is on the M4 list (TASKS.md).
+
+## Alternatives
+- **Length and count limits in the schema:** rejected; Anthropic refuses the request, Gemini ignores them.
+- **Dropping or cutting what is out of bounds:** rejected by the owner (2026-12-15); the store's limits are set with
+  a safe margin instead.
+- **Tags in the app language, or in both languages:** rejected (2026-12-16); English ids keep the tags comparable
+  across languages and the answer short; the app translates the fixed lists.
+- **Masks or polygons from the AI:** rejected (2026-12-15): rough boxes seed the local cut (plan 4).
+- **Parts in the main scan:** rejected (2026-12-15/16): a separate request on demand.

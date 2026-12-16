@@ -1,0 +1,325 @@
+{
+  "model": "meta/muse-ember@minimal",
+  "photo": "cat-by-tree-sideways",
+  "latencyMs": 4029,
+  "costUsd": 0.0008297,
+  "answeredBy": "meta/muse-ember",
+  "finishReason": "stop",
+  "inputTokens": 3277,
+  "outputTokens": 1004,
+  "reasoningTokens": 209,
+  "failure": null,
+  "error": null,
+  "provider": "Meta",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "ein leerer, heller Platz für ein liebes Kätzchen",
+      "stageSetTitle": "Das liebe Kätzchen",
+      "summary": "Auf dem weißen Papier sitzt ein kleines, gestreiftes Kätzchen mit großen Augen und roten Bäckchen. Um seinen Kopf herum sind drei kleine rote Herzen. Unter ihm ist eine graue Fläche gezeichnet.",
+      "tags": {
+        "mood": [
+          "fröhlich",
+          "liebevoll",
+          "sanft"
+        ],
+        "setting": [
+          "drinnen",
+          "weißer Hintergrund"
+        ],
+        "style": [
+          "niedlich",
+          "einfach"
+        ],
+        "technique": [
+          "Bleistift",
+          "Buntstift"
+        ],
+        "theme": [
+          "Tiere",
+          "Liebe",
+          "Freundschaft"
+        ]
+      },
+      "title": "Das liebe Kätzchen mit Herzen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.59,
+          0.21,
+          0.84,
+          0.63
+        ],
+        "colours": [
+          "orange",
+          "red",
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "das Kätzchen",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein kleines Kätzchen sitzt aufrecht und schaut nach vorne. Es hat große, dunkle Augen, rote Bäckchen, Streifen und einen langen Schwanz.",
+        "tags": {
+          "character": [
+            "lieb",
+            "neugierig",
+            "fröhlich"
+          ],
+          "form": [
+            "rund"
+          ],
+          "kind": [
+            "Tier",
+            "Katze"
+          ],
+          "mood": [
+            "fröhlich",
+            "liebevoll"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        },
+        "view": "front",
+        "what": "Kätzchen mit Streifen"
+      },
+      {
+        "box": [
+          0.65,
+          0.16,
+          0.685,
+          0.205
+        ],
+        "colours": [
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "das Herzchen",
+        "role": "movable",
+        "sizeClass": "tiny",
+        "summary": "Ein kleines rotes Herz schwebt über dem Kopf des Kätzchens.",
+        "tags": {
+          "character": [],
+          "form": [
+            "herzförmig"
+          ],
+          "kind": [
+            "Ding"
+          ],
+          "mood": [
+            "liebevoll",
+            "fröhlich"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "kleines rotes Herz"
+      },
+      {
+        "box": [
+          0.535,
+          0.28,
+          0.56,
+          0.315
+        ],
+        "colours": [
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "das Herzchen",
+        "role": "movable",
+        "sizeClass": "tiny",
+        "summary": "Ein kleines rotes Herz ist links neben dem Kopf des Kätzchens.",
+        "tags": {
+          "character": [],
+          "form": [
+            "herzförmig"
+          ],
+          "kind": [
+            "Ding"
+          ],
+          "mood": [
+            "liebevoll",
+            "fröhlich"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "kleines rotes Herz"
+      },
+      {
+        "box": [
+          0.805,
+          0.265,
+          0.825,
+          0.305
+        ],
+        "colours": [
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "das Herzchen",
+        "role": "movable",
+        "sizeClass": "tiny",
+        "summary": "Ein kleines rotes Herz ist rechts neben dem Kopf des Kätzchens.",
+        "tags": {
+          "character": [],
+          "form": [
+            "herzförmig"
+          ],
+          "kind": [
+            "Ding"
+          ],
+          "mood": [
+            "liebevoll",
+            "fröhlich"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "kleines rotes Herz"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "meta/muse-ember",
+    "costUsd": 0.0008297,
+    "language": "de",
+    "drawing": {
+      "title": "Das liebe Kätzchen mit Herzen",
+      "summary": "Auf dem weißen Papier sitzt ein kleines, gestreiftes Kätzchen mit großen Augen und roten Bäckchen. Um seinen Kopf herum sind drei kleine rote Herzen. Unter ihm ist eine graue Fläche gezeichnet.",
+      "tags": [
+        "style:niedlich",
+        "style:einfach",
+        "mood:fröhlich",
+        "mood:liebevoll",
+        "mood:sanft",
+        "theme:Tiere",
+        "theme:Liebe",
+        "theme:Freundschaft",
+        "setting:drinnen",
+        "setting:weißer Hintergrund",
+        "technique:Bleistift",
+        "technique:Buntstift"
+      ],
+      "stageSetTitle": "Das liebe Kätzchen",
+      "setting": "ein leerer, heller Platz für ein liebes Kätzchen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.59,
+          0.21,
+          0.84,
+          0.63
+        ],
+        "what": "Kätzchen mit Streifen",
+        "name": "das Kätzchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "red",
+          "grey"
+        ],
+        "summary": "Ein kleines Kätzchen sitzt aufrecht und schaut nach vorne. Es hat große, dunkle Augen, rote Bäckchen, Streifen und einen langen Schwanz.",
+        "tags": [
+          "kind:Tier",
+          "kind:Katze",
+          "form:rund",
+          "mood:fröhlich",
+          "mood:liebevoll",
+          "character:lieb",
+          "character:neugierig",
+          "character:fröhlich",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.65,
+          0.16,
+          0.685,
+          0.205
+        ],
+        "what": "kleines rotes Herz",
+        "name": "das Herzchen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz schwebt über dem Kopf des Kätzchens.",
+        "tags": [
+          "kind:Ding",
+          "form:herzförmig",
+          "mood:liebevoll",
+          "mood:fröhlich"
+        ]
+      },
+      {
+        "box": [
+          0.535,
+          0.28,
+          0.56,
+          0.315
+        ],
+        "what": "kleines rotes Herz",
+        "name": "das Herzchen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz ist links neben dem Kopf des Kätzchens.",
+        "tags": [
+          "kind:Ding",
+          "form:herzförmig",
+          "mood:liebevoll",
+          "mood:fröhlich"
+        ]
+      },
+      {
+        "box": [
+          0.805,
+          0.265,
+          0.825,
+          0.305
+        ],
+        "what": "kleines rotes Herz",
+        "name": "das Herzchen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz ist rechts neben dem Kopf des Kätzchens.",
+        "tags": [
+          "kind:Ding",
+          "form:herzförmig",
+          "mood:liebevoll",
+          "mood:fröhlich"
+        ]
+      }
+    ]
+  }
+}

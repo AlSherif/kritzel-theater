@@ -1,0 +1,485 @@
+{
+  "model": "openai/gpt-6-luna@low",
+  "photo": "family-on-meadow-sideways",
+  "latencyMs": 7025,
+  "costUsd": 0.00071972,
+  "answeredBy": "openai/gpt-6-luna",
+  "finishReason": "stop",
+  "inputTokens": 2920,
+  "outputTokens": 1070,
+  "reasoningTokens": 168,
+  "failure": null,
+  "error": null,
+  "provider": "OpenAI",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Person mit rotem Oberteil",
+        "box": [
+          0.03,
+          0.15,
+          0.2,
+          0.63
+        ],
+        "name": "",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "grey",
+          "black"
+        ],
+        "summary": "Eine gezeichnete Person mit dunklen Haaren und einem rötlichen Oberteil. Sie sitzt.",
+        "tags": {
+          "kind": [
+            "Person"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "Person mit blauem Oberteil",
+        "box": [
+          0.21,
+          0.13,
+          0.38,
+          0.58
+        ],
+        "name": "",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "grey",
+          "black"
+        ],
+        "summary": "Eine Person mit dunklen Haaren, blauem Oberteil und grauer Hose. Ein Arm ist ausgestreckt.",
+        "tags": {
+          "kind": [
+            "Person"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Person mit gestreiftem Oberteil",
+        "box": [
+          0.4,
+          0.13,
+          0.55,
+          0.53
+        ],
+        "name": "",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Eine Person mit dunklen Haaren, gestreiftem Oberteil und einem Rock. Sie steht.",
+        "tags": {
+          "kind": [
+            "Person"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Kleine Person mit Rock",
+        "box": [
+          0.56,
+          0.21,
+          0.67,
+          0.5
+        ],
+        "name": "",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "grey",
+          "black"
+        ],
+        "summary": "Eine kleine Person mit dunklen Haaren und einem rosafarbenen Rock. Sie steht.",
+        "tags": {
+          "kind": [
+            "Person"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Kleine Person mit rotem Oberteil",
+        "box": [
+          0.67,
+          0.25,
+          0.76,
+          0.51
+        ],
+        "name": "",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "grey",
+          "black"
+        ],
+        "summary": "Eine kleine Person mit dunklen Haaren, rotem Oberteil und Rock. Sie steht.",
+        "tags": {
+          "kind": [
+            "Person"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Regenbogen auf einer Wolke",
+        "box": [
+          0.28,
+          0,
+          0.48,
+          0.22
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "green",
+          "blue"
+        ],
+        "summary": "Über den Personen ist eine helle Wolkenform mit roten, grünen und blauen Bögen.",
+        "tags": {
+          "kind": [
+            "Regenbogen",
+            "Wolke"
+          ],
+          "form": [
+            "gebogen",
+            "wolkig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Sonne",
+        "box": [
+          0.7,
+          0,
+          1,
+          0.44
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange",
+          "black"
+        ],
+        "summary": "Oben rechts ist eine große gelbe Sonne mit langen, spitzen Strahlen.",
+        "tags": {
+          "kind": [
+            "Sonne"
+          ],
+          "form": [
+            "rund",
+            "strahlenförmig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Menschen unter der Sonne",
+      "summary": "Fünf gezeichnete Personen stehen oder sitzen unter einer Sonne. Oben ist auch eine Wolkenform mit bunten Bögen zu sehen.",
+      "tags": {
+        "theme": [
+          "Menschen",
+          "Sonne"
+        ],
+        "setting": [
+          "draußen"
+        ],
+        "style": [
+          "Kinderzeichnung"
+        ],
+        "mood": [
+          "freundlich"
+        ],
+        "technique": [
+          "Buntstift",
+          "Bleistift"
+        ]
+      },
+      "stageSetTitle": "Ein sonniger Platz",
+      "setting": "Draußen unter einer großen Sonne"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "openai/gpt-6-luna",
+    "costUsd": 0.00071972,
+    "language": "de",
+    "drawing": {
+      "title": "Menschen unter der Sonne",
+      "summary": "Fünf gezeichnete Personen stehen oder sitzen unter einer Sonne. Oben ist auch eine Wolkenform mit bunten Bögen zu sehen.",
+      "tags": [
+        "style:Kinderzeichnung",
+        "mood:freundlich",
+        "theme:Menschen",
+        "theme:Sonne",
+        "setting:draußen",
+        "technique:Buntstift",
+        "technique:Bleistift"
+      ],
+      "stageSetTitle": "Ein sonniger Platz",
+      "setting": "Draußen unter einer großen Sonne"
+    },
+    "figures": [
+      {
+        "box": [
+          0.03,
+          0.15,
+          0.2,
+          0.63
+        ],
+        "what": "Person mit rotem Oberteil",
+        "name": null,
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "grey",
+          "black"
+        ],
+        "summary": "Eine gezeichnete Person mit dunklen Haaren und einem rötlichen Oberteil. Sie sitzt.",
+        "tags": [
+          "kind:Person",
+          "form:eckig",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.21,
+          0.13,
+          0.38,
+          0.58
+        ],
+        "what": "Person mit blauem Oberteil",
+        "name": null,
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "grey",
+          "black"
+        ],
+        "summary": "Eine Person mit dunklen Haaren, blauem Oberteil und grauer Hose. Ein Arm ist ausgestreckt.",
+        "tags": [
+          "kind:Person",
+          "form:eckig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.4,
+          0.13,
+          0.55,
+          0.53
+        ],
+        "what": "Person mit gestreiftem Oberteil",
+        "name": null,
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Eine Person mit dunklen Haaren, gestreiftem Oberteil und einem Rock. Sie steht.",
+        "tags": [
+          "kind:Person",
+          "form:eckig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.56,
+          0.21,
+          0.67,
+          0.5
+        ],
+        "what": "Kleine Person mit Rock",
+        "name": null,
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "grey",
+          "black"
+        ],
+        "summary": "Eine kleine Person mit dunklen Haaren und einem rosafarbenen Rock. Sie steht.",
+        "tags": [
+          "kind:Person",
+          "form:eckig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.67,
+          0.25,
+          0.76,
+          0.51
+        ],
+        "what": "Kleine Person mit rotem Oberteil",
+        "name": null,
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "grey",
+          "black"
+        ],
+        "summary": "Eine kleine Person mit dunklen Haaren, rotem Oberteil und Rock. Sie steht.",
+        "tags": [
+          "kind:Person",
+          "form:eckig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.28,
+          0.0,
+          0.48,
+          0.22
+        ],
+        "what": "Regenbogen auf einer Wolke",
+        "name": null,
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "green",
+          "blue"
+        ],
+        "summary": "Über den Personen ist eine helle Wolkenform mit roten, grünen und blauen Bögen.",
+        "tags": [
+          "kind:Regenbogen",
+          "kind:Wolke",
+          "form:gebogen",
+          "form:wolkig"
+        ]
+      },
+      {
+        "box": [
+          0.7,
+          0.0,
+          1.0,
+          0.44
+        ],
+        "what": "Sonne",
+        "name": null,
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange",
+          "black"
+        ],
+        "summary": "Oben rechts ist eine große gelbe Sonne mit langen, spitzen Strahlen.",
+        "tags": [
+          "kind:Sonne",
+          "form:rund",
+          "form:strahlenförmig"
+        ]
+      }
+    ]
+  }
+}

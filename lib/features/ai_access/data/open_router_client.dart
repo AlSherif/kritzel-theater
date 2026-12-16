@@ -26,16 +26,28 @@ final class OpenRouterClient implements AiProvider {
     Uri? baseUrl,
     this.completionTimeout = const Duration(seconds: 120),
     this.shortTimeout = const Duration(seconds: 20),
+    this.reasoningEffort,
+    DateTime Function()? clock,
   })  : _http = http,
+        _clock = clock ?? DateTime.now,
         baseUrl = baseUrl ?? openRouterBaseUrl;
 
   /// The client for OpenRouter on this device (its own `http` client).
-  factory OpenRouterClient.onDevice() => OpenRouterClient(http: http.Client());
+  factory OpenRouterClient.onDevice(
+          {Future<String?> Function(AiModelSlot slot, String model)?
+              reasoningEffort}) =>
+      OpenRouterClient(http: http.Client(), reasoningEffort: reasoningEffort);
 
   final http.Client _http;
+  final DateTime Function() _clock;
   final Uri baseUrl;
   final Duration completionTimeout;
   final Duration shortTimeout;
+
+  /// The reasoning effort for a model in a slot (from `assets/ai_access/models.json`), sent as
+  /// OpenRouter's `reasoning: {effort: …}`; null or no answer sends none.
+  final Future<String?> Function(AiModelSlot slot, String model)?
+      reasoningEffort;
 
   /// Closes the underlying HTTP client.
   void close() => _http.close();
@@ -46,8 +58,11 @@ final class OpenRouterClient implements AiProvider {
   Uri _endpoint(String path) => baseUrl.replace(
       path: '${baseUrl.path.replaceAll(RegExp(r'/+$'), '')}/$path');
 
-  /// The chat-completions body for [request] on [model].
-  Map<String, Object?> chatBody(String model, AiRequest request) => {
+  /// The chat-completions body for [request] on [model], with [effort] as OpenRouter's
+  /// reasoning effort when given.
+  Map<String, Object?> chatBody(String model, AiRequest request,
+          {String? effort}) =>
+      {
         'model': model,
         'messages': [
           {'role': 'system', 'content': request.instructions},
@@ -76,6 +91,7 @@ final class OpenRouterClient implements AiProvider {
           },
         },
         'max_tokens': request.maxOutputTokens,
+        if (isOpenRouter && effort != null) 'reasoning': {'effort': effort},
         if (isOpenRouter)
           'provider': {'data_collection': 'deny', 'require_parameters': true},
       };
@@ -85,18 +101,31 @@ final class OpenRouterClient implements AiProvider {
       {required String apiKey,
       required String model,
       required AiRequest request}) async {
-    final body = await _send(
-      () => _http.post(_endpoint('chat/completions'),
-          headers: _headers(apiKey),
-          body: jsonEncode(chatBody(model, request))),
-      completionTimeout,
-    );
+    final effort = await reasoningEffort?.call(request.slot, model);
+    final Map<String, Object?> body;
+    try {
+      body = await _send(
+        () => _http.post(_endpoint('chat/completions'),
+            headers: _headers(apiKey),
+            body: jsonEncode(chatBody(model, request, effort: effort))),
+        completionTimeout,
+        freeModel: model.endsWith(':free'),
+      );
+    } on AiRateLimited catch (failure) {
+      if (failure.dailyLimitResetsAt != null || !model.endsWith(':free')) {
+        rethrow;
+      }
+      throw await _freeDailyLimit(apiKey) ?? failure;
+    }
     _throwIfError(body);
     final choices = body['choices'];
     if (choices is! List || choices.isEmpty) throw const AiInvalidOutput();
     final choice = choices.first;
     if (choice is! Map) throw const AiInvalidOutput();
     if (choice['error'] is Map) _throwIfError({'error': choice['error']});
+    // An answer cut off at the token cap is never read as an answer, even if what came is
+    // valid JSON (plan ai-scan-contract, 2026-12-15).
+    if (choice['finish_reason'] == 'length') throw const AiInvalidOutput();
     final message = choice['message'];
     final content = message is Map ? message['content'] : null;
     if (content is! String) throw const AiInvalidOutput();
@@ -175,10 +204,11 @@ final class OpenRouterClient implements AiProvider {
         'Content-Type': 'application/json',
       };
 
-  /// Sends a request and decodes its JSON object, mapping transport and HTTP errors.
+  /// Sends a request and decodes its JSON object, mapping transport and HTTP errors. Only a
+  /// [freeModel]'s 429 can be the free models' daily limit; any other is a short-term limit.
   Future<Map<String, Object?>> _send(
       Future<http.Response> Function() send, Duration timeout,
-      {bool exchange = false}) async {
+      {bool exchange = false, bool freeModel = false}) async {
     final http.Response response;
     try {
       response = await send().timeout(timeout);
@@ -206,7 +236,76 @@ final class OpenRouterClient implements AiProvider {
     final message = error is Map && error['message'] is String
         ? error['message'] as String
         : '';
+    if (response.statusCode == 429) {
+      throw freeModel
+          ? _rateLimit(message, response.headers, error)
+          : const AiRateLimited();
+    }
     throw _failureFor(response.statusCode, message, exchange: exchange);
+  }
+
+  /// A 429: the free models' daily limit when OpenRouter says so (the message names the day, or
+  /// the `X-RateLimit-*` headers, sent as headers or in `error.metadata.headers`, show a used-up
+  /// limit of at least 50 requests or a reset more than ten minutes away; the per-minute limit
+  /// is 20), otherwise a short-term limit. OpenRouter's limits page (2026-12-16): the reset in
+  /// milliseconds since the epoch; the daily count resets at 00:00 UTC.
+  AiRateLimited _rateLimit(
+      String message, Map<String, String> headers, Object? error) {
+    final metadata = error is Map ? error['metadata'] : null;
+    final inBody = metadata is Map ? metadata['headers'] : null;
+    String? header(String name) {
+      final lower = name.toLowerCase();
+      for (final MapEntry(:key, :value) in headers.entries) {
+        if (key.toLowerCase() == lower) return value;
+      }
+      if (inBody is Map) {
+        for (final MapEntry(:key, :value) in inBody.entries) {
+          if (key is String && key.toLowerCase() == lower) return '$value';
+        }
+      }
+      return null;
+    }
+
+    final now = _clock().toUtc();
+    final limit = int.tryParse(header('X-RateLimit-Limit') ?? '');
+    final remaining = int.tryParse(header('X-RateLimit-Remaining') ?? '');
+    final resetRaw = num.tryParse(header('X-RateLimit-Reset') ?? '');
+    final reset = resetRaw == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(
+            (resetRaw < 1e11 ? resetRaw * 1000 : resetRaw).round(),
+            isUtc: true);
+    final daily = RegExp(r'per[- _]?day|daily|requests? a day',
+                caseSensitive: false)
+            .hasMatch(message) ||
+        (remaining == 0 && limit != null && limit >= 50) ||
+        (reset != null && reset.isAfter(now.add(const Duration(minutes: 10))));
+    if (!daily) return const AiRateLimited();
+    return AiRateLimited(
+        dailyLimitResetsAt: reset != null && reset.isAfter(now)
+            ? reset
+            : _nextUtcMidnight(now));
+  }
+
+  DateTime _nextUtcMidnight(DateTime now) =>
+      DateTime.utc(now.year, now.month, now.day + 1);
+
+  /// For a 429 on a free model that didn't say which limit: the key's free requests of the day
+  /// (`GET /key`, `free_model_daily_requests`); none left means the daily limit, reset at the next
+  /// 00:00 UTC. Null when that can't be told.
+  Future<AiRateLimited?> _freeDailyLimit(String apiKey) async {
+    try {
+      final body = await _send(
+          () => _http.get(_endpoint('key'), headers: _headers(apiKey)),
+          shortTimeout);
+      final data = body['data'];
+      final free = data is Map ? data['free_model_daily_requests'] : null;
+      if (free is! Map || _double(free['remaining']) != 0) return null;
+      return AiRateLimited(
+          dailyLimitResetsAt: _nextUtcMidnight(_clock().toUtc()));
+    } on AiFailure {
+      return null;
+    }
   }
 
   /// OpenRouter reports errors during generation with status 200 and an `error` object.
@@ -231,14 +330,18 @@ final class OpenRouterClient implements AiProvider {
     bool says(String pattern) =>
         RegExp(pattern, caseSensitive: false).hasMatch(message);
     return switch (status) {
-      // OpenRouter answers 403 for a used-up key limit and for moderation flags, too.
+      // OpenRouter answers 403 for a used-up key limit and for moderation flags, too (a
+      // provider's own filter: "Output data may contain inappropriate content", Alibaba).
       403 when says(r'limit|credit') => const AiNoCredit(),
-      403 when says(r'moderat|flagged|guardrail') =>
+      403 when says(r'moderat|flagged|guardrail|inappropriate') =>
         const AiProviderUnavailable(),
       401 || 403 => const AiInvalidKey(),
       402 => const AiNoCredit(),
       429 => const AiRateLimited(),
-      400 || 404 when unsupported => const AiModelUnsupported(),
+      // 404: no endpoint for the model and the request, or the model is gone (a free variant
+      // withdrawn: "This model is unavailable for free", 2026-12-16); the parent chooses another.
+      404 => const AiModelUnsupported(),
+      400 when unsupported => const AiModelUnsupported(),
       _ => const AiProviderUnavailable(),
     };
   }

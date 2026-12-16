@@ -1,0 +1,1000 @@
+{
+  "model": "openai/gpt-6-sol@none",
+  "photo": "family-on-meadow-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 3235,
+      "costUsd": 0.004234,
+      "answeredBy": "openai/gpt-6-sol",
+      "finishReason": "stop",
+      "inputTokens": 907,
+      "outputTokens": 242,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Gesicht.",
+            "box": [
+              0.054,
+              0.066,
+              0.532,
+              0.306
+            ],
+            "attach": [
+              0.259,
+              0.296
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein breiter Arm, der schräg vor dem Körper liegt.",
+            "box": [
+              0.064,
+              0.328,
+              0.705,
+              0.659
+            ],
+            "attach": [
+              0.514,
+              0.336
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein, das nach rechts unten geht, mit einem Fuß.",
+            "box": [
+              0.59,
+              0.557,
+              0.953,
+              0.861
+            ],
+            "attach": [
+              0.645,
+              0.565
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein, das nach links unten geht, mit einem Fuß.",
+            "box": [
+              0.098,
+              0.634,
+              0.559,
+              0.991
+            ],
+            "attach": [
+              0.3,
+              0.647
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-sol",
+        "costUsd": 0.004234,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Gesicht.",
+            "box": [
+              0.054,
+              0.066,
+              0.532,
+              0.306
+            ],
+            "attach": [
+              0.259,
+              0.296
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein breiter Arm, der schräg vor dem Körper liegt.",
+            "box": [
+              0.064,
+              0.328,
+              0.705,
+              0.659
+            ],
+            "attach": [
+              0.514,
+              0.336
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein, das nach rechts unten geht, mit einem Fuß.",
+            "box": [
+              0.59,
+              0.557,
+              0.953,
+              0.861
+            ],
+            "attach": [
+              0.645,
+              0.565
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein, das nach links unten geht, mit einem Fuß.",
+            "box": [
+              0.098,
+              0.634,
+              0.559,
+              0.991
+            ],
+            "attach": [
+              0.3,
+              0.647
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 3221,
+      "costUsd": 0.004698,
+      "answeredBy": "openai/gpt-6-sol",
+      "finishReason": "stop",
+      "inputTokens": 884,
+      "outputTokens": 293,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Helles Bein links im Bild mit einem kleinen Fuß.",
+            "box": [
+              0.188,
+              0.588,
+              0.502,
+              0.963
+            ],
+            "attach": [
+              0.268,
+              0.597
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Helles Bein rechts im Bild mit einem kleinen Fuß.",
+            "box": [
+              0.386,
+              0.588,
+              0.884,
+              0.896
+            ],
+            "attach": [
+              0.602,
+              0.595
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm rechts im Bild, der zur Seite zeigt.",
+            "box": [
+              0.526,
+              0.315,
+              0.942,
+              0.553
+            ],
+            "attach": [
+              0.539,
+              0.345
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm links im Bild, der nach unten zeigt.",
+            "box": [
+              0.034,
+              0.373,
+              0.222,
+              0.701
+            ],
+            "attach": [
+              0.121,
+              0.386
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit dunklen Haaren oben.",
+            "box": [
+              0.13,
+              0.002,
+              0.406,
+              0.251
+            ],
+            "attach": [
+              0.304,
+              0.295
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-sol",
+        "costUsd": 0.004698,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Helles Bein links im Bild mit einem kleinen Fuß.",
+            "box": [
+              0.188,
+              0.588,
+              0.502,
+              0.963
+            ],
+            "attach": [
+              0.268,
+              0.597
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Helles Bein rechts im Bild mit einem kleinen Fuß.",
+            "box": [
+              0.386,
+              0.588,
+              0.884,
+              0.896
+            ],
+            "attach": [
+              0.602,
+              0.595
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm rechts im Bild, der zur Seite zeigt.",
+            "box": [
+              0.526,
+              0.315,
+              0.942,
+              0.553
+            ],
+            "attach": [
+              0.539,
+              0.345
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm links im Bild, der nach unten zeigt.",
+            "box": [
+              0.034,
+              0.373,
+              0.222,
+              0.701
+            ],
+            "attach": [
+              0.121,
+              0.386
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit dunklen Haaren oben.",
+            "box": [
+              0.13,
+              0.002,
+              0.406,
+              0.251
+            ],
+            "attach": [
+              0.304,
+              0.295
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 4037,
+      "costUsd": 0.005764,
+      "answeredBy": "openai/gpt-6-sol",
+      "finishReason": "stop",
+      "inputTokens": 837,
+      "outputTokens": 409,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Der Arm links im Bild hängt seitlich am Körper.",
+            "box": [
+              0.304,
+              0.311,
+              0.444,
+              0.628
+            ],
+            "attach": [
+              0.431,
+              0.343
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Der Arm rechts im Bild hängt seitlich am Körper.",
+            "box": [
+              0.658,
+              0.29,
+              0.94,
+              0.712
+            ],
+            "attach": [
+              0.69,
+              0.338
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Das Bein links im Bild führt zu einem spitzen Schuh.",
+            "box": [
+              0.331,
+              0.647,
+              0.5,
+              0.849
+            ],
+            "attach": [
+              0.448,
+              0.662
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Das Bein rechts im Bild führt zu einem spitzen Schuh.",
+            "box": [
+              0.61,
+              0.635,
+              0.835,
+              0.842
+            ],
+            "attach": [
+              0.636,
+              0.655
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit gezeichnetem Gesicht und Haaren.",
+            "box": [
+              0.39,
+              0.086,
+              0.72,
+              0.319
+            ],
+            "attach": [
+              0.56,
+              0.314
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Schuh",
+            "summary": "Ein spitzer Schuh links unten im Bild.",
+            "box": [
+              0.255,
+              0.825,
+              0.483,
+              0.993
+            ],
+            "attach": [
+              0.39,
+              0.842
+            ],
+            "attachedTo": 2,
+            "link": "worn"
+          },
+          {
+            "label": "rechter Schuh",
+            "summary": "Ein spitzer Schuh rechts unten im Bild.",
+            "box": [
+              0.665,
+              0.808,
+              0.988,
+              0.971
+            ],
+            "attach": [
+              0.762,
+              0.818
+            ],
+            "attachedTo": 3,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-sol",
+        "costUsd": 0.005764,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Der Arm links im Bild hängt seitlich am Körper.",
+            "box": [
+              0.304,
+              0.311,
+              0.444,
+              0.628
+            ],
+            "attach": [
+              0.431,
+              0.343
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Der Arm rechts im Bild hängt seitlich am Körper.",
+            "box": [
+              0.658,
+              0.29,
+              0.94,
+              0.712
+            ],
+            "attach": [
+              0.69,
+              0.338
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Das Bein links im Bild führt zu einem spitzen Schuh.",
+            "box": [
+              0.331,
+              0.647,
+              0.5,
+              0.849
+            ],
+            "attach": [
+              0.448,
+              0.662
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Das Bein rechts im Bild führt zu einem spitzen Schuh.",
+            "box": [
+              0.61,
+              0.635,
+              0.835,
+              0.842
+            ],
+            "attach": [
+              0.636,
+              0.655
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit gezeichnetem Gesicht und Haaren.",
+            "box": [
+              0.39,
+              0.086,
+              0.72,
+              0.319
+            ],
+            "attach": [
+              0.56,
+              0.314
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Schuh",
+            "summary": "Ein spitzer Schuh links unten im Bild.",
+            "box": [
+              0.255,
+              0.825,
+              0.483,
+              0.993
+            ],
+            "attach": [
+              0.39,
+              0.842
+            ],
+            "attachedTo": 2,
+            "link": "worn"
+          },
+          {
+            "label": "rechter Schuh",
+            "summary": "Ein spitzer Schuh rechts unten im Bild.",
+            "box": [
+              0.665,
+              0.808,
+              0.988,
+              0.971
+            ],
+            "attach": [
+              0.762,
+              0.818
+            ],
+            "attachedTo": 3,
+            "link": "worn"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 3834,
+      "costUsd": 0.005076,
+      "answeredBy": "openai/gpt-6-sol",
+      "finishReason": "stop",
+      "inputTokens": 808,
+      "outputTokens": 346,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Strichen darin.",
+            "box": [
+              0.493,
+              0.079,
+              0.771,
+              0.277
+            ],
+            "attach": [
+              0.642,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Schmales Bein mit einem spitzen Fuß.",
+            "box": [
+              0.314,
+              0.689,
+              0.563,
+              0.966
+            ],
+            "attach": [
+              0.458,
+              0.695
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Schmales Bein mit einem spitzen Fuß.",
+            "box": [
+              0.677,
+              0.683,
+              0.891,
+              0.982
+            ],
+            "attach": [
+              0.732,
+              0.701
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Schräger Arm an der linken Seite.",
+            "box": [
+              0.463,
+              0.354,
+              0.672,
+              0.588
+            ],
+            "attach": [
+              0.509,
+              0.378
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Gebogener Arm an der rechten Seite.",
+            "box": [
+              0.738,
+              0.375,
+              0.943,
+              0.674
+            ],
+            "attach": [
+              0.745,
+              0.39
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Pferdeschwanz",
+            "summary": "Langer, gebogener Strich rechts am Kopf.",
+            "box": [
+              0.672,
+              0.009,
+              0.917,
+              0.341
+            ],
+            "attach": [
+              0.715,
+              0.108
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-sol",
+        "costUsd": 0.005076,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Strichen darin.",
+            "box": [
+              0.493,
+              0.079,
+              0.771,
+              0.277
+            ],
+            "attach": [
+              0.642,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Schmales Bein mit einem spitzen Fuß.",
+            "box": [
+              0.314,
+              0.689,
+              0.563,
+              0.966
+            ],
+            "attach": [
+              0.458,
+              0.695
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Schmales Bein mit einem spitzen Fuß.",
+            "box": [
+              0.677,
+              0.683,
+              0.891,
+              0.982
+            ],
+            "attach": [
+              0.732,
+              0.701
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Schräger Arm an der linken Seite.",
+            "box": [
+              0.463,
+              0.354,
+              0.672,
+              0.588
+            ],
+            "attach": [
+              0.509,
+              0.378
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Gebogener Arm an der rechten Seite.",
+            "box": [
+              0.738,
+              0.375,
+              0.943,
+              0.674
+            ],
+            "attach": [
+              0.745,
+              0.39
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Pferdeschwanz",
+            "summary": "Langer, gebogener Strich rechts am Kopf.",
+            "box": [
+              0.672,
+              0.009,
+              0.917,
+              0.341
+            ],
+            "attach": [
+              0.715,
+              0.108
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 3186,
+      "costUsd": 0.004624,
+      "answeredBy": "openai/gpt-6-sol",
+      "finishReason": "stop",
+      "inputTokens": 777,
+      "outputTokens": 307,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit dunklen Linien und Haaren, die nach rechts abstehen.",
+            "box": [
+              0.313,
+              0.018,
+              0.86,
+              0.338
+            ],
+            "attach": [
+              0.423,
+              0.324
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Dünnes Bein, das schräg nach links unten zeigt.",
+            "box": [
+              0.161,
+              0.626,
+              0.354,
+              0.929
+            ],
+            "attach": [
+              0.313,
+              0.633
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Dünnes Bein mit einer spitzen Form unten.",
+            "box": [
+              0.395,
+              0.633,
+              0.59,
+              0.964
+            ],
+            "attach": [
+              0.473,
+              0.644
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Schmaler Arm, der nach unten zur Mitte zeigt.",
+            "box": [
+              0.265,
+              0.352,
+              0.357,
+              0.587
+            ],
+            "attach": [
+              0.322,
+              0.358
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Schmaler Arm, der nach unten zur Mitte zeigt.",
+            "box": [
+              0.351,
+              0.349,
+              0.448,
+              0.584
+            ],
+            "attach": [
+              0.426,
+              0.354
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-sol",
+        "costUsd": 0.004624,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit dunklen Linien und Haaren, die nach rechts abstehen.",
+            "box": [
+              0.313,
+              0.018,
+              0.86,
+              0.338
+            ],
+            "attach": [
+              0.423,
+              0.324
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Dünnes Bein, das schräg nach links unten zeigt.",
+            "box": [
+              0.161,
+              0.626,
+              0.354,
+              0.929
+            ],
+            "attach": [
+              0.313,
+              0.633
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Dünnes Bein mit einer spitzen Form unten.",
+            "box": [
+              0.395,
+              0.633,
+              0.59,
+              0.964
+            ],
+            "attach": [
+              0.473,
+              0.644
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Schmaler Arm, der nach unten zur Mitte zeigt.",
+            "box": [
+              0.265,
+              0.352,
+              0.357,
+              0.587
+            ],
+            "attach": [
+              0.322,
+              0.358
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Schmaler Arm, der nach unten zur Mitte zeigt.",
+            "box": [
+              0.351,
+              0.349,
+              0.448,
+              0.584
+            ],
+            "attach": [
+              0.426,
+              0.354
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1192 @@
+{
+  "model": "anthropic/claude-sonnet-5.5@low",
+  "photo": "pencil-princesses-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 4983,
+      "costUsd": 0.009714,
+      "answeredBy": "anthropic/claude-sonnet-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1447,
+      "outputTokens": 682,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "Eine kleine Krone mit Zacken oben auf dem Kopf.",
+            "box": [
+              0.08,
+              0.05,
+              0.35,
+              0.16
+            ],
+            "attach": [
+              0.2,
+              0.15
+            ],
+            "attachedTo": 2,
+            "link": "worn"
+          },
+          {
+            "label": "Haarschwanz",
+            "summary": "Eine große, runde Haarsträhne, die hinter dem Kopf nach oben und zur Seite schwingt.",
+            "box": [
+              0.35,
+              0.0,
+              0.85,
+              0.28
+            ],
+            "attach": [
+              0.5,
+              0.15
+            ],
+            "attachedTo": 2,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein rundes Gesicht mit Lächeln und Wimpern, dazu Haare.",
+            "box": [
+              0.08,
+              0.04,
+              0.65,
+              0.37
+            ],
+            "attach": [
+              0.43,
+              0.37
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm mit weitem Ärmel, der an der Seite nach unten hängt.",
+            "box": [
+              0.55,
+              0.47,
+              0.8,
+              0.65
+            ],
+            "attach": [
+              0.6,
+              0.5
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm mit weitem Ärmel auf der linken Seite des Bildes.",
+            "box": [
+              0.15,
+              0.47,
+              0.34,
+              0.63
+            ],
+            "attach": [
+              0.25,
+              0.5
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein dünnes Bein mit Fuß unter dem Kleid.",
+            "box": [
+              0.2,
+              0.76,
+              0.4,
+              0.97
+            ],
+            "attach": [
+              0.3,
+              0.77
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein dünnes Bein mit Fuß unter dem Kleid.",
+            "box": [
+              0.4,
+              0.75,
+              0.58,
+              0.96
+            ],
+            "attach": [
+              0.48,
+              0.76
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-sonnet-5.5",
+        "costUsd": 0.009714,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "Eine kleine Krone mit Zacken oben auf dem Kopf.",
+            "box": [
+              0.08,
+              0.05,
+              0.35,
+              0.16
+            ],
+            "attach": [
+              0.2,
+              0.15
+            ],
+            "attachedTo": 2,
+            "link": "worn"
+          },
+          {
+            "label": "Haarschwanz",
+            "summary": "Eine große, runde Haarsträhne, die hinter dem Kopf nach oben und zur Seite schwingt.",
+            "box": [
+              0.35,
+              0.0,
+              0.85,
+              0.28
+            ],
+            "attach": [
+              0.5,
+              0.15
+            ],
+            "attachedTo": 2,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein rundes Gesicht mit Lächeln und Wimpern, dazu Haare.",
+            "box": [
+              0.08,
+              0.04,
+              0.65,
+              0.37
+            ],
+            "attach": [
+              0.43,
+              0.37
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm mit weitem Ärmel, der an der Seite nach unten hängt.",
+            "box": [
+              0.55,
+              0.47,
+              0.8,
+              0.65
+            ],
+            "attach": [
+              0.6,
+              0.5
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm mit weitem Ärmel auf der linken Seite des Bildes.",
+            "box": [
+              0.15,
+              0.47,
+              0.34,
+              0.63
+            ],
+            "attach": [
+              0.25,
+              0.5
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein dünnes Bein mit Fuß unter dem Kleid.",
+            "box": [
+              0.2,
+              0.76,
+              0.4,
+              0.97
+            ],
+            "attach": [
+              0.3,
+              0.77
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein dünnes Bein mit Fuß unter dem Kleid.",
+            "box": [
+              0.4,
+              0.75,
+              0.58,
+              0.96
+            ],
+            "attach": [
+              0.48,
+              0.76
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 4109,
+      "costUsd": 0.008934,
+      "answeredBy": "anthropic/claude-sonnet-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1532,
+      "outputTokens": 587,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Zopf",
+            "summary": "Ein langer geflochtener Zopf hängt an der rechten Seite des Kopfes herunter.",
+            "box": [
+              0.62,
+              0.1,
+              0.93,
+              0.69
+            ],
+            "attach": [
+              0.77,
+              0.12
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit lächelndem Mund und zwei Zacken oben, wie eine kleine Krone.",
+            "box": [
+              0.55,
+              0.0,
+              0.88,
+              0.27
+            ],
+            "attach": [
+              0.72,
+              0.26
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein dicker Arm in einem Ärmel mit einer runden Hand am Ende.",
+            "box": [
+              0.3,
+              0.28,
+              0.5,
+              0.5
+            ],
+            "attach": [
+              0.48,
+              0.33
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein mit einem Stiefel, der nach rechts zeigt.",
+            "box": [
+              0.47,
+              0.8,
+              0.8,
+              0.99
+            ],
+            "attach": [
+              0.6,
+              0.8
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein mit einem Stiefel, der nach links unten zeigt.",
+            "box": [
+              0.0,
+              0.77,
+              0.35,
+              1.0
+            ],
+            "attach": [
+              0.25,
+              0.77
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Zwei spitze Zacken oben auf dem Kopf.",
+            "box": [
+              0.6,
+              0.0,
+              0.84,
+              0.1
+            ],
+            "attach": [
+              0.72,
+              0.09
+            ],
+            "attachedTo": 1,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-sonnet-5.5",
+        "costUsd": 0.008934,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Zopf",
+            "summary": "Ein langer geflochtener Zopf hängt an der rechten Seite des Kopfes herunter.",
+            "box": [
+              0.62,
+              0.1,
+              0.93,
+              0.69
+            ],
+            "attach": [
+              0.77,
+              0.12
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit lächelndem Mund und zwei Zacken oben, wie eine kleine Krone.",
+            "box": [
+              0.55,
+              0.0,
+              0.88,
+              0.27
+            ],
+            "attach": [
+              0.72,
+              0.26
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein dicker Arm in einem Ärmel mit einer runden Hand am Ende.",
+            "box": [
+              0.3,
+              0.28,
+              0.5,
+              0.5
+            ],
+            "attach": [
+              0.48,
+              0.33
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein mit einem Stiefel, der nach rechts zeigt.",
+            "box": [
+              0.47,
+              0.8,
+              0.8,
+              0.99
+            ],
+            "attach": [
+              0.6,
+              0.8
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein mit einem Stiefel, der nach links unten zeigt.",
+            "box": [
+              0.0,
+              0.77,
+              0.35,
+              1.0
+            ],
+            "attach": [
+              0.25,
+              0.77
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Zwei spitze Zacken oben auf dem Kopf.",
+            "box": [
+              0.6,
+              0.0,
+              0.84,
+              0.1
+            ],
+            "attach": [
+              0.72,
+              0.09
+            ],
+            "attachedTo": 1,
+            "link": "worn"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 4202,
+      "costUsd": 0.008346,
+      "answeredBy": "anthropic/claude-sonnet-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1343,
+      "outputTokens": 566,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Anthropic",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "Eine kleine Krone mit spitzen Zacken oben auf dem Kopf.",
+            "box": [
+              0.42,
+              0.02,
+              0.82,
+              0.17
+            ],
+            "attach": [
+              0.6,
+              0.18
+            ],
+            "attachedTo": 1,
+            "link": "worn"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit lockigen Haaren und einem lächelnden Gesicht.",
+            "box": [
+              0.28,
+              0.15,
+              0.8,
+              0.42
+            ],
+            "attach": [
+              0.55,
+              0.42
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm, der links neben dem Körper nach unten hängt.",
+            "box": [
+              0.27,
+              0.54,
+              0.45,
+              0.74
+            ],
+            "attach": [
+              0.4,
+              0.55
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der rechts neben dem Körper nach unten geht.",
+            "box": [
+              0.6,
+              0.53,
+              0.8,
+              0.72
+            ],
+            "attach": [
+              0.65,
+              0.55
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein dünnes Bein mit Fuß unter dem Rock.",
+            "box": [
+              0.3,
+              0.85,
+              0.5,
+              0.99
+            ],
+            "attach": [
+              0.4,
+              0.85
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein dünnes Bein mit Fuß unter dem Rock.",
+            "box": [
+              0.55,
+              0.85,
+              0.78,
+              0.99
+            ],
+            "attach": [
+              0.65,
+              0.85
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-sonnet-5.5",
+        "costUsd": 0.008346,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "Eine kleine Krone mit spitzen Zacken oben auf dem Kopf.",
+            "box": [
+              0.42,
+              0.02,
+              0.82,
+              0.17
+            ],
+            "attach": [
+              0.6,
+              0.18
+            ],
+            "attachedTo": 1,
+            "link": "worn"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit lockigen Haaren und einem lächelnden Gesicht.",
+            "box": [
+              0.28,
+              0.15,
+              0.8,
+              0.42
+            ],
+            "attach": [
+              0.55,
+              0.42
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm, der links neben dem Körper nach unten hängt.",
+            "box": [
+              0.27,
+              0.54,
+              0.45,
+              0.74
+            ],
+            "attach": [
+              0.4,
+              0.55
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der rechts neben dem Körper nach unten geht.",
+            "box": [
+              0.6,
+              0.53,
+              0.8,
+              0.72
+            ],
+            "attach": [
+              0.65,
+              0.55
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein dünnes Bein mit Fuß unter dem Rock.",
+            "box": [
+              0.3,
+              0.85,
+              0.5,
+              0.99
+            ],
+            "attach": [
+              0.4,
+              0.85
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein dünnes Bein mit Fuß unter dem Rock.",
+            "box": [
+              0.55,
+              0.85,
+              0.78,
+              0.99
+            ],
+            "attach": [
+              0.65,
+              0.85
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 5647,
+      "costUsd": 0.011098,
+      "answeredBy": "anthropic/claude-sonnet-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1659,
+      "outputTokens": 778,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Haare",
+            "summary": "Lange, wellige Haare, die links und rechts neben dem Kopf herunterfallen.",
+            "box": [
+              0.04,
+              0.1,
+              0.84,
+              0.35
+            ],
+            "attach": [
+              0.4,
+              0.15
+            ],
+            "attachedTo": -1,
+            "link": "fixed"
+          },
+          {
+            "label": "Rock",
+            "summary": "Ein weiter Rock oder ein langes Kleid unter dem Oberteil.",
+            "box": [
+              0.1,
+              0.48,
+              0.72,
+              0.79
+            ],
+            "attach": [
+              0.4,
+              0.5
+            ],
+            "attachedTo": -1,
+            "link": "fixed"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Langer Arm, der auf der linken Bildseite nach unten hängt und in einer Hand endet.",
+            "box": [
+              0.03,
+              0.36,
+              0.32,
+              0.6
+            ],
+            "attach": [
+              0.24,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Langer Arm auf der rechten Bildseite, der schräg nach unten hängt.",
+            "box": [
+              0.5,
+              0.36,
+              0.67,
+              0.56
+            ],
+            "attach": [
+              0.5,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Tasche",
+            "summary": "Kleine eckige Tasche mit einem runden Verschluss und einem Band über der Schulter.",
+            "box": [
+              0.11,
+              0.5,
+              0.38,
+              0.65
+            ],
+            "attach": [
+              0.25,
+              0.4
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          },
+          {
+            "label": "Krone",
+            "summary": "Kleine Krone mit Zacken oben auf dem Kopf.",
+            "box": [
+              0.31,
+              0.01,
+              0.72,
+              0.1
+            ],
+            "attach": [
+              0.5,
+              0.09
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Langes Bein in einer Hose, das nach unten zum Schuh führt.",
+            "box": [
+              0.12,
+              0.76,
+              0.4,
+              1.0
+            ],
+            "attach": [
+              0.25,
+              0.77
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Bein in einer Hose, das nach unten zu einem spitzen Schuh führt.",
+            "box": [
+              0.45,
+              0.77,
+              0.9,
+              1.0
+            ],
+            "attach": [
+              0.52,
+              0.77
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-sonnet-5.5",
+        "costUsd": 0.011098,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Haare",
+            "summary": "Lange, wellige Haare, die links und rechts neben dem Kopf herunterfallen.",
+            "box": [
+              0.04,
+              0.1,
+              0.84,
+              0.35
+            ],
+            "attach": [
+              0.4,
+              0.15
+            ],
+            "attachedTo": null,
+            "link": "fixed"
+          },
+          {
+            "label": "Rock",
+            "summary": "Ein weiter Rock oder ein langes Kleid unter dem Oberteil.",
+            "box": [
+              0.1,
+              0.48,
+              0.72,
+              0.79
+            ],
+            "attach": [
+              0.4,
+              0.5
+            ],
+            "attachedTo": null,
+            "link": "fixed"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Langer Arm, der auf der linken Bildseite nach unten hängt und in einer Hand endet.",
+            "box": [
+              0.03,
+              0.36,
+              0.32,
+              0.6
+            ],
+            "attach": [
+              0.24,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Langer Arm auf der rechten Bildseite, der schräg nach unten hängt.",
+            "box": [
+              0.5,
+              0.36,
+              0.67,
+              0.56
+            ],
+            "attach": [
+              0.5,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Tasche",
+            "summary": "Kleine eckige Tasche mit einem runden Verschluss und einem Band über der Schulter.",
+            "box": [
+              0.11,
+              0.5,
+              0.38,
+              0.65
+            ],
+            "attach": [
+              0.25,
+              0.4
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          },
+          {
+            "label": "Krone",
+            "summary": "Kleine Krone mit Zacken oben auf dem Kopf.",
+            "box": [
+              0.31,
+              0.01,
+              0.72,
+              0.1
+            ],
+            "attach": [
+              0.5,
+              0.09
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Langes Bein in einer Hose, das nach unten zum Schuh führt.",
+            "box": [
+              0.12,
+              0.76,
+              0.4,
+              1.0
+            ],
+            "attach": [
+              0.25,
+              0.77
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Bein in einer Hose, das nach unten zu einem spitzen Schuh führt.",
+            "box": [
+              0.45,
+              0.77,
+              0.9,
+              1.0
+            ],
+            "attach": [
+              0.52,
+              0.77
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 3685,
+      "costUsd": 0.009022,
+      "answeredBy": "anthropic/claude-sonnet-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1606,
+      "outputTokens": 581,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Azure",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "Eine gezeichnete Krone mit Zacken und einem herzförmigen Teil oben auf dem Kopf.",
+            "box": [
+              0.27,
+              0.01,
+              0.62,
+              0.13
+            ],
+            "attach": [
+              0.4,
+              0.13
+            ],
+            "attachedTo": 1,
+            "link": "worn"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Brille, lächelndem Mund und lockigen Haaren.",
+            "box": [
+              0.22,
+              0.12,
+              0.55,
+              0.29
+            ],
+            "attach": [
+              0.42,
+              0.29
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Langer Arm an der linken Bildseite, die Hand ist dunkel ausgemalt.",
+            "box": [
+              0.03,
+              0.33,
+              0.22,
+              0.57
+            ],
+            "attach": [
+              0.15,
+              0.34
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm an der rechten Bildseite, der schräg nach unten zeigt.",
+            "box": [
+              0.6,
+              0.34,
+              0.86,
+              0.51
+            ],
+            "attach": [
+              0.63,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Langes Bein mit Schuh auf der rechten Seite.",
+            "box": [
+              0.5,
+              0.6,
+              0.97,
+              0.96
+            ],
+            "attach": [
+              0.58,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Langes Bein mit Schuh auf der linken Seite.",
+            "box": [
+              0.2,
+              0.6,
+              0.7,
+              0.97
+            ],
+            "attach": [
+              0.35,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-sonnet-5.5",
+        "costUsd": 0.009022,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "Eine gezeichnete Krone mit Zacken und einem herzförmigen Teil oben auf dem Kopf.",
+            "box": [
+              0.27,
+              0.01,
+              0.62,
+              0.13
+            ],
+            "attach": [
+              0.4,
+              0.13
+            ],
+            "attachedTo": 1,
+            "link": "worn"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Brille, lächelndem Mund und lockigen Haaren.",
+            "box": [
+              0.22,
+              0.12,
+              0.55,
+              0.29
+            ],
+            "attach": [
+              0.42,
+              0.29
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Langer Arm an der linken Bildseite, die Hand ist dunkel ausgemalt.",
+            "box": [
+              0.03,
+              0.33,
+              0.22,
+              0.57
+            ],
+            "attach": [
+              0.15,
+              0.34
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm an der rechten Bildseite, der schräg nach unten zeigt.",
+            "box": [
+              0.6,
+              0.34,
+              0.86,
+              0.51
+            ],
+            "attach": [
+              0.63,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Langes Bein mit Schuh auf der rechten Seite.",
+            "box": [
+              0.5,
+              0.6,
+              0.97,
+              0.96
+            ],
+            "attach": [
+              0.58,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Langes Bein mit Schuh auf der linken Seite.",
+            "box": [
+              0.2,
+              0.6,
+              0.7,
+              0.97
+            ],
+            "attach": [
+              0.35,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

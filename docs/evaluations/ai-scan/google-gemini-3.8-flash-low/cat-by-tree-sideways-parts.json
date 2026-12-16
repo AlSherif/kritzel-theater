@@ -1,0 +1,160 @@
+{
+  "model": "google/gemini-3.8-flash@low",
+  "photo": "cat-by-tree-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 4292,
+      "costUsd": 0.00305625,
+      "answeredBy": "google/gemini-3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 1945,
+      "outputTokens": 426,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Großer Katzenkopf mit Streifen, Ohren und rosa Bäckchen",
+            "box": [
+              0.038,
+              0.008,
+              0.86,
+              0.638
+            ],
+            "attach": [
+              0.457,
+              0.627
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "Gestreifter Katzenschwanz, der nach oben geschwungen ist",
+            "box": [
+              0.772,
+              0.463,
+              0.973,
+              0.718
+            ],
+            "attach": [
+              0.785,
+              0.686
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Vorderbein",
+            "summary": "Kleines gestreiftes Vorderbein",
+            "box": [
+              0.285,
+              0.552,
+              0.472,
+              0.976
+            ],
+            "attach": [
+              0.354,
+              0.562
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Vorderbein",
+            "summary": "Vorderbein mit Pfote",
+            "box": [
+              0.428,
+              0.554,
+              0.627,
+              0.963
+            ],
+            "attach": [
+              0.528,
+              0.564
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.8-flash",
+        "costUsd": 0.00305625,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Großer Katzenkopf mit Streifen, Ohren und rosa Bäckchen",
+            "box": [
+              0.038,
+              0.008,
+              0.86,
+              0.638
+            ],
+            "attach": [
+              0.457,
+              0.627
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "Gestreifter Katzenschwanz, der nach oben geschwungen ist",
+            "box": [
+              0.772,
+              0.463,
+              0.973,
+              0.718
+            ],
+            "attach": [
+              0.785,
+              0.686
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Vorderbein",
+            "summary": "Kleines gestreiftes Vorderbein",
+            "box": [
+              0.285,
+              0.552,
+              0.472,
+              0.976
+            ],
+            "attach": [
+              0.354,
+              0.562
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Vorderbein",
+            "summary": "Vorderbein mit Pfote",
+            "box": [
+              0.428,
+              0.554,
+              0.627,
+              0.963
+            ],
+            "attach": [
+              0.528,
+              0.564
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

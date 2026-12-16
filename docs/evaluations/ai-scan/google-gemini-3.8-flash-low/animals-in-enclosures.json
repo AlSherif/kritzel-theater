@@ -1,0 +1,682 @@
+{
+  "model": "google/gemini-3.8-flash@low",
+  "photo": "animals-in-enclosures",
+  "latencyMs": 13946,
+  "costUsd": 0.0099735,
+  "answeredBy": "google/gemini-3.8-flash",
+  "finishReason": "stop",
+  "inputTokens": 3313,
+  "outputTokens": 1997,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Häschen auf einer Kiste",
+        "box": [
+          0.2,
+          0.245,
+          0.301,
+          0.435
+        ],
+        "name": "Häschen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "Ein kleines weißes Häschen schaut über den Rand einer rosa karierten Kiste.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Hase"
+          ],
+          "form": [
+            "rundlich"
+          ],
+          "mood": [
+            "fröhlich",
+            "lieb"
+          ],
+          "character": [
+            "neugierig",
+            "sanft"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "Frosch",
+        "box": [
+          0.342,
+          0.258,
+          0.441,
+          0.441
+        ],
+        "name": "Fröschlein",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "green",
+          "grey"
+        ],
+        "summary": "Ein grüner Frosch mit großen runden Kulleraugen sitzt gemütlich da.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Frosch"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "ruhig",
+            "freundlich"
+          ],
+          "character": [
+            "gelassen"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "Eule mit Kapuze",
+        "box": [
+          0.5,
+          0.232,
+          0.63,
+          0.45
+        ],
+        "name": "Eulchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Eine braune Eule mit spitzen Ohren oder einer Kapuze und freundlichen Kulleraugen.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Vogel",
+            "Eule"
+          ],
+          "form": [
+            "rundlich"
+          ],
+          "mood": [
+            "freundlich",
+            "aufmerksam"
+          ],
+          "character": [
+            "schlau",
+            "friedlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "großes Gehege mit Zaun",
+        "box": [
+          0.158,
+          0.354,
+          0.686,
+          0.528
+        ],
+        "name": "großes Gehege",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "top",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein ovaler Zaun mit einer gepflasterten oder gekreideten Fläche für die Tiere.",
+        "tags": {
+          "kind": [
+            "Bauwerk",
+            "Zaun"
+          ],
+          "form": [
+            "oval"
+          ],
+          "mood": [
+            "friedlich"
+          ],
+          "character": [],
+          "pose": [
+            "liegend"
+          ]
+        }
+      },
+      {
+        "what": "rotes Huhn links",
+        "box": [
+          0.753,
+          0.46,
+          0.81,
+          0.584
+        ],
+        "name": "Huhn Klara",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "brown"
+        ],
+        "summary": "Ein kleines rotes Huhn mit Kulleraugen und rotem Kamm auf dem Kopf.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Vogel",
+            "Huhn"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "lebhaft"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleines Häuschen",
+        "box": [
+          0.815,
+          0.437,
+          0.875,
+          0.586
+        ],
+        "name": "Hühnerstall",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "white"
+        ],
+        "summary": "Ein schmales Häuschen mit spitzem Dach und zwei kleinen Punkten auf der Wand.",
+        "tags": {
+          "kind": [
+            "Gebäude",
+            "Haus"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "gemütlich"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "rotes Huhn rechts",
+        "box": [
+          0.872,
+          0.467,
+          0.923,
+          0.597
+        ],
+        "name": "Huhn Berta",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "brown"
+        ],
+        "summary": "Ein zweites kleines rotes Huhn, das neben dem Stall steht und neugierig schaut.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Vogel",
+            "Huhn"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "munter"
+          ],
+          "character": [
+            "neugierig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleines Hühnergehege mit Zaun",
+        "box": [
+          0.724,
+          0.53,
+          0.954,
+          0.638
+        ],
+        "name": "kleiner Hühnerzaun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "top",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein kleiner ovaler Zaun um den Hühnerstall herum.",
+        "tags": {
+          "kind": [
+            "Bauwerk",
+            "Zaun"
+          ],
+          "form": [
+            "oval"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": [
+            "liegend"
+          ]
+        }
+      },
+      {
+        "what": "Sonne",
+        "box": [
+          0.26,
+          0.0,
+          0.1,
+          0.09
+        ],
+        "name": "Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine sanfte, hellgelbe Sonne am Himmel.",
+        "tags": {
+          "kind": [
+            "Himmelsobjekt",
+            "Sonne"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "friedlich",
+            "warm"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Tiere auf der Wiese",
+      "summary": "Auf einer weiten Wiese mit einem Weg stehen zwei kleine Gehege. In einem wohnen ein Hase, ein Frosch und eine Eule, im anderen zwei rote Hühner mit ihrem Häuschen.",
+      "tags": {
+        "theme": [
+          "Tiere",
+          "Bauernhof",
+          "Freundschaft"
+        ],
+        "setting": [
+          "Wiese",
+          "Gehege",
+          "Weg"
+        ],
+        "style": [
+          "niedlich",
+          "zart"
+        ],
+        "mood": [
+          "friedlich",
+          "fröhlich",
+          "gemütlich"
+        ],
+        "technique": [
+          "Buntstift",
+          "Bleistift"
+        ]
+      },
+      "stageSetTitle": "Der fröhliche Tiergarten",
+      "setting": "Eine grüne Wiese mit eingezäunten Gehegen und einem breiten Weg."
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "google/gemini-3.8-flash",
+    "costUsd": 0.0099735,
+    "language": "de",
+    "drawing": {
+      "title": "Tiere auf der Wiese",
+      "summary": "Auf einer weiten Wiese mit einem Weg stehen zwei kleine Gehege. In einem wohnen ein Hase, ein Frosch und eine Eule, im anderen zwei rote Hühner mit ihrem Häuschen.",
+      "tags": [
+        "style:niedlich",
+        "style:zart",
+        "mood:friedlich",
+        "mood:fröhlich",
+        "mood:gemütlich",
+        "theme:Tiere",
+        "theme:Bauernhof",
+        "theme:Freundschaft",
+        "setting:Wiese",
+        "setting:Gehege",
+        "setting:Weg",
+        "technique:Buntstift",
+        "technique:Bleistift"
+      ],
+      "stageSetTitle": "Der fröhliche Tiergarten",
+      "setting": "Eine grüne Wiese mit eingezäunten Gehegen und einem breiten Weg."
+    },
+    "figures": [
+      {
+        "box": [
+          0.2,
+          0.245,
+          0.301,
+          0.435
+        ],
+        "what": "Häschen auf einer Kiste",
+        "name": "Häschen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "Ein kleines weißes Häschen schaut über den Rand einer rosa karierten Kiste.",
+        "tags": [
+          "kind:Tier",
+          "kind:Hase",
+          "form:rundlich",
+          "mood:fröhlich",
+          "mood:lieb",
+          "character:neugierig",
+          "character:sanft",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.342,
+          0.258,
+          0.441,
+          0.441
+        ],
+        "what": "Frosch",
+        "name": "Fröschlein",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "green",
+          "grey"
+        ],
+        "summary": "Ein grüner Frosch mit großen runden Kulleraugen sitzt gemütlich da.",
+        "tags": [
+          "kind:Tier",
+          "kind:Frosch",
+          "form:rund",
+          "mood:ruhig",
+          "mood:freundlich",
+          "character:gelassen",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.5,
+          0.232,
+          0.63,
+          0.45
+        ],
+        "what": "Eule mit Kapuze",
+        "name": "Eulchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Eine braune Eule mit spitzen Ohren oder einer Kapuze und freundlichen Kulleraugen.",
+        "tags": [
+          "kind:Tier",
+          "kind:Vogel",
+          "kind:Eule",
+          "form:rundlich",
+          "mood:freundlich",
+          "mood:aufmerksam",
+          "character:schlau",
+          "character:friedlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.158,
+          0.354,
+          0.686,
+          0.528
+        ],
+        "what": "großes Gehege mit Zaun",
+        "name": "großes Gehege",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "top",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein ovaler Zaun mit einer gepflasterten oder gekreideten Fläche für die Tiere.",
+        "tags": [
+          "kind:Bauwerk",
+          "kind:Zaun",
+          "form:oval",
+          "mood:friedlich",
+          "pose:liegend"
+        ]
+      },
+      {
+        "box": [
+          0.753,
+          0.46,
+          0.81,
+          0.584
+        ],
+        "what": "rotes Huhn links",
+        "name": "Huhn Klara",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "brown"
+        ],
+        "summary": "Ein kleines rotes Huhn mit Kulleraugen und rotem Kamm auf dem Kopf.",
+        "tags": [
+          "kind:Tier",
+          "kind:Vogel",
+          "kind:Huhn",
+          "form:rund",
+          "mood:fröhlich",
+          "character:lebhaft",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.815,
+          0.437,
+          0.875,
+          0.586
+        ],
+        "what": "kleines Häuschen",
+        "name": "Hühnerstall",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "white"
+        ],
+        "summary": "Ein schmales Häuschen mit spitzem Dach und zwei kleinen Punkten auf der Wand.",
+        "tags": [
+          "kind:Gebäude",
+          "kind:Haus",
+          "form:eckig",
+          "mood:gemütlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.872,
+          0.467,
+          0.923,
+          0.597
+        ],
+        "what": "rotes Huhn rechts",
+        "name": "Huhn Berta",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "brown"
+        ],
+        "summary": "Ein zweites kleines rotes Huhn, das neben dem Stall steht und neugierig schaut.",
+        "tags": [
+          "kind:Tier",
+          "kind:Vogel",
+          "kind:Huhn",
+          "form:rund",
+          "mood:munter",
+          "character:neugierig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.724,
+          0.53,
+          0.954,
+          0.638
+        ],
+        "what": "kleines Hühnergehege mit Zaun",
+        "name": "kleiner Hühnerzaun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "top",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein kleiner ovaler Zaun um den Hühnerstall herum.",
+        "tags": [
+          "kind:Bauwerk",
+          "kind:Zaun",
+          "form:oval",
+          "mood:ruhig",
+          "pose:liegend"
+        ]
+      },
+      {
+        "box": [
+          0.1,
+          0.0,
+          0.26,
+          0.09
+        ],
+        "what": "Sonne",
+        "name": "Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine sanfte, hellgelbe Sonne am Himmel.",
+        "tags": [
+          "kind:Himmelsobjekt",
+          "kind:Sonne",
+          "form:rund",
+          "mood:friedlich",
+          "mood:warm"
+        ],
+        "extras": {
+          "box": [
+            0.26,
+            0.0,
+            0.1,
+            0.09
+          ]
+        }
+      }
+    ]
+  }
+}

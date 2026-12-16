@@ -1,0 +1,312 @@
+{
+  "model": "anthropic/claude-sonnet-5.5@low",
+  "photo": "cat-by-tree-sideways",
+  "latencyMs": 7121,
+  "costUsd": 0.01854,
+  "answeredBy": "anthropic/claude-sonnet-5.5",
+  "finishReason": "stop",
+  "inputTokens": 4645,
+  "outputTokens": 925,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Anthropic",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "kleine gestreifte Katze",
+        "box": [
+          0.585,
+          0.21,
+          0.84,
+          0.63
+        ],
+        "name": "Tigerchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "white",
+          "brown",
+          "black"
+        ],
+        "summary": "Eine kleine Katze mit großen Augen, rosa Bäckchen und braunen Streifen. Sie sitzt da und hat einen langen, gestreiften Schwanz.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Katze"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich",
+            "lieb"
+          ],
+          "character": [
+            "neugierig",
+            "freundlich"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "rotes Herz oben",
+        "box": [
+          0.65,
+          0.17,
+          0.69,
+          0.2
+        ],
+        "name": "",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz über der Katze.",
+        "tags": {
+          "kind": [
+            "Herz",
+            "Zeichen"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "liebevoll"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Herz links",
+        "box": [
+          0.535,
+          0.28,
+          0.557,
+          0.315
+        ],
+        "name": "",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz links neben der Katze.",
+        "tags": {
+          "kind": [
+            "Herz",
+            "Zeichen"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "liebevoll"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Herz rechts",
+        "box": [
+          0.805,
+          0.275,
+          0.826,
+          0.31
+        ],
+        "name": "",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz rechts neben der Katze.",
+        "tags": {
+          "kind": [
+            "Herz",
+            "Zeichen"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "liebevoll"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Verliebte kleine Katze",
+      "summary": "Eine niedliche Katze mit großen Augen sitzt auf einem grauen Fleck. Um sie herum schweben rote Herzen.",
+      "tags": {
+        "theme": [
+          "Tiere",
+          "Liebe"
+        ],
+        "setting": [],
+        "style": [
+          "Comic"
+        ],
+        "mood": [
+          "fröhlich",
+          "lieb"
+        ],
+        "technique": [
+          "Buntstift",
+          "Bleistift"
+        ]
+      },
+      "stageSetTitle": "Das Kätzchen und die Herzen",
+      "setting": "eine ruhige weiße Fläche"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "anthropic/claude-sonnet-5.5",
+    "costUsd": 0.01854,
+    "language": "de",
+    "drawing": {
+      "title": "Verliebte kleine Katze",
+      "summary": "Eine niedliche Katze mit großen Augen sitzt auf einem grauen Fleck. Um sie herum schweben rote Herzen.",
+      "tags": [
+        "style:Comic",
+        "mood:fröhlich",
+        "mood:lieb",
+        "theme:Tiere",
+        "theme:Liebe",
+        "technique:Buntstift",
+        "technique:Bleistift"
+      ],
+      "stageSetTitle": "Das Kätzchen und die Herzen",
+      "setting": "eine ruhige weiße Fläche"
+    },
+    "figures": [
+      {
+        "box": [
+          0.585,
+          0.21,
+          0.84,
+          0.63
+        ],
+        "what": "kleine gestreifte Katze",
+        "name": "Tigerchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "white",
+          "brown",
+          "black"
+        ],
+        "summary": "Eine kleine Katze mit großen Augen, rosa Bäckchen und braunen Streifen. Sie sitzt da und hat einen langen, gestreiften Schwanz.",
+        "tags": [
+          "kind:Tier",
+          "kind:Katze",
+          "form:rund",
+          "mood:fröhlich",
+          "mood:lieb",
+          "character:neugierig",
+          "character:freundlich",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.65,
+          0.17,
+          0.69,
+          0.2
+        ],
+        "what": "rotes Herz oben",
+        "name": null,
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz über der Katze.",
+        "tags": [
+          "kind:Herz",
+          "kind:Zeichen",
+          "form:herzförmig",
+          "mood:liebevoll"
+        ]
+      },
+      {
+        "box": [
+          0.535,
+          0.28,
+          0.557,
+          0.315
+        ],
+        "what": "rotes Herz links",
+        "name": null,
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz links neben der Katze.",
+        "tags": [
+          "kind:Herz",
+          "kind:Zeichen",
+          "form:herzförmig",
+          "mood:liebevoll"
+        ]
+      },
+      {
+        "box": [
+          0.805,
+          0.275,
+          0.826,
+          0.31
+        ],
+        "what": "rotes Herz rechts",
+        "name": null,
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz rechts neben der Katze.",
+        "tags": [
+          "kind:Herz",
+          "kind:Zeichen",
+          "form:herzförmig",
+          "mood:liebevoll"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,425 @@
+{
+  "model": "google/gemini-3.8-flash@low",
+  "photo": "painted-owl-on-branch",
+  "latencyMs": 8619,
+  "costUsd": 0.007104,
+  "answeredBy": "google/gemini-3.8-flash",
+  "finishReason": "stop",
+  "inputTokens": 3337,
+  "outputTokens": 1227,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Eule",
+        "box": [
+          0.015,
+          0.35,
+          0.963,
+          0.916
+        ],
+        "name": "Eulchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "black"
+        ],
+        "summary": "Eine braun gemalte Eule mit ausgebreiteten Flügeln und geschlossenen Augen mit Wimpern.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "calm",
+            "cheerful"
+          ],
+          "character": [
+            "peaceful",
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ]
+        }
+      },
+      {
+        "what": "rotes Herz oben rechts",
+        "box": [
+          0.687,
+          0.007,
+          0.998,
+          0.313
+        ],
+        "name": "großes Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "brown"
+        ],
+        "summary": "Ein großes rötlich-braun gestempeltes oder gemaltes Herz.",
+        "tags": {
+          "kind": [],
+          "form": [
+            "heart-shaped"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Herz oben links",
+        "box": [
+          0.86,
+          0.106,
+          0.312,
+          0.276
+        ],
+        "name": "kleines Herz links",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "brown"
+        ],
+        "summary": "Ein kleines rötliches Herz oben links.",
+        "tags": {
+          "kind": [],
+          "form": [
+            "heart-shaped"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Herz unten links",
+        "box": [
+          0.105,
+          0.741,
+          0.301,
+          0.887
+        ],
+        "name": "kleines Herz unten",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "brown"
+        ],
+        "summary": "Ein kleines rötliches Herz neben dem Ast.",
+        "tags": {
+          "kind": [],
+          "form": [
+            "heart-shaped"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Herbstblatt",
+        "box": [
+          0.607,
+          0.704,
+          0.898,
+          0.939
+        ],
+        "name": "Blatt",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "brown",
+          "red"
+        ],
+        "summary": "Ein gezacktes rötlich-braunes Blatt.",
+        "tags": {
+          "kind": [
+            "plant"
+          ],
+          "form": [
+            "angular"
+          ],
+          "mood": [
+            "calm"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Ast",
+        "box": [
+          0.0,
+          0.843,
+          0.969,
+          0.976
+        ],
+        "name": "Ast",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein schwarzer Ast, auf dem die Eule steht.",
+        "tags": {
+          "kind": [
+            "plant"
+          ],
+          "form": [
+            "long"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Die schlafende Eule",
+      "summary": "Auf einem Ast steht eine gemütliche braune Eule mit geschlossenen Augen. Rund um sie sind rote Herzen und ein Blatt verteilt.",
+      "tags": {
+        "theme": [
+          "animals",
+          "autumn",
+          "love"
+        ],
+        "setting": [
+          "forest"
+        ],
+        "style": [
+          "painted"
+        ],
+        "mood": [
+          "calm",
+          "cheerful"
+        ],
+        "technique": [
+          "paint",
+          "felt pen"
+        ]
+      },
+      "stageSetTitle": "Der Eulenbaum",
+      "setting": "auf einem Ast im Wald"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "google/gemini-3.8-flash",
+    "costUsd": 0.007104,
+    "language": "de",
+    "drawing": {
+      "title": "Die schlafende Eule",
+      "summary": "Auf einem Ast steht eine gemütliche braune Eule mit geschlossenen Augen. Rund um sie sind rote Herzen und ein Blatt verteilt.",
+      "tags": [
+        "style:painted",
+        "mood:calm",
+        "mood:cheerful",
+        "theme:animals",
+        "theme:autumn",
+        "theme:love",
+        "setting:forest",
+        "technique:paint",
+        "technique:felt pen"
+      ],
+      "stageSetTitle": "Der Eulenbaum",
+      "setting": "auf einem Ast im Wald"
+    },
+    "figures": [
+      {
+        "box": [
+          0.015,
+          0.35,
+          0.963,
+          0.916
+        ],
+        "what": "Eule",
+        "name": "Eulchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "black"
+        ],
+        "summary": "Eine braun gemalte Eule mit ausgebreiteten Flügeln und geschlossenen Augen mit Wimpern.",
+        "tags": [
+          "kind:animal",
+          "kind:bird",
+          "form:round",
+          "mood:calm",
+          "mood:cheerful",
+          "character:peaceful",
+          "character:friendly",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.687,
+          0.007,
+          0.998,
+          0.313
+        ],
+        "what": "rotes Herz oben rechts",
+        "name": "großes Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "brown"
+        ],
+        "summary": "Ein großes rötlich-braun gestempeltes oder gemaltes Herz.",
+        "tags": [
+          "form:heart-shaped",
+          "mood:cheerful"
+        ]
+      },
+      {
+        "box": [
+          0.312,
+          0.106,
+          0.86,
+          0.276
+        ],
+        "what": "rotes Herz oben links",
+        "name": "kleines Herz links",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "brown"
+        ],
+        "summary": "Ein kleines rötliches Herz oben links.",
+        "tags": [
+          "form:heart-shaped",
+          "mood:cheerful"
+        ],
+        "extras": {
+          "box": [
+            0.86,
+            0.106,
+            0.312,
+            0.276
+          ]
+        }
+      },
+      {
+        "box": [
+          0.105,
+          0.741,
+          0.301,
+          0.887
+        ],
+        "what": "rotes Herz unten links",
+        "name": "kleines Herz unten",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "brown"
+        ],
+        "summary": "Ein kleines rötliches Herz neben dem Ast.",
+        "tags": [
+          "form:heart-shaped",
+          "mood:cheerful"
+        ]
+      },
+      {
+        "box": [
+          0.607,
+          0.704,
+          0.898,
+          0.939
+        ],
+        "what": "Herbstblatt",
+        "name": "Blatt",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "brown",
+          "red"
+        ],
+        "summary": "Ein gezacktes rötlich-braunes Blatt.",
+        "tags": [
+          "kind:plant",
+          "form:angular",
+          "mood:calm"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.843,
+          0.969,
+          0.976
+        ],
+        "what": "Ast",
+        "name": "Ast",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein schwarzer Ast, auf dem die Eule steht.",
+        "tags": [
+          "kind:plant",
+          "form:long"
+        ]
+      }
+    ]
+  }
+}

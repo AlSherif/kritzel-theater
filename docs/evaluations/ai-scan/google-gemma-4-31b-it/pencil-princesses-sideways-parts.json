@@ -1,0 +1,1064 @@
+{
+  "model": "google/gemma-4-31b-it",
+  "photo": "pencil-princesses-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 2884,
+      "costUsd": 0.00023896,
+      "answeredBy": "google/gemma-4-31b-it",
+      "finishReason": "stop",
+      "inputTokens": 897,
+      "outputTokens": 454,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Makora",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem lächelnden Mund",
+            "box": [
+              0.09,
+              0.13,
+              0.57,
+              0.35
+            ],
+            "attach": [
+              0.35,
+              0.35
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein einfacher Strich als Arm",
+            "box": [
+              0.14,
+              0.47,
+              0.27,
+              0.62
+            ],
+            "attach": [
+              0.22,
+              0.47
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein einfacher Strich als Arm",
+            "box": [
+              0.62,
+              0.46,
+              0.78,
+              0.62
+            ],
+            "attach": [
+              0.68,
+              0.46
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein, das nach unten geht",
+            "box": [
+              0.16,
+              0.78,
+              0.36,
+              0.97
+            ],
+            "attach": [
+              0.3,
+              0.78
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein, das nach unten geht",
+            "box": [
+              0.38,
+              0.78,
+              0.54,
+              0.93
+            ],
+            "attach": [
+              0.45,
+              0.78
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine kleine Krone mit Zacken auf dem Kopf",
+            "box": [
+              0.07,
+              0.05,
+              0.31,
+              0.15
+            ],
+            "attach": [
+              0.2,
+              0.15
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemma-4-31b-it",
+        "costUsd": 0.00023896,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem lächelnden Mund",
+            "box": [
+              0.09,
+              0.13,
+              0.57,
+              0.35
+            ],
+            "attach": [
+              0.35,
+              0.35
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein einfacher Strich als Arm",
+            "box": [
+              0.14,
+              0.47,
+              0.27,
+              0.62
+            ],
+            "attach": [
+              0.22,
+              0.47
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein einfacher Strich als Arm",
+            "box": [
+              0.62,
+              0.46,
+              0.78,
+              0.62
+            ],
+            "attach": [
+              0.68,
+              0.46
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein, das nach unten geht",
+            "box": [
+              0.16,
+              0.78,
+              0.36,
+              0.97
+            ],
+            "attach": [
+              0.3,
+              0.78
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein, das nach unten geht",
+            "box": [
+              0.38,
+              0.78,
+              0.54,
+              0.93
+            ],
+            "attach": [
+              0.45,
+              0.78
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine kleine Krone mit Zacken auf dem Kopf",
+            "box": [
+              0.07,
+              0.05,
+              0.31,
+              0.15
+            ],
+            "attach": [
+              0.2,
+              0.15
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 5997,
+      "costUsd": 0.000262125,
+      "answeredBy": "google/gemma-4-31b-it",
+      "finishReason": "stop",
+      "inputTokens": 897,
+      "outputTokens": 460,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "ModelRun",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem lächelnden Gesicht",
+            "box": [
+              0.53,
+              0.08,
+              0.83,
+              0.24
+            ],
+            "attach": [
+              0.68,
+              0.24
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine kleine Zackenkrone auf dem Kopf",
+            "box": [
+              0.58,
+              0.0,
+              0.81,
+              0.11
+            ],
+            "attach": [
+              0.68,
+              0.08
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "Zopf",
+            "summary": "Ein langer, geflochtener Zopf",
+            "box": [
+              0.74,
+              0.11,
+              0.97,
+              0.66
+            ],
+            "attach": [
+              0.81,
+              0.14
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der an der Seite des Körpers ist",
+            "box": [
+              0.29,
+              0.38,
+              0.48,
+              0.49
+            ],
+            "attach": [
+              0.48,
+              0.42
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein mit einem großen Fuß",
+            "box": [
+              0.01,
+              0.78,
+              0.21,
+              0.99
+            ],
+            "attach": [
+              0.21,
+              0.78
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein mit einem großen Fuß",
+            "box": [
+              0.45,
+              0.78,
+              0.78,
+              0.99
+            ],
+            "attach": [
+              0.55,
+              0.78
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemma-4-31b-it",
+        "costUsd": 0.000262125,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem lächelnden Gesicht",
+            "box": [
+              0.53,
+              0.08,
+              0.83,
+              0.24
+            ],
+            "attach": [
+              0.68,
+              0.24
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine kleine Zackenkrone auf dem Kopf",
+            "box": [
+              0.58,
+              0.0,
+              0.81,
+              0.11
+            ],
+            "attach": [
+              0.68,
+              0.08
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "Zopf",
+            "summary": "Ein langer, geflochtener Zopf",
+            "box": [
+              0.74,
+              0.11,
+              0.97,
+              0.66
+            ],
+            "attach": [
+              0.81,
+              0.14
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der an der Seite des Körpers ist",
+            "box": [
+              0.29,
+              0.38,
+              0.48,
+              0.49
+            ],
+            "attach": [
+              0.48,
+              0.42
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein mit einem großen Fuß",
+            "box": [
+              0.01,
+              0.78,
+              0.21,
+              0.99
+            ],
+            "attach": [
+              0.21,
+              0.78
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein mit einem großen Fuß",
+            "box": [
+              0.45,
+              0.78,
+              0.78,
+              0.99
+            ],
+            "attach": [
+              0.55,
+              0.78
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 1262,
+      "costUsd": 0.0003823,
+      "answeredBy": "google/gemma-4-31b-it",
+      "finishReason": "stop",
+      "inputTokens": 908,
+      "outputTokens": 458,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Inferact vLLM",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "ein runder Kopf mit einem lächelnden Mund",
+            "box": [
+              0.38,
+              0.16,
+              0.85,
+              0.43
+            ],
+            "attach": [
+              0.58,
+              0.43
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "eine kleine Krone mit drei Spitzen auf dem Kopf",
+            "box": [
+              0.48,
+              0.01,
+              0.77,
+              0.19
+            ],
+            "attach": [
+              0.63,
+              0.19
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "ein Arm auf der linken Seite der Zeichnung",
+            "box": [
+              0.22,
+              0.56,
+              0.41,
+              0.72
+            ],
+            "attach": [
+              0.41,
+              0.58
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "ein Arm auf der rechten Seite der Zeichnung",
+            "box": [
+              0.64,
+              0.55,
+              0.79,
+              0.72
+            ],
+            "attach": [
+              0.64,
+              0.58
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "ein Bein auf der linken Seite",
+            "box": [
+              0.3,
+              0.83,
+              0.55,
+              0.99
+            ],
+            "attach": [
+              0.42,
+              0.83
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "ein Bein auf der rechten Seite",
+            "box": [
+              0.53,
+              0.83,
+              0.71,
+              0.98
+            ],
+            "attach": [
+              0.62,
+              0.83
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemma-4-31b-it",
+        "costUsd": 0.0003823,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "ein runder Kopf mit einem lächelnden Mund",
+            "box": [
+              0.38,
+              0.16,
+              0.85,
+              0.43
+            ],
+            "attach": [
+              0.58,
+              0.43
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "eine kleine Krone mit drei Spitzen auf dem Kopf",
+            "box": [
+              0.48,
+              0.01,
+              0.77,
+              0.19
+            ],
+            "attach": [
+              0.63,
+              0.19
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "ein Arm auf der linken Seite der Zeichnung",
+            "box": [
+              0.22,
+              0.56,
+              0.41,
+              0.72
+            ],
+            "attach": [
+              0.41,
+              0.58
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "ein Arm auf der rechten Seite der Zeichnung",
+            "box": [
+              0.64,
+              0.55,
+              0.79,
+              0.72
+            ],
+            "attach": [
+              0.64,
+              0.58
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "ein Bein auf der linken Seite",
+            "box": [
+              0.3,
+              0.83,
+              0.55,
+              0.99
+            ],
+            "attach": [
+              0.42,
+              0.83
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "ein Bein auf der rechten Seite",
+            "box": [
+              0.53,
+              0.83,
+              0.71,
+              0.98
+            ],
+            "attach": [
+              0.62,
+              0.83
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 3931,
+      "costUsd": 0.00034276,
+      "answeredBy": "google/gemma-4-31b-it",
+      "finishReason": "stop",
+      "inputTokens": 896,
+      "outputTokens": 754,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "ModelRun",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein Kopf mit großen Augen und lockigem Haar",
+            "box": [
+              0.03,
+              0.05,
+              0.73,
+              0.31
+            ],
+            "attach": [
+              0.38,
+              0.31
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm auf der linken Seite des Bildes",
+            "box": [
+              0.03,
+              0.33,
+              0.24,
+              0.56
+            ],
+            "attach": [
+              0.21,
+              0.35
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm auf der rechten Seite des Bildes",
+            "box": [
+              0.52,
+              0.36,
+              0.63,
+              0.55
+            ],
+            "attach": [
+              0.53,
+              0.38
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein auf der linken Seite des Bildes",
+            "box": [
+              0.08,
+              0.77,
+              0.37,
+              0.99
+            ],
+            "attach": [
+              0.3,
+              0.78
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein auf der rechten Seite des Bildes",
+            "box": [
+              0.41,
+              0.77,
+              0.94,
+              0.99
+            ],
+            "attach": [
+              0.5,
+              0.78
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine kleine Krone auf dem Kopf",
+            "box": [
+              0.23,
+              0.02,
+              0.61,
+              0.07
+            ],
+            "attach": [
+              0.42,
+              0.07
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "Tasche",
+            "summary": "Eine kleine Tasche, die an der Seite hängt",
+            "box": [
+              0.11,
+              0.53,
+              0.34,
+              0.64
+            ],
+            "attach": [
+              0.22,
+              0.54
+            ],
+            "attachedTo": -1,
+            "link": "fixed"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemma-4-31b-it",
+        "costUsd": 0.00034276,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein Kopf mit großen Augen und lockigem Haar",
+            "box": [
+              0.03,
+              0.05,
+              0.73,
+              0.31
+            ],
+            "attach": [
+              0.38,
+              0.31
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm auf der linken Seite des Bildes",
+            "box": [
+              0.03,
+              0.33,
+              0.24,
+              0.56
+            ],
+            "attach": [
+              0.21,
+              0.35
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm auf der rechten Seite des Bildes",
+            "box": [
+              0.52,
+              0.36,
+              0.63,
+              0.55
+            ],
+            "attach": [
+              0.53,
+              0.38
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein auf der linken Seite des Bildes",
+            "box": [
+              0.08,
+              0.77,
+              0.37,
+              0.99
+            ],
+            "attach": [
+              0.3,
+              0.78
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein auf der rechten Seite des Bildes",
+            "box": [
+              0.41,
+              0.77,
+              0.94,
+              0.99
+            ],
+            "attach": [
+              0.5,
+              0.78
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine kleine Krone auf dem Kopf",
+            "box": [
+              0.23,
+              0.02,
+              0.61,
+              0.07
+            ],
+            "attach": [
+              0.42,
+              0.07
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "Tasche",
+            "summary": "Eine kleine Tasche, die an der Seite hängt",
+            "box": [
+              0.11,
+              0.53,
+              0.34,
+              0.64
+            ],
+            "attach": [
+              0.22,
+              0.54
+            ],
+            "attachedTo": null,
+            "link": "fixed"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 3465,
+      "costUsd": 0.000294794,
+      "answeredBy": "google/gemma-4-31b-it",
+      "finishReason": "stop",
+      "inputTokens": 1044,
+      "outputTokens": 283,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "PrimeIntellect",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "Eine gezeichnete Krone mit Zacken auf dem Kopf",
+            "box": [
+              233,
+              14,
+              556,
+              153
+            ],
+            "attach": [
+              395,
+              153
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der an der Seite nach unten geht",
+            "box": [
+              32,
+              352,
+              153,
+              556
+            ],
+            "attach": [
+              145,
+              352
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm an der anderen Seite",
+            "box": [
+              589,
+              348,
+              853,
+              516
+            ],
+            "attach": [
+              589,
+              348
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einer Brille",
+            "box": [
+              185,
+              143,
+              547,
+              288
+            ],
+            "attach": [
+              367,
+              288
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemma-4-31b-it",
+        "costUsd": 0.000294794,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "Eine gezeichnete Krone mit Zacken auf dem Kopf",
+            "box": [
+              0.233,
+              0.014,
+              0.556,
+              0.153
+            ],
+            "attach": [
+              0.395,
+              0.153
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der an der Seite nach unten geht",
+            "box": [
+              0.032,
+              0.352,
+              0.153,
+              0.556
+            ],
+            "attach": [
+              0.145,
+              0.352
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm an der anderen Seite",
+            "box": [
+              0.589,
+              0.348,
+              0.853,
+              0.516
+            ],
+            "attach": [
+              0.589,
+              0.348
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einer Brille",
+            "box": [
+              0.185,
+              0.143,
+              0.547,
+              0.288
+            ],
+            "attach": [
+              0.367,
+              0.288
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

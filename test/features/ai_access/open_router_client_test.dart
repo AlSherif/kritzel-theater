@@ -90,6 +90,46 @@ void main() {
       });
     });
 
+    test('sends the reasoning effort set for the model and slot, else none',
+        () async {
+      final asked = <(AiModelSlot, String)>[];
+      sent = [];
+      final client = OpenRouterClient(
+        http: MockClient((request) async {
+          sent.add(request);
+          return http.Response(fixture('chat_completion.json'), 200,
+              headers: {'content-type': 'application/json; charset=utf-8'});
+        }),
+        reasoningEffort: (slot, model) async {
+          asked.add((slot, model));
+          return model == 'tuned/model' ? 'low' : null;
+        },
+      );
+      for (final model in ['tuned/model', 'other/model']) {
+        await client.complete(
+            apiKey: 'sk-test', model: model, request: visionRequest());
+      }
+      expect(asked, [
+        (AiModelSlot.vision, 'tuned/model'),
+        (AiModelSlot.vision, 'other/model'),
+      ]);
+      final bodies = [
+        for (final request in sent)
+          jsonDecode(request.body) as Map<String, Object?>
+      ];
+      expect(bodies.first['reasoning'], {'effort': 'low'});
+      expect(bodies.last.containsKey('reasoning'), isFalse);
+      // Another OpenAI-compatible endpoint gets no OpenRouter-only field.
+      final other = OpenRouterClient(
+          http: MockClient((_) async => http.Response('', 500)),
+          baseUrl: Uri.parse('https://example.org/v1'));
+      expect(
+          other
+              .chatBody('m', visionRequest(), effort: 'low')
+              .containsKey('reasoning'),
+          isFalse);
+    });
+
     test('parses the answer, the model and the usage with its cost', () async {
       final client = clientAnswering(200, fixture('chat_completion.json'));
       final result = await client.complete(
@@ -129,6 +169,11 @@ void main() {
         'error_400_unsupported.json': 400,
         'error_404_no_endpoints.json': 404,
       };
+      // A withdrawn free variant (meta/muse-ember-1.1:free, 2026-12-16): another model is needed.
+      expect(
+          await completeError(
+              clientAnswering(404, fixture('error_404_free_withdrawn.json'))),
+          isA<AiModelUnsupported>());
       final expected = {
         401: isA<AiInvalidKey>(),
         402: isA<AiNoCredit>(),
@@ -151,6 +196,23 @@ void main() {
       expect(
           await completeError(clientAnswering(403,
               '{"error":{"code":403,"message":"Input was flagged by moderation"}}')),
+          isA<AiProviderUnavailable>());
+      // A provider's own content filter inside a 200 answer (Alibaba, 2026-12-15).
+      expect(
+          await completeError(clientAnswering(
+              200,
+              jsonEncode({
+                'choices': [
+                  {
+                    'finish_reason': 'error',
+                    'error': {
+                      'code': 403,
+                      'message':
+                          'Output data may contain inappropriate content.'
+                    },
+                  }
+                ],
+              }))),
           isA<AiProviderUnavailable>());
       // Other errors without a hint at the model, and a 5xx with an HTML body.
       expect(
@@ -176,7 +238,7 @@ void main() {
             'model': 'm',
             'choices': [
               {
-                'finish_reason': 'length',
+                'finish_reason': 'stop',
                 'message': {'role': 'assistant', 'content': content},
               },
             ],
@@ -187,6 +249,21 @@ void main() {
             reason: '$content');
       }
       expect(await completeError(clientAnswering(200, '{"choices": []}')),
+          isA<AiInvalidOutput>());
+    });
+
+    test('an answer cut off at the token cap is invalid output, even as JSON',
+        () async {
+      final cut = jsonEncode({
+        'model': 'm',
+        'choices': [
+          {
+            'finish_reason': 'length',
+            'message': {'role': 'assistant', 'content': '{"figures": []}'},
+          },
+        ],
+      });
+      expect(await completeError(clientAnswering(200, cut)),
           isA<AiInvalidOutput>());
     });
 
@@ -276,6 +353,154 @@ void main() {
         }
         expect(error, isA<AiInvalidKey>(), reason: '$status');
       }
+    });
+  });
+
+  group('rate limits', () {
+    final now = DateTime.utc(2026, 12, 16, 15, 30);
+
+    /// A client whose chat request answers 429 with [body] and [headers]; `GET /key` answers
+    /// [key] (or 500); records the paths asked.
+    OpenRouterClient limited(String body,
+        {Map<String, String> headers = const {}, Object? key}) {
+      sent = [];
+      return OpenRouterClient(
+        clock: () => now,
+        http: MockClient((request) async {
+          sent.add(request);
+          if (request.url.path.endsWith('/key')) {
+            return key == null
+                ? http.Response('', 500)
+                : http.Response(jsonEncode(key), 200);
+          }
+          return http.Response(body, 429, headers: headers);
+        }),
+      );
+    }
+
+    Future<AiRateLimited> rateLimit(OpenRouterClient client,
+        {String model = 'meta/muse-ember-1.1:free'}) async {
+      try {
+        await client.complete(
+            apiKey: 'sk-test', model: model, request: visionRequest());
+      } on AiRateLimited catch (failure) {
+        return failure;
+      }
+      fail('no rate limit');
+    }
+
+    test('the per-minute limit is a short wait', () async {
+      final failure =
+          await rateLimit(limited(fixture('error_429.json'), headers: {
+        'X-RateLimit-Limit': '20',
+        'X-RateLimit-Remaining': '0',
+        'X-RateLimit-Reset':
+            '${now.add(const Duration(seconds: 40)).millisecondsSinceEpoch}',
+      }, key: {
+        'data': {
+          'free_model_daily_requests': {
+            'used': 3,
+            'limit': 50,
+            'remaining': 47
+          },
+        },
+      }));
+      expect(failure.dailyLimitResetsAt, isNull);
+    });
+
+    test('the daily limit from the headers, with its reset time', () async {
+      final reset = DateTime.utc(2026, 12, 17);
+      final failure =
+          await rateLimit(limited(fixture('error_429.json'), headers: {
+        'x-ratelimit-limit': '50',
+        'x-ratelimit-remaining': '0',
+        'x-ratelimit-reset': '${reset.millisecondsSinceEpoch}',
+      }));
+      expect(failure.dailyLimitResetsAt, reset);
+      expect(sent.where((r) => r.url.path.endsWith('/key')), isEmpty);
+    });
+
+    test('the daily limit from the headers in the error metadata', () async {
+      final reset = DateTime.utc(2026, 12, 17);
+      final failure = await rateLimit(limited(jsonEncode({
+        'error': {
+          'code': 429,
+          'message': 'Rate limit exceeded',
+          'metadata': {
+            'headers': {
+              'X-RateLimit-Limit': '1000',
+              'X-RateLimit-Remaining': '0',
+              'X-RateLimit-Reset': '${reset.millisecondsSinceEpoch}',
+            },
+          },
+        },
+      })));
+      expect(failure.dailyLimitResetsAt, reset);
+    });
+
+    test('the daily limit named in the message resets at 00:00 UTC', () async {
+      final failure = await rateLimit(limited(jsonEncode({
+        'error': {
+          'code': 429,
+          'message': 'Rate limit exceeded: free-models-per-day',
+        },
+      })));
+      expect(failure.dailyLimitResetsAt, DateTime.utc(2026, 12, 17));
+    });
+
+    test(
+        'a free model\'s bare 429 asks the key for its free requests of the '
+        'day', () async {
+      final used = await rateLimit(limited(fixture('error_429.json'), key: {
+        'data': {
+          'free_model_daily_requests': {
+            'used': 50,
+            'limit': 50,
+            'remaining': 0
+          },
+        },
+      }));
+      expect(used.dailyLimitResetsAt, DateTime.utc(2026, 12, 17));
+      expect(sent.last.url.path, '/api/v1/key');
+
+      final left = await rateLimit(limited(fixture('error_429.json'), key: {
+        'data': {
+          'free_model_daily_requests': {
+            'used': 10,
+            'limit': 50,
+            'remaining': 40
+          },
+        },
+      }));
+      expect(left.dailyLimitResetsAt, isNull);
+
+      // The key can't be read: a short wait, as before.
+      final unknown = await rateLimit(limited(fixture('error_429.json')));
+      expect(unknown.dailyLimitResetsAt, isNull);
+    });
+
+    test(
+        'a paid model\'s 429 is a short-term limit, also with daily headers or '
+        'message, and never asks the key', () async {
+      final failure = await rateLimit(limited(fixture('error_429.json')),
+          model: 'anthropic/claude-haiku-5.5');
+      expect(failure.dailyLimitResetsAt, isNull);
+      expect(sent, hasLength(1));
+      // An upstream provider's own daily quota is not the free models' limit.
+      final upstream = await rateLimit(
+          limited(
+              jsonEncode({
+                'error': {'code': 429, 'message': 'Quota exceeded per day'},
+              }),
+              headers: {
+                'X-RateLimit-Limit': '1000',
+                'X-RateLimit-Remaining': '0',
+                'X-RateLimit-Reset':
+                    '${DateTime.utc(2026, 12, 17).millisecondsSinceEpoch}',
+              }),
+          model: 'google/gemini-3.8-flash');
+      expect(upstream.dailyLimitResetsAt, isNull);
+      expect(sent, hasLength(1));
     });
   });
 }

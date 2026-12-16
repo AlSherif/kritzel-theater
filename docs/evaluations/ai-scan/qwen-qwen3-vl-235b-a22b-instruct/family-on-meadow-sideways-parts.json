@@ -1,0 +1,763 @@
+{
+  "model": "qwen/qwen3-vl-235b-a22b-instruct",
+  "photo": "family-on-meadow-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 10938,
+      "costUsd": 0.00128509,
+      "answeredBy": "qwen/qwen3-vl-235b-a22b-instruct",
+      "finishReason": "stop",
+      "inputTokens": 767,
+      "outputTokens": 599,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Parasail",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm, der nach vorne gebogen ist und mit braunen Strichen gefärbt ist.",
+            "box": [
+              0.15,
+              0.37,
+              0.55,
+              0.68
+            ],
+            "attach": [
+              0.4,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der nach hinten gebogen ist und mit braunen Strichen gefärbt ist.",
+            "box": [
+              0.4,
+              0.4,
+              0.65,
+              0.7
+            ],
+            "attach": [
+              0.5,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein, das nach vorne zeigt und mit braunen Strichen gefärbt ist.",
+            "box": [
+              0.3,
+              0.65,
+              0.55,
+              0.95
+            ],
+            "attach": [
+              0.4,
+              0.7
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein, das nach hinten zeigt und mit braunen Strichen gefärbt ist.",
+            "box": [
+              0.45,
+              0.65,
+              0.7,
+              0.95
+            ],
+            "attach": [
+              0.55,
+              0.7
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem Auge und einem Lächeln, mit braunen Strichen gefärbt.",
+            "box": [
+              0.15,
+              0.05,
+              0.5,
+              0.35
+            ],
+            "attach": [
+              0.35,
+              0.35
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Haare",
+            "summary": "Haare, die nach oben und hinten zeigen und mit braunen Strichen gefärbt sind.",
+            "box": [
+              0.3,
+              0.05,
+              0.55,
+              0.25
+            ],
+            "attach": [
+              0.4,
+              0.1
+            ],
+            "attachedTo": 4,
+            "link": "fixed"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3-vl-235b-a22b-instruct",
+        "costUsd": 0.00128509,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm, der nach vorne gebogen ist und mit braunen Strichen gefärbt ist.",
+            "box": [
+              0.15,
+              0.37,
+              0.55,
+              0.68
+            ],
+            "attach": [
+              0.4,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der nach hinten gebogen ist und mit braunen Strichen gefärbt ist.",
+            "box": [
+              0.4,
+              0.4,
+              0.65,
+              0.7
+            ],
+            "attach": [
+              0.5,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein, das nach vorne zeigt und mit braunen Strichen gefärbt ist.",
+            "box": [
+              0.3,
+              0.65,
+              0.55,
+              0.95
+            ],
+            "attach": [
+              0.4,
+              0.7
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein, das nach hinten zeigt und mit braunen Strichen gefärbt ist.",
+            "box": [
+              0.45,
+              0.65,
+              0.7,
+              0.95
+            ],
+            "attach": [
+              0.55,
+              0.7
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem Auge und einem Lächeln, mit braunen Strichen gefärbt.",
+            "box": [
+              0.15,
+              0.05,
+              0.5,
+              0.35
+            ],
+            "attach": [
+              0.35,
+              0.35
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Haare",
+            "summary": "Haare, die nach oben und hinten zeigen und mit braunen Strichen gefärbt sind.",
+            "box": [
+              0.3,
+              0.05,
+              0.55,
+              0.25
+            ],
+            "attach": [
+              0.4,
+              0.1
+            ],
+            "attachedTo": 4,
+            "link": "fixed"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 17998,
+      "costUsd": 0.0,
+      "answeredBy": null,
+      "finishReason": null,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": null,
+      "failure": "AiOffline",
+      "error": null,
+      "provider": null,
+      "providerError": null,
+      "raw": null
+    },
+    {
+      "actor": 2,
+      "latencyMs": 15186,
+      "costUsd": 0.00129962,
+      "answeredBy": "qwen/qwen3-vl-235b-a22b-instruct",
+      "finishReason": "stop",
+      "inputTokens": 718,
+      "outputTokens": 638,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Parasail",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "einfach gezeichneter Arm, leicht nach oben gebogen",
+            "box": [
+              0.28,
+              0.36,
+              0.41,
+              0.6
+            ],
+            "attach": [
+              0.35,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "einfach gezeichneter Arm, leicht nach unten gebogen",
+            "box": [
+              0.55,
+              0.37,
+              0.68,
+              0.6
+            ],
+            "attach": [
+              0.58,
+              0.37
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "einfach gezeichneter Fuß, nach vorne gerichtet",
+            "box": [
+              0.3,
+              0.6,
+              0.45,
+              0.85
+            ],
+            "attach": [
+              0.35,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "einfach gezeichneter Fuß, leicht nach hinten gerichtet",
+            "box": [
+              0.5,
+              0.6,
+              0.65,
+              0.85
+            ],
+            "attach": [
+              0.55,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "rund gezeichneter Kopf mit zwei Ohren und Haaren",
+            "box": [
+              0.35,
+              0.05,
+              0.65,
+              0.35
+            ],
+            "attach": [
+              0.5,
+              0.35
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Ohren",
+            "summary": "zwei kleine Ohren an den Seiten des Kopfes",
+            "box": [
+              0.35,
+              0.1,
+              0.65,
+              0.2
+            ],
+            "attach": [
+              0.5,
+              0.15
+            ],
+            "attachedTo": 4,
+            "link": "fixed"
+          },
+          {
+            "label": "Haare",
+            "summary": "lange Haare, die nach oben und hinten fließen",
+            "box": [
+              0.4,
+              0.0,
+              0.7,
+              0.25
+            ],
+            "attach": [
+              0.5,
+              0.1
+            ],
+            "attachedTo": 4,
+            "link": "fixed"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3-vl-235b-a22b-instruct",
+        "costUsd": 0.00129962,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "einfach gezeichneter Arm, leicht nach oben gebogen",
+            "box": [
+              0.28,
+              0.36,
+              0.41,
+              0.6
+            ],
+            "attach": [
+              0.35,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "einfach gezeichneter Arm, leicht nach unten gebogen",
+            "box": [
+              0.55,
+              0.37,
+              0.68,
+              0.6
+            ],
+            "attach": [
+              0.58,
+              0.37
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "einfach gezeichneter Fuß, nach vorne gerichtet",
+            "box": [
+              0.3,
+              0.6,
+              0.45,
+              0.85
+            ],
+            "attach": [
+              0.35,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "einfach gezeichneter Fuß, leicht nach hinten gerichtet",
+            "box": [
+              0.5,
+              0.6,
+              0.65,
+              0.85
+            ],
+            "attach": [
+              0.55,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "rund gezeichneter Kopf mit zwei Ohren und Haaren",
+            "box": [
+              0.35,
+              0.05,
+              0.65,
+              0.35
+            ],
+            "attach": [
+              0.5,
+              0.35
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Ohren",
+            "summary": "zwei kleine Ohren an den Seiten des Kopfes",
+            "box": [
+              0.35,
+              0.1,
+              0.65,
+              0.2
+            ],
+            "attach": [
+              0.5,
+              0.15
+            ],
+            "attachedTo": 4,
+            "link": "fixed"
+          },
+          {
+            "label": "Haare",
+            "summary": "lange Haare, die nach oben und hinten fließen",
+            "box": [
+              0.4,
+              0.0,
+              0.7,
+              0.25
+            ],
+            "attach": [
+              0.5,
+              0.1
+            ],
+            "attachedTo": 4,
+            "link": "fixed"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 14656,
+      "costUsd": 0.00132656,
+      "answeredBy": "qwen/qwen3-vl-235b-a22b-instruct",
+      "finishReason": "stop",
+      "inputTokens": 684,
+      "outputTokens": 630,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Parasail",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm, der nach links oben zeigt, mit einer Linie gezeichnet.",
+            "box": [
+              0.0,
+              0.3,
+              0.4,
+              0.5
+            ],
+            "attach": [
+              0.3,
+              0.4
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der nach rechts unten zeigt, mit einer Linie gezeichnet.",
+            "box": [
+              0.4,
+              0.4,
+              0.8,
+              0.6
+            ],
+            "attach": [
+              0.5,
+              0.5
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein, das nach unten links zeigt, mit einer Linie gezeichnet.",
+            "box": [
+              0.2,
+              0.6,
+              0.4,
+              0.9
+            ],
+            "attach": [
+              0.3,
+              0.7
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein, das nach unten rechts zeigt, mit einer Linie gezeichnet.",
+            "box": [
+              0.4,
+              0.6,
+              0.6,
+              0.9
+            ],
+            "attach": [
+              0.5,
+              0.7
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Haaren, die nach oben und hinten zeigen.",
+            "box": [
+              0.4,
+              0.05,
+              0.7,
+              0.3
+            ],
+            "attach": [
+              0.5,
+              0.3
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Haare",
+            "summary": "Haare, die nach oben und hinten vom Kopf weggehen.",
+            "box": [
+              0.5,
+              0.0,
+              0.7,
+              0.2
+            ],
+            "attach": [
+              0.6,
+              0.1
+            ],
+            "attachedTo": 4,
+            "link": "fixed"
+          },
+          {
+            "label": "Kleid",
+            "summary": "Ein Kleid, das vom Körper nach unten geht, mit einer Linie gezeichnet.",
+            "box": [
+              0.3,
+              0.4,
+              0.6,
+              0.6
+            ],
+            "attach": [
+              0.4,
+              0.5
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3-vl-235b-a22b-instruct",
+        "costUsd": 0.00132656,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm, der nach links oben zeigt, mit einer Linie gezeichnet.",
+            "box": [
+              0.0,
+              0.3,
+              0.4,
+              0.5
+            ],
+            "attach": [
+              0.3,
+              0.4
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der nach rechts unten zeigt, mit einer Linie gezeichnet.",
+            "box": [
+              0.4,
+              0.4,
+              0.8,
+              0.6
+            ],
+            "attach": [
+              0.5,
+              0.5
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein, das nach unten links zeigt, mit einer Linie gezeichnet.",
+            "box": [
+              0.2,
+              0.6,
+              0.4,
+              0.9
+            ],
+            "attach": [
+              0.3,
+              0.7
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein, das nach unten rechts zeigt, mit einer Linie gezeichnet.",
+            "box": [
+              0.4,
+              0.6,
+              0.6,
+              0.9
+            ],
+            "attach": [
+              0.5,
+              0.7
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Haaren, die nach oben und hinten zeigen.",
+            "box": [
+              0.4,
+              0.05,
+              0.7,
+              0.3
+            ],
+            "attach": [
+              0.5,
+              0.3
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Haare",
+            "summary": "Haare, die nach oben und hinten vom Kopf weggehen.",
+            "box": [
+              0.5,
+              0.0,
+              0.7,
+              0.2
+            ],
+            "attach": [
+              0.6,
+              0.1
+            ],
+            "attachedTo": 4,
+            "link": "fixed"
+          },
+          {
+            "label": "Kleid",
+            "summary": "Ein Kleid, das vom Körper nach unten geht, mit einer Linie gezeichnet.",
+            "box": [
+              0.3,
+              0.4,
+              0.6,
+              0.6
+            ],
+            "attach": [
+              0.4,
+              0.5
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 6131,
+      "costUsd": 0.00009737,
+      "answeredBy": "qwen/qwen3-vl-235b-a22b-instruct",
+      "finishReason": "stop",
+      "inputTokens": 693,
+      "outputTokens": 8,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Parasail",
+      "providerError": null,
+      "raw": {
+        "parts": []
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3-vl-235b-a22b-instruct",
+        "costUsd": 0.00009737,
+        "language": "de",
+        "parts": []
+      }
+    }
+  ]
+}

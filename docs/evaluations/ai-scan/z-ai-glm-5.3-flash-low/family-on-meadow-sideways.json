@@ -1,0 +1,575 @@
+{
+  "model": "z-ai/glm-5.3-flash@low",
+  "photo": "family-on-meadow-sideways",
+  "latencyMs": 8412,
+  "costUsd": 0.00108475,
+  "answeredBy": "z-ai/glm-5.3-flash",
+  "finishReason": "stop",
+  "inputTokens": 2685,
+  "outputTokens": 1364,
+  "reasoningTokens": 12,
+  "failure": null,
+  "error": null,
+  "provider": "Fireworks",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mädchen im roten Kleid",
+        "box": [
+          0.02,
+          0.16,
+          0.22,
+          0.65
+        ],
+        "name": "Lena",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "green",
+          "green"
+        ],
+        "summary": "Ein Mädchen mit Haarknoten und rosa-orangefarbenem Kleid, es schaut fröhlich nach vorn.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Mädchen"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freudig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Frau im blauen Shirt",
+        "box": [
+          0.21,
+          0.13,
+          0.38,
+          0.55
+        ],
+        "name": "Mama",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "green",
+          "green"
+        ],
+        "summary": "Eine Frau mit lächelndem Gesicht, blauem Shirt und hellen Hosen.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Frau"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Person mit Zopf",
+        "box": [
+          0.39,
+          0.14,
+          0.55,
+          0.53
+        ],
+        "name": "Papa",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "green",
+          "green"
+        ],
+        "summary": "Eine Person mit Zopf in grauer Kleidung, sie steht aufrecht da.",
+        "tags": {
+          "kind": [
+            "Person"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Mädchen im rosa Kleid",
+        "box": [
+          0.55,
+          0.21,
+          0.68,
+          0.52
+        ],
+        "name": "Mia",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "pink"
+        ],
+        "summary": "Ein Mädchen mit Pferdeschwanz in einem rosafarbenen Kleid.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Mädchen"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freudig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleines Mädchen",
+        "box": [
+          0.67,
+          0.25,
+          0.8,
+          0.52
+        ],
+        "name": "Emma",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "green"
+        ],
+        "summary": "Das kleinste Mädchen mit Pferdeschwanz und rosarotem Kleid.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Mädchen"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freudig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Regenbogen",
+        "box": [
+          0.29,
+          0.0,
+          0.47,
+          0.16
+        ],
+        "name": "Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "brown",
+          "pink",
+          "green"
+        ],
+        "summary": "Ein bunter Bogen aus braunen, rosa und grünen Streifen am Himmel.",
+        "tags": {
+          "kind": [
+            "Regenbogen"
+          ],
+          "form": [
+            "bogenförmig",
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Wolke",
+        "box": [
+          0.28,
+          0.09,
+          0.5,
+          0.2
+        ],
+        "name": "Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "green"
+        ],
+        "summary": "Eine Wolke aus grauen Linien, sie liegt hinter dem Regenbogen.",
+        "tags": {
+          "kind": [
+            "Wolke"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Sonne",
+        "box": [
+          0.71,
+          0.0,
+          1.0,
+          0.39
+        ],
+        "name": "Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "brown",
+          "brown"
+        ],
+        "summary": "Eine große gelbe Sonne mit vielen langen Strahlen am rechten Himmel.",
+        "tags": {
+          "kind": [
+            "Sonne"
+          ],
+          "form": [
+            "rund",
+            "strahlig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Familie auf der grünen Wiese",
+      "summary": "Fünf Personen stehen nebeneinander auf einer gewölbten, grün angemalten Wiese. Am Himmel scheinen die Sonne und ein Regenbogen mit einer Wolke.",
+      "tags": {
+        "theme": [
+          "Familie",
+          "Zusammenhalt"
+        ],
+        "setting": [
+          "Wiese",
+          "Himmel"
+        ],
+        "style": [
+          "kindlich",
+          "verspielt"
+        ],
+        "mood": [
+          "fröhlich",
+          "warm"
+        ],
+        "technique": [
+          "Buntstift",
+          "Filzstift"
+        ]
+      },
+      "stageSetTitle": "Die glückliche Familie im Sonnenschein",
+      "setting": "eine grüne Wiese unter Sonne und Regenbogen"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "z-ai/glm-5.3-flash",
+    "costUsd": 0.00108475,
+    "language": "de",
+    "drawing": {
+      "title": "Familie auf der grünen Wiese",
+      "summary": "Fünf Personen stehen nebeneinander auf einer gewölbten, grün angemalten Wiese. Am Himmel scheinen die Sonne und ein Regenbogen mit einer Wolke.",
+      "tags": [
+        "style:kindlich",
+        "style:verspielt",
+        "mood:fröhlich",
+        "mood:warm",
+        "theme:Familie",
+        "theme:Zusammenhalt",
+        "setting:Wiese",
+        "setting:Himmel",
+        "technique:Buntstift",
+        "technique:Filzstift"
+      ],
+      "stageSetTitle": "Die glückliche Familie im Sonnenschein",
+      "setting": "eine grüne Wiese unter Sonne und Regenbogen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.02,
+          0.16,
+          0.22,
+          0.65
+        ],
+        "what": "Mädchen im roten Kleid",
+        "name": "Lena",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "green"
+        ],
+        "summary": "Ein Mädchen mit Haarknoten und rosa-orangefarbenem Kleid, es schaut fröhlich nach vorn.",
+        "tags": [
+          "kind:Person",
+          "kind:Mädchen",
+          "form:lang",
+          "mood:fröhlich",
+          "character:freudig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.21,
+          0.13,
+          0.38,
+          0.55
+        ],
+        "what": "Frau im blauen Shirt",
+        "name": "Mama",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "green"
+        ],
+        "summary": "Eine Frau mit lächelndem Gesicht, blauem Shirt und hellen Hosen.",
+        "tags": [
+          "kind:Person",
+          "kind:Frau",
+          "form:lang",
+          "mood:fröhlich",
+          "character:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.39,
+          0.14,
+          0.55,
+          0.53
+        ],
+        "what": "Person mit Zopf",
+        "name": "Papa",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "green"
+        ],
+        "summary": "Eine Person mit Zopf in grauer Kleidung, sie steht aufrecht da.",
+        "tags": [
+          "kind:Person",
+          "form:lang",
+          "mood:ruhig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.55,
+          0.21,
+          0.68,
+          0.52
+        ],
+        "what": "Mädchen im rosa Kleid",
+        "name": "Mia",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink"
+        ],
+        "summary": "Ein Mädchen mit Pferdeschwanz in einem rosafarbenen Kleid.",
+        "tags": [
+          "kind:Person",
+          "kind:Mädchen",
+          "form:lang",
+          "mood:fröhlich",
+          "character:freudig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.67,
+          0.25,
+          0.8,
+          0.52
+        ],
+        "what": "kleines Mädchen",
+        "name": "Emma",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "green"
+        ],
+        "summary": "Das kleinste Mädchen mit Pferdeschwanz und rosarotem Kleid.",
+        "tags": [
+          "kind:Person",
+          "kind:Mädchen",
+          "form:lang",
+          "mood:fröhlich",
+          "character:freudig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.29,
+          0.0,
+          0.47,
+          0.16
+        ],
+        "what": "Regenbogen",
+        "name": "Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "brown",
+          "pink",
+          "green"
+        ],
+        "summary": "Ein bunter Bogen aus braunen, rosa und grünen Streifen am Himmel.",
+        "tags": [
+          "kind:Regenbogen",
+          "form:bogenförmig",
+          "form:rund",
+          "mood:fröhlich"
+        ]
+      },
+      {
+        "box": [
+          0.28,
+          0.09,
+          0.5,
+          0.2
+        ],
+        "what": "Wolke",
+        "name": "Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "green"
+        ],
+        "summary": "Eine Wolke aus grauen Linien, sie liegt hinter dem Regenbogen.",
+        "tags": [
+          "kind:Wolke",
+          "form:rund",
+          "mood:ruhig"
+        ]
+      },
+      {
+        "box": [
+          0.71,
+          0.0,
+          1.0,
+          0.39
+        ],
+        "what": "Sonne",
+        "name": "Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Eine große gelbe Sonne mit vielen langen Strahlen am rechten Himmel.",
+        "tags": [
+          "kind:Sonne",
+          "form:rund",
+          "form:strahlig",
+          "mood:fröhlich"
+        ]
+      }
+    ]
+  }
+}

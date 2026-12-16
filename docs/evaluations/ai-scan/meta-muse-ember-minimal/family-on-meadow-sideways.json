@@ -1,0 +1,539 @@
+{
+  "model": "meta/muse-ember@minimal",
+  "photo": "family-on-meadow-sideways",
+  "latencyMs": 5139,
+  "costUsd": 0.0010318,
+  "answeredBy": "meta/muse-ember",
+  "finishReason": "stop",
+  "inputTokens": 3093,
+  "outputTokens": 1445,
+  "reasoningTokens": 202,
+  "failure": null,
+  "error": null,
+  "provider": "Meta",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "im Grünen draußen unter Sonne und Regenbogen",
+      "stageSetTitle": "Familie draußen im Sonnenschein",
+      "summary": "Fünf lächelnde Menschen stehen nebeneinander auf einem grünen Hügel. Rechts oben scheint eine große gelbe Sonne, links oben leuchten ein Regenbogen und eine Wolke.",
+      "tags": {
+        "mood": [
+          "fröhlich",
+          "freundlich"
+        ],
+        "setting": [
+          "Wiese",
+          "draußen"
+        ],
+        "style": [
+          "scribbelig"
+        ],
+        "technique": [
+          "Buntstift",
+          "Bleistift"
+        ],
+        "theme": [
+          "Familie",
+          "Freundschaft"
+        ]
+      },
+      "title": "Familie unter Sonne und Regenbogen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.03,
+          0.15,
+          0.2,
+          0.63
+        ],
+        "colours": [
+          "pink",
+          "black",
+          "brown"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "das Mädchen links",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Ein Mädchen mit Pferdeschwanz und Kleid in Rosa steht links und lächelt.",
+        "tags": {
+          "character": [
+            "fröhlich"
+          ],
+          "form": [
+            "lang"
+          ],
+          "kind": [
+            "Person",
+            "Mädchen"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        },
+        "view": "front",
+        "what": "Mädchen mit Pferdeschwanz"
+      },
+      {
+        "box": [
+          0.21,
+          0.14,
+          0.39,
+          0.55
+        ],
+        "colours": [
+          "blue",
+          "grey",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der Junge im blauen Shirt",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Eine Person mit blauem Oberteil und heller Hose steht mit den Beinen auseinander und lächelt.",
+        "tags": {
+          "character": [
+            "fröhlich"
+          ],
+          "form": [
+            "lang"
+          ],
+          "kind": [
+            "Person",
+            "Kind"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        },
+        "view": "front",
+        "what": "Kind mit blauem Oberteil"
+      },
+      {
+        "box": [
+          0.41,
+          0.14,
+          0.56,
+          0.51
+        ],
+        "colours": [
+          "grey",
+          "black",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "das große Mädchen",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Ein größeres Mädchen mit Pferdeschwanz und Rock steht in der Mitte und lächelt.",
+        "tags": {
+          "character": [
+            "fröhlich"
+          ],
+          "form": [
+            "lang"
+          ],
+          "kind": [
+            "Person",
+            "Mädchen"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        },
+        "view": "front",
+        "what": "Mädchen mit Pferdeschwanz in der Mitte"
+      },
+      {
+        "box": [
+          0.57,
+          0.21,
+          0.68,
+          0.49
+        ],
+        "colours": [
+          "purple",
+          "pink",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "das kleine Mädchen",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Ein kleineres Mädchen mit Pferdeschwanz und Kleid in Lila steht rechts in der Reihe.",
+        "tags": {
+          "character": [
+            "fröhlich"
+          ],
+          "form": [
+            "lang"
+          ],
+          "kind": [
+            "Person",
+            "Mädchen"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        },
+        "view": "front",
+        "what": "kleines Mädchen mit Pferdeschwanz"
+      },
+      {
+        "box": [
+          0.67,
+          0.27,
+          0.76,
+          0.48
+        ],
+        "colours": [
+          "pink",
+          "black",
+          "brown"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "das kleinste Mädchen",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Das kleinste Mädchen mit Pferdeschwanz und kleinem Kleid steht ganz rechts in der Reihe.",
+        "tags": {
+          "character": [
+            "fröhlich"
+          ],
+          "form": [
+            "lang"
+          ],
+          "kind": [
+            "Person",
+            "Mädchen"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        },
+        "view": "front",
+        "what": "kleinstes Mädchen mit Pferdeschwanz"
+      },
+      {
+        "box": [
+          0.73,
+          0.01,
+          1.0,
+          0.41
+        ],
+        "colours": [
+          "yellow",
+          "black",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Sonne",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Eine große gelbe Sonne mit langen Strahlen scheint rechts oben.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rund"
+          ],
+          "kind": [
+            "Natur",
+            "Sonne"
+          ],
+          "mood": [
+            "fröhlich",
+            "hell"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "gelbe Sonne mit Strahlen"
+      },
+      {
+        "box": [
+          0.28,
+          0.01,
+          0.46,
+          0.19
+        ],
+        "colours": [
+          "red",
+          "green",
+          "blue"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der Regenbogen",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "Ein bunter Regenbogen liegt über einer weißen Wolke links oben.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rund"
+          ],
+          "kind": [
+            "Natur",
+            "Regenbogen"
+          ],
+          "mood": [
+            "fröhlich",
+            "hell"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Regenbogen über Wolke"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "meta/muse-ember",
+    "costUsd": 0.0010318,
+    "language": "de",
+    "drawing": {
+      "title": "Familie unter Sonne und Regenbogen",
+      "summary": "Fünf lächelnde Menschen stehen nebeneinander auf einem grünen Hügel. Rechts oben scheint eine große gelbe Sonne, links oben leuchten ein Regenbogen und eine Wolke.",
+      "tags": [
+        "style:scribbelig",
+        "mood:fröhlich",
+        "mood:freundlich",
+        "theme:Familie",
+        "theme:Freundschaft",
+        "setting:Wiese",
+        "setting:draußen",
+        "technique:Buntstift",
+        "technique:Bleistift"
+      ],
+      "stageSetTitle": "Familie draußen im Sonnenschein",
+      "setting": "im Grünen draußen unter Sonne und Regenbogen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.03,
+          0.15,
+          0.2,
+          0.63
+        ],
+        "what": "Mädchen mit Pferdeschwanz",
+        "name": "das Mädchen links",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "black",
+          "brown"
+        ],
+        "summary": "Ein Mädchen mit Pferdeschwanz und Kleid in Rosa steht links und lächelt.",
+        "tags": [
+          "kind:Person",
+          "kind:Mädchen",
+          "form:lang",
+          "mood:fröhlich",
+          "character:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.21,
+          0.14,
+          0.39,
+          0.55
+        ],
+        "what": "Kind mit blauem Oberteil",
+        "name": "der Junge im blauen Shirt",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "grey",
+          "black"
+        ],
+        "summary": "Eine Person mit blauem Oberteil und heller Hose steht mit den Beinen auseinander und lächelt.",
+        "tags": [
+          "kind:Person",
+          "kind:Kind",
+          "form:lang",
+          "mood:fröhlich",
+          "character:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.41,
+          0.14,
+          0.56,
+          0.51
+        ],
+        "what": "Mädchen mit Pferdeschwanz in der Mitte",
+        "name": "das große Mädchen",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black",
+          "white"
+        ],
+        "summary": "Ein größeres Mädchen mit Pferdeschwanz und Rock steht in der Mitte und lächelt.",
+        "tags": [
+          "kind:Person",
+          "kind:Mädchen",
+          "form:lang",
+          "mood:fröhlich",
+          "character:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.57,
+          0.21,
+          0.68,
+          0.49
+        ],
+        "what": "kleines Mädchen mit Pferdeschwanz",
+        "name": "das kleine Mädchen",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "pink",
+          "black"
+        ],
+        "summary": "Ein kleineres Mädchen mit Pferdeschwanz und Kleid in Lila steht rechts in der Reihe.",
+        "tags": [
+          "kind:Person",
+          "kind:Mädchen",
+          "form:lang",
+          "mood:fröhlich",
+          "character:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.67,
+          0.27,
+          0.76,
+          0.48
+        ],
+        "what": "kleinstes Mädchen mit Pferdeschwanz",
+        "name": "das kleinste Mädchen",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "black",
+          "brown"
+        ],
+        "summary": "Das kleinste Mädchen mit Pferdeschwanz und kleinem Kleid steht ganz rechts in der Reihe.",
+        "tags": [
+          "kind:Person",
+          "kind:Mädchen",
+          "form:lang",
+          "mood:fröhlich",
+          "character:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.73,
+          0.01,
+          1.0,
+          0.41
+        ],
+        "what": "gelbe Sonne mit Strahlen",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "black",
+          "white"
+        ],
+        "summary": "Eine große gelbe Sonne mit langen Strahlen scheint rechts oben.",
+        "tags": [
+          "kind:Natur",
+          "kind:Sonne",
+          "form:rund",
+          "mood:fröhlich",
+          "mood:hell"
+        ]
+      },
+      {
+        "box": [
+          0.28,
+          0.01,
+          0.46,
+          0.19
+        ],
+        "what": "Regenbogen über Wolke",
+        "name": "der Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "green",
+          "blue"
+        ],
+        "summary": "Ein bunter Regenbogen liegt über einer weißen Wolke links oben.",
+        "tags": [
+          "kind:Natur",
+          "kind:Regenbogen",
+          "form:rund",
+          "mood:fröhlich",
+          "mood:hell"
+        ]
+      }
+    ]
+  }
+}

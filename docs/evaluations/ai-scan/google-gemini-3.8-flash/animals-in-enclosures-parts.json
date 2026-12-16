@@ -1,0 +1,904 @@
+{
+  "model": "google/gemini-3.8-flash",
+  "photo": "animals-in-enclosures",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 9295,
+      "costUsd": 0.00599625,
+      "answeredBy": "google/gemini-3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 1960,
+      "outputTokens": 1207,
+      "reasoningTokens": 823,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linkes Ohr",
+            "summary": "Ein nach oben zeigendes Hasenohr.",
+            "box": [
+              0.08,
+              0.05,
+              0.43,
+              0.3
+            ],
+            "attach": [
+              0.33,
+              0.27
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Ein zur Seite hängendes Hasenohr.",
+            "box": [
+              0.57,
+              0.15,
+              0.89,
+              0.38
+            ],
+            "attach": [
+              0.63,
+              0.27
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linke Pfote",
+            "summary": "Eine kleine Hasenpfote.",
+            "box": [
+              0.32,
+              0.78,
+              0.5,
+              0.91
+            ],
+            "attach": [
+              0.41,
+              0.8
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechte Pfote",
+            "summary": "Eine kleine Hasenpfote.",
+            "box": [
+              0.56,
+              0.79,
+              0.71,
+              0.92
+            ],
+            "attach": [
+              0.63,
+              0.81
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.8-flash",
+        "costUsd": 0.00599625,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linkes Ohr",
+            "summary": "Ein nach oben zeigendes Hasenohr.",
+            "box": [
+              0.08,
+              0.05,
+              0.43,
+              0.3
+            ],
+            "attach": [
+              0.33,
+              0.27
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Ein zur Seite hängendes Hasenohr.",
+            "box": [
+              0.57,
+              0.15,
+              0.89,
+              0.38
+            ],
+            "attach": [
+              0.63,
+              0.27
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linke Pfote",
+            "summary": "Eine kleine Hasenpfote.",
+            "box": [
+              0.32,
+              0.78,
+              0.5,
+              0.91
+            ],
+            "attach": [
+              0.41,
+              0.8
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechte Pfote",
+            "summary": "Eine kleine Hasenpfote.",
+            "box": [
+              0.56,
+              0.79,
+              0.71,
+              0.92
+            ],
+            "attach": [
+              0.63,
+              0.81
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 13050,
+      "costUsd": 0.00875925,
+      "answeredBy": "google/gemini-3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 1974,
+      "outputTokens": 1941,
+      "reasoningTokens": 1438,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Froschkopf mit großen Augen und einem freundlichen Gesicht.",
+            "box": [
+              0.08,
+              0.03,
+              0.92,
+              0.53
+            ],
+            "attach": [
+              0.5,
+              0.52
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Hinterbein",
+            "summary": "Das gebeugte Froschbein ganz rechts.",
+            "box": [
+              0.63,
+              0.51,
+              0.87,
+              0.95
+            ],
+            "attach": [
+              0.72,
+              0.54
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Vorderbein",
+            "summary": "Das rechte vordere Froschbein in der Mitte.",
+            "box": [
+              0.44,
+              0.55,
+              0.65,
+              0.91
+            ],
+            "attach": [
+              0.54,
+              0.58
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Vorderbein",
+            "summary": "Das linke vordere Froschbein in der Mitte.",
+            "box": [
+              0.22,
+              0.55,
+              0.43,
+              0.91
+            ],
+            "attach": [
+              0.33,
+              0.58
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Hinterbein",
+            "summary": "Das schmale Froschbein ganz links.",
+            "box": [
+              0.1,
+              0.54,
+              0.24,
+              0.88
+            ],
+            "attach": [
+              0.2,
+              0.57
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.8-flash",
+        "costUsd": 0.00875925,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Froschkopf mit großen Augen und einem freundlichen Gesicht.",
+            "box": [
+              0.08,
+              0.03,
+              0.92,
+              0.53
+            ],
+            "attach": [
+              0.5,
+              0.52
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Hinterbein",
+            "summary": "Das gebeugte Froschbein ganz rechts.",
+            "box": [
+              0.63,
+              0.51,
+              0.87,
+              0.95
+            ],
+            "attach": [
+              0.72,
+              0.54
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Vorderbein",
+            "summary": "Das rechte vordere Froschbein in der Mitte.",
+            "box": [
+              0.44,
+              0.55,
+              0.65,
+              0.91
+            ],
+            "attach": [
+              0.54,
+              0.58
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Vorderbein",
+            "summary": "Das linke vordere Froschbein in der Mitte.",
+            "box": [
+              0.22,
+              0.55,
+              0.43,
+              0.91
+            ],
+            "attach": [
+              0.33,
+              0.58
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Hinterbein",
+            "summary": "Das schmale Froschbein ganz links.",
+            "box": [
+              0.1,
+              0.54,
+              0.24,
+              0.88
+            ],
+            "attach": [
+              0.2,
+              0.57
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 11642,
+      "costUsd": 0.00707775,
+      "answeredBy": "google/gemini-3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 1952,
+      "outputTokens": 1497,
+      "reasoningTokens": 1021,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Großer Eulen-Kopf mit spitzen Federohren.",
+            "box": [
+              0.07,
+              0.03,
+              0.93,
+              0.67
+            ],
+            "attach": [
+              0.5,
+              0.63
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Flügel",
+            "summary": "Ein kleiner Flügel an der linken Seite.",
+            "box": [
+              0.24,
+              0.65,
+              0.38,
+              0.77
+            ],
+            "attach": [
+              0.32,
+              0.66
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Flügel",
+            "summary": "Ein kleiner Flügel an der rechten Seite.",
+            "box": [
+              0.64,
+              0.66,
+              0.77,
+              0.77
+            ],
+            "attach": [
+              0.68,
+              0.67
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Fuß",
+            "summary": "Ein kleiner Fuß unten rechts.",
+            "box": [
+              0.57,
+              0.87,
+              0.73,
+              0.95
+            ],
+            "attach": [
+              0.65,
+              0.88
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Fuß",
+            "summary": "Ein kleiner Fuß unten links.",
+            "box": [
+              0.3,
+              0.88,
+              0.46,
+              0.95
+            ],
+            "attach": [
+              0.38,
+              0.89
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.8-flash",
+        "costUsd": 0.00707775,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Großer Eulen-Kopf mit spitzen Federohren.",
+            "box": [
+              0.07,
+              0.03,
+              0.93,
+              0.67
+            ],
+            "attach": [
+              0.5,
+              0.63
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Flügel",
+            "summary": "Ein kleiner Flügel an der linken Seite.",
+            "box": [
+              0.24,
+              0.65,
+              0.38,
+              0.77
+            ],
+            "attach": [
+              0.32,
+              0.66
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Flügel",
+            "summary": "Ein kleiner Flügel an der rechten Seite.",
+            "box": [
+              0.64,
+              0.66,
+              0.77,
+              0.77
+            ],
+            "attach": [
+              0.68,
+              0.67
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Fuß",
+            "summary": "Ein kleiner Fuß unten rechts.",
+            "box": [
+              0.57,
+              0.87,
+              0.73,
+              0.95
+            ],
+            "attach": [
+              0.65,
+              0.88
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Fuß",
+            "summary": "Ein kleiner Fuß unten links.",
+            "box": [
+              0.3,
+              0.88,
+              0.46,
+              0.95
+            ],
+            "attach": [
+              0.38,
+              0.89
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 10464,
+      "costUsd": 0.00709425,
+      "answeredBy": "google/gemini-3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 1954,
+      "outputTokens": 1501,
+      "reasoningTokens": 1019,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kamm",
+            "summary": "Ein kleiner Kamm oben auf dem Kopf.",
+            "box": [
+              0.14,
+              0.06,
+              0.5,
+              0.26
+            ],
+            "attach": [
+              0.35,
+              0.25
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein feines Strichbein mit Füßchen.",
+            "box": [
+              0.34,
+              0.77,
+              0.52,
+              0.93
+            ],
+            "attach": [
+              0.45,
+              0.78
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein zweites feines Strichbein mit Füßchen.",
+            "box": [
+              0.6,
+              0.76,
+              0.81,
+              0.93
+            ],
+            "attach": [
+              0.67,
+              0.77
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Ein dünner Flügel zur Seite ausgestreckt.",
+            "box": [
+              0.78,
+              0.64,
+              0.95,
+              0.78
+            ],
+            "attach": [
+              0.78,
+              0.67
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "Ein kleiner Flügel aus Strichen.",
+            "box": [
+              0.0,
+              0.58,
+              0.18,
+              0.72
+            ],
+            "attach": [
+              0.17,
+              0.66
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.8-flash",
+        "costUsd": 0.00709425,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kamm",
+            "summary": "Ein kleiner Kamm oben auf dem Kopf.",
+            "box": [
+              0.14,
+              0.06,
+              0.5,
+              0.26
+            ],
+            "attach": [
+              0.35,
+              0.25
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein feines Strichbein mit Füßchen.",
+            "box": [
+              0.34,
+              0.77,
+              0.52,
+              0.93
+            ],
+            "attach": [
+              0.45,
+              0.78
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein zweites feines Strichbein mit Füßchen.",
+            "box": [
+              0.6,
+              0.76,
+              0.81,
+              0.93
+            ],
+            "attach": [
+              0.67,
+              0.77
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Ein dünner Flügel zur Seite ausgestreckt.",
+            "box": [
+              0.78,
+              0.64,
+              0.95,
+              0.78
+            ],
+            "attach": [
+              0.78,
+              0.67
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "Ein kleiner Flügel aus Strichen.",
+            "box": [
+              0.0,
+              0.58,
+              0.18,
+              0.72
+            ],
+            "attach": [
+              0.17,
+              0.66
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 11078,
+      "costUsd": 0.00785175,
+      "answeredBy": "google/gemini-3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 1949,
+      "outputTokens": 1704,
+      "reasoningTokens": 1216,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Linker Flügel",
+            "summary": "Ein kleiner rötlicher Flügel an der linken Seite.",
+            "box": [
+              0.15,
+              0.46,
+              0.32,
+              0.7
+            ],
+            "attach": [
+              0.25,
+              0.48
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Flügel",
+            "summary": "Ein kleiner rötlicher Flügel an der rechten Seite.",
+            "box": [
+              0.61,
+              0.48,
+              0.78,
+              0.73
+            ],
+            "attach": [
+              0.67,
+              0.5
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kamm",
+            "summary": "Ein kleiner Kamm oder Schmuck oben auf dem Kopf.",
+            "box": [
+              0.24,
+              0.05,
+              0.55,
+              0.21
+            ],
+            "attach": [
+              0.39,
+              0.2
+            ],
+            "attachedTo": -1,
+            "link": "fixed"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Ein dünnes Strichbein mit kleinem Fuß.",
+            "box": [
+              0.24,
+              0.81,
+              0.44,
+              0.93
+            ],
+            "attach": [
+              0.34,
+              0.81
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Ein dünnes Strichbein mit kleinem Fuß.",
+            "box": [
+              0.49,
+              0.81,
+              0.7,
+              0.93
+            ],
+            "attach": [
+              0.59,
+              0.81
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.8-flash",
+        "costUsd": 0.00785175,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Linker Flügel",
+            "summary": "Ein kleiner rötlicher Flügel an der linken Seite.",
+            "box": [
+              0.15,
+              0.46,
+              0.32,
+              0.7
+            ],
+            "attach": [
+              0.25,
+              0.48
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Flügel",
+            "summary": "Ein kleiner rötlicher Flügel an der rechten Seite.",
+            "box": [
+              0.61,
+              0.48,
+              0.78,
+              0.73
+            ],
+            "attach": [
+              0.67,
+              0.5
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kamm",
+            "summary": "Ein kleiner Kamm oder Schmuck oben auf dem Kopf.",
+            "box": [
+              0.24,
+              0.05,
+              0.55,
+              0.21
+            ],
+            "attach": [
+              0.39,
+              0.2
+            ],
+            "attachedTo": null,
+            "link": "fixed"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Ein dünnes Strichbein mit kleinem Fuß.",
+            "box": [
+              0.24,
+              0.81,
+              0.44,
+              0.93
+            ],
+            "attach": [
+              0.34,
+              0.81
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Ein dünnes Strichbein mit kleinem Fuß.",
+            "box": [
+              0.49,
+              0.81,
+              0.7,
+              0.93
+            ],
+            "attach": [
+              0.59,
+              0.81
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

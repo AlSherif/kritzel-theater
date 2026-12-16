@@ -1,0 +1,309 @@
+{
+  "model": "openai/gpt-6-luna@low",
+  "photo": "cat-by-tree-sideways",
+  "latencyMs": 4767,
+  "costUsd": 0.00037341,
+  "answeredBy": "openai/gpt-6-luna",
+  "finishReason": "stop",
+  "inputTokens": 3064,
+  "outputTokens": 685,
+  "reasoningTokens": 142,
+  "failure": null,
+  "error": null,
+  "provider": "OpenAI",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Katze",
+        "box": [
+          0.535,
+          0.174,
+          0.835,
+          0.648
+        ],
+        "name": "Miez",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "black",
+          "red"
+        ],
+        "summary": "Die Katze hat große Augen, rosa Wangen und einen geringelten Schwanz. Sie sitzt aufrecht.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Katze"
+          ],
+          "form": [
+            "rund",
+            "spitz"
+          ],
+          "mood": [
+            "lieb"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "Herz",
+        "box": [
+          0.654,
+          0.173,
+          0.682,
+          0.204
+        ],
+        "name": "",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz schwebt über der Katze.",
+        "tags": {
+          "kind": [
+            "Herz"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "liebevoll"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Herz",
+        "box": [
+          0.536,
+          0.288,
+          0.556,
+          0.321
+        ],
+        "name": "",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz ist links neben der Katze gezeichnet.",
+        "tags": {
+          "kind": [
+            "Herz"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "liebevoll"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Herz",
+        "box": [
+          0.805,
+          0.283,
+          0.824,
+          0.315
+        ],
+        "name": "",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz ist rechts neben der Katze gezeichnet.",
+        "tags": {
+          "kind": [
+            "Herz"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "liebevoll"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Katze mit roten Herzen",
+      "summary": "Eine Katze mit großen Augen sitzt auf einer grauen Fläche. Drei rote Herzen schweben um sie herum.",
+      "tags": {
+        "theme": [
+          "Tiere",
+          "Liebe"
+        ],
+        "setting": [
+          "unbestimmter Ort"
+        ],
+        "style": [
+          "kindlich",
+          "Umrisszeichnung"
+        ],
+        "mood": [
+          "lieb",
+          "fröhlich"
+        ],
+        "technique": [
+          "Buntstift",
+          "Bleistift"
+        ]
+      },
+      "stageSetTitle": "Miez und die roten Herzen",
+      "setting": "Auf einer freien Fläche bei drei roten Herzen"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "openai/gpt-6-luna",
+    "costUsd": 0.00037341,
+    "language": "de",
+    "drawing": {
+      "title": "Katze mit roten Herzen",
+      "summary": "Eine Katze mit großen Augen sitzt auf einer grauen Fläche. Drei rote Herzen schweben um sie herum.",
+      "tags": [
+        "style:kindlich",
+        "style:Umrisszeichnung",
+        "mood:lieb",
+        "mood:fröhlich",
+        "theme:Tiere",
+        "theme:Liebe",
+        "setting:unbestimmter Ort",
+        "technique:Buntstift",
+        "technique:Bleistift"
+      ],
+      "stageSetTitle": "Miez und die roten Herzen",
+      "setting": "Auf einer freien Fläche bei drei roten Herzen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.535,
+          0.174,
+          0.835,
+          0.648
+        ],
+        "what": "Katze",
+        "name": "Miez",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "black",
+          "red"
+        ],
+        "summary": "Die Katze hat große Augen, rosa Wangen und einen geringelten Schwanz. Sie sitzt aufrecht.",
+        "tags": [
+          "kind:Tier",
+          "kind:Katze",
+          "form:rund",
+          "form:spitz",
+          "mood:lieb",
+          "character:freundlich",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.654,
+          0.173,
+          0.682,
+          0.204
+        ],
+        "what": "Herz",
+        "name": null,
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz schwebt über der Katze.",
+        "tags": [
+          "kind:Herz",
+          "form:herzförmig",
+          "mood:liebevoll"
+        ]
+      },
+      {
+        "box": [
+          0.536,
+          0.288,
+          0.556,
+          0.321
+        ],
+        "what": "Herz",
+        "name": null,
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz ist links neben der Katze gezeichnet.",
+        "tags": [
+          "kind:Herz",
+          "form:herzförmig",
+          "mood:liebevoll"
+        ]
+      },
+      {
+        "box": [
+          0.805,
+          0.283,
+          0.824,
+          0.315
+        ],
+        "what": "Herz",
+        "name": null,
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz ist rechts neben der Katze gezeichnet.",
+        "tags": [
+          "kind:Herz",
+          "form:herzförmig",
+          "mood:liebevoll"
+        ]
+      }
+    ]
+  }
+}

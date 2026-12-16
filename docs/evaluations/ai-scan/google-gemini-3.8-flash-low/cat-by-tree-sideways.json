@@ -1,0 +1,315 @@
+{
+  "model": "google/gemini-3.8-flash@low",
+  "photo": "cat-by-tree-sideways",
+  "latencyMs": 6861,
+  "costUsd": 0.0057495,
+  "answeredBy": "google/gemini-3.8-flash",
+  "finishReason": "stop",
+  "inputTokens": 3351,
+  "outputTokens": 863,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "kleiner Tiger",
+        "box": [
+          0.589,
+          0.207,
+          0.835,
+          0.627
+        ],
+        "name": "Tigerbaby",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "black",
+          "pink"
+        ],
+        "summary": "Ein niedliches Tigerbaby mit großen Kulleraugen, rosa Bäckchen und Streifen.",
+        "tags": {
+          "kind": [
+            "animal",
+            "tiger",
+            "cat"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "calm"
+          ],
+          "character": [
+            "curious",
+            "friendly"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        }
+      },
+      {
+        "what": "rotes Herz",
+        "box": [
+          0.655,
+          0.169,
+          0.684,
+          0.202
+        ],
+        "name": "Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz über dem Kopf.",
+        "tags": {
+          "kind": [
+            "toy"
+          ],
+          "form": [
+            "heart-shaped"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [
+            "flying"
+          ]
+        }
+      },
+      {
+        "what": "rotes Herz",
+        "box": [
+          0.536,
+          0.28,
+          0.559,
+          0.313
+        ],
+        "name": "Herz links",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz auf der linken Seite.",
+        "tags": {
+          "kind": [
+            "toy"
+          ],
+          "form": [
+            "heart-shaped"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [
+            "flying"
+          ]
+        }
+      },
+      {
+        "what": "rotes Herz",
+        "box": [
+          0.804,
+          0.274,
+          0.825,
+          0.31
+        ],
+        "name": "Herz rechts",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz auf der rechten Seite.",
+        "tags": {
+          "kind": [
+            "toy"
+          ],
+          "form": [
+            "heart-shaped"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [
+            "flying"
+          ]
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Das kleine Tigerbaby",
+      "summary": "Ein süßes kleines Tigerbaby sitzt da und schaut mit großen Augen. Um seinen Kopf herum schweben drei kleine rote Herzen.",
+      "tags": {
+        "theme": [
+          "animals"
+        ],
+        "setting": [],
+        "style": [
+          "comic"
+        ],
+        "mood": [
+          "cheerful",
+          "calm"
+        ],
+        "technique": [
+          "pencil",
+          "coloured pencil"
+        ]
+      },
+      "stageSetTitle": "Beim kleinen Tiger",
+      "setting": "bei einem freundlichen kleinen Tiger"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "google/gemini-3.8-flash",
+    "costUsd": 0.0057495,
+    "language": "de",
+    "drawing": {
+      "title": "Das kleine Tigerbaby",
+      "summary": "Ein süßes kleines Tigerbaby sitzt da und schaut mit großen Augen. Um seinen Kopf herum schweben drei kleine rote Herzen.",
+      "tags": [
+        "style:comic",
+        "mood:cheerful",
+        "mood:calm",
+        "theme:animals",
+        "technique:pencil",
+        "technique:coloured pencil"
+      ],
+      "stageSetTitle": "Beim kleinen Tiger",
+      "setting": "bei einem freundlichen kleinen Tiger"
+    },
+    "figures": [
+      {
+        "box": [
+          0.589,
+          0.207,
+          0.835,
+          0.627
+        ],
+        "what": "kleiner Tiger",
+        "name": "Tigerbaby",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "black",
+          "pink"
+        ],
+        "summary": "Ein niedliches Tigerbaby mit großen Kulleraugen, rosa Bäckchen und Streifen.",
+        "tags": [
+          "kind:animal",
+          "kind:tiger",
+          "kind:cat",
+          "form:round",
+          "mood:cheerful",
+          "mood:calm",
+          "character:curious",
+          "character:friendly",
+          "pose:sitting"
+        ]
+      },
+      {
+        "box": [
+          0.655,
+          0.169,
+          0.684,
+          0.202
+        ],
+        "what": "rotes Herz",
+        "name": "Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz über dem Kopf.",
+        "tags": [
+          "kind:toy",
+          "form:heart-shaped",
+          "mood:cheerful",
+          "pose:flying"
+        ]
+      },
+      {
+        "box": [
+          0.536,
+          0.28,
+          0.559,
+          0.313
+        ],
+        "what": "rotes Herz",
+        "name": "Herz links",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz auf der linken Seite.",
+        "tags": [
+          "kind:toy",
+          "form:heart-shaped",
+          "mood:cheerful",
+          "pose:flying"
+        ]
+      },
+      {
+        "box": [
+          0.804,
+          0.274,
+          0.825,
+          0.31
+        ],
+        "what": "rotes Herz",
+        "name": "Herz rechts",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz auf der rechten Seite.",
+        "tags": [
+          "kind:toy",
+          "form:heart-shaped",
+          "mood:cheerful",
+          "pose:flying"
+        ]
+      }
+    ]
+  }
+}

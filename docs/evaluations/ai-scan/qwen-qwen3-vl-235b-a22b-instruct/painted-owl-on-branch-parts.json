@@ -1,0 +1,192 @@
+{
+  "model": "qwen/qwen3-vl-235b-a22b-instruct",
+  "photo": "painted-owl-on-branch",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 12114,
+      "costUsd": 0.00113699,
+      "answeredBy": "qwen/qwen3-vl-235b-a22b-instruct",
+      "finishReason": "stop",
+      "inputTokens": 1189,
+      "outputTokens": 467,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Parasail",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "brauner Flügel, gemalt mit Pinselstrichen",
+            "box": [
+              0.0,
+              0.29,
+              0.34,
+              0.78
+            ],
+            "attach": [
+              0.34,
+              0.55
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "brauner Flügel, gemalt mit Pinselstrichen",
+            "box": [
+              0.67,
+              0.31,
+              1.0,
+              0.78
+            ],
+            "attach": [
+              0.67,
+              0.55
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "dünnes schwarzes Bein mit drei Zehen",
+            "box": [
+              0.36,
+              0.78,
+              0.46,
+              0.93
+            ],
+            "attach": [
+              0.4,
+              0.78
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "dünnes schwarzes Bein mit drei Zehen",
+            "box": [
+              0.51,
+              0.78,
+              0.59,
+              0.93
+            ],
+            "attach": [
+              0.54,
+              0.78
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "rund, mit geschlossenen Augen und grünem Schnabel",
+            "box": [
+              0.33,
+              0.01,
+              0.75,
+              0.58
+            ],
+            "attach": [
+              0.54,
+              0.58
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3-vl-235b-a22b-instruct",
+        "costUsd": 0.00113699,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "brauner Flügel, gemalt mit Pinselstrichen",
+            "box": [
+              0.0,
+              0.29,
+              0.34,
+              0.78
+            ],
+            "attach": [
+              0.34,
+              0.55
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "brauner Flügel, gemalt mit Pinselstrichen",
+            "box": [
+              0.67,
+              0.31,
+              1.0,
+              0.78
+            ],
+            "attach": [
+              0.67,
+              0.55
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "dünnes schwarzes Bein mit drei Zehen",
+            "box": [
+              0.36,
+              0.78,
+              0.46,
+              0.93
+            ],
+            "attach": [
+              0.4,
+              0.78
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "dünnes schwarzes Bein mit drei Zehen",
+            "box": [
+              0.51,
+              0.78,
+              0.59,
+              0.93
+            ],
+            "attach": [
+              0.54,
+              0.78
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "rund, mit geschlossenen Augen und grünem Schnabel",
+            "box": [
+              0.33,
+              0.01,
+              0.75,
+              0.58
+            ],
+            "attach": [
+              0.54,
+              0.58
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

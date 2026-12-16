@@ -1,0 +1,648 @@
+{
+  "model": "deepseek/deepseek-v4-flash-vision-exp@none",
+  "photo": "animals-in-enclosures",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 2145,
+      "costUsd": 0.00014753312,
+      "answeredBy": "deepseek/deepseek-v4-flash-vision-exp",
+      "finishReason": "stop",
+      "inputTokens": 715,
+      "outputTokens": 155,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "DeepInfra",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linkes Ohr",
+            "summary": "langes, aufrecht stehendes Ohr",
+            "box": [
+              0.12,
+              0.05,
+              0.55,
+              0.36
+            ],
+            "attach": [
+              0.34,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "abstehendes, rundliches Ohr",
+            "box": [
+              0.55,
+              0.21,
+              0.88,
+              0.45
+            ],
+            "attach": [
+              0.71,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "deepseek/deepseek-v4-flash-vision-exp",
+        "costUsd": 0.00014753312,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linkes Ohr",
+            "summary": "langes, aufrecht stehendes Ohr",
+            "box": [
+              0.12,
+              0.05,
+              0.55,
+              0.36
+            ],
+            "attach": [
+              0.34,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "abstehendes, rundliches Ohr",
+            "box": [
+              0.55,
+              0.21,
+              0.88,
+              0.45
+            ],
+            "attach": [
+              0.71,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 2018,
+      "costUsd": 0.00015421672,
+      "answeredBy": "deepseek/deepseek-v4-flash-vision-exp",
+      "finishReason": "stop",
+      "inputTokens": 710,
+      "outputTokens": 167,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "DeepInfra",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Ein dünner Arm, der nach unten zeigt und links am Körper vorbeiführt.",
+            "box": [
+              0.2,
+              0.42,
+              0.31,
+              0.91
+            ],
+            "attach": [
+              0.25,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein dünner Arm nach unten, am rechten Rand der Zeichnung.",
+            "box": [
+              0.45,
+              0.42,
+              0.62,
+              0.92
+            ],
+            "attach": [
+              0.5,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "deepseek/deepseek-v4-flash-vision-exp",
+        "costUsd": 0.00015421672,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Ein dünner Arm, der nach unten zeigt und links am Körper vorbeiführt.",
+            "box": [
+              0.2,
+              0.42,
+              0.31,
+              0.91
+            ],
+            "attach": [
+              0.25,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein dünner Arm nach unten, am rechten Rand der Zeichnung.",
+            "box": [
+              0.45,
+              0.42,
+              0.62,
+              0.92
+            ],
+            "attach": [
+              0.5,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 3100,
+      "costUsd": 0.00024821832,
+      "answeredBy": "deepseek/deepseek-v4-flash-vision-exp",
+      "finishReason": "stop",
+      "inputTokens": 702,
+      "outputTokens": 315,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "DeepInfra",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Brauner, spitzer Flügel an der linken Seite des Kopfes",
+            "box": [
+              0.06,
+              0.02,
+              0.45,
+              0.4
+            ],
+            "attach": [
+              0.42,
+              0.31
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Brauner, spitzer Flügel an der rechten Seite des Kopfes",
+            "box": [
+              0.55,
+              0.02,
+              0.94,
+              0.4
+            ],
+            "attach": [
+              0.58,
+              0.31
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Fuß",
+            "summary": "Kleiner grauer Fuß unten links am Körper",
+            "box": [
+              0.25,
+              0.9,
+              0.43,
+              1.0
+            ],
+            "attach": [
+              0.34,
+              0.91
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Fuß",
+            "summary": "Kleiner grauer Fuß unten rechts am Körper",
+            "box": [
+              0.56,
+              0.9,
+              0.75,
+              1.0
+            ],
+            "attach": [
+              0.65,
+              0.91
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "deepseek/deepseek-v4-flash-vision-exp",
+        "costUsd": 0.00024821832,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Brauner, spitzer Flügel an der linken Seite des Kopfes",
+            "box": [
+              0.06,
+              0.02,
+              0.45,
+              0.4
+            ],
+            "attach": [
+              0.42,
+              0.31
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Brauner, spitzer Flügel an der rechten Seite des Kopfes",
+            "box": [
+              0.55,
+              0.02,
+              0.94,
+              0.4
+            ],
+            "attach": [
+              0.58,
+              0.31
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Fuß",
+            "summary": "Kleiner grauer Fuß unten links am Körper",
+            "box": [
+              0.25,
+              0.9,
+              0.43,
+              1.0
+            ],
+            "attach": [
+              0.34,
+              0.91
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Fuß",
+            "summary": "Kleiner grauer Fuß unten rechts am Körper",
+            "box": [
+              0.56,
+              0.9,
+              0.75,
+              1.0
+            ],
+            "attach": [
+              0.65,
+              0.91
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 5252,
+      "costUsd": 0.00032410952,
+      "answeredBy": "deepseek/deepseek-v4-flash-vision-exp",
+      "finishReason": "stop",
+      "inputTokens": 712,
+      "outputTokens": 429,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "DeepInfra",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Federbüschel",
+            "summary": "Kleiner brauner Haarschopf auf dem Kopf",
+            "box": [
+              0.14,
+              0.03,
+              0.48,
+              0.24
+            ],
+            "attach": [
+              0.31,
+              0.22
+            ],
+            "attachedTo": -1,
+            "link": "fixed"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Dünner Strich mit kleinem Fuß",
+            "box": [
+              0.22,
+              0.96,
+              0.43,
+              1.0
+            ],
+            "attach": [
+              0.32,
+              0.96
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Dünner Strich mit kleinem Fuß",
+            "box": [
+              0.6,
+              0.96,
+              0.82,
+              1.0
+            ],
+            "attach": [
+              0.71,
+              0.96
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "Kurzer Strich an der Seite",
+            "box": [
+              0.0,
+              0.79,
+              0.19,
+              0.84
+            ],
+            "attach": [
+              0.19,
+              0.81
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Kurzer Strich an der Seite",
+            "box": [
+              0.83,
+              0.79,
+              1.0,
+              0.84
+            ],
+            "attach": [
+              0.83,
+              0.81
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "deepseek/deepseek-v4-flash-vision-exp",
+        "costUsd": 0.00032410952,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Federbüschel",
+            "summary": "Kleiner brauner Haarschopf auf dem Kopf",
+            "box": [
+              0.14,
+              0.03,
+              0.48,
+              0.24
+            ],
+            "attach": [
+              0.31,
+              0.22
+            ],
+            "attachedTo": null,
+            "link": "fixed"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Dünner Strich mit kleinem Fuß",
+            "box": [
+              0.22,
+              0.96,
+              0.43,
+              1.0
+            ],
+            "attach": [
+              0.32,
+              0.96
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Dünner Strich mit kleinem Fuß",
+            "box": [
+              0.6,
+              0.96,
+              0.82,
+              1.0
+            ],
+            "attach": [
+              0.71,
+              0.96
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "Kurzer Strich an der Seite",
+            "box": [
+              0.0,
+              0.79,
+              0.19,
+              0.84
+            ],
+            "attach": [
+              0.19,
+              0.81
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Kurzer Strich an der Seite",
+            "box": [
+              0.83,
+              0.79,
+              1.0,
+              0.84
+            ],
+            "attach": [
+              0.83,
+              0.81
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 3230,
+      "costUsd": 0.00019539632,
+      "answeredBy": "deepseek/deepseek-v4-flash-vision-exp",
+      "finishReason": "stop",
+      "inputTokens": 712,
+      "outputTokens": 230,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "DeepInfra",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Bein links",
+            "summary": "Dünner Strich unten links vom Körper",
+            "box": [
+              0.15,
+              0.83,
+              0.3,
+              0.92
+            ],
+            "attach": [
+              0.22,
+              0.83
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Bein rechts",
+            "summary": "Dünner Strich unten rechts vom Körper",
+            "box": [
+              0.38,
+              0.83,
+              0.53,
+              0.92
+            ],
+            "attach": [
+              0.45,
+              0.83
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Federbüschel",
+            "summary": "Kleiner brauner Haarbüschel oben auf dem Kopf",
+            "box": [
+              0.24,
+              0.04,
+              0.56,
+              0.31
+            ],
+            "attach": [
+              0.5,
+              0.31
+            ],
+            "attachedTo": -1,
+            "link": "fixed"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "deepseek/deepseek-v4-flash-vision-exp",
+        "costUsd": 0.00019539632,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Bein links",
+            "summary": "Dünner Strich unten links vom Körper",
+            "box": [
+              0.15,
+              0.83,
+              0.3,
+              0.92
+            ],
+            "attach": [
+              0.22,
+              0.83
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Bein rechts",
+            "summary": "Dünner Strich unten rechts vom Körper",
+            "box": [
+              0.38,
+              0.83,
+              0.53,
+              0.92
+            ],
+            "attach": [
+              0.45,
+              0.83
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Federbüschel",
+            "summary": "Kleiner brauner Haarbüschel oben auf dem Kopf",
+            "box": [
+              0.24,
+              0.04,
+              0.56,
+              0.31
+            ],
+            "attach": [
+              0.5,
+              0.31
+            ],
+            "attachedTo": null,
+            "link": "fixed"
+          }
+        ]
+      }
+    }
+  ]
+}

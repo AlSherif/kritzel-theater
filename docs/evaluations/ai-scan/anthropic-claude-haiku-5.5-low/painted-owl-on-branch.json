@@ -1,0 +1,362 @@
+{
+  "model": "anthropic/claude-haiku-5.5@low",
+  "photo": "painted-owl-on-branch",
+  "latencyMs": 5366,
+  "costUsd": 0.0010329,
+  "answeredBy": "anthropic/claude-haiku-5.5",
+  "finishReason": "stop",
+  "inputTokens": 4839,
+  "outputTokens": 1098,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Anthropic",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "braune Eule mit geschlossenen Augen",
+        "box": [
+          0.02,
+          0.04,
+          0.82,
+          0.79
+        ],
+        "name": "Eule",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "black",
+          "green"
+        ],
+        "summary": "Ein brauner Vogel mit geschlossenen Augen und einem grünen Schnabel. Er steht auf zwei dünnen Beinen.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Vogel"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "ruhig",
+            "fröhlich"
+          ],
+          "character": [
+            "friedlich",
+            "müde"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "rote Herzform oben rechts",
+        "box": [
+          0.69,
+          0.0,
+          1.0,
+          0.31
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein großer roter Fleck in Herzform.",
+        "tags": {
+          "kind": [
+            "Form"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Herz oben links",
+        "box": [
+          0.08,
+          0.1,
+          0.32,
+          0.28
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein roter Fleck in Herzform mit schwarzen Strichen darüber.",
+        "tags": {
+          "kind": [
+            "Form"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Herz unten links",
+        "box": [
+          0.1,
+          0.73,
+          0.3,
+          0.89
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein roter Fleck in Herzform auf dem Boden.",
+        "tags": {
+          "kind": [
+            "Form"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Ahornblatt unten rechts",
+        "box": [
+          0.62,
+          0.71,
+          0.9,
+          0.94
+        ],
+        "name": "",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein hellroter Blatt-Fleck mit einem dünnen schwarzen Stiel.",
+        "tags": {
+          "kind": [
+            "Pflanze",
+            "Blatt"
+          ],
+          "form": [
+            "gezackt"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Eule mit roten Blättern",
+      "summary": "Eine braune Eule mit geschlossenen Augen sitzt zwischen roten Blättern und Herzen. Ein schwarzer Ast liegt unten im Bild.",
+      "tags": {
+        "theme": [
+          "Tiere",
+          "Herbst"
+        ],
+        "setting": [
+          "Wald",
+          "Herbst"
+        ],
+        "style": [
+          "bunt",
+          "einfach"
+        ],
+        "mood": [
+          "ruhig",
+          "fröhlich"
+        ],
+        "technique": [
+          "Wasserfarbe",
+          "Filzstift"
+        ]
+      },
+      "stageSetTitle": "Herbstwald mit der Eule",
+      "setting": "ein Herbstwald mit roten Blättern"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "anthropic/claude-haiku-5.5",
+    "costUsd": 0.0010329,
+    "language": "de",
+    "drawing": {
+      "title": "Eule mit roten Blättern",
+      "summary": "Eine braune Eule mit geschlossenen Augen sitzt zwischen roten Blättern und Herzen. Ein schwarzer Ast liegt unten im Bild.",
+      "tags": [
+        "style:bunt",
+        "style:einfach",
+        "mood:ruhig",
+        "mood:fröhlich",
+        "theme:Tiere",
+        "theme:Herbst",
+        "setting:Wald",
+        "setting:Herbst",
+        "technique:Wasserfarbe",
+        "technique:Filzstift"
+      ],
+      "stageSetTitle": "Herbstwald mit der Eule",
+      "setting": "ein Herbstwald mit roten Blättern"
+    },
+    "figures": [
+      {
+        "box": [
+          0.02,
+          0.04,
+          0.82,
+          0.79
+        ],
+        "what": "braune Eule mit geschlossenen Augen",
+        "name": "Eule",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "black",
+          "green"
+        ],
+        "summary": "Ein brauner Vogel mit geschlossenen Augen und einem grünen Schnabel. Er steht auf zwei dünnen Beinen.",
+        "tags": [
+          "kind:Tier",
+          "kind:Vogel",
+          "form:rund",
+          "mood:ruhig",
+          "mood:fröhlich",
+          "character:friedlich",
+          "character:müde",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.69,
+          0.0,
+          1.0,
+          0.31
+        ],
+        "what": "rote Herzform oben rechts",
+        "name": null,
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein großer roter Fleck in Herzform.",
+        "tags": [
+          "kind:Form",
+          "form:herzförmig",
+          "mood:fröhlich"
+        ]
+      },
+      {
+        "box": [
+          0.08,
+          0.1,
+          0.32,
+          0.28
+        ],
+        "what": "rotes Herz oben links",
+        "name": null,
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein roter Fleck in Herzform mit schwarzen Strichen darüber.",
+        "tags": [
+          "kind:Form",
+          "form:herzförmig"
+        ]
+      },
+      {
+        "box": [
+          0.1,
+          0.73,
+          0.3,
+          0.89
+        ],
+        "what": "rotes Herz unten links",
+        "name": null,
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein roter Fleck in Herzform auf dem Boden.",
+        "tags": [
+          "kind:Form",
+          "form:herzförmig"
+        ]
+      },
+      {
+        "box": [
+          0.62,
+          0.71,
+          0.9,
+          0.94
+        ],
+        "what": "rotes Ahornblatt unten rechts",
+        "name": null,
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein hellroter Blatt-Fleck mit einem dünnen schwarzen Stiel.",
+        "tags": [
+          "kind:Pflanze",
+          "kind:Blatt",
+          "form:gezackt"
+        ]
+      }
+    ]
+  }
+}

@@ -26,9 +26,14 @@ final class AiNoCredit extends AiFailure {
   const AiNoCredit();
 }
 
-/// Too many requests: try again later.
+/// Too many requests: try again later. With [dailyLimitResetsAt], the daily request limit of
+/// OpenRouter's free models is used up (50 a day, 1,000 with at least 10 USD of credits bought)
+/// and resets at that time; without it, a short wait is enough (e.g. 20 requests a minute).
 final class AiRateLimited extends AiFailure {
-  const AiRateLimited();
+  const AiRateLimited({this.dailyLimitResetsAt});
+
+  /// When the daily limit resets (UTC), or null for a short-term limit.
+  final DateTime? dailyLimitResetsAt;
 }
 
 /// No network.

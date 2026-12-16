@@ -1,0 +1,936 @@
+{
+  "model": "mistralai/mistral-small-2603",
+  "photo": "animals-in-enclosures",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 2352,
+      "costUsd": 0.00026436,
+      "answeredBy": "mistralai/mistral-small-2603",
+      "finishReason": "stop",
+      "inputTokens": 652,
+      "outputTokens": 409,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Mistral",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linkes Ohr",
+            "summary": "langes, spitzes Ohr mit einem kleinen Strich in der Mitte",
+            "box": [
+              0.3,
+              0.15,
+              0.45,
+              0.35
+            ],
+            "attach": [
+              0.37,
+              0.35
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "langes, spitzes Ohr mit einem kleinen Strich in der Mitte",
+            "box": [
+              0.6,
+              0.15,
+              0.75,
+              0.35
+            ],
+            "attach": [
+              0.68,
+              0.35
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "dünner Arm mit einer Hand, die einen Stock hält",
+            "box": [
+              0.2,
+              0.5,
+              0.35,
+              0.75
+            ],
+            "attach": [
+              0.35,
+              0.65
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "dünner Arm mit einer Hand, die einen Stock hält",
+            "box": [
+              0.65,
+              0.5,
+              0.8,
+              0.75
+            ],
+            "attach": [
+              0.65,
+              0.65
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Stock",
+            "summary": "dünner, langer Stock, der in der rechten Hand gehalten wird",
+            "box": [
+              0.75,
+              0.55,
+              0.95,
+              0.7
+            ],
+            "attach": [
+              0.75,
+              0.65
+            ],
+            "attachedTo": 3,
+            "link": "held"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "mistralai/mistral-small-2603",
+        "costUsd": 0.00026436,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linkes Ohr",
+            "summary": "langes, spitzes Ohr mit einem kleinen Strich in der Mitte",
+            "box": [
+              0.3,
+              0.15,
+              0.45,
+              0.35
+            ],
+            "attach": [
+              0.37,
+              0.35
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "langes, spitzes Ohr mit einem kleinen Strich in der Mitte",
+            "box": [
+              0.6,
+              0.15,
+              0.75,
+              0.35
+            ],
+            "attach": [
+              0.68,
+              0.35
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "dünner Arm mit einer Hand, die einen Stock hält",
+            "box": [
+              0.2,
+              0.5,
+              0.35,
+              0.75
+            ],
+            "attach": [
+              0.35,
+              0.65
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "dünner Arm mit einer Hand, die einen Stock hält",
+            "box": [
+              0.65,
+              0.5,
+              0.8,
+              0.75
+            ],
+            "attach": [
+              0.65,
+              0.65
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Stock",
+            "summary": "dünner, langer Stock, der in der rechten Hand gehalten wird",
+            "box": [
+              0.75,
+              0.55,
+              0.95,
+              0.7
+            ],
+            "attach": [
+              0.75,
+              0.65
+            ],
+            "attachedTo": 3,
+            "link": "held"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 2109,
+      "costUsd": 0.00020721,
+      "answeredBy": "mistralai/mistral-small-2603",
+      "finishReason": "stop",
+      "inputTokens": 663,
+      "outputTokens": 311,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Mistral",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "dünner Arm mit drei Fingern",
+            "box": [
+              0.25,
+              0.45,
+              0.35,
+              0.65
+            ],
+            "attach": [
+              0.3,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "dünner Arm mit drei Fingern",
+            "box": [
+              0.65,
+              0.45,
+              0.75,
+              0.65
+            ],
+            "attach": [
+              0.7,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "dünnes Bein mit drei Zehen",
+            "box": [
+              0.3,
+              0.65,
+              0.4,
+              0.85
+            ],
+            "attach": [
+              0.35,
+              0.65
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "dünnes Bein mit drei Zehen",
+            "box": [
+              0.6,
+              0.65,
+              0.7,
+              0.85
+            ],
+            "attach": [
+              0.65,
+              0.65
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "mistralai/mistral-small-2603",
+        "costUsd": 0.00020721,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "dünner Arm mit drei Fingern",
+            "box": [
+              0.25,
+              0.45,
+              0.35,
+              0.65
+            ],
+            "attach": [
+              0.3,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "dünner Arm mit drei Fingern",
+            "box": [
+              0.65,
+              0.45,
+              0.75,
+              0.65
+            ],
+            "attach": [
+              0.7,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "dünnes Bein mit drei Zehen",
+            "box": [
+              0.3,
+              0.65,
+              0.4,
+              0.85
+            ],
+            "attach": [
+              0.35,
+              0.65
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "dünnes Bein mit drei Zehen",
+            "box": [
+              0.6,
+              0.65,
+              0.7,
+              0.85
+            ],
+            "attach": [
+              0.65,
+              0.65
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 2286,
+      "costUsd": 0.00025251,
+      "answeredBy": "mistralai/mistral-small-2603",
+      "finishReason": "stop",
+      "inputTokens": 685,
+      "outputTokens": 381,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Mistral",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "runder Kopf mit großen Augen und spitzem Schnabel",
+            "box": [
+              0.3,
+              0.2,
+              0.7,
+              0.6
+            ],
+            "attach": [
+              0.5,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "großer Flügel mit Federn, ausgebreitet",
+            "box": [
+              0.1,
+              0.4,
+              0.3,
+              0.8
+            ],
+            "attach": [
+              0.3,
+              0.6
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "großer Flügel mit Federn, ausgebreitet",
+            "box": [
+              0.7,
+              0.4,
+              0.9,
+              0.8
+            ],
+            "attach": [
+              0.7,
+              0.6
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "dünnes Bein mit drei Zehen",
+            "box": [
+              0.35,
+              0.75,
+              0.45,
+              0.85
+            ],
+            "attach": [
+              0.4,
+              0.75
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "dünnes Bein mit drei Zehen",
+            "box": [
+              0.55,
+              0.75,
+              0.65,
+              0.85
+            ],
+            "attach": [
+              0.6,
+              0.75
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "mistralai/mistral-small-2603",
+        "costUsd": 0.00025251,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "runder Kopf mit großen Augen und spitzem Schnabel",
+            "box": [
+              0.3,
+              0.2,
+              0.7,
+              0.6
+            ],
+            "attach": [
+              0.5,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "großer Flügel mit Federn, ausgebreitet",
+            "box": [
+              0.1,
+              0.4,
+              0.3,
+              0.8
+            ],
+            "attach": [
+              0.3,
+              0.6
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "großer Flügel mit Federn, ausgebreitet",
+            "box": [
+              0.7,
+              0.4,
+              0.9,
+              0.8
+            ],
+            "attach": [
+              0.7,
+              0.6
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "dünnes Bein mit drei Zehen",
+            "box": [
+              0.35,
+              0.75,
+              0.45,
+              0.85
+            ],
+            "attach": [
+              0.4,
+              0.75
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "dünnes Bein mit drei Zehen",
+            "box": [
+              0.55,
+              0.75,
+              0.65,
+              0.85
+            ],
+            "attach": [
+              0.6,
+              0.75
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 1801,
+      "costUsd": 0.00018996,
+      "answeredBy": "mistralai/mistral-small-2603",
+      "finishReason": "stop",
+      "inputTokens": 648,
+      "outputTokens": 286,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Mistral",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "ein runder Kopf mit Schnabel und Augen",
+            "box": [
+              0.4,
+              0.2,
+              0.7,
+              0.5
+            ],
+            "attach": [
+              0.55,
+              0.5
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "ein großer Flügel mit Federn",
+            "box": [
+              0.1,
+              0.4,
+              0.4,
+              0.8
+            ],
+            "attach": [
+              0.4,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "ein großer Flügel mit Federn",
+            "box": [
+              0.6,
+              0.4,
+              0.9,
+              0.8
+            ],
+            "attach": [
+              0.6,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "ein langer, gefiederter Schwanz",
+            "box": [
+              0.3,
+              0.7,
+              0.7,
+              0.9
+            ],
+            "attach": [
+              0.5,
+              0.7
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "mistralai/mistral-small-2603",
+        "costUsd": 0.00018996,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "ein runder Kopf mit Schnabel und Augen",
+            "box": [
+              0.4,
+              0.2,
+              0.7,
+              0.5
+            ],
+            "attach": [
+              0.55,
+              0.5
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "ein großer Flügel mit Federn",
+            "box": [
+              0.1,
+              0.4,
+              0.4,
+              0.8
+            ],
+            "attach": [
+              0.4,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "ein großer Flügel mit Federn",
+            "box": [
+              0.6,
+              0.4,
+              0.9,
+              0.8
+            ],
+            "attach": [
+              0.6,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "ein langer, gefiederter Schwanz",
+            "box": [
+              0.3,
+              0.7,
+              0.7,
+              0.9
+            ],
+            "attach": [
+              0.5,
+              0.7
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 2747,
+      "costUsd": 0.00032961,
+      "answeredBy": "mistralai/mistral-small-2603",
+      "finishReason": "stop",
+      "inputTokens": 643,
+      "outputTokens": 520,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Mistral",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "großer, runder Kopf mit Schnabel und Federhaube",
+            "box": [
+              0.4,
+              0.2,
+              0.7,
+              0.5
+            ],
+            "attach": [
+              0.55,
+              0.5
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "ausgebreiteter Flügel mit Federn",
+            "box": [
+              0.1,
+              0.3,
+              0.4,
+              0.7
+            ],
+            "attach": [
+              0.4,
+              0.5
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "ausgebreiteter Flügel mit Federn",
+            "box": [
+              0.6,
+              0.3,
+              0.9,
+              0.7
+            ],
+            "attach": [
+              0.6,
+              0.5
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "dünnes Bein mit Fuß",
+            "box": [
+              0.35,
+              0.65,
+              0.45,
+              0.8
+            ],
+            "attach": [
+              0.4,
+              0.65
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "dünnes Bein mit Fuß",
+            "box": [
+              0.55,
+              0.65,
+              0.65,
+              0.8
+            ],
+            "attach": [
+              0.6,
+              0.65
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Schnabel",
+            "summary": "",
+            "box": [
+              0.5,
+              0.35,
+              0.58,
+              0.45
+            ],
+            "attach": [
+              0.55,
+              0.4
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          },
+          {
+            "label": "Federhaube",
+            "summary": "hohe, spitze Federhaube auf dem Kopf",
+            "box": [
+              0.45,
+              0.15,
+              0.65,
+              0.3
+            ],
+            "attach": [
+              0.55,
+              0.3
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "mistralai/mistral-small-2603",
+        "costUsd": 0.00032961,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "großer, runder Kopf mit Schnabel und Federhaube",
+            "box": [
+              0.4,
+              0.2,
+              0.7,
+              0.5
+            ],
+            "attach": [
+              0.55,
+              0.5
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "ausgebreiteter Flügel mit Federn",
+            "box": [
+              0.1,
+              0.3,
+              0.4,
+              0.7
+            ],
+            "attach": [
+              0.4,
+              0.5
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "ausgebreiteter Flügel mit Federn",
+            "box": [
+              0.6,
+              0.3,
+              0.9,
+              0.7
+            ],
+            "attach": [
+              0.6,
+              0.5
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "dünnes Bein mit Fuß",
+            "box": [
+              0.35,
+              0.65,
+              0.45,
+              0.8
+            ],
+            "attach": [
+              0.4,
+              0.65
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "dünnes Bein mit Fuß",
+            "box": [
+              0.55,
+              0.65,
+              0.65,
+              0.8
+            ],
+            "attach": [
+              0.6,
+              0.65
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Schnabel",
+            "summary": null,
+            "box": [
+              0.5,
+              0.35,
+              0.58,
+              0.45
+            ],
+            "attach": [
+              0.55,
+              0.4
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          },
+          {
+            "label": "Federhaube",
+            "summary": "hohe, spitze Federhaube auf dem Kopf",
+            "box": [
+              0.45,
+              0.15,
+              0.65,
+              0.3
+            ],
+            "attach": [
+              0.55,
+              0.3
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          }
+        ]
+      }
+    }
+  ]
+}

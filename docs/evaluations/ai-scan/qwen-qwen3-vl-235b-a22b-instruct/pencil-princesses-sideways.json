@@ -1,0 +1,710 @@
+{
+  "model": "qwen/qwen3-vl-235b-a22b-instruct",
+  "photo": "pencil-princesses-sideways",
+  "latencyMs": 100171,
+  "costUsd": 0.0022698,
+  "answeredBy": "qwen/qwen3-vl-235b-a22b-instruct",
+  "finishReason": "stop",
+  "inputTokens": 2593,
+  "outputTokens": 1990,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "DeepInfra",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Prinzessin mit Krone und langen Haaren",
+        "box": [
+          0.46,
+          0.27,
+          0.71,
+          0.99
+        ],
+        "name": "Prinzessin Lina",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "black",
+          "white",
+          "red"
+        ],
+        "summary": "Eine große Prinzessin mit Krone, langen Haaren und einem Kleid mit einem Stern darauf. Sie steht aufrecht und lächelt.",
+        "tags": {
+          "kind": [
+            "person",
+            "princess"
+          ],
+          "form": [
+            "angular",
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "calm"
+          ],
+          "character": [
+            "kind",
+            "graceful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        }
+      },
+      {
+        "what": "Prinz mit Krone und Superhelden-Anzug",
+        "box": [
+          0.71,
+          0.18,
+          0.98,
+          0.97
+        ],
+        "name": "Prinz Max",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "black",
+          "white",
+          "red"
+        ],
+        "summary": "Ein großer Prinz mit Krone und einem Anzug mit einem Dreieck darauf. Er steht neben der Prinzessin und hat einen ernsten Gesichtsausdruck.",
+        "tags": {
+          "kind": [
+            "person",
+            "prince"
+          ],
+          "form": [
+            "angular",
+            "round"
+          ],
+          "mood": [
+            "calm",
+            "serious"
+          ],
+          "character": [
+            "brave",
+            "strong"
+          ],
+          "pose": [
+            "standing"
+          ]
+        }
+      },
+      {
+        "what": "kleine Prinzessin mit Zopf und Krone",
+        "box": [
+          0.12,
+          0.44,
+          0.38,
+          0.99
+        ],
+        "name": "Prinzessin Mia",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "white",
+          "red"
+        ],
+        "summary": "Eine kleine Prinzessin mit Zopf, Krone und einem Kleid mit einem Stern. Sie steht neben der großen Prinzessin und lächelt.",
+        "tags": {
+          "kind": [
+            "person",
+            "princess"
+          ],
+          "form": [
+            "round",
+            "angular"
+          ],
+          "mood": [
+            "cheerful",
+            "sweet"
+          ],
+          "character": [
+            "playful",
+            "curious"
+          ],
+          "pose": [
+            "standing"
+          ]
+        }
+      },
+      {
+        "what": "kleines Mädchen mit Krone",
+        "box": [
+          0.38,
+          0.69,
+          0.5,
+          0.99
+        ],
+        "name": "Kleine Lina",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "white",
+          "red"
+        ],
+        "summary": "Ein kleines Mädchen mit Krone und einem Kleid. Es steht vor der großen Prinzessin und lächelt.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "round",
+            "angular"
+          ],
+          "mood": [
+            "cheerful",
+            "sweet"
+          ],
+          "character": [
+            "shy",
+            "sweet"
+          ],
+          "pose": [
+            "standing"
+          ]
+        }
+      },
+      {
+        "what": "kleines Mädchen mit langen Haaren",
+        "box": [
+          0.01,
+          0.54,
+          0.18,
+          0.99
+        ],
+        "name": "Kleine Mia",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "white",
+          "red"
+        ],
+        "summary": "Ein kleines Mädchen mit langen Haaren und einem Kleid. Es steht am linken Rand und lächelt.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "round",
+            "angular"
+          ],
+          "mood": [
+            "cheerful",
+            "sweet"
+          ],
+          "character": [
+            "playful",
+            "curious"
+          ],
+          "pose": [
+            "standing"
+          ]
+        }
+      },
+      {
+        "what": "kleine Blume in einem Topf",
+        "box": [
+          0.35,
+          0.07,
+          0.41,
+          0.16
+        ],
+        "name": "Blume",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "black",
+          "white",
+          "green"
+        ],
+        "summary": "Eine kleine Blume in einem Topf, gezeichnet mit einfachen Linien. Sie ist oben im Bild und hat kleine Blüten.",
+        "tags": {
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "form": [
+            "round",
+            "angular"
+          ],
+          "mood": [
+            "calm",
+            "sweet"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Herz mit Streifen",
+        "box": [
+          0.18,
+          0.1,
+          0.28,
+          0.19
+        ],
+        "name": "Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "black",
+          "white",
+          "red"
+        ],
+        "summary": "Ein Herz mit Streifen, gezeichnet mit einfachen Linien. Es ist oben im Bild und hat eine einfache Form.",
+        "tags": {
+          "kind": [
+            "toy",
+            "heart"
+          ],
+          "form": [
+            "heart-shaped",
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "sweet"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Fernseher mit lächelndem Gesicht",
+        "box": [
+          0.02,
+          0.14,
+          0.18,
+          0.29
+        ],
+        "name": "Fernseher",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "white",
+          "red"
+        ],
+        "summary": "Ein Fernseher mit einem lächelnden Gesicht auf dem Bildschirm, gezeichnet mit einfachen Linien. Er ist oben links im Bild.",
+        "tags": {
+          "kind": [
+            "toy",
+            "television"
+          ],
+          "form": [
+            "rectangular",
+            "angular"
+          ],
+          "mood": [
+            "cheerful",
+            "calm"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "kleiner Vogel",
+        "box": [
+          0.41,
+          0.21,
+          0.46,
+          0.25
+        ],
+        "name": "Vogel",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "black",
+          "white",
+          "red"
+        ],
+        "summary": "Ein kleiner Vogel, gezeichnet mit einfachen Linien. Er ist oben im Bild und fliegt nach rechts.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "form": [
+            "angular",
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "calm"
+          ],
+          "character": [],
+          "pose": [
+            "flying"
+          ]
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Prinzessin und Prinz mit Freunden",
+      "summary": "Ein Kind hat eine Gruppe von Prinzessinnen und Prinzen gezeichnet, die alle Krone tragen und lächeln. Es gibt auch kleine Dinge wie eine Blume, ein Herz und einen Fernseher. Die Figuren stehen nebeneinander und wirken freundlich.",
+      "tags": {
+        "theme": [
+          "family",
+          "friendship"
+        ],
+        "setting": [
+          "palace",
+          "garden"
+        ],
+        "style": [
+          "scribbly",
+          "childlike"
+        ],
+        "mood": [
+          "cheerful",
+          "sweet"
+        ],
+        "technique": [
+          "pencil",
+          "crayon"
+        ]
+      },
+      "stageSetTitle": "Prinzessinnen- und Prinzenfest",
+      "setting": "Ein magischer Palastgarten mit Blumen und freundlichen Figuren."
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "qwen/qwen3-vl-235b-a22b-instruct",
+    "costUsd": 0.0022698,
+    "language": "de",
+    "drawing": {
+      "title": "Prinzessin und Prinz mit Freunden",
+      "summary": "Ein Kind hat eine Gruppe von Prinzessinnen und Prinzen gezeichnet, die alle Krone tragen und lächeln. Es gibt auch kleine Dinge wie eine Blume, ein Herz und einen Fernseher. Die Figuren stehen nebeneinander und wirken freundlich.",
+      "tags": [
+        "style:scribbly",
+        "style:childlike",
+        "mood:cheerful",
+        "mood:sweet",
+        "theme:family",
+        "theme:friendship",
+        "setting:palace",
+        "setting:garden",
+        "technique:pencil",
+        "technique:crayon"
+      ],
+      "stageSetTitle": "Prinzessinnen- und Prinzenfest",
+      "setting": "Ein magischer Palastgarten mit Blumen und freundlichen Figuren."
+    },
+    "figures": [
+      {
+        "box": [
+          0.46,
+          0.27,
+          0.71,
+          0.99
+        ],
+        "what": "Prinzessin mit Krone und langen Haaren",
+        "name": "Prinzessin Lina",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "black",
+          "white",
+          "red"
+        ],
+        "summary": "Eine große Prinzessin mit Krone, langen Haaren und einem Kleid mit einem Stern darauf. Sie steht aufrecht und lächelt.",
+        "tags": [
+          "kind:person",
+          "kind:princess",
+          "form:angular",
+          "form:round",
+          "mood:cheerful",
+          "mood:calm",
+          "character:kind",
+          "character:graceful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.71,
+          0.18,
+          0.98,
+          0.97
+        ],
+        "what": "Prinz mit Krone und Superhelden-Anzug",
+        "name": "Prinz Max",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "black",
+          "white",
+          "red"
+        ],
+        "summary": "Ein großer Prinz mit Krone und einem Anzug mit einem Dreieck darauf. Er steht neben der Prinzessin und hat einen ernsten Gesichtsausdruck.",
+        "tags": [
+          "kind:person",
+          "kind:prince",
+          "form:angular",
+          "form:round",
+          "mood:calm",
+          "mood:serious",
+          "character:brave",
+          "character:strong",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.12,
+          0.44,
+          0.38,
+          0.99
+        ],
+        "what": "kleine Prinzessin mit Zopf und Krone",
+        "name": "Prinzessin Mia",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "white",
+          "red"
+        ],
+        "summary": "Eine kleine Prinzessin mit Zopf, Krone und einem Kleid mit einem Stern. Sie steht neben der großen Prinzessin und lächelt.",
+        "tags": [
+          "kind:person",
+          "kind:princess",
+          "form:round",
+          "form:angular",
+          "mood:cheerful",
+          "mood:sweet",
+          "character:playful",
+          "character:curious",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.38,
+          0.69,
+          0.5,
+          0.99
+        ],
+        "what": "kleines Mädchen mit Krone",
+        "name": "Kleine Lina",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "white",
+          "red"
+        ],
+        "summary": "Ein kleines Mädchen mit Krone und einem Kleid. Es steht vor der großen Prinzessin und lächelt.",
+        "tags": [
+          "kind:person",
+          "kind:girl",
+          "form:round",
+          "form:angular",
+          "mood:cheerful",
+          "mood:sweet",
+          "character:shy",
+          "character:sweet",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.01,
+          0.54,
+          0.18,
+          0.99
+        ],
+        "what": "kleines Mädchen mit langen Haaren",
+        "name": "Kleine Mia",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "white",
+          "red"
+        ],
+        "summary": "Ein kleines Mädchen mit langen Haaren und einem Kleid. Es steht am linken Rand und lächelt.",
+        "tags": [
+          "kind:person",
+          "kind:girl",
+          "form:round",
+          "form:angular",
+          "mood:cheerful",
+          "mood:sweet",
+          "character:playful",
+          "character:curious",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.35,
+          0.07,
+          0.41,
+          0.16
+        ],
+        "what": "kleine Blume in einem Topf",
+        "name": "Blume",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "black",
+          "white",
+          "green"
+        ],
+        "summary": "Eine kleine Blume in einem Topf, gezeichnet mit einfachen Linien. Sie ist oben im Bild und hat kleine Blüten.",
+        "tags": [
+          "kind:plant",
+          "kind:flower",
+          "form:round",
+          "form:angular",
+          "mood:calm",
+          "mood:sweet"
+        ]
+      },
+      {
+        "box": [
+          0.18,
+          0.1,
+          0.28,
+          0.19
+        ],
+        "what": "Herz mit Streifen",
+        "name": "Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "black",
+          "white",
+          "red"
+        ],
+        "summary": "Ein Herz mit Streifen, gezeichnet mit einfachen Linien. Es ist oben im Bild und hat eine einfache Form.",
+        "tags": [
+          "kind:toy",
+          "kind:heart",
+          "form:heart-shaped",
+          "form:round",
+          "mood:cheerful",
+          "mood:sweet"
+        ]
+      },
+      {
+        "box": [
+          0.02,
+          0.14,
+          0.18,
+          0.29
+        ],
+        "what": "Fernseher mit lächelndem Gesicht",
+        "name": "Fernseher",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "white",
+          "red"
+        ],
+        "summary": "Ein Fernseher mit einem lächelnden Gesicht auf dem Bildschirm, gezeichnet mit einfachen Linien. Er ist oben links im Bild.",
+        "tags": [
+          "kind:toy",
+          "kind:television",
+          "form:rectangular",
+          "form:angular",
+          "mood:cheerful",
+          "mood:calm"
+        ]
+      },
+      {
+        "box": [
+          0.41,
+          0.21,
+          0.46,
+          0.25
+        ],
+        "what": "kleiner Vogel",
+        "name": "Vogel",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "black",
+          "white",
+          "red"
+        ],
+        "summary": "Ein kleiner Vogel, gezeichnet mit einfachen Linien. Er ist oben im Bild und fliegt nach rechts.",
+        "tags": [
+          "kind:animal",
+          "kind:bird",
+          "form:angular",
+          "form:round",
+          "mood:cheerful",
+          "mood:calm",
+          "pose:flying"
+        ]
+      }
+    ]
+  }
+}

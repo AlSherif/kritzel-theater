@@ -1,0 +1,477 @@
+{
+  "model": "anthropic/claude-haiku-5.5@low",
+  "photo": "family-on-meadow-sideways",
+  "latencyMs": 6680,
+  "costUsd": 0.0012162,
+  "answeredBy": "anthropic/claude-haiku-5.5",
+  "finishReason": "stop",
+  "inputTokens": 4507,
+  "outputTokens": 1531,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Frau mit Pferdeschwanz in rotem Kleid",
+        "box": [
+          0.03,
+          0.14,
+          0.2,
+          0.6
+        ],
+        "name": "",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "brown"
+        ],
+        "summary": "Ein Mädchen mit Pferdeschwanz steht lächelnd da. Es trägt ein rot-braunes Kleid mit Rock.",
+        "tags": {
+          "kind": [
+            "person"
+          ],
+          "form": [],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Person in blauem Shirt",
+        "box": [
+          0.21,
+          0.13,
+          0.37,
+          0.54
+        ],
+        "name": "",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "grey"
+        ],
+        "summary": "Eine Person mit blauem Oberteil und grauer Hose steht da und hat die Arme ausgestreckt.",
+        "tags": {
+          "kind": [
+            "person"
+          ],
+          "form": [],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Mädchen mit Zöpfen in grauem Kleid",
+        "box": [
+          0.4,
+          0.12,
+          0.55,
+          0.51
+        ],
+        "name": "",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein Kind mit hohen Zöpfen steht in einem grauen Kleid mit Schuhen.",
+        "tags": {
+          "kind": [
+            "person"
+          ],
+          "form": [],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleines Mädchen in rosa Kleid",
+        "box": [
+          0.56,
+          0.19,
+          0.67,
+          0.49
+        ],
+        "name": "",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "purple"
+        ],
+        "summary": "Ein Mädchen mit Pferdeschwanz trägt ein rosa Kleid und steht da.",
+        "tags": {
+          "kind": [
+            "person"
+          ],
+          "form": [],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleinstes Mädchen in rosa Kleid",
+        "box": [
+          0.67,
+          0.26,
+          0.75,
+          0.5
+        ],
+        "name": "",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "red"
+        ],
+        "summary": "Ein kleines Mädchen mit Zopf trägt ein rosa Kleid mit roten Streifen.",
+        "tags": {
+          "kind": [
+            "person"
+          ],
+          "form": [],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "gelbe Sonne",
+        "box": [
+          0.7,
+          0.0,
+          1.0,
+          0.42
+        ],
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine große gelbe Sonne mit spitzen Strahlen oben rechts.",
+        "tags": {
+          "kind": [
+            "Himmelskörper"
+          ],
+          "form": [
+            "rund",
+            "strahlenförmig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Regenbogen",
+        "box": [
+          0.27,
+          0.0,
+          0.48,
+          0.2
+        ],
+        "name": "der Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "red",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "summary": "Ein bunter Regenbogen mit mehreren Farbstreifen oben in der Mitte.",
+        "tags": {
+          "kind": [
+            "Himmelserscheinung"
+          ],
+          "form": [
+            "bogenförmig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Kinder auf der Wiese",
+      "summary": "Mehrere Kinder stehen nebeneinander auf einer grünen Wiese. Oben scheint eine große gelbe Sonne und ein Regenbogen ist zu sehen.",
+      "tags": {
+        "theme": [
+          "Freundschaft",
+          "Familie"
+        ],
+        "setting": [
+          "Wiese"
+        ],
+        "style": [],
+        "mood": [
+          "fröhlich"
+        ],
+        "technique": [
+          "Buntstift",
+          "Filzstift"
+        ]
+      },
+      "stageSetTitle": "Sonniger Tag auf der Wiese",
+      "setting": "eine sonnige Wiese unter einem Regenbogen"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "anthropic/claude-haiku-5.5",
+    "costUsd": 0.0012162,
+    "language": "de",
+    "drawing": {
+      "title": "Kinder auf der Wiese",
+      "summary": "Mehrere Kinder stehen nebeneinander auf einer grünen Wiese. Oben scheint eine große gelbe Sonne und ein Regenbogen ist zu sehen.",
+      "tags": [
+        "mood:fröhlich",
+        "theme:Freundschaft",
+        "theme:Familie",
+        "setting:Wiese",
+        "technique:Buntstift",
+        "technique:Filzstift"
+      ],
+      "stageSetTitle": "Sonniger Tag auf der Wiese",
+      "setting": "eine sonnige Wiese unter einem Regenbogen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.03,
+          0.14,
+          0.2,
+          0.6
+        ],
+        "what": "Frau mit Pferdeschwanz in rotem Kleid",
+        "name": null,
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "brown"
+        ],
+        "summary": "Ein Mädchen mit Pferdeschwanz steht lächelnd da. Es trägt ein rot-braunes Kleid mit Rock.",
+        "tags": [
+          "kind:person",
+          "mood:fröhlich",
+          "character:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.21,
+          0.13,
+          0.37,
+          0.54
+        ],
+        "what": "Person in blauem Shirt",
+        "name": null,
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "grey"
+        ],
+        "summary": "Eine Person mit blauem Oberteil und grauer Hose steht da und hat die Arme ausgestreckt.",
+        "tags": [
+          "kind:person",
+          "mood:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.4,
+          0.12,
+          0.55,
+          0.51
+        ],
+        "what": "Mädchen mit Zöpfen in grauem Kleid",
+        "name": null,
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein Kind mit hohen Zöpfen steht in einem grauen Kleid mit Schuhen.",
+        "tags": [
+          "kind:person",
+          "mood:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.56,
+          0.19,
+          0.67,
+          0.49
+        ],
+        "what": "kleines Mädchen in rosa Kleid",
+        "name": null,
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "purple"
+        ],
+        "summary": "Ein Mädchen mit Pferdeschwanz trägt ein rosa Kleid und steht da.",
+        "tags": [
+          "kind:person",
+          "mood:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.67,
+          0.26,
+          0.75,
+          0.5
+        ],
+        "what": "kleinstes Mädchen in rosa Kleid",
+        "name": null,
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "red"
+        ],
+        "summary": "Ein kleines Mädchen mit Zopf trägt ein rosa Kleid mit roten Streifen.",
+        "tags": [
+          "kind:person",
+          "mood:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.7,
+          0.0,
+          1.0,
+          0.42
+        ],
+        "what": "gelbe Sonne",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine große gelbe Sonne mit spitzen Strahlen oben rechts.",
+        "tags": [
+          "kind:Himmelskörper",
+          "form:rund",
+          "form:strahlenförmig",
+          "mood:fröhlich"
+        ]
+      },
+      {
+        "box": [
+          0.27,
+          0.0,
+          0.48,
+          0.2
+        ],
+        "what": "Regenbogen",
+        "name": "der Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "red",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "summary": "Ein bunter Regenbogen mit mehreren Farbstreifen oben in der Mitte.",
+        "tags": [
+          "kind:Himmelserscheinung",
+          "form:bogenförmig",
+          "mood:fröhlich"
+        ]
+      }
+    ]
+  }
+}

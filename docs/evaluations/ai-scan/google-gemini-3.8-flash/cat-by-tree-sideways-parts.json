@@ -1,0 +1,192 @@
+{
+  "model": "google/gemini-3.8-flash",
+  "photo": "cat-by-tree-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 10342,
+      "costUsd": 0.0072675,
+      "answeredBy": "google/gemini-3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 1945,
+      "outputTokens": 1549,
+      "reasoningTokens": 1002,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein großer Katzenkopf mit spitzen Ohren, Streifen und großen Kulleraugen.",
+            "box": [
+              0.038,
+              0.009,
+              0.858,
+              0.638
+            ],
+            "attach": [
+              0.457,
+              0.612
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Vorderbein",
+            "summary": "Ein gestreiftes Katzenbein mit einer runden Pfote.",
+            "box": [
+              0.286,
+              0.548,
+              0.479,
+              0.978
+            ],
+            "attach": [
+              0.38,
+              0.575
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Vorderbein",
+            "summary": "Das zweite gestreifte Vorderbein mit Pfötchen.",
+            "box": [
+              0.432,
+              0.575,
+              0.627,
+              0.968
+            ],
+            "attach": [
+              0.528,
+              0.601
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Hinterbein",
+            "summary": "Ein angewinkeltes Hinterbein der sitzenden Katze.",
+            "box": [
+              0.609,
+              0.655,
+              0.865,
+              0.912
+            ],
+            "attach": [
+              0.732,
+              0.705
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "Ein schmaler, gestreifter Katzenschwanz, der nach oben geschwungen ist.",
+            "box": [
+              0.771,
+              0.463,
+              0.966,
+              0.709
+            ],
+            "attach": [
+              0.803,
+              0.686
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.8-flash",
+        "costUsd": 0.0072675,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein großer Katzenkopf mit spitzen Ohren, Streifen und großen Kulleraugen.",
+            "box": [
+              0.038,
+              0.009,
+              0.858,
+              0.638
+            ],
+            "attach": [
+              0.457,
+              0.612
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Vorderbein",
+            "summary": "Ein gestreiftes Katzenbein mit einer runden Pfote.",
+            "box": [
+              0.286,
+              0.548,
+              0.479,
+              0.978
+            ],
+            "attach": [
+              0.38,
+              0.575
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Vorderbein",
+            "summary": "Das zweite gestreifte Vorderbein mit Pfötchen.",
+            "box": [
+              0.432,
+              0.575,
+              0.627,
+              0.968
+            ],
+            "attach": [
+              0.528,
+              0.601
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Hinterbein",
+            "summary": "Ein angewinkeltes Hinterbein der sitzenden Katze.",
+            "box": [
+              0.609,
+              0.655,
+              0.865,
+              0.912
+            ],
+            "attach": [
+              0.732,
+              0.705
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "Ein schmaler, gestreifter Katzenschwanz, der nach oben geschwungen ist.",
+            "box": [
+              0.771,
+              0.463,
+              0.966,
+              0.709
+            ],
+            "attach": [
+              0.803,
+              0.686
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1320 @@
+{
+  "model": "meta/muse-ember-1.1:free@minimal",
+  "photo": "family-on-meadow-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 4364,
+      "costUsd": 0.0,
+      "answeredBy": "meta/muse-ember-1.1:free",
+      "finishReason": "stop",
+      "inputTokens": 965,
+      "outputTokens": 984,
+      "reasoningTokens": 454,
+      "failure": null,
+      "error": null,
+      "provider": "Meta",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Gesicht und Haaren oben rechts",
+            "box": [
+              0.04,
+              0.03,
+              0.66,
+              0.35
+            ],
+            "attach": [
+              0.24,
+              0.34
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Arm links, vor dem Körper gebeugt gezeichnet",
+            "box": [
+              0.08,
+              0.46,
+              0.41,
+              0.7
+            ],
+            "attach": [
+              0.35,
+              0.52
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Arm rechts, gerade am Körper herunter",
+            "box": [
+              0.39,
+              0.35,
+              0.67,
+              0.63
+            ],
+            "attach": [
+              0.45,
+              0.38
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Bein rechts unter dem Kleid mit Schuh",
+            "box": [
+              0.56,
+              0.62,
+              0.8,
+              0.86
+            ],
+            "attach": [
+              0.7,
+              0.65
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Bein links unter dem Kleid mit Schuh",
+            "box": [
+              0.25,
+              0.7,
+              0.47,
+              0.97
+            ],
+            "attach": [
+              0.35,
+              0.73
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Schuh",
+            "summary": "Spitzer Schuh am linken Fuß",
+            "box": [
+              0.7,
+              0.82,
+              0.97,
+              0.92
+            ],
+            "attach": [
+              0.78,
+              0.86
+            ],
+            "attachedTo": 3,
+            "link": "worn"
+          },
+          {
+            "label": "Rechter Schuh",
+            "summary": "Spitzer Schuh am rechten Fuß",
+            "box": [
+              0.3,
+              0.89,
+              0.51,
+              0.99
+            ],
+            "attach": [
+              0.4,
+              0.92
+            ],
+            "attachedTo": 4,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "meta/muse-ember-1.1:free",
+        "costUsd": 0.0,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Gesicht und Haaren oben rechts",
+            "box": [
+              0.04,
+              0.03,
+              0.66,
+              0.35
+            ],
+            "attach": [
+              0.24,
+              0.34
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Arm links, vor dem Körper gebeugt gezeichnet",
+            "box": [
+              0.08,
+              0.46,
+              0.41,
+              0.7
+            ],
+            "attach": [
+              0.35,
+              0.52
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Arm rechts, gerade am Körper herunter",
+            "box": [
+              0.39,
+              0.35,
+              0.67,
+              0.63
+            ],
+            "attach": [
+              0.45,
+              0.38
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Bein rechts unter dem Kleid mit Schuh",
+            "box": [
+              0.56,
+              0.62,
+              0.8,
+              0.86
+            ],
+            "attach": [
+              0.7,
+              0.65
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Bein links unter dem Kleid mit Schuh",
+            "box": [
+              0.25,
+              0.7,
+              0.47,
+              0.97
+            ],
+            "attach": [
+              0.35,
+              0.73
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Schuh",
+            "summary": "Spitzer Schuh am linken Fuß",
+            "box": [
+              0.7,
+              0.82,
+              0.97,
+              0.92
+            ],
+            "attach": [
+              0.78,
+              0.86
+            ],
+            "attachedTo": 3,
+            "link": "worn"
+          },
+          {
+            "label": "Rechter Schuh",
+            "summary": "Spitzer Schuh am rechten Fuß",
+            "box": [
+              0.3,
+              0.89,
+              0.51,
+              0.99
+            ],
+            "attach": [
+              0.4,
+              0.92
+            ],
+            "attachedTo": 4,
+            "link": "worn"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 2177,
+      "costUsd": 0.0,
+      "answeredBy": "meta/muse-ember-1.1:free",
+      "finishReason": "stop",
+      "inputTokens": 769,
+      "outputTokens": 697,
+      "reasoningTokens": 272,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "attach": [
+              0.64,
+              0.33
+            ],
+            "attachedTo": -1,
+            "box": [
+              0.6,
+              0.27,
+              0.93,
+              0.57
+            ],
+            "label": "Arm links",
+            "link": "joint",
+            "summary": "Langer Arm mit weißer Hand"
+          },
+          {
+            "attach": [
+              0.13,
+              0.4
+            ],
+            "attachedTo": -1,
+            "box": [
+              0.04,
+              0.37,
+              0.25,
+              0.72
+            ],
+            "label": "Arm rechts",
+            "link": "joint",
+            "summary": "Langer Arm mit weißer Hand"
+          },
+          {
+            "attach": [
+              0.53,
+              0.56
+            ],
+            "attachedTo": -1,
+            "box": [
+              0.54,
+              0.55,
+              0.83,
+              0.93
+            ],
+            "label": "Bein links",
+            "link": "joint",
+            "summary": "Weißes Bein mit Fuß"
+          },
+          {
+            "attach": [
+              0.29,
+              0.58
+            ],
+            "attachedTo": -1,
+            "box": [
+              0.28,
+              0.58,
+              0.48,
+              0.99
+            ],
+            "label": "Bein rechts",
+            "link": "joint",
+            "summary": "Weißes Bein mit Fuß"
+          },
+          {
+            "attach": [
+              0.25,
+              0.32
+            ],
+            "attachedTo": -1,
+            "box": [
+              0.15,
+              0.08,
+              0.36,
+              0.35
+            ],
+            "label": "Kopf",
+            "link": "joint",
+            "summary": "Weißer Kopf mit Gesicht"
+          },
+          {
+            "attach": [
+              0.2,
+              0.12
+            ],
+            "attachedTo": 4,
+            "box": [
+              0.12,
+              0.0,
+              0.29,
+              0.15
+            ],
+            "label": "Haarknoten",
+            "link": "fixed",
+            "summary": "Kleiner Knoten oben auf dem Kopf"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "meta/muse-ember-1.1:free",
+        "costUsd": 0.0,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Arm links",
+            "summary": "Langer Arm mit weißer Hand",
+            "box": [
+              0.6,
+              0.27,
+              0.93,
+              0.57
+            ],
+            "attach": [
+              0.64,
+              0.33
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Arm rechts",
+            "summary": "Langer Arm mit weißer Hand",
+            "box": [
+              0.04,
+              0.37,
+              0.25,
+              0.72
+            ],
+            "attach": [
+              0.13,
+              0.4
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Bein links",
+            "summary": "Weißes Bein mit Fuß",
+            "box": [
+              0.54,
+              0.55,
+              0.83,
+              0.93
+            ],
+            "attach": [
+              0.53,
+              0.56
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Bein rechts",
+            "summary": "Weißes Bein mit Fuß",
+            "box": [
+              0.28,
+              0.58,
+              0.48,
+              0.99
+            ],
+            "attach": [
+              0.29,
+              0.58
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Weißer Kopf mit Gesicht",
+            "box": [
+              0.15,
+              0.08,
+              0.36,
+              0.35
+            ],
+            "attach": [
+              0.25,
+              0.32
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Haarknoten",
+            "summary": "Kleiner Knoten oben auf dem Kopf",
+            "box": [
+              0.12,
+              0.0,
+              0.29,
+              0.15
+            ],
+            "attach": [
+              0.2,
+              0.12
+            ],
+            "attachedTo": 4,
+            "link": "fixed"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 5312,
+      "costUsd": 0.0,
+      "answeredBy": "meta/muse-ember-1.1:free",
+      "finishReason": "stop",
+      "inputTokens": 880,
+      "outputTokens": 1163,
+      "reasoningTokens": 536,
+      "failure": null,
+      "error": null,
+      "provider": "Meta",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Pferdeschwanz",
+            "summary": "Langes, gebundenes Haar oben rechts, das wie ein Bogen herunterhängt.",
+            "box": [
+              0.6,
+              0.0,
+              0.97,
+              0.26
+            ],
+            "attach": [
+              0.66,
+              0.07
+            ],
+            "attachedTo": 3,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Langer Arm auf der rechten Bildseite mit einer Hand unten.",
+            "box": [
+              0.68,
+              0.25,
+              0.9,
+              0.66
+            ],
+            "attach": [
+              0.72,
+              0.28
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm auf der linken Bildseite, der am Körper herunterhängt.",
+            "box": [
+              0.33,
+              0.29,
+              0.48,
+              0.63
+            ],
+            "attach": [
+              0.42,
+              0.31
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Haarlinie, einem Auge und einem kleinen Mund.",
+            "box": [
+              0.43,
+              0.04,
+              0.71,
+              0.27
+            ],
+            "attach": [
+              0.57,
+              0.26
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Bein auf der rechten Seite unter den kurzen Hosen, mit Schuh unten.",
+            "box": [
+              0.59,
+              0.55,
+              0.8,
+              0.82
+            ],
+            "attach": [
+              0.68,
+              0.57
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Bein auf der linken Seite unter den kurzen Hosen, mit Schuh unten.",
+            "box": [
+              0.35,
+              0.58,
+              0.56,
+              0.82
+            ],
+            "attach": [
+              0.44,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Schuh",
+            "summary": "Spitzer Schuh unten links mit einer kleinen Schleife oder Zacke.",
+            "box": [
+              0.27,
+              0.79,
+              0.44,
+              0.99
+            ],
+            "attach": [
+              0.38,
+              0.8
+            ],
+            "attachedTo": 5,
+            "link": "worn"
+          },
+          {
+            "label": "linker Schuh",
+            "summary": "Spitzer Schuh unten rechts, groß gezeichnet.",
+            "box": [
+              0.62,
+              0.78,
+              0.97,
+              0.95
+            ],
+            "attach": [
+              0.7,
+              0.8
+            ],
+            "attachedTo": 4,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "meta/muse-ember-1.1:free",
+        "costUsd": 0.0,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Pferdeschwanz",
+            "summary": "Langes, gebundenes Haar oben rechts, das wie ein Bogen herunterhängt.",
+            "box": [
+              0.6,
+              0.0,
+              0.97,
+              0.26
+            ],
+            "attach": [
+              0.66,
+              0.07
+            ],
+            "attachedTo": 3,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Langer Arm auf der rechten Bildseite mit einer Hand unten.",
+            "box": [
+              0.68,
+              0.25,
+              0.9,
+              0.66
+            ],
+            "attach": [
+              0.72,
+              0.28
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm auf der linken Bildseite, der am Körper herunterhängt.",
+            "box": [
+              0.33,
+              0.29,
+              0.48,
+              0.63
+            ],
+            "attach": [
+              0.42,
+              0.31
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Haarlinie, einem Auge und einem kleinen Mund.",
+            "box": [
+              0.43,
+              0.04,
+              0.71,
+              0.27
+            ],
+            "attach": [
+              0.57,
+              0.26
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Bein auf der rechten Seite unter den kurzen Hosen, mit Schuh unten.",
+            "box": [
+              0.59,
+              0.55,
+              0.8,
+              0.82
+            ],
+            "attach": [
+              0.68,
+              0.57
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Bein auf der linken Seite unter den kurzen Hosen, mit Schuh unten.",
+            "box": [
+              0.35,
+              0.58,
+              0.56,
+              0.82
+            ],
+            "attach": [
+              0.44,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Schuh",
+            "summary": "Spitzer Schuh unten links mit einer kleinen Schleife oder Zacke.",
+            "box": [
+              0.27,
+              0.79,
+              0.44,
+              0.99
+            ],
+            "attach": [
+              0.38,
+              0.8
+            ],
+            "attachedTo": 5,
+            "link": "worn"
+          },
+          {
+            "label": "linker Schuh",
+            "summary": "Spitzer Schuh unten rechts, groß gezeichnet.",
+            "box": [
+              0.62,
+              0.78,
+              0.97,
+              0.95
+            ],
+            "attach": [
+              0.7,
+              0.8
+            ],
+            "attachedTo": 4,
+            "link": "worn"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 4238,
+      "costUsd": 0.0,
+      "answeredBy": "meta/muse-ember-1.1:free",
+      "finishReason": "stop",
+      "inputTokens": 833,
+      "outputTokens": 976,
+      "reasoningTokens": 359,
+      "failure": null,
+      "error": null,
+      "provider": "Meta",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Stock in der Hand",
+            "summary": "Ein langer, dünner schwarzer Stock, der schräg über die Figur läuft.",
+            "box": [
+              0.0,
+              0.23,
+              0.94,
+              0.68
+            ],
+            "attach": [
+              0.55,
+              0.55
+            ],
+            "attachedTo": 3,
+            "link": "held"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Gesicht und dunklen Strichen auf dem Papier.",
+            "box": [
+              0.44,
+              0.02,
+              0.66,
+              0.23
+            ],
+            "attach": [
+              0.55,
+              0.22
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Pferdeschwanz",
+            "summary": "Lange dunkle Haare, die oben rechts vom Kopf herunterhängen.",
+            "box": [
+              0.62,
+              0.0,
+              0.86,
+              0.34
+            ],
+            "attach": [
+              0.63,
+              0.06
+            ],
+            "attachedTo": 1,
+            "link": "joint"
+          },
+          {
+            "label": "Arm",
+            "summary": "Ein Arm, der vor dem rosa Kleid gekreuzt liegt.",
+            "box": [
+              0.41,
+              0.36,
+              0.68,
+              0.64
+            ],
+            "attach": [
+              0.42,
+              0.4
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein in rosa Hose unter dem Kleid.",
+            "box": [
+              0.38,
+              0.6,
+              0.54,
+              0.86
+            ],
+            "attach": [
+              0.46,
+              0.61
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein in rosa Hose unter dem Kleid.",
+            "box": [
+              0.58,
+              0.6,
+              0.75,
+              0.88
+            ],
+            "attach": [
+              0.66,
+              0.61
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Schuh",
+            "summary": "Ein dunkler Schuh mit einer Spitze am linken Fuß.",
+            "box": [
+              0.3,
+              0.82,
+              0.49,
+              0.98
+            ],
+            "attach": [
+              0.44,
+              0.85
+            ],
+            "attachedTo": 4,
+            "link": "worn"
+          },
+          {
+            "label": "rechter Schuh",
+            "summary": "Ein dunkler Schuh mit einer Spitze am rechten Fuß.",
+            "box": [
+              0.62,
+              0.82,
+              0.84,
+              0.98
+            ],
+            "attach": [
+              0.7,
+              0.87
+            ],
+            "attachedTo": 5,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "meta/muse-ember-1.1:free",
+        "costUsd": 0.0,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Stock in der Hand",
+            "summary": "Ein langer, dünner schwarzer Stock, der schräg über die Figur läuft.",
+            "box": [
+              0.0,
+              0.23,
+              0.94,
+              0.68
+            ],
+            "attach": [
+              0.55,
+              0.55
+            ],
+            "attachedTo": 3,
+            "link": "held"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Gesicht und dunklen Strichen auf dem Papier.",
+            "box": [
+              0.44,
+              0.02,
+              0.66,
+              0.23
+            ],
+            "attach": [
+              0.55,
+              0.22
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Pferdeschwanz",
+            "summary": "Lange dunkle Haare, die oben rechts vom Kopf herunterhängen.",
+            "box": [
+              0.62,
+              0.0,
+              0.86,
+              0.34
+            ],
+            "attach": [
+              0.63,
+              0.06
+            ],
+            "attachedTo": 1,
+            "link": "joint"
+          },
+          {
+            "label": "Arm",
+            "summary": "Ein Arm, der vor dem rosa Kleid gekreuzt liegt.",
+            "box": [
+              0.41,
+              0.36,
+              0.68,
+              0.64
+            ],
+            "attach": [
+              0.42,
+              0.4
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein in rosa Hose unter dem Kleid.",
+            "box": [
+              0.38,
+              0.6,
+              0.54,
+              0.86
+            ],
+            "attach": [
+              0.46,
+              0.61
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein in rosa Hose unter dem Kleid.",
+            "box": [
+              0.58,
+              0.6,
+              0.75,
+              0.88
+            ],
+            "attach": [
+              0.66,
+              0.61
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Schuh",
+            "summary": "Ein dunkler Schuh mit einer Spitze am linken Fuß.",
+            "box": [
+              0.3,
+              0.82,
+              0.49,
+              0.98
+            ],
+            "attach": [
+              0.44,
+              0.85
+            ],
+            "attachedTo": 4,
+            "link": "worn"
+          },
+          {
+            "label": "rechter Schuh",
+            "summary": "Ein dunkler Schuh mit einer Spitze am rechten Fuß.",
+            "box": [
+              0.62,
+              0.82,
+              0.84,
+              0.98
+            ],
+            "attach": [
+              0.7,
+              0.87
+            ],
+            "attachedTo": 5,
+            "link": "worn"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 4465,
+      "costUsd": 0.0,
+      "answeredBy": "meta/muse-ember-1.1:free",
+      "finishReason": "stop",
+      "inputTokens": 824,
+      "outputTokens": 1013,
+      "reasoningTokens": 416,
+      "failure": null,
+      "error": null,
+      "provider": "Meta",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runde Kopf mit Gesicht und dunklem Haar oben.",
+            "box": [
+              0.34,
+              0.02,
+              0.6,
+              0.29
+            ],
+            "attach": [
+              0.46,
+              0.28
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Rosa Bein unter dem Kleid, links.",
+            "box": [
+              0.3,
+              0.58,
+              0.48,
+              0.85
+            ],
+            "attach": [
+              0.39,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Zopf",
+            "summary": "Langer dunkler Pferdeschwanz an der rechten Kopfseite.",
+            "box": [
+              0.55,
+              0.05,
+              0.86,
+              0.37
+            ],
+            "attach": [
+              0.58,
+              0.1
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Rosa Bein unter dem Kleid, rechts.",
+            "box": [
+              0.49,
+              0.58,
+              0.66,
+              0.85
+            ],
+            "attach": [
+              0.57,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Schuh",
+            "summary": "Spitziger dunkler Schuh am linken Fuß.",
+            "box": [
+              0.19,
+              0.79,
+              0.46,
+              0.98
+            ],
+            "attach": [
+              0.36,
+              0.82
+            ],
+            "attachedTo": 1,
+            "link": "worn"
+          },
+          {
+            "label": "rechter Schuh",
+            "summary": "Spitziger dunkler Schuh am rechten Fuß.",
+            "box": [
+              0.5,
+              0.79,
+              0.71,
+              0.97
+            ],
+            "attach": [
+              0.58,
+              0.82
+            ],
+            "attachedTo": 3,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Kleiner Arm an der linken Seite des Kleides.",
+            "box": [
+              0.29,
+              0.3,
+              0.38,
+              0.52
+            ],
+            "attach": [
+              0.34,
+              0.34
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Kleiner Arm an der rechten Seite des Kleides.",
+            "box": [
+              0.54,
+              0.32,
+              0.63,
+              0.5
+            ],
+            "attach": [
+              0.58,
+              0.34
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "meta/muse-ember-1.1:free",
+        "costUsd": 0.0,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runde Kopf mit Gesicht und dunklem Haar oben.",
+            "box": [
+              0.34,
+              0.02,
+              0.6,
+              0.29
+            ],
+            "attach": [
+              0.46,
+              0.28
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Rosa Bein unter dem Kleid, links.",
+            "box": [
+              0.3,
+              0.58,
+              0.48,
+              0.85
+            ],
+            "attach": [
+              0.39,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Zopf",
+            "summary": "Langer dunkler Pferdeschwanz an der rechten Kopfseite.",
+            "box": [
+              0.55,
+              0.05,
+              0.86,
+              0.37
+            ],
+            "attach": [
+              0.58,
+              0.1
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Rosa Bein unter dem Kleid, rechts.",
+            "box": [
+              0.49,
+              0.58,
+              0.66,
+              0.85
+            ],
+            "attach": [
+              0.57,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Schuh",
+            "summary": "Spitziger dunkler Schuh am linken Fuß.",
+            "box": [
+              0.19,
+              0.79,
+              0.46,
+              0.98
+            ],
+            "attach": [
+              0.36,
+              0.82
+            ],
+            "attachedTo": 1,
+            "link": "worn"
+          },
+          {
+            "label": "rechter Schuh",
+            "summary": "Spitziger dunkler Schuh am rechten Fuß.",
+            "box": [
+              0.5,
+              0.79,
+              0.71,
+              0.97
+            ],
+            "attach": [
+              0.58,
+              0.82
+            ],
+            "attachedTo": 3,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Kleiner Arm an der linken Seite des Kleides.",
+            "box": [
+              0.29,
+              0.3,
+              0.38,
+              0.52
+            ],
+            "attach": [
+              0.34,
+              0.34
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Kleiner Arm an der rechten Seite des Kleides.",
+            "box": [
+              0.54,
+              0.32,
+              0.63,
+              0.5
+            ],
+            "attach": [
+              0.58,
+              0.34
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

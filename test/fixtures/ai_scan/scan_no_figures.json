@@ -1,0 +1,26 @@
+{
+  "drawing": {
+    "title": "Der Hase im Gehege",
+    "summary": "Ein Hase, ein Frosch und eine Eule leben in einem Gehege.",
+    "tags": {
+      "theme": [
+        "animals"
+      ],
+      "setting": [
+        "zoo"
+      ],
+      "style": [
+        "playful"
+      ],
+      "mood": [
+        "cheerful"
+      ],
+      "technique": [
+        "felt_pen"
+      ]
+    },
+    "stageSetTitle": "Im Tiergehege",
+    "setting": "ein Gehege mit Zaun"
+  },
+  "objects": []
+}

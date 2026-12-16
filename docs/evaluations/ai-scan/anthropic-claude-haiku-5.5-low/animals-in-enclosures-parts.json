@@ -1,0 +1,454 @@
+{
+  "model": "anthropic/claude-haiku-5.5@low",
+  "photo": "animals-in-enclosures",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 3882,
+      "costUsd": 0.0005142,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1292,
+      "outputTokens": 770,
+      "reasoningTokens": 386,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linkes Ohr",
+            "summary": "Ein langes, schmales Hasenohr oben links am Kopf.",
+            "box": [
+              0.2,
+              0.0,
+              0.5,
+              0.35
+            ],
+            "attach": [
+              0.38,
+              0.35
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Ein langes, schmales Hasenohr oben rechts am Kopf.",
+            "box": [
+              0.6,
+              0.0,
+              0.9,
+              0.3
+            ],
+            "attach": [
+              0.7,
+              0.3
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linke Pfote",
+            "summary": "Eine kleine Pfote, die auf dem rosa Rand liegt.",
+            "box": [
+              0.25,
+              0.6,
+              0.45,
+              0.75
+            ],
+            "attach": [
+              0.35,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechte Pfote",
+            "summary": "Eine kleine Pfote, die auf dem rosa Rand liegt.",
+            "box": [
+              0.55,
+              0.6,
+              0.75,
+              0.75
+            ],
+            "attach": [
+              0.65,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0005142,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linkes Ohr",
+            "summary": "Ein langes, schmales Hasenohr oben links am Kopf.",
+            "box": [
+              0.2,
+              0.0,
+              0.5,
+              0.35
+            ],
+            "attach": [
+              0.38,
+              0.35
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Ein langes, schmales Hasenohr oben rechts am Kopf.",
+            "box": [
+              0.6,
+              0.0,
+              0.9,
+              0.3
+            ],
+            "attach": [
+              0.7,
+              0.3
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linke Pfote",
+            "summary": "Eine kleine Pfote, die auf dem rosa Rand liegt.",
+            "box": [
+              0.25,
+              0.6,
+              0.45,
+              0.75
+            ],
+            "attach": [
+              0.35,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechte Pfote",
+            "summary": "Eine kleine Pfote, die auf dem rosa Rand liegt.",
+            "box": [
+              0.55,
+              0.6,
+              0.75,
+              0.75
+            ],
+            "attach": [
+              0.65,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 3010,
+      "costUsd": 0.0003501,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1301,
+      "outputTokens": 440,
+      "reasoningTokens": 235,
+      "failure": null,
+      "error": null,
+      "provider": "Azure",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Kurzes Bein unten links, grün gemalt mit dunklen Strichen.",
+            "box": [
+              0.08,
+              0.68,
+              0.32,
+              0.88
+            ],
+            "attach": [
+              0.25,
+              0.7
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Kurzes Bein unten rechts, grün gemalt mit dunklen Strichen.",
+            "box": [
+              0.68,
+              0.68,
+              0.92,
+              0.88
+            ],
+            "attach": [
+              0.75,
+              0.7
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0003501,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Kurzes Bein unten links, grün gemalt mit dunklen Strichen.",
+            "box": [
+              0.08,
+              0.68,
+              0.32,
+              0.88
+            ],
+            "attach": [
+              0.25,
+              0.7
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Kurzes Bein unten rechts, grün gemalt mit dunklen Strichen.",
+            "box": [
+              0.68,
+              0.68,
+              0.92,
+              0.88
+            ],
+            "attach": [
+              0.75,
+              0.7
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 5048,
+      "costUsd": 0.0006182,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1322,
+      "outputTokens": 972,
+      "reasoningTokens": 682,
+      "failure": null,
+      "error": null,
+      "provider": "Azure",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder, großer Kopf mit zwei Augen und kleinem Mund, braun umrandet.",
+            "box": [
+              0.22,
+              0.05,
+              0.82,
+              0.62
+            ],
+            "attach": [
+              0.5,
+              0.62
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Spitzes braunes Ohr oben links am Kopf.",
+            "box": [
+              0.17,
+              0.0,
+              0.4,
+              0.28
+            ],
+            "attach": [
+              0.3,
+              0.25
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Spitzes braunes Ohr oben rechts am Kopf.",
+            "box": [
+              0.62,
+              0.0,
+              0.85,
+              0.28
+            ],
+            "attach": [
+              0.7,
+              0.25
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0006182,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder, großer Kopf mit zwei Augen und kleinem Mund, braun umrandet.",
+            "box": [
+              0.22,
+              0.05,
+              0.82,
+              0.62
+            ],
+            "attach": [
+              0.5,
+              0.62
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Spitzes braunes Ohr oben links am Kopf.",
+            "box": [
+              0.17,
+              0.0,
+              0.4,
+              0.28
+            ],
+            "attach": [
+              0.3,
+              0.25
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Spitzes braunes Ohr oben rechts am Kopf.",
+            "box": [
+              0.62,
+              0.0,
+              0.85,
+              0.28
+            ],
+            "attach": [
+              0.7,
+              0.25
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 4303,
+      "costUsd": 0.0003793,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1288,
+      "outputTokens": 501,
+      "reasoningTokens": 406,
+      "failure": null,
+      "error": null,
+      "provider": "Anthropic",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Federbusch",
+            "summary": "oranger Federbusch oben auf dem Kopf",
+            "box": [
+              0.28,
+              0.02,
+              0.45,
+              0.22
+            ],
+            "attach": [
+              0.36,
+              0.2
+            ],
+            "attachedTo": -1,
+            "link": "fixed"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0003793,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Federbusch",
+            "summary": "oranger Federbusch oben auf dem Kopf",
+            "box": [
+              0.28,
+              0.02,
+              0.45,
+              0.22
+            ],
+            "attach": [
+              0.36,
+              0.2
+            ],
+            "attachedTo": null,
+            "link": "fixed"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 2925,
+      "costUsd": 0.0002808,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1283,
+      "outputTokens": 305,
+      "reasoningTokens": 295,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": []
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0002808,
+        "language": "de",
+        "parts": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "model": "deepseek/deepseek-v4-flash-vision-exp@none",
+  "photo": "cat-by-tree-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 246,
+      "costUsd": 0.0,
+      "answeredBy": null,
+      "finishReason": null,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": null,
+      "failure": "AiRateLimited",
+      "error": "Provider returned error",
+      "provider": "DeepInfra",
+      "providerError": "deepseek/deepseek-v4-flash-vision-exp is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+      "raw": null
+    }
+  ]
+}

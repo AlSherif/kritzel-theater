@@ -1,0 +1,369 @@
+{
+  "model": "mistralai/mistral-small-2603",
+  "photo": "cat-by-tree-sideways",
+  "latencyMs": 5383,
+  "costUsd": 0.000793425,
+  "answeredBy": "mistralai/mistral-small-2603",
+  "finishReason": "stop",
+  "inputTokens": 2883,
+  "outputTokens": 875,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Mistral",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mond",
+        "box": [
+          0.3,
+          0.15,
+          0.7,
+          0.35
+        ],
+        "name": "Mond",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "white"
+        ],
+        "summary": "Ein großer, runder Mond mit einem freundlichen Gesicht, das aus schwarzen Punkten und Strichen gezeichnet ist.",
+        "tags": {
+          "kind": [
+            "Himmelskörper",
+            "Mond"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "freundlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Stern",
+        "box": [
+          0.45,
+          0.2,
+          0.55,
+          0.3
+        ],
+        "name": "Stern",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleiner, roter Stern, der am Himmel leuchtet.",
+        "tags": {
+          "kind": [
+            "Himmelskörper",
+            "Stern"
+          ],
+          "form": [
+            "sternförmig"
+          ],
+          "mood": [
+            "leuchtend"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Stern",
+        "box": [
+          0.6,
+          0.18,
+          0.68,
+          0.26
+        ],
+        "name": "Stern",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein weiterer kleiner, roter Stern am Himmel.",
+        "tags": {
+          "kind": [
+            "Himmelskörper",
+            "Stern"
+          ],
+          "form": [
+            "sternförmig"
+          ],
+          "mood": [
+            "leuchtend"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Stern",
+        "box": [
+          0.25,
+          0.25,
+          0.33,
+          0.33
+        ],
+        "name": "Stern",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein weiterer kleiner, roter Stern, der am Himmel zu sehen ist.",
+        "tags": {
+          "kind": [
+            "Himmelskörper",
+            "Stern"
+          ],
+          "form": [
+            "sternförmig"
+          ],
+          "mood": [
+            "leuchtend"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Rakete",
+        "box": [
+          0.55,
+          0.4,
+          0.8,
+          0.75
+        ],
+        "name": "Rakete",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "red"
+        ],
+        "summary": "Eine Rakete mit einem freundlichen Gesicht, die nach rechts fliegt. Sie hat rote Flammen am unteren Ende.",
+        "tags": {
+          "kind": [
+            "Fahrzeug",
+            "Rakete"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "fliegend"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "fliegend"
+          ]
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Die fliegende Rakete am Himmel",
+      "summary": "Ein Bild mit einem großen Mond, mehreren Sternen und einer Rakete, die am Himmel fliegt. Die Rakete hat ein freundliches Gesicht und rote Flammen.",
+      "tags": {
+        "theme": [
+          "Weltraum",
+          "Abenteuer"
+        ],
+        "setting": [
+          "Nachthimmel"
+        ],
+        "style": [
+          "kindlich",
+          "einfach"
+        ],
+        "mood": [
+          "fröhlich",
+          "spielerisch"
+        ],
+        "technique": [
+          "Bleistift",
+          "Farbstift"
+        ]
+      },
+      "stageSetTitle": "Die Rakete fliegt zum Mond",
+      "setting": "ein Nachthimmel mit Mond und Sternen"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "mistralai/mistral-small-2603",
+    "costUsd": 0.000793425,
+    "language": "de",
+    "drawing": {
+      "title": "Die fliegende Rakete am Himmel",
+      "summary": "Ein Bild mit einem großen Mond, mehreren Sternen und einer Rakete, die am Himmel fliegt. Die Rakete hat ein freundliches Gesicht und rote Flammen.",
+      "tags": [
+        "style:kindlich",
+        "style:einfach",
+        "mood:fröhlich",
+        "mood:spielerisch",
+        "theme:Weltraum",
+        "theme:Abenteuer",
+        "setting:Nachthimmel",
+        "technique:Bleistift",
+        "technique:Farbstift"
+      ],
+      "stageSetTitle": "Die Rakete fliegt zum Mond",
+      "setting": "ein Nachthimmel mit Mond und Sternen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.3,
+          0.15,
+          0.7,
+          0.35
+        ],
+        "what": "Mond",
+        "name": "Mond",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "white"
+        ],
+        "summary": "Ein großer, runder Mond mit einem freundlichen Gesicht, das aus schwarzen Punkten und Strichen gezeichnet ist.",
+        "tags": [
+          "kind:Himmelskörper",
+          "kind:Mond",
+          "form:rund",
+          "mood:freundlich"
+        ]
+      },
+      {
+        "box": [
+          0.45,
+          0.2,
+          0.55,
+          0.3
+        ],
+        "what": "Stern",
+        "name": "Stern",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleiner, roter Stern, der am Himmel leuchtet.",
+        "tags": [
+          "kind:Himmelskörper",
+          "kind:Stern",
+          "form:sternförmig",
+          "mood:leuchtend"
+        ]
+      },
+      {
+        "box": [
+          0.6,
+          0.18,
+          0.68,
+          0.26
+        ],
+        "what": "Stern",
+        "name": "Stern",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein weiterer kleiner, roter Stern am Himmel.",
+        "tags": [
+          "kind:Himmelskörper",
+          "kind:Stern",
+          "form:sternförmig",
+          "mood:leuchtend"
+        ]
+      },
+      {
+        "box": [
+          0.25,
+          0.25,
+          0.33,
+          0.33
+        ],
+        "what": "Stern",
+        "name": "Stern",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein weiterer kleiner, roter Stern, der am Himmel zu sehen ist.",
+        "tags": [
+          "kind:Himmelskörper",
+          "kind:Stern",
+          "form:sternförmig",
+          "mood:leuchtend"
+        ]
+      },
+      {
+        "box": [
+          0.55,
+          0.4,
+          0.8,
+          0.75
+        ],
+        "what": "Rakete",
+        "name": "Rakete",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "red"
+        ],
+        "summary": "Eine Rakete mit einem freundlichen Gesicht, die nach rechts fliegt. Sie hat rote Flammen am unteren Ende.",
+        "tags": [
+          "kind:Fahrzeug",
+          "kind:Rakete",
+          "form:lang",
+          "mood:fliegend",
+          "character:freundlich",
+          "pose:fliegend"
+        ]
+      }
+    ]
+  }
+}

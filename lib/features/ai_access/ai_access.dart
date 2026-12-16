@@ -26,6 +26,8 @@ export 'domain/ai_ports.dart' show AiGateway;
 export 'domain/ai_request.dart'
     show AiImage, AiModelSlot, AiPart, AiRequest, AiText;
 export 'domain/ai_result.dart' show AiResult, AiUsage, CostEstimate;
+export 'presentation/ai_limit_message.dart'
+    show dailyLimitMessage, rateLimitMessage;
 export 'presentation/ai_providers.dart'
     show aiConnectionProvider, aiGatewayProvider;
 export 'presentation/ai_send_notice.dart' show AiSendNotice;
