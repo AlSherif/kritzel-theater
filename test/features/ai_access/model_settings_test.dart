@@ -93,4 +93,42 @@ void main() {
       }
     }
   });
+
+  test('the recommended models per slot, in order; none without the entry',
+      () async {
+    final settings = ModelSettings(
+        defaults: () async => jsonEncode({
+              'vision': 'a/free:free',
+              'recommended': {
+                'vision': ['a/free:free', 'b/paid', 3, ''],
+              },
+            }));
+    expect(await settings.recommendedFor(AiModelSlot.vision),
+        ['a/free:free', 'b/paid']);
+    expect(
+        await ModelSettings(defaults: () async => '{"vision": "m"}')
+            .recommendedFor(AiModelSlot.vision),
+        isEmpty);
+  });
+
+  test(
+      'the bundled default is the first recommended model, and every '
+      'recommended one has its effort (owner, 2026-12-16)', () async {
+    final settings = ModelSettings();
+    final recommended = await settings.recommendedFor(AiModelSlot.vision);
+    expect(recommended, [
+      'meta/muse-ember-1.1:free',
+      'meta/muse-ember',
+      'anthropic/claude-haiku-5.5',
+    ]);
+    expect(await settings.defaultFor(AiModelSlot.vision), recommended.first);
+    expect([
+      for (final model in recommended)
+        await settings.reasoningEffortFor(AiModelSlot.vision, model),
+    ], [
+      'minimal',
+      'minimal',
+      'medium'
+    ]);
+  });
 }

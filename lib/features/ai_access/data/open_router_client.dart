@@ -27,7 +27,9 @@ final class OpenRouterClient implements AiProvider {
     this.completionTimeout = const Duration(seconds: 120),
     this.shortTimeout = const Duration(seconds: 20),
     this.reasoningEffort,
+    DateTime Function()? clock,
   })  : _http = http,
+        _clock = clock ?? DateTime.now,
         baseUrl = baseUrl ?? openRouterBaseUrl;
 
   /// The client for OpenRouter on this device (its own `http` client).
@@ -37,6 +39,7 @@ final class OpenRouterClient implements AiProvider {
       OpenRouterClient(http: http.Client(), reasoningEffort: reasoningEffort);
 
   final http.Client _http;
+  final DateTime Function() _clock;
   final Uri baseUrl;
   final Duration completionTimeout;
   final Duration shortTimeout;
@@ -99,12 +102,20 @@ final class OpenRouterClient implements AiProvider {
       required String model,
       required AiRequest request}) async {
     final effort = await reasoningEffort?.call(request.slot, model);
-    final body = await _send(
-      () => _http.post(_endpoint('chat/completions'),
-          headers: _headers(apiKey),
-          body: jsonEncode(chatBody(model, request, effort: effort))),
-      completionTimeout,
-    );
+    final Map<String, Object?> body;
+    try {
+      body = await _send(
+        () => _http.post(_endpoint('chat/completions'),
+            headers: _headers(apiKey),
+            body: jsonEncode(chatBody(model, request, effort: effort))),
+        completionTimeout,
+      );
+    } on AiRateLimited catch (failure) {
+      if (failure.dailyLimitResetsAt != null || !model.endsWith(':free')) {
+        rethrow;
+      }
+      throw await _freeDailyLimit(apiKey) ?? failure;
+    }
     _throwIfError(body);
     final choices = body['choices'];
     if (choices is! List || choices.isEmpty) throw const AiInvalidOutput();
@@ -223,7 +234,74 @@ final class OpenRouterClient implements AiProvider {
     final message = error is Map && error['message'] is String
         ? error['message'] as String
         : '';
+    if (response.statusCode == 429) {
+      throw _rateLimit(message, response.headers, error);
+    }
     throw _failureFor(response.statusCode, message, exchange: exchange);
+  }
+
+  /// A 429: the free models' daily limit when OpenRouter says so (the message names the day, or
+  /// the `X-RateLimit-*` headers, sent as headers or in `error.metadata.headers`, show a used-up
+  /// limit of at least 50 requests or a reset more than ten minutes away; the per-minute limit
+  /// is 20), otherwise a short-term limit. OpenRouter's limits page (2026-12-16): the reset in
+  /// milliseconds since the epoch; the daily count resets at 00:00 UTC.
+  AiRateLimited _rateLimit(
+      String message, Map<String, String> headers, Object? error) {
+    final metadata = error is Map ? error['metadata'] : null;
+    final inBody = metadata is Map ? metadata['headers'] : null;
+    String? header(String name) {
+      final lower = name.toLowerCase();
+      for (final MapEntry(:key, :value) in headers.entries) {
+        if (key.toLowerCase() == lower) return value;
+      }
+      if (inBody is Map) {
+        for (final MapEntry(:key, :value) in inBody.entries) {
+          if (key is String && key.toLowerCase() == lower) return '$value';
+        }
+      }
+      return null;
+    }
+
+    final now = _clock().toUtc();
+    final limit = int.tryParse(header('X-RateLimit-Limit') ?? '');
+    final remaining = int.tryParse(header('X-RateLimit-Remaining') ?? '');
+    final resetRaw = num.tryParse(header('X-RateLimit-Reset') ?? '');
+    final reset = resetRaw == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(
+            (resetRaw < 1e11 ? resetRaw * 1000 : resetRaw).round(),
+            isUtc: true);
+    final daily = RegExp(r'per[- _]?day|daily|requests? a day',
+                caseSensitive: false)
+            .hasMatch(message) ||
+        (remaining == 0 && limit != null && limit >= 50) ||
+        (reset != null && reset.isAfter(now.add(const Duration(minutes: 10))));
+    if (!daily) return const AiRateLimited();
+    return AiRateLimited(
+        dailyLimitResetsAt: reset != null && reset.isAfter(now)
+            ? reset
+            : _nextUtcMidnight(now));
+  }
+
+  DateTime _nextUtcMidnight(DateTime now) =>
+      DateTime.utc(now.year, now.month, now.day + 1);
+
+  /// For a 429 on a free model that didn't say which limit: the key's free requests of the day
+  /// (`GET /key`, `free_model_daily_requests`); none left means the daily limit, reset at the next
+  /// 00:00 UTC. Null when that can't be told.
+  Future<AiRateLimited?> _freeDailyLimit(String apiKey) async {
+    try {
+      final body = await _send(
+          () => _http.get(_endpoint('key'), headers: _headers(apiKey)),
+          shortTimeout);
+      final data = body['data'];
+      final free = data is Map ? data['free_model_daily_requests'] : null;
+      if (free is! Map || _double(free['remaining']) != 0) return null;
+      return AiRateLimited(
+          dailyLimitResetsAt: _nextUtcMidnight(_clock().toUtc()));
+    } on AiFailure {
+      return null;
+    }
   }
 
   /// OpenRouter reports errors during generation with status 200 and an `error` object.

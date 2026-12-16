@@ -132,6 +132,12 @@ void main() {
       await tester.pumpAndSettle();
       await binding.takeScreenshot('ai-settings-connected-$language');
 
+      // The bundled default: the free Muse Ember 1.1, shown as free (owner, 2026-12-16).
+      await tester.ensureVisible(find.byKey(const ValueKey('aiSlot-vision')));
+      await tester.pumpAndSettle();
+      expect(find.text('Meta: Muse Ember 1.1 (free)'), findsOneWidget);
+      expect(find.text(l10n.aiPriceFree), findsOneWidget);
+
       final choose = find.byKey(const ValueKey('aiChooseModel-vision'));
       await tester.ensureVisible(choose);
       await tester.pumpAndSettle();
@@ -140,6 +146,10 @@ void main() {
       final qwen =
           find.byKey(const ValueKey('aiModel-qwen/qwen3-vl-8b-instruct'));
       expect(qwen, findsOneWidget);
+      // The recommended free model first, though not the cheapest by price list order.
+      final free =
+          find.byKey(const ValueKey('aiModel-meta/muse-ember-1.1:free'));
+      expect(tester.getTopLeft(free).dy, lessThan(tester.getTopLeft(qwen).dy));
       expect(
           find.byKey(const ValueKey('aiModel-amazon/ergo-1.0')), findsNothing);
       await binding.takeScreenshot('ai-settings-models-$language');
@@ -252,6 +262,10 @@ const _keyJson = '{"data": {"label": "Kritzel-Theater", "limit": 5, '
     '"limit_remaining": 4.25, "usage": 0.75, "is_free_tier": false}}';
 
 const _modelsJson = '{"data": ['
+    '{"id": "meta/muse-ember-1.1:free", "name": "Meta: Muse Ember 1.1 (free)", '
+    '"architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]}, '
+    '"pricing": {"prompt": "0", "completion": "0"}, '
+    '"supported_parameters": ["max_tokens", "reasoning", "response_format", "structured_outputs"]}, '
     '{"id": "google/gemini-3.1-flash-lite", "name": "Google: Gemini 3.1 Flash Lite", '
     '"architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]}, '
     '"pricing": {"prompt": "0.00000025", "completion": "0.0000015", "image": "0.00000025"}, '

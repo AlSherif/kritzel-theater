@@ -10,9 +10,10 @@ import '../domain/ai_request.dart';
 
 /// The model per slot (ADR-0016 item 6): the parent's choice (`shared_preferences`, keys
 /// `ai_access.model.<slot>`) over the default from `assets/ai_access/models.json`. The same file
-/// may set a reasoning effort per slot and model (`"reasoning": {"vision": {"<model>": "low"}}`):
-/// only for the models named there, because a model without reasoning support has no endpoint for
-/// a request that carries it (`require_parameters`).
+/// lists the recommended models per slot, best first, and may set a reasoning effort per slot
+/// and model (`"reasoning": {"vision": {"<model>": "low"}}`): only for the models named there,
+/// because a model without reasoning support has no endpoint for a request that carries it
+/// (`require_parameters`).
 final class ModelSettings implements ModelChoice {
   ModelSettings({
     Future<SharedPreferences> Function()? store,
@@ -66,6 +67,18 @@ final class ModelSettings implements ModelChoice {
     } else {
       await store.setString(_key(slot), model);
     }
+  }
+
+  /// The models recommended for [slot], best first (`"recommended": {"vision": [...]}`); the
+  /// model picker lists them first, in this order.
+  Future<List<String>> recommendedFor(AiModelSlot slot) async {
+    final recommended = (await _parsed())['recommended'];
+    final list = recommended is Map ? recommended[slot.name] : null;
+    return [
+      if (list is List)
+        for (final model in list)
+          if (model is String && model.isNotEmpty) model,
+    ];
   }
 
   /// The reasoning effort set for [model] in [slot] (one of [reasoningEfforts]), or null: then
