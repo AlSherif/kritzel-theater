@@ -271,3 +271,4 @@ Approved by the owner on 2026-12-15 (the batch of seven, with the evaluation run
 - T5 done up to its owner stop: findings, ranking, recommendation (`vision` default `anthropic/claude-haiku-5.5`, runner-up `google/gemini-3.8-flash`), the tag-category result and the parts summary with "go for plan 7" (with conditions: suggestions only, no parts request below about 200 px, re-measure on the cut-out on white) written into `docs/evaluations/ai-scan.md`; raw answers in `docs/evaluations/ai-scan/`; overlays (local only) in `build/eval/`. `assets/ai_access/models.json` is not changed until the owner confirms the default.
 - Stop (T5 → owner): the owner confirms the `vision` default (then set it in `assets/ai_access/models.json`) and decides on plan 7 (go or drop). T6 and T7 follow.
 - Push intent: push `feat/ai-scan-contract` with the tuning commits, the report and the raw answers.
+- Pushed `feat/ai-scan-contract` at b81fc3a (no PR yet; a branch push runs no CI).
