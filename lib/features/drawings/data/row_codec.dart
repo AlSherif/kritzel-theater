@@ -29,7 +29,10 @@ const _backdropImage = backdropImageOrigin;
 /// The drawing of [row]; [flatOf] is the backdrop whose flat image it is, if its origin is
 /// `backdrop_image` (the link lives in `backdrops.flat_drawing_id`; an unlinked flat image reads
 /// as one of an unknown backdrop).
-Drawing drawingFromRow(DrawingRow row, {BackdropId? flatOf}) => Drawing(
+/// [analysedAt] is when its scan record was made, if it has one.
+Drawing drawingFromRow(DrawingRow row,
+        {BackdropId? flatOf, DateTime? analysedAt}) =>
+    Drawing(
       id: DrawingId(row.id),
       createdAt: row.createdAt,
       widthPx: row.widthPx,
@@ -39,6 +42,7 @@ Drawing drawingFromRow(DrawingRow row, {BackdropId? flatOf}) => Drawing(
         _backdropImage => BackdropImage(flatOf ?? const BackdropId('')),
         _ => const Scanned(),
       },
+      analysedAt: analysedAt,
     );
 
 DrawingsCompanion drawingToRow(Drawing drawing) => DrawingsCompanion.insert(
@@ -128,6 +132,28 @@ PlateRecipe? plateFromStored(String? plate, String? removedJson) =>
         ),
     };
 
+// The one mapping of the fields the family set (schema v9, plan ai-scan); an unknown name is
+// left out (a newer app's field this one doesn't know).
+const _figureFields = {
+  FigureField.name: 'name',
+  FigureField.defaultRole: 'defaultRole',
+  FigureField.makesSounds: 'makesSounds',
+  FigureField.orientation: 'orientation',
+};
+
+/// The stored `family_edited` list.
+Set<FigureField> familyEditedFromStored(String stored) => {
+      for (final name in stored.split(','))
+        for (final MapEntry(:key, :value) in _figureFields.entries)
+          if (value == name.trim()) key,
+    };
+
+/// [fields] as stored, in a fixed order.
+String familyEditedToStored(Set<FigureField> fields) => [
+      for (final field in FigureField.values)
+        if (fields.contains(field)) _figureFields[field],
+    ].join(',');
+
 Figure figureFromRow(FigureRow row, {List<String> tags = const []}) => Figure(
       id: FigureId(row.id),
       drawing: DrawingId(row.drawingId),
@@ -140,6 +166,7 @@ Figure figureFromRow(FigureRow row, {List<String> tags = const []}) => Figure(
       createdAt: row.createdAt,
       tags: tags,
       plate: plateFromStored(row.plate, row.plateRemovedJson),
+      familyEdited: familyEditedFromStored(row.familyEdited),
     );
 
 FiguresCompanion figureToRow(Figure figure) {
@@ -159,6 +186,7 @@ FiguresCompanion figureToRow(Figure figure) {
     createdAt: figure.createdAt,
     plate: Value(plate),
     plateRemovedJson: Value(removed),
+    familyEdited: Value(familyEditedToStored(figure.familyEdited)),
   );
 }
 

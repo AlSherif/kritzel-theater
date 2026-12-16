@@ -48,8 +48,8 @@ abstract final class AnalysisLimits {
   /// Tag word length asked for, in characters.
   static const askedTagWordLength = 30;
 
-  /// Figure name length asked for (as [FigureLimits.maxNameLength]).
-  static const askedNameLength = FigureLimits.maxNameLength;
+  /// Figure name length asked for (as long as the family may type, [FigureLimits.maxTypedNameLength]).
+  static const askedNameLength = FigureLimits.maxTypedNameLength;
 
   /// Length of "what it is" asked for.
   static const askedWhatLength = 40;
@@ -74,7 +74,8 @@ abstract final class AnalysisLimits {
 
   /// The longest text an analysis can hold, in user-perceived characters: a safe margin above
   /// the gateway's 500 (which no answer passes). Not enforced here; whatever stores an analysis
-  /// (plan 3: the metadata, the figure's name and tags) must hold texts at least this long.
+  /// holds texts at least this long: the scan record and the descriptions have no limit, a
+  /// figure's name holds [FigureLimits.maxNameLength] (plan ai-scan).
   static const maxTextLength = 1000;
 
   /// A box thinner than this share of the image's side (either side) is no box.

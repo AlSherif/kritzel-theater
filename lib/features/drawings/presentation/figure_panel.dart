@@ -10,6 +10,7 @@ import '../domain/figure.dart';
 import '../domain/figure_orientation.dart';
 import '../domain/review.dart';
 import 'figure_thumb.dart';
+import 'library_widgets.dart' show typedNameLimit;
 import 'review_canvas.dart';
 import 'review_controller.dart';
 import 'role_tiles.dart';
@@ -30,6 +31,9 @@ class FigurePanel extends StatefulWidget {
 class _FigurePanelState extends State<FigurePanel> {
   final _name = TextEditingController();
   int? _nameKey;
+
+  /// The name field's limit: what the family may type, or a longer AI name's length.
+  int _nameLimit = FigureLimits.maxTypedNameLength;
 
   @override
   void dispose() {
@@ -69,6 +73,7 @@ class _FigurePanelState extends State<FigurePanel> {
     if (_nameKey != figure.key || _name.text != figure.name) {
       _name.text = figure.name;
       _nameKey = figure.key;
+      _nameLimit = typedNameLimit(figure.name);
     }
     final key = figure.key;
     return SingleChildScrollView(
@@ -91,7 +96,7 @@ class _FigurePanelState extends State<FigurePanel> {
           TextField(
             key: const ValueKey('figureName'),
             controller: _name,
-            maxLength: FigureLimits.maxNameLength,
+            maxLength: _nameLimit,
             maxLengthEnforcement: MaxLengthEnforcement.enforced,
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(

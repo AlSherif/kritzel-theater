@@ -7,6 +7,7 @@ import '../domain/figure.dart';
 import '../domain/metadata.dart';
 import '../domain/tags.dart';
 import 'figure_sprite.dart';
+import 'library_widgets.dart' show typedNameLimit;
 import 'role_tiles.dart';
 import 'tag_editor.dart';
 
@@ -122,7 +123,7 @@ class _FigureSheetState extends State<FigureSheet> {
                 child: TextField(
                   key: const ValueKey('figureName'),
                   controller: _name,
-                  maxLength: FigureLimits.maxNameLength,
+                  maxLength: typedNameLimit(widget.figure.name),
                   textInputAction: TextInputAction.done,
                   decoration: InputDecoration(
                     labelText: l10n.figureNameLabel,

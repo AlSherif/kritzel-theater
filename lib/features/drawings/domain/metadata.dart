@@ -5,6 +5,9 @@
 /// (organising). No app rule acts on metadata. It holds no image data.
 library;
 
+import 'drawing_analysis.dart'
+    show DrawingFindings, FigureFinding, PartFinding, SizeClass, TagSet;
+
 /// The version of the measuring rules ([MeasuredLook], [MeasuredDrawing]). Raise it when the
 /// rules change: stored measurements of an older version are measured again in the background.
 const measuredVersion = 1;
@@ -146,83 +149,240 @@ final class MeasuredDrawing {
       Object.hash(Object.hashAll(colours), brightness, paperArgb, inkShare);
 }
 
-/// Who wrote a description.
+/// Who wrote a description first.
 enum DescriptionSource { ai, family }
 
-/// What a figure shows, as the M3 AI scan or the family describes it; all optional. Declared
-/// for M3, written by nothing yet. Part descriptions join here or in a section of their own
-/// later (ADR-0014, hook).
+/// The fields of a [FigureDescription] (for the family's marks, [FigureDescription.editedByFamily]).
+enum FigureDescriptionField { what, summary, sizeClass, tags, colours, parts }
+
+/// The fields of a [DrawingDescription] (for the family's marks).
+enum DrawingDescriptionField { title, summary, tags, stageSetTitle, setting }
+
+/// What a figure shows, as the M3 AI scan (ADR-0017) or the family describes it; all optional.
+/// Texts ([what], [summary]) are in the language of the scan; [tags] are stored in English
+/// (fixed-list ids and open words as the scan returns them, owner 2026-12-16); [parts] stays
+/// empty until the parts action (plan 7) fills it.
 final class FigureDescription {
   FigureDescription({
     this.what,
-    this.category,
-    List<String> attributes = const [],
+    this.summary,
+    this.sizeClass,
+    TagSet? tags,
     List<ColourWord> colours = const [],
+    List<PartFinding> parts = const [],
     required this.source,
-    this.editedByFamily = false,
-  })  : attributes = List.unmodifiable(attributes),
-        colours = List.unmodifiable(colours);
+    Set<FigureDescriptionField> editedByFamily = const {},
+  })  : tags = tags ?? TagSet.empty,
+        colours = List.unmodifiable(colours),
+        parts = List.unmodifiable(parts),
+        editedByFamily = Set.unmodifiable(editedByFamily);
+
+  /// The description the AI scan gives for [finding].
+  factory FigureDescription.of(FigureFinding finding) => FigureDescription(
+        what: finding.what,
+        summary: finding.summary,
+        sizeClass: finding.sizeClass,
+        tags: finding.tags,
+        colours: finding.colours,
+        source: DescriptionSource.ai,
+      );
 
   final String? what;
-  final String? category;
-  final List<String> attributes;
+  final String? summary;
+
+  /// How big it is in its own world (a starting scale on stage).
+  final SizeClass? sizeClass;
+  final TagSet tags;
   final List<ColourWord> colours;
+
+  /// Its movable parts, with boxes and attach points in 0..1 of the figure's sprite.
+  final List<PartFinding> parts;
   final DescriptionSource source;
 
-  /// Whether the family changed what the AI wrote (a later scan keeps the family's words).
-  final bool editedByFamily;
+  /// The fields the family changed (a later scan keeps the family's words in these).
+  final Set<FigureDescriptionField> editedByFamily;
+
+  /// Whether [field] holds a value.
+  bool has(FigureDescriptionField field) => switch (field) {
+        FigureDescriptionField.what => what != null,
+        FigureDescriptionField.summary => summary != null,
+        FigureDescriptionField.sizeClass => sizeClass != null,
+        FigureDescriptionField.tags => !tags.isEmpty,
+        FigureDescriptionField.colours => colours.isNotEmpty,
+        FigureDescriptionField.parts => parts.isNotEmpty,
+      };
+
+  /// This description with the fields of [other] that hold a value and that the family hasn't
+  /// changed here; the family's marks and the source stay.
+  FigureDescription mergedWith(FigureDescription other) {
+    bool take(FigureDescriptionField f) =>
+        other.has(f) && !editedByFamily.contains(f);
+    return FigureDescription(
+      what: take(FigureDescriptionField.what) ? other.what : what,
+      summary: take(FigureDescriptionField.summary) ? other.summary : summary,
+      sizeClass:
+          take(FigureDescriptionField.sizeClass) ? other.sizeClass : sizeClass,
+      tags: take(FigureDescriptionField.tags) ? other.tags : tags,
+      colours: take(FigureDescriptionField.colours) ? other.colours : colours,
+      parts: take(FigureDescriptionField.parts) ? other.parts : parts,
+      source: source,
+      editedByFamily: editedByFamily,
+    );
+  }
+
+  /// The fields whose value differs from [other]'s.
+  Set<FigureDescriptionField> changedFields(FigureDescription other) => {
+        if (other.what != what) FigureDescriptionField.what,
+        if (other.summary != summary) FigureDescriptionField.summary,
+        if (other.sizeClass != sizeClass) FigureDescriptionField.sizeClass,
+        if (!_sameList(other.tags.prefixed, tags.prefixed))
+          FigureDescriptionField.tags,
+        if (!_sameList(other.colours, colours)) FigureDescriptionField.colours,
+        if (!_sameParts(other.parts, parts)) FigureDescriptionField.parts,
+      };
+
+  /// This description with [editedByFamily] and [source] replaced.
+  FigureDescription copyWith(
+          {Set<FigureDescriptionField>? editedByFamily,
+          DescriptionSource? source}) =>
+      FigureDescription(
+        what: what,
+        summary: summary,
+        sizeClass: sizeClass,
+        tags: tags,
+        colours: colours,
+        parts: parts,
+        source: source ?? this.source,
+        editedByFamily: editedByFamily ?? this.editedByFamily,
+      );
 
   @override
   bool operator ==(Object other) =>
       other is FigureDescription &&
       other.what == what &&
-      other.category == category &&
-      _sameList(other.attributes, attributes) &&
+      other.summary == summary &&
+      other.sizeClass == sizeClass &&
+      _sameList(other.tags.prefixed, tags.prefixed) &&
       _sameList(other.colours, colours) &&
+      _sameParts(other.parts, parts) &&
       other.source == source &&
-      other.editedByFamily == editedByFamily;
+      other.editedByFamily.length == editedByFamily.length &&
+      other.editedByFamily.containsAll(editedByFamily);
 
   @override
-  int get hashCode => Object.hash(what, category, Object.hashAll(attributes),
-      Object.hashAll(colours), source, editedByFamily);
+  int get hashCode => Object.hash(what, summary, sizeClass,
+      Object.hashAll(tags.prefixed), Object.hashAll(colours), source);
 }
 
-/// What a drawing shows, as the M3 AI scan or the family describes it; all optional. Declared
-/// for M3, written by nothing yet.
+/// What a drawing shows, as the M3 AI scan or the family describes it; all optional. Texts in
+/// the language of the scan, [tags] in English (like [FigureDescription]).
 final class DrawingDescription {
   DrawingDescription({
     this.title,
-    List<String> themes = const [],
-    this.style,
-    this.mood,
+    this.summary,
+    TagSet? tags,
+    this.stageSetTitle,
+    this.setting,
     required this.source,
-    this.editedByFamily = false,
-  }) : themes = List.unmodifiable(themes);
+    Set<DrawingDescriptionField> editedByFamily = const {},
+  })  : tags = tags ?? TagSet.empty,
+        editedByFamily = Set.unmodifiable(editedByFamily);
+
+  /// The description the AI scan gives for [findings].
+  factory DrawingDescription.of(DrawingFindings findings) => DrawingDescription(
+        title: findings.title,
+        summary: findings.summary,
+        tags: findings.tags,
+        stageSetTitle: findings.stageSetTitle,
+        setting: findings.setting,
+        source: DescriptionSource.ai,
+      );
 
   final String? title;
-  final List<String> themes;
-  final String? style;
-  final String? mood;
+  final String? summary;
+  final TagSet tags;
+
+  /// A suggested title for a stage set made from it.
+  final String? stageSetTitle;
+
+  /// Where it takes place ("a meadow under a rainbow").
+  final String? setting;
   final DescriptionSource source;
-  final bool editedByFamily;
+
+  /// The fields the family changed (a later scan keeps the family's words in these).
+  final Set<DrawingDescriptionField> editedByFamily;
+
+  /// Whether [field] holds a value.
+  bool has(DrawingDescriptionField field) => switch (field) {
+        DrawingDescriptionField.title => title != null,
+        DrawingDescriptionField.summary => summary != null,
+        DrawingDescriptionField.tags => !tags.isEmpty,
+        DrawingDescriptionField.stageSetTitle => stageSetTitle != null,
+        DrawingDescriptionField.setting => setting != null,
+      };
+
+  /// This description with the fields of [other] that hold a value and that the family hasn't
+  /// changed here; the family's marks and the source stay.
+  DrawingDescription mergedWith(DrawingDescription other) {
+    bool take(DrawingDescriptionField f) =>
+        other.has(f) && !editedByFamily.contains(f);
+    return DrawingDescription(
+      title: take(DrawingDescriptionField.title) ? other.title : title,
+      summary: take(DrawingDescriptionField.summary) ? other.summary : summary,
+      tags: take(DrawingDescriptionField.tags) ? other.tags : tags,
+      stageSetTitle: take(DrawingDescriptionField.stageSetTitle)
+          ? other.stageSetTitle
+          : stageSetTitle,
+      setting: take(DrawingDescriptionField.setting) ? other.setting : setting,
+      source: source,
+      editedByFamily: editedByFamily,
+    );
+  }
+
+  /// The fields whose value differs from [other]'s.
+  Set<DrawingDescriptionField> changedFields(DrawingDescription other) => {
+        if (other.title != title) DrawingDescriptionField.title,
+        if (other.summary != summary) DrawingDescriptionField.summary,
+        if (!_sameList(other.tags.prefixed, tags.prefixed))
+          DrawingDescriptionField.tags,
+        if (other.stageSetTitle != stageSetTitle)
+          DrawingDescriptionField.stageSetTitle,
+        if (other.setting != setting) DrawingDescriptionField.setting,
+      };
+
+  /// This description with [editedByFamily] and [source] replaced.
+  DrawingDescription copyWith(
+          {Set<DrawingDescriptionField>? editedByFamily,
+          DescriptionSource? source}) =>
+      DrawingDescription(
+        title: title,
+        summary: summary,
+        tags: tags,
+        stageSetTitle: stageSetTitle,
+        setting: setting,
+        source: source ?? this.source,
+        editedByFamily: editedByFamily ?? this.editedByFamily,
+      );
 
   @override
   bool operator ==(Object other) =>
       other is DrawingDescription &&
       other.title == title &&
-      _sameList(other.themes, themes) &&
-      other.style == style &&
-      other.mood == mood &&
+      other.summary == summary &&
+      _sameList(other.tags.prefixed, tags.prefixed) &&
+      other.stageSetTitle == stageSetTitle &&
+      other.setting == setting &&
       other.source == source &&
-      other.editedByFamily == editedByFamily;
+      other.editedByFamily.length == editedByFamily.length &&
+      other.editedByFamily.containsAll(editedByFamily);
 
   @override
-  int get hashCode => Object.hash(
-      title, Object.hashAll(themes), style, mood, source, editedByFamily);
+  int get hashCode => Object.hash(title, summary, Object.hashAll(tags.prefixed),
+      stageSetTitle, setting, source);
 }
 
 /// A figure's metadata: its [measured] look (null until measured) and its [description] (null
-/// until M3 or the family writes one).
+/// until the AI scan or the family writes one).
 final class FigureMetadata {
   const FigureMetadata({this.measured, this.description});
 
@@ -242,6 +402,22 @@ bool _sameList<T>(List<T> a, List<T> b) {
   if (a.length != b.length) return false;
   for (var i = 0; i < a.length; i++) {
     if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+bool _sameParts(List<PartFinding> a, List<PartFinding> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    final (p, q) = (a[i], b[i]);
+    if (p.label != q.label ||
+        p.summary != q.summary ||
+        p.box != q.box ||
+        p.attach != q.attach ||
+        p.attachedTo != q.attachedTo ||
+        p.link != q.link) {
+      return false;
+    }
   }
   return true;
 }
