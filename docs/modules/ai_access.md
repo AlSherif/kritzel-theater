@@ -49,8 +49,10 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   `"recommended"` in `assets/ai_access/models.json` (marked "Recommended", the default "Default"), then the other
   fitting models cheapest first; beside each its price for a typical picture (sized like the AI scan: about 1,500
   tokens of instructions, one image, 2,000 output tokens; from OpenRouter's live model list), or "free, with a daily
-  limit" for a model without a price. The bundled default for `vision` is the free `meta/muse-ember-1.1:free` (owner,
-  2026-12-16, from the AI scan evaluation), then `meta/muse-ember` and `anthropic/claude-haiku-5.5`.
+  limit" for a model without a price. The bundled default for `vision` is `meta/muse-ember-1.1` at `minimal` (owner,
+  2026-12-16, from the AI scan evaluation); recommended in this order: `meta/muse-ember-1.1:free` (shown only while
+  OpenRouter's live list offers it; withdrawn on 2026-12-16), `meta/muse-ember-1.1`, `anthropic/claude-haiku-5.5` at
+  `medium`. A recommended model missing from the live list is left out.
 - `ensureAiConsent(context) → Future<bool>` for a consumer's send button: true at once with the current consent,
   otherwise the parent gate ("Allow sending to OpenRouter?") and the consent dialog; false for a closed gate or
   "Not now" (nothing stored).
