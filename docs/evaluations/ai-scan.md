@@ -7,7 +7,7 @@ generated: { by: test/eval/ai_scan_eval_test.dart, at: 2026-12-16T01:14:33Z }
 ---
 
 # AI scan: vision models on the six real photos
-Status: measured 2026-12-16 with plan [ai-scan-contract](../plans/m3-ai-scan-2-ai-scan-contract.md) (T4 harness, run with a credit-limited key of the owner); findings and recommendation: T5.
+Status: measured 2026-12-16 with plan [ai-scan-contract](../plans/m3-ai-scan-2-ai-scan-contract.md) (T4 harness, run with a credit-limited key of the owner); findings and recommendation: T5; the owner's decision and a confirmation run with English tags at the top of the findings.
 
 ## Findings
 Written 2026-12-16 from round 2 (the tables below this section; owner's decision of 2026-12-16: every model on the same
@@ -15,9 +15,38 @@ six photos and the same 18 parts crops, each at the reasoning effort picked by t
 tags and parts are marked *(judgement)*. Round 1 (2026-12-15, five models at their default effort) is summarised at
 the end of this section; its raw answers are in the git history (commit `b81fc3a`).
 
-### Recommendation
-- **`vision` default: `anthropic/claude-haiku-5.5` at its default effort `medium`** (pinned in
-  `assets/ai_access/models.json`). At this effort it found every actor in both of its full runs (round 1 and round 2's
+### Owner's decision and the confirmation run (2026-12-16)
+The owner chose, after this report: **default `meta/muse-ember-1.1:free` at `minimal`**, then `meta/muse-ember`
+(paid) at `minimal`, then `anthropic/claude-haiku-5.5` at `medium`, in that order in the model picker
+(`assets/ai_access/models.json`); this replaces the recommendation below (Haiku as default). Then he decided that
+tags are stored in English (fixed word lists for form, style, mood, character, pose and technique; kind, theme and
+setting open), scan format 2. A confirmation run of the scan with the new instructions and schema (all six photos,
+no parts, language `de`; raw answers kept locally, not committed) gave:
+
+| Model | Actors @0.5 / @0.3 | Items @0.5 / @0.3 | Mean IoU | Roles | Time mean | Cost per drawing | Round 2 (same model) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `meta/muse-ember-1.1` (paid) @minimal | 18/18 / 18/18 | 23/36 / 25/36 | 0.78 | 43/43 | 5.5 s | $0.0008 | free variant: 18/18, 25/36, 0.79, 45/45 |
+| `meta/muse-ember` @minimal | 18/18 / 18/18 | 22/36 / 25/36 | 0.76 | 42/43 | 4.1 s | $0.0009 | 18/18, 24/36, 0.75, 44/44 |
+| `anthropic/claude-haiku-5.5` @medium | 16/18 / 17/18 | 21/36 / 21/36 | 0.81 | 38/38 | 11.4 s | $0.0016 | 18/18, 21/36, 0.78, 40/41 |
+
+- **The free variant is gone.** `meta/muse-ember-1.1:free` had no endpoint on the day of this run (its model page
+  lists none, it is no longer in the model list), and a request answers 404 "This model is unavailable for free. The
+  paid version is available now - use this slug instead: meta/muse-ember-1.1". So the confirmation ran the same model
+  through its paid slug, `meta/muse-ember-1.1` ($0.07 / $0.35 per M tokens, the cheapest of the three: about 0.08
+  cent per drawing, served by Meta and Google with `data_collection: deny`); its results match the free variant's in
+  round 2. No other free vision model qualifies (round 1: no structured outputs or no endpoint with
+  `data_collection: deny`). The default stays as the owner decided until he chooses again; with it, every scan is
+  "model not supported" now (the app maps any 404 to that, so the parent is sent to choose another model).
+- **Tags:** in all 124 figures and 18 drawings every word of a fixed list was a list word (the schema's enum held
+  with all three) and every open word (kind, theme, setting) was English: none German, none capitalised. Character
+  and pose are left empty for scenery and things (as asked).
+- **Nothing else got worse** *(judgement)*: the two Muse Embers match round 2; texts (names, what, titles,
+  summaries) stay German. Haiku at `medium` missed one actor this time (the two birds in the enclosures as one
+  figure) and on the cat photo listed only the cat (the hearts only in the summary), within its run-to-run spread.
+- Cost: $0.020 (key usage 2.83 → 2.85 USD).
+
+### Recommendation (before the owner's decision)
+- **`vision` default: `anthropic/claude-haiku-5.5` at its default effort `medium`**. At this effort it found every actor in both of its full runs (round 1 and round 2's
   repeat) and kept every text in German, is cheap ($0.0017 per drawing, $0.0007 per
   figure's parts) and answers in about 11 s. At `low` it is faster (6.5 s) but leaves most actors unnamed
   (16 of 40 names empty, e.g. four of the five family members), so `medium`.
@@ -144,8 +173,8 @@ Proposed bundled setting with the recommendation (set once the owner confirms):
 The categories stay as fixed by the spike (figure: kind, form, mood, character, pose; drawing: theme, setting, style,
 mood, technique): the new models fill them the same way. What varies is the language: Gemini 3.8 Flash at `low`, Qwen3
 VL, DeepSeek, both Muse Embers (on some photos) and Haiku at `low` (twice) wrote some or all tags in English although
-German was asked; the instructions already ask for every tag word in German. Plan 3 could detect and mark such tags
-(follow-up).
+German was asked; the instructions already ask for every tag word in German. Since the owner's decision of 2026-12-16
+tags are English by design (see "Owner's decision and the confirmation run").
 
 ### Parts (for plan 7)
 Unchanged recommendation: **go**, with conditions: parts are suggestions the family confirms or redraws; figures
@@ -178,7 +207,7 @@ Overlays (local, not committed), under `/Users/patric.sherif/private/development
 
 ### Cost
 Round 2 $1.35, the sweep $0.46, the repeat $0.11; with round 1 and the tuning runs about $2.82 of the key's 5 USD
-(usage 0.009 before the live work, 2.83 after).
+(usage 0.009 before the live work, 2.83 after); the confirmation run $0.02 (2.85 after).
 
 ## Method
 - **Request:** `scanRequest` (scan format 1) through the app's own gateway (`PolicyGateway`: kid-safe preamble, limits, output check) and client (`OpenRouterClient`: `provider.data_collection: "deny"`, `require_parameters: true`); text in `de`; the straightened sheet as the app stores it, scaled to a long side of 1280 px, JPEG q85; each model × photo once; up to 10 models side by side.
