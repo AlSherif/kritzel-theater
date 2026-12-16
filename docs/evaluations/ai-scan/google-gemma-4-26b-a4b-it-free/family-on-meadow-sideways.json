@@ -1,0 +1,16 @@
+{
+  "model": "google/gemma-4-26b-a4b-it:free",
+  "photo": "family-on-meadow-sideways",
+  "latencyMs": 234,
+  "costUsd": 0.0,
+  "answeredBy": null,
+  "finishReason": null,
+  "inputTokens": 0,
+  "outputTokens": 0,
+  "reasoningTokens": null,
+  "failure": "AiModelUnsupported",
+  "error": "No endpoints found that can handle the requested parameters. To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection",
+  "provider": null,
+  "providerError": null,
+  "raw": null
+}

@@ -1,0 +1,224 @@
+{
+  "model": "qwen/qwen3.8-flash",
+  "photo": "painted-owl-on-branch",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 75590,
+      "costUsd": 0.003539748,
+      "answeredBy": "qwen/qwen3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 1433,
+      "outputTokens": 7293,
+      "reasoningTokens": 6685,
+      "failure": null,
+      "error": null,
+      "provider": "Alibaba",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Braun gemalter, flauschiger Flügel an der linken Seite.",
+            "box": [
+              0.01,
+              0.3,
+              0.33,
+              0.78
+            ],
+            "attach": [
+              0.3,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Braun gemalter, flauschiger Flügel an der rechten Seite.",
+            "box": [
+              0.7,
+              0.32,
+              0.99,
+              0.78
+            ],
+            "attach": [
+              0.72,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Spitzes braunes Ohr oben links am Kopf.",
+            "box": [
+              0.32,
+              0.03,
+              0.5,
+              0.22
+            ],
+            "attach": [
+              0.42,
+              0.2
+            ],
+            "attachedTo": -1,
+            "link": "fixed"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Spitzes braunes Ohr oben rechts am Kopf.",
+            "box": [
+              0.56,
+              0.07,
+              0.7,
+              0.23
+            ],
+            "attach": [
+              0.63,
+              0.21
+            ],
+            "attachedTo": -1,
+            "link": "fixed"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Dünnes schwarzes Bein mit Strichfuß unten rechts.",
+            "box": [
+              0.47,
+              0.84,
+              0.59,
+              0.99
+            ],
+            "attach": [
+              0.52,
+              0.85
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Dünnes schwarzes Bein mit kleinem Fuß unten links.",
+            "box": [
+              0.36,
+              0.78,
+              0.45,
+              0.92
+            ],
+            "attach": [
+              0.42,
+              0.79
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3.8-flash",
+        "costUsd": 0.003539748,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Braun gemalter, flauschiger Flügel an der linken Seite.",
+            "box": [
+              0.01,
+              0.3,
+              0.33,
+              0.78
+            ],
+            "attach": [
+              0.3,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Braun gemalter, flauschiger Flügel an der rechten Seite.",
+            "box": [
+              0.7,
+              0.32,
+              0.99,
+              0.78
+            ],
+            "attach": [
+              0.72,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Spitzes braunes Ohr oben links am Kopf.",
+            "box": [
+              0.32,
+              0.03,
+              0.5,
+              0.22
+            ],
+            "attach": [
+              0.42,
+              0.2
+            ],
+            "attachedTo": null,
+            "link": "fixed"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Spitzes braunes Ohr oben rechts am Kopf.",
+            "box": [
+              0.56,
+              0.07,
+              0.7,
+              0.23
+            ],
+            "attach": [
+              0.63,
+              0.21
+            ],
+            "attachedTo": null,
+            "link": "fixed"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Dünnes schwarzes Bein mit Strichfuß unten rechts.",
+            "box": [
+              0.47,
+              0.84,
+              0.59,
+              0.99
+            ],
+            "attach": [
+              0.52,
+              0.85
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Dünnes schwarzes Bein mit kleinem Fuß unten links.",
+            "box": [
+              0.36,
+              0.78,
+              0.45,
+              0.92
+            ],
+            "attach": [
+              0.42,
+              0.79
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

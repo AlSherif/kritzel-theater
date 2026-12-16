@@ -1,0 +1,904 @@
+{
+  "model": "google/gemini-3.1-flash-lite",
+  "photo": "family-on-meadow-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 1793,
+      "costUsd": 0.00095625,
+      "answeredBy": "google/gemini-3.1-flash-lite",
+      "finishReason": "stop",
+      "inputTokens": 1929,
+      "outputTokens": 316,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Haaren oben drauf.",
+            "box": [
+              0.09,
+              0.08,
+              0.54,
+              0.31
+            ],
+            "attach": [
+              0.28,
+              0.31
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Ein Arm, der seitlich vom Körper weggeht.",
+            "box": [
+              0.06,
+              0.49,
+              0.34,
+              0.67
+            ],
+            "attach": [
+              0.11,
+              0.52
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Das rechte Bein mit einem kleinen Schuh am Ende.",
+            "box": [
+              0.29,
+              0.66,
+              0.44,
+              0.98
+            ],
+            "attach": [
+              0.38,
+              0.66
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Das linke Bein, das unter dem Kleid hervorlugt.",
+            "box": [
+              0.73,
+              0.73,
+              0.91,
+              0.92
+            ],
+            "attach": [
+              0.79,
+              0.73
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-flash-lite",
+        "costUsd": 0.00095625,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Haaren oben drauf.",
+            "box": [
+              0.09,
+              0.08,
+              0.54,
+              0.31
+            ],
+            "attach": [
+              0.28,
+              0.31
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Ein Arm, der seitlich vom Körper weggeht.",
+            "box": [
+              0.06,
+              0.49,
+              0.34,
+              0.67
+            ],
+            "attach": [
+              0.11,
+              0.52
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Das rechte Bein mit einem kleinen Schuh am Ende.",
+            "box": [
+              0.29,
+              0.66,
+              0.44,
+              0.98
+            ],
+            "attach": [
+              0.38,
+              0.66
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Das linke Bein, das unter dem Kleid hervorlugt.",
+            "box": [
+              0.73,
+              0.73,
+              0.91,
+              0.92
+            ],
+            "attach": [
+              0.79,
+              0.73
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 2236,
+      "costUsd": 0.0010625,
+      "answeredBy": "google/gemini-3.1-flash-lite",
+      "finishReason": "stop",
+      "inputTokens": 1940,
+      "outputTokens": 385,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Ein langer Arm, der locker seitlich herabhängt.",
+            "box": [
+              0.06,
+              252,
+              0.28,
+              696
+            ],
+            "attach": [
+              0.18,
+              252
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der leicht angewinkelt nach außen zeigt.",
+            "box": [
+              0.73,
+              241,
+              0.94,
+              539
+            ],
+            "attach": [
+              0.82,
+              241
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein einfaches Bein mit einem kleinen Schuh am Ende.",
+            "box": [
+              0.24,
+              535,
+              0.44,
+              959
+            ],
+            "attach": [
+              0.34,
+              535
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein einfaches Bein, das leicht nach rechts abgewinkelt ist.",
+            "box": [
+              0.49,
+              535,
+              0.84,
+              894
+            ],
+            "attach": [
+              0.66,
+              535
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Haaren und einem freundlichen Gesicht.",
+            "box": [
+              0.13,
+              0.0,
+              0.42,
+              245
+            ],
+            "attach": [
+              0.28,
+              245
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-flash-lite",
+        "costUsd": 0.0010625,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Ein langer Arm, der locker seitlich herabhängt.",
+            "box": [
+              0.06,
+              0.252,
+              0.28,
+              0.696
+            ],
+            "attach": [
+              0.18,
+              0.252
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der leicht angewinkelt nach außen zeigt.",
+            "box": [
+              0.73,
+              0.241,
+              0.94,
+              0.539
+            ],
+            "attach": [
+              0.82,
+              0.241
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein einfaches Bein mit einem kleinen Schuh am Ende.",
+            "box": [
+              0.24,
+              0.535,
+              0.44,
+              0.959
+            ],
+            "attach": [
+              0.34,
+              0.535
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein einfaches Bein, das leicht nach rechts abgewinkelt ist.",
+            "box": [
+              0.49,
+              0.535,
+              0.84,
+              0.894
+            ],
+            "attach": [
+              0.66,
+              0.535
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Haaren und einem freundlichen Gesicht.",
+            "box": [
+              0.13,
+              0.0,
+              0.42,
+              0.245
+            ],
+            "attach": [
+              0.28,
+              0.245
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 2465,
+      "costUsd": 0.00125025,
+      "answeredBy": "google/gemini-3.1-flash-lite",
+      "finishReason": "stop",
+      "inputTokens": 1965,
+      "outputTokens": 506,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Haaren, die zu einem Pferdeschwanz hochgebunden sind.",
+            "box": [
+              0.24,
+              0.0,
+              0.77,
+              0.32
+            ],
+            "attach": [
+              0.5,
+              0.32
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Ein langer Arm, der an der Seite des Körpers herabhängt.",
+            "box": [
+              0.23,
+              0.32,
+              0.44,
+              0.81
+            ],
+            "attach": [
+              0.34,
+              0.35
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Ein langer Arm, der an der anderen Seite des Körpers herabhängt.",
+            "box": [
+              0.59,
+              0.32,
+              0.82,
+              0.78
+            ],
+            "attach": [
+              0.65,
+              0.35
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Ein langes Bein mit einem Fuß am Ende.",
+            "box": [
+              0.25,
+              0.81,
+              0.47,
+              0.99
+            ],
+            "attach": [
+              0.35,
+              0.81
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Ein langes Bein mit einem Fuß am Ende.",
+            "box": [
+              0.57,
+              0.78,
+              0.8,
+              0.98
+            ],
+            "attach": [
+              0.65,
+              0.81
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-flash-lite",
+        "costUsd": 0.00125025,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Haaren, die zu einem Pferdeschwanz hochgebunden sind.",
+            "box": [
+              0.24,
+              0.0,
+              0.77,
+              0.32
+            ],
+            "attach": [
+              0.5,
+              0.32
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Ein langer Arm, der an der Seite des Körpers herabhängt.",
+            "box": [
+              0.23,
+              0.32,
+              0.44,
+              0.81
+            ],
+            "attach": [
+              0.34,
+              0.35
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Ein langer Arm, der an der anderen Seite des Körpers herabhängt.",
+            "box": [
+              0.59,
+              0.32,
+              0.82,
+              0.78
+            ],
+            "attach": [
+              0.65,
+              0.35
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Ein langes Bein mit einem Fuß am Ende.",
+            "box": [
+              0.25,
+              0.81,
+              0.47,
+              0.99
+            ],
+            "attach": [
+              0.35,
+              0.81
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Ein langes Bein mit einem Fuß am Ende.",
+            "box": [
+              0.57,
+              0.78,
+              0.8,
+              0.98
+            ],
+            "attach": [
+              0.65,
+              0.81
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 2296,
+      "costUsd": 0.00130575,
+      "answeredBy": "google/gemini-3.1-flash-lite",
+      "finishReason": "stop",
+      "inputTokens": 1953,
+      "outputTokens": 545,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem hohen Pferdeschwanz.",
+            "box": [
+              0.4901,
+              0.0544,
+              0.8874,
+              0.3653
+            ],
+            "attach": [
+              0.6553,
+              0.3653
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Ein langer Arm, der am Körper anliegt.",
+            "box": [
+              0.4676,
+              0.3686,
+              0.6519,
+              0.6416
+            ],
+            "attach": [
+              0.587,
+              0.3686
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Ein langer Arm, der leicht angewinkelt ist.",
+            "box": [
+              0.686,
+              0.3754,
+              0.8669,
+              0.6348
+            ],
+            "attach": [
+              0.7304,
+              0.3754
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Ein Bein mit einem kleinen Schuh.",
+            "box": [
+              0.3345,
+              0.7133,
+              0.587,
+              0.9454
+            ],
+            "attach": [
+              0.5222,
+              0.7133
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Ein Bein mit einem kleinen Schuh.",
+            "box": [
+              0.6587,
+              0.7133,
+              0.8908,
+              0.9386
+            ],
+            "attach": [
+              0.7201,
+              0.7133
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-flash-lite",
+        "costUsd": 0.00130575,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem hohen Pferdeschwanz.",
+            "box": [
+              0.4901,
+              0.0544,
+              0.8874,
+              0.3653
+            ],
+            "attach": [
+              0.6553,
+              0.3653
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Ein langer Arm, der am Körper anliegt.",
+            "box": [
+              0.4676,
+              0.3686,
+              0.6519,
+              0.6416
+            ],
+            "attach": [
+              0.587,
+              0.3686
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Ein langer Arm, der leicht angewinkelt ist.",
+            "box": [
+              0.686,
+              0.3754,
+              0.8669,
+              0.6348
+            ],
+            "attach": [
+              0.7304,
+              0.3754
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Ein Bein mit einem kleinen Schuh.",
+            "box": [
+              0.3345,
+              0.7133,
+              0.587,
+              0.9454
+            ],
+            "attach": [
+              0.5222,
+              0.7133
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Ein Bein mit einem kleinen Schuh.",
+            "box": [
+              0.6587,
+              0.7133,
+              0.8908,
+              0.9386
+            ],
+            "attach": [
+              0.7201,
+              0.7133
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 2336,
+      "costUsd": 0.001218,
+      "answeredBy": "google/gemini-3.1-flash-lite",
+      "finishReason": "stop",
+      "inputTokens": 1974,
+      "outputTokens": 483,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem Zopf, der zur Seite steht.",
+            "box": [
+              0.33,
+              0.04,
+              0.77,
+              0.33
+            ],
+            "attach": [
+              0.5,
+              0.33
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Ein Arm, der am Körper anliegt.",
+            "box": [
+              0.28,
+              0.33,
+              0.44,
+              0.49
+            ],
+            "attach": [
+              0.36,
+              0.33
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Ein Arm, der ebenfalls am Körper anliegt.",
+            "box": [
+              0.53,
+              0.33,
+              0.65,
+              0.47
+            ],
+            "attach": [
+              0.6,
+              0.33
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Ein Bein, das nach unten zeigt.",
+            "box": [
+              0.18,
+              0.73,
+              0.45,
+              0.95
+            ],
+            "attach": [
+              0.3,
+              0.73
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Ein Bein, das nach unten zeigt.",
+            "box": [
+              0.45,
+              0.73,
+              0.66,
+              0.95
+            ],
+            "attach": [
+              0.55,
+              0.73
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-flash-lite",
+        "costUsd": 0.001218,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem Zopf, der zur Seite steht.",
+            "box": [
+              0.33,
+              0.04,
+              0.77,
+              0.33
+            ],
+            "attach": [
+              0.5,
+              0.33
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Ein Arm, der am Körper anliegt.",
+            "box": [
+              0.28,
+              0.33,
+              0.44,
+              0.49
+            ],
+            "attach": [
+              0.36,
+              0.33
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Ein Arm, der ebenfalls am Körper anliegt.",
+            "box": [
+              0.53,
+              0.33,
+              0.65,
+              0.47
+            ],
+            "attach": [
+              0.6,
+              0.33
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Ein Bein, das nach unten zeigt.",
+            "box": [
+              0.18,
+              0.73,
+              0.45,
+              0.95
+            ],
+            "attach": [
+              0.3,
+              0.73
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Ein Bein, das nach unten zeigt.",
+            "box": [
+              0.45,
+              0.73,
+              0.66,
+              0.95
+            ],
+            "attach": [
+              0.55,
+              0.73
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "photo": "cat-by-tree-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 14647,
+      "costUsd": 0.0,
+      "answeredBy": "meta/muse-ember-1.1:free",
+      "finishReason": "stop",
+      "inputTokens": 892,
+      "outputTokens": 4784,
+      "reasoningTokens": 4205,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "attach": [
+              0.41,
+              0.58
+            ],
+            "attachedTo": -1,
+            "box": [
+              0.04,
+              0.01,
+              0.87,
+              0.66
+            ],
+            "label": "Kopf",
+            "link": "joint",
+            "summary": "Großer Kopf mit zwei Ohren, großen Augen und rosa Wangen."
+          },
+          {
+            "attach": [
+              0.7,
+              0.58
+            ],
+            "attachedTo": -1,
+            "box": [
+              0.62,
+              0.55,
+              0.875,
+              0.94
+            ],
+            "label": "Hinterbein rechts im Bild",
+            "link": "joint",
+            "summary": "Sitzendes Bein rechts, hellbraun gestreift, mit kleiner Pfote unten."
+          },
+          {
+            "attach": [
+              0.34,
+              0.58
+            ],
+            "attachedTo": -1,
+            "box": [
+              0.28,
+              0.56,
+              0.44,
+              0.985
+            ],
+            "label": "Vorderbein links im Bild",
+            "link": "joint",
+            "summary": "Gerades Bein links vorn, hell gefärbt, unten mit kleinen Zehenlinien."
+          },
+          {
+            "attach": [
+              0.53,
+              0.7
+            ],
+            "attachedTo": -1,
+            "box": [
+              0.43,
+              0.69,
+              0.63,
+              0.97
+            ],
+            "label": "Vorderbein rechts im Bild",
+            "link": "joint",
+            "summary": "Gerades Bein rechts vorn, hell gefärbt, unten mit kleinen Zehenlinien."
+          },
+          {
+            "attach": [
+              0.85,
+              0.69
+            ],
+            "attachedTo": -1,
+            "box": [
+              0.82,
+              0.44,
+              0.98,
+              0.72
+            ],
+            "label": "Schwanz",
+            "link": "joint",
+            "summary": "Dünner, nach oben gebogener Schwanz mit Streifen."
+          },
+          {
+            "attach": [
+              0.2,
+              0.18
+            ],
+            "attachedTo": 0,
+            "box": [
+              0.11,
+              0.01,
+              0.3,
+              0.22
+            ],
+            "label": "Ohr links im Bild",
+            "link": "joint",
+            "summary": "Abgerundetes Ohr oben links mit kleiner dunkler Innenseite."
+          },
+          {
+            "attach": [
+              0.68,
+              0.2
+            ],
+            "attachedTo": 0,
+            "box": [
+              0.56,
+              0.03,
+              0.8,
+              0.21
+            ],
+            "label": "Ohr rechts im Bild",
+            "link": "joint",
+            "summary": "Abgerundetes Ohr oben rechts mit kleiner dunkler Innenseite."
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "meta/muse-ember-1.1:free",
+        "costUsd": 0.0,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Großer Kopf mit zwei Ohren, großen Augen und rosa Wangen.",
+            "box": [
+              0.04,
+              0.01,
+              0.87,
+              0.66
+            ],
+            "attach": [
+              0.41,
+              0.58
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Hinterbein rechts im Bild",
+            "summary": "Sitzendes Bein rechts, hellbraun gestreift, mit kleiner Pfote unten.",
+            "box": [
+              0.62,
+              0.55,
+              0.875,
+              0.94
+            ],
+            "attach": [
+              0.7,
+              0.58
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Vorderbein links im Bild",
+            "summary": "Gerades Bein links vorn, hell gefärbt, unten mit kleinen Zehenlinien.",
+            "box": [
+              0.28,
+              0.56,
+              0.44,
+              0.985
+            ],
+            "attach": [
+              0.34,
+              0.58
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Vorderbein rechts im Bild",
+            "summary": "Gerades Bein rechts vorn, hell gefärbt, unten mit kleinen Zehenlinien.",
+            "box": [
+              0.43,
+              0.69,
+              0.63,
+              0.97
+            ],
+            "attach": [
+              0.53,
+              0.7
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "Dünner, nach oben gebogener Schwanz mit Streifen.",
+            "box": [
+              0.82,
+              0.44,
+              0.98,
+              0.72
+            ],
+            "attach": [
+              0.85,
+              0.69
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Ohr links im Bild",
+            "summary": "Abgerundetes Ohr oben links mit kleiner dunkler Innenseite.",
+            "box": [
+              0.11,
+              0.01,
+              0.3,
+              0.22
+            ],
+            "attach": [
+              0.2,
+              0.18
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "Ohr rechts im Bild",
+            "summary": "Abgerundetes Ohr oben rechts mit kleiner dunkler Innenseite.",
+            "box": [
+              0.56,
+              0.03,
+              0.8,
+              0.21
+            ],
+            "attach": [
+              0.68,
+              0.2
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

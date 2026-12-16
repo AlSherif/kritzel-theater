@@ -1,0 +1,256 @@
+{
+  "model": "qwen/qwen3.8-flash",
+  "photo": "cat-by-tree-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 53080,
+      "costUsd": 0.002399318,
+      "answeredBy": "qwen/qwen3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 1065,
+      "outputTokens": 4984,
+      "reasoningTokens": 4302,
+      "failure": null,
+      "error": null,
+      "provider": "Alibaba",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "großer runder Kopf mit Gesicht und rosa Wangen",
+            "box": [
+              0.07,
+              0.18,
+              0.83,
+              0.66
+            ],
+            "attach": [
+              0.48,
+              0.66
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Hinterlauf",
+            "summary": "runder Hinterlauf mit Pfote",
+            "box": [
+              0.62,
+              0.6,
+              0.87,
+              0.92
+            ],
+            "attach": [
+              0.74,
+              0.61
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Vorderlauf",
+            "summary": "langer Vorderlauf mit Pfote",
+            "box": [
+              0.28,
+              0.62,
+              0.46,
+              0.98
+            ],
+            "attach": [
+              0.37,
+              0.63
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Vorderlauf",
+            "summary": "langer Vorderlauf mit Pfote",
+            "box": [
+              0.48,
+              0.62,
+              0.65,
+              0.98
+            ],
+            "attach": [
+              0.56,
+              0.63
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "spitzes linkes Ohr mit dunkler Zeichnung",
+            "box": [
+              0.13,
+              0.03,
+              0.31,
+              0.27
+            ],
+            "attach": [
+              0.22,
+              0.27
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "spitzes rechtes Ohr mit dunkler Zeichnung",
+            "box": [
+              0.58,
+              0.03,
+              0.77,
+              0.27
+            ],
+            "attach": [
+              0.68,
+              0.27
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "geschwungener Schwanz mit Streifen",
+            "box": [
+              0.82,
+              0.46,
+              0.99,
+              0.74
+            ],
+            "attach": [
+              0.84,
+              0.7
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3.8-flash",
+        "costUsd": 0.002399318,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "großer runder Kopf mit Gesicht und rosa Wangen",
+            "box": [
+              0.07,
+              0.18,
+              0.83,
+              0.66
+            ],
+            "attach": [
+              0.48,
+              0.66
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Hinterlauf",
+            "summary": "runder Hinterlauf mit Pfote",
+            "box": [
+              0.62,
+              0.6,
+              0.87,
+              0.92
+            ],
+            "attach": [
+              0.74,
+              0.61
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Vorderlauf",
+            "summary": "langer Vorderlauf mit Pfote",
+            "box": [
+              0.28,
+              0.62,
+              0.46,
+              0.98
+            ],
+            "attach": [
+              0.37,
+              0.63
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Vorderlauf",
+            "summary": "langer Vorderlauf mit Pfote",
+            "box": [
+              0.48,
+              0.62,
+              0.65,
+              0.98
+            ],
+            "attach": [
+              0.56,
+              0.63
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "spitzes linkes Ohr mit dunkler Zeichnung",
+            "box": [
+              0.13,
+              0.03,
+              0.31,
+              0.27
+            ],
+            "attach": [
+              0.22,
+              0.27
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "spitzes rechtes Ohr mit dunkler Zeichnung",
+            "box": [
+              0.58,
+              0.03,
+              0.77,
+              0.27
+            ],
+            "attach": [
+              0.68,
+              0.27
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "geschwungener Schwanz mit Streifen",
+            "box": [
+              0.82,
+              0.46,
+              0.99,
+              0.74
+            ],
+            "attach": [
+              0.84,
+              0.7
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,599 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "photo": "animals-in-enclosures",
+  "latencyMs": 38270,
+  "costUsd": 0.0,
+  "answeredBy": "meta/muse-ember-1.1:free",
+  "finishReason": "stop",
+  "inputTokens": 3057,
+  "outputTokens": 7498,
+  "reasoningTokens": 6225,
+  "failure": null,
+  "error": null,
+  "provider": "Meta",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Eule mit braunem Kleid",
+        "box": [
+          0.5,
+          0.23,
+          0.629,
+          0.449
+        ],
+        "name": "Euli",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Eine braune Eule mit spitzen Ohren und weißem Gesicht steht nach vorne. Sie hat große Augen und trägt ein braunes Kleid.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Eule"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "ruhig",
+            "freundlich"
+          ],
+          "character": [
+            "ruhig",
+            "neugierig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "grüner Frosch",
+        "box": [
+          0.343,
+          0.257,
+          0.442,
+          0.443
+        ],
+        "name": "Quaki",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "green",
+          "grey"
+        ],
+        "summary": "Ein hellgrüner Frosch sitzt mit großen Augen nach vorne. Sein Körper ist rundlich und er schaut freundlich.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Frosch"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich",
+            "ruhig"
+          ],
+          "character": [
+            "fröhlich",
+            "ruhig"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "weißer Hase",
+        "box": [
+          0.205,
+          0.245,
+          0.288,
+          0.36
+        ],
+        "name": "Hoppel",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "white"
+        ],
+        "summary": "Ein weißer Hase mit langen Ohren schaut nach vorne. Seine Vorderpfoten liegen auf einer rosa Kiste vor ihm.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Hase"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "freundlich",
+            "ruhig"
+          ],
+          "character": [
+            "neugierig",
+            "freundlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "roter Vogel links",
+        "box": [
+          0.753,
+          0.459,
+          0.81,
+          0.572
+        ],
+        "name": "Piep",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein roter Vogel mit orangefarbenem Schnabel und kleinen Füßen steht nach vorne. Auf dem Kopf hat er eine kleine orangefarbene Feder.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Vogel"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "fröhlich",
+            "aufgeweckt"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "roter Vogel rechts",
+        "box": [
+          0.872,
+          0.467,
+          0.922,
+          0.598
+        ],
+        "name": "Piepo",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein roter Vogel mit großen Augen und orangefarbener Feder auf dem Kopf steht neben dem rosa Haus. Er schaut nach vorne.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Vogel"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "fröhlich",
+            "aufgeweckt"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "rosa Haus",
+        "box": [
+          0.817,
+          0.437,
+          0.876,
+          0.586
+        ],
+        "name": "das kleine Haus",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "pink",
+          "grey"
+        ],
+        "summary": "Ein schmales rosa Haus mit spitzem Dach steht zwischen den zwei roten Vögeln. Es hat zwei kleine runde Punkte an der Front.",
+        "tags": {
+          "kind": [
+            "Gebäude",
+            "Haus"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rosa Kiste",
+        "box": [
+          0.204,
+          0.343,
+          0.303,
+          0.434
+        ],
+        "name": "die rosa Kiste",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "grey"
+        ],
+        "summary": "Vor dem Hasen steht eine rosa Kiste mit Linien auf der Vorderseite. Sie ist eckig und breit.",
+        "tags": {
+          "kind": [
+            "Gegenstand",
+            "Kiste"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Sonne",
+        "box": [
+          0.027,
+          0.001,
+          0.099,
+          0.089
+        ],
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Oben links in der Ecke ist eine gelbe Sonne zu sehen. Sie ist ein runder, blassgelber Farbkreis.",
+        "tags": {
+          "kind": [
+            "Natur",
+            "Sonne"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "warm",
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Tiere auf der Wiese",
+      "summary": "Ein weißer Hase, ein grüner Frosch und eine braune Eule stehen zusammen auf der Wiese. Rechts stehen zwei rote Vögel neben einem rosa Haus. Oben links scheint eine blassgelbe Sonne.",
+      "tags": {
+        "theme": [
+          "Tiere",
+          "Tierfreunde"
+        ],
+        "setting": [
+          "Wiese"
+        ],
+        "style": [
+          "einfach",
+          "niedlich"
+        ],
+        "mood": [
+          "fröhlich",
+          "ruhig"
+        ],
+        "technique": [
+          "Bleistift",
+          "Buntstift"
+        ]
+      },
+      "stageSetTitle": "Tierfreunde auf der Wiese",
+      "setting": "auf einer Wiese unter der gelben Sonne"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "meta/muse-ember-1.1:free",
+    "costUsd": 0.0,
+    "language": "de",
+    "drawing": {
+      "title": "Tiere auf der Wiese",
+      "summary": "Ein weißer Hase, ein grüner Frosch und eine braune Eule stehen zusammen auf der Wiese. Rechts stehen zwei rote Vögel neben einem rosa Haus. Oben links scheint eine blassgelbe Sonne.",
+      "tags": [
+        "style:einfach",
+        "style:niedlich",
+        "mood:fröhlich",
+        "mood:ruhig",
+        "theme:Tiere",
+        "theme:Tierfreunde",
+        "setting:Wiese",
+        "technique:Bleistift",
+        "technique:Buntstift"
+      ],
+      "stageSetTitle": "Tierfreunde auf der Wiese",
+      "setting": "auf einer Wiese unter der gelben Sonne"
+    },
+    "figures": [
+      {
+        "box": [
+          0.5,
+          0.23,
+          0.629,
+          0.449
+        ],
+        "what": "Eule mit braunem Kleid",
+        "name": "Euli",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Eine braune Eule mit spitzen Ohren und weißem Gesicht steht nach vorne. Sie hat große Augen und trägt ein braunes Kleid.",
+        "tags": [
+          "kind:Tier",
+          "kind:Eule",
+          "form:rund",
+          "mood:ruhig",
+          "mood:freundlich",
+          "character:ruhig",
+          "character:neugierig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.343,
+          0.257,
+          0.442,
+          0.443
+        ],
+        "what": "grüner Frosch",
+        "name": "Quaki",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "green",
+          "grey"
+        ],
+        "summary": "Ein hellgrüner Frosch sitzt mit großen Augen nach vorne. Sein Körper ist rundlich und er schaut freundlich.",
+        "tags": [
+          "kind:Tier",
+          "kind:Frosch",
+          "form:rund",
+          "mood:fröhlich",
+          "mood:ruhig",
+          "character:fröhlich",
+          "character:ruhig",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.205,
+          0.245,
+          0.288,
+          0.36
+        ],
+        "what": "weißer Hase",
+        "name": "Hoppel",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "white"
+        ],
+        "summary": "Ein weißer Hase mit langen Ohren schaut nach vorne. Seine Vorderpfoten liegen auf einer rosa Kiste vor ihm.",
+        "tags": [
+          "kind:Tier",
+          "kind:Hase",
+          "form:rund",
+          "mood:freundlich",
+          "mood:ruhig",
+          "character:neugierig",
+          "character:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.753,
+          0.459,
+          0.81,
+          0.572
+        ],
+        "what": "roter Vogel links",
+        "name": "Piep",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein roter Vogel mit orangefarbenem Schnabel und kleinen Füßen steht nach vorne. Auf dem Kopf hat er eine kleine orangefarbene Feder.",
+        "tags": [
+          "kind:Tier",
+          "kind:Vogel",
+          "form:rund",
+          "mood:fröhlich",
+          "character:fröhlich",
+          "character:aufgeweckt",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.872,
+          0.467,
+          0.922,
+          0.598
+        ],
+        "what": "roter Vogel rechts",
+        "name": "Piepo",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein roter Vogel mit großen Augen und orangefarbener Feder auf dem Kopf steht neben dem rosa Haus. Er schaut nach vorne.",
+        "tags": [
+          "kind:Tier",
+          "kind:Vogel",
+          "form:rund",
+          "mood:fröhlich",
+          "character:fröhlich",
+          "character:aufgeweckt",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.817,
+          0.437,
+          0.876,
+          0.586
+        ],
+        "what": "rosa Haus",
+        "name": "das kleine Haus",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "pink",
+          "grey"
+        ],
+        "summary": "Ein schmales rosa Haus mit spitzem Dach steht zwischen den zwei roten Vögeln. Es hat zwei kleine runde Punkte an der Front.",
+        "tags": [
+          "kind:Gebäude",
+          "kind:Haus",
+          "form:eckig",
+          "mood:ruhig"
+        ]
+      },
+      {
+        "box": [
+          0.204,
+          0.343,
+          0.303,
+          0.434
+        ],
+        "what": "rosa Kiste",
+        "name": "die rosa Kiste",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "grey"
+        ],
+        "summary": "Vor dem Hasen steht eine rosa Kiste mit Linien auf der Vorderseite. Sie ist eckig und breit.",
+        "tags": [
+          "kind:Gegenstand",
+          "kind:Kiste",
+          "form:eckig",
+          "mood:ruhig"
+        ]
+      },
+      {
+        "box": [
+          0.027,
+          0.001,
+          0.099,
+          0.089
+        ],
+        "what": "Sonne",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Oben links in der Ecke ist eine gelbe Sonne zu sehen. Sie ist ein runder, blassgelber Farbkreis.",
+        "tags": [
+          "kind:Natur",
+          "kind:Sonne",
+          "form:rund",
+          "mood:warm",
+          "mood:fröhlich"
+        ]
+      }
+    ]
+  }
+}

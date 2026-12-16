@@ -1,0 +1,180 @@
+{
+  "model": "anthropic/claude-haiku-5.5",
+  "photo": "girl-in-her-room",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 7996,
+      "costUsd": 0.0008979,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1419,
+      "outputTokens": 1512,
+      "reasoningTokens": 1034,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Arm mit Gegenstand",
+            "summary": "Der Arm der Figur geht nach rechts unten und hält ein kleines Ding in der Hand.",
+            "box": [
+              0.65,
+              0.36,
+              0.82,
+              0.63
+            ],
+            "attach": [
+              0.7,
+              0.38
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Gegenstand in der Hand",
+            "summary": "Ein kleines Ding mit einem orangefarbenen Ende.",
+            "box": [
+              0.72,
+              0.48,
+              0.9,
+              0.63
+            ],
+            "attach": [],
+            "attachedTo": 0,
+            "link": "held"
+          },
+          {
+            "label": "anderer Arm",
+            "summary": "Ein Arm hängt locker an der Seite herunter, die Hand ist am Hüftbereich.",
+            "box": [
+              0.17,
+              0.45,
+              0.3,
+              0.65
+            ],
+            "attach": [
+              0.25,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rote Haarspangen",
+            "summary": "Zwei rote Haarspangen oben auf dem Kopf.",
+            "box": [
+              0.24,
+              0.03,
+              0.36,
+              0.14
+            ],
+            "attach": [],
+            "attachedTo": -1,
+            "link": "worn"
+          },
+          {
+            "label": "Beine",
+            "summary": "Zwei graue Hosenbeine mit roten Schuhen.",
+            "box": [
+              0.3,
+              0.55,
+              0.5,
+              0.94
+            ],
+            "attach": [
+              0.4,
+              0.56
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0008979,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Arm mit Gegenstand",
+            "summary": "Der Arm der Figur geht nach rechts unten und hält ein kleines Ding in der Hand.",
+            "box": [
+              0.65,
+              0.36,
+              0.82,
+              0.63
+            ],
+            "attach": [
+              0.7,
+              0.38
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Gegenstand in der Hand",
+            "summary": "Ein kleines Ding mit einem orangefarbenen Ende.",
+            "box": [
+              0.72,
+              0.48,
+              0.9,
+              0.63
+            ],
+            "attach": null,
+            "attachedTo": 0,
+            "link": "held"
+          },
+          {
+            "label": "anderer Arm",
+            "summary": "Ein Arm hängt locker an der Seite herunter, die Hand ist am Hüftbereich.",
+            "box": [
+              0.17,
+              0.45,
+              0.3,
+              0.65
+            ],
+            "attach": [
+              0.25,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rote Haarspangen",
+            "summary": "Zwei rote Haarspangen oben auf dem Kopf.",
+            "box": [
+              0.24,
+              0.03,
+              0.36,
+              0.14
+            ],
+            "attach": null,
+            "attachedTo": null,
+            "link": "worn"
+          },
+          {
+            "label": "Beine",
+            "summary": "Zwei graue Hosenbeine mit roten Schuhen.",
+            "box": [
+              0.3,
+              0.55,
+              0.5,
+              0.94
+            ],
+            "attach": [
+              0.4,
+              0.56
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

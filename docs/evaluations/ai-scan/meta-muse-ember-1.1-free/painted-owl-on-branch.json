@@ -1,0 +1,518 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "photo": "painted-owl-on-branch",
+  "latencyMs": 32264,
+  "costUsd": 0.0,
+  "answeredBy": "meta/muse-ember-1.1:free",
+  "finishReason": "stop",
+  "inputTokens": 3401,
+  "outputTokens": 7060,
+  "reasoningTokens": 5915,
+  "failure": null,
+  "error": null,
+  "provider": "Meta",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Eule mit geschlossenen Augen",
+        "box": [
+          0.018,
+          0.035,
+          0.965,
+          0.94
+        ],
+        "name": "Schlafeule",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "black",
+          "green"
+        ],
+        "summary": "Eine große braune Eule mit zwei spitzen Ohrbüscheln und runden Flügeln. Sie hat geschlossene Augen, einen kleinen grünen Schnabel und dünne schwarze Beine.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Vogel",
+            "Eule"
+          ],
+          "form": [
+            "rund",
+            "breit"
+          ],
+          "mood": [
+            "ruhig",
+            "schläfrig"
+          ],
+          "character": [
+            "ruhig",
+            "sanft",
+            "gemütlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "großes rotes Blatt",
+        "box": [
+          0.69,
+          0.005,
+          0.999,
+          0.31
+        ],
+        "name": "großes rotes Herbstblatt",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein großes rotes Blatt in Herzform oben rechts. Es ist mit roter Wasserfarbe gemalt und hat kleine dunkle Punkte.",
+        "tags": {
+          "kind": [
+            "Pflanze",
+            "Blatt"
+          ],
+          "form": [
+            "herzförmig",
+            "rund"
+          ],
+          "mood": [
+            "herbstlich",
+            "warm"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "helles Ahornblatt",
+        "box": [
+          0.625,
+          0.7,
+          0.89,
+          0.935
+        ],
+        "name": "helles Ahornblatt",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "pink",
+          "red"
+        ],
+        "summary": "Ein hellrosa Blatt mit spitzen Zacken unten rechts. Es sieht aus wie ein Ahornblatt und ist blassrosa gemalt.",
+        "tags": {
+          "kind": [
+            "Pflanze",
+            "Blatt"
+          ],
+          "form": [
+            "gezackt",
+            "sternförmig"
+          ],
+          "mood": [
+            "herbstlich",
+            "warm"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "kleines rotes Herzblatt",
+        "box": [
+          0.105,
+          0.74,
+          0.3,
+          0.885
+        ],
+        "name": "kleines rotes Herzblatt",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "pink"
+        ],
+        "summary": "Ein kleines rotes Blatt in Herzform unten links. Es liegt über dem schwarzen Ast und ist mit roter Farbe gemalt.",
+        "tags": {
+          "kind": [
+            "Pflanze",
+            "Blatt"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "herbstlich",
+            "warm"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "kleines rotes Blatt",
+        "box": [
+          0.088,
+          0.11,
+          0.305,
+          0.275
+        ],
+        "name": "kleines rotes Blatt",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleineres rotes Blatt in Herzform oben links. Es ist mit roter Wasserfarbe gemalt.",
+        "tags": {
+          "kind": [
+            "Pflanze",
+            "Blatt"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "herbstlich",
+            "warm"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "langer Ast unten",
+        "box": [
+          0.0,
+          0.845,
+          0.968,
+          0.985
+        ],
+        "name": "langer schwarzer Ast",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein langer schwarzer Ast quer unten durch das Bild. Die Eule steht mit ihren dünnen Beinen auf diesem Ast.",
+        "tags": {
+          "kind": [
+            "Pflanze",
+            "Ast"
+          ],
+          "form": [
+            "lang",
+            "dünn",
+            "gebogen"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "kleiner schwarzer Zweig",
+        "box": [
+          0.045,
+          0.0,
+          0.225,
+          0.19
+        ],
+        "name": "kleiner Zweig",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein kleiner schwarzer Zweig mit kreuzenden Linien oben links. Er ragt von oben in das Bild hinein.",
+        "tags": {
+          "kind": [
+            "Pflanze",
+            "Zweig"
+          ],
+          "form": [
+            "dünn",
+            "verzweigt"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Schlafende Eule im Herbst",
+      "summary": "Eine braune Eule schläft mit geschlossenen Augen auf einem langen Ast. Ringsum sind große rote und helle Blätter im Herbst zu sehen.",
+      "tags": {
+        "theme": [
+          "Herbst",
+          "Tiere",
+          "Schlaf"
+        ],
+        "setting": [
+          "im Freien",
+          "Ast"
+        ],
+        "style": [
+          "locker",
+          "weich"
+        ],
+        "mood": [
+          "ruhig",
+          "gemütlich"
+        ],
+        "technique": [
+          "Wasserfarbe"
+        ]
+      },
+      "stageSetTitle": "Die schlafende Eule im Herbst",
+      "setting": "Auf einem Ast zwischen roten Herbstblättern"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "meta/muse-ember-1.1:free",
+    "costUsd": 0.0,
+    "language": "de",
+    "drawing": {
+      "title": "Schlafende Eule im Herbst",
+      "summary": "Eine braune Eule schläft mit geschlossenen Augen auf einem langen Ast. Ringsum sind große rote und helle Blätter im Herbst zu sehen.",
+      "tags": [
+        "style:locker",
+        "style:weich",
+        "mood:ruhig",
+        "mood:gemütlich",
+        "theme:Herbst",
+        "theme:Tiere",
+        "theme:Schlaf",
+        "setting:im Freien",
+        "setting:Ast",
+        "technique:Wasserfarbe"
+      ],
+      "stageSetTitle": "Die schlafende Eule im Herbst",
+      "setting": "Auf einem Ast zwischen roten Herbstblättern"
+    },
+    "figures": [
+      {
+        "box": [
+          0.018,
+          0.035,
+          0.965,
+          0.94
+        ],
+        "what": "Eule mit geschlossenen Augen",
+        "name": "Schlafeule",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "black",
+          "green"
+        ],
+        "summary": "Eine große braune Eule mit zwei spitzen Ohrbüscheln und runden Flügeln. Sie hat geschlossene Augen, einen kleinen grünen Schnabel und dünne schwarze Beine.",
+        "tags": [
+          "kind:Tier",
+          "kind:Vogel",
+          "kind:Eule",
+          "form:rund",
+          "form:breit",
+          "mood:ruhig",
+          "mood:schläfrig",
+          "character:ruhig",
+          "character:sanft",
+          "character:gemütlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.69,
+          0.005,
+          0.999,
+          0.31
+        ],
+        "what": "großes rotes Blatt",
+        "name": "großes rotes Herbstblatt",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein großes rotes Blatt in Herzform oben rechts. Es ist mit roter Wasserfarbe gemalt und hat kleine dunkle Punkte.",
+        "tags": [
+          "kind:Pflanze",
+          "kind:Blatt",
+          "form:herzförmig",
+          "form:rund",
+          "mood:herbstlich",
+          "mood:warm"
+        ]
+      },
+      {
+        "box": [
+          0.625,
+          0.7,
+          0.89,
+          0.935
+        ],
+        "what": "helles Ahornblatt",
+        "name": "helles Ahornblatt",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "pink",
+          "red"
+        ],
+        "summary": "Ein hellrosa Blatt mit spitzen Zacken unten rechts. Es sieht aus wie ein Ahornblatt und ist blassrosa gemalt.",
+        "tags": [
+          "kind:Pflanze",
+          "kind:Blatt",
+          "form:gezackt",
+          "form:sternförmig",
+          "mood:herbstlich",
+          "mood:warm"
+        ]
+      },
+      {
+        "box": [
+          0.105,
+          0.74,
+          0.3,
+          0.885
+        ],
+        "what": "kleines rotes Herzblatt",
+        "name": "kleines rotes Herzblatt",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "pink"
+        ],
+        "summary": "Ein kleines rotes Blatt in Herzform unten links. Es liegt über dem schwarzen Ast und ist mit roter Farbe gemalt.",
+        "tags": [
+          "kind:Pflanze",
+          "kind:Blatt",
+          "form:herzförmig",
+          "mood:herbstlich",
+          "mood:warm"
+        ]
+      },
+      {
+        "box": [
+          0.088,
+          0.11,
+          0.305,
+          0.275
+        ],
+        "what": "kleines rotes Blatt",
+        "name": "kleines rotes Blatt",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleineres rotes Blatt in Herzform oben links. Es ist mit roter Wasserfarbe gemalt.",
+        "tags": [
+          "kind:Pflanze",
+          "kind:Blatt",
+          "form:herzförmig",
+          "mood:herbstlich",
+          "mood:warm"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.845,
+          0.968,
+          0.985
+        ],
+        "what": "langer Ast unten",
+        "name": "langer schwarzer Ast",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein langer schwarzer Ast quer unten durch das Bild. Die Eule steht mit ihren dünnen Beinen auf diesem Ast.",
+        "tags": [
+          "kind:Pflanze",
+          "kind:Ast",
+          "form:lang",
+          "form:dünn",
+          "form:gebogen",
+          "mood:ruhig"
+        ]
+      },
+      {
+        "box": [
+          0.045,
+          0.0,
+          0.225,
+          0.19
+        ],
+        "what": "kleiner schwarzer Zweig",
+        "name": "kleiner Zweig",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein kleiner schwarzer Zweig mit kreuzenden Linien oben links. Er ragt von oben in das Bild hinein.",
+        "tags": [
+          "kind:Pflanze",
+          "kind:Zweig",
+          "form:dünn",
+          "form:verzweigt"
+        ]
+      }
+    ]
+  }
+}

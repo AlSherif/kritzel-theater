@@ -1,0 +1,925 @@
+{
+  "model": "qwen/qwen3.8-flash",
+  "photo": "family-on-meadow-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 68880,
+      "costUsd": 0.00327104,
+      "answeredBy": "qwen/qwen3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 1011,
+      "outputTokens": 6637,
+      "reasoningTokens": 6051,
+      "failure": null,
+      "error": null,
+      "provider": "Alibaba",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Gesicht und dunklem Haar oben rechts.",
+            "box": [
+              0.08,
+              0.02,
+              0.65,
+              0.28
+            ],
+            "attach": [
+              0.33,
+              0.27
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Arm",
+            "summary": "Dicker, gebogener Arm über dem Körper.",
+            "box": [
+              0.06,
+              0.32,
+              0.54,
+              0.62
+            ],
+            "attach": [
+              0.18,
+              0.34
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Langes, eckiges Bein rechts unten.",
+            "box": [
+              0.64,
+              0.55,
+              0.89,
+              0.79
+            ],
+            "attach": [
+              0.75,
+              0.55
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Schuh",
+            "summary": "Spitzer Schuh mit Schleife unten rechts.",
+            "box": [
+              0.67,
+              0.74,
+              0.93,
+              0.96
+            ],
+            "attach": [
+              0.79,
+              0.76
+            ],
+            "attachedTo": 2,
+            "link": "worn"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Langes, eckiges Bein links unten.",
+            "box": [
+              0.34,
+              0.62,
+              0.56,
+              0.85
+            ],
+            "attach": [
+              0.45,
+              0.62
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Schuh",
+            "summary": "Spitzer Schuh mit Schleife unten links.",
+            "box": [
+              0.33,
+              0.81,
+              0.59,
+              0.99
+            ],
+            "attach": [
+              0.45,
+              0.82
+            ],
+            "attachedTo": 4,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3.8-flash",
+        "costUsd": 0.00327104,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Gesicht und dunklem Haar oben rechts.",
+            "box": [
+              0.08,
+              0.02,
+              0.65,
+              0.28
+            ],
+            "attach": [
+              0.33,
+              0.27
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Arm",
+            "summary": "Dicker, gebogener Arm über dem Körper.",
+            "box": [
+              0.06,
+              0.32,
+              0.54,
+              0.62
+            ],
+            "attach": [
+              0.18,
+              0.34
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Langes, eckiges Bein rechts unten.",
+            "box": [
+              0.64,
+              0.55,
+              0.89,
+              0.79
+            ],
+            "attach": [
+              0.75,
+              0.55
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Schuh",
+            "summary": "Spitzer Schuh mit Schleife unten rechts.",
+            "box": [
+              0.67,
+              0.74,
+              0.93,
+              0.96
+            ],
+            "attach": [
+              0.79,
+              0.76
+            ],
+            "attachedTo": 2,
+            "link": "worn"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Langes, eckiges Bein links unten.",
+            "box": [
+              0.34,
+              0.62,
+              0.56,
+              0.85
+            ],
+            "attach": [
+              0.45,
+              0.62
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Schuh",
+            "summary": "Spitzer Schuh mit Schleife unten links.",
+            "box": [
+              0.33,
+              0.81,
+              0.59,
+              0.99
+            ],
+            "attach": [
+              0.45,
+              0.82
+            ],
+            "attachedTo": 4,
+            "link": "worn"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 76564,
+      "costUsd": 0.003416148,
+      "answeredBy": "qwen/qwen3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 985,
+      "outputTokens": 7173,
+      "reasoningTokens": 6485,
+      "failure": null,
+      "error": null,
+      "provider": "Alibaba",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "rechtes Bein",
+            "summary": "Bein nach unten rechts mit einfachem Fuß.",
+            "box": [
+              0.53,
+              0.57,
+              0.85,
+              0.91
+            ],
+            "attach": [
+              0.62,
+              0.58
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm nach rechts mit runder Hand.",
+            "box": [
+              0.61,
+              0.28,
+              0.96,
+              0.58
+            ],
+            "attach": [
+              0.66,
+              0.31
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Bein nach unten links mit einfachem Fuß.",
+            "box": [
+              0.24,
+              0.57,
+              0.46,
+              0.98
+            ],
+            "attach": [
+              0.34,
+              0.58
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Haarknoten.",
+            "box": [
+              0.16,
+              0.0,
+              0.44,
+              0.23
+            ],
+            "attach": [
+              0.29,
+              0.22
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm nach links mit runder Hand.",
+            "box": [
+              0.05,
+              0.34,
+              0.21,
+              0.72
+            ],
+            "attach": [
+              0.13,
+              0.37
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "gehaltener Gegenstand",
+            "summary": "Kleines blaues Rechteck in der Hand.",
+            "box": [
+              0.08,
+              0.61,
+              0.19,
+              0.72
+            ],
+            "attach": [
+              0.13,
+              0.67
+            ],
+            "attachedTo": 4,
+            "link": "held"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3.8-flash",
+        "costUsd": 0.003416148,
+        "language": "de",
+        "parts": [
+          {
+            "label": "rechtes Bein",
+            "summary": "Bein nach unten rechts mit einfachem Fuß.",
+            "box": [
+              0.53,
+              0.57,
+              0.85,
+              0.91
+            ],
+            "attach": [
+              0.62,
+              0.58
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm nach rechts mit runder Hand.",
+            "box": [
+              0.61,
+              0.28,
+              0.96,
+              0.58
+            ],
+            "attach": [
+              0.66,
+              0.31
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Bein nach unten links mit einfachem Fuß.",
+            "box": [
+              0.24,
+              0.57,
+              0.46,
+              0.98
+            ],
+            "attach": [
+              0.34,
+              0.58
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Haarknoten.",
+            "box": [
+              0.16,
+              0.0,
+              0.44,
+              0.23
+            ],
+            "attach": [
+              0.29,
+              0.22
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm nach links mit runder Hand.",
+            "box": [
+              0.05,
+              0.34,
+              0.21,
+              0.72
+            ],
+            "attach": [
+              0.13,
+              0.37
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "gehaltener Gegenstand",
+            "summary": "Kleines blaues Rechteck in der Hand.",
+            "box": [
+              0.08,
+              0.61,
+              0.19,
+              0.72
+            ],
+            "attach": [
+              0.13,
+              0.67
+            ],
+            "attachedTo": 4,
+            "link": "held"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 94974,
+      "costUsd": 0.004039678,
+      "answeredBy": "qwen/qwen3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 962,
+      "outputTokens": 8507,
+      "reasoningTokens": 7828,
+      "failure": null,
+      "error": null,
+      "provider": "Alibaba",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "runder Kopf mit einfachen Linien",
+            "box": [
+              0.28,
+              0.13,
+              0.71,
+              0.34
+            ],
+            "attach": [
+              0.5,
+              0.33
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Zopf",
+            "summary": "lange, nach rechts gebogene Form am Kopf",
+            "box": [
+              0.6,
+              0.02,
+              0.95,
+              0.36
+            ],
+            "attach": [
+              0.65,
+              0.15
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "linker Zopf",
+            "summary": "lange, nach links gebogene Form am Kopf",
+            "box": [
+              0.2,
+              0.12,
+              0.36,
+              0.34
+            ],
+            "attach": [
+              0.32,
+              0.18
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "längliches Bein mit spitzem Fuß unten",
+            "box": [
+              0.54,
+              0.56,
+              0.88,
+              0.98
+            ],
+            "attach": [
+              0.64,
+              0.57
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "längliches Bein mit spitzem Fuß unten",
+            "box": [
+              0.25,
+              0.56,
+              0.5,
+              0.98
+            ],
+            "attach": [
+              0.42,
+              0.57
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "schmaler Arm an der rechten Seite",
+            "box": [
+              0.66,
+              0.35,
+              0.86,
+              0.6
+            ],
+            "attach": [
+              0.68,
+              0.37
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "schmaler Arm an der linken Seite",
+            "box": [
+              0.2,
+              0.35,
+              0.36,
+              0.6
+            ],
+            "attach": [
+              0.33,
+              0.37
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3.8-flash",
+        "costUsd": 0.004039678,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "runder Kopf mit einfachen Linien",
+            "box": [
+              0.28,
+              0.13,
+              0.71,
+              0.34
+            ],
+            "attach": [
+              0.5,
+              0.33
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Zopf",
+            "summary": "lange, nach rechts gebogene Form am Kopf",
+            "box": [
+              0.6,
+              0.02,
+              0.95,
+              0.36
+            ],
+            "attach": [
+              0.65,
+              0.15
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "linker Zopf",
+            "summary": "lange, nach links gebogene Form am Kopf",
+            "box": [
+              0.2,
+              0.12,
+              0.36,
+              0.34
+            ],
+            "attach": [
+              0.32,
+              0.18
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "längliches Bein mit spitzem Fuß unten",
+            "box": [
+              0.54,
+              0.56,
+              0.88,
+              0.98
+            ],
+            "attach": [
+              0.64,
+              0.57
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "längliches Bein mit spitzem Fuß unten",
+            "box": [
+              0.25,
+              0.56,
+              0.5,
+              0.98
+            ],
+            "attach": [
+              0.42,
+              0.57
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "schmaler Arm an der rechten Seite",
+            "box": [
+              0.66,
+              0.35,
+              0.86,
+              0.6
+            ],
+            "attach": [
+              0.68,
+              0.37
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "schmaler Arm an der linken Seite",
+            "box": [
+              0.2,
+              0.35,
+              0.36,
+              0.6
+            ],
+            "attach": [
+              0.33,
+              0.37
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 120005,
+      "costUsd": 0.0,
+      "answeredBy": null,
+      "finishReason": null,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": null,
+      "failure": "AiProviderUnavailable",
+      "error": null,
+      "provider": null,
+      "providerError": null,
+      "raw": null
+    },
+    {
+      "actor": 4,
+      "latencyMs": 47446,
+      "costUsd": 0.002035608,
+      "answeredBy": "qwen/qwen3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 937,
+      "outputTokens": 4251,
+      "reasoningTokens": 3861,
+      "failure": null,
+      "error": null,
+      "provider": "Alibaba",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "runder Kopf mit Kritzel im Gesicht und einem Strich oben",
+            "box": [
+              0.24,
+              0.04,
+              0.63,
+              0.28
+            ],
+            "attach": [
+              0.43,
+              0.28
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "langer, leicht geknickter Beinstrich mit Fuß nach rechts",
+            "box": [
+              0.43,
+              0.48,
+              0.7,
+              0.93
+            ],
+            "attach": [
+              0.47,
+              0.49
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "langer Beinstrich mit Fuß nach links unten",
+            "box": [
+              0.12,
+              0.48,
+              0.33,
+              0.93
+            ],
+            "attach": [
+              0.3,
+              0.49
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Pferdeschwanz",
+            "summary": "dicker, nach unten gebogener Haarstrich rechts am Kopf",
+            "box": [
+              0.58,
+              0.07,
+              0.86,
+              0.29
+            ],
+            "attach": [
+              0.6,
+              0.13
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "kurzer, schräger Strich an der linken Schulter",
+            "box": [
+              0.18,
+              0.3,
+              0.35,
+              0.48
+            ],
+            "attach": [
+              0.32,
+              0.31
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "kurzer, schräger Strich an der rechten Schulter",
+            "box": [
+              0.4,
+              0.3,
+              0.58,
+              0.48
+            ],
+            "attach": [
+              0.42,
+              0.31
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3.8-flash",
+        "costUsd": 0.002035608,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "runder Kopf mit Kritzel im Gesicht und einem Strich oben",
+            "box": [
+              0.24,
+              0.04,
+              0.63,
+              0.28
+            ],
+            "attach": [
+              0.43,
+              0.28
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "langer, leicht geknickter Beinstrich mit Fuß nach rechts",
+            "box": [
+              0.43,
+              0.48,
+              0.7,
+              0.93
+            ],
+            "attach": [
+              0.47,
+              0.49
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "langer Beinstrich mit Fuß nach links unten",
+            "box": [
+              0.12,
+              0.48,
+              0.33,
+              0.93
+            ],
+            "attach": [
+              0.3,
+              0.49
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Pferdeschwanz",
+            "summary": "dicker, nach unten gebogener Haarstrich rechts am Kopf",
+            "box": [
+              0.58,
+              0.07,
+              0.86,
+              0.29
+            ],
+            "attach": [
+              0.6,
+              0.13
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "kurzer, schräger Strich an der linken Schulter",
+            "box": [
+              0.18,
+              0.3,
+              0.35,
+              0.48
+            ],
+            "attach": [
+              0.32,
+              0.31
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "kurzer, schräger Strich an der rechten Schulter",
+            "box": [
+              0.4,
+              0.3,
+              0.58,
+              0.48
+            ],
+            "attach": [
+              0.42,
+              0.31
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,738 @@
+{
+  "model": "google/gemini-3.8-flash",
+  "photo": "animals-in-enclosures",
+  "latencyMs": 17633,
+  "costUsd": 0.01566225,
+  "answeredBy": "google/gemini-3.8-flash",
+  "finishReason": "stop",
+  "inputTokens": 3313,
+  "outputTokens": 3514,
+  "reasoningTokens": 1348,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Häschen",
+        "box": [
+          0.201,
+          0.243,
+          0.289,
+          0.354
+        ],
+        "name": "Häschen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "Ein weißes Häschen mit freundlichen Kulleraugen und weichen Ohren.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Hase"
+          ],
+          "form": [
+            "rundlich"
+          ],
+          "mood": [
+            "fröhlich",
+            "friedlich"
+          ],
+          "character": [
+            "lieb",
+            "neugierig"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "Frosch",
+        "box": [
+          0.339,
+          0.254,
+          0.443,
+          0.441
+        ],
+        "name": "Frosch",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "green",
+          "black"
+        ],
+        "summary": "Ein hellgrüner Frosch mit großen runden Augen, der ganz gemütlich dasitzt.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Frosch"
+          ],
+          "form": [
+            "rundlich"
+          ],
+          "mood": [
+            "friedlich",
+            "ruhig"
+          ],
+          "character": [
+            "geduldig"
+          ],
+          "pose": [
+            "hockend",
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "Eule im Kapuzenmantel",
+        "box": [
+          0.498,
+          0.228,
+          0.63,
+          0.45
+        ],
+        "name": "Eulchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Ein kleines Wesen mit braunem Kapuzenumhang und großen wachen Augen.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Eule"
+          ],
+          "form": [
+            "rundlich"
+          ],
+          "mood": [
+            "aufmerksam",
+            "freundlich"
+          ],
+          "character": [
+            "klug",
+            "neugierig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "roter Vogel",
+        "box": [
+          0.751,
+          0.461,
+          0.811,
+          0.585
+        ],
+        "name": "Pieps",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein kleiner roter Vogel mit großen Kulleraugen und winzigen Füßchen.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Vogel"
+          ],
+          "form": [
+            "oval",
+            "rundlich"
+          ],
+          "mood": [
+            "munter",
+            "fröhlich"
+          ],
+          "character": [
+            "fröhlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "roter Vogel",
+        "box": [
+          0.87,
+          0.465,
+          0.922,
+          0.597
+        ],
+        "name": "Zwitscher",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Noch ein kleiner roter Vogel, der neben dem Häuschen steht.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Vogel"
+          ],
+          "form": [
+            "oval",
+            "rundlich"
+          ],
+          "mood": [
+            "munter",
+            "neugierig"
+          ],
+          "character": [
+            "fröhlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleines Häuschen",
+        "box": [
+          0.814,
+          0.435,
+          0.874,
+          0.585
+        ],
+        "name": "Vogelhaus",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "white"
+        ],
+        "summary": "Ein schmales Häuschen mit spitzem Dach für die Vögel.",
+        "tags": {
+          "kind": [
+            "Gebäude",
+            "Haus"
+          ],
+          "form": [
+            "eckig",
+            "spitz"
+          ],
+          "mood": [
+            "gemütlich"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "karierte Kiste",
+        "box": [
+          0.2,
+          0.342,
+          0.301,
+          0.432
+        ],
+        "name": "Kiste",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "red"
+        ],
+        "summary": "Eine kleine Kiste mit feinen roten Karomustern.",
+        "tags": {
+          "kind": [
+            "Kiste",
+            "Möbel"
+          ],
+          "form": [
+            "eckig",
+            "viereckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "großer Zaun",
+        "box": [
+          0.158,
+          0.354,
+          0.686,
+          0.528
+        ],
+        "name": "Tierzaun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "summary": "Ein runder Zaun, der ein Gehege für die Tierfreunde bildet.",
+        "tags": {
+          "kind": [
+            "Zaun"
+          ],
+          "form": [
+            "oval",
+            "rund"
+          ],
+          "mood": [
+            "sicher",
+            "beschützend"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "kleiner Zaun",
+        "box": [
+          0.724,
+          0.536,
+          0.957,
+          0.638
+        ],
+        "name": "Vogelzaun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "summary": "Ein kleiner Zaun, der das Vogelhäuschen umgibt.",
+        "tags": {
+          "kind": [
+            "Zaun"
+          ],
+          "form": [
+            "oval",
+            "rund"
+          ],
+          "mood": [
+            "sicher"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Sonne",
+        "box": [
+          0.026,
+          0.0,
+          0.1,
+          0.093
+        ],
+        "name": "Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine runde, helle Sonne ganz oben am Himmel.",
+        "tags": {
+          "kind": [
+            "Sonne",
+            "Himmel"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "warm",
+            "sanft"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Die kleinen Tierfreunde im Gehege",
+      "summary": "Ein Häschen, ein Frosch und eine Eule stehen zusammen in einem runden Gehege auf einer Wiese. Daneben haben zwei rote Vögelchen ihr eigenes kleines Häuschen mit Zaun, während oben sanft die Sonne scheint.",
+      "tags": {
+        "theme": [
+          "Tiere",
+          "Freundschaft",
+          "Natur"
+        ],
+        "setting": [
+          "Wiese",
+          "Garten",
+          "Bauernhof"
+        ],
+        "style": [
+          "liebevoll",
+          "zart"
+        ],
+        "mood": [
+          "friedlich",
+          "ruhig",
+          "fröhlich"
+        ],
+        "technique": [
+          "Buntstift",
+          "Bleistift"
+        ]
+      },
+      "stageSetTitle": "Auf der Tierwiese",
+      "setting": "eine weite Wiese mit Zäunen und einem kleinen Vogelhaus"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "google/gemini-3.8-flash",
+    "costUsd": 0.01566225,
+    "language": "de",
+    "drawing": {
+      "title": "Die kleinen Tierfreunde im Gehege",
+      "summary": "Ein Häschen, ein Frosch und eine Eule stehen zusammen in einem runden Gehege auf einer Wiese. Daneben haben zwei rote Vögelchen ihr eigenes kleines Häuschen mit Zaun, während oben sanft die Sonne scheint.",
+      "tags": [
+        "style:liebevoll",
+        "style:zart",
+        "mood:friedlich",
+        "mood:ruhig",
+        "mood:fröhlich",
+        "theme:Tiere",
+        "theme:Freundschaft",
+        "theme:Natur",
+        "setting:Wiese",
+        "setting:Garten",
+        "setting:Bauernhof",
+        "technique:Buntstift",
+        "technique:Bleistift"
+      ],
+      "stageSetTitle": "Auf der Tierwiese",
+      "setting": "eine weite Wiese mit Zäunen und einem kleinen Vogelhaus"
+    },
+    "figures": [
+      {
+        "box": [
+          0.201,
+          0.243,
+          0.289,
+          0.354
+        ],
+        "what": "Häschen",
+        "name": "Häschen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "Ein weißes Häschen mit freundlichen Kulleraugen und weichen Ohren.",
+        "tags": [
+          "kind:Tier",
+          "kind:Hase",
+          "form:rundlich",
+          "mood:fröhlich",
+          "mood:friedlich",
+          "character:lieb",
+          "character:neugierig",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.339,
+          0.254,
+          0.443,
+          0.441
+        ],
+        "what": "Frosch",
+        "name": "Frosch",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "green",
+          "black"
+        ],
+        "summary": "Ein hellgrüner Frosch mit großen runden Augen, der ganz gemütlich dasitzt.",
+        "tags": [
+          "kind:Tier",
+          "kind:Frosch",
+          "form:rundlich",
+          "mood:friedlich",
+          "mood:ruhig",
+          "character:geduldig",
+          "pose:hockend",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.498,
+          0.228,
+          0.63,
+          0.45
+        ],
+        "what": "Eule im Kapuzenmantel",
+        "name": "Eulchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Ein kleines Wesen mit braunem Kapuzenumhang und großen wachen Augen.",
+        "tags": [
+          "kind:Tier",
+          "kind:Eule",
+          "form:rundlich",
+          "mood:aufmerksam",
+          "mood:freundlich",
+          "character:klug",
+          "character:neugierig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.751,
+          0.461,
+          0.811,
+          0.585
+        ],
+        "what": "roter Vogel",
+        "name": "Pieps",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein kleiner roter Vogel mit großen Kulleraugen und winzigen Füßchen.",
+        "tags": [
+          "kind:Tier",
+          "kind:Vogel",
+          "form:oval",
+          "form:rundlich",
+          "mood:munter",
+          "mood:fröhlich",
+          "character:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.87,
+          0.465,
+          0.922,
+          0.597
+        ],
+        "what": "roter Vogel",
+        "name": "Zwitscher",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Noch ein kleiner roter Vogel, der neben dem Häuschen steht.",
+        "tags": [
+          "kind:Tier",
+          "kind:Vogel",
+          "form:oval",
+          "form:rundlich",
+          "mood:munter",
+          "mood:neugierig",
+          "character:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.814,
+          0.435,
+          0.874,
+          0.585
+        ],
+        "what": "kleines Häuschen",
+        "name": "Vogelhaus",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "white"
+        ],
+        "summary": "Ein schmales Häuschen mit spitzem Dach für die Vögel.",
+        "tags": [
+          "kind:Gebäude",
+          "kind:Haus",
+          "form:eckig",
+          "form:spitz",
+          "mood:gemütlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.2,
+          0.342,
+          0.301,
+          0.432
+        ],
+        "what": "karierte Kiste",
+        "name": "Kiste",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "red"
+        ],
+        "summary": "Eine kleine Kiste mit feinen roten Karomustern.",
+        "tags": [
+          "kind:Kiste",
+          "kind:Möbel",
+          "form:eckig",
+          "form:viereckig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.158,
+          0.354,
+          0.686,
+          0.528
+        ],
+        "what": "großer Zaun",
+        "name": "Tierzaun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "summary": "Ein runder Zaun, der ein Gehege für die Tierfreunde bildet.",
+        "tags": [
+          "kind:Zaun",
+          "form:oval",
+          "form:rund",
+          "mood:sicher",
+          "mood:beschützend"
+        ]
+      },
+      {
+        "box": [
+          0.724,
+          0.536,
+          0.957,
+          0.638
+        ],
+        "what": "kleiner Zaun",
+        "name": "Vogelzaun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "summary": "Ein kleiner Zaun, der das Vogelhäuschen umgibt.",
+        "tags": [
+          "kind:Zaun",
+          "form:oval",
+          "form:rund",
+          "mood:sicher"
+        ]
+      },
+      {
+        "box": [
+          0.026,
+          0.0,
+          0.1,
+          0.093
+        ],
+        "what": "Sonne",
+        "name": "Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine runde, helle Sonne ganz oben am Himmel.",
+        "tags": [
+          "kind:Sonne",
+          "kind:Himmel",
+          "form:rund",
+          "mood:warm",
+          "mood:sanft"
+        ]
+      }
+    ]
+  }
+}

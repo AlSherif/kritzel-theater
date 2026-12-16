@@ -1,0 +1,957 @@
+{
+  "model": "qwen/qwen3.8-flash",
+  "photo": "pencil-princesses-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 93077,
+      "costUsd": 0.004356558,
+      "answeredBy": "qwen/qwen3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 994,
+      "outputTokens": 9171,
+      "reasoningTokens": 8470,
+      "failure": null,
+      "error": null,
+      "provider": "Alibaba",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit einfachem Gesicht, kurzem Hals und Haaransatz.",
+            "box": [
+              0.1,
+              0.12,
+              0.55,
+              0.45
+            ],
+            "attach": [
+              0.35,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Langes, spitz gezeichnetes Bein unter dem Kleid.",
+            "box": [
+              0.18,
+              0.71,
+              0.4,
+              0.98
+            ],
+            "attach": [
+              0.3,
+              0.72
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Langes, spitz gezeichnetes Bein unter dem Kleid.",
+            "box": [
+              0.42,
+              0.71,
+              0.58,
+              0.95
+            ],
+            "attach": [
+              0.48,
+              0.72
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Dreizackige Krone oben auf dem Kopf.",
+            "box": [
+              0.08,
+              0.06,
+              0.33,
+              0.2
+            ],
+            "attach": [
+              0.2,
+              0.18
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Kurz gezeichneter Arm an der linken Seite.",
+            "box": [
+              0.14,
+              0.45,
+              0.28,
+              0.65
+            ],
+            "attach": [
+              0.22,
+              0.46
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Kurz gezeichneter Arm an der rechten Seite.",
+            "box": [
+              0.48,
+              0.45,
+              0.62,
+              0.64
+            ],
+            "attach": [
+              0.52,
+              0.46
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3.8-flash",
+        "costUsd": 0.004356558,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit einfachem Gesicht, kurzem Hals und Haaransatz.",
+            "box": [
+              0.1,
+              0.12,
+              0.55,
+              0.45
+            ],
+            "attach": [
+              0.35,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Langes, spitz gezeichnetes Bein unter dem Kleid.",
+            "box": [
+              0.18,
+              0.71,
+              0.4,
+              0.98
+            ],
+            "attach": [
+              0.3,
+              0.72
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Langes, spitz gezeichnetes Bein unter dem Kleid.",
+            "box": [
+              0.42,
+              0.71,
+              0.58,
+              0.95
+            ],
+            "attach": [
+              0.48,
+              0.72
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Dreizackige Krone oben auf dem Kopf.",
+            "box": [
+              0.08,
+              0.06,
+              0.33,
+              0.2
+            ],
+            "attach": [
+              0.2,
+              0.18
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Kurz gezeichneter Arm an der linken Seite.",
+            "box": [
+              0.14,
+              0.45,
+              0.28,
+              0.65
+            ],
+            "attach": [
+              0.22,
+              0.46
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Kurz gezeichneter Arm an der rechten Seite.",
+            "box": [
+              0.48,
+              0.45,
+              0.62,
+              0.64
+            ],
+            "attach": [
+              0.52,
+              0.46
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 120003,
+      "costUsd": 0.0,
+      "answeredBy": null,
+      "finishReason": null,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": null,
+      "failure": "AiProviderUnavailable",
+      "error": null,
+      "provider": null,
+      "providerError": null,
+      "raw": null
+    },
+    {
+      "actor": 2,
+      "latencyMs": 49376,
+      "costUsd": 0.001412088,
+      "answeredBy": "qwen/qwen3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 935,
+      "outputTokens": 2925,
+      "reasoningTokens": 2374,
+      "failure": null,
+      "error": null,
+      "provider": "Alibaba",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "ovaler Kopf mit lockigem Haar",
+            "box": [
+              0.2,
+              0.14,
+              0.76,
+              0.44
+            ],
+            "attach": [
+              0.47,
+              0.43
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "drei spitze Bögen oben auf dem Kopf",
+            "box": [
+              0.26,
+              0.02,
+              0.73,
+              0.18
+            ],
+            "attach": [
+              0.5,
+              0.17
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "schleifenförmiger Arm an der linken Seite",
+            "box": [
+              0.18,
+              0.56,
+              0.38,
+              0.76
+            ],
+            "attach": [
+              0.34,
+              0.57
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "schleifenförmiger Arm an der rechten Seite",
+            "box": [
+              0.58,
+              0.56,
+              0.78,
+              0.76
+            ],
+            "attach": [
+              0.62,
+              0.57
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "rechteckiges Bein unten links",
+            "box": [
+              0.3,
+              0.78,
+              0.48,
+              0.99
+            ],
+            "attach": [
+              0.39,
+              0.78
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "rechteckiges Bein unten rechts",
+            "box": [
+              0.52,
+              0.78,
+              0.7,
+              0.99
+            ],
+            "attach": [
+              0.6,
+              0.78
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3.8-flash",
+        "costUsd": 0.001412088,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "ovaler Kopf mit lockigem Haar",
+            "box": [
+              0.2,
+              0.14,
+              0.76,
+              0.44
+            ],
+            "attach": [
+              0.47,
+              0.43
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "drei spitze Bögen oben auf dem Kopf",
+            "box": [
+              0.26,
+              0.02,
+              0.73,
+              0.18
+            ],
+            "attach": [
+              0.5,
+              0.17
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "schleifenförmiger Arm an der linken Seite",
+            "box": [
+              0.18,
+              0.56,
+              0.38,
+              0.76
+            ],
+            "attach": [
+              0.34,
+              0.57
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "schleifenförmiger Arm an der rechten Seite",
+            "box": [
+              0.58,
+              0.56,
+              0.78,
+              0.76
+            ],
+            "attach": [
+              0.62,
+              0.57
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "rechteckiges Bein unten links",
+            "box": [
+              0.3,
+              0.78,
+              0.48,
+              0.99
+            ],
+            "attach": [
+              0.39,
+              0.78
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "rechteckiges Bein unten rechts",
+            "box": [
+              0.52,
+              0.78,
+              0.7,
+              0.99
+            ],
+            "attach": [
+              0.6,
+              0.78
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 112931,
+      "costUsd": 0.004911088,
+      "answeredBy": "qwen/qwen3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 1122,
+      "outputTokens": 10310,
+      "reasoningTokens": 9716,
+      "failure": null,
+      "error": null,
+      "provider": "Alibaba",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit langem Haar und kleinem Gesicht.",
+            "box": [
+              0.045,
+              0.066,
+              0.946,
+              0.362
+            ],
+            "attach": [
+              0.43,
+              0.31
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Bein rechts",
+            "summary": "Bein mit langem, spitzem Fuß.",
+            "box": [
+              0.47,
+              0.76,
+              0.86,
+              1.0
+            ],
+            "attach": [
+              0.58,
+              0.77
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Bein links",
+            "summary": "Bein mit langem, spitzem Fuß.",
+            "box": [
+              0.12,
+              0.76,
+              0.36,
+              1.0
+            ],
+            "attach": [
+              0.23,
+              0.77
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Arm links",
+            "summary": "Dünner Arm mit runder Hand an der linken Seite.",
+            "box": [
+              0.04,
+              0.33,
+              0.24,
+              0.57
+            ],
+            "attach": [
+              0.19,
+              0.34
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Arm rechts",
+            "summary": "Dünner Arm mit runder Hand an der rechten Seite.",
+            "box": [
+              0.52,
+              0.33,
+              0.73,
+              0.57
+            ],
+            "attach": [
+              0.55,
+              0.34
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Kleine Krone mit spitzen Zacken.",
+            "box": [
+              0.28,
+              0.02,
+              0.66,
+              0.1
+            ],
+            "attach": [
+              0.47,
+              0.09
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3.8-flash",
+        "costUsd": 0.004911088,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit langem Haar und kleinem Gesicht.",
+            "box": [
+              0.045,
+              0.066,
+              0.946,
+              0.362
+            ],
+            "attach": [
+              0.43,
+              0.31
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Bein rechts",
+            "summary": "Bein mit langem, spitzem Fuß.",
+            "box": [
+              0.47,
+              0.76,
+              0.86,
+              1.0
+            ],
+            "attach": [
+              0.58,
+              0.77
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Bein links",
+            "summary": "Bein mit langem, spitzem Fuß.",
+            "box": [
+              0.12,
+              0.76,
+              0.36,
+              1.0
+            ],
+            "attach": [
+              0.23,
+              0.77
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Arm links",
+            "summary": "Dünner Arm mit runder Hand an der linken Seite.",
+            "box": [
+              0.04,
+              0.33,
+              0.24,
+              0.57
+            ],
+            "attach": [
+              0.19,
+              0.34
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Arm rechts",
+            "summary": "Dünner Arm mit runder Hand an der rechten Seite.",
+            "box": [
+              0.52,
+              0.33,
+              0.73,
+              0.57
+            ],
+            "attach": [
+              0.55,
+              0.34
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Kleine Krone mit spitzen Zacken.",
+            "box": [
+              0.28,
+              0.02,
+              0.66,
+              0.1
+            ],
+            "attach": [
+              0.47,
+              0.09
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 73695,
+      "costUsd": 0.003143728,
+      "answeredBy": "qwen/qwen3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 1099,
+      "outputTokens": 6557,
+      "reasoningTokens": 5767,
+      "failure": null,
+      "error": null,
+      "provider": "Alibaba",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "rechtes Bein",
+            "summary": "Langes Bein auf der rechten Bildseite mit einfachem Fuß.",
+            "box": [
+              0.5,
+              0.5,
+              0.95,
+              0.97
+            ],
+            "attach": [
+              0.6,
+              0.5
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Langes Bein auf der linken Bildseite mit einfachem Fuß.",
+            "box": [
+              0.18,
+              0.5,
+              0.62,
+              0.98
+            ],
+            "attach": [
+              0.32,
+              0.5
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Locken und Gesicht.",
+            "box": [
+              0.19,
+              0.12,
+              0.57,
+              0.31
+            ],
+            "attach": [
+              0.38,
+              0.31
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Herzförmige Krone mit Zacken über dem Kopf.",
+            "box": [
+              0.28,
+              0.02,
+              0.66,
+              0.15
+            ],
+            "attach": [
+              0.42,
+              0.14
+            ],
+            "attachedTo": 2,
+            "link": "worn"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm auf der rechten Bildseite als Rechteck.",
+            "box": [
+              0.61,
+              0.31,
+              0.82,
+              0.5
+            ],
+            "attach": [
+              0.64,
+              0.32
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm auf der linken Bildseite als Rechteck.",
+            "box": [
+              0.08,
+              0.31,
+              0.22,
+              0.52
+            ],
+            "attach": [
+              0.2,
+              0.32
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Brille",
+            "summary": "Runde Brille mit zwei Gläsern auf dem Gesicht.",
+            "box": [
+              0.28,
+              0.19,
+              0.52,
+              0.24
+            ],
+            "attach": [
+              0.4,
+              0.21
+            ],
+            "attachedTo": 2,
+            "link": "worn"
+          },
+          {
+            "label": "gehaltener Gegenstand",
+            "summary": "Kleiner dunkler Kritzel in der linken Hand.",
+            "box": [
+              0.09,
+              0.48,
+              0.19,
+              0.55
+            ],
+            "attach": [
+              0.14,
+              0.5
+            ],
+            "attachedTo": 5,
+            "link": "held"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3.8-flash",
+        "costUsd": 0.003143728,
+        "language": "de",
+        "parts": [
+          {
+            "label": "rechtes Bein",
+            "summary": "Langes Bein auf der rechten Bildseite mit einfachem Fuß.",
+            "box": [
+              0.5,
+              0.5,
+              0.95,
+              0.97
+            ],
+            "attach": [
+              0.6,
+              0.5
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Langes Bein auf der linken Bildseite mit einfachem Fuß.",
+            "box": [
+              0.18,
+              0.5,
+              0.62,
+              0.98
+            ],
+            "attach": [
+              0.32,
+              0.5
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Locken und Gesicht.",
+            "box": [
+              0.19,
+              0.12,
+              0.57,
+              0.31
+            ],
+            "attach": [
+              0.38,
+              0.31
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Herzförmige Krone mit Zacken über dem Kopf.",
+            "box": [
+              0.28,
+              0.02,
+              0.66,
+              0.15
+            ],
+            "attach": [
+              0.42,
+              0.14
+            ],
+            "attachedTo": 2,
+            "link": "worn"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm auf der rechten Bildseite als Rechteck.",
+            "box": [
+              0.61,
+              0.31,
+              0.82,
+              0.5
+            ],
+            "attach": [
+              0.64,
+              0.32
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm auf der linken Bildseite als Rechteck.",
+            "box": [
+              0.08,
+              0.31,
+              0.22,
+              0.52
+            ],
+            "attach": [
+              0.2,
+              0.32
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Brille",
+            "summary": "Runde Brille mit zwei Gläsern auf dem Gesicht.",
+            "box": [
+              0.28,
+              0.19,
+              0.52,
+              0.24
+            ],
+            "attach": [
+              0.4,
+              0.21
+            ],
+            "attachedTo": 2,
+            "link": "worn"
+          },
+          {
+            "label": "gehaltener Gegenstand",
+            "summary": "Kleiner dunkler Kritzel in der linken Hand.",
+            "box": [
+              0.09,
+              0.48,
+              0.19,
+              0.55
+            ],
+            "attach": [
+              0.14,
+              0.5
+            ],
+            "attachedTo": 5,
+            "link": "held"
+          }
+        ]
+      }
+    }
+  ]
+}

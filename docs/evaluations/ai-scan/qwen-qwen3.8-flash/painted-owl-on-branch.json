@@ -1,0 +1,397 @@
+{
+  "model": "qwen/qwen3.8-flash",
+  "photo": "painted-owl-on-branch",
+  "latencyMs": 88249,
+  "costUsd": 0.004018992,
+  "answeredBy": "qwen/qwen3.8-flash",
+  "finishReason": "stop",
+  "inputTokens": 3293,
+  "outputTokens": 8011,
+  "reasoningTokens": 6602,
+  "failure": null,
+  "error": null,
+  "provider": "Alibaba",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Eule mit zwei Flügeln",
+        "box": [
+          0.02,
+          0.03,
+          0.97,
+          0.92
+        ],
+        "name": "Eule",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "black",
+          "green"
+        ],
+        "summary": "Ein braunes Tier mit spitzen Ohren, geschlossenen Augen und zwei runden Flügeln.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Vogel",
+            "Eule"
+          ],
+          "form": [
+            "rund",
+            "spitz"
+          ],
+          "mood": [
+            "ruhig",
+            "freundlich"
+          ],
+          "character": [
+            "sanft",
+            "schüchtern"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "großes rotes Herz",
+        "box": [
+          0.69,
+          0.0,
+          1.0,
+          0.31
+        ],
+        "name": "Großes Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein großes rotes Herz oben rechts.",
+        "tags": {
+          "kind": [
+            "Herz"
+          ],
+          "form": [
+            "herzförmig",
+            "rund"
+          ],
+          "mood": [
+            "lieb",
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Herz mit schwarzem Zweig",
+        "box": [
+          0.04,
+          0.01,
+          0.3,
+          0.27
+        ],
+        "name": "Herz am Zweig",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein rotes Herz mit dünnen schwarzen Linien darüber.",
+        "tags": {
+          "kind": [
+            "Herz",
+            "Zweig"
+          ],
+          "form": [
+            "herzförmig",
+            "lang"
+          ],
+          "mood": [
+            "lieb"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "kleines rotes Herz",
+        "box": [
+          0.1,
+          0.74,
+          0.3,
+          0.89
+        ],
+        "name": "Kleines Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz unten links.",
+        "tags": {
+          "kind": [
+            "Herz"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "lieb",
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Blatt mit Stiel",
+        "box": [
+          0.6,
+          0.7,
+          0.9,
+          0.93
+        ],
+        "name": "Rotes Blatt",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein rotes Blatt mit einem dünnen schwarzen Stiel.",
+        "tags": {
+          "kind": [
+            "Blatt",
+            "Pflanze"
+          ],
+          "form": [
+            "spitz",
+            "rund"
+          ],
+          "mood": [
+            "ruhig",
+            "herbstlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Eule und rote Herzen",
+      "summary": "Eine braune Eule steht in der Mitte. Um sie herum sind rote Herzen und ein Blatt gemalt.",
+      "tags": {
+        "theme": [
+          "Tiere",
+          "Herzen",
+          "Wald"
+        ],
+        "setting": [
+          "Ast",
+          "Natur"
+        ],
+        "style": [
+          "kindlich",
+          "gemalt",
+          "kräftig"
+        ],
+        "mood": [
+          "gemütlich",
+          "fröhlich"
+        ],
+        "technique": [
+          "Wasserfarbe",
+          "Filzstift"
+        ]
+      },
+      "stageSetTitle": "Eule im Herzenwald",
+      "setting": "auf einem dünnen Ast mit vielen roten Herzen"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "qwen/qwen3.8-flash",
+    "costUsd": 0.004018992,
+    "language": "de",
+    "drawing": {
+      "title": "Eule und rote Herzen",
+      "summary": "Eine braune Eule steht in der Mitte. Um sie herum sind rote Herzen und ein Blatt gemalt.",
+      "tags": [
+        "style:kindlich",
+        "style:gemalt",
+        "style:kräftig",
+        "mood:gemütlich",
+        "mood:fröhlich",
+        "theme:Tiere",
+        "theme:Herzen",
+        "theme:Wald",
+        "setting:Ast",
+        "setting:Natur",
+        "technique:Wasserfarbe",
+        "technique:Filzstift"
+      ],
+      "stageSetTitle": "Eule im Herzenwald",
+      "setting": "auf einem dünnen Ast mit vielen roten Herzen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.02,
+          0.03,
+          0.97,
+          0.92
+        ],
+        "what": "Eule mit zwei Flügeln",
+        "name": "Eule",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "black",
+          "green"
+        ],
+        "summary": "Ein braunes Tier mit spitzen Ohren, geschlossenen Augen und zwei runden Flügeln.",
+        "tags": [
+          "kind:Tier",
+          "kind:Vogel",
+          "kind:Eule",
+          "form:rund",
+          "form:spitz",
+          "mood:ruhig",
+          "mood:freundlich",
+          "character:sanft",
+          "character:schüchtern",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.69,
+          0.0,
+          1.0,
+          0.31
+        ],
+        "what": "großes rotes Herz",
+        "name": "Großes Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein großes rotes Herz oben rechts.",
+        "tags": [
+          "kind:Herz",
+          "form:herzförmig",
+          "form:rund",
+          "mood:lieb",
+          "mood:fröhlich"
+        ]
+      },
+      {
+        "box": [
+          0.04,
+          0.01,
+          0.3,
+          0.27
+        ],
+        "what": "Herz mit schwarzem Zweig",
+        "name": "Herz am Zweig",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein rotes Herz mit dünnen schwarzen Linien darüber.",
+        "tags": [
+          "kind:Herz",
+          "kind:Zweig",
+          "form:herzförmig",
+          "form:lang",
+          "mood:lieb"
+        ]
+      },
+      {
+        "box": [
+          0.1,
+          0.74,
+          0.3,
+          0.89
+        ],
+        "what": "kleines rotes Herz",
+        "name": "Kleines Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz unten links.",
+        "tags": [
+          "kind:Herz",
+          "form:herzförmig",
+          "mood:lieb",
+          "mood:fröhlich"
+        ]
+      },
+      {
+        "box": [
+          0.6,
+          0.7,
+          0.9,
+          0.93
+        ],
+        "what": "rotes Blatt mit Stiel",
+        "name": "Rotes Blatt",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein rotes Blatt mit einem dünnen schwarzen Stiel.",
+        "tags": [
+          "kind:Blatt",
+          "kind:Pflanze",
+          "form:spitz",
+          "form:rund",
+          "mood:ruhig",
+          "mood:herbstlich"
+        ]
+      }
+    ]
+  }
+}

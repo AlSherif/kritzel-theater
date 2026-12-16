@@ -1,0 +1,96 @@
+{
+  "model": "google/gemini-3.1-flash-lite",
+  "photo": "cat-by-tree-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 1133,
+      "costUsd": 0.00074725,
+      "answeredBy": "google/gemini-3.1-flash-lite",
+      "finishReason": "stop",
+      "inputTokens": 1945,
+      "outputTokens": 174,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Der groÓe Kopf des Kätzchens mit Ohren und Streifen.",
+            "box": [
+              0.03,
+              0.0,
+              0.85,
+              0.65
+            ],
+            "attach": [
+              0.45,
+              0.65
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "Ein langer, schmaler Schwanz mit Streifen.",
+            "box": [
+              0.73,
+              0.46,
+              0.98,
+              0.72
+            ],
+            "attach": [
+              0.74,
+              0.68
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-flash-lite",
+        "costUsd": 0.00074725,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Der groÓe Kopf des Kätzchens mit Ohren und Streifen.",
+            "box": [
+              0.03,
+              0.0,
+              0.85,
+              0.65
+            ],
+            "attach": [
+              0.45,
+              0.65
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "Ein langer, schmaler Schwanz mit Streifen.",
+            "box": [
+              0.73,
+              0.46,
+              0.98,
+              0.72
+            ],
+            "attach": [
+              0.74,
+              0.68
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

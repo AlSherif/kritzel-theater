@@ -1,0 +1,192 @@
+{
+  "model": "google/gemini-3.8-flash",
+  "photo": "cat-by-tree-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 14035,
+      "costUsd": 0.00846,
+      "answeredBy": "google/gemini-3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 1945,
+      "outputTokens": 1867,
+      "reasoningTokens": 1363,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein großer Katzenkopf mit Streifen, spitzen Ohren und Kulleraugen.",
+            "box": [
+              0.03,
+              0.01,
+              0.86,
+              0.63
+            ],
+            "attach": [
+              0.45,
+              0.62
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Hinterbein",
+            "summary": "Ein sitzendes Hinterbein mit Tigerstreifen.",
+            "box": [
+              0.58,
+              0.53,
+              0.86,
+              0.91
+            ],
+            "attach": [
+              0.7,
+              0.58
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Vorderbein",
+            "summary": "Ein gestreiftes Vorderbein mit kleiner Pfote.",
+            "box": [
+              0.28,
+              0.54,
+              0.48,
+              0.97
+            ],
+            "attach": [
+              0.38,
+              0.56
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Vorderbein",
+            "summary": "Das andere gestreifte Vorderbein mit Pfote.",
+            "box": [
+              0.43,
+              0.59,
+              0.62,
+              0.96
+            ],
+            "attach": [
+              0.52,
+              0.62
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "Ein dünner, geringelter Schwanz, der nach oben geschwungen ist.",
+            "box": [
+              0.73,
+              0.46,
+              0.97,
+              0.72
+            ],
+            "attach": [
+              0.81,
+              0.7
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.8-flash",
+        "costUsd": 0.00846,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein großer Katzenkopf mit Streifen, spitzen Ohren und Kulleraugen.",
+            "box": [
+              0.03,
+              0.01,
+              0.86,
+              0.63
+            ],
+            "attach": [
+              0.45,
+              0.62
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Hinterbein",
+            "summary": "Ein sitzendes Hinterbein mit Tigerstreifen.",
+            "box": [
+              0.58,
+              0.53,
+              0.86,
+              0.91
+            ],
+            "attach": [
+              0.7,
+              0.58
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Vorderbein",
+            "summary": "Ein gestreiftes Vorderbein mit kleiner Pfote.",
+            "box": [
+              0.28,
+              0.54,
+              0.48,
+              0.97
+            ],
+            "attach": [
+              0.38,
+              0.56
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Vorderbein",
+            "summary": "Das andere gestreifte Vorderbein mit Pfote.",
+            "box": [
+              0.43,
+              0.59,
+              0.62,
+              0.96
+            ],
+            "attach": [
+              0.52,
+              0.62
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "Ein dünner, geringelter Schwanz, der nach oben geschwungen ist.",
+            "box": [
+              0.73,
+              0.46,
+              0.97,
+              0.72
+            ],
+            "attach": [
+              0.81,
+              0.7
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

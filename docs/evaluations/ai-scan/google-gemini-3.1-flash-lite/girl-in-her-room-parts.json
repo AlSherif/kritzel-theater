@@ -1,0 +1,160 @@
+{
+  "model": "google/gemini-3.1-flash-lite",
+  "photo": "girl-in-her-room",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 1610,
+      "costUsd": 0.001127,
+      "answeredBy": "google/gemini-3.1-flash-lite",
+      "finishReason": "stop",
+      "inputTokens": 1976,
+      "outputTokens": 422,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Linker Arm",
+            "summary": "Ein langer Arm, der ein kleines Ding in der Hand hält.",
+            "box": [
+              0.551,
+              552,
+              0.932,
+              0.655
+            ],
+            "attach": [
+              0.551,
+              0.552
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kleines Ding",
+            "summary": "Ein kleines rechteckiges Etwas in der Hand des Mädchens.",
+            "box": [
+              0.732,
+              0.505,
+              0.901,
+              0.612
+            ],
+            "attach": [
+              0.785,
+              0.575
+            ],
+            "attachedTo": 0,
+            "link": "held"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Ein Arm, der locker am Körper herunterhängt.",
+            "box": [
+              0.185,
+              552,
+              0.384,
+              0.655
+            ],
+            "attach": [
+              0.384,
+              0.552
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Der Kopf mit dunklen Haaren und zwei roten Zopfhaltern.",
+            "box": [
+              0.038,
+              0.035,
+              0.966,
+              0.362
+            ],
+            "attach": [
+              0.5,
+              0.362
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-flash-lite",
+        "costUsd": 0.001127,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Linker Arm",
+            "summary": "Ein langer Arm, der ein kleines Ding in der Hand hält.",
+            "box": [
+              0.551,
+              0.552,
+              0.932,
+              0.655
+            ],
+            "attach": [
+              0.551,
+              0.552
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kleines Ding",
+            "summary": "Ein kleines rechteckiges Etwas in der Hand des Mädchens.",
+            "box": [
+              0.732,
+              0.505,
+              0.901,
+              0.612
+            ],
+            "attach": [
+              0.785,
+              0.575
+            ],
+            "attachedTo": 0,
+            "link": "held"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Ein Arm, der locker am Körper herunterhängt.",
+            "box": [
+              0.185,
+              0.552,
+              0.384,
+              0.655
+            ],
+            "attach": [
+              0.384,
+              0.552
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Der Kopf mit dunklen Haaren und zwei roten Zopfhaltern.",
+            "box": [
+              0.038,
+              0.035,
+              0.966,
+              0.362
+            ],
+            "attach": [
+              0.5,
+              0.362
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,557 @@
+{
+  "model": "anthropic/claude-haiku-5.5",
+  "photo": "animals-in-enclosures",
+  "latencyMs": 12888,
+  "costUsd": 0.0017996,
+  "answeredBy": "anthropic/claude-haiku-5.5",
+  "finishReason": "stop",
+  "inputTokens": 4411,
+  "outputTokens": 2717,
+  "reasoningTokens": 1007,
+  "failure": null,
+  "error": null,
+  "provider": "Anthropic",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Hase mit Kiste",
+        "box": [
+          0.205,
+          0.245,
+          0.286,
+          0.356
+        ],
+        "name": "Hoppel",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "grey"
+        ],
+        "summary": "Ein weißer Hase sitzt hinter einer rosa Kiste und schaut nach oben. Er hat lange Ohren.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Hase"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "neugierig"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "rosa Kiste",
+        "box": [
+          0.205,
+          0.345,
+          0.301,
+          0.431
+        ],
+        "name": "die Kiste",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink"
+        ],
+        "summary": "Eine rosa gestreifte Kiste, auf der der Hase sitzt.",
+        "tags": {
+          "kind": [
+            "Behälter"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "grünes Tier",
+        "box": [
+          0.345,
+          0.258,
+          0.438,
+          0.443
+        ],
+        "name": "Grünchen",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "green"
+        ],
+        "summary": "Ein grünes Tier mit großen runden Augen sitzt aufrecht und lächelt.",
+        "tags": {
+          "kind": [
+            "Tier"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "braunes Tier mit Kapuze",
+        "box": [
+          0.501,
+          0.232,
+          0.63,
+          0.45
+        ],
+        "name": "Kapuzentier",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Ein Tier mit einer braunen Kapuze und großen Augen steht und schaut nach vorn.",
+        "tags": {
+          "kind": [
+            "Tier"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [
+            "mutig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "roter Vogel links",
+        "box": [
+          0.754,
+          0.458,
+          0.809,
+          0.583
+        ],
+        "name": "Rotkehlchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein roter runder Vogel mit großen Augen und einem kleinen Kamm auf dem Kopf.",
+        "tags": {
+          "kind": [
+            "Vogel"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "lebhaft"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "roter Vogel rechts",
+        "box": [
+          0.874,
+          0.467,
+          0.92,
+          0.597
+        ],
+        "name": "Rotschopf",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein kleiner roter Vogel mit großen Augen steht neben einem Häuschen.",
+        "tags": {
+          "kind": [
+            "Vogel"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "neugierig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleines Haus",
+        "box": [
+          0.815,
+          0.437,
+          0.874,
+          0.586
+        ],
+        "name": "das Häuschen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "red"
+        ],
+        "summary": "Ein kleines Häuschen mit spitzem Dach und einer Tür.",
+        "tags": {
+          "kind": [
+            "Gebäude",
+            "Haus"
+          ],
+          "form": [
+            "spitz",
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Sonne",
+        "box": [
+          0.03,
+          0.0,
+          0.097,
+          0.085
+        ],
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine gelbe runde Sonne in der linken oberen Ecke.",
+        "tags": {
+          "kind": [
+            "Himmelskörper",
+            "Sonne"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Tiere auf der Wiese",
+      "summary": "Ein weißer Hase, ein grünes Tier und ein Tier mit Kapuze stehen auf einer Wiese. Rechts stehen zwei rote Vögel neben einem kleinen Häuschen. Die gelbe Sonne scheint oben links.",
+      "tags": {
+        "theme": [
+          "Tiere",
+          "Freundschaft"
+        ],
+        "setting": [
+          "Wiese"
+        ],
+        "style": [
+          "bunt"
+        ],
+        "mood": [
+          "fröhlich"
+        ],
+        "technique": [
+          "Buntstift",
+          "Bleistift"
+        ]
+      },
+      "stageSetTitle": "Fröhliche Wiese mit Tieren",
+      "setting": "eine sonnige Wiese mit kleinem Häuschen"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "anthropic/claude-haiku-5.5",
+    "costUsd": 0.0017996,
+    "language": "de",
+    "drawing": {
+      "title": "Tiere auf der Wiese",
+      "summary": "Ein weißer Hase, ein grünes Tier und ein Tier mit Kapuze stehen auf einer Wiese. Rechts stehen zwei rote Vögel neben einem kleinen Häuschen. Die gelbe Sonne scheint oben links.",
+      "tags": [
+        "style:bunt",
+        "mood:fröhlich",
+        "theme:Tiere",
+        "theme:Freundschaft",
+        "setting:Wiese",
+        "technique:Buntstift",
+        "technique:Bleistift"
+      ],
+      "stageSetTitle": "Fröhliche Wiese mit Tieren",
+      "setting": "eine sonnige Wiese mit kleinem Häuschen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.205,
+          0.245,
+          0.286,
+          0.356
+        ],
+        "what": "Hase mit Kiste",
+        "name": "Hoppel",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "grey"
+        ],
+        "summary": "Ein weißer Hase sitzt hinter einer rosa Kiste und schaut nach oben. Er hat lange Ohren.",
+        "tags": [
+          "kind:Tier",
+          "kind:Hase",
+          "form:rund",
+          "mood:fröhlich",
+          "character:neugierig",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.205,
+          0.345,
+          0.301,
+          0.431
+        ],
+        "what": "rosa Kiste",
+        "name": "die Kiste",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "pink"
+        ],
+        "summary": "Eine rosa gestreifte Kiste, auf der der Hase sitzt.",
+        "tags": [
+          "kind:Behälter",
+          "form:eckig"
+        ]
+      },
+      {
+        "box": [
+          0.345,
+          0.258,
+          0.438,
+          0.443
+        ],
+        "what": "grünes Tier",
+        "name": "Grünchen",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "green"
+        ],
+        "summary": "Ein grünes Tier mit großen runden Augen sitzt aufrecht und lächelt.",
+        "tags": [
+          "kind:Tier",
+          "form:rund",
+          "mood:fröhlich",
+          "character:freundlich",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.501,
+          0.232,
+          0.63,
+          0.45
+        ],
+        "what": "braunes Tier mit Kapuze",
+        "name": "Kapuzentier",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Ein Tier mit einer braunen Kapuze und großen Augen steht und schaut nach vorn.",
+        "tags": [
+          "kind:Tier",
+          "form:rund",
+          "mood:ruhig",
+          "character:mutig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.754,
+          0.458,
+          0.809,
+          0.583
+        ],
+        "what": "roter Vogel links",
+        "name": "Rotkehlchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein roter runder Vogel mit großen Augen und einem kleinen Kamm auf dem Kopf.",
+        "tags": [
+          "kind:Vogel",
+          "form:rund",
+          "mood:fröhlich",
+          "character:lebhaft",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.874,
+          0.467,
+          0.92,
+          0.597
+        ],
+        "what": "roter Vogel rechts",
+        "name": "Rotschopf",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein kleiner roter Vogel mit großen Augen steht neben einem Häuschen.",
+        "tags": [
+          "kind:Vogel",
+          "form:rund",
+          "mood:fröhlich",
+          "character:neugierig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.815,
+          0.437,
+          0.874,
+          0.586
+        ],
+        "what": "kleines Haus",
+        "name": "das Häuschen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "red"
+        ],
+        "summary": "Ein kleines Häuschen mit spitzem Dach und einer Tür.",
+        "tags": [
+          "kind:Gebäude",
+          "kind:Haus",
+          "form:spitz",
+          "form:eckig"
+        ]
+      },
+      {
+        "box": [
+          0.03,
+          0.0,
+          0.097,
+          0.085
+        ],
+        "what": "Sonne",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine gelbe runde Sonne in der linken oberen Ecke.",
+        "tags": [
+          "kind:Himmelskörper",
+          "kind:Sonne",
+          "form:rund",
+          "mood:fröhlich"
+        ]
+      }
+    ]
+  }
+}

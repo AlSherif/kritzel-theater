@@ -1,0 +1,565 @@
+{
+  "model": "qwen/qwen3.8-flash",
+  "photo": "family-on-meadow-sideways",
+  "latencyMs": 21708,
+  "costUsd": 0.00144721,
+  "answeredBy": "qwen/qwen3.8-flash",
+  "finishReason": "stop",
+  "inputTokens": 3043,
+  "outputTokens": 2108,
+  "reasoningTokens": 782,
+  "failure": null,
+  "error": null,
+  "provider": "Alibaba",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mädchen mit Pferdeschwanz im Kleid",
+        "box": [
+          0.02,
+          0.15,
+          0.2,
+          0.63
+        ],
+        "name": "Mäuschen",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "orange",
+          "brown"
+        ],
+        "summary": "Ein Mädchen mit langem Pferdeschwanz und einem rosa-orangen Kleid, das fröhlich lächelt.",
+        "tags": {
+          "kind": [
+            "person",
+            "mädchen"
+          ],
+          "form": [
+            "lang",
+            "eckig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich",
+            "lustig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Kind im blauen Oberteil",
+        "box": [
+          0.2,
+          0.13,
+          0.38,
+          0.55
+        ],
+        "name": "Blaumann",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "brown",
+          "grey"
+        ],
+        "summary": "Eine Figur mit hochgesteckten Haaren, blauem Hemd und langer Hose, die breit grinst.",
+        "tags": {
+          "kind": [
+            "person",
+            "kind"
+          ],
+          "form": [
+            "lang",
+            "eckig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "lustig",
+            "offen"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Kind mit Pferdeschwanz in Grau",
+        "box": [
+          0.4,
+          0.12,
+          0.55,
+          0.51
+        ],
+        "name": "Grauschwanz",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black",
+          "brown"
+        ],
+        "summary": "Eine Figur mit hohem Pferdeschwanz und grauem Oberteil mit Rock, die aufrecht steht.",
+        "tags": {
+          "kind": [
+            "person",
+            "kind"
+          ],
+          "form": [
+            "lang",
+            "eckig"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [
+            "still",
+            "freundlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Kind im rosa Kleid",
+        "box": [
+          0.56,
+          0.2,
+          0.67,
+          0.49
+        ],
+        "name": "Rosa",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "brown"
+        ],
+        "summary": "Ein kleineres Kind mit Pferdeschwanz und einem rosa Kleid, das ruhig dasteht.",
+        "tags": {
+          "kind": [
+            "person",
+            "kind"
+          ],
+          "form": [
+            "lang",
+            "eckig"
+          ],
+          "mood": [
+            "friedlich"
+          ],
+          "character": [
+            "schüchtern",
+            "lieb"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Kind im orangen Kleid",
+        "box": [
+          0.66,
+          0.26,
+          0.77,
+          0.5
+        ],
+        "name": "Sonnenscheinchen",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "orange",
+          "brown"
+        ],
+        "summary": "Das kleinste Kind der Reihe mit Pferdeschwanz und einem rosa-orangen Kleid.",
+        "tags": {
+          "kind": [
+            "person",
+            "kind"
+          ],
+          "form": [
+            "klein",
+            "eckig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "neugierig",
+            "munter"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Regenbogen über einer Wolke",
+        "box": [
+          0.28,
+          0.01,
+          0.46,
+          0.19
+        ],
+        "name": "Glücksbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "red",
+          "orange",
+          "green"
+        ],
+        "summary": "Ein bunter Regenbogen mit roten, grünen und blauen Streifen, der aus einer weißen Wolke quillt.",
+        "tags": {
+          "kind": [
+            "regenbogen",
+            "wetter"
+          ],
+          "form": [
+            "bogenförmig",
+            "lang"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Sonne mit Strahlen",
+        "box": [
+          0.7,
+          0.0,
+          1.0,
+          0.42
+        ],
+        "name": "Große Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine gelbe Sonne mit langen spitzen Strahlen in der oberen rechten Ecke.",
+        "tags": {
+          "kind": [
+            "sonne",
+            "wetter"
+          ],
+          "form": [
+            "rund",
+            "spitz"
+          ],
+          "mood": [
+            "warm",
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Freunde auf dem grünen Hügel",
+      "summary": "Fünf fröhliche Kinder stehen nebeneinander auf einem grünen Hügel. Am blauen Himmel leuchten eine große Sonne und ein kleiner Regenbogen über einer Wolke.",
+      "tags": {
+        "theme": [
+          "freundschaft",
+          "familie",
+          "kinder"
+        ],
+        "setting": [
+          "hügel",
+          "wiese",
+          "himmel"
+        ],
+        "style": [
+          "kindlich",
+          "strichmännchen",
+          "bunt"
+        ],
+        "mood": [
+          "fröhlich",
+          "heiter",
+          "warm"
+        ],
+        "technique": [
+          "buntstift",
+          "bleistift"
+        ]
+      },
+      "stageSetTitle": "Ein Tag auf dem Hügel",
+      "setting": "Auf einem grünen Hügel unter blauem Himmel mit Sonne und Regenbogen."
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "qwen/qwen3.8-flash",
+    "costUsd": 0.00144721,
+    "language": "de",
+    "drawing": {
+      "title": "Freunde auf dem grünen Hügel",
+      "summary": "Fünf fröhliche Kinder stehen nebeneinander auf einem grünen Hügel. Am blauen Himmel leuchten eine große Sonne und ein kleiner Regenbogen über einer Wolke.",
+      "tags": [
+        "style:kindlich",
+        "style:strichmännchen",
+        "style:bunt",
+        "mood:fröhlich",
+        "mood:heiter",
+        "mood:warm",
+        "theme:freundschaft",
+        "theme:familie",
+        "theme:kinder",
+        "setting:hügel",
+        "setting:wiese",
+        "setting:himmel",
+        "technique:buntstift",
+        "technique:bleistift"
+      ],
+      "stageSetTitle": "Ein Tag auf dem Hügel",
+      "setting": "Auf einem grünen Hügel unter blauem Himmel mit Sonne und Regenbogen."
+    },
+    "figures": [
+      {
+        "box": [
+          0.02,
+          0.15,
+          0.2,
+          0.63
+        ],
+        "what": "Mädchen mit Pferdeschwanz im Kleid",
+        "name": "Mäuschen",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "orange",
+          "brown"
+        ],
+        "summary": "Ein Mädchen mit langem Pferdeschwanz und einem rosa-orangen Kleid, das fröhlich lächelt.",
+        "tags": [
+          "kind:person",
+          "kind:mädchen",
+          "form:lang",
+          "form:eckig",
+          "mood:fröhlich",
+          "character:freundlich",
+          "character:lustig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.2,
+          0.13,
+          0.38,
+          0.55
+        ],
+        "what": "Kind im blauen Oberteil",
+        "name": "Blaumann",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "brown",
+          "grey"
+        ],
+        "summary": "Eine Figur mit hochgesteckten Haaren, blauem Hemd und langer Hose, die breit grinst.",
+        "tags": [
+          "kind:person",
+          "kind:kind",
+          "form:lang",
+          "form:eckig",
+          "mood:fröhlich",
+          "character:lustig",
+          "character:offen",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.4,
+          0.12,
+          0.55,
+          0.51
+        ],
+        "what": "Kind mit Pferdeschwanz in Grau",
+        "name": "Grauschwanz",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black",
+          "brown"
+        ],
+        "summary": "Eine Figur mit hohem Pferdeschwanz und grauem Oberteil mit Rock, die aufrecht steht.",
+        "tags": [
+          "kind:person",
+          "kind:kind",
+          "form:lang",
+          "form:eckig",
+          "mood:ruhig",
+          "character:still",
+          "character:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.56,
+          0.2,
+          0.67,
+          0.49
+        ],
+        "what": "Kind im rosa Kleid",
+        "name": "Rosa",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "brown"
+        ],
+        "summary": "Ein kleineres Kind mit Pferdeschwanz und einem rosa Kleid, das ruhig dasteht.",
+        "tags": [
+          "kind:person",
+          "kind:kind",
+          "form:lang",
+          "form:eckig",
+          "mood:friedlich",
+          "character:schüchtern",
+          "character:lieb",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.66,
+          0.26,
+          0.77,
+          0.5
+        ],
+        "what": "Kind im orangen Kleid",
+        "name": "Sonnenscheinchen",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "orange",
+          "brown"
+        ],
+        "summary": "Das kleinste Kind der Reihe mit Pferdeschwanz und einem rosa-orangen Kleid.",
+        "tags": [
+          "kind:person",
+          "kind:kind",
+          "form:klein",
+          "form:eckig",
+          "mood:fröhlich",
+          "character:neugierig",
+          "character:munter",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.28,
+          0.01,
+          0.46,
+          0.19
+        ],
+        "what": "Regenbogen über einer Wolke",
+        "name": "Glücksbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "red",
+          "orange",
+          "green"
+        ],
+        "summary": "Ein bunter Regenbogen mit roten, grünen und blauen Streifen, der aus einer weißen Wolke quillt.",
+        "tags": [
+          "kind:regenbogen",
+          "kind:wetter",
+          "form:bogenförmig",
+          "form:lang",
+          "mood:fröhlich"
+        ]
+      },
+      {
+        "box": [
+          0.7,
+          0.0,
+          1.0,
+          0.42
+        ],
+        "what": "Sonne mit Strahlen",
+        "name": "Große Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine gelbe Sonne mit langen spitzen Strahlen in der oberen rechten Ecke.",
+        "tags": [
+          "kind:sonne",
+          "kind:wetter",
+          "form:rund",
+          "form:spitz",
+          "mood:warm",
+          "mood:fröhlich"
+        ]
+      }
+    ]
+  }
+}

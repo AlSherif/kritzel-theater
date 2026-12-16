@@ -1,0 +1,347 @@
+{
+  "model": "google/gemini-3.1-flash-lite",
+  "photo": "girl-in-her-room",
+  "latencyMs": 3226,
+  "costUsd": 0.00232275,
+  "answeredBy": "google/gemini-3.1-flash-lite",
+  "finishReason": "stop",
+  "inputTokens": 3351,
+  "outputTokens": 990,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mädchen mit Zöpfen",
+        "box": [
+          444,
+          368,
+          642,
+          642
+        ],
+        "name": "Das Mädchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "pink"
+        ],
+        "summary": "Ein Mädchen mit braunen, langen Zöpfen trägt einen rosa Pullover.",
+        "tags": {
+          "kind": [
+            "Mensch"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "überrascht"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Schreibtisch mit Monitor",
+        "box": [
+          310,
+          442,
+          437,
+          597
+        ],
+        "name": "Der Computertisch",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein schmaler Tisch mit einem Monitor darauf.",
+        "tags": {
+          "kind": [
+            "Möbel"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Kleiner Tisch mit Lampe",
+        "box": [
+          36,
+          535,
+          107,
+          644
+        ],
+        "name": "Das Lampentischchen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Ein kleiner Beistelltisch mit einer leuchtenden Lampe.",
+        "tags": {
+          "kind": [
+            "Möbel"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "gemütlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Stuhl",
+        "box": [
+          658,
+          474,
+          718,
+          574
+        ],
+        "name": "Der Stuhl",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein einfacher Stuhl mit gerader Rückenlehne.",
+        "tags": {
+          "kind": [
+            "Möbel"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Hängende Lampe",
+        "box": [
+          421,
+          1,
+          526,
+          137
+        ],
+        "name": "Die Deckenleuchte",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine Lampe, die von der Decke hängt.",
+        "tags": {
+          "kind": [
+            "Möbel"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Mein Zimmer",
+      "summary": "Ein gezeichnetes Kinderzimmer mit einem Mädchen in der Mitte, das zwischen Möbeln steht.",
+      "tags": {
+        "theme": [
+          "Zuhause"
+        ],
+        "setting": [
+          "Kinderzimmer"
+        ],
+        "style": [],
+        "mood": [
+          "gemütlich"
+        ],
+        "technique": [
+          "Buntstift"
+        ]
+      },
+      "stageSetTitle": "Im Kinderzimmer",
+      "setting": "Ein gemütliches Zimmer mit Schreibtisch und Lampe."
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "google/gemini-3.1-flash-lite",
+    "costUsd": 0.00232275,
+    "language": "de",
+    "drawing": {
+      "title": "Mein Zimmer",
+      "summary": "Ein gezeichnetes Kinderzimmer mit einem Mädchen in der Mitte, das zwischen Möbeln steht.",
+      "tags": [
+        "mood:gemütlich",
+        "theme:Zuhause",
+        "setting:Kinderzimmer",
+        "technique:Buntstift"
+      ],
+      "stageSetTitle": "Im Kinderzimmer",
+      "setting": "Ein gemütliches Zimmer mit Schreibtisch und Lampe."
+    },
+    "figures": [
+      {
+        "box": [
+          0.444,
+          0.368,
+          0.642,
+          0.642
+        ],
+        "what": "Mädchen mit Zöpfen",
+        "name": "Das Mädchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "pink"
+        ],
+        "summary": "Ein Mädchen mit braunen, langen Zöpfen trägt einen rosa Pullover.",
+        "tags": [
+          "kind:Mensch",
+          "form:lang",
+          "mood:überrascht",
+          "character:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.31,
+          0.442,
+          0.437,
+          0.597
+        ],
+        "what": "Schreibtisch mit Monitor",
+        "name": "Der Computertisch",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein schmaler Tisch mit einem Monitor darauf.",
+        "tags": [
+          "kind:Möbel",
+          "form:eckig"
+        ]
+      },
+      {
+        "box": [
+          0.036,
+          0.535,
+          0.107,
+          0.644
+        ],
+        "what": "Kleiner Tisch mit Lampe",
+        "name": "Das Lampentischchen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Ein kleiner Beistelltisch mit einer leuchtenden Lampe.",
+        "tags": [
+          "kind:Möbel",
+          "form:eckig",
+          "mood:gemütlich"
+        ]
+      },
+      {
+        "box": [
+          0.658,
+          0.474,
+          0.718,
+          0.574
+        ],
+        "what": "Stuhl",
+        "name": "Der Stuhl",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein einfacher Stuhl mit gerader Rückenlehne.",
+        "tags": [
+          "kind:Möbel",
+          "form:eckig"
+        ]
+      },
+      {
+        "box": [
+          0.421,
+          0.137,
+          0.526,
+          1.0
+        ],
+        "what": "Hängende Lampe",
+        "name": "Die Deckenleuchte",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine Lampe, die von der Decke hängt.",
+        "tags": [
+          "kind:Möbel",
+          "form:rund"
+        ],
+        "extras": {
+          "box": [
+            421,
+            1,
+            526,
+            137
+          ]
+        }
+      }
+    ]
+  }
+}

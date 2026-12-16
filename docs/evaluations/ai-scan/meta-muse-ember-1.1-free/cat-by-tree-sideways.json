@@ -1,0 +1,315 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "photo": "cat-by-tree-sideways",
+  "latencyMs": 23626,
+  "costUsd": 0.0,
+  "answeredBy": "meta/muse-ember-1.1:free",
+  "finishReason": "stop",
+  "inputTokens": 3291,
+  "outputTokens": 3436,
+  "reasoningTokens": 2769,
+  "failure": null,
+  "error": null,
+  "provider": "Meta",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "niedliches Kätzchen",
+        "box": [
+          0.589,
+          0.209,
+          0.826,
+          0.632
+        ],
+        "name": "Miezi",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "brown",
+          "pink"
+        ],
+        "summary": "Ein niedliches Kätzchen schaut von vorn mit großen Augen. Es hat Streifen, rosa Wangen und einen dünnen Schwanz.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Katze"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich",
+            "lieb"
+          ],
+          "character": [
+            "lieb",
+            "freundlich"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "rotes Herz",
+        "box": [
+          0.655,
+          0.166,
+          0.684,
+          0.2
+        ],
+        "name": "rotes Herzchen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz schwebt über dem Kopf des Kätzchens.",
+        "tags": {
+          "kind": [
+            "Symbol",
+            "Herz"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Herz",
+        "box": [
+          0.537,
+          0.281,
+          0.558,
+          0.314
+        ],
+        "name": "rotes Herzchen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz ist links neben dem Kopf des Kätzchens gezeichnet.",
+        "tags": {
+          "kind": [
+            "Symbol",
+            "Herz"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Herz",
+        "box": [
+          0.805,
+          0.276,
+          0.826,
+          0.308
+        ],
+        "name": "rotes Herzchen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz ist rechts neben dem Kopf des Kätzchens gezeichnet.",
+        "tags": {
+          "kind": [
+            "Symbol",
+            "Herz"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Niedliches Kätzchen mit Herzen",
+      "summary": "Auf dem Blatt sitzt rechts ein niedliches Kätzchen mit großen Augen und Streifen. Drei kleine rote Herzen sind um seinen Kopf gezeichnet. Darunter ist eine graue Fläche als Boden angedeutet.",
+      "tags": {
+        "theme": [
+          "Tiere",
+          "Liebe"
+        ],
+        "setting": [
+          "freie Fläche"
+        ],
+        "style": [
+          "comichaft"
+        ],
+        "mood": [
+          "fröhlich",
+          "lieb"
+        ],
+        "technique": [
+          "Bleistift",
+          "Buntstift"
+        ]
+      },
+      "stageSetTitle": "Das kleine Kätzchen und die Herzen",
+      "setting": "auf einer freien Fläche mit dem Kätzchen"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "meta/muse-ember-1.1:free",
+    "costUsd": 0.0,
+    "language": "de",
+    "drawing": {
+      "title": "Niedliches Kätzchen mit Herzen",
+      "summary": "Auf dem Blatt sitzt rechts ein niedliches Kätzchen mit großen Augen und Streifen. Drei kleine rote Herzen sind um seinen Kopf gezeichnet. Darunter ist eine graue Fläche als Boden angedeutet.",
+      "tags": [
+        "style:comichaft",
+        "mood:fröhlich",
+        "mood:lieb",
+        "theme:Tiere",
+        "theme:Liebe",
+        "setting:freie Fläche",
+        "technique:Bleistift",
+        "technique:Buntstift"
+      ],
+      "stageSetTitle": "Das kleine Kätzchen und die Herzen",
+      "setting": "auf einer freien Fläche mit dem Kätzchen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.589,
+          0.209,
+          0.826,
+          0.632
+        ],
+        "what": "niedliches Kätzchen",
+        "name": "Miezi",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "brown",
+          "pink"
+        ],
+        "summary": "Ein niedliches Kätzchen schaut von vorn mit großen Augen. Es hat Streifen, rosa Wangen und einen dünnen Schwanz.",
+        "tags": [
+          "kind:Tier",
+          "kind:Katze",
+          "form:rund",
+          "mood:fröhlich",
+          "mood:lieb",
+          "character:lieb",
+          "character:freundlich",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.655,
+          0.166,
+          0.684,
+          0.2
+        ],
+        "what": "rotes Herz",
+        "name": "rotes Herzchen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz schwebt über dem Kopf des Kätzchens.",
+        "tags": [
+          "kind:Symbol",
+          "kind:Herz",
+          "form:herzförmig",
+          "mood:fröhlich"
+        ]
+      },
+      {
+        "box": [
+          0.537,
+          0.281,
+          0.558,
+          0.314
+        ],
+        "what": "rotes Herz",
+        "name": "rotes Herzchen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz ist links neben dem Kopf des Kätzchens gezeichnet.",
+        "tags": [
+          "kind:Symbol",
+          "kind:Herz",
+          "form:herzförmig",
+          "mood:fröhlich"
+        ]
+      },
+      {
+        "box": [
+          0.805,
+          0.276,
+          0.826,
+          0.308
+        ],
+        "what": "rotes Herz",
+        "name": "rotes Herzchen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz ist rechts neben dem Kopf des Kätzchens gezeichnet.",
+        "tags": [
+          "kind:Symbol",
+          "kind:Herz",
+          "form:herzförmig",
+          "mood:fröhlich"
+        ]
+      }
+    ]
+  }
+}

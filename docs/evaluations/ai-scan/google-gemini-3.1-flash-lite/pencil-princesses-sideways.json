@@ -1,0 +1,393 @@
+{
+  "model": "google/gemini-3.1-flash-lite",
+  "photo": "pencil-princesses-sideways",
+  "latencyMs": 3754,
+  "costUsd": 0.002467,
+  "answeredBy": "google/gemini-3.1-flash-lite",
+  "finishReason": "stop",
+  "inputTokens": 3334,
+  "outputTokens": 1089,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "große Prinzessin mit Krone",
+        "box": [
+          471,
+          258,
+          731,
+          982
+        ],
+        "name": "die große Prinzessin",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Eine große Person mit langen Haaren, einer Krone und einem Kleid mit einer Tasche.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Prinzessin"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "freundlich"
+          ],
+          "character": [
+            "freundlich",
+            "mutig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Prinz mit Krone",
+        "box": [
+          719,
+          185,
+          963,
+          965
+        ],
+        "name": "der Prinz",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "red"
+        ],
+        "summary": "Ein Prinz mit einer Krone, einer Brille und einem Oberteil mit einem Herz.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Prinz"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "fröhlich",
+            "mutig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Prinzessin mit Zopf",
+        "box": [
+          159,
+          439,
+          417,
+          989
+        ],
+        "name": "die Prinzessin mit Zopf",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Eine Prinzessin mit einem langen geflochtenen Zopf und einer Krone.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Prinzessin"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "glücklich"
+          ],
+          "character": [
+            "neugierig",
+            "lieb"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleine Prinzessin",
+        "box": [
+          386,
+          694,
+          493,
+          995
+        ],
+        "name": "die kleine Prinzessin",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein kleines Mädchen mit einer Krone und einem Kleid.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Kind"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "fröhlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Prinzessin mit hohem Haar",
+        "box": [
+          14,
+          508,
+          192,
+          985
+        ],
+        "name": "die kleine Prinzessin",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Eine Prinzessin mit einer Krone und hochgesteckten Haaren.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Prinzessin"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "lächelnd"
+          ],
+          "character": [
+            "lieb"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Königliche Familie",
+      "summary": "Die Zeichnung zeigt mehrere Prinzessinnen und einen Prinzen, die zusammenstehen.",
+      "tags": {
+        "theme": [
+          "Familie",
+          "Königshaus"
+        ],
+        "setting": [
+          "Schloss"
+        ],
+        "style": [
+          "kindlich"
+        ],
+        "mood": [
+          "glücklich"
+        ],
+        "technique": [
+          "Bleistift"
+        ]
+      },
+      "stageSetTitle": "Im königlichen Schloss",
+      "setting": "Ein Schlossraum, in dem sich die königliche Familie trifft."
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "google/gemini-3.1-flash-lite",
+    "costUsd": 0.002467,
+    "language": "de",
+    "drawing": {
+      "title": "Königliche Familie",
+      "summary": "Die Zeichnung zeigt mehrere Prinzessinnen und einen Prinzen, die zusammenstehen.",
+      "tags": [
+        "style:kindlich",
+        "mood:glücklich",
+        "theme:Familie",
+        "theme:Königshaus",
+        "setting:Schloss",
+        "technique:Bleistift"
+      ],
+      "stageSetTitle": "Im königlichen Schloss",
+      "setting": "Ein Schlossraum, in dem sich die königliche Familie trifft."
+    },
+    "figures": [
+      {
+        "box": [
+          0.471,
+          0.258,
+          0.731,
+          0.982
+        ],
+        "what": "große Prinzessin mit Krone",
+        "name": "die große Prinzessin",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Eine große Person mit langen Haaren, einer Krone und einem Kleid mit einer Tasche.",
+        "tags": [
+          "kind:Person",
+          "kind:Prinzessin",
+          "form:lang",
+          "mood:freundlich",
+          "character:freundlich",
+          "character:mutig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.719,
+          0.185,
+          0.963,
+          0.965
+        ],
+        "what": "Prinz mit Krone",
+        "name": "der Prinz",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "red"
+        ],
+        "summary": "Ein Prinz mit einer Krone, einer Brille und einem Oberteil mit einem Herz.",
+        "tags": [
+          "kind:Person",
+          "kind:Prinz",
+          "form:eckig",
+          "mood:fröhlich",
+          "character:fröhlich",
+          "character:mutig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.159,
+          0.439,
+          0.417,
+          0.989
+        ],
+        "what": "Prinzessin mit Zopf",
+        "name": "die Prinzessin mit Zopf",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Eine Prinzessin mit einem langen geflochtenen Zopf und einer Krone.",
+        "tags": [
+          "kind:Person",
+          "kind:Prinzessin",
+          "form:lang",
+          "mood:glücklich",
+          "character:neugierig",
+          "character:lieb",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.386,
+          0.694,
+          0.493,
+          0.995
+        ],
+        "what": "kleine Prinzessin",
+        "name": "die kleine Prinzessin",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein kleines Mädchen mit einer Krone und einem Kleid.",
+        "tags": [
+          "kind:Person",
+          "kind:Kind",
+          "form:rund",
+          "mood:fröhlich",
+          "character:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.014,
+          0.508,
+          0.192,
+          0.985
+        ],
+        "what": "Prinzessin mit hohem Haar",
+        "name": "die kleine Prinzessin",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Eine Prinzessin mit einer Krone und hochgesteckten Haaren.",
+        "tags": [
+          "kind:Person",
+          "kind:Prinzessin",
+          "form:rund",
+          "mood:lächelnd",
+          "character:lieb",
+          "pose:stehend"
+        ]
+      }
+    ]
+  }
+}

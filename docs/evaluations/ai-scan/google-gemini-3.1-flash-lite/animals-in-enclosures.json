@@ -1,0 +1,501 @@
+{
+  "model": "google/gemini-3.1-flash-lite",
+  "photo": "animals-in-enclosures",
+  "latencyMs": 4163,
+  "costUsd": 0.00299725,
+  "answeredBy": "google/gemini-3.1-flash-lite",
+  "finishReason": "stop",
+  "inputTokens": 3313,
+  "outputTokens": 1446,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Hase hinter einem Zaun",
+        "box": [
+          203,
+          240,
+          298,
+          431
+        ],
+        "name": "Hoppel",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Ein kleiner Hase mit langen Ohren sitzt hinter einem kleinen quadratischen Zaun.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Hase"
+          ],
+          "form": [
+            "rundlich"
+          ],
+          "mood": [
+            "freundlich"
+          ],
+          "character": [
+            "neugierig"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "Frosch",
+        "box": [
+          342,
+          255,
+          442,
+          441
+        ],
+        "name": "Froschi",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "green"
+        ],
+        "summary": "Ein kleiner grüner Frosch mit großen Augen sitzt auf der Wiese.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Frosch"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "verspielt"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "Eule mit Umhang",
+        "box": [
+          477,
+          227,
+          627,
+          447
+        ],
+        "name": "Euli",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Eine Eule trägt einen braunen Umhang mit einer Kapuze über dem Kopf.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Eule"
+          ],
+          "form": [
+            "spitz"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [
+            "klug"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "roter Vogel",
+        "box": [
+          725,
+          461,
+          808,
+          582
+        ],
+        "name": "Vögelchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleiner roter Vogel mit großen Augen steht neben einem Häuschen.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Vogel"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "freundlich"
+          ],
+          "character": [
+            "fröhlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "roter Vogel",
+        "box": [
+          872,
+          464,
+          919,
+          585
+        ],
+        "name": "Vögelchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleiner roter Vogel steht auf der anderen Seite des Häuschens.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Vogel"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "freundlich"
+          ],
+          "character": [
+            "fröhlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleines Haus",
+        "box": [
+          816,
+          432,
+          874,
+          584
+        ],
+        "name": "Vogelhäuschen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Häuschen mit einem spitzen Dach.",
+        "tags": {
+          "kind": [
+            "Gebäude",
+            "Haus"
+          ],
+          "form": [
+            "spitz"
+          ],
+          "mood": [
+            "gemütlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Sonne",
+        "box": [
+          27,
+          4,
+          92,
+          86
+        ],
+        "name": "Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine runde gelbe Sonne am Himmel.",
+        "tags": {
+          "kind": [
+            "Natur"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Freunde auf der Wiese",
+      "summary": "Eine schöne Zeichnung mit Tieren auf einer sonnigen Wiese. Ein Hase, ein Frosch, eine Eule und zwei Vögel spielen zusammen.",
+      "tags": {
+        "theme": [
+          "Tiere",
+          "Freundschaft"
+        ],
+        "setting": [
+          "Wiese"
+        ],
+        "style": [
+          "kindlich"
+        ],
+        "mood": [
+          "freundlich",
+          "ruhig"
+        ],
+        "technique": [
+          "Buntstift"
+        ]
+      },
+      "stageSetTitle": "Die bunte Wiese",
+      "setting": "Eine grüne Wiese an einem sonnigen Tag."
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "google/gemini-3.1-flash-lite",
+    "costUsd": 0.00299725,
+    "language": "de",
+    "drawing": {
+      "title": "Freunde auf der Wiese",
+      "summary": "Eine schöne Zeichnung mit Tieren auf einer sonnigen Wiese. Ein Hase, ein Frosch, eine Eule und zwei Vögel spielen zusammen.",
+      "tags": [
+        "style:kindlich",
+        "mood:freundlich",
+        "mood:ruhig",
+        "theme:Tiere",
+        "theme:Freundschaft",
+        "setting:Wiese",
+        "technique:Buntstift"
+      ],
+      "stageSetTitle": "Die bunte Wiese",
+      "setting": "Eine grüne Wiese an einem sonnigen Tag."
+    },
+    "figures": [
+      {
+        "box": [
+          0.203,
+          0.24,
+          0.298,
+          0.431
+        ],
+        "what": "Hase hinter einem Zaun",
+        "name": "Hoppel",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Ein kleiner Hase mit langen Ohren sitzt hinter einem kleinen quadratischen Zaun.",
+        "tags": [
+          "kind:Tier",
+          "kind:Hase",
+          "form:rundlich",
+          "mood:freundlich",
+          "character:neugierig",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.342,
+          0.255,
+          0.442,
+          0.441
+        ],
+        "what": "Frosch",
+        "name": "Froschi",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "green"
+        ],
+        "summary": "Ein kleiner grüner Frosch mit großen Augen sitzt auf der Wiese.",
+        "tags": [
+          "kind:Tier",
+          "kind:Frosch",
+          "form:rund",
+          "mood:fröhlich",
+          "character:verspielt",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.477,
+          0.227,
+          0.627,
+          0.447
+        ],
+        "what": "Eule mit Umhang",
+        "name": "Euli",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Eine Eule trägt einen braunen Umhang mit einer Kapuze über dem Kopf.",
+        "tags": [
+          "kind:Tier",
+          "kind:Eule",
+          "form:spitz",
+          "mood:ruhig",
+          "character:klug",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.725,
+          0.461,
+          0.808,
+          0.582
+        ],
+        "what": "roter Vogel",
+        "name": "Vögelchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleiner roter Vogel mit großen Augen steht neben einem Häuschen.",
+        "tags": [
+          "kind:Tier",
+          "kind:Vogel",
+          "form:rund",
+          "mood:freundlich",
+          "character:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.872,
+          0.464,
+          0.919,
+          0.585
+        ],
+        "what": "roter Vogel",
+        "name": "Vögelchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleiner roter Vogel steht auf der anderen Seite des Häuschens.",
+        "tags": [
+          "kind:Tier",
+          "kind:Vogel",
+          "form:rund",
+          "mood:freundlich",
+          "character:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.816,
+          0.432,
+          0.874,
+          0.584
+        ],
+        "what": "kleines Haus",
+        "name": "Vogelhäuschen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Häuschen mit einem spitzen Dach.",
+        "tags": [
+          "kind:Gebäude",
+          "kind:Haus",
+          "form:spitz",
+          "mood:gemütlich"
+        ]
+      },
+      {
+        "box": [
+          0.027,
+          0.004,
+          0.092,
+          0.086
+        ],
+        "what": "Sonne",
+        "name": "Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine runde gelbe Sonne am Himmel.",
+        "tags": [
+          "kind:Natur",
+          "form:rund",
+          "mood:fröhlich"
+        ]
+      }
+    ]
+  }
+}

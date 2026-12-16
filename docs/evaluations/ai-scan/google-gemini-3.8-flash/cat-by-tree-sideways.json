@@ -1,0 +1,155 @@
+{
+  "model": "google/gemini-3.8-flash",
+  "photo": "cat-by-tree-sideways",
+  "latencyMs": 8378,
+  "costUsd": 0.00592575,
+  "answeredBy": "google/gemini-3.8-flash",
+  "finishReason": "stop",
+  "inputTokens": 3351,
+  "outputTokens": 910,
+  "reasoningTokens": 504,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "kleiner Tiger",
+        "box": [
+          0.589,
+          0.208,
+          0.835,
+          0.627
+        ],
+        "name": "Streifchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "black",
+          "pink"
+        ],
+        "summary": "Ein süßer kleiner Tiger mit großen, glänzenden Kulleraugen und rosa Bäckchen sitzt brav da.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Raubkatze",
+            "Tiger"
+          ],
+          "form": [
+            "rundlich",
+            "kompakt"
+          ],
+          "mood": [
+            "fröhlich",
+            "lieb",
+            "süß"
+          ],
+          "character": [
+            "freundlich",
+            "neugierig",
+            "sanft"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Der kleine Schmuse-Tiger",
+      "summary": "Ein gezeichneter kleiner Tiger mit großen Kulleraugen und kleinen roten Herzchen sitzt auf dem Boden.",
+      "tags": {
+        "theme": [
+          "Tiere",
+          "Liebe",
+          "Freundschaft"
+        ],
+        "setting": [
+          "Zimmer"
+        ],
+        "style": [
+          "Comic",
+          "niedlich"
+        ],
+        "mood": [
+          "herzlich",
+          "fröhlich",
+          "friedlich"
+        ],
+        "technique": [
+          "Buntstift",
+          "Bleistift"
+        ]
+      },
+      "stageSetTitle": "Beim kleinen Tiger",
+      "setting": "auf einem weichen Teppich im gemütlichen Zimmer"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "google/gemini-3.8-flash",
+    "costUsd": 0.00592575,
+    "language": "de",
+    "drawing": {
+      "title": "Der kleine Schmuse-Tiger",
+      "summary": "Ein gezeichneter kleiner Tiger mit großen Kulleraugen und kleinen roten Herzchen sitzt auf dem Boden.",
+      "tags": [
+        "style:Comic",
+        "style:niedlich",
+        "mood:herzlich",
+        "mood:fröhlich",
+        "mood:friedlich",
+        "theme:Tiere",
+        "theme:Liebe",
+        "theme:Freundschaft",
+        "setting:Zimmer",
+        "technique:Buntstift",
+        "technique:Bleistift"
+      ],
+      "stageSetTitle": "Beim kleinen Tiger",
+      "setting": "auf einem weichen Teppich im gemütlichen Zimmer"
+    },
+    "figures": [
+      {
+        "box": [
+          0.589,
+          0.208,
+          0.835,
+          0.627
+        ],
+        "what": "kleiner Tiger",
+        "name": "Streifchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "black",
+          "pink"
+        ],
+        "summary": "Ein süßer kleiner Tiger mit großen, glänzenden Kulleraugen und rosa Bäckchen sitzt brav da.",
+        "tags": [
+          "kind:Tier",
+          "kind:Raubkatze",
+          "kind:Tiger",
+          "form:rundlich",
+          "form:kompakt",
+          "mood:fröhlich",
+          "mood:lieb",
+          "mood:süß",
+          "character:freundlich",
+          "character:neugierig",
+          "character:sanft",
+          "pose:sitzend"
+        ]
+      }
+    ]
+  }
+}

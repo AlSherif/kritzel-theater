@@ -1,0 +1,872 @@
+{
+  "model": "anthropic/claude-haiku-5.5",
+  "photo": "family-on-meadow-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 8976,
+      "costUsd": 0.0007978,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1488,
+      "outputTokens": 1298,
+      "reasoningTokens": 826,
+      "failure": null,
+      "error": null,
+      "provider": "Anthropic",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit braunen Haaren oben und einem lachenden Mund.",
+            "box": [
+              0.07,
+              0.02,
+              0.63,
+              0.3
+            ],
+            "attach": [
+              0.38,
+              0.3
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm mit braunem Ausmalen, der nach unten zeigt.",
+            "box": [
+              0.07,
+              0.4,
+              0.48,
+              0.66
+            ],
+            "attach": [
+              0.47,
+              0.4
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein schmaler Arm auf der rechten Seite des Körpers.",
+            "box": [
+              0.56,
+              0.35,
+              0.73,
+              0.56
+            ],
+            "attach": [
+              0.62,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein mit braunem Ausmalen und einem Schuh unten.",
+            "box": [
+              0.18,
+              0.62,
+              0.56,
+              0.93
+            ],
+            "attach": [
+              0.4,
+              0.62
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein mit einem Schuh am Fuß.",
+            "box": [
+              0.45,
+              0.6,
+              0.93,
+              0.84
+            ],
+            "attach": [
+              0.6,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0007978,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit braunen Haaren oben und einem lachenden Mund.",
+            "box": [
+              0.07,
+              0.02,
+              0.63,
+              0.3
+            ],
+            "attach": [
+              0.38,
+              0.3
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm mit braunem Ausmalen, der nach unten zeigt.",
+            "box": [
+              0.07,
+              0.4,
+              0.48,
+              0.66
+            ],
+            "attach": [
+              0.47,
+              0.4
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein schmaler Arm auf der rechten Seite des Körpers.",
+            "box": [
+              0.56,
+              0.35,
+              0.73,
+              0.56
+            ],
+            "attach": [
+              0.62,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein mit braunem Ausmalen und einem Schuh unten.",
+            "box": [
+              0.18,
+              0.62,
+              0.56,
+              0.93
+            ],
+            "attach": [
+              0.4,
+              0.62
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein mit einem Schuh am Fuß.",
+            "box": [
+              0.45,
+              0.6,
+              0.93,
+              0.84
+            ],
+            "attach": [
+              0.6,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 7524,
+      "costUsd": 0.0008385,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1455,
+      "outputTokens": 1386,
+      "reasoningTokens": 905,
+      "failure": null,
+      "error": null,
+      "provider": "Anthropic",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "rechter Arm",
+            "summary": "Ein langer Arm mit Hand, nach außen gestreckt, gezeichnet mit dunklem Stift.",
+            "box": [
+              0.63,
+              0.27,
+              0.95,
+              0.55
+            ],
+            "attach": [
+              0.67,
+              0.32
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm mit einer Hand, nach unten gezeichnet.",
+            "box": [
+              0.03,
+              0.28,
+              0.2,
+              0.72
+            ],
+            "attach": [
+              0.1,
+              0.32
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein mit einem Fuß, gezeichnet mit dunklem Stift.",
+            "box": [
+              0.3,
+              0.6,
+              0.5,
+              0.98
+            ],
+            "attach": [
+              0.4,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein mit einem Schuh am Fuß.",
+            "box": [
+              0.55,
+              0.6,
+              0.82,
+              0.88
+            ],
+            "attach": [
+              0.6,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem Haarknoten oben.",
+            "box": [
+              0.14,
+              0.0,
+              0.39,
+              0.25
+            ],
+            "attach": [
+              0.3,
+              0.25
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0008385,
+        "language": "de",
+        "parts": [
+          {
+            "label": "rechter Arm",
+            "summary": "Ein langer Arm mit Hand, nach außen gestreckt, gezeichnet mit dunklem Stift.",
+            "box": [
+              0.63,
+              0.27,
+              0.95,
+              0.55
+            ],
+            "attach": [
+              0.67,
+              0.32
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm mit einer Hand, nach unten gezeichnet.",
+            "box": [
+              0.03,
+              0.28,
+              0.2,
+              0.72
+            ],
+            "attach": [
+              0.1,
+              0.32
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein mit einem Fuß, gezeichnet mit dunklem Stift.",
+            "box": [
+              0.3,
+              0.6,
+              0.5,
+              0.98
+            ],
+            "attach": [
+              0.4,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein mit einem Schuh am Fuß.",
+            "box": [
+              0.55,
+              0.6,
+              0.82,
+              0.88
+            ],
+            "attach": [
+              0.6,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem Haarknoten oben.",
+            "box": [
+              0.14,
+              0.0,
+              0.39,
+              0.25
+            ],
+            "attach": [
+              0.3,
+              0.25
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 17643,
+      "costUsd": 0.0007037,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1417,
+      "outputTokens": 1124,
+      "reasoningTokens": 662,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit einem kleinen Mund und einem Auge, oben mit einem Haarbüschel.",
+            "box": [
+              0.3,
+              0.05,
+              0.7,
+              0.36
+            ],
+            "attach": [
+              0.5,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm, der seitlich vom Körper absteht.",
+            "box": [
+              0.08,
+              0.42,
+              0.33,
+              0.68
+            ],
+            "attach": [
+              0.3,
+              0.48
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der seitlich vom Körper absteht.",
+            "box": [
+              0.68,
+              0.45,
+              0.9,
+              0.7
+            ],
+            "attach": [
+              0.7,
+              0.5
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein mit einem Schuh am Ende.",
+            "box": [
+              0.22,
+              0.6,
+              0.46,
+              0.92
+            ],
+            "attach": [
+              0.36,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein mit einem Schuh am Ende.",
+            "box": [
+              0.5,
+              0.6,
+              0.8,
+              0.92
+            ],
+            "attach": [
+              0.62,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0007037,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit einem kleinen Mund und einem Auge, oben mit einem Haarbüschel.",
+            "box": [
+              0.3,
+              0.05,
+              0.7,
+              0.36
+            ],
+            "attach": [
+              0.5,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm, der seitlich vom Körper absteht.",
+            "box": [
+              0.08,
+              0.42,
+              0.33,
+              0.68
+            ],
+            "attach": [
+              0.3,
+              0.48
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der seitlich vom Körper absteht.",
+            "box": [
+              0.68,
+              0.45,
+              0.9,
+              0.7
+            ],
+            "attach": [
+              0.7,
+              0.5
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein mit einem Schuh am Ende.",
+            "box": [
+              0.22,
+              0.6,
+              0.46,
+              0.92
+            ],
+            "attach": [
+              0.36,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein mit einem Schuh am Ende.",
+            "box": [
+              0.5,
+              0.6,
+              0.8,
+              0.92
+            ],
+            "attach": [
+              0.62,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 6856,
+      "costUsd": 0.0008241,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1376,
+      "outputTokens": 1373,
+      "reasoningTokens": 983,
+      "failure": null,
+      "error": null,
+      "provider": "Azure",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Stock in der Hand",
+            "summary": "Ein langer, dünner Strich geht quer über das Kleid, wie ein Stab oder Stock.",
+            "box": [
+              0.2,
+              0.3,
+              0.95,
+              0.75
+            ],
+            "attach": [
+              0.5,
+              0.45
+            ],
+            "attachedTo": 1,
+            "link": "held"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein langer, dunkler Strich, der vom linken Rand zum Körper führt.",
+            "box": [
+              0.0,
+              0.25,
+              0.5,
+              0.45
+            ],
+            "attach": [
+              0.5,
+              0.42
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein dünnes Bein mit einem Schuh am Ende.",
+            "box": [
+              0.3,
+              0.7,
+              0.5,
+              1.0
+            ],
+            "attach": [
+              0.4,
+              0.7
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein dünnes Bein mit einem Schuh am Ende.",
+            "box": [
+              0.5,
+              0.7,
+              0.75,
+              1.0
+            ],
+            "attach": [
+              0.6,
+              0.7
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0008241,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Stock in der Hand",
+            "summary": "Ein langer, dünner Strich geht quer über das Kleid, wie ein Stab oder Stock.",
+            "box": [
+              0.2,
+              0.3,
+              0.95,
+              0.75
+            ],
+            "attach": [
+              0.5,
+              0.45
+            ],
+            "attachedTo": 1,
+            "link": "held"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein langer, dunkler Strich, der vom linken Rand zum Körper führt.",
+            "box": [
+              0.0,
+              0.25,
+              0.5,
+              0.45
+            ],
+            "attach": [
+              0.5,
+              0.42
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein dünnes Bein mit einem Schuh am Ende.",
+            "box": [
+              0.3,
+              0.7,
+              0.5,
+              1.0
+            ],
+            "attach": [
+              0.4,
+              0.7
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein dünnes Bein mit einem Schuh am Ende.",
+            "box": [
+              0.5,
+              0.7,
+              0.75,
+              1.0
+            ],
+            "attach": [
+              0.6,
+              0.7
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 9495,
+      "costUsd": 0.0008045,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1355,
+      "outputTokens": 1338,
+      "reasoningTokens": 948,
+      "failure": null,
+      "error": null,
+      "provider": "Anthropic",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit dunklen Haaren, die mit Strichen gezeichnet sind.",
+            "box": [
+              0.4,
+              0.02,
+              0.7,
+              0.36
+            ],
+            "attach": [
+              0.52,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein mit einem schwarzen Schuh am Ende.",
+            "box": [
+              0.22,
+              0.68,
+              0.45,
+              0.92
+            ],
+            "attach": [
+              0.38,
+              0.66
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein mit einem schwarzen Schuh am Ende.",
+            "box": [
+              0.45,
+              0.7,
+              0.7,
+              0.95
+            ],
+            "attach": [
+              0.55,
+              0.68
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Pferdeschwanz",
+            "summary": "Haare, die seitlich am Kopf zu einem Zopf gebunden sind.",
+            "box": [
+              0.6,
+              0.05,
+              0.85,
+              0.38
+            ],
+            "attach": [
+              0.62,
+              0.2
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0008045,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit dunklen Haaren, die mit Strichen gezeichnet sind.",
+            "box": [
+              0.4,
+              0.02,
+              0.7,
+              0.36
+            ],
+            "attach": [
+              0.52,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein mit einem schwarzen Schuh am Ende.",
+            "box": [
+              0.22,
+              0.68,
+              0.45,
+              0.92
+            ],
+            "attach": [
+              0.38,
+              0.66
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein mit einem schwarzen Schuh am Ende.",
+            "box": [
+              0.45,
+              0.7,
+              0.7,
+              0.95
+            ],
+            "attach": [
+              0.55,
+              0.68
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Pferdeschwanz",
+            "summary": "Haare, die seitlich am Kopf zu einem Zopf gebunden sind.",
+            "box": [
+              0.6,
+              0.05,
+              0.85,
+              0.38
+            ],
+            "attach": [
+              0.62,
+              0.2
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

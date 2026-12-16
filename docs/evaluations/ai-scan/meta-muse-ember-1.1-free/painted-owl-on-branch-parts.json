@@ -1,0 +1,224 @@
+{
+  "model": "meta/muse-ember-1.1:free",
+  "photo": "painted-owl-on-branch",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 35498,
+      "costUsd": 0.0,
+      "answeredBy": "meta/muse-ember-1.1:free",
+      "finishReason": "stop",
+      "inputTokens": 1473,
+      "outputTokens": 4998,
+      "reasoningTokens": 4619,
+      "failure": null,
+      "error": null,
+      "provider": "Meta",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Flügel links",
+            "summary": "Großer brauner Flügel mit runden Pinselstrichen an der Seite.",
+            "box": [
+              0.003,
+              0.298,
+              0.33,
+              0.784
+            ],
+            "attach": [
+              0.315,
+              0.43
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Flügel rechts",
+            "summary": "Großer brauner Flügel mit runden Pinselstrichen an der Seite.",
+            "box": [
+              0.71,
+              0.305,
+              0.998,
+              0.795
+            ],
+            "attach": [
+              0.725,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Ohrenbüschel links",
+            "summary": "Spitzes braunes Büschel oben am Kopf.",
+            "box": [
+              0.325,
+              0.008,
+              0.475,
+              0.2
+            ],
+            "attach": [
+              0.4,
+              0.19
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Ohrenbüschel rechts",
+            "summary": "Spitzes braunes Büschel oben am Kopf.",
+            "box": [
+              0.625,
+              0.06,
+              0.765,
+              0.2
+            ],
+            "attach": [
+              0.69,
+              0.185
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Bein rechts",
+            "summary": "Dünnes schwarzes Bein mit Füßchen unten.",
+            "box": [
+              0.47,
+              0.848,
+              0.595,
+              0.997
+            ],
+            "attach": [
+              0.528,
+              0.848
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Bein links",
+            "summary": "Dünnes geschwungenes schwarzes Bein mit Füßchen unten.",
+            "box": [
+              0.368,
+              0.792,
+              0.445,
+              0.92
+            ],
+            "attach": [
+              0.425,
+              0.8
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "meta/muse-ember-1.1:free",
+        "costUsd": 0.0,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Flügel links",
+            "summary": "Großer brauner Flügel mit runden Pinselstrichen an der Seite.",
+            "box": [
+              0.003,
+              0.298,
+              0.33,
+              0.784
+            ],
+            "attach": [
+              0.315,
+              0.43
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Flügel rechts",
+            "summary": "Großer brauner Flügel mit runden Pinselstrichen an der Seite.",
+            "box": [
+              0.71,
+              0.305,
+              0.998,
+              0.795
+            ],
+            "attach": [
+              0.725,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Ohrenbüschel links",
+            "summary": "Spitzes braunes Büschel oben am Kopf.",
+            "box": [
+              0.325,
+              0.008,
+              0.475,
+              0.2
+            ],
+            "attach": [
+              0.4,
+              0.19
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Ohrenbüschel rechts",
+            "summary": "Spitzes braunes Büschel oben am Kopf.",
+            "box": [
+              0.625,
+              0.06,
+              0.765,
+              0.2
+            ],
+            "attach": [
+              0.69,
+              0.185
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Bein rechts",
+            "summary": "Dünnes schwarzes Bein mit Füßchen unten.",
+            "box": [
+              0.47,
+              0.848,
+              0.595,
+              0.997
+            ],
+            "attach": [
+              0.528,
+              0.848
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Bein links",
+            "summary": "Dünnes geschwungenes schwarzes Bein mit Füßchen unten.",
+            "box": [
+              0.368,
+              0.792,
+              0.445,
+              0.92
+            ],
+            "attach": [
+              0.425,
+              0.8
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

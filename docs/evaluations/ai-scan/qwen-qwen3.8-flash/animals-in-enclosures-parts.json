@@ -1,0 +1,936 @@
+{
+  "model": "qwen/qwen3.8-flash",
+  "photo": "animals-in-enclosures",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 110207,
+      "costUsd": 0.00320422,
+      "answeredBy": "qwen/qwen3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 929,
+      "outputTokens": 6521,
+      "reasoningTokens": 6039,
+      "failure": null,
+      "error": null,
+      "provider": "Alibaba",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Schild",
+            "summary": "Rechteckiges Schild mit rosa Kritzeleien, unten von zwei Pfoten gehalten.",
+            "box": [
+              0.17,
+              0.8,
+              0.89,
+              0.99
+            ],
+            "attach": [
+              0.4,
+              0.83
+            ],
+            "attachedTo": 3,
+            "link": "held"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Großes, langes, aufrechtes Ohr mit schwarzem Rand.",
+            "box": [
+              0.09,
+              0.06,
+              0.37,
+              0.38
+            ],
+            "attach": [
+              0.3,
+              0.37
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Kleineres, nach rechts gebogenes Ohr mit schwarzem Rand.",
+            "box": [
+              0.6,
+              0.13,
+              0.93,
+              0.4
+            ],
+            "attach": [
+              0.67,
+              0.38
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linke Pfote",
+            "summary": "Kleine ovale Pfote mit zwei Linien.",
+            "box": [
+              0.32,
+              0.73,
+              0.47,
+              0.91
+            ],
+            "attach": [
+              0.39,
+              0.77
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechte Pfote",
+            "summary": "Kleine ovale Pfote mit zwei Linien.",
+            "box": [
+              0.54,
+              0.73,
+              0.69,
+              0.92
+            ],
+            "attach": [
+              0.61,
+              0.77
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3.8-flash",
+        "costUsd": 0.00320422,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Schild",
+            "summary": "Rechteckiges Schild mit rosa Kritzeleien, unten von zwei Pfoten gehalten.",
+            "box": [
+              0.17,
+              0.8,
+              0.89,
+              0.99
+            ],
+            "attach": [
+              0.4,
+              0.83
+            ],
+            "attachedTo": 3,
+            "link": "held"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Großes, langes, aufrechtes Ohr mit schwarzem Rand.",
+            "box": [
+              0.09,
+              0.06,
+              0.37,
+              0.38
+            ],
+            "attach": [
+              0.3,
+              0.37
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Kleineres, nach rechts gebogenes Ohr mit schwarzem Rand.",
+            "box": [
+              0.6,
+              0.13,
+              0.93,
+              0.4
+            ],
+            "attach": [
+              0.67,
+              0.38
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linke Pfote",
+            "summary": "Kleine ovale Pfote mit zwei Linien.",
+            "box": [
+              0.32,
+              0.73,
+              0.47,
+              0.91
+            ],
+            "attach": [
+              0.39,
+              0.77
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechte Pfote",
+            "summary": "Kleine ovale Pfote mit zwei Linien.",
+            "box": [
+              0.54,
+              0.73,
+              0.69,
+              0.92
+            ],
+            "attach": [
+              0.61,
+              0.77
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 64835,
+      "costUsd": 0.002844858,
+      "answeredBy": "qwen/qwen3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 927,
+      "outputTokens": 5976,
+      "reasoningTokens": 5483,
+      "failure": null,
+      "error": null,
+      "provider": "Alibaba",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "großer runder Kopf mit zwei Augen und Mund",
+            "box": [
+              0.17,
+              0.04,
+              0.86,
+              0.57
+            ],
+            "attach": [
+              0.5,
+              0.56
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "dünne Linie mit Fuß unten links",
+            "box": [
+              0.16,
+              0.57,
+              0.32,
+              0.93
+            ],
+            "attach": [
+              0.24,
+              0.59
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "dünne Linie mit gebogenem Fuß unten rechts",
+            "box": [
+              0.72,
+              0.57,
+              0.91,
+              0.92
+            ],
+            "attach": [
+              0.79,
+              0.59
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "kurze waagerechte Linie links am Körper",
+            "box": [
+              0.01,
+              0.54,
+              0.28,
+              0.62
+            ],
+            "attach": [
+              0.27,
+              0.58
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "kurze waagerechte Linie rechts am Körper",
+            "box": [
+              0.73,
+              0.54,
+              0.99,
+              0.62
+            ],
+            "attach": [
+              0.74,
+              0.58
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3.8-flash",
+        "costUsd": 0.002844858,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "großer runder Kopf mit zwei Augen und Mund",
+            "box": [
+              0.17,
+              0.04,
+              0.86,
+              0.57
+            ],
+            "attach": [
+              0.5,
+              0.56
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "dünne Linie mit Fuß unten links",
+            "box": [
+              0.16,
+              0.57,
+              0.32,
+              0.93
+            ],
+            "attach": [
+              0.24,
+              0.59
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "dünne Linie mit gebogenem Fuß unten rechts",
+            "box": [
+              0.72,
+              0.57,
+              0.91,
+              0.92
+            ],
+            "attach": [
+              0.79,
+              0.59
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "kurze waagerechte Linie links am Körper",
+            "box": [
+              0.01,
+              0.54,
+              0.28,
+              0.62
+            ],
+            "attach": [
+              0.27,
+              0.58
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "kurze waagerechte Linie rechts am Körper",
+            "box": [
+              0.73,
+              0.54,
+              0.99,
+              0.62
+            ],
+            "attach": [
+              0.74,
+              0.58
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 69850,
+      "costUsd": 0.002991328,
+      "answeredBy": "qwen/qwen3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 929,
+      "outputTokens": 6287,
+      "reasoningTokens": 5581,
+      "failure": null,
+      "error": null,
+      "provider": "Alibaba",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Großer runder Kopf mit brauner Umrandung und weißem Gesicht.",
+            "box": [
+              0.19,
+              0.18,
+              0.81,
+              0.6
+            ],
+            "attach": [
+              0.5,
+              0.59
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Braunes, spitzes Federbüschel oben links am Kopf.",
+            "box": [
+              0.11,
+              0.04,
+              0.34,
+              0.29
+            ],
+            "attach": [
+              0.3,
+              0.26
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Braunes, spitzes Federbüschel oben rechts am Kopf.",
+            "box": [
+              0.66,
+              0.04,
+              0.89,
+              0.29
+            ],
+            "attach": [
+              0.7,
+              0.26
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "Kleiner brauner Flügel an der linken Seite des Körpers.",
+            "box": [
+              0.28,
+              0.61,
+              0.42,
+              0.77
+            ],
+            "attach": [
+              0.35,
+              0.62
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Kleiner brauner Flügel an der rechten Seite des Körpers.",
+            "box": [
+              0.58,
+              0.61,
+              0.72,
+              0.77
+            ],
+            "attach": [
+              0.65,
+              0.62
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Fuß",
+            "summary": "Kleiner heller Fuß unten links am Körper.",
+            "box": [
+              0.31,
+              0.86,
+              0.47,
+              0.96
+            ],
+            "attach": [
+              0.39,
+              0.87
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Fuß",
+            "summary": "Kleiner heller Fuß unten rechts am Körper.",
+            "box": [
+              0.55,
+              0.86,
+              0.71,
+              0.96
+            ],
+            "attach": [
+              0.63,
+              0.87
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3.8-flash",
+        "costUsd": 0.002991328,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Großer runder Kopf mit brauner Umrandung und weißem Gesicht.",
+            "box": [
+              0.19,
+              0.18,
+              0.81,
+              0.6
+            ],
+            "attach": [
+              0.5,
+              0.59
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Braunes, spitzes Federbüschel oben links am Kopf.",
+            "box": [
+              0.11,
+              0.04,
+              0.34,
+              0.29
+            ],
+            "attach": [
+              0.3,
+              0.26
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Braunes, spitzes Federbüschel oben rechts am Kopf.",
+            "box": [
+              0.66,
+              0.04,
+              0.89,
+              0.29
+            ],
+            "attach": [
+              0.7,
+              0.26
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "Kleiner brauner Flügel an der linken Seite des Körpers.",
+            "box": [
+              0.28,
+              0.61,
+              0.42,
+              0.77
+            ],
+            "attach": [
+              0.35,
+              0.62
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Kleiner brauner Flügel an der rechten Seite des Körpers.",
+            "box": [
+              0.58,
+              0.61,
+              0.72,
+              0.77
+            ],
+            "attach": [
+              0.65,
+              0.62
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Fuß",
+            "summary": "Kleiner heller Fuß unten links am Körper.",
+            "box": [
+              0.31,
+              0.86,
+              0.47,
+              0.96
+            ],
+            "attach": [
+              0.39,
+              0.87
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Fuß",
+            "summary": "Kleiner heller Fuß unten rechts am Körper.",
+            "box": [
+              0.55,
+              0.86,
+              0.71,
+              0.96
+            ],
+            "attach": [
+              0.63,
+              0.87
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 53974,
+      "costUsd": 0.002202668,
+      "answeredBy": "qwen/qwen3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 929,
+      "outputTokens": 4609,
+      "reasoningTokens": 4103,
+      "failure": null,
+      "error": null,
+      "provider": "Alibaba",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "orange Krone mit abgerundeten Zacken",
+            "box": [
+              0.21,
+              0.04,
+              0.46,
+              0.22
+            ],
+            "attach": [
+              0.33,
+              0.21
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "dünner schwarzer Linienflügel mit Federn",
+            "box": [
+              0.02,
+              0.61,
+              0.2,
+              0.72
+            ],
+            "attach": [
+              0.19,
+              0.66
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "dünner schwarzer Linienflügel mit Federn",
+            "box": [
+              0.75,
+              0.6,
+              0.92,
+              0.72
+            ],
+            "attach": [
+              0.76,
+              0.66
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "schwarzes Strichbein mit kleinem Fuß",
+            "box": [
+              0.27,
+              0.86,
+              0.43,
+              0.99
+            ],
+            "attach": [
+              0.35,
+              0.87
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "schwarzes Strichbein mit kleinem Fuß",
+            "box": [
+              0.54,
+              0.86,
+              0.69,
+              0.99
+            ],
+            "attach": [
+              0.61,
+              0.87
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3.8-flash",
+        "costUsd": 0.002202668,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "orange Krone mit abgerundeten Zacken",
+            "box": [
+              0.21,
+              0.04,
+              0.46,
+              0.22
+            ],
+            "attach": [
+              0.33,
+              0.21
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "dünner schwarzer Linienflügel mit Federn",
+            "box": [
+              0.02,
+              0.61,
+              0.2,
+              0.72
+            ],
+            "attach": [
+              0.19,
+              0.66
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "dünner schwarzer Linienflügel mit Federn",
+            "box": [
+              0.75,
+              0.6,
+              0.92,
+              0.72
+            ],
+            "attach": [
+              0.76,
+              0.66
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "schwarzes Strichbein mit kleinem Fuß",
+            "box": [
+              0.27,
+              0.86,
+              0.43,
+              0.99
+            ],
+            "attach": [
+              0.35,
+              0.87
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "schwarzes Strichbein mit kleinem Fuß",
+            "box": [
+              0.54,
+              0.86,
+              0.69,
+              0.99
+            ],
+            "attach": [
+              0.61,
+              0.87
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 25709,
+      "costUsd": 0.001016498,
+      "answeredBy": "qwen/qwen3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 936,
+      "outputTokens": 2083,
+      "reasoningTokens": 1718,
+      "failure": null,
+      "error": null,
+      "provider": "Alibaba",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "Orange-braune Krone mit Zacken auf dem Kopf.",
+            "box": [
+              0.35,
+              0.06,
+              0.56,
+              0.18
+            ],
+            "attach": [
+              0.45,
+              0.17
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Dünnes schwarzes Bein mit waagerechtem Fuß.",
+            "box": [
+              0.34,
+              0.78,
+              0.46,
+              0.93
+            ],
+            "attach": [
+              0.4,
+              0.79
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Dünnes schwarzes Bein mit waagerechtem Fuß.",
+            "box": [
+              0.55,
+              0.78,
+              0.67,
+              0.93
+            ],
+            "attach": [
+              0.61,
+              0.79
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "qwen/qwen3.8-flash",
+        "costUsd": 0.001016498,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "Orange-braune Krone mit Zacken auf dem Kopf.",
+            "box": [
+              0.35,
+              0.06,
+              0.56,
+              0.18
+            ],
+            "attach": [
+              0.45,
+              0.17
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Dünnes schwarzes Bein mit waagerechtem Fuß.",
+            "box": [
+              0.34,
+              0.78,
+              0.46,
+              0.93
+            ],
+            "attach": [
+              0.4,
+              0.79
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Dünnes schwarzes Bein mit waagerechtem Fuß.",
+            "box": [
+              0.55,
+              0.78,
+              0.67,
+              0.93
+            ],
+            "attach": [
+              0.61,
+              0.79
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

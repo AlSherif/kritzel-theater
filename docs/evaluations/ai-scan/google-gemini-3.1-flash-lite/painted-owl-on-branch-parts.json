@@ -1,0 +1,96 @@
+{
+  "model": "google/gemini-3.1-flash-lite",
+  "photo": "painted-owl-on-branch",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 1548,
+      "costUsd": 0.00078875,
+      "answeredBy": "google/gemini-3.1-flash-lite",
+      "finishReason": "stop",
+      "inputTokens": 1961,
+      "outputTokens": 199,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Ein brauner, rundlicher Flügel, der gemalt wurde.",
+            "box": [
+              0.0,
+              310,
+              0.33,
+              763
+            ],
+            "attach": [
+              0.33,
+              500
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Ein brauner, rundlicher Flügel, der gemalt wurde.",
+            "box": [
+              0.65,
+              305,
+              1.0,
+              755
+            ],
+            "attach": [
+              0.65,
+              500
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-flash-lite",
+        "costUsd": 0.00078875,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Ein brauner, rundlicher Flügel, der gemalt wurde.",
+            "box": [
+              0.0,
+              0.31,
+              0.33,
+              0.763
+            ],
+            "attach": [
+              0.33,
+              0.5
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Ein brauner, rundlicher Flügel, der gemalt wurde.",
+            "box": [
+              0.65,
+              0.305,
+              1.0,
+              0.755
+            ],
+            "attach": [
+              0.65,
+              0.5
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}
