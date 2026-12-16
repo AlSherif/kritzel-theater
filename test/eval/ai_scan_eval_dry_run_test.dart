@@ -303,9 +303,11 @@ void main() {
 
     test('models: the list file, an override, slugs and free models', () {
       final models = evalModels();
-      expect(models.first, 'google/gemini-3.1-flash-lite');
+      expect(models.first, 'anthropic/claude-haiku-5.5@low');
+      expect(models, contains('google/gemini-3.8-flash'));
+      expect(models, contains('google/gemini-3.8-flash@low'));
       expect(models.where(isFree), hasLength(4));
-      expect(models.where((m) => !isFree(m)), hasLength(4));
+      expect(models.where((m) => !isFree(m)), hasLength(15));
       expect(evalModels(override: ' a/b , c/d:free,'), ['a/b', 'c/d:free']);
       expect(modelSlug('meta/muse-ember-1.1:free'), 'meta-muse-ember-1.1-free');
       expect(modelSlug('meta/muse-ember-1.1:free@low'),
