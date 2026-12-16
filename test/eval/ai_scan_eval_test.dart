@@ -28,7 +28,10 @@ import 'ai_scan_eval.dart';
 /// Optional: `KRITZEL_EVAL_MODELS` (comma-separated ids instead of `ai_scan_models.json`),
 /// `KRITZEL_EVAL_BUDGET_USD` (default 2.00), `KRITZEL_EVAL_LANGUAGE` (`de` or `en`, default
 /// `de`), `KRITZEL_EVAL_PHOTOS` (comma-separated photo names, default all six),
-/// `KRITZEL_EVAL_PARTS=0` (no parts requests).
+/// `KRITZEL_EVAL_PARTS=0` (no parts requests), `KRITZEL_EVAL_CONCURRENCY` (models side by side,
+/// default 4), `KRITZEL_EVAL_OUT` (folder of the report and raw answers instead of
+/// `docs/evaluations`, e.g. `build/eval/sweep` for a reasoning-effort sweep). A model entry
+/// `<model>@<effort>` runs it with that reasoning effort (see `evalModels`).
 ///
 /// Writes `docs/evaluations/ai-scan.md`, `docs/evaluations/ai-scan/<model>/<photo>.json` and the
 /// local overlays in `build/eval/` (never committed).
@@ -48,6 +51,9 @@ void main() {
         if (only == null || only.isEmpty || only.contains(photo.name)) photo,
     ];
     final language = env['KRITZEL_EVAL_LANGUAGE'] ?? 'de';
+    // A sweep writes elsewhere (e.g. build/eval/sweep) so it doesn't replace the report.
+    final out = env['KRITZEL_EVAL_OUT'] ?? 'docs/evaluations';
+    final local = out == 'docs/evaluations' ? 'build/eval' : out;
     final config = EvalConfig(
       apiKey: key!,
       models: evalModels(override: env['KRITZEL_EVAL_MODELS']),
@@ -56,9 +62,10 @@ void main() {
       language: language,
       withParts: env['KRITZEL_EVAL_PARTS'] != '0',
       minValidForParts: (photos.length * 2 / 3).ceil(),
-      reportPath: 'docs/evaluations/ai-scan.md',
-      rawDir: 'docs/evaluations/ai-scan',
-      overlayDir: 'build/eval/ai-scan-parts',
+      reportPath: '$out/ai-scan.md',
+      rawDir: '$out/ai-scan',
+      overlayDir: '$local/ai-scan-parts',
+      concurrency: int.parse(env['KRITZEL_EVAL_CONCURRENCY'] ?? '4'),
     );
     final runs = await runEvaluation(config,
         http: () => RecordingClient(http.Client(), key),
@@ -66,7 +73,7 @@ void main() {
     stdout
       ..writeln(
           'Spent: \$${runs.fold(0.0, (a, r) => a + r.costUsd).toStringAsFixed(4)}')
-      ..writeln('Report: ${config.reportPath}; overlays: build/eval/');
+      ..writeln('Report: ${config.reportPath}; overlays: $local/');
     expect(runs, isNotEmpty);
   },
       skip: key == null || key.isEmpty

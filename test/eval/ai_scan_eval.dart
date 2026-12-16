@@ -65,7 +65,10 @@ final class EvalConfig {
   final int concurrency;
 }
 
-/// The models of `test/eval/ai_scan_models.json`, or of [override] (comma-separated).
+/// The models of `test/eval/ai_scan_models.json`, or of [override] (comma-separated). An entry
+/// `<model>@<effort>` runs the model with that reasoning effort (OpenRouter's `reasoning.effort`,
+/// sent by the app's client as `assets/ai_access/models.json` would set it); the same model may
+/// appear with several efforts.
 List<String> evalModels({String? override, String? file}) {
   if (override != null && override.trim().isNotEmpty) {
     return [
@@ -78,8 +81,20 @@ List<String> evalModels({String? override, String? file}) {
       as Map<String, Object?>;
   return [
     for (final model in json['models']! as List)
-      (model as Map<String, Object?>)['id']! as String,
+      if ((model as Map<String, Object?>)['effort'] case final String effort)
+        '${model['id']}@$effort'
+      else
+        model['id']! as String,
   ];
+}
+
+/// The model id of an entry of [evalModels] (without its `@<effort>`).
+String modelIdOf(String entry) => entry.split('@').first;
+
+/// The reasoning effort of an entry of [evalModels], or null (the provider's default).
+String? effortOf(String entry) {
+  final at = entry.indexOf('@');
+  return at < 0 ? null : entry.substring(at + 1);
 }
 
 /// A model id as a folder name.
@@ -87,7 +102,7 @@ String modelSlug(String model) =>
     model.replaceAll(RegExp(r'[^A-Za-z0-9._-]+'), '-');
 
 /// Free models qualify only if a provider serves them with `data_collection: deny`.
-bool isFree(String model) => model.endsWith(':free');
+bool isFree(String model) => modelIdOf(model).endsWith(':free');
 
 // ---------------------------------------------------------------------------------------------
 // Transport: the app's client on a recording HTTP client.
@@ -441,7 +456,8 @@ Future<List<ModelRun>> runEvaluation(EvalConfig config,
   bool overBudget() => spent >= config.budgetUsd;
 
   final runs = [
-    for (final model in config.models) ModelRun(model, prices[model]),
+    for (final model in config.models)
+      ModelRun(model, prices[modelIdOf(model)]),
   ];
 
   Future<Call> call(ModelRun run, RecordingClient client, PolicyGateway gateway,
@@ -508,8 +524,9 @@ Future<List<ModelRun>> runEvaluation(EvalConfig config,
     final gateway = PolicyGateway(
       consent: const _Consent(),
       keys: _Key(config.apiKey),
-      models: _Model(run.model),
-      provider: OpenRouterClient(http: client),
+      models: _Model(modelIdOf(run.model)),
+      provider: OpenRouterClient(
+          http: client, reasoningEffort: (_, __) async => effortOf(run.model)),
     );
     try {
       if (prices.isNotEmpty && run.price == null) {

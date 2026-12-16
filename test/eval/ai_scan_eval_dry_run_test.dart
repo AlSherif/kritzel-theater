@@ -308,6 +308,14 @@ void main() {
       expect(models.where((m) => !isFree(m)), hasLength(4));
       expect(evalModels(override: ' a/b , c/d:free,'), ['a/b', 'c/d:free']);
       expect(modelSlug('meta/muse-ember-1.1:free'), 'meta-muse-ember-1.1-free');
+      expect(modelSlug('meta/muse-ember-1.1:free@low'),
+          'meta-muse-ember-1.1-free-low');
+      expect(modelIdOf('meta/muse-ember-1.1:free@low'),
+          'meta/muse-ember-1.1:free');
+      expect(effortOf('meta/muse-ember-1.1:free@low'), 'low');
+      expect(effortOf('meta/muse-ember-1.1:free'), isNull);
+      expect(isFree('meta/muse-ember-1.1:free@low'), isTrue);
+      expect(evalModels(override: 'a/b@low, c/d'), ['a/b@low', 'c/d']);
       expect(ascii('Prinzessin Löwenherz …'), 'Prinzessin Loewenherz ...');
     });
   });
