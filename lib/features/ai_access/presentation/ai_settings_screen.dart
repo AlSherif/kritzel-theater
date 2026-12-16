@@ -13,6 +13,7 @@ import '../domain/ai_connection.dart';
 import '../domain/ai_failure.dart';
 import '../domain/ai_model.dart';
 import '../domain/ai_request.dart';
+import 'ai_limit_message.dart';
 import 'ai_providers.dart';
 import 'consent_dialog.dart';
 
@@ -20,8 +21,12 @@ import 'consent_dialog.dart';
 final aiModelsProvider = FutureProvider.autoDispose<List<AiModelInfo>>(
     (ref) => ref.watch(openRouterClientProvider).models());
 
-/// The model of a slot: the one in use and the default.
-typedef SlotModel = ({String model, String defaultModel});
+/// The model of a slot: the one in use, the default and the recommended ones (best first).
+typedef SlotModel = ({
+  String model,
+  String defaultModel,
+  List<String> recommended,
+});
 
 /// The model in use per slot (the parent's choice or the default).
 final aiSlotModelProvider = FutureProvider.autoDispose
@@ -31,6 +36,7 @@ final aiSlotModelProvider = FutureProvider.autoDispose
   return (
     model: await settings.chosenFor(slot) ?? defaultModel,
     defaultModel: defaultModel,
+    recommended: await settings.recommendedFor(slot),
   );
 });
 
@@ -313,12 +319,13 @@ String _callbackPage(AppLocalizations l10n, String language, bool success) {
       '</head><body><h1>$title</h1><p>$text</p></body></html>';
 }
 
-/// The message for a failed connect, paste or login.
-String failureMessage(AppLocalizations l10n, Object failure) =>
+/// The message for a failed connect, paste or login ([language] for a daily limit's reset time).
+String failureMessage(AppLocalizations l10n, Object failure,
+        [String language = 'en']) =>
     switch (failure) {
       AiInvalidKey() || AiNotConnected() => l10n.aiErrorInvalidKey,
       AiNoCredit() => l10n.aiErrorNoCredit,
-      AiRateLimited() => l10n.aiErrorRateLimited,
+      AiRateLimited() => rateLimitMessage(l10n, failure, language),
       AiOffline() => l10n.aiErrorOffline,
       AiProviderUnavailable() => l10n.aiErrorProvider,
       LoginFailure(reason: LoginError.cancelled) => l10n.aiLoginCancelled,
@@ -343,7 +350,7 @@ Future<void> _connectByLogin(BuildContext context, WidgetRef ref) async {
       .connectByLogin((success) => _callbackPage(l10n, language, success));
   if (!context.mounted) return;
   if (failure != null) {
-    _show(context, failureMessage(l10n, failure));
+    _show(context, failureMessage(l10n, failure, language));
   } else {
     await _askForConsentAfterConnecting(context, ref);
   }
@@ -359,7 +366,10 @@ Future<void> _pasteKey(BuildContext context, WidgetRef ref) async {
   );
   if (!context.mounted) return;
   if (failure != null) {
-    _show(context, failureMessage(l10n, failure));
+    _show(
+        context,
+        failureMessage(
+            l10n, failure, Localizations.localeOf(context).toLanguageTag()));
   } else {
     // Null also when the dialog was cancelled: then still not connected, no consent asked.
     await _askForConsentAfterConnecting(context, ref);
@@ -455,10 +465,15 @@ class _PasteKeyDialogState extends ConsumerState<_PasteKeyDialog> {
 }
 
 /// The price of a typical picture request with [model], when its prices are known.
+/// The price of a typical picture request with [model] ("about USD 0.0015 per picture"), or
+/// "free, with a daily limit" for a model without any price (OpenRouter's free models).
 String _pricePerPicture(
-        AppLocalizations l10n, AiModelInfo model, String language) =>
-    l10n.aiPricePerPicture(
-        formatUsd(estimateCost(typicalVisionRequest, model).maxUsd, language));
+    AppLocalizations l10n, AiModelInfo model, String language) {
+  final price = estimateCost(typicalVisionRequest, model).maxUsd;
+  return price == 0
+      ? l10n.aiPriceFree
+      : l10n.aiPricePerPicture(formatUsd(price, language));
+}
 
 String _slotTitle(AppLocalizations l10n, AiModelSlot slot) => switch (slot) {
       AiModelSlot.vision => l10n.aiSlotVision,
@@ -536,7 +551,32 @@ class _SlotTile extends ConsumerWidget {
   }
 }
 
-/// OpenRouter's models that fit [slot], cheapest first, searchable; the default is marked.
+/// The recommended models first, in [recommended]'s order, then the others cheapest first.
+int Function(AiModelInfo, AiModelInfo) _byRecommendation(
+        List<String> recommended) =>
+    (a, b) {
+      int rank(AiModelInfo model) {
+        final index = recommended.indexOf(model.id);
+        return index < 0 ? recommended.length : index;
+      }
+
+      final byRank = rank(a).compareTo(rank(b));
+      if (byRank != 0) return byRank;
+      return estimateCost(typicalVisionRequest, a)
+          .maxUsd
+          .compareTo(estimateCost(typicalVisionRequest, b).maxUsd);
+    };
+
+/// The mark of [model] in the picker: "Default", else "Recommended", else none.
+Widget? _marks(AppLocalizations l10n, String model, SlotModel? current) =>
+    model == current?.defaultModel
+        ? Chip(label: Text(l10n.aiModelDefault))
+        : (current?.recommended.contains(model) ?? false)
+            ? Chip(label: Text(l10n.aiModelRecommended))
+            : null;
+
+/// OpenRouter's models that fit [slot], searchable: the recommended ones first (in their
+/// order), then the others cheapest first; the default and the recommended ones are marked.
 class _ModelPicker extends ConsumerStatefulWidget {
   const _ModelPicker(this.slot);
 
@@ -594,10 +634,8 @@ class _ModelPickerState extends ConsumerState<_ModelPicker> {
                                     model.id.toLowerCase().contains(query) ||
                                     model.name.toLowerCase().contains(query)))
                               model,
-                        ]..sort((a, b) => estimateCost(typicalVisionRequest, a)
-                            .maxUsd
-                            .compareTo(
-                                estimateCost(typicalVisionRequest, b).maxUsd));
+                        ]..sort(_byRecommendation(
+                            current?.recommended ?? const []));
                         if (fitting.isEmpty) {
                           return Center(child: Text(l10n.aiNoModels));
                         }
@@ -618,9 +656,7 @@ class _ModelPickerState extends ConsumerState<_ModelPicker> {
                               subtitle: Text(
                                   '${model.id}\n${_pricePerPicture(l10n, model, language)}'),
                               isThreeLine: true,
-                              trailing: model.id == current?.defaultModel
-                                  ? Chip(label: Text(l10n.aiModelDefault))
-                                  : null,
+                              trailing: _marks(l10n, model.id, current),
                               onTap: () => _choose(model.id),
                             );
                           },

@@ -13,9 +13,11 @@ import '../domain/ai_ports.dart';
 import '../domain/consent.dart';
 import '../domain/policy_gateway.dart';
 
-/// The OpenRouter client (tests override it with one on a fake HTTP client).
+/// The OpenRouter client (tests override it with one on a fake HTTP client), with the reasoning
+/// effort per model from the bundled model settings.
 final openRouterClientProvider = Provider<OpenRouterClient>((ref) {
-  final client = OpenRouterClient.onDevice();
+  final client = OpenRouterClient.onDevice(
+      reasoningEffort: ref.watch(modelSettingsProvider).reasoningEffortFor);
   ref.onDispose(client.close);
   return client;
 });

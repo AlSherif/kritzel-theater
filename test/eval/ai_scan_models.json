@@ -1,0 +1,24 @@
+{
+  "description": "Models of the AI scan evaluation (plan ai-scan-contract, Decision 7; test/eval/ai_scan_eval_test.dart), with the reasoning effort each runs at (OpenRouter's reasoning.effort; none given = the provider's default), picked by the sweep of 2026-12-16 on two photos (docs/evaluations/ai-scan.md, 'Reasoning effort'). Round 1 (2026-12-15): paid candidates from OpenRouter's live model list (image input, structured outputs, at most about 1 USD per million input tokens, different families) and four free models. Round 2 (owner, 2026-12-16): more cheap models and three large ones. Prices in USD per million tokens (input / output) as listed on 2026-12-16. Free models qualify only if a provider serves them with data_collection deny.",
+  "models": [
+    { "id": "anthropic/claude-haiku-5.5", "effort": "low", "why": "small Claude; 0.10 / 0.50" },
+    { "id": "google/gemini-3.8-flash", "effort": "low", "why": "Google's newest Flash; 0.825 / 4.125" },
+    { "id": "google/gemini-3.8-flash", "why": "the same at its default effort (medium): more items on the sweep, twice the time and cost" },
+    { "id": "google/gemini-3.1-flash-lite", "effort": "low", "why": "the vision default so far; 0.25 / 1.50" },
+    { "id": "qwen/qwen3.8-flash", "effort": "low", "why": "Alibaba's multimodal Qwen 3.8 Flash; 0.15 / 0.47" },
+    { "id": "openai/gpt-6-luna", "effort": "low", "why": "small GPT-6; 0.10 / 0.50" },
+    { "id": "meta/muse-ember", "effort": "minimal", "why": "Muse Ember, paid; 0.10 / 0.50" },
+    { "id": "google/gemma-4-31b-it", "why": "Gemma 4 31B, paid (no reasoning by default); 0.20 / 0.40" },
+    { "id": "z-ai/glm-5.3-flash", "effort": "low", "why": "GLM 5.3 Flash; 0.074 / 0.24" },
+    { "id": "mistralai/mistral-small-2603", "why": "Mistral Small (no reasoning by default); 0.15 / 0.60" },
+    { "id": "deepseek/deepseek-v4-flash-vision-exp", "effort": "none", "why": "DeepSeek V4 Flash vision (experimental); 0.216 / 0.647; low and high time out" },
+    { "id": "qwen/qwen3-vl-235b-a22b-instruct", "why": "Qwen3 VL 235B instruct (no reasoning); 0.20 / 0.88" },
+    { "id": "anthropic/claude-sonnet-5.5", "effort": "low", "why": "large: Claude Sonnet 5.5; 2 / 10" },
+    { "id": "openai/gpt-6-sol", "effort": "none", "why": "large: GPT-6 Sol; 2 / 10" },
+    { "id": "google/gemini-3.1-pro-preview", "effort": "low", "why": "large: Gemini 3.1 Pro preview; 2 / 12" },
+    { "id": "meta/muse-ember-1.1:free", "effort": "minimal", "why": "free; its default effort is max (about 5,500 reasoning tokens per scan)" },
+    { "id": "google/gemma-4-31b-it:free", "why": "free; no endpoint with structured outputs on 2026-12-15" },
+    { "id": "google/gemma-4-26b-a4b-it:free", "why": "free; no endpoint with structured outputs on 2026-12-15" },
+    { "id": "nvidia/nemotron-3.5-super-vl:free", "why": "free; no endpoint with data_collection deny on 2026-12-15" }
+  ]
+}

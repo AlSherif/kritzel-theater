@@ -1,0 +1,117 @@
+{
+  "figures": [
+    {
+      "what": "Hase",
+      "box": [
+        0.1,
+        0.2,
+        0.3,
+        0.5
+      ],
+      "name": "Hoppel",
+      "role": "actor",
+      "makesSounds": true,
+      "view": "side_left",
+      "heading": null,
+      "sizeClass": "small",
+      "colours": [
+        "brown",
+        "white"
+      ],
+      "summary": "Ein brauner Hase mit langen Ohren.",
+      "tags": {
+        "kind": [
+          "animal",
+          "hare"
+        ],
+        "form": [
+          "round"
+        ],
+        "mood": [
+          "cheerful"
+        ],
+        "character": [
+          "curious"
+        ],
+        "pose": [
+          "sitting"
+        ]
+      }
+    },
+    {
+      "what": "Boot",
+      "box": [
+        0.5,
+        0.6,
+        0.8,
+        0.9
+      ],
+      "name": "das rote Boot",
+      "role": "movable",
+      "makesSounds": false,
+      "view": "top",
+      "heading": 90,
+      "sizeClass": "large",
+      "colours": [
+        "red"
+      ],
+      "summary": null,
+      "tags": {
+        "kind": [],
+        "form": [],
+        "mood": [],
+        "character": [],
+        "pose": []
+      }
+    },
+    {
+      "what": "Sonne",
+      "box": [
+        0.8,
+        0.0,
+        1.0,
+        0.2
+      ],
+      "name": null,
+      "role": "fixed",
+      "makesSounds": false,
+      "view": "none",
+      "heading": null,
+      "sizeClass": "huge",
+      "colours": [
+        "yellow"
+      ],
+      "summary": null,
+      "tags": {
+        "kind": [],
+        "form": [],
+        "mood": [],
+        "character": [],
+        "pose": []
+      }
+    }
+  ],
+  "drawing": {
+    "title": "Der Hase im Gehege",
+    "summary": "Ein Hase, ein Frosch und eine Eule leben in einem Gehege.",
+    "tags": {
+      "theme": [
+        "animals"
+      ],
+      "setting": [
+        "zoo"
+      ],
+      "style": [
+        "playful"
+      ],
+      "mood": [
+        "cheerful"
+      ],
+      "technique": [
+        "felt_pen"
+      ]
+    },
+    "stageSetTitle": "Im Tiergehege",
+    "setting": "ein Gehege mit Zaun"
+  }
+}

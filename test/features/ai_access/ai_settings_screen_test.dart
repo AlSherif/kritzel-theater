@@ -111,7 +111,9 @@ void main() {
       Object? failure,
       bool offline = false,
       bool connectsAtOnce = false,
-      Map<String, Object> prefs = const {}}) async {
+      Map<String, Object> prefs = const {},
+      List<AiModelInfo> models = _models,
+      String defaults = '{"vision": "google/gemini-3.1-flash-lite"}'}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -123,12 +125,11 @@ void main() {
         aiConnectionProvider.overrideWith(() => _FakeConnection(state, calls,
             failure: failure, connectsAtOnce: connectsAtOnce)),
         aiModelsProvider.overrideWith(
-            (ref) async => offline ? throw const AiOffline() : _models),
+            (ref) async => offline ? throw const AiOffline() : models),
         consentStoreProvider.overrideWithValue(
             ConsentStore(provider: 'https://openrouter.ai/api/v1')),
-        modelSettingsProvider.overrideWithValue(ModelSettings(
-            defaults: () async =>
-                '{"vision": "google/gemini-3.1-flash-lite"}')),
+        modelSettingsProvider
+            .overrideWithValue(ModelSettings(defaults: () async => defaults)),
       ],
       child: MaterialApp(
         locale: locale,
@@ -353,6 +354,155 @@ void main() {
           (await SharedPreferences.getInstance())
               .getString('ai_access.model.vision'),
           'qwen/qwen3-vl-8b-instruct');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  // The bundled recommendation (owner, 2026-12-16): the free Muse Ember 1.1 (default), the paid
+  // Muse Ember, Claude Haiku 5.5; then the others cheapest first.
+  const recommendedModels = [
+    AiModelInfo(
+      id: 'anthropic/claude-haiku-5.5',
+      name: 'Anthropic: Claude Haiku 5.5',
+      takesImages: true,
+      structuredOutputs: true,
+      promptUsdPerToken: 0.0000001,
+      completionUsdPerToken: 0.0000005,
+    ),
+    AiModelInfo(
+      id: 'meta/muse-ember-1.1',
+      name: 'Meta: Muse Ember 1.1',
+      takesImages: true,
+      structuredOutputs: true,
+      promptUsdPerToken: 0.0000001,
+      completionUsdPerToken: 0.0000005,
+    ),
+    AiModelInfo(
+      id: 'cheap/vision',
+      name: 'Cheap Vision',
+      takesImages: true,
+      structuredOutputs: true,
+      promptUsdPerToken: 0.00000001,
+      completionUsdPerToken: 0.00000002,
+    ),
+    AiModelInfo(
+      id: 'meta/muse-ember-1.1:free',
+      name: 'Meta: Muse Ember 1.1 (free)',
+      takesImages: true,
+      structuredOutputs: true,
+      promptUsdPerToken: 0,
+      completionUsdPerToken: 0,
+    ),
+  ];
+  const recommendedDefaults = '{"vision": "meta/muse-ember-1.1", '
+      '"recommended": {"vision": ["meta/muse-ember-1.1:free", '
+      '"meta/muse-ember-1.1", "anthropic/claude-haiku-5.5"]}}';
+  for (final (size, label) in const [
+    (Size(390, 844), 'phone portrait'),
+    (Size(844, 390), 'phone landscape'),
+    (Size(820, 1180), 'tablet portrait'),
+    (Size(1366, 1024), 'tablet landscape'),
+  ]) {
+    for (final locale in const [Locale('en'), Locale('de')]) {
+      final l10n = lookupAppLocalizations(locale);
+      testWidgets(
+          'the default with its price; the picker lists the recommended '
+          'models first, the free one as free ($label, ${locale.languageCode})',
+          (tester) async {
+        await pump(tester, const AiConnected(_info),
+            size: size,
+            locale: locale,
+            models: recommendedModels,
+            defaults: recommendedDefaults);
+        final language = locale.toLanguageTag();
+        String priceOf(String id) => l10n.aiPricePerPicture(formatUsd(
+            estimateCost(typicalVisionRequest,
+                recommendedModels.firstWhere((m) => m.id == id)).maxUsd,
+            language));
+        await tester.ensureVisible(find.byKey(const ValueKey('aiSlot-vision')));
+        expect(find.text('Meta: Muse Ember 1.1'), findsOneWidget);
+        expect(find.text(priceOf('meta/muse-ember-1.1')), findsOneWidget);
+
+        final choose = find.byKey(const ValueKey('aiChooseModel-vision'));
+        await tester.ensureVisible(choose);
+        await tester.tap(choose);
+        await tester.pumpAndSettle();
+        final order = [
+          'meta/muse-ember-1.1:free',
+          'meta/muse-ember-1.1',
+          'anthropic/claude-haiku-5.5',
+          'cheap/vision',
+        ];
+        final scrollable = find.descendant(
+            of: find.byKey(const ValueKey('aiModelList')),
+            matching: find.byType(Scrollable));
+        Finder tile(String id) => find.byKey(ValueKey('aiModel-$id'));
+        Finder inTile(String id, Finder finder) =>
+            find.descendant(of: tile(id), matching: finder);
+
+        // Each tile's place in the list: its top plus the scroll offset.
+        final places = <double>[];
+        for (final id in order) {
+          await tester.scrollUntilVisible(tile(id), 80, scrollable: scrollable);
+          await tester.pumpAndSettle();
+          places.add(tester.getTopLeft(tile(id)).dy +
+              tester.state<ScrollableState>(scrollable).position.pixels);
+          expect(tester.getSize(tile(id)).height, greaterThanOrEqualTo(72));
+          switch (id) {
+            case 'meta/muse-ember-1.1:free':
+              expect(inTile(id, find.text(l10n.aiModelRecommended)),
+                  findsOneWidget);
+              expect(inTile(id, find.textContaining(l10n.aiPriceFree)),
+                  findsOneWidget);
+            case 'meta/muse-ember-1.1':
+              expect(
+                  inTile(id, find.text(l10n.aiModelDefault)), findsOneWidget);
+              expect(
+                  inTile(id, find.textContaining(priceOf(id))), findsOneWidget);
+            case 'anthropic/claude-haiku-5.5':
+              expect(inTile(id, find.text(l10n.aiModelRecommended)),
+                  findsOneWidget);
+              expect(
+                  inTile(id, find.textContaining(priceOf(id))), findsOneWidget);
+            default:
+              expect(inTile(id, find.byType(Chip)), findsNothing);
+          }
+        }
+        expect(places, [...places]..sort(),
+            reason: 'recommended first, in order');
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  for (final (size, label) in const [
+    (Size(390, 844), 'phone portrait'),
+    (Size(1366, 1024), 'tablet landscape'),
+  ]) {
+    testWidgets(
+        'a recommended model OpenRouter no longer offers is left out '
+        '($label)', (tester) async {
+      // The free Muse Ember 1.1 was withdrawn on 2026-12-16; the live list lacks it.
+      await pump(tester, const AiConnected(_info),
+          size: size,
+          models: [
+            for (final model in recommendedModels)
+              if (model.id != 'meta/muse-ember-1.1:free') model,
+          ],
+          defaults: recommendedDefaults);
+      final choose = find.byKey(const ValueKey('aiChooseModel-vision'));
+      await tester.ensureVisible(choose);
+      await tester.tap(choose);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('aiModel-meta/muse-ember-1.1:free')),
+          findsNothing);
+      final paid = find.byKey(const ValueKey('aiModel-meta/muse-ember-1.1'));
+      final haiku =
+          find.byKey(const ValueKey('aiModel-anthropic/claude-haiku-5.5'));
+      expect(paid, findsOneWidget);
+      expect(tester.getTopLeft(paid).dy, lessThan(tester.getTopLeft(haiku).dy));
+      expect(find.descendant(of: paid, matching: find.text('Default')),
+          findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

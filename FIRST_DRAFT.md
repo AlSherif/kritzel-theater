@@ -740,6 +740,24 @@ Answers while planning the batch "AI scan" (`docs/plans/m3-ai-scan-*`):
   device, behind the parent gate with a warning), the on-device tag classifier and the tap-to-segment spike, bundled as
   "offline" features.
 
+### AI scan: model, parts, tags (owner, 2026-12-16): **DECIDED, plan ai-scan-contract**
+After the evaluation ([ai-scan](docs/evaluations/ai-scan.md)):
+- **Default model:** first the free `meta/muse-ember-1.1:free`; OpenRouter withdrew it the same day, so (owner,
+  2026-12-16, "We follow your recommendations as per above"): default `meta/muse-ember-1.1` (paid, the same model,
+  about 0.08 cent per drawing) at reasoning effort `minimal`. The model choice lists the recommended models first,
+  in this order: `meta/muse-ember-1.1:free` at `minimal` (only while OpenRouter offers it), `meta/muse-ember-1.1` at
+  `minimal`, `anthropic/claude-haiku-5.5` at `medium`; then the others. The price shows beside each model; no
+  separate "free" selector.
+- **Daily limit:** when a free model's daily limit is reached, a clear message with the reset time and the way out
+  (a paid model, or 10 USD of credits for 1,000 free requests a day).
+- **Parts (plan 7): go**, as proposed: the normal scan doesn't ask for parts; only an explicit request per figure or
+  set of figures.
+- **Tags in English** ("we do not need to return words twice"): fixed word lists, stored as English ids and shown
+  translated by the app, for form, style, mood, character, pose and technique (as for role, orientation, size class
+  and colours); open English words for kind, theme and setting, shown in English for now ("Let's skip that for now
+  and go with english"; translating them is a low-priority research line). Names, descriptions, titles and the
+  setting text stay in the app's language; the family's own tags stay as typed.
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key

@@ -9,7 +9,11 @@ import '../domain/ai_ports.dart';
 import '../domain/ai_request.dart';
 
 /// The model per slot (ADR-0016 item 6): the parent's choice (`shared_preferences`, keys
-/// `ai_access.model.<slot>`) over the default from `assets/ai_access/models.json`.
+/// `ai_access.model.<slot>`) over the default from `assets/ai_access/models.json`. The same file
+/// lists the recommended models per slot, best first, and may set a reasoning effort per slot
+/// and model (`"reasoning": {"vision": {"<model>": "low"}}`): only for the models named there,
+/// because a model without reasoning support has no endpoint for a request that carries it
+/// (`require_parameters`).
 final class ModelSettings implements ModelChoice {
   ModelSettings({
     Future<SharedPreferences> Function()? store,
@@ -28,11 +32,13 @@ final class ModelSettings implements ModelChoice {
 
   static String _key(AiModelSlot slot) => 'ai_access.model.${slot.name}';
 
+  Future<Map<String, Object?>> _parsed() async => _parsedDefaults ??=
+      (jsonDecode(await _defaults()) as Map).cast<String, Object?>();
+
   /// The default model of [slot]. Throws [StateError] when the defaults file lacks it (a
   /// broken build, caught by a test).
   Future<String> defaultFor(AiModelSlot slot) async {
-    final defaults = _parsedDefaults ??=
-        (jsonDecode(await _defaults()) as Map).cast<String, Object?>();
+    final defaults = await _parsed();
     final model = defaults[slot.name];
     if (model is! String || model.isEmpty) {
       throw StateError('No default model for ${slot.name} in $defaultsAsset');
@@ -62,4 +68,37 @@ final class ModelSettings implements ModelChoice {
       await store.setString(_key(slot), model);
     }
   }
+
+  /// The models recommended for [slot], best first (`"recommended": {"vision": [...]}`); the
+  /// model picker lists them first, in this order.
+  Future<List<String>> recommendedFor(AiModelSlot slot) async {
+    final recommended = (await _parsed())['recommended'];
+    final list = recommended is Map ? recommended[slot.name] : null;
+    return [
+      if (list is List)
+        for (final model in list)
+          if (model is String && model.isNotEmpty) model,
+    ];
+  }
+
+  /// The reasoning effort set for [model] in [slot] (one of [reasoningEfforts]), or null: then
+  /// the request carries none and the model reasons as its provider's default.
+  Future<String?> reasoningEffortFor(AiModelSlot slot, String model) async {
+    final reasoning = (await _parsed())['reasoning'];
+    final perModel = reasoning is Map ? reasoning[slot.name] : null;
+    final effort = perModel is Map ? perModel[model] : null;
+    return reasoningEfforts.contains(effort) ? effort as String : null;
+  }
 }
+
+/// OpenRouter's `reasoning.effort` values (its reasoning-tokens guide, 2026-12-16); which of them a
+/// model takes is in its `reasoning.supported_efforts` on the model list.
+const reasoningEfforts = {
+  'max',
+  'xhigh',
+  'high',
+  'medium',
+  'low',
+  'minimal',
+  'none',
+};

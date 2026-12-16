@@ -20,3 +20,6 @@ images. Sources, read on 2026-12-14:
 - `error_*.json`: the error shape `{error: {code, message, metadata?}}` with the documented status codes (`error_403.json`: a used-up key limit, which OpenRouter reports as 403);
   `error_400_unsupported.json` and `error_404_no_endpoints.json` are the answers for a model that can't take
   the request's parameters (with `provider.require_parameters`).
+- `error_404_free_withdrawn.json`: captured on 2026-12-16 from a one-line text request (no image) to
+  `meta/muse-ember-1.1:free`, whose free endpoints were withdrawn that day; the account id OpenRouter adds
+  (`user_id`) is left out.

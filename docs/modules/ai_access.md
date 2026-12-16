@@ -16,13 +16,17 @@ the meaning of results stay with the adapters in `drawings` and `stories`
 **Status:** connection, model choice and the gateway are built (plan
 [connect-openrouter](../plans/m3-stable-base-ai-access-3-connect-openrouter.md)); the parent consent, the request
 limits, the kid-safe preamble and the structural output check too (plan
-[parent-consent](../plans/m3-stable-base-ai-access-4-parent-consent.md)). No consumer uses the gateway yet (batch "AI
-scan"); a check of the answer's words (offensive or scary content) is an M5 task.
+[parent-consent](../plans/m3-stable-base-ai-access-4-parent-consent.md)). The first consumer is `drawings`' AI scan
+([ADR-0017](../architecture/adr/0017-ai-scan.md), batch "AI scan"; used by a screen from plan 3 on); a check of the answer's words (offensive or scary content) is an M5 task.
 
 **Owns data:** the OpenRouter key (`flutter_secure_storage`, one entry); the parent's model per slot
 (`shared_preferences`, `ai_access.model.<slot>`); the consent (`shared_preferences`, `ai_access.consent.version`,
 `.givenAt`, `.provider`). Defaults per slot in
-`assets/ai_access/models.json`. Nothing about requests (prompts, images, results) is stored or logged.
+`assets/ai_access/models.json`, which may also set a reasoning effort per slot and model
+(`"reasoning": {"vision": {"<model>": "low"}}`, one of OpenRouter's `max` … `none`); the client sends it as
+`reasoning: {effort: …}` only for the models named there (a model without reasoning support has no endpoint for such a
+request under `require_parameters`), so a parent's other choice gets its provider's default (added for the AI scan
+evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results) is stored or logged.
 
 **Public interface:** `lib/features/ai_access/ai_access.dart` (exports with `show`):
 - `AiGateway`: `complete(AiRequest) → Future<AiResult>` and `estimate(AiRequest) → Future<CostEstimate?>`.
@@ -32,10 +36,23 @@ scan"); a check of the answer's words (offensive or scary content) is an M5 task
   `CostEstimate` (`minUsd` … `maxUsd`: the parts' input plus 0 … `maxOutputTokens` output).
 - `AiFailure` (sealed): `AiNotConnected`, `AiNoConsent`, `AiInvalidKey`, `AiNoCredit`, `AiRateLimited`, `AiOffline`,
   `AiProviderUnavailable`, `AiModelUnsupported`, `AiInvalidOutput`. No automatic retries: each call may cost money,
-  the consumer offers "try again".
+  the consumer offers "try again". `AiRateLimited.dailyLimitResetsAt` (UTC) is set when the free models' daily limit
+  is used up (50 requests a day, 1,000 with at least 10 USD of credits bought): told by the 429's message or
+  `X-RateLimit-*` headers (as headers or in `error.metadata.headers`), or, for a `:free` model's bare 429, by the
+  key's `free_model_daily_requests` (`GET /key`), resetting at the next 00:00 UTC; the per-minute limit leaves it null.
+- `rateLimitMessage(l10n, failure, language)` and `dailyLimitMessage(l10n, resetsAt, language)`: the daily limit's
+  message with its reset time in local time ("today at …" or the day) and the way out (a paid model in the AI
+  settings, or 10 USD of credits for 1,000 free requests a day); a short-term limit keeps "try again in a moment".
 - `AiSettingsScreen` (connect by login or pasted key, then the consent; connection with label, limit and usage; the
   consent given on a date or not, give or withdraw it; model per slot with prices; disconnect; opened from the app's
-  settings hub behind the parent gate).
+  settings hub behind the parent gate). The model picker lists the slot's recommended models first, in the order of
+  `"recommended"` in `assets/ai_access/models.json` (marked "Recommended", the default "Default"), then the other
+  fitting models cheapest first; beside each its price for a typical picture (sized like the AI scan: about 1,500
+  tokens of instructions, one image, 2,000 output tokens; from OpenRouter's live model list), or "free, with a daily
+  limit" for a model without a price. The bundled default for `vision` is `meta/muse-ember-1.1` at `minimal` (owner,
+  2026-12-16, from the AI scan evaluation); recommended in this order: `meta/muse-ember-1.1:free` (shown only while
+  OpenRouter's live list offers it; withdrawn on 2026-12-16), `meta/muse-ember-1.1`, `anthropic/claude-haiku-5.5` at
+  `medium`. A recommended model missing from the live list is left out.
 - `ensureAiConsent(context) → Future<bool>` for a consumer's send button: true at once with the current consent,
   otherwise the parent gate ("Allow sending to OpenRouter?") and the consent dialog; false for a closed gate or
   "Not now" (nothing stored).
@@ -62,10 +79,13 @@ scan"); a check of the answer's words (offensive or scary content) is an M5 task
 - The kid-safe preamble (owner, 2026-12-15): describe only what is drawn; friendly, simple words; gentle and suitable
   for young children (a little fairy-tale suspense is fine; nothing gory, cruel or truly frightening, no mockery); no
   personal data; never identify real people. A parent-gated audience choice is an M4 task.
-- String limits in a consumer's JSON Schema: the gateway passes the consumer's schema unchanged, so a consumer states
-  `maxLength` on its string fields (at most 500 until per-field limits come in M4) and says the limit in its
-  instructions too, since a provider in strict mode may not enforce `maxLength`; an answer over the limit comes back as
-  `AiInvalidOutput`, and the consumer retries or shows the error.
+- Limits in a consumer's JSON Schema: the gateway passes the consumer's schema unchanged. A schema keeps to the subset
+  every candidate provider accepts (the AI scan's first run, 2026-12-15: Anthropic answers 400 to `maxLength`,
+  `minLength`, number limits and array limits beyond `minItems` 0/1 and allows few union types; Gemini drops length
+  limits): so a consumer says its limits (at most 500 characters per string) in its instructions, not in the schema;
+  an answer over 500 comes back as `AiInvalidOutput`, and the consumer retries or shows the error.
+- An answer cut off at the token cap (`finish_reason: "length"`) is `AiInvalidOutput`, even when what came is valid
+  JSON; reasoning models need a cap with room for their thinking.
 - Every OpenRouter chat request sets `provider: {data_collection: "deny", require_parameters: true}` and
   `response_format` with a strict JSON Schema; a base URL other than OpenRouter's gets no `provider` field.
 - The key lives only in secure storage; it is checked with `GET /key` before it is stored, and a failed check of a
