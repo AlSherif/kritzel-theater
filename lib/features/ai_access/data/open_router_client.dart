@@ -26,16 +26,25 @@ final class OpenRouterClient implements AiProvider {
     Uri? baseUrl,
     this.completionTimeout = const Duration(seconds: 120),
     this.shortTimeout = const Duration(seconds: 20),
+    this.reasoningEffort,
   })  : _http = http,
         baseUrl = baseUrl ?? openRouterBaseUrl;
 
   /// The client for OpenRouter on this device (its own `http` client).
-  factory OpenRouterClient.onDevice() => OpenRouterClient(http: http.Client());
+  factory OpenRouterClient.onDevice(
+          {Future<String?> Function(AiModelSlot slot, String model)?
+              reasoningEffort}) =>
+      OpenRouterClient(http: http.Client(), reasoningEffort: reasoningEffort);
 
   final http.Client _http;
   final Uri baseUrl;
   final Duration completionTimeout;
   final Duration shortTimeout;
+
+  /// The reasoning effort for a model in a slot (from `assets/ai_access/models.json`), sent as
+  /// OpenRouter's `reasoning: {effort: …}`; null or no answer sends none.
+  final Future<String?> Function(AiModelSlot slot, String model)?
+      reasoningEffort;
 
   /// Closes the underlying HTTP client.
   void close() => _http.close();
@@ -46,8 +55,11 @@ final class OpenRouterClient implements AiProvider {
   Uri _endpoint(String path) => baseUrl.replace(
       path: '${baseUrl.path.replaceAll(RegExp(r'/+$'), '')}/$path');
 
-  /// The chat-completions body for [request] on [model].
-  Map<String, Object?> chatBody(String model, AiRequest request) => {
+  /// The chat-completions body for [request] on [model], with [effort] as OpenRouter's
+  /// reasoning effort when given.
+  Map<String, Object?> chatBody(String model, AiRequest request,
+          {String? effort}) =>
+      {
         'model': model,
         'messages': [
           {'role': 'system', 'content': request.instructions},
@@ -76,6 +88,7 @@ final class OpenRouterClient implements AiProvider {
           },
         },
         'max_tokens': request.maxOutputTokens,
+        if (isOpenRouter && effort != null) 'reasoning': {'effort': effort},
         if (isOpenRouter)
           'provider': {'data_collection': 'deny', 'require_parameters': true},
       };
@@ -85,10 +98,11 @@ final class OpenRouterClient implements AiProvider {
       {required String apiKey,
       required String model,
       required AiRequest request}) async {
+    final effort = await reasoningEffort?.call(request.slot, model);
     final body = await _send(
       () => _http.post(_endpoint('chat/completions'),
           headers: _headers(apiKey),
-          body: jsonEncode(chatBody(model, request))),
+          body: jsonEncode(chatBody(model, request, effort: effort))),
       completionTimeout,
     );
     _throwIfError(body);
