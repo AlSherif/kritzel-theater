@@ -12,8 +12,9 @@ import 'answer_reading.dart';
 /// The AI scan's request (ADR-0017): one straightened drawing in, per figure a rough box and
 /// what it is, per drawing a title, a description and tags.
 
-/// The scan format's version, stored with each result (plan 3); sent nowhere.
-const scanFormatVersion = 1;
+/// The scan format's version, stored with each result (plan 3); sent nowhere. 2: tags in English,
+/// fixed word lists for form, style, mood, character, pose and technique (owner, 2026-12-16).
+const scanFormatVersion = 2;
 
 /// The schema's name for the provider.
 const scanSchemaName = 'drawing_analysis';
@@ -62,16 +63,16 @@ For each figure:
 - sizeClass: how big it is in its own world, not on the paper: "tiny" (a ladybird, a ring), "small" (a mouse, a cup), "medium" (a child, a dog, a chair), "large" (a horse, a car, a tree), "huge" (a house, a mountain, the sun); "unknown" if you can't tell.
 - colours: up to ${AnalysisLimits.askedColours} main colours, from the list.
 - summary: one or two short sentences about how it looks, at most ${AnalysisLimits.askedSummaryLength} characters.
-- tags: short words (one or two words each, at most ${AnalysisLimits.askedTagWordLength} characters, up to ${AnalysisLimits.askedWordsPerCategory} per category, an empty list where nothing fits): kind (what it is, from general to specific: "animal", "cat"; "person", "princess"; "plant", "tree"; also vehicle, building, food, toy, furniture, …), form (its outline shape only: round, long, angular, heart-shaped, …; not its pose or how it is drawn), mood (the feeling it shows or gives: cheerful, calm, sad, …), character (its personality, for characters only: brave, shy, curious, …; an empty list for things), pose (what its body does: standing, sitting, flying, lying, …; not the view).
+- tags, in English (whatever the language of the texts), up to ${AnalysisLimits.askedWordsPerCategory} per category, an empty list where nothing fits: from the list: form (its outline shape only, not its pose or how it is drawn), mood (the feeling it shows or gives), character (its personality, for characters only; an empty list for things), pose (what its body does; not the view); in your own words, lowercase and singular, one or two words each, at most ${AnalysisLimits.askedTagWordLength} characters: kind (what it is, from general to specific: "animal", "cat"; "person", "princess"; "plant", "tree"; also vehicle, building, food, toy, furniture, …).
 
 DRAWING, as a whole:
 - title: a short title for the drawing, at most ${AnalysisLimits.askedTitleLength} characters.
 - summary: two or three short sentences about what the drawing shows, at most ${AnalysisLimits.askedSummaryLength} characters.
-- tags: as for the figures: theme (what it is about: family, animals, friendship, …), setting (where it takes place: meadow, bedroom, zoo, …), style (how it looks beyond being a child's drawing: comic, detailed, scribbly, …; an empty list if nothing stands out), mood (the feeling it gives), technique (what it was made with: pencil, coloured pencil, felt pen, crayon, watercolour, paint, …).
+- tags, as for the figures: from the list: style (how it looks beyond being a child's drawing; an empty list if nothing stands out), mood (the feeling it gives), technique (what it was made with); in your own words: theme (what it is about: family, animals, friendship, …), setting (where it takes place: meadow, bedroom, zoo, …).
 - stageSetTitle: a short title for a puppet theater scene made from this drawing, at most ${AnalysisLimits.askedTitleLength} characters.
 - setting: where a story with this drawing would take place, in a few words, at most ${AnalysisLimits.askedSettingLength} characters ("a meadow under a rainbow").
 
-Write every name, what, title, summary, setting and tag word in $name, with its own letters (in German ä, ö, ü and ß, not ae, oe or ue). Describe only what is drawn; when unsure about a text, answer "" (or an empty list).''';
+Write every name, what, title, summary and setting in $name, with its own letters (in German ä, ö, ü and ß, not ae, oe or ue); every tag word in English, once. Describe only what is drawn; when unsure about a text, answer "" (or an empty list).''';
 }
 
 /// A text field: no length limit in the schema (Anthropic rejects `maxLength`, Gemini ignores
@@ -91,9 +92,16 @@ const Map<String, Object?> numberList = {
   'items': {'type': 'number'},
 };
 
+/// The tags of [categories]: a fixed list's words as an enum, open words as text.
 Map<String, Object?> _tags(List<TagCategory> categories) => _object({
       for (final category in categories)
-        category.name: const {'type': 'array', 'items': _text},
+        category.name: {
+          'type': 'array',
+          'items': switch (category.fixedWords) {
+            final words? => {'type': 'string', 'enum': words},
+            null => _text,
+          },
+        },
     });
 
 Map<String, Object?> _object(Map<String, Map<String, Object?>> properties) => {

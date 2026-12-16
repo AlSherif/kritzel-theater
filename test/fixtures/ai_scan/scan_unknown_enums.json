@@ -25,10 +25,15 @@
       "summary": null,
       "tags": {
         "kind": [],
-        "form": [],
+        "form": [
+          "Heart-shaped",
+          "fluffy"
+        ],
         "mood": [],
         "character": [],
-        "pose": []
+        "pose": [
+          "arms out"
+        ]
       }
     },
     {
