@@ -479,10 +479,27 @@ void main() {
       expect(unknown.dailyLimitResetsAt, isNull);
     });
 
-    test('a paid model\'s 429 never asks the key', () async {
+    test(
+        'a paid model\'s 429 is a short-term limit, also with daily headers or '
+        'message, and never asks the key', () async {
       final failure = await rateLimit(limited(fixture('error_429.json')),
           model: 'anthropic/claude-haiku-5.5');
       expect(failure.dailyLimitResetsAt, isNull);
+      expect(sent, hasLength(1));
+      // An upstream provider's own daily quota is not the free models' limit.
+      final upstream = await rateLimit(
+          limited(
+              jsonEncode({
+                'error': {'code': 429, 'message': 'Quota exceeded per day'},
+              }),
+              headers: {
+                'X-RateLimit-Limit': '1000',
+                'X-RateLimit-Remaining': '0',
+                'X-RateLimit-Reset':
+                    '${DateTime.utc(2026, 12, 17).millisecondsSinceEpoch}',
+              }),
+          model: 'google/gemini-3.8-flash');
+      expect(upstream.dailyLimitResetsAt, isNull);
       expect(sent, hasLength(1));
     });
   });

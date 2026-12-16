@@ -109,6 +109,7 @@ final class OpenRouterClient implements AiProvider {
             headers: _headers(apiKey),
             body: jsonEncode(chatBody(model, request, effort: effort))),
         completionTimeout,
+        freeModel: model.endsWith(':free'),
       );
     } on AiRateLimited catch (failure) {
       if (failure.dailyLimitResetsAt != null || !model.endsWith(':free')) {
@@ -203,10 +204,11 @@ final class OpenRouterClient implements AiProvider {
         'Content-Type': 'application/json',
       };
 
-  /// Sends a request and decodes its JSON object, mapping transport and HTTP errors.
+  /// Sends a request and decodes its JSON object, mapping transport and HTTP errors. Only a
+  /// [freeModel]'s 429 can be the free models' daily limit; any other is a short-term limit.
   Future<Map<String, Object?>> _send(
       Future<http.Response> Function() send, Duration timeout,
-      {bool exchange = false}) async {
+      {bool exchange = false, bool freeModel = false}) async {
     final http.Response response;
     try {
       response = await send().timeout(timeout);
@@ -235,7 +237,9 @@ final class OpenRouterClient implements AiProvider {
         ? error['message'] as String
         : '';
     if (response.statusCode == 429) {
-      throw _rateLimit(message, response.headers, error);
+      throw freeModel
+          ? _rateLimit(message, response.headers, error)
+          : const AiRateLimited();
     }
     throw _failureFor(response.statusCode, message, exchange: exchange);
   }
