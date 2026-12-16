@@ -189,8 +189,10 @@ class ReviewController extends ChangeNotifier {
       final figures = <ReviewFigure>[];
       if (mode == ReviewMode.more) {
         final references = await _savedFigures(saved, image);
-        figures.addAll(withoutExisting(
-            await _find(bytes, image, references.length), references));
+        figures.addAll(await _withAnalysis(
+            withoutExisting(
+                await _find(bytes, image, references.length), references),
+            image));
         _references = references;
       } else if (saved.isNotEmpty) {
         var key = 0;
@@ -212,7 +214,8 @@ class ReviewController extends ChangeNotifier {
               height: image.height));
         }
       } else {
-        figures.addAll(await _find(bytes, image, 0));
+        figures
+            .addAll(await _withAnalysis(await _find(bytes, image, 0), image));
       }
       _drawingBytes = bytes;
       _image = image;
@@ -223,6 +226,18 @@ class ReviewController extends ChangeNotifier {
       _phase = ReviewPhase.failed;
     }
     _changed();
+  }
+
+  /// [fresh] figures with the AI's values of the drawing's stored analysis, for the findings no
+  /// saved figure was matched to (plan ai-scan): the family sees the AI's names and roles before
+  /// saving. Without an analysis they stay as they are.
+  Future<List<ReviewFigure>> _withAnalysis(
+      List<ReviewFigure> fresh, ReviewImage image) async {
+    final record = await _library.analysis(drawing.id);
+    if (record == null || record.unmatchedFindings.isEmpty) return fresh;
+    return withFindings(
+        fresh, record.analysis.figures, record.unmatchedFindings,
+        width: image.width, height: image.height);
   }
 
   /// The [saved] figures at the working size, with keys from 0.
@@ -469,6 +484,42 @@ class ReviewController extends ChangeNotifier {
         return null;
       });
 
+  /// The draft of [figure] cut as [cut]: the review's values, but the values before the AI's in
+  /// the fields that still show the AI's (the library applies the finding after the save). A
+  /// new figure's typed name and picked orientation are marked as the family's.
+  static FigureDraft _draft(ReviewFigure figure, FigureCut cut) {
+    final ai = figure.ai;
+    bool fromAi(FigureField field) => ai?.fields.contains(field) ?? false;
+    final name =
+        normalizeName(fromAi(FigureField.name) ? ai!.before.name : figure.name);
+    final isNew = figure.savedId == null;
+    return FigureDraft(
+      id: figure.savedId,
+      spritePng: cut.spritePng,
+      maskPng: cut.maskPng,
+      box: cut.box,
+      defaultRole: fromAi(FigureField.defaultRole)
+          ? ai!.before.defaultRole
+          : figure.defaultRole,
+      name: name,
+      makesSounds: fromAi(FigureField.makesSounds)
+          ? ai!.before.makesSounds
+          : figure.makesSounds,
+      orientation: fromAi(FigureField.orientation)
+          ? ai!.before.orientation
+          : figure.orientation,
+      measured: cut.look,
+      familyEdited: {
+        if (isNew && name != null && !fromAi(FigureField.name))
+          FigureField.name,
+        if (isNew &&
+            !figure.orientationGuessed &&
+            !fromAi(FigureField.orientation))
+          FigureField.orientation,
+      },
+    );
+  }
+
   /// Saves every figure to the library (sprites and masks at the drawing's size, names,
   /// orientation and default roles): in
   /// [ReviewMode.edit] they replace the drawing's figures, in [ReviewMode.more] they are added
@@ -484,26 +535,29 @@ class ReviewController extends ChangeNotifier {
       final figures = session.figures;
       final cuts =
           await _cutter.cutOut(bytes, [for (final f in figures) f.mask]);
-      final drafts = [
+      final kept = [
         for (var i = 0; i < figures.length; i++)
-          if (cuts[i] case final cut?)
-            FigureDraft(
-              id: figures[i].savedId,
-              spritePng: cut.spritePng,
-              maskPng: cut.maskPng,
-              box: cut.box,
-              defaultRole: figures[i].defaultRole,
-              name: normalizeName(figures[i].name),
-              makesSounds: figures[i].makesSounds,
-              orientation: figures[i].orientation,
-              measured: cut.look,
-            ),
+          if (cuts[i] case final cut?) (figures[i], cut),
+      ];
+      final drafts = [
+        for (final (figure, cut) in kept) _draft(figure, cut),
       ];
       final changed = mode == ReviewMode.edit || drafts.isNotEmpty;
+      final List<Figure> stored;
       if (mode == ReviewMode.more) {
-        if (drafts.isNotEmpty) await _library.addFigures(drawing.id, drafts);
+        stored = drafts.isEmpty
+            ? const []
+            : await _library.addFigures(drawing.id, drafts);
       } else {
-        await _library.saveFigures(drawing.id, drafts);
+        stored = await _library.saveFigures(drawing.id, drafts);
+      }
+      // The AI's values go in through the library, which records them (plan ai-scan).
+      final matches = {
+        for (final (i, (figure, _)) in kept.indexed)
+          if (figure.ai case final ai?) stored[i].id: ai.finding,
+      };
+      if (matches.isNotEmpty) {
+        await _library.applyAnalysisTo(drawing.id, matches);
       }
       session.markSaved();
       _savedCount = drafts.length;
