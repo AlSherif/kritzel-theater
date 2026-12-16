@@ -179,7 +179,8 @@ updates the issue "Nightly platform run failed" and can be rerun with `gh run re
 When a change needs an iOS check, run the integration tests locally on an iPhone and an iPad simulator (see
 "Targets") and list the results in the pull request. `cache-cleanup.yml` deletes a pull request's caches when it closes (10 GB budget).
 All device jobs use `.github/scripts/run_integration_tests.sh` (self-test `test_run_integration_tests.sh`, run in
-`checks`): the iOS tablet suite runs in two shards (`ios-test (tablet 1/2)`, `(tablet 2/2)`); a `flutter drive` that
+`checks`): the iOS tablet suite runs in two shards (`ios-test (tablet 1/2)`, `(tablet 2/2)`), the Android phone and
+tablet suites in three each (`android-test (phone 1/3)` … `(tablet 3/3)`; owner, 2026-12-16); a `flutter drive` that
 doesn't exit after its result was reported counts with that result, and one without a result is retried once after a
 device reset (iOS: simulator reboot; Android: adb and app restart); per-file times are in the job summaries.
 Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulator>`, or one file the way CI runs it:
