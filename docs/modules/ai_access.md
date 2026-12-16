@@ -16,8 +16,8 @@ the meaning of results stay with the adapters in `drawings` and `stories`
 **Status:** connection, model choice and the gateway are built (plan
 [connect-openrouter](../plans/m3-stable-base-ai-access-3-connect-openrouter.md)); the parent consent, the request
 limits, the kid-safe preamble and the structural output check too (plan
-[parent-consent](../plans/m3-stable-base-ai-access-4-parent-consent.md)). No consumer uses the gateway yet (batch "AI
-scan"); a check of the answer's words (offensive or scary content) is an M5 task.
+[parent-consent](../plans/m3-stable-base-ai-access-4-parent-consent.md)). The first consumer is `drawings`' AI scan
+([ADR-0017](../architecture/adr/0017-ai-scan.md), batch "AI scan"; used by a screen from plan 3 on); a check of the answer's words (offensive or scary content) is an M5 task.
 
 **Owns data:** the OpenRouter key (`flutter_secure_storage`, one entry); the parent's model per slot
 (`shared_preferences`, `ai_access.model.<slot>`); the consent (`shared_preferences`, `ai_access.consent.version`,
