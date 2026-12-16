@@ -105,6 +105,10 @@ class _FigurePanelState extends State<FigurePanel> {
             ),
             onChanged: (value) => controller.setName(key, value),
           ),
+          if (figure.fromAi(FigureField.name))
+            Text(l10n.figureNamedByAi,
+                key: const ValueKey('figureNamedByAi'),
+                style: theme.textTheme.bodySmall),
           const SizedBox(height: 8),
           Text(l10n.rolesView,
               key: const ValueKey('rolesView'),

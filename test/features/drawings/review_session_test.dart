@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/domain/figure.dart';
 import 'package:kritzel_theater/features/drawings/domain/figure_orientation.dart';
 import 'package:kritzel_theater/features/drawings/domain/ids.dart';
@@ -688,6 +689,111 @@ void main() {
       expect(figure.name, 'Ball');
       expect(figure.orientation, FigureOrientation.top(45));
       expect(figure.mask.bounds, PixelBox(x: 20, y: 20, width: 10, height: 10));
+    });
+  });
+
+  group('the AI scan in the review (plan ai-scan)', () {
+    // Two new figures in a 100 × 80 working image: a person (left) and a ball (right).
+    ReviewFigure person() =>
+        ReviewFigure.suggested(0, rect(w, h, 10, 10, 40, 70));
+    ReviewFigure ball() =>
+        ReviewFigure.suggested(1, rect(w, h, 70, 60, 80, 70));
+    final personFinding = FigureFinding(
+      box: NormRect(0.1, 0.125, 0.4, 0.875),
+      name: 'Oma',
+      role: DefaultRole.actor,
+      makesSounds: true,
+      orientation: FigureOrientation.sideLeft,
+    );
+    final ballFinding = FigureFinding(
+        box: NormRect(0.69, 0.74, 0.81, 0.88), name: 'Ball', what: 'Ball');
+
+    test('matches new figures to the open findings and shows the AI\'s values',
+        () {
+      final figures = withFindings([
+        person(),
+        ball()
+      ], [
+        ballFinding,
+        personFinding,
+        FigureFinding(name: 'no box')
+      ], [
+        0,
+        1,
+        2
+      ], width: w, height: h);
+      final oma = figures.firstWhere((f) => f.key == 0);
+      expect((oma.name, oma.defaultRole, oma.makesSounds, oma.orientation),
+          ('Oma', DefaultRole.actor, true, FigureOrientation.sideLeft));
+      expect(oma.orientationGuessed, isFalse);
+      expect(oma.ai!.finding, 1);
+      expect(oma.ai!.fields, {
+        FigureField.name,
+        FigureField.defaultRole,
+        FigureField.makesSounds,
+        FigureField.orientation,
+      });
+      expect(oma.ai!.before.name, '');
+      expect(oma.ai!.before.orientation, FigureOrientation.sideRight);
+      final ball1 = figures.firstWhere((f) => f.key == 1);
+      expect(ball1.name, 'Ball');
+      expect(ball1.ai!.fields, {FigureField.name});
+      expect(ball1.defaultRole, ball().defaultRole);
+      expect(ball1.orientationGuessed, isTrue,
+          reason: 'the AI gave no orientation');
+    });
+
+    test('only open findings and only new, unmatched figures take part', () {
+      final saved = ReviewFigure(
+          key: 2,
+          savedId: const FigureId('kept'),
+          mask: rect(w, h, 10, 10, 40, 70),
+          defaultRole: DefaultRole.movable);
+      final figures = withFindings(
+          [saved, ball()], [personFinding, ballFinding], [1],
+          width: w, height: h);
+      expect(figures.firstWhere((f) => f.key == 2).ai, isNull);
+      expect(figures.firstWhere((f) => f.key == 1).ai!.finding, 1);
+      final again = withFindings(figures, [personFinding, ballFinding], [0, 1],
+          width: w, height: h);
+      expect(again.firstWhere((f) => f.key == 1).ai!.finding, 1,
+          reason: 'already matched');
+      expect(
+          withFindings([ball()], [ballFinding], const [], width: w, height: h)
+              .single
+              .ai,
+          isNull);
+    });
+
+    test(
+        'a field the family changes is no longer the AI\'s; the session '
+        'keeps the match through edits and undo', () {
+      final session = ReviewSession(withFindings(
+          [person(), ball()], [personFinding], [0],
+          width: w, height: h));
+      session.setName(0, 'Granny');
+      expect(session.figure(0)!.fromAi(FigureField.name), isFalse);
+      expect(session.figure(0)!.fromAi(FigureField.defaultRole), isTrue);
+      session.setOrientation(0, FigureOrientation.front);
+      expect(session.figure(0)!.fromAi(FigureField.orientation), isFalse);
+      session.undo();
+      session.undo();
+      expect(session.figure(0)!.fromAi(FigureField.name), isTrue);
+      // A merge keeps the largest figure's match.
+      session
+        ..toggle(0)
+        ..toggle(1);
+      expect(session.merge(), isNull);
+      expect(session.figure(0)!.ai!.finding, 0);
+    });
+
+    test('finding figures again keeps the AI\'s values of the same figure', () {
+      final previous =
+          withFindings([person()], [personFinding], [0], width: w, height: h);
+      final fresh = [ReviewFigure.suggested(5, rect(w, h, 10, 10, 40, 70))];
+      final carried = carryOver(fresh, previous).single;
+      expect(carried.name, 'Oma');
+      expect(carried.ai!.finding, 0);
     });
   });
 }
