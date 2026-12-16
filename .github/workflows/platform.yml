@@ -2,7 +2,9 @@
 # Platform tests (plan docs/plans/m1-script-player-1-platform-ci.md): integration tests on an iOS simulator and an Android emulator,
 # phone and tablet each, with screenshots as artifacts; plus an iOS simulator app and an Android debug APK. The iOS
 # tablet suite runs as two parallel shards (ios-test (tablet 1/2) and (tablet 2/2), plan ci-hardening; owner,
-# 2026-12-14), so each has room for launch-hang retries.
+# 2026-12-14), so each has room for launch-hang retries. The Android phone and tablet suites run as three parallel
+# shards each (android-test (phone 1/3) … (tablet 3/3); owner, 2026-12-16), so a pull request waits about half as
+# long for the same tests.
 # The job `platform` (id platform-result) sums them up as the one required check. Which jobs run (job `changes`,
 # owner decisions 2026-12-08 and 2026-12-14, to spare the scarce macOS runners):
 # - pull request, docs only: nothing; `platform` still passes;
@@ -183,19 +185,23 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   android-test:
-    name: android-test (${{ matrix.device }})
+    name: android-test (${{ matrix.device }} ${{ matrix.shard }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 140
     strategy:
       fail-fast: false
+      # Three shards per device (every 3rd file of the sorted list, run_integration_tests.sh $SHARD; owner,
+      # 2026-12-16): the whole suite took about 23 min of tests plus setup in one job; `slug` names the artifacts.
       matrix:
         include:
-          - device: phone
-            profile: pixel_7
-          - device: tablet
-            profile: pixel_tablet
+          - {device: phone, profile: pixel_7, shard: 1/3, slug: phone-1of3}
+          - {device: phone, profile: pixel_7, shard: 2/3, slug: phone-2of3}
+          - {device: phone, profile: pixel_7, shard: 3/3, slug: phone-3of3}
+          - {device: tablet, profile: pixel_tablet, shard: 1/3, slug: tablet-1of3}
+          - {device: tablet, profile: pixel_tablet, shard: 2/3, slug: tablet-2of3}
+          - {device: tablet, profile: pixel_tablet, shard: 3/3, slug: tablet-3of3}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Enable KVM
@@ -260,7 +266,8 @@ jobs:
             until [ "$(adb -s "$EMULATOR_SERIAL" shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done &&
             { adb -s "$EMULATOR_SERIAL" shell am force-stop app.kritzeltheater.kritzel_theater || true; } &&
             { adb -s "$EMULATOR_SERIAL" uninstall app.kritzeltheater.kritzel_theater || true; }
-          LOG_DIR: build/drive-logs/android-${{ matrix.device }}
+          SHARD: ${{ matrix.shard }}
+          LOG_DIR: build/drive-logs/android-${{ matrix.slug }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ env.ANDROID_API_LEVEL }}
@@ -270,33 +277,38 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: .github/scripts/run_integration_tests.sh emulator-5554 build/screenshots/android-${{ matrix.device }}
+          # The action stops at the first failing line, so the second line runs only after a green shard: it ends
+          # the emulator itself, because the action's own "Terminate Emulator" once hung for 43 min after a green
+          # suite and failed the job (Platform run 49552306294); the action's later kill then finds no emulator.
+          script: |
+            .github/scripts/run_integration_tests.sh emulator-5554 build/screenshots/android-${{ matrix.slug }}
+            timeout 60 adb -s emulator-5554 emu kill || true
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: screenshots-android-${{ matrix.device }}
-          path: build/screenshots/android-${{ matrix.device }}/
+          name: screenshots-android-${{ matrix.slug }}
+          path: build/screenshots/android-${{ matrix.slug }}/
           if-no-files-found: warn
           retention-days: 14
       - name: Upload drive logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: drive-logs-android-${{ matrix.device }}
-          path: build/drive-logs/android-${{ matrix.device }}/
+          name: drive-logs-android-${{ matrix.slug }}
+          path: build/drive-logs/android-${{ matrix.slug }}/
           if-no-files-found: warn
           retention-days: 14
       - name: Job summary
         if: always()
         env:
           OUTCOME: ${{ steps.tests.outcome }}
-          RESULTS: build/screenshots/android-${{ matrix.device }}/results.txt
+          RESULTS: build/screenshots/android-${{ matrix.slug }}/results.txt
         run: |
           {
-            echo "### Android ${{ matrix.device }}: $OUTCOME"
+            echo "### Android ${{ matrix.device }} ${{ matrix.shard }}: $OUTCOME"
             echo "- Emulator: profile \`${{ matrix.profile }}\`, API $ANDROID_API_LEVEL, google_apis x86_64"
-            echo "- Screenshots: artifact \`screenshots-android-${{ matrix.device }}\`; verbose drive logs: \`drive-logs-android-${{ matrix.device }}\`"
+            echo "- Screenshots: artifact \`screenshots-android-${{ matrix.slug }}\`; verbose drive logs: \`drive-logs-android-${{ matrix.slug }}\`"
             echo
             if [ -f "$RESULTS" ]; then sed 's/^/    /' "$RESULTS"; fi
           } >> "$GITHUB_STEP_SUMMARY"
