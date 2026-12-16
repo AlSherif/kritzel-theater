@@ -59,7 +59,56 @@ void main() {
       expect(request.schemaName, 'drawing_analysis');
       expect(request.jsonSchema, same(scanSchema));
       expect(request.maxOutputTokens, 12000);
-      expect(scanFormatVersion, 1);
+      expect(scanFormatVersion, 2);
+    });
+
+    test(
+        'tags in English: fixed lists as enums in the schema, open words as '
+        'text', () {
+      final figureTags = ((((scanSchema['properties']! as Map)['figures']!
+          as Map)['items']! as Map)['properties']! as Map)['tags']! as Map;
+      final drawingTags = (((scanSchema['properties']! as Map)['drawing']!
+          as Map)['properties']! as Map)['tags']! as Map;
+      Object? items(Map tags, TagCategory category) =>
+          ((tags['properties']! as Map)[category.name]! as Map)['items'];
+      for (final (tags, categories) in [
+        (figureTags, TagCategory.figureCategories),
+        (drawingTags, TagCategory.drawingCategories),
+      ]) {
+        for (final category in categories) {
+          expect(
+              items(tags, category),
+              category.fixedWords == null
+                  ? {'type': 'string'}
+                  : {'type': 'string', 'enum': category.fixedWords},
+              reason: category.name);
+        }
+      }
+      expect([
+        for (final category in TagCategory.values)
+          if (category.fixedWords == null) category.name,
+      ], [
+        'kind',
+        'theme',
+        'setting'
+      ]);
+      expect(scanInstructions('de'), contains('every tag word in English'));
+    });
+
+    test('the fixed tag words are ids: lowercase, no spaces, no duplicates',
+        () {
+      for (final category in TagCategory.values) {
+        final words = category.fixedWords ?? const <String>[];
+        expect(words.toSet(), hasLength(words.length), reason: category.name);
+        for (final word in words) {
+          expect(word, matches(RegExp(r'^[a-z]+(_[a-z]+)*$')),
+              reason: category.name);
+          expect(category.fixedWordOf(word), word);
+        }
+      }
+      expect(TagCategory.form.fixedWordOf(' Heart shaped '), 'heart_shaped');
+      expect(TagCategory.form.fixedWordOf('fluffy'), isNull);
+      expect(TagCategory.kind.fixedWordOf('cat'), isNull);
     });
 
     test('asks for text in the app language and for boxes in 0..1', () {
@@ -131,7 +180,8 @@ void main() {
         'at most 300 characters',
         'at most 60 characters',
         'at most 150 characters',
-        'at most 30 characters, up to 6 per category',
+        'up to 6 per category',
+        'at most 30 characters: kind',
         'up to 3 main colours',
       ]) {
         expect(scan, contains(limit));
@@ -194,11 +244,11 @@ void main() {
       expect(analysis.drawing.stageSetTitle, 'Im Tiergehege');
       expect(analysis.drawing.setting, 'ein Gehege mit Zaun');
       expect(analysis.drawing.tags.prefixed, [
-        'style:fröhlich',
-        'mood:heiter',
-        'theme:Tiere',
-        'setting:Zoo',
-        'technique:Filzstift',
+        'style:playful',
+        'mood:cheerful',
+        'theme:animals',
+        'setting:zoo',
+        'technique:felt_pen',
       ]);
       expect(analysis.figures, hasLength(3));
       final hare = analysis.figures[0];
@@ -211,7 +261,8 @@ void main() {
       expect(hare.sizeClass, SizeClass.small);
       expect(hare.colours, [ColourWord.brown, ColourWord.white]);
       expect(hare.summary, 'Ein brauner Hase mit langen Ohren.');
-      expect(hare.tags.words[TagCategory.character], ['neugierig']);
+      expect(hare.tags.words[TagCategory.character], ['curious']);
+      expect(hare.tags.words[TagCategory.kind], ['animal', 'hare']);
       expect(hare.sameAs, isNull);
       expect(analysis.figures[1].orientation, FigureOrientation.top(90));
       expect(analysis.figures[1].role, DefaultRole.movable);
@@ -229,7 +280,7 @@ void main() {
         'colour': ['braun'],
       });
       expect(hare.tags.prefixed, contains('colour:braun'));
-      expect(analysis.drawing.tags.words[TagCategory.kind], ['Bild'],
+      expect(analysis.drawing.tags.words[TagCategory.kind], ['picture'],
           reason: 'a figure category on the drawing is kept');
       expect(analysis.drawing.extras, {'notes': 'extra'});
       expect(analysis.extras, {'confidence': 0.9});
@@ -277,6 +328,9 @@ void main() {
         'makesSounds': 'yes',
         'colours': ['turquoise'],
       });
+      // A fixed list's word written loosely becomes its id; one outside the list is kept.
+      expect(dragon.tags.words[TagCategory.form], ['heart_shaped', 'fluffy']);
+      expect(dragon.tags.words[TagCategory.pose], ['arms_out']);
       final boat = analysis.figures[1];
       expect(boat.orientation, isNull, reason: 'a top view without a heading');
       expect(boat.extras, {'view': 'top'});

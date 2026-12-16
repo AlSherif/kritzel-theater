@@ -21,20 +21,20 @@
       "summary": "Ein brauner Hase mit langen Ohren.",
       "tags": {
         "kind": [
-          "Tier",
-          "Hase"
+          "animal",
+          "hare"
         ],
         "form": [
-          "rund"
+          "round"
         ],
         "mood": [
-          "fröhlich"
+          "cheerful"
         ],
         "character": [
-          "neugierig"
+          "curious"
         ],
         "pose": [
-          "sitzend"
+          "sitting"
         ],
         "colour": [
           "braun"
@@ -100,22 +100,22 @@
     "summary": "Ein Hase, ein Frosch und eine Eule leben in einem Gehege.",
     "tags": {
       "theme": [
-        "Tiere"
+        "animals"
       ],
       "setting": [
-        "Zoo"
+        "zoo"
       ],
       "style": [
-        "fröhlich"
+        "playful"
       ],
       "mood": [
-        "heiter"
+        "cheerful"
       ],
       "technique": [
-        "Filzstift"
+        "felt_pen"
       ],
       "kind": [
-        "Bild"
+        "picture"
       ]
     },
     "stageSetTitle": "Im Tiergehege",

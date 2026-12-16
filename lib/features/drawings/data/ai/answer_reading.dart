@@ -171,8 +171,10 @@ final class FieldReader {
   }
 
   /// The tags of [key] (an object of category id → list of words): known categories as such,
-  /// others in [TagSet.extra]; numbers and booleans among the words as text. A value that isn't
-  /// such an object, and lists with items that are objects or lists, are kept as written.
+  /// others in [TagSet.extra]; numbers and booleans among the words as text. A word of a fixed
+  /// list, written loosely, becomes its id; a word outside the list stays in its category as
+  /// written (never dropped, owner 2026-12-16). A value that isn't such an object, and lists with
+  /// items that are objects or lists, are kept as written.
   TagSet tags(String key) {
     final value = _take(key);
     if (value == null) return TagSet.empty;
@@ -194,7 +196,9 @@ final class FieldReader {
         unread[name] = list;
       }
       if (TagCategory.byId(name) case final category?) {
-        words[category] = read;
+        words[category] = [
+          for (final word in read) category.fixedWordOf(word) ?? word,
+        ];
       } else {
         extra[name] = read;
       }

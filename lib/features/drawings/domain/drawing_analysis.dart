@@ -188,7 +188,9 @@ final class NormPoint {
 enum SizeClass { tiny, small, medium, large, huge }
 
 /// The categories of the AI's descriptive tags. Their ids are fixed English keys (shown
-/// localized); the words are open (no word lists) and in the scan's language. Shown as
+/// localized). The words are stored in English, whatever the app's language (owner, 2026-12-16):
+/// form, style, mood, character, pose and technique have a fixed word list ([fixedWords]: English
+/// ids, shown localized); kind, theme and setting are open (English words). Shown as
 /// `category:word`. Fixed from the evaluation of 2026-12-15 (docs/evaluations/ai-scan.md).
 enum TagCategory {
   /// What kind of thing a figure is, general to specific (animal, cat; person, princess; …).
@@ -232,7 +234,56 @@ enum TagCategory {
     }
     return null;
   }
+
+  /// The fixed word list of this category (English ids, shown localized), or null for an open
+  /// category (kind, theme, setting).
+  List<String>? get fixedWords => _tagWords[this];
+
+  /// The id of this category's fixed list that [word] names, written loosely ("Heart-shaped",
+  /// "heart shaped" → `heart_shaped`); null for an open category or a word outside the list.
+  String? fixedWordOf(String word) {
+    final id = word.trim().toLowerCase().replaceAll(RegExp(r'[\s-]+'), '_');
+    return (fixedWords?.contains(id) ?? false) ? id : null;
+  }
 }
+
+/// The fixed tag words (owner, 2026-12-16), built from the words the models answered in both
+/// rounds of the AI scan evaluation (docs/evaluations/ai-scan.md, 1,357 figures): synonyms merged
+/// into one child-friendly word, size and colour words left out (they have fields of their own),
+/// a few common words added that a family would expect (sad, angry, scared; walking, jumping).
+const _tagWords = <TagCategory, List<String>>{
+  TagCategory.form: [
+    'round', 'oval', 'long', 'thin', 'wide', 'angular', 'rectangular', //
+    'square', 'triangular', 'pointed', 'jagged', 'curved', 'wavy',
+    'heart_shaped', 'star_shaped', 'rayed', 'irregular',
+  ],
+  TagCategory.style: [
+    'simple', 'cute', 'comic', 'manga', 'colourful', 'scribbly', 'sketchy', //
+    'line_drawing', 'stick_figures', 'painterly', 'detailed', 'bold',
+    'delicate', 'playful',
+  ],
+  TagCategory.mood: [
+    'cheerful', 'calm', 'loving', 'friendly', 'cosy', 'cute', 'bright', //
+    'surprised', 'curious', 'gentle', 'dreamy', 'sleepy', 'excited', 'proud',
+    'mysterious', 'magical', 'funny', 'sad', 'angry', 'scared', 'neutral',
+  ],
+  TagCategory.character: [
+    'friendly', 'kind', 'curious', 'cheerful', 'playful', 'funny', 'calm', //
+    'gentle', 'lively', 'shy', 'brave', 'wise', 'cuddly', 'sleepy', 'proud',
+    'cheeky', 'protective', 'strong', 'loyal', 'sociable', 'elegant',
+    'grumpy',
+  ],
+  TagCategory.pose: [
+    'standing', 'sitting', 'lying', 'sleeping', 'walking', 'running', //
+    'jumping', 'flying', 'floating', 'swimming', 'hanging', 'crouching',
+    'hiding', 'dancing', 'waving', 'arms_out', 'wings_spread', 'held',
+    'growing',
+  ],
+  TagCategory.technique: [
+    'pencil', 'coloured_pencil', 'felt_pen', 'crayon', 'watercolour', //
+    'paint', 'finger_paint', 'ink', 'ballpoint_pen', 'chalk',
+  ],
+};
 
 /// Descriptive tags by category. Each list is tidied without losing anything: words trimmed with
 /// inner whitespace collapsed, empty ones left out, duplicates (case-insensitively) merged with the
