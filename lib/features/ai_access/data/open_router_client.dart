@@ -334,7 +334,10 @@ final class OpenRouterClient implements AiProvider {
       401 || 403 => const AiInvalidKey(),
       402 => const AiNoCredit(),
       429 => const AiRateLimited(),
-      400 || 404 when unsupported => const AiModelUnsupported(),
+      // 404: no endpoint for the model and the request, or the model is gone (a free variant
+      // withdrawn: "This model is unavailable for free", 2026-12-16); the parent chooses another.
+      404 => const AiModelUnsupported(),
+      400 when unsupported => const AiModelUnsupported(),
       _ => const AiProviderUnavailable(),
     };
   }

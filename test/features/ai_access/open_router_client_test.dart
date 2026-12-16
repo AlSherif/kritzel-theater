@@ -169,6 +169,11 @@ void main() {
         'error_400_unsupported.json': 400,
         'error_404_no_endpoints.json': 404,
       };
+      // A withdrawn free variant (meta/muse-ember-1.1:free, 2026-12-16): another model is needed.
+      expect(
+          await completeError(
+              clientAnswering(404, fixture('error_404_free_withdrawn.json'))),
+          isA<AiModelUnsupported>());
       final expected = {
         401: isA<AiInvalidKey>(),
         402: isA<AiNoCredit>(),
