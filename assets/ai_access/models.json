@@ -1,16 +1,16 @@
 {
-  "vision": "meta/muse-ember-1.1:free",
+  "vision": "meta/muse-ember-1.1",
   "recommended": {
     "vision": [
       "meta/muse-ember-1.1:free",
-      "meta/muse-ember",
+      "meta/muse-ember-1.1",
       "anthropic/claude-haiku-5.5"
     ]
   },
   "reasoning": {
     "vision": {
       "meta/muse-ember-1.1:free": "minimal",
-      "meta/muse-ember": "minimal",
+      "meta/muse-ember-1.1": "minimal",
       "anthropic/claude-haiku-5.5": "medium"
     }
   }

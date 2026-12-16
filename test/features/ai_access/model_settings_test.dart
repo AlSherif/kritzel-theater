@@ -112,16 +112,20 @@ void main() {
   });
 
   test(
-      'the bundled default is the first recommended model, and every '
-      'recommended one has its effort (owner, 2026-12-16)', () async {
+      'the bundled default is the paid Muse Ember 1.1, among the recommended '
+      'models, and every recommended one has its effort (owner, 2026-12-16)',
+      () async {
     final settings = ModelSettings();
     final recommended = await settings.recommendedFor(AiModelSlot.vision);
     expect(recommended, [
       'meta/muse-ember-1.1:free',
-      'meta/muse-ember',
+      'meta/muse-ember-1.1',
       'anthropic/claude-haiku-5.5',
     ]);
-    expect(await settings.defaultFor(AiModelSlot.vision), recommended.first);
+    // The free variant was withdrawn on 2026-12-16: listed while OpenRouter offers it, not
+    // the default.
+    expect(
+        await settings.defaultFor(AiModelSlot.vision), 'meta/muse-ember-1.1');
     expect([
       for (final model in recommended)
         await settings.reasoningEffortFor(AiModelSlot.vision, model),
