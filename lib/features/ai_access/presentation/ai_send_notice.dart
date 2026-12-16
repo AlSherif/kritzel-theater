@@ -30,10 +30,32 @@ String costLine(AppLocalizations l10n, CostEstimate estimate, String language) {
 /// The small notice next to a consumer's send button (FIRST_DRAFT Q7: "a small notice on each
 /// scan"): what [request] sends to OpenRouter and its estimated cost, or that the cost can't be
 /// estimated (offline, not connected, or no consent yet: then nothing is fetched).
+///
+/// [AiSendNotice.estimated] is for a consumer that sends several requests, or builds its requests
+/// behind its own port: it names the number of [pictures] and estimates the cost with
+/// [estimate] (null: can't be estimated), called again when the consent or [estimateKey]
+/// changes.
 class AiSendNotice extends ConsumerStatefulWidget {
-  const AiSendNotice(this.request, {super.key});
+  const AiSendNotice(AiRequest this.request, {super.key})
+      : pictures = null,
+        estimate = null,
+        estimateKey = null;
 
-  final AiRequest request;
+  /// The notice for requests carrying [pictures] pictures in all, costing what [estimate]
+  /// says (plan ai-scan: one request per photo of a scan session).
+  const AiSendNotice.estimated(
+      {super.key,
+      required int this.pictures,
+      required Future<CostEstimate?> Function() this.estimate,
+      this.estimateKey})
+      : request = null;
+
+  final AiRequest? request;
+  final int? pictures;
+  final Future<CostEstimate?> Function()? estimate;
+
+  /// What [estimate] depends on besides [pictures]; a change estimates again.
+  final Object? estimateKey;
 
   @override
   ConsumerState<AiSendNotice> createState() => _AiSendNoticeState();
@@ -73,7 +95,7 @@ _RequestShape _shapeOf(AiRequest request) {
 
 class _AiSendNoticeState extends ConsumerState<AiSendNotice> {
   Future<CostEstimate?>? _estimate;
-  _RequestShape? _estimated;
+  Object? _estimated;
   Object? _consent;
 
   /// The last cost text, kept while a new estimate loads (no flicker).
@@ -85,13 +107,19 @@ class _AiSendNoticeState extends ConsumerState<AiSendNotice> {
     final language = Localizations.localeOf(context).toLanguageTag();
     // A new estimate when the request or the consent changes (none is fetched without it).
     final consent = ref.watch(aiConsentProvider).value;
-    final shape = _shapeOf(widget.request);
+    final request = widget.request;
+    final Object shape = request == null
+        ? (widget.pictures, widget.estimateKey)
+        : _shapeOf(request);
     if (_estimate == null || _estimated != shape || _consent != consent) {
       _estimated = shape;
       _consent = consent;
-      _estimate = ref.read(aiGatewayProvider).estimate(widget.request);
+      _estimate = request == null
+          ? widget.estimate!()
+          : ref.read(aiGatewayProvider).estimate(request);
     }
-    final pictures = widget.request.parts.whereType<AiImage>().length;
+    final pictures =
+        widget.pictures ?? request!.parts.whereType<AiImage>().length;
     final what = pictures == 0
         ? l10n.aiSendNoticeText
         : l10n.aiSendNoticePictures(pictures);
