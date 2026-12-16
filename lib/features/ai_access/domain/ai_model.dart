@@ -80,13 +80,15 @@ CostEstimate estimateCost(AiRequest request, AiModelInfo model) {
   );
 }
 
-/// A typical vision request for the price shown next to a model: one image, about a page of
-/// instructions and 1000 output tokens.
+/// A typical vision request for the price shown next to a model, sized like the AI scan of a
+/// drawing as measured on 2026-12-16 (docs/evaluations/ai-scan.md: about 3,000–4,700 input and
+/// 1,000–2,500 output tokens): one image, about 1,500 tokens of instructions and 2,000 output
+/// tokens.
 final typicalVisionRequest = AiRequest(
   slot: AiModelSlot.vision,
-  instructions: 'x' * 2000,
+  instructions: 'x' * 6000,
   parts: [AiImage(Uint8List(0), 'image/jpeg')],
   schemaName: 'typical',
   jsonSchema: const {'type': 'object'},
-  maxOutputTokens: 1000,
+  maxOutputTokens: 2000,
 );

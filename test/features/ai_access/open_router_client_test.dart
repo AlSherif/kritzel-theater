@@ -350,4 +350,135 @@ void main() {
       }
     });
   });
+
+  group('rate limits', () {
+    final now = DateTime.utc(2026, 12, 16, 15, 30);
+
+    /// A client whose chat request answers 429 with [body] and [headers]; `GET /key` answers
+    /// [key] (or 500); records the paths asked.
+    OpenRouterClient limited(String body,
+        {Map<String, String> headers = const {}, Object? key}) {
+      sent = [];
+      return OpenRouterClient(
+        clock: () => now,
+        http: MockClient((request) async {
+          sent.add(request);
+          if (request.url.path.endsWith('/key')) {
+            return key == null
+                ? http.Response('', 500)
+                : http.Response(jsonEncode(key), 200);
+          }
+          return http.Response(body, 429, headers: headers);
+        }),
+      );
+    }
+
+    Future<AiRateLimited> rateLimit(OpenRouterClient client,
+        {String model = 'meta/muse-ember-1.1:free'}) async {
+      try {
+        await client.complete(
+            apiKey: 'sk-test', model: model, request: visionRequest());
+      } on AiRateLimited catch (failure) {
+        return failure;
+      }
+      fail('no rate limit');
+    }
+
+    test('the per-minute limit is a short wait', () async {
+      final failure =
+          await rateLimit(limited(fixture('error_429.json'), headers: {
+        'X-RateLimit-Limit': '20',
+        'X-RateLimit-Remaining': '0',
+        'X-RateLimit-Reset':
+            '${now.add(const Duration(seconds: 40)).millisecondsSinceEpoch}',
+      }, key: {
+        'data': {
+          'free_model_daily_requests': {
+            'used': 3,
+            'limit': 50,
+            'remaining': 47
+          },
+        },
+      }));
+      expect(failure.dailyLimitResetsAt, isNull);
+    });
+
+    test('the daily limit from the headers, with its reset time', () async {
+      final reset = DateTime.utc(2026, 12, 17);
+      final failure =
+          await rateLimit(limited(fixture('error_429.json'), headers: {
+        'x-ratelimit-limit': '50',
+        'x-ratelimit-remaining': '0',
+        'x-ratelimit-reset': '${reset.millisecondsSinceEpoch}',
+      }));
+      expect(failure.dailyLimitResetsAt, reset);
+      expect(sent.where((r) => r.url.path.endsWith('/key')), isEmpty);
+    });
+
+    test('the daily limit from the headers in the error metadata', () async {
+      final reset = DateTime.utc(2026, 12, 17);
+      final failure = await rateLimit(limited(jsonEncode({
+        'error': {
+          'code': 429,
+          'message': 'Rate limit exceeded',
+          'metadata': {
+            'headers': {
+              'X-RateLimit-Limit': '1000',
+              'X-RateLimit-Remaining': '0',
+              'X-RateLimit-Reset': '${reset.millisecondsSinceEpoch}',
+            },
+          },
+        },
+      })));
+      expect(failure.dailyLimitResetsAt, reset);
+    });
+
+    test('the daily limit named in the message resets at 00:00 UTC', () async {
+      final failure = await rateLimit(limited(jsonEncode({
+        'error': {
+          'code': 429,
+          'message': 'Rate limit exceeded: free-models-per-day',
+        },
+      })));
+      expect(failure.dailyLimitResetsAt, DateTime.utc(2026, 12, 17));
+    });
+
+    test(
+        'a free model\'s bare 429 asks the key for its free requests of the '
+        'day', () async {
+      final used = await rateLimit(limited(fixture('error_429.json'), key: {
+        'data': {
+          'free_model_daily_requests': {
+            'used': 50,
+            'limit': 50,
+            'remaining': 0
+          },
+        },
+      }));
+      expect(used.dailyLimitResetsAt, DateTime.utc(2026, 12, 17));
+      expect(sent.last.url.path, '/api/v1/key');
+
+      final left = await rateLimit(limited(fixture('error_429.json'), key: {
+        'data': {
+          'free_model_daily_requests': {
+            'used': 10,
+            'limit': 50,
+            'remaining': 40
+          },
+        },
+      }));
+      expect(left.dailyLimitResetsAt, isNull);
+
+      // The key can't be read: a short wait, as before.
+      final unknown = await rateLimit(limited(fixture('error_429.json')));
+      expect(unknown.dailyLimitResetsAt, isNull);
+    });
+
+    test('a paid model\'s 429 never asks the key', () async {
+      final failure = await rateLimit(limited(fixture('error_429.json')),
+          model: 'anthropic/claude-haiku-5.5');
+      expect(failure.dailyLimitResetsAt, isNull);
+      expect(sent, hasLength(1));
+    });
+  });
 }

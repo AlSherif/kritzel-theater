@@ -555,9 +555,12 @@ final class AnalysisNoCredit extends AnalysisFailure {
   const AnalysisNoCredit();
 }
 
-/// Too many requests: try again later.
+/// Too many requests: try again later; with [dailyLimitResetsAt], the free models' daily limit
+/// is used up until then (UTC).
 final class AnalysisRateLimited extends AnalysisFailure {
-  const AnalysisRateLimited();
+  const AnalysisRateLimited({this.dailyLimitResetsAt});
+
+  final DateTime? dailyLimitResetsAt;
 }
 
 /// No network.

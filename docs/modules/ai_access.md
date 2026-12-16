@@ -36,10 +36,21 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   `CostEstimate` (`minUsd` … `maxUsd`: the parts' input plus 0 … `maxOutputTokens` output).
 - `AiFailure` (sealed): `AiNotConnected`, `AiNoConsent`, `AiInvalidKey`, `AiNoCredit`, `AiRateLimited`, `AiOffline`,
   `AiProviderUnavailable`, `AiModelUnsupported`, `AiInvalidOutput`. No automatic retries: each call may cost money,
-  the consumer offers "try again".
+  the consumer offers "try again". `AiRateLimited.dailyLimitResetsAt` (UTC) is set when the free models' daily limit
+  is used up (50 requests a day, 1,000 with at least 10 USD of credits bought): told by the 429's message or
+  `X-RateLimit-*` headers (as headers or in `error.metadata.headers`), or, for a `:free` model's bare 429, by the
+  key's `free_model_daily_requests` (`GET /key`), resetting at the next 00:00 UTC; the per-minute limit leaves it null.
+- `rateLimitMessage(l10n, failure, language)` and `dailyLimitMessage(l10n, resetsAt, language)`: the daily limit's
+  message with its reset time in local time ("today at …" or the day) and the way out (a paid model in the AI
+  settings, or 10 USD of credits for 1,000 free requests a day); a short-term limit keeps "try again in a moment".
 - `AiSettingsScreen` (connect by login or pasted key, then the consent; connection with label, limit and usage; the
   consent given on a date or not, give or withdraw it; model per slot with prices; disconnect; opened from the app's
-  settings hub behind the parent gate).
+  settings hub behind the parent gate). The model picker lists the slot's recommended models first, in the order of
+  `"recommended"` in `assets/ai_access/models.json` (marked "Recommended", the default "Default"), then the other
+  fitting models cheapest first; beside each its price for a typical picture (sized like the AI scan: about 1,500
+  tokens of instructions, one image, 2,000 output tokens; from OpenRouter's live model list), or "free, with a daily
+  limit" for a model without a price. The bundled default for `vision` is the free `meta/muse-ember-1.1:free` (owner,
+  2026-12-16, from the AI scan evaluation), then `meta/muse-ember` and `anthropic/claude-haiku-5.5`.
 - `ensureAiConsent(context) → Future<bool>` for a consumer's send button: true at once with the current consent,
   otherwise the parent gate ("Allow sending to OpenRouter?") and the consent dialog; false for a closed gate or
   "Not now" (nothing stored).

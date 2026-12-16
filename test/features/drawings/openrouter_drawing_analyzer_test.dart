@@ -181,6 +181,15 @@ void main() {
       }
     });
 
+    test('the free models\' daily limit keeps its reset time', () async {
+      final resets = DateTime.utc(2026, 12, 17);
+      gateway.failure = AiRateLimited(dailyLimitResetsAt: resets);
+      await expectLater(
+          analyzer.analyze(drawing(200, 100)),
+          throwsA(isA<AnalysisRateLimited>()
+              .having((f) => f.dailyLimitResetsAt, 'resets', resets)));
+    });
+
     test('an unreadable answer is invalid output', () async {
       gateway.json = const {'objects': []};
       await expectLater(analyzer.analyze(drawing(200, 100)),
