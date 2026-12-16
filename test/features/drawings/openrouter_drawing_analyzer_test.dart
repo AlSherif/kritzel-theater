@@ -230,6 +230,31 @@ void main() {
       await counting.analyze(input);
       expect(prepared, 1);
     });
+
+    test(
+        'an image that can\'t be prepared is AnalysisImageUnusable, sends '
+        'nothing, and is prepared anew on the next try', () async {
+      var attempts = 0;
+      final failing = OpenRouterDrawingAnalyzer(gateway,
+          prepare: (image, {required maxLongSide, onWhite = false}) async {
+        attempts++;
+        if (attempts == 1) throw StateError('too large');
+        return image;
+      });
+      final input = drawing(200, 100);
+      await expectLater(
+          failing.analyze(input), throwsA(isA<AnalysisImageUnusable>()));
+      expect(gateway.requests, isEmpty);
+      await failing.analyze(input);
+      expect(attempts, 2);
+      await expectLater(
+          OpenRouterDrawingAnalyzer(gateway).findParts(PartsInput(
+              image: Uint8List.fromList([1, 2, 3]),
+              width: 1,
+              height: 1,
+              language: 'en')),
+          throwsA(isA<AnalysisImageUnusable>()));
+    });
   });
 
   group('findParts', () {
