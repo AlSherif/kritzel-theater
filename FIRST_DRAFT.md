@@ -742,11 +742,12 @@ Answers while planning the batch "AI scan" (`docs/plans/m3-ai-scan-*`):
 
 ### AI scan: model, parts, tags (owner, 2026-12-16): **DECIDED, plan ai-scan-contract**
 After the evaluation ([ai-scan](docs/evaluations/ai-scan.md)):
-- **Default model:** the free `meta/muse-ember-1.1:free` at reasoning effort `minimal`; the model choice lists the
-  recommended models first, in this order: that one, `meta/muse-ember` (paid) at `minimal`, `anthropic/claude-haiku-5.5`
-  at `medium`; then the others. The price shows beside each model; no separate "free" selector. *Open:* OpenRouter
-  withdrew the free variant the same day (only the paid `meta/muse-ember-1.1` is served, about 0.08 cent per
-  drawing); the owner decides the default again.
+- **Default model:** first the free `meta/muse-ember-1.1:free`; OpenRouter withdrew it the same day, so (owner,
+  2026-12-16, "We follow your recommendations as per above"): default `meta/muse-ember-1.1` (paid, the same model,
+  about 0.08 cent per drawing) at reasoning effort `minimal`. The model choice lists the recommended models first,
+  in this order: `meta/muse-ember-1.1:free` at `minimal` (only while OpenRouter offers it), `meta/muse-ember-1.1` at
+  `minimal`, `anthropic/claude-haiku-5.5` at `medium`; then the others. The price shows beside each model; no
+  separate "free" selector.
 - **Daily limit:** when a free model's daily limit is reached, a clear message with the reset time and the way out
   (a paid model, or 10 USD of credits for 1,000 free requests a day).
 - **Parts (plan 7): go**, as proposed: the normal scan doesn't ask for parts; only an explicit request per figure or

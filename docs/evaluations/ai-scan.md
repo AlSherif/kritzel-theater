@@ -16,9 +16,12 @@ tags and parts are marked *(judgement)*. Round 1 (2026-12-15, five models at the
 the end of this section; its raw answers are in the git history (commit `b81fc3a`).
 
 ### Owner's decision and the confirmation run (2026-12-16)
-The owner chose, after this report: **default `meta/muse-ember-1.1:free` at `minimal`**, then `meta/muse-ember`
-(paid) at `minimal`, then `anthropic/claude-haiku-5.5` at `medium`, in that order in the model picker
-(`assets/ai_access/models.json`); this replaces the recommendation below (Haiku as default). Then he decided that
+The owner chose, after this report: default `meta/muse-ember-1.1:free` at `minimal`, then `meta/muse-ember` (paid)
+at `minimal`, then `anthropic/claude-haiku-5.5` at `medium`. After the free variant was withdrawn the same day (below)
+he followed the recommendation of this section: **default `meta/muse-ember-1.1` (paid) at `minimal`**; in the model
+picker in this order: `meta/muse-ember-1.1:free` at `minimal` (shown only while OpenRouter offers it),
+`meta/muse-ember-1.1`, `anthropic/claude-haiku-5.5` at `medium` (`assets/ai_access/models.json`). This replaces the
+recommendation below (Haiku as default). Then he decided that
 tags are stored in English (fixed word lists for form, style, mood, character, pose and technique; kind, theme and
 setting open), scan format 2. A confirmation run of the scan with the new instructions and schema (all six photos,
 no parts, language `de`; raw answers kept locally, not committed) gave:
@@ -35,8 +38,8 @@ no parts, language `de`; raw answers kept locally, not committed) gave:
   through its paid slug, `meta/muse-ember-1.1` ($0.07 / $0.35 per M tokens, the cheapest of the three: about 0.08
   cent per drawing, served by Meta and Google with `data_collection: deny`); its results match the free variant's in
   round 2. No other free vision model qualifies (round 1: no structured outputs or no endpoint with
-  `data_collection: deny`). The default stays as the owner decided until he chooses again; with it, every scan is
-  "model not supported" now (the app maps any 404 to that, so the parent is sent to choose another model).
+  `data_collection: deny`). So the default became the paid slug (owner, 2026-12-16); a parent who chose the free one gets
+  "model not supported" (the app maps any 404 to that, so the parent is sent to choose another model).
 - **Tags:** in all 124 figures and 18 drawings every word of a fixed list was a list word (the schema's enum held
   with all three) and every open word (kind, theme, setting) was English: none German, none capitalised. Character
   and pose are left empty for scenery and things (as asked).

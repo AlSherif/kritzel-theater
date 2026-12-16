@@ -64,8 +64,10 @@ in an `enum`; one model wrote boxes in 0..1000 and mixed both scales within a bo
 6. **The model is configuration, chosen by the evaluation.** `assets/ai_access/models.json` holds the `vision`
    default, the recommended models in order (the model picker lists them first, with their price) and a reasoning
    effort per slot and model (`reasoning.effort`, sent only for the models named there, since a model without
-   reasoning support has no endpoint under `require_parameters`). The owner chose on 2026-12-16 from the evaluation:
-   `meta/muse-ember-1.1:free` at `minimal` as default, then `meta/muse-ember` at `minimal` and
+   reasoning support has no endpoint under `require_parameters`). The owner chose on 2026-12-16 from the evaluation, and
+   again the same day after OpenRouter withdrew the free variant: default `meta/muse-ember-1.1` (paid, about 0.08
+   cent per drawing) at `minimal`; recommended in this order: `meta/muse-ember-1.1:free` at `minimal` (listed only
+   while OpenRouter offers it, since the picker shows the live model list), `meta/muse-ember-1.1` at `minimal`,
    `anthropic/claude-haiku-5.5` at `medium`. The evaluation harness (`test/eval/ai_scan_eval_test.dart`, skipped
    without a key, never in CI) runs the app's own request path and is how a default is chosen again.
 
@@ -75,9 +77,10 @@ in an `enum`; one model wrote boxes in 0..1000 and mixed both scales within a bo
   lists through the ARB files.
 - A provider that tightens or loosens schema support needs no change as long as it accepts the subset; a model with
   another box convention needs one map entry.
-- Free models come and go: `meta/muse-ember-1.1:free` lost its endpoints on 2026-12-16, the day it became the
-  default (a 404 "unavailable for free", mapped to `AiModelUnsupported`, so the parent is asked to choose another
-  model). The default is a one-line configuration change; the owner decides it.
+- Free models come and go: `meta/muse-ember-1.1:free` lost its endpoints on 2026-12-16, the day it was chosen as
+  default (a 404 "unavailable for free", mapped to `AiModelUnsupported`, so a parent who chose it is asked to choose
+  another model). The default is therefore a paid model; a recommended model missing from the live list is simply
+  not shown. The default is a one-line configuration change; the owner decides it.
 - The free models' daily limit (50 requests, 1,000 with 10 USD of credits bought) is told apart from the per-minute
   limit and shown with its reset time and the way out (`ai_access`, `rateLimitMessage`).
 - `drawings` grows (about 1,400 lines for the contract and its parser); the split question is on the M4 list (TASKS.md).
