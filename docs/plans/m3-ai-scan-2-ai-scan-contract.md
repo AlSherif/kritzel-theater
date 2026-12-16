@@ -296,3 +296,5 @@ Approved by the owner on 2026-12-15 (the batch of seven, with the evaluation run
 - Gates: format, analyze, boundaries 0, SPDX, OKF conformant (2 known warnings), `flutter test` 1370 passed / 1 skipped. Push intent: push `feat/ai-scan-contract` (with the pending notes commit) and refresh the PR body.
 - Pushed `feat/ai-scan-contract` at 60ecc2e; PR #79 body refreshed (links at 60ecc2e, owner's default decision). CI run 49786861336, Platform run 49786861297 (in progress), CLA 49786856634 (completed). Not merged. This line stays local.
 - Merge intent: merge PR #79 (head 60ecc2e, CI green) with a merge commit.
+- Merged PR #79 as bf1d6191eaff7f73739cd3a5c4a1b0541ef290f5 (merge commit; state MERGED). Close-out on `feat/ai-scan` from origin/main: notes commits cherry-picked, `feat/ai-scan-contract` deleted locally, remote refs pruned.
+- Done: plan ai-scan-contract delivered and merged (PR #79, bf1d619): the AI scan's contract (ADR-0017), the evaluation, English tags, the vision default `meta/muse-ember-1.1` at `minimal` with the recommended models and prices, the daily-limit message. Not to be resumed.
