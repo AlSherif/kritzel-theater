@@ -31,14 +31,29 @@ final class OpenRouterDrawingAnalyzer implements DrawingAnalyzer {
   /// The prepared image per input, so an estimate and the request that follows encode once.
   final _prepared = Expando<Future<Uint8List>>();
 
+  /// The prepared image of [input], encoded once; a preparation that fails is
+  /// [AnalysisImageUnusable] and isn't kept, so trying again prepares anew.
+  Future<Uint8List> _image(
+      Object input, Future<Uint8List> Function() prepare) async {
+    final prepared = _prepared[input] ??= prepare();
+    try {
+      return await prepared;
+    } on Object {
+      if (identical(_prepared[input], prepared)) _prepared[input] = null;
+      throw const AnalysisImageUnusable();
+    }
+  }
+
   Future<AiRequest> _scanRequest(AnalysisInput input) async => scanRequest(
-      await (_prepared[input] ??=
-          _prepare(input.jpeg, maxLongSide: scanMaxLongSide)),
+      await _image(
+          input, () => _prepare(input.jpeg, maxLongSide: scanMaxLongSide)),
       input.language);
 
   Future<AiRequest> _partsRequest(PartsInput input) async => partsRequest(
-        await (_prepared[input] ??= _prepare(input.image,
-            maxLongSide: partsMaxLongSide, onWhite: true)),
+        await _image(
+            input,
+            () => _prepare(input.image,
+                maxLongSide: partsMaxLongSide, onWhite: true)),
         input.language,
         name: input.name,
         what: input.what,

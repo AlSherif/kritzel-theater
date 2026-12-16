@@ -29,7 +29,7 @@ in an `enum`; one model wrote boxes in 0..1000 and mixed both scales within a bo
    `estimate` for a drawing (`AnalysisInput`: the straightened JPEG, its size, the app language) and `findParts` and
    `estimateParts` for a figure (`PartsInput`); results `DrawingAnalysis` (`DrawingFindings`, `FigureFinding`s) and
    `FigureParts` (`PartFinding`s with box, attach point, `attachedTo` and `PartLink`), each with its format version,
-   model, reported cost and language; failures `AnalysisFailure`, one per `AiFailure`
+   model, reported cost and language; failures `AnalysisFailure`, one per `AiFailure` plus `AnalysisImageUnusable` (the image couldn't be prepared; nothing sent)
    (`AnalysisRateLimited.dailyLimitResetsAt` carries the free models' daily limit). Boxes are `NormRect`
    `[x0, y0, x1, y1]` and points `NormPoint` in 0..1 of the image sent, the convention of `expected.json`.
    `FigureFinding.sameAs` is reserved for "the same character as in an earlier photo" and not asked for yet. The

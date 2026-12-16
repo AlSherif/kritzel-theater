@@ -633,3 +633,9 @@ final class AnalysisModelUnsupported extends AnalysisFailure {
 final class AnalysisInvalidOutput extends AnalysisFailure {
   const AnalysisInvalidOutput();
 }
+
+/// The drawing or figure couldn't be prepared for sending (not a readable image, a pixel format
+/// the preparation doesn't handle, or too large even at low quality); nothing was sent.
+final class AnalysisImageUnusable extends AnalysisFailure {
+  const AnalysisImageUnusable();
+}
