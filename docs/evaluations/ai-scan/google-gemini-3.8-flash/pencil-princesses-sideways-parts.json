@@ -4,13 +4,13 @@
   "actors": [
     {
       "actor": 0,
-      "latencyMs": 7405,
-      "costUsd": 0.0068055,
+      "latencyMs": 7547,
+      "costUsd": 0.00668175,
       "answeredBy": "google/gemini-3.8-flash",
       "finishReason": "stop",
       "inputTokens": 1929,
-      "outputTokens": 1429,
-      "reasoningTokens": 846,
+      "outputTokens": 1396,
+      "reasoningTokens": 806,
       "failure": null,
       "error": null,
       "provider": "Google",
@@ -19,79 +19,79 @@
         "parts": [
           {
             "label": "Kopf",
-            "summary": "Der Kopf der Prinzessin mit einem großen Zopf und einem Lächeln.",
+            "summary": "Ein Kopf mit langem Hals, fröhlichem Gesicht und hohem Pferdeschwanz.",
             "box": [
               0.06,
               0.0,
-              0.95,
-              0.46
+              0.96,
+              0.47
             ],
             "attach": [
-              0.44,
-              0.46
+              0.43,
+              0.47
             ],
             "attachedTo": -1,
             "link": "joint"
           },
           {
             "label": "Rechtes Bein",
-            "summary": "Ein schlankes Bein mit Schuh.",
+            "summary": "Ein spitz zulaufendes Bein mit Ballerinaschuh.",
             "box": [
-              0.15,
-              0.78,
-              0.39,
+              0.16,
+              0.79,
+              0.43,
               0.99
             ],
             "attach": [
-              0.33,
-              0.78
+              0.35,
+              0.8
             ],
             "attachedTo": -1,
             "link": "joint"
           },
           {
             "label": "Linkes Bein",
-            "summary": "Ein zweites Bein mit spitzem Schuh.",
+            "summary": "Das andere Bein mit Ballerinaschuh.",
             "box": [
-              0.39,
-              0.78,
-              0.55,
-              0.96
-            ],
-            "attach": [
-              0.46,
-              0.78
-            ],
-            "attachedTo": -1,
-            "link": "joint"
-          },
-          {
-            "label": "Linker Arm",
-            "summary": "Ein Arm an der Seite des Kleides.",
-            "box": [
-              0.59,
-              0.45,
+              0.42,
               0.79,
-              0.63
+              0.56,
+              0.97
             ],
             "attach": [
-              0.63,
-              0.46
+              0.48,
+              0.8
             ],
             "attachedTo": -1,
             "link": "joint"
           },
           {
             "label": "Rechter Arm",
-            "summary": "Ein kurzer Arm an der anderen Seite.",
+            "summary": "Ein Arm mit Puffärmel an der Seite.",
             "box": [
               0.14,
-              0.46,
-              0.28,
-              0.64
+              0.47,
+              0.29,
+              0.65
             ],
             "attach": [
               0.22,
+              0.48
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Der andere Arm mit Puffärmel.",
+            "box": [
+              0.6,
+              0.46,
+              0.79,
+              0.63
+            ],
+            "attach": [
+              0.65,
               0.47
             ],
             "attachedTo": -1,
@@ -99,15 +99,15 @@
           },
           {
             "label": "Krone",
-            "summary": "Eine kleine gezackte Krone oben auf dem Kopf.",
+            "summary": "Eine kleine Zackenkrone auf den Haaren.",
             "box": [
               0.06,
               0.05,
-              0.33,
+              0.35,
               0.16
             ],
             "attach": [
-              0.24,
+              0.23,
               0.13
             ],
             "attachedTo": 0,
@@ -118,84 +118,84 @@
       "parsed": {
         "formatVersion": 1,
         "model": "google/gemini-3.8-flash",
-        "costUsd": 0.0068055,
+        "costUsd": 0.00668175,
         "language": "de",
         "parts": [
           {
             "label": "Kopf",
-            "summary": "Der Kopf der Prinzessin mit einem großen Zopf und einem Lächeln.",
+            "summary": "Ein Kopf mit langem Hals, fröhlichem Gesicht und hohem Pferdeschwanz.",
             "box": [
               0.06,
               0.0,
-              0.95,
-              0.46
+              0.96,
+              0.47
             ],
             "attach": [
-              0.44,
-              0.46
+              0.43,
+              0.47
             ],
             "attachedTo": null,
             "link": "joint"
           },
           {
             "label": "Rechtes Bein",
-            "summary": "Ein schlankes Bein mit Schuh.",
+            "summary": "Ein spitz zulaufendes Bein mit Ballerinaschuh.",
             "box": [
-              0.15,
-              0.78,
-              0.39,
+              0.16,
+              0.79,
+              0.43,
               0.99
             ],
             "attach": [
-              0.33,
-              0.78
+              0.35,
+              0.8
             ],
             "attachedTo": null,
             "link": "joint"
           },
           {
             "label": "Linkes Bein",
-            "summary": "Ein zweites Bein mit spitzem Schuh.",
+            "summary": "Das andere Bein mit Ballerinaschuh.",
             "box": [
-              0.39,
-              0.78,
-              0.55,
-              0.96
-            ],
-            "attach": [
-              0.46,
-              0.78
-            ],
-            "attachedTo": null,
-            "link": "joint"
-          },
-          {
-            "label": "Linker Arm",
-            "summary": "Ein Arm an der Seite des Kleides.",
-            "box": [
-              0.59,
-              0.45,
+              0.42,
               0.79,
-              0.63
+              0.56,
+              0.97
             ],
             "attach": [
-              0.63,
-              0.46
+              0.48,
+              0.8
             ],
             "attachedTo": null,
             "link": "joint"
           },
           {
             "label": "Rechter Arm",
-            "summary": "Ein kurzer Arm an der anderen Seite.",
+            "summary": "Ein Arm mit Puffärmel an der Seite.",
             "box": [
               0.14,
-              0.46,
-              0.28,
-              0.64
+              0.47,
+              0.29,
+              0.65
             ],
             "attach": [
               0.22,
+              0.48
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Der andere Arm mit Puffärmel.",
+            "box": [
+              0.6,
+              0.46,
+              0.79,
+              0.63
+            ],
+            "attach": [
+              0.65,
               0.47
             ],
             "attachedTo": null,
@@ -203,15 +203,15 @@
           },
           {
             "label": "Krone",
-            "summary": "Eine kleine gezackte Krone oben auf dem Kopf.",
+            "summary": "Eine kleine Zackenkrone auf den Haaren.",
             "box": [
               0.06,
               0.05,
-              0.33,
+              0.35,
               0.16
             ],
             "attach": [
-              0.24,
+              0.23,
               0.13
             ],
             "attachedTo": 0,
@@ -222,13 +222,13 @@
     },
     {
       "actor": 1,
-      "latencyMs": 16975,
-      "costUsd": 0.01115925,
+      "latencyMs": 12956,
+      "costUsd": 0.0083355,
       "answeredBy": "google/gemini-3.8-flash",
       "finishReason": "stop",
       "inputTokens": 1954,
-      "outputTokens": 2585,
-      "reasoningTokens": 1909,
+      "outputTokens": 1832,
+      "reasoningTokens": 1156,
       "failure": null,
       "error": null,
       "provider": "Google",
@@ -237,9 +237,9 @@
         "parts": [
           {
             "label": "Kopf",
-            "summary": "Ein runder Kopf mit freundlichem Gesicht und Ponyfrisur.",
+            "summary": "Ein runder Kopf mit einem freundlichen Lächeln",
             "box": [
-              0.52,
+              0.51,
               0.06,
               0.87,
               0.29
@@ -253,71 +253,71 @@
           },
           {
             "label": "Zopf",
-            "summary": "Ein langer geflochtener Haarzopf an der Seite.",
+            "summary": "Ein langer, geflochtener Haarzopf",
             "box": [
               0.77,
-              0.12,
-              0.98,
+              0.11,
+              0.97,
               0.68
             ],
             "attach": [
-              0.81,
-              0.16
+              0.84,
+              0.17
             ],
             "attachedTo": 0,
             "link": "joint"
           },
           {
             "label": "Rechtes Bein",
-            "summary": "Ein Bein mit Stiefel und Rüschen am oberen Rand.",
+            "summary": "Ein Bein mit Rüschen am Knie und Stiefel",
             "box": [
-              0.0,
+              0.01,
               0.76,
               0.38,
               0.99
             ],
             "attach": [
-              0.24,
-              0.79
+              0.28,
+              0.78
             ],
             "attachedTo": -1,
             "link": "joint"
           },
           {
             "label": "Linkes Bein",
-            "summary": "Ein Bein mit Stiefel und Rüschendetails.",
+            "summary": "Ein Bein mit Rüschen am Knie und Stiefel",
             "box": [
               0.47,
-              0.79,
+              0.78,
               0.8,
-              0.99
+              1.0
             ],
             "attach": [
-              0.6,
-              0.8
+              0.61,
+              0.79
             ],
             "attachedTo": -1,
             "link": "joint"
           },
           {
             "label": "Linker Arm",
-            "summary": "Ein Arm, der nach unten hängt.",
+            "summary": "Ein Arm, der am Körper nach unten zeigt",
             "box": [
-              0.62,
+              0.63,
               0.28,
-              0.84,
-              0.58
+              0.83,
+              0.61
             ],
             "attach": [
-              0.74,
-              0.29
+              0.75,
+              0.32
             ],
             "attachedTo": -1,
             "link": "joint"
           },
           {
             "label": "Rechter Arm",
-            "summary": "Ein kurzer, angewinkelter Arm.",
+            "summary": "Ein kurzer Ärmel mit Arm",
             "box": [
               0.29,
               0.27,
@@ -325,23 +325,23 @@
               0.51
             ],
             "attach": [
-              0.48,
-              0.3
+              0.49,
+              0.31
             ],
             "attachedTo": -1,
             "link": "joint"
           },
           {
             "label": "Krone",
-            "summary": "Eine kleine gezackte Krone oben auf dem Kopf.",
+            "summary": "Eine dreispitzige Krone",
             "box": [
-              0.6,
+              0.59,
               0.0,
-              0.84,
+              0.85,
               0.09
             ],
             "attach": [
-              0.7,
+              0.71,
               0.08
             ],
             "attachedTo": 0,
@@ -352,14 +352,14 @@
       "parsed": {
         "formatVersion": 1,
         "model": "google/gemini-3.8-flash",
-        "costUsd": 0.01115925,
+        "costUsd": 0.0083355,
         "language": "de",
         "parts": [
           {
             "label": "Kopf",
-            "summary": "Ein runder Kopf mit freundlichem Gesicht und Ponyfrisur.",
+            "summary": "Ein runder Kopf mit einem freundlichen Lächeln",
             "box": [
-              0.52,
+              0.51,
               0.06,
               0.87,
               0.29
@@ -373,71 +373,71 @@
           },
           {
             "label": "Zopf",
-            "summary": "Ein langer geflochtener Haarzopf an der Seite.",
+            "summary": "Ein langer, geflochtener Haarzopf",
             "box": [
               0.77,
-              0.12,
-              0.98,
+              0.11,
+              0.97,
               0.68
             ],
             "attach": [
-              0.81,
-              0.16
+              0.84,
+              0.17
             ],
             "attachedTo": 0,
             "link": "joint"
           },
           {
             "label": "Rechtes Bein",
-            "summary": "Ein Bein mit Stiefel und Rüschen am oberen Rand.",
+            "summary": "Ein Bein mit Rüschen am Knie und Stiefel",
             "box": [
-              0.0,
+              0.01,
               0.76,
               0.38,
               0.99
             ],
             "attach": [
-              0.24,
-              0.79
+              0.28,
+              0.78
             ],
             "attachedTo": null,
             "link": "joint"
           },
           {
             "label": "Linkes Bein",
-            "summary": "Ein Bein mit Stiefel und Rüschendetails.",
+            "summary": "Ein Bein mit Rüschen am Knie und Stiefel",
             "box": [
               0.47,
-              0.79,
+              0.78,
               0.8,
-              0.99
+              1.0
             ],
             "attach": [
-              0.6,
-              0.8
+              0.61,
+              0.79
             ],
             "attachedTo": null,
             "link": "joint"
           },
           {
             "label": "Linker Arm",
-            "summary": "Ein Arm, der nach unten hängt.",
+            "summary": "Ein Arm, der am Körper nach unten zeigt",
             "box": [
-              0.62,
+              0.63,
               0.28,
-              0.84,
-              0.58
+              0.83,
+              0.61
             ],
             "attach": [
-              0.74,
-              0.29
+              0.75,
+              0.32
             ],
             "attachedTo": null,
             "link": "joint"
           },
           {
             "label": "Rechter Arm",
-            "summary": "Ein kurzer, angewinkelter Arm.",
+            "summary": "Ein kurzer Ärmel mit Arm",
             "box": [
               0.29,
               0.27,
@@ -445,23 +445,23 @@
               0.51
             ],
             "attach": [
-              0.48,
-              0.3
+              0.49,
+              0.31
             ],
             "attachedTo": null,
             "link": "joint"
           },
           {
             "label": "Krone",
-            "summary": "Eine kleine gezackte Krone oben auf dem Kopf.",
+            "summary": "Eine dreispitzige Krone",
             "box": [
-              0.6,
+              0.59,
               0.0,
-              0.84,
+              0.85,
               0.09
             ],
             "attach": [
-              0.7,
+              0.71,
               0.08
             ],
             "attachedTo": 0,
@@ -472,13 +472,13 @@
     },
     {
       "actor": 2,
-      "latencyMs": 14162,
-      "costUsd": 0.01016775,
+      "latencyMs": 14159,
+      "costUsd": 0.0091965,
       "answeredBy": "google/gemini-3.8-flash",
       "finishReason": "stop",
       "inputTokens": 1972,
-      "outputTokens": 2317,
-      "reasoningTokens": 1746,
+      "outputTokens": 2058,
+      "reasoningTokens": 1484,
       "failure": null,
       "error": null,
       "provider": "Google",
@@ -487,7 +487,7 @@
         "parts": [
           {
             "label": "Kopf",
-            "summary": "Runder Kopf mit lockigem Haar und langem Hals",
+            "summary": "Runder Kopf mit Gesicht, lockigem Haar und langem Hals.",
             "box": [
               0.36,
               0.14,
@@ -503,55 +503,23 @@
           },
           {
             "label": "Krone",
-            "summary": "Krone mit drei Zacken",
+            "summary": "Eine dreizackige Krone auf dem Kopf.",
             "box": [
-              0.46,
+              0.47,
               0.02,
               0.83,
               0.18
             ],
             "attach": [
-              0.64,
+              0.65,
               0.18
             ],
             "attachedTo": 0,
             "link": "worn"
           },
           {
-            "label": "linker Arm",
-            "summary": "Eingestützter Arm an der Seite",
-            "box": [
-              0.62,
-              0.52,
-              0.84,
-              0.74
-            ],
-            "attach": [
-              0.68,
-              0.54
-            ],
-            "attachedTo": -1,
-            "link": "joint"
-          },
-          {
-            "label": "rechtes Bein",
-            "summary": "Ein Bein mit spitzem Fuß",
-            "box": [
-              0.32,
-              0.83,
-              0.58,
-              0.99
-            ],
-            "attach": [
-              0.44,
-              0.84
-            ],
-            "attachedTo": -1,
-            "link": "joint"
-          },
-          {
             "label": "rechter Arm",
-            "summary": "Der andere Arm an der Seite",
+            "summary": "Arm auf der linken Seite des Bildes.",
             "box": [
               0.25,
               0.53,
@@ -566,16 +534,48 @@
             "link": "joint"
           },
           {
-            "label": "linkes Bein",
-            "summary": "Das andere Bein mit spitzem Fuß",
+            "label": "linker Arm",
+            "summary": "Arm auf der rechten Seite des Bildes.",
             "box": [
-              0.55,
+              0.63,
+              0.52,
+              0.84,
+              0.73
+            ],
+            "attach": [
+              0.68,
+              0.54
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Bein auf der linken Seite.",
+            "box": [
+              0.32,
+              0.83,
+              0.59,
+              0.99
+            ],
+            "attach": [
+              0.44,
+              0.84
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Bein auf der rechten Seite.",
+            "box": [
+              0.56,
               0.82,
-              0.75,
+              0.74,
               0.98
             ],
             "attach": [
-              0.62,
+              0.64,
               0.83
             ],
             "attachedTo": -1,
@@ -586,12 +586,12 @@
       "parsed": {
         "formatVersion": 1,
         "model": "google/gemini-3.8-flash",
-        "costUsd": 0.01016775,
+        "costUsd": 0.0091965,
         "language": "de",
         "parts": [
           {
             "label": "Kopf",
-            "summary": "Runder Kopf mit lockigem Haar und langem Hals",
+            "summary": "Runder Kopf mit Gesicht, lockigem Haar und langem Hals.",
             "box": [
               0.36,
               0.14,
@@ -607,55 +607,23 @@
           },
           {
             "label": "Krone",
-            "summary": "Krone mit drei Zacken",
+            "summary": "Eine dreizackige Krone auf dem Kopf.",
             "box": [
-              0.46,
+              0.47,
               0.02,
               0.83,
               0.18
             ],
             "attach": [
-              0.64,
+              0.65,
               0.18
             ],
             "attachedTo": 0,
             "link": "worn"
           },
           {
-            "label": "linker Arm",
-            "summary": "Eingestützter Arm an der Seite",
-            "box": [
-              0.62,
-              0.52,
-              0.84,
-              0.74
-            ],
-            "attach": [
-              0.68,
-              0.54
-            ],
-            "attachedTo": null,
-            "link": "joint"
-          },
-          {
-            "label": "rechtes Bein",
-            "summary": "Ein Bein mit spitzem Fuß",
-            "box": [
-              0.32,
-              0.83,
-              0.58,
-              0.99
-            ],
-            "attach": [
-              0.44,
-              0.84
-            ],
-            "attachedTo": null,
-            "link": "joint"
-          },
-          {
             "label": "rechter Arm",
-            "summary": "Der andere Arm an der Seite",
+            "summary": "Arm auf der linken Seite des Bildes.",
             "box": [
               0.25,
               0.53,
@@ -670,16 +638,48 @@
             "link": "joint"
           },
           {
-            "label": "linkes Bein",
-            "summary": "Das andere Bein mit spitzem Fuß",
+            "label": "linker Arm",
+            "summary": "Arm auf der rechten Seite des Bildes.",
             "box": [
-              0.55,
+              0.63,
+              0.52,
+              0.84,
+              0.73
+            ],
+            "attach": [
+              0.68,
+              0.54
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Bein auf der linken Seite.",
+            "box": [
+              0.32,
+              0.83,
+              0.59,
+              0.99
+            ],
+            "attach": [
+              0.44,
+              0.84
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Bein auf der rechten Seite.",
+            "box": [
+              0.56,
               0.82,
-              0.75,
+              0.74,
               0.98
             ],
             "attach": [
-              0.62,
+              0.64,
               0.83
             ],
             "attachedTo": null,
@@ -690,26 +690,26 @@
     },
     {
       "actor": 3,
-      "latencyMs": 15437,
-      "costUsd": 0.009999,
+      "latencyMs": 28665,
+      "costUsd": 0.01157925,
       "answeredBy": "google/gemini-3.8-flash",
       "finishReason": "stop",
-      "inputTokens": 1977,
-      "outputTokens": 2271,
-      "reasoningTokens": 1593,
+      "inputTokens": 1719,
+      "outputTokens": 2744,
+      "reasoningTokens": 2070,
       "failure": null,
       "error": null,
-      "provider": "Google",
+      "provider": "Google AI Studio",
       "providerError": null,
       "raw": {
         "parts": [
           {
             "label": "Kopf",
-            "summary": "Der Kopf mit gewellten Haaren und einem freundlichen Gesicht.",
+            "summary": "Ein Kopf mit großen Augen und vollem, welligem Haar",
             "box": [
-              0.03,
-              0.04,
-              0.83,
+              0.02,
+              0.05,
+              0.84,
               0.36
             ],
             "attach": [
@@ -720,96 +720,96 @@
             "link": "joint"
           },
           {
-            "label": "rechtes Bein",
-            "summary": "Ein Bein mit Hose und nach rechts gestrecktem Fuß.",
+            "label": "Umhängetasche",
+            "summary": "Eine kleine Tasche mit Band über der Schulter",
             "box": [
-              0.42,
-              0.76,
-              0.96,
-              1.0
+              0.11,
+              0.35,
+              0.49,
+              0.64
             ],
             "attach": [
-              0.52,
-              0.76
+              0.45,
+              0.36
             ],
             "attachedTo": -1,
-            "link": "joint"
+            "link": "worn"
           },
           {
-            "label": "linkes Bein",
-            "summary": "Ein Bein mit Hose und flachem Fuß.",
+            "label": "Linkes Bein",
+            "summary": "Ein langes Bein mit Schuh",
             "box": [
-              0.04,
+              0.07,
               0.76,
               0.44,
               1.0
             ],
             "attach": [
-              0.31,
-              0.76
+              0.27,
+              0.77
             ],
             "attachedTo": -1,
             "link": "joint"
           },
           {
-            "label": "linker Arm",
-            "summary": "Ein leicht angewinkelter Arm.",
+            "label": "Rechtes Bein",
+            "summary": "Das andere Bein mit spitzem Schuh",
+            "box": [
+              0.43,
+              0.77,
+              0.94,
+              1.0
+            ],
+            "attach": [
+              0.55,
+              0.77
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Ein Arm, der seitlich am Kleid anliegt",
             "box": [
               0.03,
               0.33,
-              0.28,
+              0.27,
               0.58
             ],
             "attach": [
-              0.26,
+              0.22,
               0.34
             ],
             "attachedTo": -1,
             "link": "joint"
           },
           {
-            "label": "rechter Arm",
-            "summary": "Ein nach unten zeigender Arm.",
+            "label": "Rechter Arm",
+            "summary": "Ein Arm, der leicht nach unten zeigt",
             "box": [
-              0.46,
+              0.49,
               0.33,
               0.65,
               0.55
             ],
             "attach": [
-              0.47,
-              0.35
+              0.5,
+              0.34
             ],
             "attachedTo": -1,
             "link": "joint"
           },
           {
-            "label": "Umhängetasche",
-            "summary": "Eine Tasche mit Trageriemen und rundem Knopf.",
-            "box": [
-              0.12,
-              0.35,
-              0.49,
-              0.64
-            ],
-            "attach": [
-              0.47,
-              0.35
-            ],
-            "attachedTo": -1,
-            "link": "worn"
-          },
-          {
             "label": "Krone",
-            "summary": "Eine kleine gezackte Krone oben auf den Haaren.",
+            "summary": "Eine kleine Zackenkrone auf dem Kopf",
             "box": [
               0.31,
               0.01,
-              0.61,
+              0.6,
               0.08
             ],
             "attach": [
-              0.46,
+              0.45,
               0.07
             ],
             "attachedTo": 0,
@@ -820,16 +820,16 @@
       "parsed": {
         "formatVersion": 1,
         "model": "google/gemini-3.8-flash",
-        "costUsd": 0.009999,
+        "costUsd": 0.01157925,
         "language": "de",
         "parts": [
           {
             "label": "Kopf",
-            "summary": "Der Kopf mit gewellten Haaren und einem freundlichen Gesicht.",
+            "summary": "Ein Kopf mit großen Augen und vollem, welligem Haar",
             "box": [
-              0.03,
-              0.04,
-              0.83,
+              0.02,
+              0.05,
+              0.84,
               0.36
             ],
             "attach": [
@@ -840,96 +840,96 @@
             "link": "joint"
           },
           {
-            "label": "rechtes Bein",
-            "summary": "Ein Bein mit Hose und nach rechts gestrecktem Fuß.",
+            "label": "Umhängetasche",
+            "summary": "Eine kleine Tasche mit Band über der Schulter",
             "box": [
-              0.42,
-              0.76,
-              0.96,
-              1.0
+              0.11,
+              0.35,
+              0.49,
+              0.64
             ],
             "attach": [
-              0.52,
-              0.76
+              0.45,
+              0.36
             ],
             "attachedTo": null,
-            "link": "joint"
+            "link": "worn"
           },
           {
-            "label": "linkes Bein",
-            "summary": "Ein Bein mit Hose und flachem Fuß.",
+            "label": "Linkes Bein",
+            "summary": "Ein langes Bein mit Schuh",
             "box": [
-              0.04,
+              0.07,
               0.76,
               0.44,
               1.0
             ],
             "attach": [
-              0.31,
-              0.76
+              0.27,
+              0.77
             ],
             "attachedTo": null,
             "link": "joint"
           },
           {
-            "label": "linker Arm",
-            "summary": "Ein leicht angewinkelter Arm.",
+            "label": "Rechtes Bein",
+            "summary": "Das andere Bein mit spitzem Schuh",
+            "box": [
+              0.43,
+              0.77,
+              0.94,
+              1.0
+            ],
+            "attach": [
+              0.55,
+              0.77
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Ein Arm, der seitlich am Kleid anliegt",
             "box": [
               0.03,
               0.33,
-              0.28,
+              0.27,
               0.58
             ],
             "attach": [
-              0.26,
+              0.22,
               0.34
             ],
             "attachedTo": null,
             "link": "joint"
           },
           {
-            "label": "rechter Arm",
-            "summary": "Ein nach unten zeigender Arm.",
+            "label": "Rechter Arm",
+            "summary": "Ein Arm, der leicht nach unten zeigt",
             "box": [
-              0.46,
+              0.49,
               0.33,
               0.65,
               0.55
             ],
             "attach": [
-              0.47,
-              0.35
+              0.5,
+              0.34
             ],
             "attachedTo": null,
             "link": "joint"
           },
           {
-            "label": "Umhängetasche",
-            "summary": "Eine Tasche mit Trageriemen und rundem Knopf.",
-            "box": [
-              0.12,
-              0.35,
-              0.49,
-              0.64
-            ],
-            "attach": [
-              0.47,
-              0.35
-            ],
-            "attachedTo": null,
-            "link": "worn"
-          },
-          {
             "label": "Krone",
-            "summary": "Eine kleine gezackte Krone oben auf den Haaren.",
+            "summary": "Eine kleine Zackenkrone auf dem Kopf",
             "box": [
               0.31,
               0.01,
-              0.61,
+              0.6,
               0.08
             ],
             "attach": [
-              0.46,
+              0.45,
               0.07
             ],
             "attachedTo": 0,
@@ -940,13 +940,13 @@
     },
     {
       "actor": 4,
-      "latencyMs": 14382,
-      "costUsd": 0.0109545,
+      "latencyMs": 12928,
+      "costUsd": 0.00763575,
       "answeredBy": "google/gemini-3.8-flash",
       "finishReason": "stop",
       "inputTokens": 1966,
-      "outputTokens": 2528,
-      "reasoningTokens": 1942,
+      "outputTokens": 1643,
+      "reasoningTokens": 1066,
       "failure": null,
       "error": null,
       "provider": "Google",
@@ -954,43 +954,43 @@
       "raw": {
         "parts": [
           {
-            "label": "Linkes Bein",
-            "summary": "Ein langes Hosenbein mit einem großen Schuh.",
+            "label": "linkes Bein",
+            "summary": "Ein langes Bein mit großem Fuß.",
             "box": [
-              0.21,
-              0.51,
-              0.76,
-              0.98
-            ],
-            "attach": [
-              0.42,
-              0.52
-            ],
-            "attachedTo": -1,
-            "link": "joint"
-          },
-          {
-            "label": "Rechtes Bein",
-            "summary": "Das andere Hosenbein mit einem Schuh am Ende.",
-            "box": [
+              0.22,
               0.5,
-              0.51,
-              0.99,
-              0.95
+              0.74,
+              0.99
             ],
             "attach": [
-              0.65,
+              0.36,
               0.51
             ],
             "attachedTo": -1,
             "link": "joint"
           },
           {
-            "label": "Kopf",
-            "summary": "Der Kopf mit lockigen Haaren, Brille und langem Hals.",
+            "label": "rechtes Bein",
+            "summary": "Ein langes Bein mit Fuß.",
             "box": [
-              0.18,
-              0.12,
+              0.49,
+              0.5,
+              0.99,
+              0.95
+            ],
+            "attach": [
+              0.66,
+              0.5
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Brille, Lächeln und lockigen Haaren.",
+            "box": [
+              0.19,
+              0.13,
               0.56,
               0.32
             ],
@@ -1002,49 +1002,49 @@
             "link": "joint"
           },
           {
-            "label": "Rechter Arm",
-            "summary": "Ein Arm, der zur Seite angewinkelt ist.",
-            "box": [
-              0.55,
-              0.33,
-              0.86,
-              0.51
-            ],
-            "attach": [
-              0.58,
-              0.36
-            ],
-            "attachedTo": -1,
-            "link": "joint"
-          },
-          {
-            "label": "Linker Arm",
-            "summary": "Ein Arm, der gerade nach unten hängt.",
+            "label": "linker Arm",
+            "summary": "Ein Arm, der nach unten zeigt.",
             "box": [
               0.02,
               0.32,
-              0.21,
+              0.22,
               0.57
             ],
             "attach": [
-              0.2,
+              0.19,
               0.34
             ],
             "attachedTo": -1,
             "link": "joint"
           },
           {
-            "label": "Krone",
-            "summary": "Eine Krone mit Herzspitze oben auf dem Kopf.",
+            "label": "rechter Arm",
+            "summary": "Ein leicht angewinkelter Arm.",
             "box": [
-              0.25,
+              0.57,
+              0.33,
+              0.86,
+              0.51
+            ],
+            "attach": [
+              0.61,
+              0.35
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Ein herzförmiger Kopfschmuck oben auf den Haaren.",
+            "box": [
+              0.26,
               0.01,
               0.62,
               0.15
             ],
             "attach": [
-              0.41,
-              0.14
+              0.42,
+              0.13
             ],
             "attachedTo": 2,
             "link": "worn"
@@ -1054,47 +1054,47 @@
       "parsed": {
         "formatVersion": 1,
         "model": "google/gemini-3.8-flash",
-        "costUsd": 0.0109545,
+        "costUsd": 0.00763575,
         "language": "de",
         "parts": [
           {
-            "label": "Linkes Bein",
-            "summary": "Ein langes Hosenbein mit einem großen Schuh.",
+            "label": "linkes Bein",
+            "summary": "Ein langes Bein mit großem Fuß.",
             "box": [
-              0.21,
-              0.51,
-              0.76,
-              0.98
-            ],
-            "attach": [
-              0.42,
-              0.52
-            ],
-            "attachedTo": null,
-            "link": "joint"
-          },
-          {
-            "label": "Rechtes Bein",
-            "summary": "Das andere Hosenbein mit einem Schuh am Ende.",
-            "box": [
+              0.22,
               0.5,
-              0.51,
-              0.99,
-              0.95
+              0.74,
+              0.99
             ],
             "attach": [
-              0.65,
+              0.36,
               0.51
             ],
             "attachedTo": null,
             "link": "joint"
           },
           {
-            "label": "Kopf",
-            "summary": "Der Kopf mit lockigen Haaren, Brille und langem Hals.",
+            "label": "rechtes Bein",
+            "summary": "Ein langes Bein mit Fuß.",
             "box": [
-              0.18,
-              0.12,
+              0.49,
+              0.5,
+              0.99,
+              0.95
+            ],
+            "attach": [
+              0.66,
+              0.5
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Brille, Lächeln und lockigen Haaren.",
+            "box": [
+              0.19,
+              0.13,
               0.56,
               0.32
             ],
@@ -1106,49 +1106,49 @@
             "link": "joint"
           },
           {
-            "label": "Rechter Arm",
-            "summary": "Ein Arm, der zur Seite angewinkelt ist.",
-            "box": [
-              0.55,
-              0.33,
-              0.86,
-              0.51
-            ],
-            "attach": [
-              0.58,
-              0.36
-            ],
-            "attachedTo": null,
-            "link": "joint"
-          },
-          {
-            "label": "Linker Arm",
-            "summary": "Ein Arm, der gerade nach unten hängt.",
+            "label": "linker Arm",
+            "summary": "Ein Arm, der nach unten zeigt.",
             "box": [
               0.02,
               0.32,
-              0.21,
+              0.22,
               0.57
             ],
             "attach": [
-              0.2,
+              0.19,
               0.34
             ],
             "attachedTo": null,
             "link": "joint"
           },
           {
-            "label": "Krone",
-            "summary": "Eine Krone mit Herzspitze oben auf dem Kopf.",
+            "label": "rechter Arm",
+            "summary": "Ein leicht angewinkelter Arm.",
             "box": [
-              0.25,
+              0.57,
+              0.33,
+              0.86,
+              0.51
+            ],
+            "attach": [
+              0.61,
+              0.35
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Ein herzförmiger Kopfschmuck oben auf den Haaren.",
+            "box": [
+              0.26,
               0.01,
               0.62,
               0.15
             ],
             "attach": [
-              0.41,
-              0.14
+              0.42,
+              0.13
             ],
             "attachedTo": 2,
             "link": "worn"

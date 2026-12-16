@@ -1,0 +1,511 @@
+{
+  "model": "google/gemma-4-31b-it",
+  "photo": "family-on-meadow-sideways",
+  "latencyMs": 14472,
+  "costUsd": 0.00056477,
+  "answeredBy": "google/gemma-4-31b-it",
+  "finishReason": "stop",
+  "inputTokens": 1518,
+  "outputTokens": 1103,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "ModelRun",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Person mit Kleid",
+        "box": [
+          0.03,
+          0.16,
+          0.19,
+          0.6
+        ],
+        "name": "Mama",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Eine Person mit langen Haaren und einem braunen Kleid.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Frau"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "lieb"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Person mit blauem Shirt",
+        "box": [
+          0.2,
+          0.14,
+          0.37,
+          0.54
+        ],
+        "name": "Papa",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue"
+        ],
+        "summary": "Eine Person mit einem blau gestreiften Oberteil.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Mann"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [
+            "stark"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Person mit gestreiftem Shirt",
+        "box": [
+          0.41,
+          0.13,
+          0.54,
+          0.51
+        ],
+        "name": "Großes Kind",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein Kind mit einem gestreiften Oberteil und zwei Zöpfen.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Kind"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "neugierig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Person mit rosa Kleid",
+        "box": [
+          0.56,
+          0.2,
+          0.65,
+          0.49
+        ],
+        "name": "Mittleres Kind",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink"
+        ],
+        "summary": "Ein etwas kleineres Kind mit einem rosa Kleid.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Kind"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "froh"
+          ],
+          "character": [
+            "verspielt"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Kleine Person mit rosa Kleid",
+        "box": [
+          0.67,
+          0.25,
+          0.75,
+          0.5
+        ],
+        "name": "Kleines Kind",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink"
+        ],
+        "summary": "Das kleinste Kind mit einem rosa Kleid.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Kind"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "froh"
+          ],
+          "character": [
+            "süß"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Sonne",
+        "box": [
+          0.71,
+          0.0,
+          0.99,
+          0.41
+        ],
+        "name": "Sonnenschein",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine große, gelbe Sonne mit langen Strahlen.",
+        "tags": {
+          "kind": [
+            "Himmelsobjekt",
+            "Sonne"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": [
+            "strahlend"
+          ]
+        }
+      },
+      {
+        "what": "Regenbogen",
+        "box": [
+          0.29,
+          0.01,
+          0.43,
+          0.13
+        ],
+        "name": "Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "yellow",
+          "green"
+        ],
+        "summary": "Ein kleiner, bunter Regenbogen am Himmel.",
+        "tags": {
+          "kind": [
+            "Wetterphänomen",
+            "Regenbogen"
+          ],
+          "form": [
+            "gebogen"
+          ],
+          "mood": [
+            "magisch"
+          ],
+          "character": [],
+          "pose": [
+            "schwebend"
+          ]
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Die glückliche Familie",
+      "summary": "Ein Bild einer Familie mit fünf Personen, die unter einer Sonne und einem Regenbogen auf einer grünen Fläche stehen.",
+      "tags": {
+        "theme": [
+          "Familie",
+          "Zusammengehörigkeit"
+        ],
+        "setting": [
+          "Wiese"
+        ],
+        "style": [
+          "kindlich"
+        ],
+        "mood": [
+          "fröhlich"
+        ],
+        "technique": [
+          "Buntstift"
+        ]
+      },
+      "stageSetTitle": "Ein sonniger Tag auf der Wiese",
+      "setting": "eine grüne Wiese unter einem bunten Regenbogen und einer strahlenden Sonne"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "google/gemma-4-31b-it",
+    "costUsd": 0.00056477,
+    "language": "de",
+    "drawing": {
+      "title": "Die glückliche Familie",
+      "summary": "Ein Bild einer Familie mit fünf Personen, die unter einer Sonne und einem Regenbogen auf einer grünen Fläche stehen.",
+      "tags": [
+        "style:kindlich",
+        "mood:fröhlich",
+        "theme:Familie",
+        "theme:Zusammengehörigkeit",
+        "setting:Wiese",
+        "technique:Buntstift"
+      ],
+      "stageSetTitle": "Ein sonniger Tag auf der Wiese",
+      "setting": "eine grüne Wiese unter einem bunten Regenbogen und einer strahlenden Sonne"
+    },
+    "figures": [
+      {
+        "box": [
+          0.03,
+          0.16,
+          0.19,
+          0.6
+        ],
+        "what": "Person mit Kleid",
+        "name": "Mama",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Eine Person mit langen Haaren und einem braunen Kleid.",
+        "tags": [
+          "kind:Person",
+          "kind:Frau",
+          "form:lang",
+          "mood:fröhlich",
+          "character:lieb",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.2,
+          0.14,
+          0.37,
+          0.54
+        ],
+        "what": "Person mit blauem Shirt",
+        "name": "Papa",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue"
+        ],
+        "summary": "Eine Person mit einem blau gestreiften Oberteil.",
+        "tags": [
+          "kind:Person",
+          "kind:Mann",
+          "form:lang",
+          "mood:ruhig",
+          "character:stark",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.41,
+          0.13,
+          0.54,
+          0.51
+        ],
+        "what": "Person mit gestreiftem Shirt",
+        "name": "Großes Kind",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein Kind mit einem gestreiften Oberteil und zwei Zöpfen.",
+        "tags": [
+          "kind:Person",
+          "kind:Kind",
+          "form:lang",
+          "mood:fröhlich",
+          "character:neugierig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.56,
+          0.2,
+          0.65,
+          0.49
+        ],
+        "what": "Person mit rosa Kleid",
+        "name": "Mittleres Kind",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink"
+        ],
+        "summary": "Ein etwas kleineres Kind mit einem rosa Kleid.",
+        "tags": [
+          "kind:Person",
+          "kind:Kind",
+          "form:lang",
+          "mood:froh",
+          "character:verspielt",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.67,
+          0.25,
+          0.75,
+          0.5
+        ],
+        "what": "Kleine Person mit rosa Kleid",
+        "name": "Kleines Kind",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink"
+        ],
+        "summary": "Das kleinste Kind mit einem rosa Kleid.",
+        "tags": [
+          "kind:Person",
+          "kind:Kind",
+          "form:lang",
+          "mood:froh",
+          "character:süß",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.71,
+          0.0,
+          0.99,
+          0.41
+        ],
+        "what": "Sonne",
+        "name": "Sonnenschein",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine große, gelbe Sonne mit langen Strahlen.",
+        "tags": [
+          "kind:Himmelsobjekt",
+          "kind:Sonne",
+          "form:rund",
+          "mood:fröhlich",
+          "pose:strahlend"
+        ]
+      },
+      {
+        "box": [
+          0.29,
+          0.01,
+          0.43,
+          0.13
+        ],
+        "what": "Regenbogen",
+        "name": "Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "yellow",
+          "green"
+        ],
+        "summary": "Ein kleiner, bunter Regenbogen am Himmel.",
+        "tags": [
+          "kind:Wetterphänomen",
+          "kind:Regenbogen",
+          "form:gebogen",
+          "mood:magisch",
+          "pose:schwebend"
+        ]
+      }
+    ]
+  }
+}

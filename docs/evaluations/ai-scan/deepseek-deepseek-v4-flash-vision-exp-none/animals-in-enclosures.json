@@ -1,0 +1,448 @@
+{
+  "model": "deepseek/deepseek-v4-flash-vision-exp@none",
+  "photo": "animals-in-enclosures",
+  "latencyMs": 15354,
+  "costUsd": 0.00087934224,
+  "answeredBy": "deepseek/deepseek-v4-flash-vision-exp",
+  "finishReason": "stop",
+  "inputTokens": 1575,
+  "outputTokens": 1165,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "DeepInfra",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Hund mit Kiste",
+        "box": [
+          0.23,
+          0.32,
+          0.37,
+          0.55
+        ],
+        "name": "Wauwau",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "grey"
+        ],
+        "summary": "Ein weißer Hund mit langen Ohren sitzt hinter einer karierten Kiste.",
+        "tags": {
+          "kind": [
+            "tier",
+            "hund"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "Frosch",
+        "box": [
+          0.39,
+          0.36,
+          0.51,
+          0.55
+        ],
+        "name": "Quak",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein grüner Frosch sitzt mit großen Augen auf dem Boden.",
+        "tags": {
+          "kind": [
+            "tier",
+            "frosch"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "munter"
+          ],
+          "character": [
+            "fröhlich"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "Katze mit Kapuze",
+        "box": [
+          0.54,
+          0.27,
+          0.68,
+          0.55
+        ],
+        "name": "Mimi",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "white",
+          "brown"
+        ],
+        "summary": "Ein weißes Kätzchen trägt eine braune Kapuze und schaut nach vorn.",
+        "tags": {
+          "kind": [
+            "tier",
+            "katze"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "neugierig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Häuschen",
+        "box": [
+          0.81,
+          0.42,
+          0.88,
+          0.55
+        ],
+        "name": "das Häuschen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink"
+        ],
+        "summary": "Ein kleines rosa Haus mit einem dreieckigen Dach.",
+        "tags": {
+          "kind": [
+            "gebäude",
+            "haus"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "freundlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Roter Vogel links",
+        "box": [
+          0.77,
+          0.42,
+          0.81,
+          0.55
+        ],
+        "name": "Piepmatz",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleiner roter Vogel steht links neben dem Haus.",
+        "tags": {
+          "kind": [
+            "tier",
+            "vogel"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "munter"
+          ],
+          "character": [
+            "fröhlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Roter Vogel rechts",
+        "box": [
+          0.89,
+          0.42,
+          0.94,
+          0.55
+        ],
+        "name": "Piepmatz",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleiner roter Vogel steht rechts neben dem Haus mit großen Augen.",
+        "tags": {
+          "kind": [
+            "tier",
+            "vogel"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "munter"
+          ],
+          "character": [
+            "neugierig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Die Tierfreunde",
+      "summary": "Drei Freunde sitzen auf einer Wiese: ein Hund, ein Frosch und eine Katze. Auf der anderen Seite wohnen zwei rote Vögel in einem kleinen Haus.",
+      "tags": {
+        "theme": [
+          "freundschaft",
+          "tiere"
+        ],
+        "setting": [
+          "wiese"
+        ],
+        "style": [],
+        "mood": [
+          "fröhlich"
+        ],
+        "technique": [
+          "bleistift",
+          "buntstift"
+        ]
+      },
+      "stageSetTitle": "Die Wiese der Tierfreunde",
+      "setting": "Eine grüne Wiese mit einem kleinen Vogelhaus"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "deepseek/deepseek-v4-flash-vision-exp",
+    "costUsd": 0.00087934224,
+    "language": "de",
+    "drawing": {
+      "title": "Die Tierfreunde",
+      "summary": "Drei Freunde sitzen auf einer Wiese: ein Hund, ein Frosch und eine Katze. Auf der anderen Seite wohnen zwei rote Vögel in einem kleinen Haus.",
+      "tags": [
+        "mood:fröhlich",
+        "theme:freundschaft",
+        "theme:tiere",
+        "setting:wiese",
+        "technique:bleistift",
+        "technique:buntstift"
+      ],
+      "stageSetTitle": "Die Wiese der Tierfreunde",
+      "setting": "Eine grüne Wiese mit einem kleinen Vogelhaus"
+    },
+    "figures": [
+      {
+        "box": [
+          0.23,
+          0.32,
+          0.37,
+          0.55
+        ],
+        "what": "Hund mit Kiste",
+        "name": "Wauwau",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "grey"
+        ],
+        "summary": "Ein weißer Hund mit langen Ohren sitzt hinter einer karierten Kiste.",
+        "tags": [
+          "kind:tier",
+          "kind:hund",
+          "form:eckig",
+          "mood:ruhig",
+          "character:freundlich",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.39,
+          0.36,
+          0.51,
+          0.55
+        ],
+        "what": "Frosch",
+        "name": "Quak",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein grüner Frosch sitzt mit großen Augen auf dem Boden.",
+        "tags": [
+          "kind:tier",
+          "kind:frosch",
+          "form:rund",
+          "mood:munter",
+          "character:fröhlich",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.54,
+          0.27,
+          0.68,
+          0.55
+        ],
+        "what": "Katze mit Kapuze",
+        "name": "Mimi",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "white",
+          "brown"
+        ],
+        "summary": "Ein weißes Kätzchen trägt eine braune Kapuze und schaut nach vorn.",
+        "tags": [
+          "kind:tier",
+          "kind:katze",
+          "form:rund",
+          "mood:fröhlich",
+          "character:neugierig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.81,
+          0.42,
+          0.88,
+          0.55
+        ],
+        "what": "Häuschen",
+        "name": "das Häuschen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "pink"
+        ],
+        "summary": "Ein kleines rosa Haus mit einem dreieckigen Dach.",
+        "tags": [
+          "kind:gebäude",
+          "kind:haus",
+          "form:eckig",
+          "mood:freundlich"
+        ]
+      },
+      {
+        "box": [
+          0.77,
+          0.42,
+          0.81,
+          0.55
+        ],
+        "what": "Roter Vogel links",
+        "name": "Piepmatz",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleiner roter Vogel steht links neben dem Haus.",
+        "tags": [
+          "kind:tier",
+          "kind:vogel",
+          "form:rund",
+          "mood:munter",
+          "character:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.89,
+          0.42,
+          0.94,
+          0.55
+        ],
+        "what": "Roter Vogel rechts",
+        "name": "Piepmatz",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleiner roter Vogel steht rechts neben dem Haus mit großen Augen.",
+        "tags": [
+          "kind:tier",
+          "kind:vogel",
+          "form:rund",
+          "mood:munter",
+          "character:neugierig",
+          "pose:stehend"
+        ]
+      }
+    ]
+  }
+}

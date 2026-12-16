@@ -1,0 +1,523 @@
+{
+  "model": "openai/gpt-6-sol@none",
+  "photo": "pencil-princesses-sideways",
+  "latencyMs": 8262,
+  "costUsd": 0.0146044,
+  "answeredBy": "openai/gpt-6-sol",
+  "finishReason": "stop",
+  "inputTokens": 3304,
+  "outputTokens": 995,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "OpenAI",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "große Person mit Kleid und Krone",
+        "box": [
+          0.467,
+          0.262,
+          0.762,
+          0.999
+        ],
+        "name": "die große Person",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine große Person hat lange Haare, eine Krone, ein langes Kleid und eine Tasche.",
+        "tags": {
+          "kind": [
+            "Person"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "freundlich"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "große Person mit Krone",
+        "box": [
+          0.715,
+          0.182,
+          1,
+          0.969
+        ],
+        "name": "die Person rechts",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine große Person mit Krone lächelt. Auf dem Oberteil ist eine Form gezeichnet.",
+        "tags": {
+          "kind": [
+            "Person"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Person mit Kleid und Krone",
+        "box": [
+          0.124,
+          0.443,
+          0.394,
+          0.99
+        ],
+        "name": "die Person in der Mitte",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Die Person trägt eine Krone und ein weites Kleid. Neben dem Arm ist eine lange geflochtene Form.",
+        "tags": {
+          "kind": [
+            "Person"
+          ],
+          "form": [
+            "breit"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Person mit Kleid und Krone",
+        "box": [
+          0.002,
+          0.509,
+          0.203,
+          0.982
+        ],
+        "name": "die Person links",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine lächelnde Person trägt eine Krone und ein Kleid.",
+        "tags": {
+          "kind": [
+            "Person"
+          ],
+          "form": [
+            "breit"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleine Person mit Krone",
+        "box": [
+          0.383,
+          0.694,
+          0.492,
+          0.998
+        ],
+        "name": "die kleine Person",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine kleine lächelnde Person hat eine Krone und ein Kleid.",
+        "tags": {
+          "kind": [
+            "Person"
+          ],
+          "form": [
+            "klein"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Bild mit Gesicht",
+        "box": [
+          0.017,
+          0.144,
+          0.193,
+          0.291
+        ],
+        "name": "das Bild",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "In einem viereckigen Rahmen ist ein lächelndes Gesicht.",
+        "tags": {
+          "kind": [
+            "Bild"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Blumentopf",
+        "box": [
+          0.343,
+          0.08,
+          0.403,
+          0.161
+        ],
+        "name": "die Topfblume",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Aus einem kleinen viereckigen Topf wachsen runde Blüten oder Blätter.",
+        "tags": {
+          "kind": [
+            "Pflanze",
+            "Topfblume"
+          ],
+          "form": [
+            "rund",
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Herz mit Streifen",
+        "box": [
+          0.184,
+          0.111,
+          0.293,
+          0.232
+        ],
+        "name": "das Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein schräges Herz ist mit Streifen gezeichnet.",
+        "tags": {
+          "kind": [
+            "Herz"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Fünf Personen mit Kronen",
+      "summary": "Fünf Personen mit Kronen stehen nebeneinander. Oben sind ein gerahmtes Gesicht, ein Herz und ein kleiner Blumentopf gezeichnet.",
+      "tags": {
+        "theme": [
+          "Menschen",
+          "Kronen"
+        ],
+        "setting": [],
+        "style": [
+          "Strichzeichnung"
+        ],
+        "mood": [
+          "fröhlich"
+        ],
+        "technique": [
+          "Bleistift"
+        ]
+      },
+      "stageSetTitle": "Die fünf Kronen",
+      "setting": "bei fünf Personen mit Kronen"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "openai/gpt-6-sol",
+    "costUsd": 0.0146044,
+    "language": "de",
+    "drawing": {
+      "title": "Fünf Personen mit Kronen",
+      "summary": "Fünf Personen mit Kronen stehen nebeneinander. Oben sind ein gerahmtes Gesicht, ein Herz und ein kleiner Blumentopf gezeichnet.",
+      "tags": [
+        "style:Strichzeichnung",
+        "mood:fröhlich",
+        "theme:Menschen",
+        "theme:Kronen",
+        "technique:Bleistift"
+      ],
+      "stageSetTitle": "Die fünf Kronen",
+      "setting": "bei fünf Personen mit Kronen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.467,
+          0.262,
+          0.762,
+          0.999
+        ],
+        "what": "große Person mit Kleid und Krone",
+        "name": "die große Person",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine große Person hat lange Haare, eine Krone, ein langes Kleid und eine Tasche.",
+        "tags": [
+          "kind:Person",
+          "form:lang",
+          "mood:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.715,
+          0.182,
+          1.0,
+          0.969
+        ],
+        "what": "große Person mit Krone",
+        "name": "die Person rechts",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine große Person mit Krone lächelt. Auf dem Oberteil ist eine Form gezeichnet.",
+        "tags": [
+          "kind:Person",
+          "form:lang",
+          "mood:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.124,
+          0.443,
+          0.394,
+          0.99
+        ],
+        "what": "Person mit Kleid und Krone",
+        "name": "die Person in der Mitte",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Die Person trägt eine Krone und ein weites Kleid. Neben dem Arm ist eine lange geflochtene Form.",
+        "tags": [
+          "kind:Person",
+          "form:breit",
+          "mood:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.002,
+          0.509,
+          0.203,
+          0.982
+        ],
+        "what": "Person mit Kleid und Krone",
+        "name": "die Person links",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine lächelnde Person trägt eine Krone und ein Kleid.",
+        "tags": [
+          "kind:Person",
+          "form:breit",
+          "mood:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.383,
+          0.694,
+          0.492,
+          0.998
+        ],
+        "what": "kleine Person mit Krone",
+        "name": "die kleine Person",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine kleine lächelnde Person hat eine Krone und ein Kleid.",
+        "tags": [
+          "kind:Person",
+          "form:klein",
+          "mood:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.017,
+          0.144,
+          0.193,
+          0.291
+        ],
+        "what": "Bild mit Gesicht",
+        "name": "das Bild",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "In einem viereckigen Rahmen ist ein lächelndes Gesicht.",
+        "tags": [
+          "kind:Bild",
+          "form:eckig",
+          "mood:fröhlich"
+        ]
+      },
+      {
+        "box": [
+          0.343,
+          0.08,
+          0.403,
+          0.161
+        ],
+        "what": "Blumentopf",
+        "name": "die Topfblume",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Aus einem kleinen viereckigen Topf wachsen runde Blüten oder Blätter.",
+        "tags": [
+          "kind:Pflanze",
+          "kind:Topfblume",
+          "form:rund",
+          "form:eckig"
+        ]
+      },
+      {
+        "box": [
+          0.184,
+          0.111,
+          0.293,
+          0.232
+        ],
+        "what": "Herz mit Streifen",
+        "name": "das Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein schräges Herz ist mit Streifen gezeichnet.",
+        "tags": [
+          "kind:Herz",
+          "form:herzförmig"
+        ]
+      }
+    ]
+  }
+}

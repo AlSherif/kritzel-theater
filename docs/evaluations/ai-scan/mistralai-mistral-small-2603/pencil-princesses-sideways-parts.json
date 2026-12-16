@@ -1,0 +1,872 @@
+{
+  "model": "mistralai/mistral-small-2603",
+  "photo": "pencil-princesses-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 1659,
+      "costUsd": 0.00018366,
+      "answeredBy": "mistralai/mistral-small-2603",
+      "finishReason": "stop",
+      "inputTokens": 822,
+      "outputTokens": 232,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Mistral",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "eine kleine Krone mit drei Zacken oben auf dem Kopf",
+            "box": [
+              0.4,
+              0.1,
+              0.6,
+              0.2
+            ],
+            "attach": [
+              0.5,
+              0.15
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "ein Arm, der seitlich vom Körper nach unten hängt",
+            "box": [
+              0.25,
+              0.35,
+              0.4,
+              0.7
+            ],
+            "attach": [
+              0.4,
+              0.4
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "ein Arm, der seitlich vom Körper nach unten hängt",
+            "box": [
+              0.6,
+              0.35,
+              0.75,
+              0.7
+            ],
+            "attach": [
+              0.6,
+              0.4
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "mistralai/mistral-small-2603",
+        "costUsd": 0.00018366,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "eine kleine Krone mit drei Zacken oben auf dem Kopf",
+            "box": [
+              0.4,
+              0.1,
+              0.6,
+              0.2
+            ],
+            "attach": [
+              0.5,
+              0.15
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "ein Arm, der seitlich vom Körper nach unten hängt",
+            "box": [
+              0.25,
+              0.35,
+              0.4,
+              0.7
+            ],
+            "attach": [
+              0.4,
+              0.4
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "ein Arm, der seitlich vom Körper nach unten hängt",
+            "box": [
+              0.6,
+              0.35,
+              0.75,
+              0.7
+            ],
+            "attach": [
+              0.6,
+              0.4
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 2654,
+      "costUsd": 0.00032211,
+      "answeredBy": "mistralai/mistral-small-2603",
+      "finishReason": "stop",
+      "inputTokens": 909,
+      "outputTokens": 441,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Mistral",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "rund mit zwei Augen und einem Lächeln",
+            "box": [
+              0.45,
+              0.05,
+              0.65,
+              0.3
+            ],
+            "attach": [
+              0.55,
+              0.3
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "gebeugt, hält nichts",
+            "box": [
+              0.3,
+              0.35,
+              0.45,
+              0.7
+            ],
+            "attach": [
+              0.45,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "gebeugt, hält Stern",
+            "box": [
+              0.65,
+              0.35,
+              0.8,
+              0.7
+            ],
+            "attach": [
+              0.7,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Stern",
+            "summary": "fünf Zacken, in rechter Hand gehalten",
+            "box": [
+              0.7,
+              0.25,
+              0.85,
+              0.45
+            ],
+            "attach": [
+              0.75,
+              0.35
+            ],
+            "attachedTo": 2,
+            "link": "held"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "gerade nach unten",
+            "box": [
+              0.4,
+              0.7,
+              0.5,
+              1.0
+            ],
+            "attach": [
+              0.45,
+              0.7
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "gerade nach unten",
+            "box": [
+              0.55,
+              0.7,
+              0.65,
+              1.0
+            ],
+            "attach": [
+              0.6,
+              0.7
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "mistralai/mistral-small-2603",
+        "costUsd": 0.00032211,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "rund mit zwei Augen und einem Lächeln",
+            "box": [
+              0.45,
+              0.05,
+              0.65,
+              0.3
+            ],
+            "attach": [
+              0.55,
+              0.3
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "gebeugt, hält nichts",
+            "box": [
+              0.3,
+              0.35,
+              0.45,
+              0.7
+            ],
+            "attach": [
+              0.45,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "gebeugt, hält Stern",
+            "box": [
+              0.65,
+              0.35,
+              0.8,
+              0.7
+            ],
+            "attach": [
+              0.7,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Stern",
+            "summary": "fünf Zacken, in rechter Hand gehalten",
+            "box": [
+              0.7,
+              0.25,
+              0.85,
+              0.45
+            ],
+            "attach": [
+              0.75,
+              0.35
+            ],
+            "attachedTo": 2,
+            "link": "held"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "gerade nach unten",
+            "box": [
+              0.4,
+              0.7,
+              0.5,
+              1.0
+            ],
+            "attach": [
+              0.45,
+              0.7
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "gerade nach unten",
+            "box": [
+              0.55,
+              0.7,
+              0.65,
+              1.0
+            ],
+            "attach": [
+              0.6,
+              0.7
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 2251,
+      "costUsd": 0.00026316,
+      "answeredBy": "mistralai/mistral-small-2603",
+      "finishReason": "stop",
+      "inputTokens": 712,
+      "outputTokens": 392,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Mistral",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "rundes Gesicht mit Haaren oben und seitlich",
+            "box": [
+              0.35,
+              0.05,
+              0.65,
+              0.35
+            ],
+            "attach": [
+              0.5,
+              0.35
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm seitlich am Körper, Hand nach unten",
+            "box": [
+              0.2,
+              0.35,
+              0.35,
+              0.65
+            ],
+            "attach": [
+              0.35,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm seitlich am Körper, Hand nach unten",
+            "box": [
+              0.65,
+              0.35,
+              0.8,
+              0.65
+            ],
+            "attach": [
+              0.65,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Bein unten am Körper, Fuß nach rechts",
+            "box": [
+              0.35,
+              0.65,
+              0.45,
+              0.95
+            ],
+            "attach": [
+              0.4,
+              0.65
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Bein unten am Körper, Fuß nach links",
+            "box": [
+              0.55,
+              0.65,
+              0.65,
+              0.95
+            ],
+            "attach": [
+              0.6,
+              0.65
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "mistralai/mistral-small-2603",
+        "costUsd": 0.00026316,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "rundes Gesicht mit Haaren oben und seitlich",
+            "box": [
+              0.35,
+              0.05,
+              0.65,
+              0.35
+            ],
+            "attach": [
+              0.5,
+              0.35
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm seitlich am Körper, Hand nach unten",
+            "box": [
+              0.2,
+              0.35,
+              0.35,
+              0.65
+            ],
+            "attach": [
+              0.35,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm seitlich am Körper, Hand nach unten",
+            "box": [
+              0.65,
+              0.35,
+              0.8,
+              0.65
+            ],
+            "attach": [
+              0.65,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Bein unten am Körper, Fuß nach rechts",
+            "box": [
+              0.35,
+              0.65,
+              0.45,
+              0.95
+            ],
+            "attach": [
+              0.4,
+              0.65
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Bein unten am Körper, Fuß nach links",
+            "box": [
+              0.55,
+              0.65,
+              0.65,
+              0.95
+            ],
+            "attach": [
+              0.6,
+              0.65
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 2793,
+      "costUsd": 0.00030966,
+      "answeredBy": "mistralai/mistral-small-2603",
+      "finishReason": "stop",
+      "inputTokens": 1042,
+      "outputTokens": 387,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Mistral",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "goldene Krone mit spitzen Zacken oben auf dem Kopf",
+            "box": [
+              0.45,
+              0.15,
+              0.55,
+              0.22
+            ],
+            "attach": [
+              0.5,
+              0.15
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm mit Hand, die einen Zauberstab hält",
+            "box": [
+              0.25,
+              0.4,
+              0.4,
+              0.75
+            ],
+            "attach": [
+              0.4,
+              0.4
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm mit Hand, die einen Stern hält",
+            "box": [
+              0.6,
+              0.4,
+              0.75,
+              0.75
+            ],
+            "attach": [
+              0.6,
+              0.4
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Zauberstab",
+            "summary": "langer Stab mit Stern an der Spitze, in der linken Hand",
+            "box": [
+              0.2,
+              0.5,
+              0.3,
+              0.8
+            ],
+            "attach": [
+              0.3,
+              0.65
+            ],
+            "attachedTo": 1,
+            "link": "held"
+          },
+          {
+            "label": "Stern",
+            "summary": "kleiner Stern, in der rechten Hand gehalten",
+            "box": [
+              0.7,
+              0.55,
+              0.75,
+              0.65
+            ],
+            "attach": [
+              0.72,
+              0.55
+            ],
+            "attachedTo": 2,
+            "link": "held"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "mistralai/mistral-small-2603",
+        "costUsd": 0.00030966,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "goldene Krone mit spitzen Zacken oben auf dem Kopf",
+            "box": [
+              0.45,
+              0.15,
+              0.55,
+              0.22
+            ],
+            "attach": [
+              0.5,
+              0.15
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm mit Hand, die einen Zauberstab hält",
+            "box": [
+              0.25,
+              0.4,
+              0.4,
+              0.75
+            ],
+            "attach": [
+              0.4,
+              0.4
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm mit Hand, die einen Stern hält",
+            "box": [
+              0.6,
+              0.4,
+              0.75,
+              0.75
+            ],
+            "attach": [
+              0.6,
+              0.4
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Zauberstab",
+            "summary": "langer Stab mit Stern an der Spitze, in der linken Hand",
+            "box": [
+              0.2,
+              0.5,
+              0.3,
+              0.8
+            ],
+            "attach": [
+              0.3,
+              0.65
+            ],
+            "attachedTo": 1,
+            "link": "held"
+          },
+          {
+            "label": "Stern",
+            "summary": "kleiner Stern, in der rechten Hand gehalten",
+            "box": [
+              0.7,
+              0.55,
+              0.75,
+              0.65
+            ],
+            "attach": [
+              0.72,
+              0.55
+            ],
+            "attachedTo": 2,
+            "link": "held"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 1950,
+      "costUsd": 0.00024861,
+      "answeredBy": "mistralai/mistral-small-2603",
+      "finishReason": "stop",
+      "inputTokens": 987,
+      "outputTokens": 299,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Mistral",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "goldene Krone mit Zacken oben auf dem Kopf",
+            "box": [
+              0.45,
+              0.0,
+              0.65,
+              0.1
+            ],
+            "attach": [
+              0.55,
+              0.1
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          },
+          {
+            "label": "Brille",
+            "summary": "große runde Brille vor den Augen",
+            "box": [
+              0.45,
+              0.1,
+              0.65,
+              0.2
+            ],
+            "attach": [
+              0.55,
+              0.2
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm nach links ausgestreckt",
+            "box": [
+              0.15,
+              0.25,
+              0.35,
+              0.7
+            ],
+            "attach": [
+              0.35,
+              0.4
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm nach rechts ausgestreckt",
+            "box": [
+              0.65,
+              0.25,
+              0.85,
+              0.7
+            ],
+            "attach": [
+              0.65,
+              0.4
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "mistralai/mistral-small-2603",
+        "costUsd": 0.00024861,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "goldene Krone mit Zacken oben auf dem Kopf",
+            "box": [
+              0.45,
+              0.0,
+              0.65,
+              0.1
+            ],
+            "attach": [
+              0.55,
+              0.1
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          },
+          {
+            "label": "Brille",
+            "summary": "große runde Brille vor den Augen",
+            "box": [
+              0.45,
+              0.1,
+              0.65,
+              0.2
+            ],
+            "attach": [
+              0.55,
+              0.2
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm nach links ausgestreckt",
+            "box": [
+              0.15,
+              0.25,
+              0.35,
+              0.7
+            ],
+            "attach": [
+              0.35,
+              0.4
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm nach rechts ausgestreckt",
+            "box": [
+              0.65,
+              0.25,
+              0.85,
+              0.7
+            ],
+            "attach": [
+              0.65,
+              0.4
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

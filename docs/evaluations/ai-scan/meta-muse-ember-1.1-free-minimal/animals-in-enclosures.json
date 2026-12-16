@@ -1,0 +1,594 @@
+{
+  "model": "meta/muse-ember-1.1:free@minimal",
+  "photo": "animals-in-enclosures",
+  "latencyMs": 6533,
+  "costUsd": 0.0,
+  "answeredBy": "meta/muse-ember-1.1:free",
+  "finishReason": "stop",
+  "inputTokens": 3057,
+  "outputTokens": 1348,
+  "reasoningTokens": 298,
+  "failure": null,
+  "error": null,
+  "provider": "Meta",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Sonne",
+        "box": [
+          0.025,
+          0.0,
+          0.1,
+          0.085
+        ],
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine kleine gelbe Sonne oben links in der Ecke.",
+        "tags": {
+          "kind": [
+            "Natur",
+            "Sonne"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich",
+            "warm"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "weißer Hase",
+        "box": [
+          0.2,
+          0.255,
+          0.28,
+          0.365
+        ],
+        "name": "Hoppel",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "Ein weißer Hase von vorn mit zwei Ohren, der auf einer Kiste steht.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Hase"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich",
+            "ruhig"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "rosa Kiste",
+        "box": [
+          0.203,
+          0.345,
+          0.297,
+          0.438
+        ],
+        "name": "die Kiste",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "brown"
+        ],
+        "summary": "Eine rosa Kiste mit Linien, auf der der Hase steht.",
+        "tags": {
+          "kind": [
+            "Ding",
+            "Kiste"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "grüner Frosch",
+        "box": [
+          0.34,
+          0.27,
+          0.435,
+          0.443
+        ],
+        "name": "der grüne Frosch",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "green",
+          "grey"
+        ],
+        "summary": "Ein grüner Frosch von vorn mit großen Augen im großen eingezäunten Bereich.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Frosch"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich",
+            "ruhig"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "Eule im braunen Kostüm",
+        "box": [
+          0.498,
+          0.24,
+          0.63,
+          0.45
+        ],
+        "name": "die braune Eule",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Eine Eule oder Figur mit brauner Kapuze und spitzen Ohren, weißem Gesicht und braunem Anzug.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Eule"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich",
+            "ruhig"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "rotes Huhn links",
+        "box": [
+          0.752,
+          0.458,
+          0.81,
+          0.583
+        ],
+        "name": "das rote Huhn",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein rotes Huhn mit Kamm und großen Augen links von dem kleinen Haus.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Huhn"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleines rosa Haus",
+        "box": [
+          0.812,
+          0.438,
+          0.878,
+          0.588
+        ],
+        "name": "das kleine Haus",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "brown"
+        ],
+        "summary": "Ein kleines rosa Haus mit spitzem Dach zwischen den beiden Hühnern.",
+        "tags": {
+          "kind": [
+            "Gebäude",
+            "Haus"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "ruhig",
+            "gemütlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Huhn rechts",
+        "box": [
+          0.877,
+          0.468,
+          0.922,
+          0.598
+        ],
+        "name": "das rote Huhn",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein rotes Huhn mit Kamm und großen Augen rechts von dem kleinen Haus.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Huhn"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Tiere auf der Wiese",
+      "summary": "Auf einer Wiese mit Gras stehen ein Hase, ein Frosch und eine braune Eule in einem großen eingezäunten Bereich. Rechts stehen zwei rote Hühner mit einem kleinen Haus in einem kleineren Bereich. Oben links leuchtet die Sonne.",
+      "tags": {
+        "theme": [
+          "Tiere",
+          "Freundschaft"
+        ],
+        "setting": [
+          "Wiese"
+        ],
+        "style": [
+          "niedlich"
+        ],
+        "mood": [
+          "fröhlich",
+          "ruhig"
+        ],
+        "technique": [
+          "Buntstift",
+          "Bleistift"
+        ]
+      },
+      "stageSetTitle": "Die Tiere auf der Wiese",
+      "setting": "eine Wiese unter der Sonne mit zwei eingezäunten Bereichen"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "meta/muse-ember-1.1:free",
+    "costUsd": 0.0,
+    "language": "de",
+    "drawing": {
+      "title": "Tiere auf der Wiese",
+      "summary": "Auf einer Wiese mit Gras stehen ein Hase, ein Frosch und eine braune Eule in einem großen eingezäunten Bereich. Rechts stehen zwei rote Hühner mit einem kleinen Haus in einem kleineren Bereich. Oben links leuchtet die Sonne.",
+      "tags": [
+        "style:niedlich",
+        "mood:fröhlich",
+        "mood:ruhig",
+        "theme:Tiere",
+        "theme:Freundschaft",
+        "setting:Wiese",
+        "technique:Buntstift",
+        "technique:Bleistift"
+      ],
+      "stageSetTitle": "Die Tiere auf der Wiese",
+      "setting": "eine Wiese unter der Sonne mit zwei eingezäunten Bereichen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.025,
+          0.0,
+          0.1,
+          0.085
+        ],
+        "what": "Sonne",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine kleine gelbe Sonne oben links in der Ecke.",
+        "tags": [
+          "kind:Natur",
+          "kind:Sonne",
+          "form:rund",
+          "mood:fröhlich",
+          "mood:warm"
+        ]
+      },
+      {
+        "box": [
+          0.2,
+          0.255,
+          0.28,
+          0.365
+        ],
+        "what": "weißer Hase",
+        "name": "Hoppel",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "Ein weißer Hase von vorn mit zwei Ohren, der auf einer Kiste steht.",
+        "tags": [
+          "kind:Tier",
+          "kind:Hase",
+          "form:rund",
+          "mood:fröhlich",
+          "mood:ruhig",
+          "character:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.203,
+          0.345,
+          0.297,
+          0.438
+        ],
+        "what": "rosa Kiste",
+        "name": "die Kiste",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "brown"
+        ],
+        "summary": "Eine rosa Kiste mit Linien, auf der der Hase steht.",
+        "tags": [
+          "kind:Ding",
+          "kind:Kiste",
+          "form:eckig",
+          "mood:ruhig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.34,
+          0.27,
+          0.435,
+          0.443
+        ],
+        "what": "grüner Frosch",
+        "name": "der grüne Frosch",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "green",
+          "grey"
+        ],
+        "summary": "Ein grüner Frosch von vorn mit großen Augen im großen eingezäunten Bereich.",
+        "tags": [
+          "kind:Tier",
+          "kind:Frosch",
+          "form:rund",
+          "mood:fröhlich",
+          "mood:ruhig",
+          "character:freundlich",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.498,
+          0.24,
+          0.63,
+          0.45
+        ],
+        "what": "Eule im braunen Kostüm",
+        "name": "die braune Eule",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Eine Eule oder Figur mit brauner Kapuze und spitzen Ohren, weißem Gesicht und braunem Anzug.",
+        "tags": [
+          "kind:Tier",
+          "kind:Eule",
+          "form:rund",
+          "mood:fröhlich",
+          "mood:ruhig",
+          "character:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.752,
+          0.458,
+          0.81,
+          0.583
+        ],
+        "what": "rotes Huhn links",
+        "name": "das rote Huhn",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein rotes Huhn mit Kamm und großen Augen links von dem kleinen Haus.",
+        "tags": [
+          "kind:Tier",
+          "kind:Huhn",
+          "form:rund",
+          "mood:fröhlich",
+          "character:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.812,
+          0.438,
+          0.878,
+          0.588
+        ],
+        "what": "kleines rosa Haus",
+        "name": "das kleine Haus",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "brown"
+        ],
+        "summary": "Ein kleines rosa Haus mit spitzem Dach zwischen den beiden Hühnern.",
+        "tags": [
+          "kind:Gebäude",
+          "kind:Haus",
+          "form:eckig",
+          "mood:ruhig",
+          "mood:gemütlich"
+        ]
+      },
+      {
+        "box": [
+          0.877,
+          0.468,
+          0.922,
+          0.598
+        ],
+        "what": "rotes Huhn rechts",
+        "name": "das rote Huhn",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein rotes Huhn mit Kamm und großen Augen rechts von dem kleinen Haus.",
+        "tags": [
+          "kind:Tier",
+          "kind:Huhn",
+          "form:rund",
+          "mood:fröhlich",
+          "character:freundlich",
+          "pose:stehend"
+        ]
+      }
+    ]
+  }
+}

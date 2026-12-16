@@ -1,13 +1,13 @@
 {
   "model": "google/gemini-3.8-flash",
   "photo": "pencil-princesses-sideways",
-  "latencyMs": 25289,
-  "costUsd": 0.016128,
+  "latencyMs": 14390,
+  "costUsd": 0.010623,
   "answeredBy": "google/gemini-3.8-flash",
   "finishReason": "stop",
   "inputTokens": 3334,
-  "outputTokens": 3634,
-  "reasoningTokens": 1906,
+  "outputTokens": 2166,
+  "reasoningTokens": 405,
   "failure": null,
   "error": null,
   "provider": "Google",
@@ -15,64 +15,24 @@
   "raw": {
     "figures": [
       {
-        "what": "König mit Brille",
-        "box": [
-          0.71,
-          0.18,
-          0.99,
-          0.97
-        ],
-        "name": "König Papa",
-        "role": "actor",
-        "makesSounds": true,
-        "view": "front",
-        "heading": 0,
-        "sizeClass": "large",
-        "colours": [
-          "black",
-          "white",
-          "red"
-        ],
-        "summary": "Ein großer Mann mit Brille, Krone, lockigem Haar und einem Zeichen auf dem Hemd.",
-        "tags": {
-          "kind": [
-            "person",
-            "könig"
-          ],
-          "form": [
-            "lang"
-          ],
-          "mood": [
-            "fröhlich",
-            "freundlich"
-          ],
-          "character": [
-            "lieb"
-          ],
-          "pose": [
-            "stehend"
-          ]
-        }
-      },
-      {
-        "what": "Königin mit Krone und Tasche",
+        "what": "Königin mit Krone und Umhängetasche",
         "box": [
           0.46,
           0.26,
           0.74,
-          0.99
+          1.0
         ],
-        "name": "Königin Mama",
+        "name": "Königin-Mama",
         "role": "actor",
         "makesSounds": true,
         "view": "front",
         "heading": 0,
-        "sizeClass": "large",
+        "sizeClass": "medium",
         "colours": [
-          "black",
-          "white"
+          "white",
+          "black"
         ],
-        "summary": "Eine lächelnde Königin mit schöner Krone, langen Haaren, Kleid und einer Umhängetasche.",
+        "summary": "Eine freundliche Königin mit Krone auf dem langen Haar, einem Stern auf dem Kleid und einer kleinen Tasche.",
         "tags": {
           "kind": [
             "person",
@@ -86,7 +46,48 @@
             "stolz"
           ],
           "character": [
-            "sanft"
+            "freundlich",
+            "liebevoll"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "König mit Brille und Herzkrone",
+        "box": [
+          0.72,
+          0.18,
+          0.99,
+          0.97
+        ],
+        "name": "König-Papa",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "white",
+          "black",
+          "red"
+        ],
+        "summary": "Ein fröhlicher König mit runder Brille, einer Krone mit Herz obenauf und einem Wappen auf dem Pullover.",
+        "tags": {
+          "kind": [
+            "person",
+            "könig"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "fröhlich",
+            "beschützend"
           ],
           "pose": [
             "stehend"
@@ -98,33 +99,34 @@
         "box": [
           0.14,
           0.44,
-          0.39,
+          0.38,
           0.99
         ],
-        "name": "Prinzessin Zopf",
+        "name": "Prinzessin mit Zopf",
         "role": "actor",
         "makesSounds": true,
         "view": "front",
         "heading": 0,
         "sizeClass": "medium",
         "colours": [
-          "black",
-          "white"
+          "white",
+          "black"
         ],
-        "summary": "Ein fröhliches Mädchen mit einem langen geflochtenen Zopf, Krone und einem weiten Rock.",
+        "summary": "Ein Mädchen mit einer Krone, einem langen geflochtenen Zopf und einem hübschen weiten Rock.",
         "tags": {
           "kind": [
             "person",
             "prinzessin"
           ],
           "form": [
-            "rundlich"
+            "aufrecht"
           ],
           "mood": [
             "fröhlich"
           ],
           "character": [
-            "aufgeweckt"
+            "munter",
+            "freundlich"
           ],
           "pose": [
             "stehend"
@@ -132,9 +134,9 @@
         }
       },
       {
-        "what": "Kleine Prinzessin mit Krone",
+        "what": "Kleine Prinzessin",
         "box": [
-          0.01,
+          0.03,
           0.51,
           0.19,
           0.98
@@ -146,23 +148,23 @@
         "heading": 0,
         "sizeClass": "medium",
         "colours": [
-          "black",
-          "white"
+          "white",
+          "black"
         ],
-        "summary": "Ein kleines Mädchen mit Zopf, Krone und Kleidchen, das fröhlich schaut.",
+        "summary": "Ein kleines Mädchen mit seitlichem Pferdeschwanz, Krone und kurzem Kleidchen.",
         "tags": {
           "kind": [
             "person",
             "prinzessin"
           ],
           "form": [
-            "lang"
+            "schmal"
           ],
           "mood": [
             "fröhlich"
           ],
           "character": [
-            "lieb"
+            "neugierig"
           ],
           "pose": [
             "stehend"
@@ -170,28 +172,28 @@
         }
       },
       {
-        "what": "Winzige Prinzessin",
+        "what": "Winziges Prinzessinnen-Kind",
         "box": [
           0.38,
           0.69,
           0.49,
-          0.99
+          1.0
         ],
-        "name": "Mini-Prinzessin",
+        "name": "Püppchen",
         "role": "actor",
         "makesSounds": true,
         "view": "front",
         "heading": 0,
         "sizeClass": "small",
         "colours": [
-          "black",
-          "white"
+          "white",
+          "black"
         ],
-        "summary": "Ein ganz kleines Kind mit Krone und Kleidchen.",
+        "summary": "Ein ganz kleines Kind mit einem Krönchen auf dem Kopf und einem Lächeln.",
         "tags": {
           "kind": [
             "person",
-            "baby"
+            "kind"
           ],
           "form": [
             "klein"
@@ -200,7 +202,7 @@
             "fröhlich"
           ],
           "character": [
-            "lieb"
+            "süß"
           ],
           "pose": [
             "stehend"
@@ -208,11 +210,11 @@
         }
       },
       {
-        "what": "Bild mit Gesicht im Rahmen",
+        "what": "Bild mit Gesicht an der Wand",
         "box": [
           0.02,
           0.14,
-          0.2,
+          0.19,
           0.29
         ],
         "name": "Wandbild",
@@ -222,13 +224,12 @@
         "heading": 0,
         "sizeClass": "small",
         "colours": [
-          "black",
-          "white"
+          "white",
+          "black"
         ],
-        "summary": "Ein eckiger Bilderrahmen mit einem freundlichen lachenden Gesicht darin.",
+        "summary": "Ein kleiner viereckiger Bilderrahmen mit einem lächelnden Gesicht darin.",
         "tags": {
           "kind": [
-            "möbel",
             "bild"
           ],
           "form": [
@@ -246,61 +247,60 @@
         "box": [
           0.18,
           0.1,
-          0.29,
+          0.28,
           0.23
         ],
-        "name": "Herz",
+        "name": "Herzchen",
         "role": "movable",
         "makesSounds": false,
         "view": "none",
         "heading": 0,
-        "sizeClass": "tiny",
+        "sizeClass": "small",
         "colours": [
-          "black",
-          "white"
+          "white",
+          "black"
         ],
-        "summary": "Ein gezeichnetes Herz mit vielen feinen Streifen.",
+        "summary": "Ein gezeichnetes Herz mit feinen Streifen darin.",
         "tags": {
           "kind": [
-            "form",
-            "herz"
+            "deko"
           ],
           "form": [
             "herzförmig"
           ],
           "mood": [
-            "fröhlich"
+            "liebevoll"
           ],
           "character": [],
           "pose": []
         }
       },
       {
-        "what": "Vase mit Blumen",
+        "what": "Kleine Vase mit Blumen",
         "box": [
           0.34,
           0.08,
-          0.41,
+          0.4,
           0.16
         ],
-        "name": "Blumenvase",
-        "role": "fixed",
+        "name": "Blümchen",
+        "role": "movable",
         "makesSounds": false,
         "view": "front",
         "heading": 0,
         "sizeClass": "tiny",
         "colours": [
-          "black",
-          "white"
+          "white",
+          "black"
         ],
-        "summary": "Ein kleines Gefäß, aus dem hübsche Blümchen schauen.",
+        "summary": "Eine kleine eckige Vase, aus der ein Strauß kleiner runder Blumen schaut.",
         "tags": {
           "kind": [
             "pflanze",
             "blume"
           ],
           "form": [
-            "eckig"
+            "klein"
           ],
           "mood": [
             "friedlich"
@@ -312,115 +312,116 @@
     ],
     "drawing": {
       "title": "Die königliche Familie",
-      "summary": "Eine königliche Familie mit Kronen steht beisammen und lächelt. An der Wand hängen ein kleines Bild, ein gestreiftes Herz und ein Blümchen.",
+      "summary": "Eine fünfköpfige Königsfamilie steht nebeneinander und lächelt. Alle tragen Kronen, und im Hintergrund sind ein Bild, ein Herz und Blumen zu sehen.",
       "tags": {
         "theme": [
           "familie",
-          "königshaus",
+          "könige",
           "prinzessin"
         ],
         "setting": [
-          "palast",
+          "schloss",
           "zimmer"
         ],
         "style": [
-          "strichzeichnung",
-          "einfach"
+          "strichzeichnung"
         ],
         "mood": [
           "fröhlich",
-          "friedlich",
-          "herzlich"
+          "liebevoll",
+          "geborgen"
         ],
         "technique": [
-          "bleistift"
+          "bleistift",
+          "buntstift"
         ]
       },
-      "stageSetTitle": "Im königlichen Schloss",
-      "setting": "Ein Schlosszimmer voller Liebe mit einer königlichen Familie"
+      "stageSetTitle": "Im Palast der Königsfamilie",
+      "setting": "ein Schlosszimmer mit Bildern an der Wand"
     }
   },
   "parsed": {
     "formatVersion": 1,
     "model": "google/gemini-3.8-flash",
-    "costUsd": 0.016128,
+    "costUsd": 0.010623,
     "language": "de",
     "drawing": {
       "title": "Die königliche Familie",
-      "summary": "Eine königliche Familie mit Kronen steht beisammen und lächelt. An der Wand hängen ein kleines Bild, ein gestreiftes Herz und ein Blümchen.",
+      "summary": "Eine fünfköpfige Königsfamilie steht nebeneinander und lächelt. Alle tragen Kronen, und im Hintergrund sind ein Bild, ein Herz und Blumen zu sehen.",
       "tags": [
         "style:strichzeichnung",
-        "style:einfach",
         "mood:fröhlich",
-        "mood:friedlich",
-        "mood:herzlich",
+        "mood:liebevoll",
+        "mood:geborgen",
         "theme:familie",
-        "theme:königshaus",
+        "theme:könige",
         "theme:prinzessin",
-        "setting:palast",
+        "setting:schloss",
         "setting:zimmer",
-        "technique:bleistift"
+        "technique:bleistift",
+        "technique:buntstift"
       ],
-      "stageSetTitle": "Im königlichen Schloss",
-      "setting": "Ein Schlosszimmer voller Liebe mit einer königlichen Familie"
+      "stageSetTitle": "Im Palast der Königsfamilie",
+      "setting": "ein Schlosszimmer mit Bildern an der Wand"
     },
     "figures": [
-      {
-        "box": [
-          0.71,
-          0.18,
-          0.99,
-          0.97
-        ],
-        "what": "König mit Brille",
-        "name": "König Papa",
-        "role": "actor",
-        "makesSounds": true,
-        "view": "front",
-        "heading": null,
-        "sizeClass": "large",
-        "colours": [
-          "black",
-          "white",
-          "red"
-        ],
-        "summary": "Ein großer Mann mit Brille, Krone, lockigem Haar und einem Zeichen auf dem Hemd.",
-        "tags": [
-          "kind:person",
-          "kind:könig",
-          "form:lang",
-          "mood:fröhlich",
-          "mood:freundlich",
-          "character:lieb",
-          "pose:stehend"
-        ]
-      },
       {
         "box": [
           0.46,
           0.26,
           0.74,
-          0.99
+          1.0
         ],
-        "what": "Königin mit Krone und Tasche",
-        "name": "Königin Mama",
+        "what": "Königin mit Krone und Umhängetasche",
+        "name": "Königin-Mama",
         "role": "actor",
         "makesSounds": true,
         "view": "front",
         "heading": null,
-        "sizeClass": "large",
+        "sizeClass": "medium",
         "colours": [
-          "black",
-          "white"
+          "white",
+          "black"
         ],
-        "summary": "Eine lächelnde Königin mit schöner Krone, langen Haaren, Kleid und einer Umhängetasche.",
+        "summary": "Eine freundliche Königin mit Krone auf dem langen Haar, einem Stern auf dem Kleid und einer kleinen Tasche.",
         "tags": [
           "kind:person",
           "kind:königin",
           "form:lang",
           "mood:fröhlich",
           "mood:stolz",
-          "character:sanft",
+          "character:freundlich",
+          "character:liebevoll",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.72,
+          0.18,
+          0.99,
+          0.97
+        ],
+        "what": "König mit Brille und Herzkrone",
+        "name": "König-Papa",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "white",
+          "black",
+          "red"
+        ],
+        "summary": "Ein fröhlicher König mit runder Brille, einer Krone mit Herz obenauf und einem Wappen auf dem Pullover.",
+        "tags": [
+          "kind:person",
+          "kind:könig",
+          "form:lang",
+          "mood:fröhlich",
+          "character:fröhlich",
+          "character:beschützend",
           "pose:stehend"
         ]
       },
@@ -428,38 +429,39 @@
         "box": [
           0.14,
           0.44,
-          0.39,
+          0.38,
           0.99
         ],
         "what": "Prinzessin mit langem Zopf",
-        "name": "Prinzessin Zopf",
+        "name": "Prinzessin mit Zopf",
         "role": "actor",
         "makesSounds": true,
         "view": "front",
         "heading": null,
         "sizeClass": "medium",
         "colours": [
-          "black",
-          "white"
+          "white",
+          "black"
         ],
-        "summary": "Ein fröhliches Mädchen mit einem langen geflochtenen Zopf, Krone und einem weiten Rock.",
+        "summary": "Ein Mädchen mit einer Krone, einem langen geflochtenen Zopf und einem hübschen weiten Rock.",
         "tags": [
           "kind:person",
           "kind:prinzessin",
-          "form:rundlich",
+          "form:aufrecht",
           "mood:fröhlich",
-          "character:aufgeweckt",
+          "character:munter",
+          "character:freundlich",
           "pose:stehend"
         ]
       },
       {
         "box": [
-          0.01,
+          0.03,
           0.51,
           0.19,
           0.98
         ],
-        "what": "Kleine Prinzessin mit Krone",
+        "what": "Kleine Prinzessin",
         "name": "Kleine Prinzessin",
         "role": "actor",
         "makesSounds": true,
@@ -467,16 +469,16 @@
         "heading": null,
         "sizeClass": "medium",
         "colours": [
-          "black",
-          "white"
+          "white",
+          "black"
         ],
-        "summary": "Ein kleines Mädchen mit Zopf, Krone und Kleidchen, das fröhlich schaut.",
+        "summary": "Ein kleines Mädchen mit seitlichem Pferdeschwanz, Krone und kurzem Kleidchen.",
         "tags": [
           "kind:person",
           "kind:prinzessin",
-          "form:lang",
+          "form:schmal",
           "mood:fröhlich",
-          "character:lieb",
+          "character:neugierig",
           "pose:stehend"
         ]
       },
@@ -485,26 +487,26 @@
           0.38,
           0.69,
           0.49,
-          0.99
+          1.0
         ],
-        "what": "Winzige Prinzessin",
-        "name": "Mini-Prinzessin",
+        "what": "Winziges Prinzessinnen-Kind",
+        "name": "Püppchen",
         "role": "actor",
         "makesSounds": true,
         "view": "front",
         "heading": null,
         "sizeClass": "small",
         "colours": [
-          "black",
-          "white"
+          "white",
+          "black"
         ],
-        "summary": "Ein ganz kleines Kind mit Krone und Kleidchen.",
+        "summary": "Ein ganz kleines Kind mit einem Krönchen auf dem Kopf und einem Lächeln.",
         "tags": [
           "kind:person",
-          "kind:baby",
+          "kind:kind",
           "form:klein",
           "mood:fröhlich",
-          "character:lieb",
+          "character:süß",
           "pose:stehend"
         ]
       },
@@ -512,10 +514,10 @@
         "box": [
           0.02,
           0.14,
-          0.2,
+          0.19,
           0.29
         ],
-        "what": "Bild mit Gesicht im Rahmen",
+        "what": "Bild mit Gesicht an der Wand",
         "name": "Wandbild",
         "role": "fixed",
         "makesSounds": false,
@@ -523,12 +525,11 @@
         "heading": null,
         "sizeClass": "small",
         "colours": [
-          "black",
-          "white"
+          "white",
+          "black"
         ],
-        "summary": "Ein eckiger Bilderrahmen mit einem freundlichen lachenden Gesicht darin.",
+        "summary": "Ein kleiner viereckiger Bilderrahmen mit einem lächelnden Gesicht darin.",
         "tags": [
-          "kind:möbel",
           "kind:bild",
           "form:eckig",
           "mood:fröhlich"
@@ -538,51 +539,50 @@
         "box": [
           0.18,
           0.1,
-          0.29,
+          0.28,
           0.23
         ],
         "what": "Gestreiftes Herz",
-        "name": "Herz",
+        "name": "Herzchen",
         "role": "movable",
         "makesSounds": false,
         "view": "none",
         "heading": null,
-        "sizeClass": "tiny",
+        "sizeClass": "small",
         "colours": [
-          "black",
-          "white"
+          "white",
+          "black"
         ],
-        "summary": "Ein gezeichnetes Herz mit vielen feinen Streifen.",
+        "summary": "Ein gezeichnetes Herz mit feinen Streifen darin.",
         "tags": [
-          "kind:form",
-          "kind:herz",
+          "kind:deko",
           "form:herzförmig",
-          "mood:fröhlich"
+          "mood:liebevoll"
         ]
       },
       {
         "box": [
           0.34,
           0.08,
-          0.41,
+          0.4,
           0.16
         ],
-        "what": "Vase mit Blumen",
-        "name": "Blumenvase",
-        "role": "fixed",
+        "what": "Kleine Vase mit Blumen",
+        "name": "Blümchen",
+        "role": "movable",
         "makesSounds": false,
         "view": "front",
         "heading": null,
         "sizeClass": "tiny",
         "colours": [
-          "black",
-          "white"
+          "white",
+          "black"
         ],
-        "summary": "Ein kleines Gefäß, aus dem hübsche Blümchen schauen.",
+        "summary": "Eine kleine eckige Vase, aus der ein Strauß kleiner runder Blumen schaut.",
         "tags": [
           "kind:pflanze",
           "kind:blume",
-          "form:eckig",
+          "form:klein",
           "mood:friedlich"
         ]
       }

@@ -1,7 +1,7 @@
 {
   "model": "nvidia/nemotron-3.5-super-vl:free",
   "photo": "family-on-meadow-sideways",
-  "latencyMs": 122,
+  "latencyMs": 129,
   "costUsd": 0.0,
   "answeredBy": null,
   "finishReason": null,

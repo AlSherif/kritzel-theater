@@ -1,0 +1,1160 @@
+{
+  "model": "openai/gpt-6-sol@none",
+  "photo": "pencil-princesses-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 4068,
+      "costUsd": 0.005762,
+      "answeredBy": "openai/gpt-6-sol",
+      "finishReason": "stop",
+      "inputTokens": 866,
+      "outputTokens": 403,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit einem lächelnden Gesicht.",
+            "box": [
+              0.088,
+              0.112,
+              0.576,
+              0.356
+            ],
+            "attach": [
+              0.396,
+              0.35
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Haare",
+            "summary": "Große, geschwungene Haare über dem Kopf.",
+            "box": [
+              0.319,
+              0.002,
+              0.968,
+              0.266
+            ],
+            "attach": [
+              0.353,
+              0.108
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Langes, schmales Bein unter dem Kleid.",
+            "box": [
+              0.163,
+              0.792,
+              0.428,
+              0.989
+            ],
+            "attach": [
+              0.345,
+              0.799
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Langes, schmales Bein unter dem Kleid.",
+            "box": [
+              0.398,
+              0.786,
+              0.558,
+              0.963
+            ],
+            "attach": [
+              0.468,
+              0.797
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Schmaler Arm links am Kleid.",
+            "box": [
+              0.139,
+              0.473,
+              0.283,
+              0.652
+            ],
+            "attach": [
+              0.251,
+              0.484
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Schmaler Arm rechts am Kleid.",
+            "box": [
+              0.614,
+              0.46,
+              0.789,
+              0.637
+            ],
+            "attach": [
+              0.637,
+              0.477
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Kleine Krone mit drei Zacken auf dem Kopf.",
+            "box": [
+              0.068,
+              0.054,
+              0.331,
+              0.153
+            ],
+            "attach": [
+              0.253,
+              0.123
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-sol",
+        "costUsd": 0.005762,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit einem lächelnden Gesicht.",
+            "box": [
+              0.088,
+              0.112,
+              0.576,
+              0.356
+            ],
+            "attach": [
+              0.396,
+              0.35
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Haare",
+            "summary": "Große, geschwungene Haare über dem Kopf.",
+            "box": [
+              0.319,
+              0.002,
+              0.968,
+              0.266
+            ],
+            "attach": [
+              0.353,
+              0.108
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Langes, schmales Bein unter dem Kleid.",
+            "box": [
+              0.163,
+              0.792,
+              0.428,
+              0.989
+            ],
+            "attach": [
+              0.345,
+              0.799
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Langes, schmales Bein unter dem Kleid.",
+            "box": [
+              0.398,
+              0.786,
+              0.558,
+              0.963
+            ],
+            "attach": [
+              0.468,
+              0.797
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Schmaler Arm links am Kleid.",
+            "box": [
+              0.139,
+              0.473,
+              0.283,
+              0.652
+            ],
+            "attach": [
+              0.251,
+              0.484
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Schmaler Arm rechts am Kleid.",
+            "box": [
+              0.614,
+              0.46,
+              0.789,
+              0.637
+            ],
+            "attach": [
+              0.637,
+              0.477
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Kleine Krone mit drei Zacken auf dem Kopf.",
+            "box": [
+              0.068,
+              0.054,
+              0.331,
+              0.153
+            ],
+            "attach": [
+              0.253,
+              0.123
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 3812,
+      "costUsd": 0.005416,
+      "answeredBy": "openai/gpt-6-sol",
+      "finishReason": "stop",
+      "inputTokens": 968,
+      "outputTokens": 348,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit drei spitzen Zacken oben.",
+            "box": [
+              0.527,
+              0.0,
+              0.861,
+              0.245
+            ],
+            "attach": [
+              0.676,
+              0.245
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein langes Bein mit einem großen Fuß links.",
+            "box": [
+              0.0,
+              0.757,
+              0.362,
+              0.997
+            ],
+            "attach": [
+              0.248,
+              0.782
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein langes Bein mit einem großen Fuß rechts.",
+            "box": [
+              0.483,
+              0.805,
+              0.806,
+              0.995
+            ],
+            "attach": [
+              0.602,
+              0.805
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein langer, schmaler Arm rechts am Körper.",
+            "box": [
+              0.733,
+              0.282,
+              0.916,
+              0.684
+            ],
+            "attach": [
+              0.74,
+              0.3
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein kurzer Arm mit runder Hand links.",
+            "box": [
+              0.294,
+              0.264,
+              0.502,
+              0.501
+            ],
+            "attach": [
+              0.494,
+              0.29
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Drei spitze Zacken oben auf dem Kopf.",
+            "box": [
+              0.601,
+              0.0,
+              0.841,
+              0.101
+            ],
+            "attach": [
+              0.724,
+              0.085
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-sol",
+        "costUsd": 0.005416,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit drei spitzen Zacken oben.",
+            "box": [
+              0.527,
+              0.0,
+              0.861,
+              0.245
+            ],
+            "attach": [
+              0.676,
+              0.245
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein langes Bein mit einem großen Fuß links.",
+            "box": [
+              0.0,
+              0.757,
+              0.362,
+              0.997
+            ],
+            "attach": [
+              0.248,
+              0.782
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein langes Bein mit einem großen Fuß rechts.",
+            "box": [
+              0.483,
+              0.805,
+              0.806,
+              0.995
+            ],
+            "attach": [
+              0.602,
+              0.805
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein langer, schmaler Arm rechts am Körper.",
+            "box": [
+              0.733,
+              0.282,
+              0.916,
+              0.684
+            ],
+            "attach": [
+              0.74,
+              0.3
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein kurzer Arm mit runder Hand links.",
+            "box": [
+              0.294,
+              0.264,
+              0.502,
+              0.501
+            ],
+            "attach": [
+              0.494,
+              0.29
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Drei spitze Zacken oben auf dem Kopf.",
+            "box": [
+              0.601,
+              0.0,
+              0.841,
+              0.101
+            ],
+            "attach": [
+              0.724,
+              0.085
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 3670,
+      "costUsd": 0.004996,
+      "answeredBy": "openai/gpt-6-sol",
+      "finishReason": "stop",
+      "inputTokens": 768,
+      "outputTokens": 346,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Ein langes, schmales Bein links im Bild.",
+            "box": [
+              0.316,
+              0.825,
+              0.599,
+              0.997
+            ],
+            "attach": [
+              0.414,
+              0.842
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein langes, schmales Bein rechts im Bild.",
+            "box": [
+              0.566,
+              0.822,
+              0.743,
+              0.977
+            ],
+            "attach": [
+              0.638,
+              0.837
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Augen und einem Lächeln.",
+            "box": [
+              0.375,
+              0.135,
+              0.954,
+              0.421
+            ],
+            "attach": [
+              0.612,
+              0.422
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein gebogener Arm links im Bild.",
+            "box": [
+              0.25,
+              0.542,
+              0.461,
+              0.739
+            ],
+            "attach": [
+              0.454,
+              0.575
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein gebogener Arm rechts im Bild.",
+            "box": [
+              0.645,
+              0.524,
+              0.849,
+              0.742
+            ],
+            "attach": [
+              0.661,
+              0.573
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine hohe Krone mit drei Spitzen.",
+            "box": [
+              0.454,
+              0.017,
+              0.849,
+              0.175
+            ],
+            "attach": [
+              0.641,
+              0.162
+            ],
+            "attachedTo": 2,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-sol",
+        "costUsd": 0.004996,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Ein langes, schmales Bein links im Bild.",
+            "box": [
+              0.316,
+              0.825,
+              0.599,
+              0.997
+            ],
+            "attach": [
+              0.414,
+              0.842
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein langes, schmales Bein rechts im Bild.",
+            "box": [
+              0.566,
+              0.822,
+              0.743,
+              0.977
+            ],
+            "attach": [
+              0.638,
+              0.837
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Augen und einem Lächeln.",
+            "box": [
+              0.375,
+              0.135,
+              0.954,
+              0.421
+            ],
+            "attach": [
+              0.612,
+              0.422
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein gebogener Arm links im Bild.",
+            "box": [
+              0.25,
+              0.542,
+              0.461,
+              0.739
+            ],
+            "attach": [
+              0.454,
+              0.575
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein gebogener Arm rechts im Bild.",
+            "box": [
+              0.645,
+              0.524,
+              0.849,
+              0.742
+            ],
+            "attach": [
+              0.661,
+              0.573
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine hohe Krone mit drei Spitzen.",
+            "box": [
+              0.454,
+              0.017,
+              0.849,
+              0.175
+            ],
+            "attach": [
+              0.641,
+              0.162
+            ],
+            "attachedTo": 2,
+            "link": "worn"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 4067,
+      "costUsd": 0.0065285,
+      "answeredBy": "openai/gpt-6-sol",
+      "finishReason": "stop",
+      "inputTokens": 1048,
+      "outputTokens": 391,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Ein langes Bein mit einem spitzen Schuh.",
+            "box": [
+              0.005,
+              0.776,
+              0.407,
+              1
+            ],
+            "attach": [
+              0.284,
+              0.776
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein langes Bein mit einem spitzen Schuh.",
+            "box": [
+              0.448,
+              0.763,
+              0.94,
+              1
+            ],
+            "attach": [
+              0.544,
+              0.776
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein langer Arm mit einem runden Ärmel.",
+            "box": [
+              0.027,
+              0.336,
+              0.262,
+              0.581
+            ],
+            "attach": [
+              0.259,
+              0.344
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein langer, schmaler Arm.",
+            "box": [
+              0.462,
+              0.326,
+              0.664,
+              0.548
+            ],
+            "attach": [
+              0.467,
+              0.335
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein Gesicht mit langem Haar.",
+            "box": [
+              0.03,
+              0.061,
+              0.839,
+              0.353
+            ],
+            "attach": [
+              0.399,
+              0.296
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine kleine Krone mit drei Spitzen.",
+            "box": [
+              0.309,
+              0.017,
+              0.585,
+              0.082
+            ],
+            "attach": [
+              0.448,
+              0.074
+            ],
+            "attachedTo": 4,
+            "link": "worn"
+          },
+          {
+            "label": "Tasche",
+            "summary": "Eine kleine Tasche mit langem Riemen.",
+            "box": [
+              0.12,
+              0.32,
+              0.486,
+              0.77
+            ],
+            "attach": [
+              0.4,
+              0.345
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-sol",
+        "costUsd": 0.0065285,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Ein langes Bein mit einem spitzen Schuh.",
+            "box": [
+              0.005,
+              0.776,
+              0.407,
+              1.0
+            ],
+            "attach": [
+              0.284,
+              0.776
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein langes Bein mit einem spitzen Schuh.",
+            "box": [
+              0.448,
+              0.763,
+              0.94,
+              1.0
+            ],
+            "attach": [
+              0.544,
+              0.776
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein langer Arm mit einem runden Ärmel.",
+            "box": [
+              0.027,
+              0.336,
+              0.262,
+              0.581
+            ],
+            "attach": [
+              0.259,
+              0.344
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein langer, schmaler Arm.",
+            "box": [
+              0.462,
+              0.326,
+              0.664,
+              0.548
+            ],
+            "attach": [
+              0.467,
+              0.335
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein Gesicht mit langem Haar.",
+            "box": [
+              0.03,
+              0.061,
+              0.839,
+              0.353
+            ],
+            "attach": [
+              0.399,
+              0.296
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine kleine Krone mit drei Spitzen.",
+            "box": [
+              0.309,
+              0.017,
+              0.585,
+              0.082
+            ],
+            "attach": [
+              0.448,
+              0.074
+            ],
+            "attachedTo": 4,
+            "link": "worn"
+          },
+          {
+            "label": "Tasche",
+            "summary": "Eine kleine Tasche mit langem Riemen.",
+            "box": [
+              0.12,
+              0.32,
+              0.486,
+              0.77
+            ],
+            "attach": [
+              0.4,
+              0.345
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 3692,
+      "costUsd": 0.005424,
+      "answeredBy": "openai/gpt-6-sol",
+      "finishReason": "stop",
+      "inputTokens": 992,
+      "outputTokens": 344,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Langes Bein auf der linken Bildseite.",
+            "box": [
+              0.214,
+              0.516,
+              0.657,
+              0.982
+            ],
+            "attach": [
+              0.374,
+              0.518
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Langes Bein auf der rechten Bildseite.",
+            "box": [
+              0.485,
+              0.602,
+              0.909,
+              0.943
+            ],
+            "attach": [
+              0.581,
+              0.603
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm auf der rechten Bildseite.",
+            "box": [
+              0.579,
+              0.337,
+              0.864,
+              0.508
+            ],
+            "attach": [
+              0.613,
+              0.345
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm auf der linken Bildseite.",
+            "box": [
+              0.023,
+              0.327,
+              0.201,
+              0.557
+            ],
+            "attach": [
+              0.197,
+              0.348
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit einer Brille und einem Lächeln.",
+            "box": [
+              0.223,
+              0.107,
+              0.553,
+              0.283
+            ],
+            "attach": [
+              0.419,
+              0.313
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Hohe Krone mit Spitzen und geschwungenen Linien.",
+            "box": [
+              0.201,
+              0.017,
+              0.625,
+              0.171
+            ],
+            "attach": [
+              0.408,
+              0.127
+            ],
+            "attachedTo": 4,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-sol",
+        "costUsd": 0.005424,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Langes Bein auf der linken Bildseite.",
+            "box": [
+              0.214,
+              0.516,
+              0.657,
+              0.982
+            ],
+            "attach": [
+              0.374,
+              0.518
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Langes Bein auf der rechten Bildseite.",
+            "box": [
+              0.485,
+              0.602,
+              0.909,
+              0.943
+            ],
+            "attach": [
+              0.581,
+              0.603
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm auf der rechten Bildseite.",
+            "box": [
+              0.579,
+              0.337,
+              0.864,
+              0.508
+            ],
+            "attach": [
+              0.613,
+              0.345
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm auf der linken Bildseite.",
+            "box": [
+              0.023,
+              0.327,
+              0.201,
+              0.557
+            ],
+            "attach": [
+              0.197,
+              0.348
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit einer Brille und einem Lächeln.",
+            "box": [
+              0.223,
+              0.107,
+              0.553,
+              0.283
+            ],
+            "attach": [
+              0.419,
+              0.313
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Hohe Krone mit Spitzen und geschwungenen Linien.",
+            "box": [
+              0.201,
+              0.017,
+              0.625,
+              0.171
+            ],
+            "attach": [
+              0.408,
+              0.127
+            ],
+            "attachedTo": 4,
+            "link": "worn"
+          }
+        ]
+      }
+    }
+  ]
+}

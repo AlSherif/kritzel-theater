@@ -1,0 +1,711 @@
+{
+  "model": "google/gemini-3.1-pro-preview@low",
+  "photo": "girl-in-her-room",
+  "latencyMs": 20537,
+  "costUsd": 0.036954,
+  "answeredBy": "google/gemini-3.1-pro-preview",
+  "finishReason": "stop",
+  "inputTokens": 3351,
+  "outputTokens": 2521,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mädchen",
+        "box": [
+          0.435,
+          0.364,
+          0.612,
+          0.632
+        ],
+        "name": "Mädchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "grey",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit langen dunklen Haaren, roten Haarspangen, einem rosa Oberteil und einer grauen Hose.",
+        "tags": {
+          "kind": [
+            "person",
+            "Mädchen"
+          ],
+          "form": [
+            "länglich"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Schrank",
+        "box": [
+          0.738,
+          0.27,
+          0.985,
+          0.485
+        ],
+        "name": "Schrank",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "grey",
+          "white"
+        ],
+        "summary": "Ein großer Schrank mit mehreren Schubladen oder Türen.",
+        "tags": {
+          "kind": [
+            "Möbel",
+            "Schrank"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Bett",
+        "box": [
+          0.125,
+          0.5,
+          0.3,
+          0.602
+        ],
+        "name": "Bett",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "pink",
+          "grey"
+        ],
+        "summary": "Ein Bett mit einer rosa Decke und Kissen.",
+        "tags": {
+          "kind": [
+            "Möbel",
+            "Bett"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Fernseher",
+        "box": [
+          0.301,
+          0.432,
+          0.424,
+          0.582
+        ],
+        "name": "Fernseher",
+        "role": "fixed",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein Fernseher auf einem Ständer.",
+        "tags": {
+          "kind": [
+            "Möbel",
+            "Fernseher"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Stuhl",
+        "box": [
+          0.638,
+          0.468,
+          0.707,
+          0.564
+        ],
+        "name": "Stuhl",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein einfacher Stuhl.",
+        "tags": {
+          "kind": [
+            "Möbel",
+            "Stuhl"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Lampe",
+        "box": [
+          0.407,
+          0.0,
+          0.518,
+          0.14
+        ],
+        "name": "Lampe",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Eine Deckenlampe, die an einem Kabel hängt.",
+        "tags": {
+          "kind": [
+            "Möbel",
+            "Lampe"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Fenster links",
+        "box": [
+          0.193,
+          0.208,
+          0.286,
+          0.292
+        ],
+        "name": "Fenster",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "white",
+          "black"
+        ],
+        "summary": "Ein Fenster mit roten Vorhängen und Blick auf Wolken.",
+        "tags": {
+          "kind": [
+            "Gebäudeteil",
+            "Fenster"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Fenster rechts",
+        "box": [
+          0.495,
+          0.193,
+          0.588,
+          0.271
+        ],
+        "name": "Fenster",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "white",
+          "black"
+        ],
+        "summary": "Ein Fenster mit roten Vorhängen und Blick auf Wolken.",
+        "tags": {
+          "kind": [
+            "Gebäudeteil",
+            "Fenster"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Kleiderständer",
+        "box": [
+          0.091,
+          0.402,
+          0.198,
+          0.528
+        ],
+        "name": "Kleiderständer",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein Kleiderständer, an dem Kleidung hängt.",
+        "tags": {
+          "kind": [
+            "Möbel",
+            "Kleiderständer"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Nachttisch mit Lampe",
+        "box": [
+          0.015,
+          0.518,
+          0.098,
+          0.63
+        ],
+        "name": "Nachttisch",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Ein kleiner Tisch, auf dem eine kleine Lampe steht.",
+        "tags": {
+          "kind": [
+            "Möbel",
+            "Tisch"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Tasche",
+        "box": [
+          0.578,
+          0.552,
+          0.637,
+          0.6
+        ],
+        "name": "Tasche",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "summary": "Eine kleine schwarze Tasche oder Kiste auf dem Boden.",
+        "tags": {
+          "kind": [
+            "Tasche",
+            "Kiste"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Mädchen im Zimmer",
+      "summary": "Ein Mädchen steht in seinem Zimmer. Es gibt ein Bett, einen Schrank, einen Fernseher und Fenster.",
+      "tags": {
+        "theme": [
+          "Zimmer",
+          "Mädchen"
+        ],
+        "setting": [
+          "drinnen",
+          "Schlafzimmer"
+        ],
+        "style": [
+          "Buntstiftzeichnung"
+        ],
+        "mood": [
+          "ruhig",
+          "alltäglich"
+        ],
+        "technique": [
+          "Buntstift",
+          "Bleistift"
+        ]
+      },
+      "stageSetTitle": "Mädchenzimmer",
+      "setting": "in einem gemütlichen Kinderzimmer"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "google/gemini-3.1-pro-preview",
+    "costUsd": 0.036954,
+    "language": "de",
+    "drawing": {
+      "title": "Mädchen im Zimmer",
+      "summary": "Ein Mädchen steht in seinem Zimmer. Es gibt ein Bett, einen Schrank, einen Fernseher und Fenster.",
+      "tags": [
+        "style:Buntstiftzeichnung",
+        "mood:ruhig",
+        "mood:alltäglich",
+        "theme:Zimmer",
+        "theme:Mädchen",
+        "setting:drinnen",
+        "setting:Schlafzimmer",
+        "technique:Buntstift",
+        "technique:Bleistift"
+      ],
+      "stageSetTitle": "Mädchenzimmer",
+      "setting": "in einem gemütlichen Kinderzimmer"
+    },
+    "figures": [
+      {
+        "box": [
+          0.435,
+          0.364,
+          0.612,
+          0.632
+        ],
+        "what": "Mädchen",
+        "name": "Mädchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "grey",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit langen dunklen Haaren, roten Haarspangen, einem rosa Oberteil und einer grauen Hose.",
+        "tags": [
+          "kind:person",
+          "kind:Mädchen",
+          "form:länglich",
+          "mood:fröhlich",
+          "character:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.738,
+          0.27,
+          0.985,
+          0.485
+        ],
+        "what": "Schrank",
+        "name": "Schrank",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "grey",
+          "white"
+        ],
+        "summary": "Ein großer Schrank mit mehreren Schubladen oder Türen.",
+        "tags": [
+          "kind:Möbel",
+          "kind:Schrank",
+          "form:eckig"
+        ]
+      },
+      {
+        "box": [
+          0.125,
+          0.5,
+          0.3,
+          0.602
+        ],
+        "what": "Bett",
+        "name": "Bett",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "large",
+        "colours": [
+          "pink",
+          "grey"
+        ],
+        "summary": "Ein Bett mit einer rosa Decke und Kissen.",
+        "tags": [
+          "kind:Möbel",
+          "kind:Bett",
+          "form:eckig"
+        ]
+      },
+      {
+        "box": [
+          0.301,
+          0.432,
+          0.424,
+          0.582
+        ],
+        "what": "Fernseher",
+        "name": "Fernseher",
+        "role": "fixed",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein Fernseher auf einem Ständer.",
+        "tags": [
+          "kind:Möbel",
+          "kind:Fernseher",
+          "form:eckig"
+        ]
+      },
+      {
+        "box": [
+          0.638,
+          0.468,
+          0.707,
+          0.564
+        ],
+        "what": "Stuhl",
+        "name": "Stuhl",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein einfacher Stuhl.",
+        "tags": [
+          "kind:Möbel",
+          "kind:Stuhl",
+          "form:eckig"
+        ]
+      },
+      {
+        "box": [
+          0.407,
+          0.0,
+          0.518,
+          0.14
+        ],
+        "what": "Lampe",
+        "name": "Lampe",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Eine Deckenlampe, die an einem Kabel hängt.",
+        "tags": [
+          "kind:Möbel",
+          "kind:Lampe",
+          "form:rund"
+        ]
+      },
+      {
+        "box": [
+          0.193,
+          0.208,
+          0.286,
+          0.292
+        ],
+        "what": "Fenster links",
+        "name": "Fenster",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "white",
+          "black"
+        ],
+        "summary": "Ein Fenster mit roten Vorhängen und Blick auf Wolken.",
+        "tags": [
+          "kind:Gebäudeteil",
+          "kind:Fenster",
+          "form:eckig"
+        ]
+      },
+      {
+        "box": [
+          0.495,
+          0.193,
+          0.588,
+          0.271
+        ],
+        "what": "Fenster rechts",
+        "name": "Fenster",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "white",
+          "black"
+        ],
+        "summary": "Ein Fenster mit roten Vorhängen und Blick auf Wolken.",
+        "tags": [
+          "kind:Gebäudeteil",
+          "kind:Fenster",
+          "form:eckig"
+        ]
+      },
+      {
+        "box": [
+          0.091,
+          0.402,
+          0.198,
+          0.528
+        ],
+        "what": "Kleiderständer",
+        "name": "Kleiderständer",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein Kleiderständer, an dem Kleidung hängt.",
+        "tags": [
+          "kind:Möbel",
+          "kind:Kleiderständer",
+          "form:eckig"
+        ]
+      },
+      {
+        "box": [
+          0.015,
+          0.518,
+          0.098,
+          0.63
+        ],
+        "what": "Nachttisch mit Lampe",
+        "name": "Nachttisch",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Ein kleiner Tisch, auf dem eine kleine Lampe steht.",
+        "tags": [
+          "kind:Möbel",
+          "kind:Tisch",
+          "form:eckig"
+        ]
+      },
+      {
+        "box": [
+          0.578,
+          0.552,
+          0.637,
+          0.6
+        ],
+        "what": "Tasche",
+        "name": "Tasche",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "summary": "Eine kleine schwarze Tasche oder Kiste auf dem Boden.",
+        "tags": [
+          "kind:Tasche",
+          "kind:Kiste",
+          "form:eckig"
+        ]
+      }
+    ]
+  }
+}

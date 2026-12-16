@@ -1,0 +1,192 @@
+{
+  "model": "google/gemma-4-31b-it",
+  "photo": "girl-in-her-room",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 2128,
+      "costUsd": 0.00034912,
+      "answeredBy": "google/gemma-4-31b-it",
+      "finishReason": "stop",
+      "inputTokens": 908,
+      "outputTokens": 404,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Modal",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "attach": [
+              0.26,
+              0.3
+            ],
+            "attachedTo": -1,
+            "box": [
+              0.16,
+              0.41,
+              0.3,
+              0.63
+            ],
+            "label": "rechter Arm",
+            "link": "joint",
+            "summary": "Ein Arm, der nach unten zeigt, gezeichnet mit grauen Linien."
+          },
+          {
+            "attach": [
+              0.57,
+              0.58
+            ],
+            "attachedTo": -1,
+            "box": [
+              0.55,
+              0.55,
+              0.78,
+              0.65
+            ],
+            "label": "linker Arm",
+            "link": "joint",
+            "summary": "Ein Arm, der nach außen gestreckt ist und etwas hält."
+          },
+          {
+            "attach": [
+              0.3,
+              0.57
+            ],
+            "attachedTo": -1,
+            "box": [
+              0.23,
+              0.57,
+              0.36,
+              0.91
+            ],
+            "label": "rechtes Bein",
+            "link": "joint",
+            "summary": "Ein Bein in einer hellen Hose."
+          },
+          {
+            "attach": [
+              0.42,
+              0.57
+            ],
+            "attachedTo": -1,
+            "box": [
+              0.35,
+              0.57,
+              0.52,
+              0.93
+            ],
+            "label": "linkes Bein",
+            "link": "joint",
+            "summary": "Ein Bein in einer hellen Hose."
+          },
+          {
+            "attach": [
+              0.76,
+              0.56
+            ],
+            "attachedTo": 1,
+            "box": [
+              0.69,
+              0.51,
+              0.93,
+              0.61
+            ],
+            "label": "Gegenstand",
+            "link": "held",
+            "summary": "Ein brauner, länglicher Gegenstand, den das Mädchen in der Hand hält."
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemma-4-31b-it",
+        "costUsd": 0.00034912,
+        "language": "de",
+        "parts": [
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der nach unten zeigt, gezeichnet mit grauen Linien.",
+            "box": [
+              0.16,
+              0.41,
+              0.3,
+              0.63
+            ],
+            "attach": [
+              0.26,
+              0.3
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm, der nach außen gestreckt ist und etwas hält.",
+            "box": [
+              0.55,
+              0.55,
+              0.78,
+              0.65
+            ],
+            "attach": [
+              0.57,
+              0.58
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein in einer hellen Hose.",
+            "box": [
+              0.23,
+              0.57,
+              0.36,
+              0.91
+            ],
+            "attach": [
+              0.3,
+              0.57
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein in einer hellen Hose.",
+            "box": [
+              0.35,
+              0.57,
+              0.52,
+              0.93
+            ],
+            "attach": [
+              0.42,
+              0.57
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Gegenstand",
+            "summary": "Ein brauner, länglicher Gegenstand, den das Mädchen in der Hand hält.",
+            "box": [
+              0.69,
+              0.51,
+              0.93,
+              0.61
+            ],
+            "attach": [
+              0.76,
+              0.56
+            ],
+            "attachedTo": 1,
+            "link": "held"
+          }
+        ]
+      }
+    }
+  ]
+}

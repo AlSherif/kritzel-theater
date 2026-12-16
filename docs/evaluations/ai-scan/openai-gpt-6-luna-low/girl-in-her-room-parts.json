@@ -1,0 +1,224 @@
+{
+  "model": "openai/gpt-6-luna@low",
+  "photo": "girl-in-her-room",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 6823,
+      "costUsd": 0.0004626,
+      "answeredBy": "openai/gpt-6-luna",
+      "finishReason": "stop",
+      "inputTokens": 846,
+      "outputTokens": 756,
+      "reasoningTokens": 383,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf mit Haaren",
+            "summary": "Rundes Gesicht mit langen, dunklen Haaren und roten Schleifen.",
+            "box": [
+              0.02,
+              0.03,
+              0.87,
+              0.51
+            ],
+            "attach": [
+              0.47,
+              0.37
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Langes, dünnes Bein mit rotem Schuh.",
+            "box": [
+              0.15,
+              0.57,
+              0.41,
+              0.97
+            ],
+            "attach": [
+              0.36,
+              0.59
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Langes, dünnes Bein mit rotem Schuh.",
+            "box": [
+              0.37,
+              0.58,
+              0.56,
+              0.98
+            ],
+            "attach": [
+              0.43,
+              0.59
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Dünner Arm mit einer gezeichneten Hand.",
+            "box": [
+              0.19,
+              0.37,
+              0.34,
+              0.66
+            ],
+            "attach": [
+              0.33,
+              0.39
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Arm mit einer Hand, die einen Gegenstand hält.",
+            "box": [
+              0.57,
+              0.37,
+              0.79,
+              0.65
+            ],
+            "attach": [
+              0.59,
+              0.39
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Gehaltener Gegenstand",
+            "summary": "Schmaler, schräg gezeichneter Gegenstand in Orange und Schwarz.",
+            "box": [
+              0.71,
+              0.51,
+              0.94,
+              0.62
+            ],
+            "attach": [
+              0.76,
+              0.61
+            ],
+            "attachedTo": 4,
+            "link": "held"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-luna",
+        "costUsd": 0.0004626,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf mit Haaren",
+            "summary": "Rundes Gesicht mit langen, dunklen Haaren und roten Schleifen.",
+            "box": [
+              0.02,
+              0.03,
+              0.87,
+              0.51
+            ],
+            "attach": [
+              0.47,
+              0.37
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Langes, dünnes Bein mit rotem Schuh.",
+            "box": [
+              0.15,
+              0.57,
+              0.41,
+              0.97
+            ],
+            "attach": [
+              0.36,
+              0.59
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Langes, dünnes Bein mit rotem Schuh.",
+            "box": [
+              0.37,
+              0.58,
+              0.56,
+              0.98
+            ],
+            "attach": [
+              0.43,
+              0.59
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Dünner Arm mit einer gezeichneten Hand.",
+            "box": [
+              0.19,
+              0.37,
+              0.34,
+              0.66
+            ],
+            "attach": [
+              0.33,
+              0.39
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Arm mit einer Hand, die einen Gegenstand hält.",
+            "box": [
+              0.57,
+              0.37,
+              0.79,
+              0.65
+            ],
+            "attach": [
+              0.59,
+              0.39
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Gehaltener Gegenstand",
+            "summary": "Schmaler, schräg gezeichneter Gegenstand in Orange und Schwarz.",
+            "box": [
+              0.71,
+              0.51,
+              0.94,
+              0.62
+            ],
+            "attach": [
+              0.76,
+              0.61
+            ],
+            "attachedTo": 4,
+            "link": "held"
+          }
+        ]
+      }
+    }
+  ]
+}

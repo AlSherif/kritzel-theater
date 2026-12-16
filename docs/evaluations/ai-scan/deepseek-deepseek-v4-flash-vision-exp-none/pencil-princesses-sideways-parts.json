@@ -1,0 +1,1131 @@
+{
+  "model": "deepseek/deepseek-v4-flash-vision-exp@none",
+  "photo": "pencil-princesses-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 5427,
+      "costUsd": 0.0003921764,
+      "answeredBy": "deepseek/deepseek-v4-flash-vision-exp",
+      "finishReason": "stop",
+      "inputTokens": 715,
+      "outputTokens": 368,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "DeepInfra",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Arm links",
+            "summary": "Gebogener Arm, der nach unten zeigt",
+            "box": [
+              0.12,
+              0.46,
+              0.3,
+              0.66
+            ],
+            "attach": [
+              0.24,
+              0.48
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Arm rechts",
+            "summary": "Gebogener Arm, der nach unten zeigt",
+            "box": [
+              0.38,
+              0.46,
+              0.52,
+              0.68
+            ],
+            "attach": [
+              0.44,
+              0.48
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Bein links",
+            "summary": "Schmales Bein, das nach unten zeigt",
+            "box": [
+              0.22,
+              0.72,
+              0.38,
+              0.96
+            ],
+            "attach": [
+              0.32,
+              0.74
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Bein rechts",
+            "summary": "Schmales Bein, das nach unten zeigt",
+            "box": [
+              0.38,
+              0.72,
+              0.54,
+              0.98
+            ],
+            "attach": [
+              0.44,
+              0.74
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Drei Zacken oben auf dem Kopf",
+            "box": [
+              0.06,
+              0.12,
+              0.46,
+              0.3
+            ],
+            "attach": [
+              0.26,
+              0.28
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "deepseek/deepseek-v4-flash-vision-exp",
+        "costUsd": 0.0003921764,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Arm links",
+            "summary": "Gebogener Arm, der nach unten zeigt",
+            "box": [
+              0.12,
+              0.46,
+              0.3,
+              0.66
+            ],
+            "attach": [
+              0.24,
+              0.48
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Arm rechts",
+            "summary": "Gebogener Arm, der nach unten zeigt",
+            "box": [
+              0.38,
+              0.46,
+              0.52,
+              0.68
+            ],
+            "attach": [
+              0.44,
+              0.48
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Bein links",
+            "summary": "Schmales Bein, das nach unten zeigt",
+            "box": [
+              0.22,
+              0.72,
+              0.38,
+              0.96
+            ],
+            "attach": [
+              0.32,
+              0.74
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Bein rechts",
+            "summary": "Schmales Bein, das nach unten zeigt",
+            "box": [
+              0.38,
+              0.72,
+              0.54,
+              0.98
+            ],
+            "attach": [
+              0.44,
+              0.74
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Drei Zacken oben auf dem Kopf",
+            "box": [
+              0.06,
+              0.12,
+              0.46,
+              0.3
+            ],
+            "attach": [
+              0.26,
+              0.28
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 7452,
+      "costUsd": 0.00042889112,
+      "answeredBy": "deepseek/deepseek-v4-flash-vision-exp",
+      "finishReason": "stop",
+      "inputTokens": 748,
+      "outputTokens": 579,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "DeepInfra",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Von der Schulter nach unten, mit einer Hand",
+            "box": [
+              0.02,
+              0.39,
+              0.38,
+              0.59
+            ],
+            "attach": [
+              0.34,
+              0.4
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Zur Seite ausgestreckt",
+            "box": [
+              0.48,
+              0.38,
+              0.71,
+              0.59
+            ],
+            "attach": [
+              0.55,
+              0.39
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Unten rechts, mit Stiefel",
+            "box": [
+              0.58,
+              0.77,
+              0.85,
+              1.0
+            ],
+            "attach": [
+              0.7,
+              0.78
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Unten links, mit Stiefel",
+            "box": [
+              0.05,
+              0.77,
+              0.55,
+              1.0
+            ],
+            "attach": [
+              0.28,
+              0.78
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Zopf",
+            "summary": "Langer Zopf auf der rechten Seite",
+            "box": [
+              0.5,
+              0.28,
+              0.71,
+              0.75
+            ],
+            "attach": [
+              0.58,
+              0.3
+            ],
+            "attachedTo": 5,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Gesicht und Ohren",
+            "box": [
+              0.22,
+              0.02,
+              0.63,
+              0.3
+            ],
+            "attach": [
+              0.42,
+              0.28
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Spitzes Ohr oben links",
+            "box": [
+              0.26,
+              0.09,
+              0.38,
+              0.2
+            ],
+            "attach": [
+              0.32,
+              0.18
+            ],
+            "attachedTo": 5,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Spitzes Ohr oben rechts",
+            "box": [
+              0.45,
+              0.09,
+              0.6,
+              0.22
+            ],
+            "attach": [
+              0.52,
+              0.2
+            ],
+            "attachedTo": 5,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "deepseek/deepseek-v4-flash-vision-exp",
+        "costUsd": 0.00042889112,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Von der Schulter nach unten, mit einer Hand",
+            "box": [
+              0.02,
+              0.39,
+              0.38,
+              0.59
+            ],
+            "attach": [
+              0.34,
+              0.4
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Zur Seite ausgestreckt",
+            "box": [
+              0.48,
+              0.38,
+              0.71,
+              0.59
+            ],
+            "attach": [
+              0.55,
+              0.39
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Unten rechts, mit Stiefel",
+            "box": [
+              0.58,
+              0.77,
+              0.85,
+              1.0
+            ],
+            "attach": [
+              0.7,
+              0.78
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Unten links, mit Stiefel",
+            "box": [
+              0.05,
+              0.77,
+              0.55,
+              1.0
+            ],
+            "attach": [
+              0.28,
+              0.78
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Zopf",
+            "summary": "Langer Zopf auf der rechten Seite",
+            "box": [
+              0.5,
+              0.28,
+              0.71,
+              0.75
+            ],
+            "attach": [
+              0.58,
+              0.3
+            ],
+            "attachedTo": 5,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Gesicht und Ohren",
+            "box": [
+              0.22,
+              0.02,
+              0.63,
+              0.3
+            ],
+            "attach": [
+              0.42,
+              0.28
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Spitzes Ohr oben links",
+            "box": [
+              0.26,
+              0.09,
+              0.38,
+              0.2
+            ],
+            "attach": [
+              0.32,
+              0.18
+            ],
+            "attachedTo": 5,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Spitzes Ohr oben rechts",
+            "box": [
+              0.45,
+              0.09,
+              0.6,
+              0.22
+            ],
+            "attach": [
+              0.52,
+              0.2
+            ],
+            "attachedTo": 5,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 6328,
+      "costUsd": 0.00032001312,
+      "answeredBy": "deepseek/deepseek-v4-flash-vision-exp",
+      "finishReason": "stop",
+      "inputTokens": 714,
+      "outputTokens": 422,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "DeepInfra",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Ein Strich, der unten vom Kleid ausgeht.",
+            "box": [
+              0.34,
+              0.65,
+              0.47,
+              0.89
+            ],
+            "attach": [
+              0.4,
+              0.72
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Strich, der unten vom Kleid ausgeht.",
+            "box": [
+              0.69,
+              0.65,
+              0.82,
+              0.89
+            ],
+            "attach": [
+              0.72,
+              0.72
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Strich unten am Kleid.",
+            "box": [
+              0.4,
+              0.79,
+              0.53,
+              0.98
+            ],
+            "attach": [
+              0.48,
+              0.79
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Strich unten am Kleid.",
+            "box": [
+              0.59,
+              0.79,
+              0.72,
+              0.98
+            ],
+            "attach": [
+              0.66,
+              0.79
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Gesicht und Haaren.",
+            "box": [
+              0.22,
+              0.33,
+              0.72,
+              0.65
+            ],
+            "attach": [
+              0.47,
+              0.65
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "deepseek/deepseek-v4-flash-vision-exp",
+        "costUsd": 0.00032001312,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Ein Strich, der unten vom Kleid ausgeht.",
+            "box": [
+              0.34,
+              0.65,
+              0.47,
+              0.89
+            ],
+            "attach": [
+              0.4,
+              0.72
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Strich, der unten vom Kleid ausgeht.",
+            "box": [
+              0.69,
+              0.65,
+              0.82,
+              0.89
+            ],
+            "attach": [
+              0.72,
+              0.72
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Strich unten am Kleid.",
+            "box": [
+              0.4,
+              0.79,
+              0.53,
+              0.98
+            ],
+            "attach": [
+              0.48,
+              0.79
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Strich unten am Kleid.",
+            "box": [
+              0.59,
+              0.79,
+              0.72,
+              0.98
+            ],
+            "attach": [
+              0.66,
+              0.79
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Gesicht und Haaren.",
+            "box": [
+              0.22,
+              0.33,
+              0.72,
+              0.65
+            ],
+            "attach": [
+              0.47,
+              0.65
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 4167,
+      "costUsd": 0.00034955032,
+      "answeredBy": "deepseek/deepseek-v4-flash-vision-exp",
+      "finishReason": "stop",
+      "inputTokens": 803,
+      "outputTokens": 438,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "DeepInfra",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "Eine gezackte Krone auf dem Kopf.",
+            "box": [
+              0.19,
+              0.01,
+              0.65,
+              0.11
+            ],
+            "attach": [
+              0.4,
+              0.1
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm, der nach unten zur Seite zeigt.",
+            "box": [
+              0.1,
+              0.44,
+              0.35,
+              0.67
+            ],
+            "attach": [
+              0.25,
+              0.44
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm, der leicht angewinkelt zur Seite zeigt.",
+            "box": [
+              0.6,
+              0.43,
+              0.82,
+              0.63
+            ],
+            "attach": [
+              0.7,
+              0.43
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Bein mit kleinem Schuh.",
+            "box": [
+              0.25,
+              0.79,
+              0.43,
+              0.99
+            ],
+            "attach": [
+              0.34,
+              0.79
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Bein mit kleinem Schuh.",
+            "box": [
+              0.53,
+              0.79,
+              0.74,
+              0.99
+            ],
+            "attach": [
+              0.63,
+              0.79
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Kopf mit langem Haar und Gesicht.",
+            "box": [
+              0.12,
+              0.11,
+              0.9,
+              0.42
+            ],
+            "attach": [
+              0.49,
+              0.42
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "deepseek/deepseek-v4-flash-vision-exp",
+        "costUsd": 0.00034955032,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "Eine gezackte Krone auf dem Kopf.",
+            "box": [
+              0.19,
+              0.01,
+              0.65,
+              0.11
+            ],
+            "attach": [
+              0.4,
+              0.1
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm, der nach unten zur Seite zeigt.",
+            "box": [
+              0.1,
+              0.44,
+              0.35,
+              0.67
+            ],
+            "attach": [
+              0.25,
+              0.44
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm, der leicht angewinkelt zur Seite zeigt.",
+            "box": [
+              0.6,
+              0.43,
+              0.82,
+              0.63
+            ],
+            "attach": [
+              0.7,
+              0.43
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Bein mit kleinem Schuh.",
+            "box": [
+              0.25,
+              0.79,
+              0.43,
+              0.99
+            ],
+            "attach": [
+              0.34,
+              0.79
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Bein mit kleinem Schuh.",
+            "box": [
+              0.53,
+              0.79,
+              0.74,
+              0.99
+            ],
+            "attach": [
+              0.63,
+              0.79
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Kopf mit langem Haar und Gesicht.",
+            "box": [
+              0.12,
+              0.11,
+              0.9,
+              0.42
+            ],
+            "attach": [
+              0.49,
+              0.42
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 7187,
+      "costUsd": 0.00040366592,
+      "answeredBy": "deepseek/deepseek-v4-flash-vision-exp",
+      "finishReason": "stop",
+      "inputTokens": 784,
+      "outputTokens": 528,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "DeepInfra",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "langer Arm, der links vom Körper herunterhängt",
+            "box": [
+              0.0,
+              0.32,
+              0.22,
+              0.62
+            ],
+            "attach": [
+              0.22,
+              0.35
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "langer Arm, der rechts vom Körper weggestreckt ist",
+            "box": [
+              0.46,
+              0.32,
+              0.69,
+              0.53
+            ],
+            "attach": [
+              0.48,
+              0.34
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "langes Bein mit Schuh nach links",
+            "box": [
+              0.05,
+              0.61,
+              0.47,
+              0.99
+            ],
+            "attach": [
+              0.28,
+              0.63
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "langes Bein mit Schuh nach rechts unten",
+            "box": [
+              0.38,
+              0.61,
+              0.86,
+              0.99
+            ],
+            "attach": [
+              0.41,
+              0.63
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krönchen",
+            "summary": "kleine Krone oben auf dem Kopf",
+            "box": [
+              0.24,
+              0.0,
+              0.57,
+              0.16
+            ],
+            "attach": [
+              0.4,
+              0.16
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          },
+          {
+            "label": "Kopf",
+            "summary": "runder Kopf mit Brille, Augen, Nase und Mund",
+            "box": [
+              0.16,
+              0.13,
+              0.59,
+              0.41
+            ],
+            "attach": [
+              0.36,
+              0.4
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Tasche",
+            "summary": "kleine Tasche mit Dreieck auf der Kleidung",
+            "box": [
+              0.71,
+              0.0,
+              1.0,
+              0.0
+            ],
+            "attach": [
+              0.71,
+              0.44
+            ],
+            "attachedTo": -1,
+            "link": "fixed"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "deepseek/deepseek-v4-flash-vision-exp",
+        "costUsd": 0.00040366592,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "langer Arm, der links vom Körper herunterhängt",
+            "box": [
+              0.0,
+              0.32,
+              0.22,
+              0.62
+            ],
+            "attach": [
+              0.22,
+              0.35
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "langer Arm, der rechts vom Körper weggestreckt ist",
+            "box": [
+              0.46,
+              0.32,
+              0.69,
+              0.53
+            ],
+            "attach": [
+              0.48,
+              0.34
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "langes Bein mit Schuh nach links",
+            "box": [
+              0.05,
+              0.61,
+              0.47,
+              0.99
+            ],
+            "attach": [
+              0.28,
+              0.63
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "langes Bein mit Schuh nach rechts unten",
+            "box": [
+              0.38,
+              0.61,
+              0.86,
+              0.99
+            ],
+            "attach": [
+              0.41,
+              0.63
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krönchen",
+            "summary": "kleine Krone oben auf dem Kopf",
+            "box": [
+              0.24,
+              0.0,
+              0.57,
+              0.16
+            ],
+            "attach": [
+              0.4,
+              0.16
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          },
+          {
+            "label": "Kopf",
+            "summary": "runder Kopf mit Brille, Augen, Nase und Mund",
+            "box": [
+              0.16,
+              0.13,
+              0.59,
+              0.41
+            ],
+            "attach": [
+              0.36,
+              0.4
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Tasche",
+            "summary": "kleine Tasche mit Dreieck auf der Kleidung",
+            "box": null,
+            "attach": [
+              0.71,
+              0.44
+            ],
+            "attachedTo": null,
+            "link": "fixed",
+            "extras": {
+              "box": [
+                0.71,
+                0.0,
+                1.0,
+                0.0
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1064 @@
+{
+  "model": "anthropic/claude-sonnet-5.5@low",
+  "photo": "family-on-meadow-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 4015,
+      "costUsd": 0.007566,
+      "answeredBy": "anthropic/claude-sonnet-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1488,
+      "outputTokens": 459,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Anthropic",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit lachendem Mund und einem Haarzopf oben.",
+            "box": [
+              0.05,
+              0.02,
+              0.68,
+              0.37
+            ],
+            "attach": [
+              0.33,
+              0.35
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Haarzopf",
+            "summary": "Dunkler Zopf oben am Kopf mit einer roten Schleife.",
+            "box": [
+              0.42,
+              0.02,
+              0.7,
+              0.26
+            ],
+            "attach": [
+              0.5,
+              0.18
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm vorne am Körper, mit orangen Streifen gemalt.",
+            "box": [
+              0.05,
+              0.42,
+              0.4,
+              0.68
+            ],
+            "attach": [
+              0.35,
+              0.47
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Bein unten rechts, endet in einem Schuh.",
+            "box": [
+              0.55,
+              0.62,
+              0.92,
+              0.88
+            ],
+            "attach": [
+              0.62,
+              0.65
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Bein unten links, endet in einem Schuh.",
+            "box": [
+              0.3,
+              0.65,
+              0.58,
+              0.95
+            ],
+            "attach": [
+              0.42,
+              0.66
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-sonnet-5.5",
+        "costUsd": 0.007566,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit lachendem Mund und einem Haarzopf oben.",
+            "box": [
+              0.05,
+              0.02,
+              0.68,
+              0.37
+            ],
+            "attach": [
+              0.33,
+              0.35
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Haarzopf",
+            "summary": "Dunkler Zopf oben am Kopf mit einer roten Schleife.",
+            "box": [
+              0.42,
+              0.02,
+              0.7,
+              0.26
+            ],
+            "attach": [
+              0.5,
+              0.18
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Arm vorne am Körper, mit orangen Streifen gemalt.",
+            "box": [
+              0.05,
+              0.42,
+              0.4,
+              0.68
+            ],
+            "attach": [
+              0.35,
+              0.47
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Bein unten rechts, endet in einem Schuh.",
+            "box": [
+              0.55,
+              0.62,
+              0.92,
+              0.88
+            ],
+            "attach": [
+              0.62,
+              0.65
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Bein unten links, endet in einem Schuh.",
+            "box": [
+              0.3,
+              0.65,
+              0.58,
+              0.95
+            ],
+            "attach": [
+              0.42,
+              0.66
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 9830,
+      "costUsd": 0.00959,
+      "answeredBy": "anthropic/claude-sonnet-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1455,
+      "outputTokens": 668,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Azure",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Haarknoten oben und einem kleinen Gesicht.",
+            "box": [
+              0.13,
+              0.01,
+              0.42,
+              0.28
+            ],
+            "attach": [
+              0.3,
+              0.28
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Langer grauer Arm auf der linken Bildseite, der nach unten hängt und in einer Hand endet.",
+            "box": [
+              0.04,
+              0.37,
+              0.27,
+              0.72
+            ],
+            "attach": [
+              0.17,
+              0.38
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Grauer Arm auf der rechten Bildseite, der schräg nach unten geht, mit einer runden Hand.",
+            "box": [
+              0.6,
+              0.33,
+              0.97,
+              0.56
+            ],
+            "attach": [
+              0.65,
+              0.35
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Graues Bein der Figur, das nach unten zum Fuß geht.",
+            "box": [
+              0.27,
+              0.62,
+              0.5,
+              0.95
+            ],
+            "attach": [
+              0.38,
+              0.62
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Graues Bein, das schräg nach rechts unten zum Fuß geht.",
+            "box": [
+              0.45,
+              0.62,
+              0.88,
+              0.9
+            ],
+            "attach": [
+              0.55,
+              0.62
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Fuß",
+            "summary": "Kleiner runder Schuh unten rechts.",
+            "box": [
+              0.66,
+              0.8,
+              0.88,
+              0.9
+            ],
+            "attach": [
+              0.72,
+              0.8
+            ],
+            "attachedTo": 4,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Fuß",
+            "summary": "Kleiner runder Schuh unten links.",
+            "box": [
+              0.28,
+              0.88,
+              0.5,
+              0.97
+            ],
+            "attach": [
+              0.4,
+              0.9
+            ],
+            "attachedTo": 3,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-sonnet-5.5",
+        "costUsd": 0.00959,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit Haarknoten oben und einem kleinen Gesicht.",
+            "box": [
+              0.13,
+              0.01,
+              0.42,
+              0.28
+            ],
+            "attach": [
+              0.3,
+              0.28
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Langer grauer Arm auf der linken Bildseite, der nach unten hängt und in einer Hand endet.",
+            "box": [
+              0.04,
+              0.37,
+              0.27,
+              0.72
+            ],
+            "attach": [
+              0.17,
+              0.38
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Grauer Arm auf der rechten Bildseite, der schräg nach unten geht, mit einer runden Hand.",
+            "box": [
+              0.6,
+              0.33,
+              0.97,
+              0.56
+            ],
+            "attach": [
+              0.65,
+              0.35
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Graues Bein der Figur, das nach unten zum Fuß geht.",
+            "box": [
+              0.27,
+              0.62,
+              0.5,
+              0.95
+            ],
+            "attach": [
+              0.38,
+              0.62
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Graues Bein, das schräg nach rechts unten zum Fuß geht.",
+            "box": [
+              0.45,
+              0.62,
+              0.88,
+              0.9
+            ],
+            "attach": [
+              0.55,
+              0.62
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Fuß",
+            "summary": "Kleiner runder Schuh unten rechts.",
+            "box": [
+              0.66,
+              0.8,
+              0.88,
+              0.9
+            ],
+            "attach": [
+              0.72,
+              0.8
+            ],
+            "attachedTo": 4,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Fuß",
+            "summary": "Kleiner runder Schuh unten links.",
+            "box": [
+              0.28,
+              0.88,
+              0.5,
+              0.97
+            ],
+            "attach": [
+              0.4,
+              0.9
+            ],
+            "attachedTo": 3,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 4940,
+      "costUsd": 0.010594,
+      "answeredBy": "anthropic/claude-sonnet-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1417,
+      "outputTokens": 776,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Azure",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Ein langer Arm mit grauen Streifen, hängt links neben dem Körper nach unten.",
+            "box": [
+              0.33,
+              0.33,
+              0.5,
+              0.66
+            ],
+            "attach": [
+              0.45,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm mit grauen Streifen, hängt rechts am Körper nach unten.",
+            "box": [
+              0.6,
+              0.33,
+              0.88,
+              0.8
+            ],
+            "attach": [
+              0.65,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein gerades Bein mit schwarzen Linien, endet in einem Fuß.",
+            "box": [
+              0.33,
+              0.67,
+              0.5,
+              0.92
+            ],
+            "attach": [
+              0.42,
+              0.68
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein gerades Bein mit schwarzen Linien, endet in einem Fuß.",
+            "box": [
+              0.62,
+              0.67,
+              0.82,
+              0.92
+            ],
+            "attach": [
+              0.68,
+              0.68
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Zopf",
+            "summary": "Ein Haarzopf, der links vom Kopf abstehen.",
+            "box": [
+              0.22,
+              0.15,
+              0.42,
+              0.38
+            ],
+            "attach": [
+              0.42,
+              0.25
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Zopf",
+            "summary": "Ein langer Zopf, der rechts vom Kopf nach oben und außen geht.",
+            "box": [
+              0.62,
+              0.03,
+              0.9,
+              0.3
+            ],
+            "attach": [
+              0.62,
+              0.2
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Fuß",
+            "summary": "Ein kleiner Fuß mit grünen Strichen und spitzen Zacken.",
+            "box": [
+              0.27,
+              0.84,
+              0.5,
+              0.97
+            ],
+            "attach": [
+              0.4,
+              0.85
+            ],
+            "attachedTo": 2,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Fuß",
+            "summary": "Ein kleiner Fuß mit spitzen Zacken.",
+            "box": [
+              0.64,
+              0.83,
+              0.97,
+              0.97
+            ],
+            "attach": [
+              0.72,
+              0.85
+            ],
+            "attachedTo": 3,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-sonnet-5.5",
+        "costUsd": 0.010594,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Ein langer Arm mit grauen Streifen, hängt links neben dem Körper nach unten.",
+            "box": [
+              0.33,
+              0.33,
+              0.5,
+              0.66
+            ],
+            "attach": [
+              0.45,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm mit grauen Streifen, hängt rechts am Körper nach unten.",
+            "box": [
+              0.6,
+              0.33,
+              0.88,
+              0.8
+            ],
+            "attach": [
+              0.65,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein gerades Bein mit schwarzen Linien, endet in einem Fuß.",
+            "box": [
+              0.33,
+              0.67,
+              0.5,
+              0.92
+            ],
+            "attach": [
+              0.42,
+              0.68
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein gerades Bein mit schwarzen Linien, endet in einem Fuß.",
+            "box": [
+              0.62,
+              0.67,
+              0.82,
+              0.92
+            ],
+            "attach": [
+              0.68,
+              0.68
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Zopf",
+            "summary": "Ein Haarzopf, der links vom Kopf abstehen.",
+            "box": [
+              0.22,
+              0.15,
+              0.42,
+              0.38
+            ],
+            "attach": [
+              0.42,
+              0.25
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Zopf",
+            "summary": "Ein langer Zopf, der rechts vom Kopf nach oben und außen geht.",
+            "box": [
+              0.62,
+              0.03,
+              0.9,
+              0.3
+            ],
+            "attach": [
+              0.62,
+              0.2
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Fuß",
+            "summary": "Ein kleiner Fuß mit grünen Strichen und spitzen Zacken.",
+            "box": [
+              0.27,
+              0.84,
+              0.5,
+              0.97
+            ],
+            "attach": [
+              0.4,
+              0.85
+            ],
+            "attachedTo": 2,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Fuß",
+            "summary": "Ein kleiner Fuß mit spitzen Zacken.",
+            "box": [
+              0.64,
+              0.83,
+              0.97,
+              0.97
+            ],
+            "attach": [
+              0.72,
+              0.85
+            ],
+            "attachedTo": 3,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 3534,
+      "costUsd": 0.007752,
+      "answeredBy": "anthropic/claude-sonnet-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1376,
+      "outputTokens": 500,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Azure",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Pferdeschwanz",
+            "summary": "Ein langer Haarzopf, der hinten am Kopf nach oben und zur Seite schwingt.",
+            "box": [
+              0.68,
+              0.02,
+              0.92,
+              0.3
+            ],
+            "attach": [
+              0.7,
+              0.14
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein lila gestreiftes Bein mit einem spitzen Schuh unten.",
+            "box": [
+              0.33,
+              0.67,
+              0.55,
+              0.95
+            ],
+            "attach": [
+              0.45,
+              0.68
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein lila gestreiftes Bein mit einem spitzen Schuh unten.",
+            "box": [
+              0.62,
+              0.68,
+              0.9,
+              0.97
+            ],
+            "attach": [
+              0.68,
+              0.69
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Arm",
+            "summary": "Ein Arm, der vor dem Körper angewinkelt ist, mit lila Streifen.",
+            "box": [
+              0.5,
+              0.38,
+              0.75,
+              0.65
+            ],
+            "attach": [
+              0.55,
+              0.4
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit grauen Streifen und einem dünnen Hals.",
+            "box": [
+              0.48,
+              0.08,
+              0.75,
+              0.34
+            ],
+            "attach": [
+              0.62,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-sonnet-5.5",
+        "costUsd": 0.007752,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Pferdeschwanz",
+            "summary": "Ein langer Haarzopf, der hinten am Kopf nach oben und zur Seite schwingt.",
+            "box": [
+              0.68,
+              0.02,
+              0.92,
+              0.3
+            ],
+            "attach": [
+              0.7,
+              0.14
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein lila gestreiftes Bein mit einem spitzen Schuh unten.",
+            "box": [
+              0.33,
+              0.67,
+              0.55,
+              0.95
+            ],
+            "attach": [
+              0.45,
+              0.68
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein lila gestreiftes Bein mit einem spitzen Schuh unten.",
+            "box": [
+              0.62,
+              0.68,
+              0.9,
+              0.97
+            ],
+            "attach": [
+              0.68,
+              0.69
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Arm",
+            "summary": "Ein Arm, der vor dem Körper angewinkelt ist, mit lila Streifen.",
+            "box": [
+              0.5,
+              0.38,
+              0.75,
+              0.65
+            ],
+            "attach": [
+              0.55,
+              0.4
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit grauen Streifen und einem dünnen Hals.",
+            "box": [
+              0.48,
+              0.08,
+              0.75,
+              0.34
+            ],
+            "attach": [
+              0.62,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 3256,
+      "costUsd": 0.00683,
+      "answeredBy": "anthropic/claude-sonnet-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1355,
+      "outputTokens": 412,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Azure",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Pferdeschwanz",
+            "summary": "Ein langer, grauer Zopf, der oben am Kopf nach rechts abstehende Haare zeigt.",
+            "box": [
+              0.6,
+              0.05,
+              0.9,
+              0.32
+            ],
+            "attach": [
+              0.62,
+              0.15
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein mit rosa Streifen und einem spitzen Fuß unten links.",
+            "box": [
+              0.17,
+              0.62,
+              0.42,
+              0.92
+            ],
+            "attach": [
+              0.35,
+              0.64
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein mit rosa Streifen und einem spitzen Fuß unten rechts.",
+            "box": [
+              0.42,
+              0.62,
+              0.68,
+              0.92
+            ],
+            "attach": [
+              0.5,
+              0.64
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Arm",
+            "summary": "Ein dünner Arm vor dem Körper, mit grünem Strich in der Mitte.",
+            "box": [
+              0.27,
+              0.33,
+              0.48,
+              0.56
+            ],
+            "attach": [
+              0.38,
+              0.35
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-sonnet-5.5",
+        "costUsd": 0.00683,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Pferdeschwanz",
+            "summary": "Ein langer, grauer Zopf, der oben am Kopf nach rechts abstehende Haare zeigt.",
+            "box": [
+              0.6,
+              0.05,
+              0.9,
+              0.32
+            ],
+            "attach": [
+              0.62,
+              0.15
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein mit rosa Streifen und einem spitzen Fuß unten links.",
+            "box": [
+              0.17,
+              0.62,
+              0.42,
+              0.92
+            ],
+            "attach": [
+              0.35,
+              0.64
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein mit rosa Streifen und einem spitzen Fuß unten rechts.",
+            "box": [
+              0.42,
+              0.62,
+              0.68,
+              0.92
+            ],
+            "attach": [
+              0.5,
+              0.64
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Arm",
+            "summary": "Ein dünner Arm vor dem Körper, mit grünem Strich in der Mitte.",
+            "box": [
+              0.27,
+              0.33,
+              0.48,
+              0.56
+            ],
+            "attach": [
+              0.38,
+              0.35
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

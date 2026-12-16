@@ -1,0 +1,643 @@
+{
+  "model": "qwen/qwen3.8-flash@low",
+  "photo": "pencil-princesses-sideways",
+  "latencyMs": 76976,
+  "costUsd": 0.003709342,
+  "answeredBy": "qwen/qwen3.8-flash",
+  "finishReason": "stop",
+  "inputTokens": 3328,
+  "outputTokens": 7341,
+  "reasoningTokens": 5411,
+  "failure": null,
+  "error": null,
+  "provider": "Alibaba",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Prinzessin mit Krone und Tasche",
+        "box": [
+          0.46,
+          0.255,
+          0.75,
+          0.995
+        ],
+        "name": "Prinzessin mit Tasche",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine hohe Figur mit Zackenkrone, langem Haar, Kleid und Umhängetasche steht in Bleistift.",
+        "tags": {
+          "kind": [
+            "person",
+            "prinzessin"
+          ],
+          "form": [
+            "lang",
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich",
+            "ruhig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Figur mit Herzkrone",
+        "box": [
+          0.715,
+          0.175,
+          0.985,
+          0.965
+        ],
+        "name": "Herzprinz",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "red"
+        ],
+        "summary": "Eine große Figur mit Herz auf dem Kopf, Brille, eckigem Körper und Hose.",
+        "tags": {
+          "kind": [
+            "person",
+            "prinz"
+          ],
+          "form": [
+            "eckig",
+            "lang"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "mutig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Prinzessin mit langem Zopf",
+        "box": [
+          0.15,
+          0.44,
+          0.395,
+          0.985
+        ],
+        "name": "Zopfprinzessin",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine Figur mit Krone, langem Zopf, Kleid und Stiefeln.",
+        "tags": {
+          "kind": [
+            "person",
+            "prinzessin"
+          ],
+          "form": [
+            "lang",
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "neugierig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Kleine Prinzessin mit Zopf",
+        "box": [
+          0.005,
+          0.525,
+          0.195,
+          0.985
+        ],
+        "name": "Kleine Prinzessin",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine kleine Figur mit Krone, Pferdeschwanz und einfachem Kleid.",
+        "tags": {
+          "kind": [
+            "person",
+            "prinzessin"
+          ],
+          "form": [
+            "rund",
+            "klein"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "schüchtern"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Kleines Mädchen mit Krone",
+        "box": [
+          0.385,
+          0.69,
+          0.48,
+          0.99
+        ],
+        "name": "Kleines Mädchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine kleine Figur mit Krone, Kleid und kurzen Beinen.",
+        "tags": {
+          "kind": [
+            "person",
+            "mädchen"
+          ],
+          "form": [
+            "klein",
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "lieb"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Bild mit Lächeln",
+        "box": [
+          0.02,
+          0.145,
+          0.19,
+          0.29
+        ],
+        "name": "Lächelbild",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein quadratisches Bild mit einem runden, lächelnden Gesicht.",
+        "tags": {
+          "kind": [
+            "bild",
+            "ding"
+          ],
+          "form": [
+            "eckig",
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Herz mit Linien",
+        "box": [
+          0.19,
+          0.105,
+          0.29,
+          0.23
+        ],
+        "name": "Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein Herz mit mehreren parallelen Linien.",
+        "tags": {
+          "kind": [
+            "herz",
+            "ding"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "lieb"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Blume im Topf",
+        "box": [
+          0.34,
+          0.075,
+          0.405,
+          0.16
+        ],
+        "name": "Blumentopf",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein kleiner Topf mit einer Blume oder Pflanze.",
+        "tags": {
+          "kind": [
+            "pflanze",
+            "blume"
+          ],
+          "form": [
+            "klein",
+            "rund"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Wolke oben",
+        "box": [
+          0.34,
+          0.0,
+          1.0,
+          0.18
+        ],
+        "name": "Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine lange, wellige Linie oben, die wie eine Wolke aussieht.",
+        "tags": {
+          "kind": [
+            "wolke",
+            "himmel"
+          ],
+          "form": [
+            "lang",
+            "wolkig"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Figuren mit Kronen und kleine Bilder",
+      "summary": "Die Bleistiftzeichnung zeigt fünf stehende Figuren mit Kronen. Oben sind eine Wolke, ein Lächelbild, ein Herz und eine Blume im Topf.",
+      "tags": {
+        "theme": [
+          "figuren",
+          "freundschaft"
+        ],
+        "setting": [
+          "papier",
+          "wolke"
+        ],
+        "style": [
+          "skizzenhaft",
+          "einfach"
+        ],
+        "mood": [
+          "freundlich",
+          "fröhlich"
+        ],
+        "technique": [
+          "bleistift"
+        ]
+      },
+      "stageSetTitle": "Prinzessinnen auf dem Papier",
+      "setting": "Auf einem weißen Blatt mit einer Wolke oben und kleinen Bildern daneben."
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "qwen/qwen3.8-flash",
+    "costUsd": 0.003709342,
+    "language": "de",
+    "drawing": {
+      "title": "Figuren mit Kronen und kleine Bilder",
+      "summary": "Die Bleistiftzeichnung zeigt fünf stehende Figuren mit Kronen. Oben sind eine Wolke, ein Lächelbild, ein Herz und eine Blume im Topf.",
+      "tags": [
+        "style:skizzenhaft",
+        "style:einfach",
+        "mood:freundlich",
+        "mood:fröhlich",
+        "theme:figuren",
+        "theme:freundschaft",
+        "setting:papier",
+        "setting:wolke",
+        "technique:bleistift"
+      ],
+      "stageSetTitle": "Prinzessinnen auf dem Papier",
+      "setting": "Auf einem weißen Blatt mit einer Wolke oben und kleinen Bildern daneben."
+    },
+    "figures": [
+      {
+        "box": [
+          0.46,
+          0.255,
+          0.75,
+          0.995
+        ],
+        "what": "Prinzessin mit Krone und Tasche",
+        "name": "Prinzessin mit Tasche",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine hohe Figur mit Zackenkrone, langem Haar, Kleid und Umhängetasche steht in Bleistift.",
+        "tags": [
+          "kind:person",
+          "kind:prinzessin",
+          "form:lang",
+          "form:rund",
+          "mood:fröhlich",
+          "character:freundlich",
+          "character:ruhig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.715,
+          0.175,
+          0.985,
+          0.965
+        ],
+        "what": "Figur mit Herzkrone",
+        "name": "Herzprinz",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "red"
+        ],
+        "summary": "Eine große Figur mit Herz auf dem Kopf, Brille, eckigem Körper und Hose.",
+        "tags": [
+          "kind:person",
+          "kind:prinz",
+          "form:eckig",
+          "form:lang",
+          "mood:fröhlich",
+          "character:mutig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.15,
+          0.44,
+          0.395,
+          0.985
+        ],
+        "what": "Prinzessin mit langem Zopf",
+        "name": "Zopfprinzessin",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine Figur mit Krone, langem Zopf, Kleid und Stiefeln.",
+        "tags": [
+          "kind:person",
+          "kind:prinzessin",
+          "form:lang",
+          "form:rund",
+          "mood:fröhlich",
+          "character:neugierig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.005,
+          0.525,
+          0.195,
+          0.985
+        ],
+        "what": "Kleine Prinzessin mit Zopf",
+        "name": "Kleine Prinzessin",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine kleine Figur mit Krone, Pferdeschwanz und einfachem Kleid.",
+        "tags": [
+          "kind:person",
+          "kind:prinzessin",
+          "form:rund",
+          "form:klein",
+          "mood:fröhlich",
+          "character:schüchtern",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.385,
+          0.69,
+          0.48,
+          0.99
+        ],
+        "what": "Kleines Mädchen mit Krone",
+        "name": "Kleines Mädchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine kleine Figur mit Krone, Kleid und kurzen Beinen.",
+        "tags": [
+          "kind:person",
+          "kind:mädchen",
+          "form:klein",
+          "form:rund",
+          "mood:fröhlich",
+          "character:lieb",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.02,
+          0.145,
+          0.19,
+          0.29
+        ],
+        "what": "Bild mit Lächeln",
+        "name": "Lächelbild",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein quadratisches Bild mit einem runden, lächelnden Gesicht.",
+        "tags": [
+          "kind:bild",
+          "kind:ding",
+          "form:eckig",
+          "form:rund",
+          "mood:fröhlich"
+        ]
+      },
+      {
+        "box": [
+          0.19,
+          0.105,
+          0.29,
+          0.23
+        ],
+        "what": "Herz mit Linien",
+        "name": "Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein Herz mit mehreren parallelen Linien.",
+        "tags": [
+          "kind:herz",
+          "kind:ding",
+          "form:herzförmig",
+          "mood:lieb"
+        ]
+      },
+      {
+        "box": [
+          0.34,
+          0.075,
+          0.405,
+          0.16
+        ],
+        "what": "Blume im Topf",
+        "name": "Blumentopf",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein kleiner Topf mit einer Blume oder Pflanze.",
+        "tags": [
+          "kind:pflanze",
+          "kind:blume",
+          "form:klein",
+          "form:rund",
+          "mood:ruhig"
+        ]
+      },
+      {
+        "box": [
+          0.34,
+          0.0,
+          1.0,
+          0.18
+        ],
+        "what": "Wolke oben",
+        "name": "Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine lange, wellige Linie oben, die wie eine Wolke aussieht.",
+        "tags": [
+          "kind:wolke",
+          "kind:himmel",
+          "form:lang",
+          "form:wolkig",
+          "mood:ruhig"
+        ]
+      }
+    ]
+  }
+}

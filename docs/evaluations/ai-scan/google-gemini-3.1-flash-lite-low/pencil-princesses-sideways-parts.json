@@ -1,0 +1,1000 @@
+{
+  "model": "google/gemini-3.1-flash-lite@low",
+  "photo": "pencil-princesses-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 2870,
+      "costUsd": 0.00169575,
+      "answeredBy": "google/gemini-3.1-flash-lite",
+      "finishReason": "stop",
+      "inputTokens": 1929,
+      "outputTokens": 809,
+      "reasoningTokens": 103,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein ovaler Kopf mit einem lächelnden Gesicht und einer Krone darauf.",
+            "box": [
+              0.052,
+              0.055,
+              0.584,
+              0.428
+            ],
+            "attach": [
+              0.316,
+              0.428
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine kleine, gezackte Krone, die oben auf dem Kopf sitzt.",
+            "box": [
+              0.063,
+              0.055,
+              0.286,
+              0.187
+            ],
+            "attach": [
+              0.174,
+              0.187
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm, der seitlich am Körper herabhängt.",
+            "box": [
+              0.134,
+              0.473,
+              0.252,
+              0.669
+            ],
+            "attach": [
+              0.183,
+              0.473
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der an der anderen Seite des Körpers herabhängt.",
+            "box": [
+              0.578,
+              0.473,
+              0.739,
+              0.655
+            ],
+            "attach": [
+              0.658,
+              0.473
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein, das unter dem Kleid hervorschaut.",
+            "box": [
+              0.163,
+              0.838,
+              0.354,
+              0.989
+            ],
+            "attach": [
+              0.258,
+              0.838
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein, das unter dem Kleid hervorschaut.",
+            "box": [
+              0.407,
+              0.838,
+              0.551,
+              0.989
+            ],
+            "attach": [
+              0.479,
+              0.838
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-flash-lite",
+        "costUsd": 0.00169575,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein ovaler Kopf mit einem lächelnden Gesicht und einer Krone darauf.",
+            "box": [
+              0.052,
+              0.055,
+              0.584,
+              0.428
+            ],
+            "attach": [
+              0.316,
+              0.428
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine kleine, gezackte Krone, die oben auf dem Kopf sitzt.",
+            "box": [
+              0.063,
+              0.055,
+              0.286,
+              0.187
+            ],
+            "attach": [
+              0.174,
+              0.187
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm, der seitlich am Körper herabhängt.",
+            "box": [
+              0.134,
+              0.473,
+              0.252,
+              0.669
+            ],
+            "attach": [
+              0.183,
+              0.473
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der an der anderen Seite des Körpers herabhängt.",
+            "box": [
+              0.578,
+              0.473,
+              0.739,
+              0.655
+            ],
+            "attach": [
+              0.658,
+              0.473
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein, das unter dem Kleid hervorschaut.",
+            "box": [
+              0.163,
+              0.838,
+              0.354,
+              0.989
+            ],
+            "attach": [
+              0.258,
+              0.838
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein, das unter dem Kleid hervorschaut.",
+            "box": [
+              0.407,
+              0.838,
+              0.551,
+              0.989
+            ],
+            "attach": [
+              0.479,
+              0.838
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 2790,
+      "costUsd": 0.001516,
+      "answeredBy": "google/gemini-3.1-flash-lite",
+      "finishReason": "stop",
+      "inputTokens": 1954,
+      "outputTokens": 685,
+      "reasoningTokens": 115,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Krone oben drauf.",
+            "box": [
+              0.518,
+              0.0,
+              0.835,
+              0.244
+            ],
+            "attach": [
+              0.676,
+              0.244
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Ein Arm, der zur Seite ausgestreckt ist.",
+            "box": [
+              0.301,
+              0.266,
+              0.443,
+              0.485
+            ],
+            "attach": [
+              0.443,
+              0.323
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine kleine Krone mit drei Zacken oben auf dem Kopf.",
+            "box": [
+              0.589,
+              0.0,
+              0.755,
+              0.063
+            ],
+            "attach": [
+              0.672,
+              0.063
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Ein Bein mit einem Stiefel am Ende.",
+            "box": [
+              0.094,
+              0.739,
+              0.377,
+              1.0
+            ],
+            "attach": [
+              0.235,
+              0.739
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Ein Bein mit einem Stiefel am Ende.",
+            "box": [
+              0.481,
+              0.758,
+              0.674,
+              1.0
+            ],
+            "attach": [
+              0.575,
+              0.758
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-flash-lite",
+        "costUsd": 0.001516,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Krone oben drauf.",
+            "box": [
+              0.518,
+              0.0,
+              0.835,
+              0.244
+            ],
+            "attach": [
+              0.676,
+              0.244
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Ein Arm, der zur Seite ausgestreckt ist.",
+            "box": [
+              0.301,
+              0.266,
+              0.443,
+              0.485
+            ],
+            "attach": [
+              0.443,
+              0.323
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine kleine Krone mit drei Zacken oben auf dem Kopf.",
+            "box": [
+              0.589,
+              0.0,
+              0.755,
+              0.063
+            ],
+            "attach": [
+              0.672,
+              0.063
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Ein Bein mit einem Stiefel am Ende.",
+            "box": [
+              0.094,
+              0.739,
+              0.377,
+              1.0
+            ],
+            "attach": [
+              0.235,
+              0.739
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Ein Bein mit einem Stiefel am Ende.",
+            "box": [
+              0.481,
+              0.758,
+              0.674,
+              1.0
+            ],
+            "attach": [
+              0.575,
+              0.758
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 2382,
+      "costUsd": 0.001582,
+      "answeredBy": "google/gemini-3.1-flash-lite",
+      "finishReason": "stop",
+      "inputTokens": 1972,
+      "outputTokens": 726,
+      "reasoningTokens": 95,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Der runde Kopf mit einem Gesicht und einer Krone darauf.",
+            "box": [
+              363,
+              18,
+              642,
+              425
+            ],
+            "attach": [
+              500,
+              425
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine Zackenkrone, die auf dem Kopf sitzt.",
+            "box": [
+              436,
+              18,
+              617,
+              169
+            ],
+            "attach": [
+              530,
+              169
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Der Arm, der an der linken Seite des Oberkörpers hängt.",
+            "box": [
+              238,
+              485,
+              433,
+              762
+            ],
+            "attach": [
+              365,
+              505
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Der Arm, der an der rechten Seite des Oberkörpers hängt.",
+            "box": [
+              573,
+              485,
+              771,
+              738
+            ],
+            "attach": [
+              645,
+              505
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Das linke Bein, das unter dem Kleid hervorlugt.",
+            "box": [
+              308,
+              762,
+              498,
+              994
+            ],
+            "attach": [
+              400,
+              762
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Das rechte Bein, das unter dem Kleid hervorlugt.",
+            "box": [
+              498,
+              762,
+              688,
+              994
+            ],
+            "attach": [
+              590,
+              762
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-flash-lite",
+        "costUsd": 0.001582,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Der runde Kopf mit einem Gesicht und einer Krone darauf.",
+            "box": [
+              0.363,
+              0.018,
+              0.642,
+              0.425
+            ],
+            "attach": [
+              0.5,
+              0.425
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine Zackenkrone, die auf dem Kopf sitzt.",
+            "box": [
+              0.436,
+              0.018,
+              0.617,
+              0.169
+            ],
+            "attach": [
+              0.53,
+              0.169
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Der Arm, der an der linken Seite des Oberkörpers hängt.",
+            "box": [
+              0.238,
+              0.485,
+              0.433,
+              0.762
+            ],
+            "attach": [
+              0.365,
+              0.505
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Der Arm, der an der rechten Seite des Oberkörpers hängt.",
+            "box": [
+              0.573,
+              0.485,
+              0.771,
+              0.738
+            ],
+            "attach": [
+              0.645,
+              0.505
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Das linke Bein, das unter dem Kleid hervorlugt.",
+            "box": [
+              0.308,
+              0.762,
+              0.498,
+              0.994
+            ],
+            "attach": [
+              0.4,
+              0.762
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Das rechte Bein, das unter dem Kleid hervorlugt.",
+            "box": [
+              0.498,
+              0.762,
+              0.688,
+              0.994
+            ],
+            "attach": [
+              0.59,
+              0.762
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 2782,
+      "costUsd": 0.00179475,
+      "answeredBy": "google/gemini-3.1-flash-lite",
+      "finishReason": "stop",
+      "inputTokens": 1977,
+      "outputTokens": 867,
+      "reasoningTokens": 131,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Der Kopf der Prinzessin mit langen Haaren und einer Krone darauf.",
+            "box": [
+              0.355,
+              0.046,
+              0.655,
+              0.329
+            ],
+            "attach": [
+              0.499,
+              0.329
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine kleine, gezackte Krone, die auf dem Kopf sitzt.",
+            "box": [
+              0.418,
+              0.046,
+              0.584,
+              0.126
+            ],
+            "attach": [
+              0.501,
+              0.126
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Der linke Arm der Prinzessin, der seitlich am Körper hängt.",
+            "box": [
+              0.032,
+              0.326,
+              0.222,
+              0.569
+            ],
+            "attach": [
+              0.222,
+              0.366
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Der rechte Arm der Prinzessin, der nach unten zeigt.",
+            "box": [
+              0.586,
+              0.329,
+              0.722,
+              0.536
+            ],
+            "attach": [
+              0.612,
+              0.329
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Ein Bein, das nach unten ragt.",
+            "box": [
+              0.354,
+              0.811,
+              0.548,
+              1.0
+            ],
+            "attach": [
+              0.444,
+              0.811
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Ein Bein, das nach unten ragt.",
+            "box": [
+              0.551,
+              0.824,
+              0.771,
+              0.998
+            ],
+            "attach": [
+              0.654,
+              0.824
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Handtasche",
+            "summary": "Eine kleine Tasche mit einer Klappe, die am Körper hängt.",
+            "box": [
+              0.122,
+              0.523,
+              0.347,
+              0.655
+            ],
+            "attach": [
+              0.347,
+              0.523
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-flash-lite",
+        "costUsd": 0.00179475,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Der Kopf der Prinzessin mit langen Haaren und einer Krone darauf.",
+            "box": [
+              0.355,
+              0.046,
+              0.655,
+              0.329
+            ],
+            "attach": [
+              0.499,
+              0.329
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine kleine, gezackte Krone, die auf dem Kopf sitzt.",
+            "box": [
+              0.418,
+              0.046,
+              0.584,
+              0.126
+            ],
+            "attach": [
+              0.501,
+              0.126
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Der linke Arm der Prinzessin, der seitlich am Körper hängt.",
+            "box": [
+              0.032,
+              0.326,
+              0.222,
+              0.569
+            ],
+            "attach": [
+              0.222,
+              0.366
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Der rechte Arm der Prinzessin, der nach unten zeigt.",
+            "box": [
+              0.586,
+              0.329,
+              0.722,
+              0.536
+            ],
+            "attach": [
+              0.612,
+              0.329
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Ein Bein, das nach unten ragt.",
+            "box": [
+              0.354,
+              0.811,
+              0.548,
+              1.0
+            ],
+            "attach": [
+              0.444,
+              0.811
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Ein Bein, das nach unten ragt.",
+            "box": [
+              0.551,
+              0.824,
+              0.771,
+              0.998
+            ],
+            "attach": [
+              0.654,
+              0.824
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Handtasche",
+            "summary": "Eine kleine Tasche mit einer Klappe, die am Körper hängt.",
+            "box": [
+              0.122,
+              0.523,
+              0.347,
+              0.655
+            ],
+            "attach": [
+              0.347,
+              0.523
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 2059,
+      "costUsd": 0.001147,
+      "answeredBy": "google/gemini-3.1-flash-lite",
+      "finishReason": "stop",
+      "inputTokens": 1966,
+      "outputTokens": 437,
+      "reasoningTokens": 111,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Linker Arm",
+            "summary": "Ein langer Arm, der an der Seite des Körpers befestigt ist.",
+            "box": [
+              26,
+              322,
+              224,
+              551
+            ],
+            "attach": [
+              224,
+              337
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Ein langer Arm, der sich auf der anderen Seite des Körpers befindet.",
+            "box": [
+              561,
+              322,
+              857,
+              508
+            ],
+            "attach": [
+              561,
+              322
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einer Brille und einer Krone darauf.",
+            "box": [
+              210,
+              15,
+              518,
+              289
+            ],
+            "attach": [
+              383,
+              289
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-flash-lite",
+        "costUsd": 0.001147,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Linker Arm",
+            "summary": "Ein langer Arm, der an der Seite des Körpers befestigt ist.",
+            "box": [
+              0.026,
+              0.322,
+              0.224,
+              0.551
+            ],
+            "attach": [
+              0.224,
+              0.337
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Ein langer Arm, der sich auf der anderen Seite des Körpers befindet.",
+            "box": [
+              0.561,
+              0.322,
+              0.857,
+              0.508
+            ],
+            "attach": [
+              0.561,
+              0.322
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einer Brille und einer Krone darauf.",
+            "box": [
+              0.21,
+              0.015,
+              0.518,
+              0.289
+            ],
+            "attach": [
+              0.383,
+              0.289
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

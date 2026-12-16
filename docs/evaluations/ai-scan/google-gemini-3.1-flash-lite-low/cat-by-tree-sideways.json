@@ -1,0 +1,136 @@
+{
+  "model": "google/gemini-3.1-flash-lite@low",
+  "photo": "cat-by-tree-sideways",
+  "latencyMs": 3142,
+  "costUsd": 0.00167625,
+  "answeredBy": "google/gemini-3.1-flash-lite",
+  "finishReason": "stop",
+  "inputTokens": 3351,
+  "outputTokens": 559,
+  "reasoningTokens": 104,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "ein kleiner, süßer Tiger",
+        "box": [
+          591,
+          214,
+          836,
+          629
+        ],
+        "name": "Tiger",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "brown",
+          "red"
+        ],
+        "summary": "Ein kleiner Tiger mit sehr großen, glänzenden Augen, dunklen Streifen und einem kleinen Schwanz. Er sieht fröhlich aus und um ihn herum schweben kleine rote Herzen.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Tiger"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich",
+            "verliebt"
+          ],
+          "character": [
+            "süß",
+            "lieb"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Der süße kleine Tiger",
+      "summary": "Ein freundlicher, kleiner Tiger sitzt auf dem Boden, umgeben von kleinen roten Herzen. Er blickt mit großen, neugierigen Augen nach vorne.",
+      "tags": {
+        "theme": [
+          "Tiere",
+          "Liebe"
+        ],
+        "setting": [],
+        "style": [
+          "Comic"
+        ],
+        "mood": [
+          "fröhlich",
+          "süß"
+        ],
+        "technique": [
+          "Buntstift"
+        ]
+      },
+      "stageSetTitle": "Die kleine Tigerwiese",
+      "setting": "Eine einfache Wiese, auf der ein kleiner Tiger spielt."
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "google/gemini-3.1-flash-lite",
+    "costUsd": 0.00167625,
+    "language": "de",
+    "drawing": {
+      "title": "Der süße kleine Tiger",
+      "summary": "Ein freundlicher, kleiner Tiger sitzt auf dem Boden, umgeben von kleinen roten Herzen. Er blickt mit großen, neugierigen Augen nach vorne.",
+      "tags": [
+        "style:Comic",
+        "mood:fröhlich",
+        "mood:süß",
+        "theme:Tiere",
+        "theme:Liebe",
+        "technique:Buntstift"
+      ],
+      "stageSetTitle": "Die kleine Tigerwiese",
+      "setting": "Eine einfache Wiese, auf der ein kleiner Tiger spielt."
+    },
+    "figures": [
+      {
+        "box": [
+          0.591,
+          0.214,
+          0.836,
+          0.629
+        ],
+        "what": "ein kleiner, süßer Tiger",
+        "name": "Tiger",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "brown",
+          "red"
+        ],
+        "summary": "Ein kleiner Tiger mit sehr großen, glänzenden Augen, dunklen Streifen und einem kleinen Schwanz. Er sieht fröhlich aus und um ihn herum schweben kleine rote Herzen.",
+        "tags": [
+          "kind:Tier",
+          "kind:Tiger",
+          "form:rund",
+          "mood:fröhlich",
+          "mood:verliebt",
+          "character:süß",
+          "character:lieb",
+          "pose:sitzend"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,617 @@
+{
+  "model": "qwen/qwen3.8-flash@low",
+  "photo": "family-on-meadow-sideways",
+  "latencyMs": 73273,
+  "costUsd": 0.003300932,
+  "answeredBy": "qwen/qwen3.8-flash",
+  "finishReason": "stop",
+  "inputTokens": 3043,
+  "outputTokens": 6563,
+  "reasoningTokens": 4329,
+  "failure": null,
+  "error": null,
+  "provider": "Alibaba",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mädchen mit Pferdeschwanz",
+        "box": [
+          0.02,
+          0.13,
+          0.19,
+          0.64
+        ],
+        "name": "das große Mädchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "red",
+          "black"
+        ],
+        "summary": "Ein gezeichnetes Mädchen mit Zopf, rundem Kopf und Kleid. Es steht links und lächelt.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Kind",
+            "Mädchen"
+          ],
+          "form": [
+            "rund",
+            "eckig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Kind mit blauem Oberteil",
+        "box": [
+          0.2,
+          0.11,
+          0.38,
+          0.56
+        ],
+        "name": "das Kind in Blau",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "black",
+          "grey"
+        ],
+        "summary": "Ein Kind mit blauem Oberteil und langen Beinen. Der Kopf hat einen kleinen Dutt.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Kind"
+          ],
+          "form": [
+            "rund",
+            "eckig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "ruhig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Mädchen mit grauem Kleid",
+        "box": [
+          0.39,
+          0.12,
+          0.55,
+          0.52
+        ],
+        "name": "die Freundin",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Mädchen mit langem Zopf und grauem Kleid. Es steht in der Mitte der Gruppe.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Kind",
+            "Mädchen"
+          ],
+          "form": [
+            "rund",
+            "eckig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleines Mädchen mit Zopf",
+        "box": [
+          0.56,
+          0.2,
+          0.66,
+          0.5
+        ],
+        "name": "die kleine Freundin",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "black",
+          "white"
+        ],
+        "summary": "Ein kleines Mädchen mit Zopf und rosa Kleid. Es steht neben der größeren Freundin.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Kind",
+            "Mädchen"
+          ],
+          "form": [
+            "rund",
+            "eckig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "neugierig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleines Mädchen im Kleid",
+        "box": [
+          0.67,
+          0.26,
+          0.77,
+          0.51
+        ],
+        "name": "das kleine Mädchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein kleines Mädchen mit Zopf und Kleid. Es steht rechts in der Reihe.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Kind",
+            "Mädchen"
+          ],
+          "form": [
+            "rund",
+            "eckig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "schüchtern"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Sonne mit Strahlen",
+        "box": [
+          0.7,
+          0.0,
+          1.0,
+          0.42
+        ],
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Eine gelbe Sonne mit vielen spitzen Strahlen. Sie steht oben rechts am Himmel.",
+        "tags": {
+          "kind": [
+            "Sonne"
+          ],
+          "form": [
+            "rund",
+            "spitz"
+          ],
+          "mood": [
+            "fröhlich",
+            "warm"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Regenbogen in Wolke",
+        "box": [
+          0.31,
+          0.01,
+          0.43,
+          0.15
+        ],
+        "name": "der Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "red",
+          "green",
+          "blue"
+        ],
+        "summary": "Ein kleiner bunter Regenbogen mit roten, grünen und blauen Streifen. Er steckt in einer Wolke.",
+        "tags": {
+          "kind": [
+            "Regenbogen"
+          ],
+          "form": [
+            "gebogen"
+          ],
+          "mood": [
+            "fröhlich",
+            "bunt"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Wolke",
+        "box": [
+          0.28,
+          0.05,
+          0.51,
+          0.23
+        ],
+        "name": "die Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "white",
+          "green"
+        ],
+        "summary": "Eine helle Wolke mit rundem, bauschigem Rand. Der Regenbogen ragt aus ihr heraus.",
+        "tags": {
+          "kind": [
+            "Wolke"
+          ],
+          "form": [
+            "bauschig"
+          ],
+          "mood": [
+            "ruhig",
+            "sanft"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Kinder auf dem Hügel",
+      "summary": "Fünf Kinder stehen in einer Reihe auf einem Hügel. Über ihnen leuchten eine große Sonne und ein kleiner Regenbogen in einer Wolke.",
+      "tags": {
+        "theme": [
+          "Kinder",
+          "Freundschaft"
+        ],
+        "setting": [
+          "Hügel",
+          "Wiese"
+        ],
+        "style": [
+          "kindlich",
+          "einfach",
+          "strichartig"
+        ],
+        "mood": [
+          "fröhlich",
+          "heiter"
+        ],
+        "technique": [
+          "Buntstift",
+          "Filzstift"
+        ]
+      },
+      "stageSetTitle": "Die Kinder auf dem Hügel",
+      "setting": "auf einem grünen Hügel unter Sonne und Regenbogen"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "qwen/qwen3.8-flash",
+    "costUsd": 0.003300932,
+    "language": "de",
+    "drawing": {
+      "title": "Kinder auf dem Hügel",
+      "summary": "Fünf Kinder stehen in einer Reihe auf einem Hügel. Über ihnen leuchten eine große Sonne und ein kleiner Regenbogen in einer Wolke.",
+      "tags": [
+        "style:kindlich",
+        "style:einfach",
+        "style:strichartig",
+        "mood:fröhlich",
+        "mood:heiter",
+        "theme:Kinder",
+        "theme:Freundschaft",
+        "setting:Hügel",
+        "setting:Wiese",
+        "technique:Buntstift",
+        "technique:Filzstift"
+      ],
+      "stageSetTitle": "Die Kinder auf dem Hügel",
+      "setting": "auf einem grünen Hügel unter Sonne und Regenbogen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.02,
+          0.13,
+          0.19,
+          0.64
+        ],
+        "what": "Mädchen mit Pferdeschwanz",
+        "name": "das große Mädchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "red",
+          "black"
+        ],
+        "summary": "Ein gezeichnetes Mädchen mit Zopf, rundem Kopf und Kleid. Es steht links und lächelt.",
+        "tags": [
+          "kind:Person",
+          "kind:Kind",
+          "kind:Mädchen",
+          "form:rund",
+          "form:eckig",
+          "mood:fröhlich",
+          "character:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.2,
+          0.11,
+          0.38,
+          0.56
+        ],
+        "what": "Kind mit blauem Oberteil",
+        "name": "das Kind in Blau",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "black",
+          "grey"
+        ],
+        "summary": "Ein Kind mit blauem Oberteil und langen Beinen. Der Kopf hat einen kleinen Dutt.",
+        "tags": [
+          "kind:Person",
+          "kind:Kind",
+          "form:rund",
+          "form:eckig",
+          "mood:fröhlich",
+          "character:ruhig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.39,
+          0.12,
+          0.55,
+          0.52
+        ],
+        "what": "Mädchen mit grauem Kleid",
+        "name": "die Freundin",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Mädchen mit langem Zopf und grauem Kleid. Es steht in der Mitte der Gruppe.",
+        "tags": [
+          "kind:Person",
+          "kind:Kind",
+          "kind:Mädchen",
+          "form:rund",
+          "form:eckig",
+          "mood:fröhlich",
+          "character:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.56,
+          0.2,
+          0.66,
+          0.5
+        ],
+        "what": "kleines Mädchen mit Zopf",
+        "name": "die kleine Freundin",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "black",
+          "white"
+        ],
+        "summary": "Ein kleines Mädchen mit Zopf und rosa Kleid. Es steht neben der größeren Freundin.",
+        "tags": [
+          "kind:Person",
+          "kind:Kind",
+          "kind:Mädchen",
+          "form:rund",
+          "form:eckig",
+          "mood:fröhlich",
+          "character:neugierig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.67,
+          0.26,
+          0.77,
+          0.51
+        ],
+        "what": "kleines Mädchen im Kleid",
+        "name": "das kleine Mädchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein kleines Mädchen mit Zopf und Kleid. Es steht rechts in der Reihe.",
+        "tags": [
+          "kind:Person",
+          "kind:Kind",
+          "kind:Mädchen",
+          "form:rund",
+          "form:eckig",
+          "mood:fröhlich",
+          "character:schüchtern",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.7,
+          0.0,
+          1.0,
+          0.42
+        ],
+        "what": "Sonne mit Strahlen",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Eine gelbe Sonne mit vielen spitzen Strahlen. Sie steht oben rechts am Himmel.",
+        "tags": [
+          "kind:Sonne",
+          "form:rund",
+          "form:spitz",
+          "mood:fröhlich",
+          "mood:warm"
+        ]
+      },
+      {
+        "box": [
+          0.31,
+          0.01,
+          0.43,
+          0.15
+        ],
+        "what": "Regenbogen in Wolke",
+        "name": "der Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "red",
+          "green",
+          "blue"
+        ],
+        "summary": "Ein kleiner bunter Regenbogen mit roten, grünen und blauen Streifen. Er steckt in einer Wolke.",
+        "tags": [
+          "kind:Regenbogen",
+          "form:gebogen",
+          "mood:fröhlich",
+          "mood:bunt"
+        ]
+      },
+      {
+        "box": [
+          0.28,
+          0.05,
+          0.51,
+          0.23
+        ],
+        "what": "Wolke",
+        "name": "die Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "white",
+          "green"
+        ],
+        "summary": "Eine helle Wolke mit rundem, bauschigem Rand. Der Regenbogen ragt aus ihr heraus.",
+        "tags": [
+          "kind:Wolke",
+          "form:bauschig",
+          "mood:ruhig",
+          "mood:sanft"
+        ]
+      }
+    ]
+  }
+}

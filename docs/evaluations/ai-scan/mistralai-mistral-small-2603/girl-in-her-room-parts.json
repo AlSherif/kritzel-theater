@@ -1,0 +1,192 @@
+{
+  "model": "mistralai/mistral-small-2603",
+  "photo": "girl-in-her-room",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 2227,
+      "costUsd": 0.00025701,
+      "answeredBy": "mistralai/mistral-small-2603",
+      "finishReason": "stop",
+      "inputTokens": 791,
+      "outputTokens": 362,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Mistral",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "rundes Gesicht mit großen Augen und langen dunklen Haaren",
+            "box": [
+              0.3,
+              0.1,
+              0.7,
+              0.5
+            ],
+            "attach": [
+              0.5,
+              0.5
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "arm mit Hand, hält einen Stock",
+            "box": [
+              0.1,
+              0.4,
+              0.3,
+              0.9
+            ],
+            "attach": [
+              0.3,
+              0.4
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "arm mit Hand, hält einen Stock",
+            "box": [
+              0.7,
+              0.4,
+              0.9,
+              0.9
+            ],
+            "attach": [
+              0.7,
+              0.4
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Bein mit Schuh",
+            "box": [
+              0.3,
+              0.7,
+              0.45,
+              0.95
+            ],
+            "attach": [
+              0.35,
+              0.7
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Bein mit Schuh",
+            "box": [
+              0.55,
+              0.7,
+              0.7,
+              0.95
+            ],
+            "attach": [
+              0.6,
+              0.7
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "mistralai/mistral-small-2603",
+        "costUsd": 0.00025701,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "rundes Gesicht mit großen Augen und langen dunklen Haaren",
+            "box": [
+              0.3,
+              0.1,
+              0.7,
+              0.5
+            ],
+            "attach": [
+              0.5,
+              0.5
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "arm mit Hand, hält einen Stock",
+            "box": [
+              0.1,
+              0.4,
+              0.3,
+              0.9
+            ],
+            "attach": [
+              0.3,
+              0.4
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "arm mit Hand, hält einen Stock",
+            "box": [
+              0.7,
+              0.4,
+              0.9,
+              0.9
+            ],
+            "attach": [
+              0.7,
+              0.4
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Bein mit Schuh",
+            "box": [
+              0.3,
+              0.7,
+              0.45,
+              0.95
+            ],
+            "attach": [
+              0.35,
+              0.7
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Bein mit Schuh",
+            "box": [
+              0.55,
+              0.7,
+              0.7,
+              0.95
+            ],
+            "attach": [
+              0.6,
+              0.7
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

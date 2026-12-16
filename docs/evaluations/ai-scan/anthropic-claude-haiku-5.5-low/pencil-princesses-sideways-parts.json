@@ -1,0 +1,808 @@
+{
+  "model": "anthropic/claude-haiku-5.5@low",
+  "photo": "pencil-princesses-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 4347,
+      "costUsd": 0.0005817,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1447,
+      "outputTokens": 874,
+      "reasoningTokens": 511,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "Eine kleine Krone mit Zacken oben auf dem Kopf.",
+            "box": [
+              0.07,
+              0.05,
+              0.34,
+              0.15
+            ],
+            "attach": [
+              0.2,
+              0.14
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein angewinkelter Arm an der linken Seite des Körpers.",
+            "box": [
+              0.15,
+              0.42,
+              0.3,
+              0.62
+            ],
+            "attach": [
+              0.25,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein angewinkelter Arm an der rechten Seite des Körpers.",
+            "box": [
+              0.56,
+              0.42,
+              0.78,
+              0.63
+            ],
+            "attach": [
+              0.66,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Beine",
+            "summary": "Zwei Beine unter dem Rock.",
+            "box": [
+              0.18,
+              0.78,
+              0.54,
+              0.99
+            ],
+            "attach": [
+              0.35,
+              0.78
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0005817,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "Eine kleine Krone mit Zacken oben auf dem Kopf.",
+            "box": [
+              0.07,
+              0.05,
+              0.34,
+              0.15
+            ],
+            "attach": [
+              0.2,
+              0.14
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein angewinkelter Arm an der linken Seite des Körpers.",
+            "box": [
+              0.15,
+              0.42,
+              0.3,
+              0.62
+            ],
+            "attach": [
+              0.25,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein angewinkelter Arm an der rechten Seite des Körpers.",
+            "box": [
+              0.56,
+              0.42,
+              0.78,
+              0.63
+            ],
+            "attach": [
+              0.66,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Beine",
+            "summary": "Zwei Beine unter dem Rock.",
+            "box": [
+              0.18,
+              0.78,
+              0.54,
+              0.99
+            ],
+            "attach": [
+              0.35,
+              0.78
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 4839,
+      "costUsd": 0.0005567,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1532,
+      "outputTokens": 807,
+      "reasoningTokens": 602,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Ein gebogener Arm, der seitlich am Körper nach unten hängt.",
+            "box": [
+              0.3,
+              0.27,
+              0.52,
+              0.5
+            ],
+            "attach": [
+              0.45,
+              0.3
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Spitzen oben",
+            "summary": "Zwei spitze Formen oben auf dem Kopf, vielleicht eine Krone.",
+            "box": [
+              0.6,
+              0.0,
+              0.85,
+              0.09
+            ],
+            "attach": [
+              0.7,
+              0.07
+            ],
+            "attachedTo": -1,
+            "link": "unknown"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0005567,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Ein gebogener Arm, der seitlich am Körper nach unten hängt.",
+            "box": [
+              0.3,
+              0.27,
+              0.52,
+              0.5
+            ],
+            "attach": [
+              0.45,
+              0.3
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Spitzen oben",
+            "summary": "Zwei spitze Formen oben auf dem Kopf, vielleicht eine Krone.",
+            "box": [
+              0.6,
+              0.0,
+              0.85,
+              0.09
+            ],
+            "attach": [
+              0.7,
+              0.07
+            ],
+            "attachedTo": null,
+            "link": null
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 5285,
+      "costUsd": 0.0006173,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1343,
+      "outputTokens": 966,
+      "reasoningTokens": 589,
+      "failure": null,
+      "error": null,
+      "provider": "Azure",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit lockigem Haar und lächelndem Gesicht.",
+            "box": [
+              0.3,
+              0.12,
+              0.8,
+              0.45
+            ],
+            "attach": [
+              0.55,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Gebogener Arm, der vor dem Körper nach oben zeigt.",
+            "box": [
+              0.22,
+              0.42,
+              0.42,
+              0.72
+            ],
+            "attach": [
+              0.4,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Gebogener Arm, der vor dem Körper nach oben zeigt.",
+            "box": [
+              0.55,
+              0.42,
+              0.82,
+              0.72
+            ],
+            "attach": [
+              0.6,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Krone mit mehreren spitzen Zacken auf dem Kopf.",
+            "box": [
+              0.5,
+              0.02,
+              0.82,
+              0.22
+            ],
+            "attach": [
+              0.65,
+              0.2
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0006173,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit lockigem Haar und lächelndem Gesicht.",
+            "box": [
+              0.3,
+              0.12,
+              0.8,
+              0.45
+            ],
+            "attach": [
+              0.55,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Gebogener Arm, der vor dem Körper nach oben zeigt.",
+            "box": [
+              0.22,
+              0.42,
+              0.42,
+              0.72
+            ],
+            "attach": [
+              0.4,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Gebogener Arm, der vor dem Körper nach oben zeigt.",
+            "box": [
+              0.55,
+              0.42,
+              0.82,
+              0.72
+            ],
+            "attach": [
+              0.6,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Krone mit mehreren spitzen Zacken auf dem Kopf.",
+            "box": [
+              0.5,
+              0.02,
+              0.82,
+              0.22
+            ],
+            "attach": [
+              0.65,
+              0.2
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 5976,
+      "costUsd": 0.0006879,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1659,
+      "outputTokens": 1044,
+      "reasoningTokens": 645,
+      "failure": null,
+      "error": null,
+      "provider": "Anthropic",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "Eine gezackte Krone auf dem Kopf, mit kleinen Spitzen oben.",
+            "box": [
+              0.31,
+              0.02,
+              0.58,
+              0.1
+            ],
+            "attach": [
+              0.45,
+              0.09
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein langer Arm mit Ärmel, der nach unten zur Hand reicht.",
+            "box": [
+              0.04,
+              0.32,
+              0.27,
+              0.58
+            ],
+            "attach": [
+              0.22,
+              0.34
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein langer Arm mit Ärmel, der seitlich am Kleid herunterhängt.",
+            "box": [
+              0.44,
+              0.33,
+              0.67,
+              0.56
+            ],
+            "attach": [
+              0.47,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Handtasche",
+            "summary": "Eine kleine Tasche mit Verschluss, die an einem Riemen hängt.",
+            "box": [
+              0.11,
+              0.52,
+              0.36,
+              0.67
+            ],
+            "attach": [
+              0.2,
+              0.55
+            ],
+            "attachedTo": -1,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0006879,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Krone",
+            "summary": "Eine gezackte Krone auf dem Kopf, mit kleinen Spitzen oben.",
+            "box": [
+              0.31,
+              0.02,
+              0.58,
+              0.1
+            ],
+            "attach": [
+              0.45,
+              0.09
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein langer Arm mit Ärmel, der nach unten zur Hand reicht.",
+            "box": [
+              0.04,
+              0.32,
+              0.27,
+              0.58
+            ],
+            "attach": [
+              0.22,
+              0.34
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein langer Arm mit Ärmel, der seitlich am Kleid herunterhängt.",
+            "box": [
+              0.44,
+              0.33,
+              0.67,
+              0.56
+            ],
+            "attach": [
+              0.47,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Handtasche",
+            "summary": "Eine kleine Tasche mit Verschluss, die an einem Riemen hängt.",
+            "box": [
+              0.11,
+              0.52,
+              0.36,
+              0.67
+            ],
+            "attach": [
+              0.2,
+              0.55
+            ],
+            "attachedTo": null,
+            "link": "worn"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 7215,
+      "costUsd": 0.0009566,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1606,
+      "outputTokens": 1592,
+      "reasoningTokens": 945,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Ein langes Bein mit einem Fuß, das nach unten geht.",
+            "box": [
+              0.23,
+              0.58,
+              0.5,
+              0.97
+            ],
+            "attach": [
+              0.37,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein zweites langes Bein mit einem Fuß.",
+            "box": [
+              0.48,
+              0.58,
+              0.82,
+              0.97
+            ],
+            "attach": [
+              0.56,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein langer Arm, der an der Seite nach unten hängt.",
+            "box": [
+              0.02,
+              0.33,
+              0.22,
+              0.56
+            ],
+            "attach": [
+              0.2,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein kurzer Arm an der rechten Seite des Körpers.",
+            "box": [
+              0.6,
+              0.34,
+              0.86,
+              0.52
+            ],
+            "attach": [
+              0.62,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Brille und einem Lächeln.",
+            "box": [
+              0.22,
+              0.1,
+              0.56,
+              0.32
+            ],
+            "attach": [
+              0.4,
+              0.31
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine verzierte Krone mit spitzen Zacken oben auf dem Kopf.",
+            "box": [
+              0.2,
+              0.0,
+              0.6,
+              0.2
+            ],
+            "attach": [
+              0.4,
+              0.15
+            ],
+            "attachedTo": 4,
+            "link": "worn"
+          },
+          {
+            "label": "Gegenstand in der Hand",
+            "summary": "Ein kleiner dunkler Gegenstand in der linken Hand.",
+            "box": [
+              0.1,
+              0.5,
+              0.17,
+              0.58
+            ],
+            "attach": [
+              0.13,
+              0.52
+            ],
+            "attachedTo": 2,
+            "link": "held"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0009566,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Ein langes Bein mit einem Fuß, das nach unten geht.",
+            "box": [
+              0.23,
+              0.58,
+              0.5,
+              0.97
+            ],
+            "attach": [
+              0.37,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein zweites langes Bein mit einem Fuß.",
+            "box": [
+              0.48,
+              0.58,
+              0.82,
+              0.97
+            ],
+            "attach": [
+              0.56,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein langer Arm, der an der Seite nach unten hängt.",
+            "box": [
+              0.02,
+              0.33,
+              0.22,
+              0.56
+            ],
+            "attach": [
+              0.2,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein kurzer Arm an der rechten Seite des Körpers.",
+            "box": [
+              0.6,
+              0.34,
+              0.86,
+              0.52
+            ],
+            "attach": [
+              0.62,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Brille und einem Lächeln.",
+            "box": [
+              0.22,
+              0.1,
+              0.56,
+              0.32
+            ],
+            "attach": [
+              0.4,
+              0.31
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krone",
+            "summary": "Eine verzierte Krone mit spitzen Zacken oben auf dem Kopf.",
+            "box": [
+              0.2,
+              0.0,
+              0.6,
+              0.2
+            ],
+            "attach": [
+              0.4,
+              0.15
+            ],
+            "attachedTo": 4,
+            "link": "worn"
+          },
+          {
+            "label": "Gegenstand in der Hand",
+            "summary": "Ein kleiner dunkler Gegenstand in der linken Hand.",
+            "box": [
+              0.1,
+              0.5,
+              0.17,
+              0.58
+            ],
+            "attach": [
+              0.13,
+              0.52
+            ],
+            "attachedTo": 2,
+            "link": "held"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,13 +1,13 @@
 {
   "model": "google/gemini-3.8-flash",
   "photo": "painted-owl-on-branch",
-  "latencyMs": 14023,
-  "costUsd": 0.01030275,
+  "latencyMs": 12142,
+  "costUsd": 0.009309,
   "answeredBy": "google/gemini-3.8-flash",
   "finishReason": "stop",
   "inputTokens": 3337,
-  "outputTokens": 2080,
-  "reasoningTokens": 691,
+  "outputTokens": 1815,
+  "reasoningTokens": 540,
   "failure": null,
   "error": null,
   "provider": "Google",
@@ -15,12 +15,12 @@
   "raw": {
     "figures": [
       {
-        "what": "gemalte Eule",
+        "what": "Eule",
         "box": [
           0.01,
-          0.03,
-          0.97,
-          0.93
+          0.04,
+          0.96,
+          0.94
         ],
         "name": "Eulchen",
         "role": "actor",
@@ -32,100 +32,39 @@
           "brown",
           "black"
         ],
-        "summary": "Eine gemütliche braune Eule mit zwei kleinen Ohren, geschlossenen Wimpernaugen und runden Flügeln.",
+        "summary": "Eine gemütliche braune Eule mit ausgebreiteten Flügeln und geschlossenen Augen.",
         "tags": {
           "kind": [
-            "animal",
-            "bird"
+            "Tier",
+            "Vogel",
+            "Eule"
           ],
           "form": [
-            "round"
+            "rund"
           ],
           "mood": [
-            "calm",
-            "cheerful"
+            "friedlich",
+            "fröhlich"
           ],
           "character": [
-            "peaceful",
-            "sleepy"
+            "sanft",
+            "schläfrig",
+            "freundlich"
           ],
           "pose": [
-            "standing"
+            "stehend"
           ]
-        }
-      },
-      {
-        "what": "Ast",
-        "box": [
-          0.0,
-          0.83,
-          0.97,
-          0.97
-        ],
-        "name": "der Ast",
-        "role": "fixed",
-        "makesSounds": false,
-        "view": "none",
-        "heading": 0,
-        "sizeClass": "medium",
-        "colours": [
-          "black"
-        ],
-        "summary": "Ein dünner, schwarzer Ast, auf dem die Eule steht.",
-        "tags": {
-          "kind": [
-            "plant"
-          ],
-          "form": [
-            "long"
-          ],
-          "mood": [
-            "calm"
-          ],
-          "character": [],
-          "pose": []
-        }
-      },
-      {
-        "what": "Herbstblatt",
-        "box": [
-          0.6,
-          0.7,
-          0.89,
-          0.93
-        ],
-        "name": "das Eichenblatt",
-        "role": "movable",
-        "makesSounds": false,
-        "view": "none",
-        "heading": 0,
-        "sizeClass": "tiny",
-        "colours": [
-          "brown",
-          "red"
-        ],
-        "summary": "Ein gezacktes Herbstblatt in rötlich-brauner Farbe.",
-        "tags": {
-          "kind": [
-            "plant"
-          ],
-          "form": [],
-          "mood": [
-            "calm"
-          ],
-          "character": [],
-          "pose": []
         }
       },
       {
         "what": "großes rotes Herz",
         "box": [
-          0.68,
-          0.01,
+          0.65,
+          0.0,
           1.0,
           0.31
         ],
-        "name": "großes Herz",
+        "name": "Riesenherz",
         "role": "movable",
         "makesSounds": false,
         "view": "none",
@@ -135,14 +74,85 @@
           "red",
           "brown"
         ],
-        "summary": "Ein großes, gemaltes rotbraunes Herz oben rechts.",
+        "summary": "Ein großes rötlich-braun gemaltes Herz.",
         "tags": {
-          "kind": [],
+          "kind": [
+            "Symbol",
+            "Herz"
+          ],
           "form": [
-            "heart-shaped"
+            "herzförmig"
           ],
           "mood": [
-            "cheerful"
+            "herzlich",
+            "warm"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Herbstblatt",
+        "box": [
+          0.61,
+          0.71,
+          0.9,
+          0.94
+        ],
+        "name": "Herbstblatt",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "brown",
+          "red"
+        ],
+        "summary": "Ein gezacktes Blatt in zarten Herbstfarben.",
+        "tags": {
+          "kind": [
+            "Pflanze",
+            "Blatt"
+          ],
+          "form": [
+            "sternförmig"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Herz",
+        "box": [
+          0.1,
+          0.74,
+          0.3,
+          0.89
+        ],
+        "name": "kleines Herz unten",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rötliches Herz.",
+        "tags": {
+          "kind": [
+            "Symbol",
+            "Herz"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "fröhlich"
           ],
           "character": [],
           "pose": []
@@ -154,87 +164,61 @@
           0.08,
           0.1,
           0.31,
-          0.27
+          0.28
         ],
-        "name": "kleines Herz",
+        "name": "kleines Herz oben",
         "role": "movable",
         "makesSounds": false,
         "view": "none",
         "heading": 0,
         "sizeClass": "tiny",
         "colours": [
-          "red",
-          "brown"
+          "red"
         ],
-        "summary": "Ein rotbraun getupftes Herz oben links.",
+        "summary": "Ein kleines gemaltes Herz in Rotschattierungen.",
         "tags": {
-          "kind": [],
+          "kind": [
+            "Symbol",
+            "Herz"
+          ],
           "form": [
-            "heart-shaped"
+            "herzförmig"
           ],
           "mood": [
-            "cheerful"
+            "herzlich"
           ],
           "character": [],
           "pose": []
         }
       },
       {
-        "what": "kleines Herz",
+        "what": "Ast",
         "box": [
-          0.1,
-          0.73,
-          0.3,
-          0.88
-        ],
-        "name": "Herzenblatt",
-        "role": "movable",
-        "makesSounds": false,
-        "view": "none",
-        "heading": 0,
-        "sizeClass": "tiny",
-        "colours": [
-          "red",
-          "brown"
-        ],
-        "summary": "Ein kleines rotbraunes Herz unten links neben der Eule.",
-        "tags": {
-          "kind": [],
-          "form": [
-            "heart-shaped"
-          ],
-          "mood": [
-            "cheerful"
-          ],
-          "character": [],
-          "pose": []
-        }
-      },
-      {
-        "what": "gezeichneter Stern",
-        "box": [
-          0.04,
           0.0,
-          0.21,
-          0.18
+          0.84,
+          0.97,
+          0.98
         ],
-        "name": "Sternchen",
+        "name": "Baumast",
         "role": "fixed",
         "makesSounds": false,
         "view": "none",
         "heading": 0,
-        "sizeClass": "tiny",
+        "sizeClass": "medium",
         "colours": [
           "black"
         ],
-        "summary": "Ein mit schwarzer Tinte gezeichneter kleiner Stern oder Funkeln.",
+        "summary": "Ein schwarzer Ast, auf dem die Eule sitzt.",
         "tags": {
-          "kind": [],
+          "kind": [
+            "Pflanze",
+            "Ast"
+          ],
           "form": [
-            "star-shaped"
+            "lang"
           ],
           "mood": [
-            "cheerful"
+            "ruhig"
           ],
           "character": [],
           "pose": []
@@ -242,62 +226,70 @@
       }
     ],
     "drawing": {
-      "title": "Schlummernde Eule im Herbst",
-      "summary": "Eine freundliche, braune Eule mit geschlossenen Augen sitzt auf einem Ast. Rund um sie schweben bunte Herbstblätter und Herzen.",
+      "title": "Die schlafende Eule",
+      "summary": "Eine freundliche Eule sitzt auf einem Ast und schließt zufrieden ihre Augen. Um sie herum schweben gemalte Herzen und ein herbstliches Blatt.",
       "tags": {
         "theme": [
-          "animals",
-          "nature"
+          "Tiere",
+          "Herbst",
+          "Liebe"
         ],
         "setting": [
-          "forest"
+          "Wald",
+          "Baum"
         ],
         "style": [
-          "painted"
+          "farbenfroh"
         ],
         "mood": [
-          "calm",
-          "cheerful"
+          "friedlich",
+          "liebevoll",
+          "gemütlich"
         ],
         "technique": [
-          "paint",
-          "felt pen"
+          "Farbe",
+          "Pinsel",
+          "Filzstift"
         ]
       },
-      "stageSetTitle": "Der Zauberwald der kleinen Eule",
+      "stageSetTitle": "Im herbstlichen Eulenwald",
       "setting": "auf einem Baumast im friedlichen Wald"
     }
   },
   "parsed": {
     "formatVersion": 1,
     "model": "google/gemini-3.8-flash",
-    "costUsd": 0.01030275,
+    "costUsd": 0.009309,
     "language": "de",
     "drawing": {
-      "title": "Schlummernde Eule im Herbst",
-      "summary": "Eine freundliche, braune Eule mit geschlossenen Augen sitzt auf einem Ast. Rund um sie schweben bunte Herbstblätter und Herzen.",
+      "title": "Die schlafende Eule",
+      "summary": "Eine freundliche Eule sitzt auf einem Ast und schließt zufrieden ihre Augen. Um sie herum schweben gemalte Herzen und ein herbstliches Blatt.",
       "tags": [
-        "style:painted",
-        "mood:calm",
-        "mood:cheerful",
-        "theme:animals",
-        "theme:nature",
-        "setting:forest",
-        "technique:paint",
-        "technique:felt pen"
+        "style:farbenfroh",
+        "mood:friedlich",
+        "mood:liebevoll",
+        "mood:gemütlich",
+        "theme:Tiere",
+        "theme:Herbst",
+        "theme:Liebe",
+        "setting:Wald",
+        "setting:Baum",
+        "technique:Farbe",
+        "technique:Pinsel",
+        "technique:Filzstift"
       ],
-      "stageSetTitle": "Der Zauberwald der kleinen Eule",
+      "stageSetTitle": "Im herbstlichen Eulenwald",
       "setting": "auf einem Baumast im friedlichen Wald"
     },
     "figures": [
       {
         "box": [
           0.01,
-          0.03,
-          0.97,
-          0.93
+          0.04,
+          0.96,
+          0.94
         ],
-        "what": "gemalte Eule",
+        "what": "Eule",
         "name": "Eulchen",
         "role": "actor",
         "makesSounds": true,
@@ -308,75 +300,29 @@
           "brown",
           "black"
         ],
-        "summary": "Eine gemütliche braune Eule mit zwei kleinen Ohren, geschlossenen Wimpernaugen und runden Flügeln.",
+        "summary": "Eine gemütliche braune Eule mit ausgebreiteten Flügeln und geschlossenen Augen.",
         "tags": [
-          "kind:animal",
-          "kind:bird",
-          "form:round",
-          "mood:calm",
-          "mood:cheerful",
-          "character:peaceful",
-          "character:sleepy",
-          "pose:standing"
+          "kind:Tier",
+          "kind:Vogel",
+          "kind:Eule",
+          "form:rund",
+          "mood:friedlich",
+          "mood:fröhlich",
+          "character:sanft",
+          "character:schläfrig",
+          "character:freundlich",
+          "pose:stehend"
         ]
       },
       {
         "box": [
+          0.65,
           0.0,
-          0.83,
-          0.97,
-          0.97
-        ],
-        "what": "Ast",
-        "name": "der Ast",
-        "role": "fixed",
-        "makesSounds": false,
-        "view": "none",
-        "heading": null,
-        "sizeClass": "medium",
-        "colours": [
-          "black"
-        ],
-        "summary": "Ein dünner, schwarzer Ast, auf dem die Eule steht.",
-        "tags": [
-          "kind:plant",
-          "form:long",
-          "mood:calm"
-        ]
-      },
-      {
-        "box": [
-          0.6,
-          0.7,
-          0.89,
-          0.93
-        ],
-        "what": "Herbstblatt",
-        "name": "das Eichenblatt",
-        "role": "movable",
-        "makesSounds": false,
-        "view": "none",
-        "heading": null,
-        "sizeClass": "tiny",
-        "colours": [
-          "brown",
-          "red"
-        ],
-        "summary": "Ein gezacktes Herbstblatt in rötlich-brauner Farbe.",
-        "tags": [
-          "kind:plant",
-          "mood:calm"
-        ]
-      },
-      {
-        "box": [
-          0.68,
-          0.01,
           1.0,
           0.31
         ],
         "what": "großes rotes Herz",
-        "name": "großes Herz",
+        "name": "Riesenherz",
         "role": "movable",
         "makesSounds": false,
         "view": "none",
@@ -386,10 +332,64 @@
           "red",
           "brown"
         ],
-        "summary": "Ein großes, gemaltes rotbraunes Herz oben rechts.",
+        "summary": "Ein großes rötlich-braun gemaltes Herz.",
         "tags": [
-          "form:heart-shaped",
-          "mood:cheerful"
+          "kind:Symbol",
+          "kind:Herz",
+          "form:herzförmig",
+          "mood:herzlich",
+          "mood:warm"
+        ]
+      },
+      {
+        "box": [
+          0.61,
+          0.71,
+          0.9,
+          0.94
+        ],
+        "what": "Herbstblatt",
+        "name": "Herbstblatt",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "brown",
+          "red"
+        ],
+        "summary": "Ein gezacktes Blatt in zarten Herbstfarben.",
+        "tags": [
+          "kind:Pflanze",
+          "kind:Blatt",
+          "form:sternförmig",
+          "mood:ruhig"
+        ]
+      },
+      {
+        "box": [
+          0.1,
+          0.74,
+          0.3,
+          0.89
+        ],
+        "what": "rotes Herz",
+        "name": "kleines Herz unten",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rötliches Herz.",
+        "tags": [
+          "kind:Symbol",
+          "kind:Herz",
+          "form:herzförmig",
+          "mood:fröhlich"
         ]
       },
       {
@@ -397,70 +397,49 @@
           0.08,
           0.1,
           0.31,
-          0.27
+          0.28
         ],
         "what": "rotes Herz",
-        "name": "kleines Herz",
+        "name": "kleines Herz oben",
         "role": "movable",
         "makesSounds": false,
         "view": "none",
         "heading": null,
         "sizeClass": "tiny",
         "colours": [
-          "red",
-          "brown"
+          "red"
         ],
-        "summary": "Ein rotbraun getupftes Herz oben links.",
+        "summary": "Ein kleines gemaltes Herz in Rotschattierungen.",
         "tags": [
-          "form:heart-shaped",
-          "mood:cheerful"
+          "kind:Symbol",
+          "kind:Herz",
+          "form:herzförmig",
+          "mood:herzlich"
         ]
       },
       {
         "box": [
-          0.1,
-          0.73,
-          0.3,
-          0.88
-        ],
-        "what": "kleines Herz",
-        "name": "Herzenblatt",
-        "role": "movable",
-        "makesSounds": false,
-        "view": "none",
-        "heading": null,
-        "sizeClass": "tiny",
-        "colours": [
-          "red",
-          "brown"
-        ],
-        "summary": "Ein kleines rotbraunes Herz unten links neben der Eule.",
-        "tags": [
-          "form:heart-shaped",
-          "mood:cheerful"
-        ]
-      },
-      {
-        "box": [
-          0.04,
           0.0,
-          0.21,
-          0.18
+          0.84,
+          0.97,
+          0.98
         ],
-        "what": "gezeichneter Stern",
-        "name": "Sternchen",
+        "what": "Ast",
+        "name": "Baumast",
         "role": "fixed",
         "makesSounds": false,
         "view": "none",
         "heading": null,
-        "sizeClass": "tiny",
+        "sizeClass": "medium",
         "colours": [
           "black"
         ],
-        "summary": "Ein mit schwarzer Tinte gezeichneter kleiner Stern oder Funkeln.",
+        "summary": "Ein schwarzer Ast, auf dem die Eule sitzt.",
         "tags": [
-          "form:star-shaped",
-          "mood:cheerful"
+          "kind:Pflanze",
+          "kind:Ast",
+          "form:lang",
+          "mood:ruhig"
         ]
       }
     ]

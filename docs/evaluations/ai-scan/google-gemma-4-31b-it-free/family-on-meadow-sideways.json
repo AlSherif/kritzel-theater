@@ -1,7 +1,7 @@
 {
   "model": "google/gemma-4-31b-it:free",
   "photo": "family-on-meadow-sideways",
-  "latencyMs": 144,
+  "latencyMs": 134,
   "costUsd": 0.0,
   "answeredBy": null,
   "finishReason": null,

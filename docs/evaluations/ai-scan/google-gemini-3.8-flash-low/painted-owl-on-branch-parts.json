@@ -1,0 +1,160 @@
+{
+  "model": "google/gemini-3.8-flash@low",
+  "photo": "painted-owl-on-branch",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 4403,
+      "costUsd": 0.0031545,
+      "answeredBy": "google/gemini-3.8-flash",
+      "finishReason": "stop",
+      "inputTokens": 1961,
+      "outputTokens": 449,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Ein braun gemalter Flügel auf der linken Seite.",
+            "box": [
+              0.003,
+              0.292,
+              0.339,
+              0.785
+            ],
+            "attach": [
+              0.301,
+              0.517
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Ein braun gemalter Flügel auf der rechten Seite.",
+            "box": [
+              0.714,
+              0.309,
+              0.998,
+              0.788
+            ],
+            "attach": [
+              0.732,
+              0.525
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein mit dünnen schwarzen Linien gezeichnetes Vogelbein.",
+            "box": [
+              0.369,
+              0.789,
+              0.449,
+              0.927
+            ],
+            "attach": [
+              0.428,
+              0.795
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein langes schwarzes Vogelbein mit Zehen.",
+            "box": [
+              0.468,
+              0.844,
+              0.592,
+              0.994
+            ],
+            "attach": [
+              0.536,
+              0.844
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.8-flash",
+        "costUsd": 0.0031545,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Ein braun gemalter Flügel auf der linken Seite.",
+            "box": [
+              0.003,
+              0.292,
+              0.339,
+              0.785
+            ],
+            "attach": [
+              0.301,
+              0.517
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Ein braun gemalter Flügel auf der rechten Seite.",
+            "box": [
+              0.714,
+              0.309,
+              0.998,
+              0.788
+            ],
+            "attach": [
+              0.732,
+              0.525
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein mit dünnen schwarzen Linien gezeichnetes Vogelbein.",
+            "box": [
+              0.369,
+              0.789,
+              0.449,
+              0.927
+            ],
+            "attach": [
+              0.428,
+              0.795
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein langes schwarzes Vogelbein mit Zehen.",
+            "box": [
+              0.468,
+              0.844,
+              0.592,
+              0.994
+            ],
+            "attach": [
+              0.536,
+              0.844
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

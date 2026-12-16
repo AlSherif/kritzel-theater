@@ -1,0 +1,904 @@
+{
+  "model": "google/gemini-3.1-pro-preview@low",
+  "photo": "family-on-meadow-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 6383,
+      "costUsd": 0.010734,
+      "answeredBy": "google/gemini-3.1-pro-preview",
+      "finishReason": "stop",
+      "inputTokens": 1929,
+      "outputTokens": 573,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem Gesicht, Haaren und einer roten Schleife.",
+            "box": [
+              0.063,
+              0.038,
+              0.613,
+              0.413
+            ],
+            "attach": [
+              0.263,
+              0.395
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm, der auf dem Kleid ruht.",
+            "box": [
+              0.048,
+              0.373,
+              0.457,
+              0.655
+            ],
+            "attach": [
+              0.267,
+              0.435
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der neben dem Körper hängt.",
+            "box": [
+              0.54,
+              0.355,
+              0.694,
+              0.583
+            ],
+            "attach": [
+              0.547,
+              0.385
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein mit einem schwarzen Schuh.",
+            "box": [
+              0.183,
+              0.638,
+              0.575,
+              0.985
+            ],
+            "attach": [
+              0.377,
+              0.672
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein mit einem schwarzen Schuh.",
+            "box": [
+              0.556,
+              0.605,
+              0.938,
+              0.873
+            ],
+            "attach": [
+              0.602,
+              0.622
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-pro-preview",
+        "costUsd": 0.010734,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem Gesicht, Haaren und einer roten Schleife.",
+            "box": [
+              0.063,
+              0.038,
+              0.613,
+              0.413
+            ],
+            "attach": [
+              0.263,
+              0.395
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm, der auf dem Kleid ruht.",
+            "box": [
+              0.048,
+              0.373,
+              0.457,
+              0.655
+            ],
+            "attach": [
+              0.267,
+              0.435
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der neben dem Körper hängt.",
+            "box": [
+              0.54,
+              0.355,
+              0.694,
+              0.583
+            ],
+            "attach": [
+              0.547,
+              0.385
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein mit einem schwarzen Schuh.",
+            "box": [
+              0.183,
+              0.638,
+              0.575,
+              0.985
+            ],
+            "attach": [
+              0.377,
+              0.672
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein mit einem schwarzen Schuh.",
+            "box": [
+              0.556,
+              0.605,
+              0.938,
+              0.873
+            ],
+            "attach": [
+              0.602,
+              0.622
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 5677,
+      "costUsd": 0.010756,
+      "answeredBy": "google/gemini-3.1-pro-preview",
+      "finishReason": "stop",
+      "inputTokens": 1940,
+      "outputTokens": 573,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Haaren, Augen und Nase.",
+            "box": [
+              0.13,
+              0.016,
+              0.39,
+              0.28
+            ],
+            "attach": [
+              0.264,
+              0.266
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein langer Arm, der an der Seite herabhängt.",
+            "box": [
+              0.589,
+              0.279,
+              0.947,
+              0.56
+            ],
+            "attach": [
+              0.675,
+              0.279
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein langes Bein, das nach unten zeigt.",
+            "box": [
+              0.222,
+              0.584,
+              0.493,
+              0.97
+            ],
+            "attach": [
+              0.311,
+              0.595
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein langes Bein, das nach unten zeigt.",
+            "box": [
+              0.41,
+              0.56,
+              0.887,
+              0.883
+            ],
+            "attach": [
+              0.528,
+              0.564
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein langer Arm, der an der Seite herabhängt.",
+            "box": [
+              0.038,
+              0.379,
+              0.23,
+              0.707
+            ],
+            "attach": [
+              0.076,
+              0.378
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-pro-preview",
+        "costUsd": 0.010756,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit Haaren, Augen und Nase.",
+            "box": [
+              0.13,
+              0.016,
+              0.39,
+              0.28
+            ],
+            "attach": [
+              0.264,
+              0.266
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein langer Arm, der an der Seite herabhängt.",
+            "box": [
+              0.589,
+              0.279,
+              0.947,
+              0.56
+            ],
+            "attach": [
+              0.675,
+              0.279
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein langes Bein, das nach unten zeigt.",
+            "box": [
+              0.222,
+              0.584,
+              0.493,
+              0.97
+            ],
+            "attach": [
+              0.311,
+              0.595
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein langes Bein, das nach unten zeigt.",
+            "box": [
+              0.41,
+              0.56,
+              0.887,
+              0.883
+            ],
+            "attach": [
+              0.528,
+              0.564
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein langer Arm, der an der Seite herabhängt.",
+            "box": [
+              0.038,
+              0.379,
+              0.23,
+              0.707
+            ],
+            "attach": [
+              0.076,
+              0.378
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 6455,
+      "costUsd": 0.00969,
+      "answeredBy": "google/gemini-3.1-pro-preview",
+      "finishReason": "stop",
+      "inputTokens": 1965,
+      "outputTokens": 480,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit zwei Augen, einem lächelnden Mund und zwei Haarbüscheln oder Zöpfen obenauf.",
+            "box": [
+              0.2458,
+              0.05,
+              0.9458,
+              0.3125
+            ],
+            "attach": [
+              0.5583,
+              0.3125
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein einfacher, als Umriss gezeichneter Arm, der nach unten hängt.",
+            "box": [
+              0.6583,
+              0.2875,
+              0.9333,
+              0.7708
+            ],
+            "attach": [
+              0.6708,
+              0.2875
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein einfacher, als Umriss gezeichneter Arm, der nach unten hängt.",
+            "box": [
+              0.3,
+              0.2792,
+              0.4958,
+              0.7333
+            ],
+            "attach": [
+              0.4417,
+              0.2792
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein eckiges Bein mit einem spitz zulaufenden Schuh am Ende.",
+            "box": [
+              0.6125,
+              0.5875,
+              0.9833,
+              0.9625
+            ],
+            "attach": [
+              0.6667,
+              0.5917
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein eckiges Bein mit einem spitz zulaufenden Schuh am Ende.",
+            "box": [
+              0.2292,
+              0.6167,
+              0.5208,
+              1.0
+            ],
+            "attach": [
+              0.4417,
+              0.6208
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-pro-preview",
+        "costUsd": 0.00969,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit zwei Augen, einem lächelnden Mund und zwei Haarbüscheln oder Zöpfen obenauf.",
+            "box": [
+              0.2458,
+              0.05,
+              0.9458,
+              0.3125
+            ],
+            "attach": [
+              0.5583,
+              0.3125
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein einfacher, als Umriss gezeichneter Arm, der nach unten hängt.",
+            "box": [
+              0.6583,
+              0.2875,
+              0.9333,
+              0.7708
+            ],
+            "attach": [
+              0.6708,
+              0.2875
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein einfacher, als Umriss gezeichneter Arm, der nach unten hängt.",
+            "box": [
+              0.3,
+              0.2792,
+              0.4958,
+              0.7333
+            ],
+            "attach": [
+              0.4417,
+              0.2792
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein eckiges Bein mit einem spitz zulaufenden Schuh am Ende.",
+            "box": [
+              0.6125,
+              0.5875,
+              0.9833,
+              0.9625
+            ],
+            "attach": [
+              0.6667,
+              0.5917
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein eckiges Bein mit einem spitz zulaufenden Schuh am Ende.",
+            "box": [
+              0.2292,
+              0.6167,
+              0.5208,
+              1.0
+            ],
+            "attach": [
+              0.4417,
+              0.6208
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 5938,
+      "costUsd": 0.009654,
+      "answeredBy": "google/gemini-3.1-pro-preview",
+      "finishReason": "stop",
+      "inputTokens": 1953,
+      "outputTokens": 479,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem hohen Pferdeschwanz, gezeichnet mit schwarzen Linien.",
+            "box": [
+              0.4852,
+              0.0461,
+              0.8931,
+              0.3807
+            ],
+            "attach": [
+              0.6385,
+              0.3672
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein in einer hellroten Hose mit einem schwarzen, spitzen Schuh.",
+            "box": [
+              0.3153,
+              0.6558,
+              0.584,
+              0.9575
+            ],
+            "attach": [
+              0.4611,
+              0.6726
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein in einer hellroten Hose mit einem schwarzen, spitzen Schuh.",
+            "box": [
+              0.6094,
+              0.6582,
+              0.8872,
+              0.9634
+            ],
+            "attach": [
+              0.7386,
+              0.6853
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der mit einer Linie quer über den Körper gezeichnet ist.",
+            "box": [
+              0.4721,
+              0.3706,
+              0.6974,
+              0.6406
+            ],
+            "attach": [
+              0.506,
+              0.3816
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm, der mit einer Linie an der Seite des Körpers gezeichnet ist.",
+            "box": [
+              0.6932,
+              0.3723,
+              0.8694,
+              0.6271
+            ],
+            "attach": [
+              0.7279,
+              0.3807
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-pro-preview",
+        "costUsd": 0.009654,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem hohen Pferdeschwanz, gezeichnet mit schwarzen Linien.",
+            "box": [
+              0.4852,
+              0.0461,
+              0.8931,
+              0.3807
+            ],
+            "attach": [
+              0.6385,
+              0.3672
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein Bein in einer hellroten Hose mit einem schwarzen, spitzen Schuh.",
+            "box": [
+              0.3153,
+              0.6558,
+              0.584,
+              0.9575
+            ],
+            "attach": [
+              0.4611,
+              0.6726
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein Bein in einer hellroten Hose mit einem schwarzen, spitzen Schuh.",
+            "box": [
+              0.6094,
+              0.6582,
+              0.8872,
+              0.9634
+            ],
+            "attach": [
+              0.7386,
+              0.6853
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein Arm, der mit einer Linie quer über den Körper gezeichnet ist.",
+            "box": [
+              0.4721,
+              0.3706,
+              0.6974,
+              0.6406
+            ],
+            "attach": [
+              0.506,
+              0.3816
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein Arm, der mit einer Linie an der Seite des Körpers gezeichnet ist.",
+            "box": [
+              0.6932,
+              0.3723,
+              0.8694,
+              0.6271
+            ],
+            "attach": [
+              0.7279,
+              0.3807
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 5276,
+      "costUsd": 0.009324,
+      "answeredBy": "google/gemini-3.1-pro-preview",
+      "finishReason": "stop",
+      "inputTokens": 1974,
+      "outputTokens": 448,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem Zopf",
+            "box": [
+              0.301,
+              0.007,
+              0.865,
+              0.323
+            ],
+            "attach": [
+              0.428,
+              0.303
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein dünner Arm mit einer Hand",
+            "box": [
+              0.28,
+              0.34,
+              0.518,
+              0.59
+            ],
+            "attach": [
+              0.347,
+              0.34
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein breites Bein mit Streifenmuster",
+            "box": [
+              0.41,
+              0.655,
+              0.669,
+              0.965
+            ],
+            "attach": [
+              0.534,
+              0.659
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein breites Bein mit Streifenmuster",
+            "box": [
+              0.155,
+              0.61,
+              0.48,
+              0.92
+            ],
+            "attach": [
+              0.31,
+              0.61
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-pro-preview",
+        "costUsd": 0.009324,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein runder Kopf mit einem Zopf",
+            "box": [
+              0.301,
+              0.007,
+              0.865,
+              0.323
+            ],
+            "attach": [
+              0.428,
+              0.303
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein dünner Arm mit einer Hand",
+            "box": [
+              0.28,
+              0.34,
+              0.518,
+              0.59
+            ],
+            "attach": [
+              0.347,
+              0.34
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Ein breites Bein mit Streifenmuster",
+            "box": [
+              0.41,
+              0.655,
+              0.669,
+              0.965
+            ],
+            "attach": [
+              0.534,
+              0.659
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein breites Bein mit Streifenmuster",
+            "box": [
+              0.155,
+              0.61,
+              0.48,
+              0.92
+            ],
+            "attach": [
+              0.31,
+              0.61
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

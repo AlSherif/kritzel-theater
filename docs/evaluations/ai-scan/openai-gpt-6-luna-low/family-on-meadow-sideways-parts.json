@@ -1,0 +1,840 @@
+{
+  "model": "openai/gpt-6-luna@low",
+  "photo": "family-on-meadow-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 5441,
+      "costUsd": 0.0003892,
+      "answeredBy": "openai/gpt-6-luna",
+      "finishReason": "stop",
+      "inputTokens": 907,
+      "outputTokens": 597,
+      "reasoningTokens": 416,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Rundes Gesicht mit dunklem Haar.",
+            "box": [
+              0.05,
+              0.07,
+              0.61,
+              0.31
+            ],
+            "attach": [
+              0.34,
+              0.3
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Schräg nach links unten gestrecktes Bein mit Schuh.",
+            "box": [
+              0.1,
+              0.64,
+              0.57,
+              1
+            ],
+            "attach": [
+              0.43,
+              0.65
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Nach rechts unten gestrecktes Bein mit Schuh.",
+            "box": [
+              0.57,
+              0.59,
+              0.94,
+              0.82
+            ],
+            "attach": [
+              0.62,
+              0.62
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-luna",
+        "costUsd": 0.0003892,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Rundes Gesicht mit dunklem Haar.",
+            "box": [
+              0.05,
+              0.07,
+              0.61,
+              0.31
+            ],
+            "attach": [
+              0.34,
+              0.3
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Schräg nach links unten gestrecktes Bein mit Schuh.",
+            "box": [
+              0.1,
+              0.64,
+              0.57,
+              1.0
+            ],
+            "attach": [
+              0.43,
+              0.65
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Nach rechts unten gestrecktes Bein mit Schuh.",
+            "box": [
+              0.57,
+              0.59,
+              0.94,
+              0.82
+            ],
+            "attach": [
+              0.62,
+              0.62
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 4684,
+      "costUsd": 0.0003829,
+      "answeredBy": "openai/gpt-6-luna",
+      "finishReason": "stop",
+      "inputTokens": 884,
+      "outputTokens": 589,
+      "reasoningTokens": 291,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Langes, helles Bein mit einem gezeichneten Fuß.",
+            "box": [
+              0.27,
+              0.62,
+              0.53,
+              0.99
+            ],
+            "attach": [
+              0.4,
+              0.63
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Langes, helles Bein mit einem gezeichneten Fuß.",
+            "box": [
+              0.49,
+              0.62,
+              0.83,
+              0.92
+            ],
+            "attach": [
+              0.65,
+              0.63
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Heller Arm, der seitlich nach unten reicht.",
+            "box": [
+              0.03,
+              0.36,
+              0.23,
+              0.72
+            ],
+            "attach": [
+              0.19,
+              0.39
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Heller Arm, der seitlich nach außen reicht.",
+            "box": [
+              0.61,
+              0.32,
+              0.95,
+              0.57
+            ],
+            "attach": [
+              0.66,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Rundes Gesicht mit dunklen Haaren.",
+            "box": [
+              0.13,
+              0,
+              0.4,
+              0.28
+            ],
+            "attach": [
+              0.27,
+              0.28
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-luna",
+        "costUsd": 0.0003829,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Langes, helles Bein mit einem gezeichneten Fuß.",
+            "box": [
+              0.27,
+              0.62,
+              0.53,
+              0.99
+            ],
+            "attach": [
+              0.4,
+              0.63
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Langes, helles Bein mit einem gezeichneten Fuß.",
+            "box": [
+              0.49,
+              0.62,
+              0.83,
+              0.92
+            ],
+            "attach": [
+              0.65,
+              0.63
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Heller Arm, der seitlich nach unten reicht.",
+            "box": [
+              0.03,
+              0.36,
+              0.23,
+              0.72
+            ],
+            "attach": [
+              0.19,
+              0.39
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Heller Arm, der seitlich nach außen reicht.",
+            "box": [
+              0.61,
+              0.32,
+              0.95,
+              0.57
+            ],
+            "attach": [
+              0.66,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Rundes Gesicht mit dunklen Haaren.",
+            "box": [
+              0.13,
+              0.0,
+              0.4,
+              0.28
+            ],
+            "attach": [
+              0.27,
+              0.28
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 5402,
+      "costUsd": 0.0003677,
+      "answeredBy": "openai/gpt-6-luna",
+      "finishReason": "stop",
+      "inputTokens": 837,
+      "outputTokens": 568,
+      "reasoningTokens": 265,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit dunklen Linien im Gesicht.",
+            "box": [
+              0.41,
+              0.11,
+              0.72,
+              0.33
+            ],
+            "attach": [
+              0.56,
+              0.32
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Dünner Arm, der schräg nach unten zeigt.",
+            "box": [
+              0.31,
+              0.3,
+              0.48,
+              0.59
+            ],
+            "attach": [
+              0.44,
+              0.33
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Dünner Arm, der schräg nach unten zeigt.",
+            "box": [
+              0.65,
+              0.3,
+              0.86,
+              0.63
+            ],
+            "attach": [
+              0.67,
+              0.33
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Nach unten ragendes Bein mit einem dunklen Schuh.",
+            "box": [
+              0.27,
+              0.6,
+              0.51,
+              0.99
+            ],
+            "attach": [
+              0.43,
+              0.61
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Nach unten ragendes Bein mit einem dunklen Schuh.",
+            "box": [
+              0.64,
+              0.6,
+              0.96,
+              0.99
+            ],
+            "attach": [
+              0.68,
+              0.61
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-luna",
+        "costUsd": 0.0003677,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit dunklen Linien im Gesicht.",
+            "box": [
+              0.41,
+              0.11,
+              0.72,
+              0.33
+            ],
+            "attach": [
+              0.56,
+              0.32
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Dünner Arm, der schräg nach unten zeigt.",
+            "box": [
+              0.31,
+              0.3,
+              0.48,
+              0.59
+            ],
+            "attach": [
+              0.44,
+              0.33
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Dünner Arm, der schräg nach unten zeigt.",
+            "box": [
+              0.65,
+              0.3,
+              0.86,
+              0.63
+            ],
+            "attach": [
+              0.67,
+              0.33
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Nach unten ragendes Bein mit einem dunklen Schuh.",
+            "box": [
+              0.27,
+              0.6,
+              0.51,
+              0.99
+            ],
+            "attach": [
+              0.43,
+              0.61
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Nach unten ragendes Bein mit einem dunklen Schuh.",
+            "box": [
+              0.64,
+              0.6,
+              0.96,
+              0.99
+            ],
+            "attach": [
+              0.68,
+              0.61
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 7579,
+      "costUsd": 0.0005088,
+      "answeredBy": "openai/gpt-6-luna",
+      "finishReason": "stop",
+      "inputTokens": 808,
+      "outputTokens": 856,
+      "reasoningTokens": 561,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit dunklen Linien und einer langen Form an der rechten Seite.",
+            "box": [
+              0.48,
+              0.02,
+              0.91,
+              0.36
+            ],
+            "attach": [
+              0.64,
+              0.35
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Arm links",
+            "summary": "Ein Arm verläuft schräg über den Körper nach unten.",
+            "box": [
+              0.47,
+              0.35,
+              0.71,
+              0.61
+            ],
+            "attach": [
+              0.5,
+              0.39
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Arm rechts",
+            "summary": "",
+            "box": [
+              0.76,
+              0.37,
+              0.88,
+              0.61
+            ],
+            "attach": [
+              0.8,
+              0.39
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Bein links",
+            "summary": "Gerades Bein mit einem spitzen Fuß.",
+            "box": [
+              0.36,
+              0.64,
+              0.59,
+              0.95
+            ],
+            "attach": [
+              0.48,
+              0.66
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Bein rechts",
+            "summary": "Bein mit einem spitzen Fuß, schräg nach rechts gestellt.",
+            "box": [
+              0.66,
+              0.65,
+              0.9,
+              0.94
+            ],
+            "attach": [
+              0.73,
+              0.66
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-luna",
+        "costUsd": 0.0005088,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit dunklen Linien und einer langen Form an der rechten Seite.",
+            "box": [
+              0.48,
+              0.02,
+              0.91,
+              0.36
+            ],
+            "attach": [
+              0.64,
+              0.35
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Arm links",
+            "summary": "Ein Arm verläuft schräg über den Körper nach unten.",
+            "box": [
+              0.47,
+              0.35,
+              0.71,
+              0.61
+            ],
+            "attach": [
+              0.5,
+              0.39
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Arm rechts",
+            "summary": null,
+            "box": [
+              0.76,
+              0.37,
+              0.88,
+              0.61
+            ],
+            "attach": [
+              0.8,
+              0.39
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Bein links",
+            "summary": "Gerades Bein mit einem spitzen Fuß.",
+            "box": [
+              0.36,
+              0.64,
+              0.59,
+              0.95
+            ],
+            "attach": [
+              0.48,
+              0.66
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Bein rechts",
+            "summary": "Bein mit einem spitzen Fuß, schräg nach rechts gestellt.",
+            "box": [
+              0.66,
+              0.65,
+              0.9,
+              0.94
+            ],
+            "attach": [
+              0.73,
+              0.66
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 5046,
+      "costUsd": 0.0003587,
+      "answeredBy": "openai/gpt-6-luna",
+      "finishReason": "stop",
+      "inputTokens": 777,
+      "outputTokens": 562,
+      "reasoningTokens": 310,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Beine",
+            "summary": "Zwei gezeichnete Beine unter dem Rock.",
+            "box": [
+              0.24,
+              0.62,
+              0.68,
+              0.94
+            ],
+            "attach": [
+              0.47,
+              0.64
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit langen Haaren, die nach rechts gebunden sind.",
+            "box": [
+              0.32,
+              0.03,
+              0.84,
+              0.34
+            ],
+            "attach": [
+              0.52,
+              0.34
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Ein dünner Arm führt von der Schulter zur Mitte vor dem Oberkörper.",
+            "box": [
+              0.28,
+              0.34,
+              0.47,
+              0.53
+            ],
+            "attach": [
+              0.33,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Ein dünner Arm führt von der Schulter zur Mitte vor dem Oberkörper.",
+            "box": [
+              0.44,
+              0.34,
+              0.59,
+              0.52
+            ],
+            "attach": [
+              0.56,
+              0.36
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-luna",
+        "costUsd": 0.0003587,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Beine",
+            "summary": "Zwei gezeichnete Beine unter dem Rock.",
+            "box": [
+              0.24,
+              0.62,
+              0.68,
+              0.94
+            ],
+            "attach": [
+              0.47,
+              0.64
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Runder Kopf mit langen Haaren, die nach rechts gebunden sind.",
+            "box": [
+              0.32,
+              0.03,
+              0.84,
+              0.34
+            ],
+            "attach": [
+              0.52,
+              0.34
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Ein dünner Arm führt von der Schulter zur Mitte vor dem Oberkörper.",
+            "box": [
+              0.28,
+              0.34,
+              0.47,
+              0.53
+            ],
+            "attach": [
+              0.33,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Ein dünner Arm führt von der Schulter zur Mitte vor dem Oberkörper.",
+            "box": [
+              0.44,
+              0.34,
+              0.59,
+              0.52
+            ],
+            "attach": [
+              0.56,
+              0.36
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

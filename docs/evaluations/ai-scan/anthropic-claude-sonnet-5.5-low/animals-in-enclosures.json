@@ -1,0 +1,510 @@
+{
+  "model": "anthropic/claude-sonnet-5.5@low",
+  "photo": "animals-in-enclosures",
+  "latencyMs": 8484,
+  "costUsd": 0.023882,
+  "answeredBy": "anthropic/claude-sonnet-5.5",
+  "finishReason": "stop",
+  "inputTokens": 4411,
+  "outputTokens": 1506,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Azure",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Eule mit brauner Kapuze",
+        "box": [
+          0.5,
+          0.23,
+          0.63,
+          0.45
+        ],
+        "name": "die Eule",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Eine Eule mit großen Augen und braunen Ohren. Sie trägt einen braunen Mantel mit Kapuze.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Eule"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "freundlich"
+          ],
+          "character": [
+            "neugierig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Frosch",
+        "box": [
+          0.34,
+          0.26,
+          0.44,
+          0.44
+        ],
+        "name": "der Frosch",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "green"
+        ],
+        "summary": "Ein hellgrüner Frosch mit großen Augen. Er sitzt und lächelt.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Frosch"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "Hase hinter einem Gitterkasten",
+        "box": [
+          0.2,
+          0.24,
+          0.3,
+          0.43
+        ],
+        "name": "Hoppel",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "red"
+        ],
+        "summary": "Ein weißer Hase mit Schlappohren schaut über eine karierte rote Kiste.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Hase"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "freundlich"
+          ],
+          "character": [
+            "schüchtern"
+          ],
+          "pose": [
+            "schauend"
+          ]
+        }
+      },
+      {
+        "what": "roter Vogel links",
+        "box": [
+          0.75,
+          0.46,
+          0.81,
+          0.59
+        ],
+        "name": "",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleiner roter Vogel mit Kamm und großen Augen.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Vogel"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "neugierig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "roter Vogel rechts",
+        "box": [
+          0.87,
+          0.47,
+          0.92,
+          0.6
+        ],
+        "name": "",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleiner roter Vogel mit Kamm und großen Augen.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Vogel"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "neugierig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleines Häuschen",
+        "box": [
+          0.815,
+          0.44,
+          0.875,
+          0.59
+        ],
+        "name": "das Häuschen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "brown",
+          "red"
+        ],
+        "summary": "Ein schmales Häuschen mit spitzem Dach.",
+        "tags": {
+          "kind": [
+            "Gebäude",
+            "Haus"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Sonne",
+        "box": [
+          0.03,
+          0.0,
+          0.1,
+          0.09
+        ],
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine blassgelbe runde Sonne oben in der Ecke.",
+        "tags": {
+          "kind": [
+            "Himmelskörper",
+            "Sonne"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "freundlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Tiere in ihren Gehegen",
+      "summary": "Ein Hase, ein Frosch und eine Eule stehen in einem Gehege mit Zaun. Daneben sind zwei rote Vögel bei einem Häuschen. Ringsum ist Gras.",
+      "tags": {
+        "theme": [
+          "Tiere",
+          "Freundschaft"
+        ],
+        "setting": [
+          "Wiese",
+          "Bauernhof"
+        ],
+        "style": [],
+        "mood": [
+          "ruhig",
+          "freundlich"
+        ],
+        "technique": [
+          "Buntstift",
+          "Bleistift"
+        ]
+      },
+      "stageSetTitle": "Auf der Tierwiese",
+      "setting": "eine Wiese mit Zäunen und einem kleinen Häuschen"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "anthropic/claude-sonnet-5.5",
+    "costUsd": 0.023882,
+    "language": "de",
+    "drawing": {
+      "title": "Tiere in ihren Gehegen",
+      "summary": "Ein Hase, ein Frosch und eine Eule stehen in einem Gehege mit Zaun. Daneben sind zwei rote Vögel bei einem Häuschen. Ringsum ist Gras.",
+      "tags": [
+        "mood:ruhig",
+        "mood:freundlich",
+        "theme:Tiere",
+        "theme:Freundschaft",
+        "setting:Wiese",
+        "setting:Bauernhof",
+        "technique:Buntstift",
+        "technique:Bleistift"
+      ],
+      "stageSetTitle": "Auf der Tierwiese",
+      "setting": "eine Wiese mit Zäunen und einem kleinen Häuschen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.5,
+          0.23,
+          0.63,
+          0.45
+        ],
+        "what": "Eule mit brauner Kapuze",
+        "name": "die Eule",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Eine Eule mit großen Augen und braunen Ohren. Sie trägt einen braunen Mantel mit Kapuze.",
+        "tags": [
+          "kind:Tier",
+          "kind:Eule",
+          "form:rund",
+          "mood:freundlich",
+          "character:neugierig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.34,
+          0.26,
+          0.44,
+          0.44
+        ],
+        "what": "Frosch",
+        "name": "der Frosch",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "green"
+        ],
+        "summary": "Ein hellgrüner Frosch mit großen Augen. Er sitzt und lächelt.",
+        "tags": [
+          "kind:Tier",
+          "kind:Frosch",
+          "form:rund",
+          "mood:fröhlich",
+          "character:freundlich",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.2,
+          0.24,
+          0.3,
+          0.43
+        ],
+        "what": "Hase hinter einem Gitterkasten",
+        "name": "Hoppel",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "red"
+        ],
+        "summary": "Ein weißer Hase mit Schlappohren schaut über eine karierte rote Kiste.",
+        "tags": [
+          "kind:Tier",
+          "kind:Hase",
+          "form:rund",
+          "mood:freundlich",
+          "character:schüchtern",
+          "pose:schauend"
+        ]
+      },
+      {
+        "box": [
+          0.75,
+          0.46,
+          0.81,
+          0.59
+        ],
+        "what": "roter Vogel links",
+        "name": null,
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleiner roter Vogel mit Kamm und großen Augen.",
+        "tags": [
+          "kind:Tier",
+          "kind:Vogel",
+          "form:rund",
+          "mood:fröhlich",
+          "character:neugierig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.87,
+          0.47,
+          0.92,
+          0.6
+        ],
+        "what": "roter Vogel rechts",
+        "name": null,
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleiner roter Vogel mit Kamm und großen Augen.",
+        "tags": [
+          "kind:Tier",
+          "kind:Vogel",
+          "form:rund",
+          "mood:fröhlich",
+          "character:neugierig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.815,
+          0.44,
+          0.875,
+          0.59
+        ],
+        "what": "kleines Häuschen",
+        "name": "das Häuschen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "brown",
+          "red"
+        ],
+        "summary": "Ein schmales Häuschen mit spitzem Dach.",
+        "tags": [
+          "kind:Gebäude",
+          "kind:Haus",
+          "form:eckig",
+          "mood:ruhig"
+        ]
+      },
+      {
+        "box": [
+          0.03,
+          0.0,
+          0.1,
+          0.09
+        ],
+        "what": "Sonne",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine blassgelbe runde Sonne oben in der Ecke.",
+        "tags": [
+          "kind:Himmelskörper",
+          "kind:Sonne",
+          "form:rund",
+          "mood:freundlich"
+        ]
+      }
+    ]
+  }
+}

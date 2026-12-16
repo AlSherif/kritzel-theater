@@ -4,13 +4,13 @@
   "actors": [
     {
       "actor": 0,
-      "latencyMs": 10369,
-      "costUsd": 0.00702075,
+      "latencyMs": 10429,
+      "costUsd": 0.00722325,
       "answeredBy": "google/gemini-3.8-flash",
       "finishReason": "stop",
       "inputTokens": 1976,
-      "outputTokens": 1477,
-      "reasoningTokens": 868,
+      "outputTokens": 1531,
+      "reasoningTokens": 936,
       "failure": null,
       "error": null,
       "provider": "Google",
@@ -19,12 +19,12 @@
         "parts": [
           {
             "label": "Kopf",
-            "summary": "Der Kopf mit zwei dunklen Zöpfen, roten Haargummis und großen Augen.",
+            "summary": "Kopf mit langen dunklen Zöpfen und roten Haargummis",
             "box": [
-              0.01,
-              0.02,
+              0.03,
+              0.03,
               0.87,
-              0.52
+              0.53
             ],
             "attach": [
               0.41,
@@ -35,31 +35,15 @@
           },
           {
             "label": "Linkes Bein",
-            "summary": "Ein langes Bein in einer hellen Hose mit einem roten Schuh.",
+            "summary": "Langes Hosenbein mit rotem Schuh",
             "box": [
-              0.14,
+              0.15,
               0.56,
-              0.38,
-              0.97
-            ],
-            "attach": [
-              0.33,
-              0.57
-            ],
-            "attachedTo": -1,
-            "link": "joint"
-          },
-          {
-            "label": "Rechtes Bein",
-            "summary": "Ein langes Bein in einer hellen Hose mit einem roten Schuh.",
-            "box": [
-              0.33,
-              0.56,
-              0.53,
+              0.43,
               0.98
             ],
             "attach": [
-              0.45,
+              0.34,
               0.57
             ],
             "attachedTo": -1,
@@ -67,50 +51,66 @@
           },
           {
             "label": "Rechter Arm",
-            "summary": "Der gebeugte Arm im roten Pullover mit offener Hand.",
+            "summary": "Arm im roten Ärmel, der zur Seite gehalten wird",
             "box": [
-              0.49,
+              0.5,
               0.36,
-              0.78,
-              0.65
+              0.79,
+              0.64
             ],
             "attach": [
-              0.52,
+              0.53,
               0.38
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Hosenbein mit rotem Schuh",
+            "box": [
+              0.34,
+              0.57,
+              0.53,
+              0.98
+            ],
+            "attach": [
+              0.44,
+              0.58
             ],
             "attachedTo": -1,
             "link": "joint"
           },
           {
             "label": "Linker Arm",
-            "summary": "Der herabhängende Arm im roten Pullover.",
+            "summary": "Arm im roten Ärmel, der nach unten hängt",
             "box": [
               0.18,
-              0.37,
+              0.35,
               0.33,
-              0.66
+              0.65
             ],
             "attach": [
-              0.3,
-              0.38
+              0.29,
+              0.37
             ],
             "attachedTo": -1,
             "link": "joint"
           },
           {
             "label": "Gegenstand in der Hand",
-            "summary": "Ein kleiner bunter Gegenstand, der in der Hand gehalten wird.",
+            "summary": "Ein kleiner Gegenstand, der in der Hand gehalten wird",
             "box": [
               0.73,
               0.49,
-              0.94,
-              0.59
+              0.93,
+              0.61
             ],
             "attach": [
               0.76,
-              0.56
+              0.58
             ],
-            "attachedTo": 3,
+            "attachedTo": 2,
             "link": "held"
           }
         ]
@@ -118,17 +118,17 @@
       "parsed": {
         "formatVersion": 1,
         "model": "google/gemini-3.8-flash",
-        "costUsd": 0.00702075,
+        "costUsd": 0.00722325,
         "language": "de",
         "parts": [
           {
             "label": "Kopf",
-            "summary": "Der Kopf mit zwei dunklen Zöpfen, roten Haargummis und großen Augen.",
+            "summary": "Kopf mit langen dunklen Zöpfen und roten Haargummis",
             "box": [
-              0.01,
-              0.02,
+              0.03,
+              0.03,
               0.87,
-              0.52
+              0.53
             ],
             "attach": [
               0.41,
@@ -139,31 +139,15 @@
           },
           {
             "label": "Linkes Bein",
-            "summary": "Ein langes Bein in einer hellen Hose mit einem roten Schuh.",
+            "summary": "Langes Hosenbein mit rotem Schuh",
             "box": [
-              0.14,
+              0.15,
               0.56,
-              0.38,
-              0.97
-            ],
-            "attach": [
-              0.33,
-              0.57
-            ],
-            "attachedTo": null,
-            "link": "joint"
-          },
-          {
-            "label": "Rechtes Bein",
-            "summary": "Ein langes Bein in einer hellen Hose mit einem roten Schuh.",
-            "box": [
-              0.33,
-              0.56,
-              0.53,
+              0.43,
               0.98
             ],
             "attach": [
-              0.45,
+              0.34,
               0.57
             ],
             "attachedTo": null,
@@ -171,50 +155,66 @@
           },
           {
             "label": "Rechter Arm",
-            "summary": "Der gebeugte Arm im roten Pullover mit offener Hand.",
+            "summary": "Arm im roten Ärmel, der zur Seite gehalten wird",
             "box": [
-              0.49,
+              0.5,
               0.36,
-              0.78,
-              0.65
+              0.79,
+              0.64
             ],
             "attach": [
-              0.52,
+              0.53,
               0.38
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Hosenbein mit rotem Schuh",
+            "box": [
+              0.34,
+              0.57,
+              0.53,
+              0.98
+            ],
+            "attach": [
+              0.44,
+              0.58
             ],
             "attachedTo": null,
             "link": "joint"
           },
           {
             "label": "Linker Arm",
-            "summary": "Der herabhängende Arm im roten Pullover.",
+            "summary": "Arm im roten Ärmel, der nach unten hängt",
             "box": [
               0.18,
-              0.37,
+              0.35,
               0.33,
-              0.66
+              0.65
             ],
             "attach": [
-              0.3,
-              0.38
+              0.29,
+              0.37
             ],
             "attachedTo": null,
             "link": "joint"
           },
           {
             "label": "Gegenstand in der Hand",
-            "summary": "Ein kleiner bunter Gegenstand, der in der Hand gehalten wird.",
+            "summary": "Ein kleiner Gegenstand, der in der Hand gehalten wird",
             "box": [
               0.73,
               0.49,
-              0.94,
-              0.59
+              0.93,
+              0.61
             ],
             "attach": [
               0.76,
-              0.56
+              0.58
             ],
-            "attachedTo": 3,
+            "attachedTo": 2,
             "link": "held"
           }
         ]

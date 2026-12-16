@@ -1,0 +1,160 @@
+{
+  "model": "anthropic/claude-sonnet-5.5@low",
+  "photo": "painted-owl-on-branch",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 3356,
+      "costUsd": 0.007994,
+      "answeredBy": "anthropic/claude-sonnet-5.5",
+      "finishReason": "stop",
+      "inputTokens": 2022,
+      "outputTokens": 395,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Azure",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Großer brauner, wild gemalter Flügel auf der linken Seite der Eule.",
+            "box": [
+              0.0,
+              0.3,
+              0.34,
+              0.78
+            ],
+            "attach": [
+              0.32,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Großer brauner, gepinselter Flügel auf der rechten Seite der Eule.",
+            "box": [
+              0.74,
+              0.31,
+              1.0,
+              0.78
+            ],
+            "attach": [
+              0.77,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Dünnes schwarzes Bein mit kleinen Zehen unten links.",
+            "box": [
+              0.37,
+              0.79,
+              0.46,
+              0.92
+            ],
+            "attach": [
+              0.43,
+              0.79
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Dünnes schwarzes Bein mit Zehen unten in der Mitte.",
+            "box": [
+              0.47,
+              0.84,
+              0.6,
+              0.99
+            ],
+            "attach": [
+              0.54,
+              0.84
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-sonnet-5.5",
+        "costUsd": 0.007994,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Großer brauner, wild gemalter Flügel auf der linken Seite der Eule.",
+            "box": [
+              0.0,
+              0.3,
+              0.34,
+              0.78
+            ],
+            "attach": [
+              0.32,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Großer brauner, gepinselter Flügel auf der rechten Seite der Eule.",
+            "box": [
+              0.74,
+              0.31,
+              1.0,
+              0.78
+            ],
+            "attach": [
+              0.77,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Dünnes schwarzes Bein mit kleinen Zehen unten links.",
+            "box": [
+              0.37,
+              0.79,
+              0.46,
+              0.92
+            ],
+            "attach": [
+              0.43,
+              0.79
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Dünnes schwarzes Bein mit Zehen unten in der Mitte.",
+            "box": [
+              0.47,
+              0.84,
+              0.6,
+              0.99
+            ],
+            "attach": [
+              0.54,
+              0.84
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,353 @@
+{
+  "model": "google/gemini-3.1-flash-lite@low",
+  "photo": "painted-owl-on-branch",
+  "latencyMs": 4003,
+  "costUsd": 0.00277675,
+  "answeredBy": "google/gemini-3.1-flash-lite",
+  "finishReason": "stop",
+  "inputTokens": 3337,
+  "outputTokens": 1295,
+  "reasoningTokens": 113,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Eule",
+        "box": [
+          268,
+          34,
+          970,
+          939
+        ],
+        "name": "Eule",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Eine braun bemalte Eule mit geschlossenen Augen und kleinen schwarzen Füßen.",
+        "tags": {
+          "kind": [
+            "Vogel",
+            "Eule"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "friedlich"
+          ],
+          "character": [
+            "ruhig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "rotes Herz",
+        "box": [
+          82,
+          96,
+          316,
+          275
+        ],
+        "name": "Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz oder Blatt oben links.",
+        "tags": {
+          "kind": [
+            "Herz"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Herz",
+        "box": [
+          683,
+          15,
+          994,
+          308
+        ],
+        "name": "Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein großes rotes Herz oder Blatt oben rechts.",
+        "tags": {
+          "kind": [
+            "Herz"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Herz",
+        "box": [
+          103,
+          741,
+          299,
+          874
+        ],
+        "name": "Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz oder Blatt unten links.",
+        "tags": {
+          "kind": [
+            "Herz"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Blatt",
+        "box": [
+          631,
+          693,
+          962,
+          939
+        ],
+        "name": "Blatt",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein rotes Blatt unten rechts.",
+        "tags": {
+          "kind": [
+            "Pflanze"
+          ],
+          "form": [
+            "unregelmäßig"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Die braune Eule",
+      "summary": "Eine freundliche, braune Eule steht zwischen roten Herzen oder Blättern.",
+      "tags": {
+        "theme": [
+          "Tiere"
+        ],
+        "setting": [
+          "Natur"
+        ],
+        "style": [
+          "kindlich"
+        ],
+        "mood": [
+          "friedlich"
+        ],
+        "technique": [
+          "Wasserfarbe",
+          "Filzstift"
+        ]
+      },
+      "stageSetTitle": "Im Eulenwald",
+      "setting": "Ein ruhiger Platz im Wald zwischen roten Blättern."
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "google/gemini-3.1-flash-lite",
+    "costUsd": 0.00277675,
+    "language": "de",
+    "drawing": {
+      "title": "Die braune Eule",
+      "summary": "Eine freundliche, braune Eule steht zwischen roten Herzen oder Blättern.",
+      "tags": [
+        "style:kindlich",
+        "mood:friedlich",
+        "theme:Tiere",
+        "setting:Natur",
+        "technique:Wasserfarbe",
+        "technique:Filzstift"
+      ],
+      "stageSetTitle": "Im Eulenwald",
+      "setting": "Ein ruhiger Platz im Wald zwischen roten Blättern."
+    },
+    "figures": [
+      {
+        "box": [
+          0.268,
+          0.034,
+          0.97,
+          0.939
+        ],
+        "what": "Eule",
+        "name": "Eule",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Eine braun bemalte Eule mit geschlossenen Augen und kleinen schwarzen Füßen.",
+        "tags": [
+          "kind:Vogel",
+          "kind:Eule",
+          "form:rund",
+          "mood:friedlich",
+          "character:ruhig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.082,
+          0.096,
+          0.316,
+          0.275
+        ],
+        "what": "rotes Herz",
+        "name": "Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz oder Blatt oben links.",
+        "tags": [
+          "kind:Herz",
+          "form:herzförmig",
+          "mood:fröhlich"
+        ]
+      },
+      {
+        "box": [
+          0.683,
+          0.015,
+          0.994,
+          0.308
+        ],
+        "what": "rotes Herz",
+        "name": "Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein großes rotes Herz oder Blatt oben rechts.",
+        "tags": [
+          "kind:Herz",
+          "form:herzförmig",
+          "mood:fröhlich"
+        ]
+      },
+      {
+        "box": [
+          0.103,
+          0.741,
+          0.299,
+          0.874
+        ],
+        "what": "rotes Herz",
+        "name": "Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz oder Blatt unten links.",
+        "tags": [
+          "kind:Herz",
+          "form:herzförmig",
+          "mood:fröhlich"
+        ]
+      },
+      {
+        "box": [
+          0.631,
+          0.693,
+          0.962,
+          0.939
+        ],
+        "what": "rotes Blatt",
+        "name": "Blatt",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein rotes Blatt unten rechts.",
+        "tags": [
+          "kind:Pflanze",
+          "form:unregelmäßig",
+          "mood:ruhig"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1032 @@
+{
+  "model": "openai/gpt-6-sol@none",
+  "photo": "animals-in-enclosures",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 3321,
+      "costUsd": 0.004302,
+      "answeredBy": "openai/gpt-6-sol",
+      "finishReason": "stop",
+      "inputTokens": 721,
+      "outputTokens": 286,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder weißer Kopf mit zwei Augen und einer kleinen Nase.",
+            "box": [
+              0.165,
+              0.183,
+              0.8,
+              0.843
+            ],
+            "attach": [
+              0.483,
+              0.796
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Langes Ohr, das nach links oben zeigt.",
+            "box": [
+              0.083,
+              0.061,
+              0.425,
+              0.313
+            ],
+            "attach": [
+              0.306,
+              0.259
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Ohr, das nach rechts zeigt.",
+            "box": [
+              0.617,
+              0.157,
+              0.9,
+              0.383
+            ],
+            "attach": [
+              0.672,
+              0.27
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "linke Pfote",
+            "summary": "Kleine Pfote unten links.",
+            "box": [
+              0.3,
+              0.791,
+              0.508,
+              0.913
+            ],
+            "attach": [
+              0.375,
+              0.826
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechte Pfote",
+            "summary": "Kleine Pfote unten rechts.",
+            "box": [
+              0.55,
+              0.791,
+              0.7,
+              0.913
+            ],
+            "attach": [
+              0.633,
+              0.822
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-sol",
+        "costUsd": 0.004302,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runder weißer Kopf mit zwei Augen und einer kleinen Nase.",
+            "box": [
+              0.165,
+              0.183,
+              0.8,
+              0.843
+            ],
+            "attach": [
+              0.483,
+              0.796
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Langes Ohr, das nach links oben zeigt.",
+            "box": [
+              0.083,
+              0.061,
+              0.425,
+              0.313
+            ],
+            "attach": [
+              0.306,
+              0.259
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Ohr, das nach rechts zeigt.",
+            "box": [
+              0.617,
+              0.157,
+              0.9,
+              0.383
+            ],
+            "attach": [
+              0.672,
+              0.27
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "linke Pfote",
+            "summary": "Kleine Pfote unten links.",
+            "box": [
+              0.3,
+              0.791,
+              0.508,
+              0.913
+            ],
+            "attach": [
+              0.375,
+              0.826
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechte Pfote",
+            "summary": "Kleine Pfote unten rechts.",
+            "box": [
+              0.55,
+              0.791,
+              0.7,
+              0.913
+            ],
+            "attach": [
+              0.633,
+              0.822
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 1,
+      "latencyMs": 2986,
+      "costUsd": 0.004286,
+      "answeredBy": "openai/gpt-6-sol",
+      "finishReason": "stop",
+      "inputTokens": 738,
+      "outputTokens": 281,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Ein langes, schmales Bein links.",
+            "box": [
+              0.105,
+              0.514,
+              0.265,
+              0.894
+            ],
+            "attach": [
+              0.238,
+              0.534
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein gebogenes Bein rechts.",
+            "box": [
+              0.613,
+              0.587,
+              0.87,
+              0.939
+            ],
+            "attach": [
+              0.667,
+              0.62
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein großer, runder Kopf mit zwei Augen.",
+            "box": [
+              0.109,
+              0.028,
+              0.906,
+              0.559
+            ],
+            "attach": [
+              0.498,
+              0.542
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein kurzer Arm links am Körper.",
+            "box": [
+              0.235,
+              0.559,
+              0.414,
+              0.883
+            ],
+            "attach": [
+              0.29,
+              0.573
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein kurzer Arm rechts am Körper.",
+            "box": [
+              0.565,
+              0.553,
+              0.754,
+              0.899
+            ],
+            "attach": [
+              0.675,
+              0.581
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-sol",
+        "costUsd": 0.004286,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Ein langes, schmales Bein links.",
+            "box": [
+              0.105,
+              0.514,
+              0.265,
+              0.894
+            ],
+            "attach": [
+              0.238,
+              0.534
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Ein gebogenes Bein rechts.",
+            "box": [
+              0.613,
+              0.587,
+              0.87,
+              0.939
+            ],
+            "attach": [
+              0.667,
+              0.62
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Ein großer, runder Kopf mit zwei Augen.",
+            "box": [
+              0.109,
+              0.028,
+              0.906,
+              0.559
+            ],
+            "attach": [
+              0.498,
+              0.542
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Ein kurzer Arm links am Körper.",
+            "box": [
+              0.235,
+              0.559,
+              0.414,
+              0.883
+            ],
+            "attach": [
+              0.29,
+              0.573
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Ein kurzer Arm rechts am Körper.",
+            "box": [
+              0.565,
+              0.553,
+              0.754,
+              0.899
+            ],
+            "attach": [
+              0.675,
+              0.581
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 2,
+      "latencyMs": 4051,
+      "costUsd": 0.005344,
+      "answeredBy": "openai/gpt-6-sol",
+      "finishReason": "stop",
+      "inputTokens": 752,
+      "outputTokens": 384,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Braun und weiß, seitlich am Körper.",
+            "box": [
+              0.232,
+              0.603,
+              0.435,
+              0.9
+            ],
+            "attach": [
+              0.429,
+              0.663
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Braun und weiß, seitlich am Körper.",
+            "box": [
+              0.627,
+              0.598,
+              0.802,
+              0.9
+            ],
+            "attach": [
+              0.633,
+              0.679
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Rund, mit zwei spitzen Ohren.",
+            "box": [
+              0.062,
+              0.038,
+              0.927,
+              0.627
+            ],
+            "attach": [
+              0.525,
+              0.627
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Fuß",
+            "summary": "Klein und hell.",
+            "box": [
+              0.311,
+              0.89,
+              0.469,
+              0.957
+            ],
+            "attach": [
+              0.395,
+              0.89
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Fuß",
+            "summary": "Klein und hell.",
+            "box": [
+              0.565,
+              0.885,
+              0.723,
+              0.957
+            ],
+            "attach": [
+              0.627,
+              0.885
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Spitz und braun.",
+            "box": [
+              0.085,
+              0.043,
+              0.328,
+              0.368
+            ],
+            "attach": [
+              0.263,
+              0.335
+            ],
+            "attachedTo": 2,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Spitz und braun.",
+            "box": [
+              0.672,
+              0.033,
+              0.91,
+              0.373
+            ],
+            "attach": [
+              0.712,
+              0.335
+            ],
+            "attachedTo": 2,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-sol",
+        "costUsd": 0.005344,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Braun und weiß, seitlich am Körper.",
+            "box": [
+              0.232,
+              0.603,
+              0.435,
+              0.9
+            ],
+            "attach": [
+              0.429,
+              0.663
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Braun und weiß, seitlich am Körper.",
+            "box": [
+              0.627,
+              0.598,
+              0.802,
+              0.9
+            ],
+            "attach": [
+              0.633,
+              0.679
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Kopf",
+            "summary": "Rund, mit zwei spitzen Ohren.",
+            "box": [
+              0.062,
+              0.038,
+              0.927,
+              0.627
+            ],
+            "attach": [
+              0.525,
+              0.627
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Fuß",
+            "summary": "Klein und hell.",
+            "box": [
+              0.311,
+              0.89,
+              0.469,
+              0.957
+            ],
+            "attach": [
+              0.395,
+              0.89
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Fuß",
+            "summary": "Klein und hell.",
+            "box": [
+              0.565,
+              0.885,
+              0.723,
+              0.957
+            ],
+            "attach": [
+              0.627,
+              0.885
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Spitz und braun.",
+            "box": [
+              0.085,
+              0.043,
+              0.328,
+              0.368
+            ],
+            "attach": [
+              0.263,
+              0.335
+            ],
+            "attachedTo": 2,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Spitz und braun.",
+            "box": [
+              0.672,
+              0.033,
+              0.91,
+              0.373
+            ],
+            "attach": [
+              0.712,
+              0.335
+            ],
+            "attachedTo": 2,
+            "link": "joint"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 3,
+      "latencyMs": 3821,
+      "costUsd": 0.004976,
+      "answeredBy": "openai/gpt-6-sol",
+      "finishReason": "stop",
+      "inputTokens": 718,
+      "outputTokens": 354,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Rund und rot, mit großen Augen und einem gelben Schnabel.",
+            "box": [
+              0.114,
+              0.079,
+              0.875,
+              0.835
+            ],
+            "attach": [
+              0.46,
+              0.764
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Dünner schwarzer Strich.",
+            "box": [
+              0.33,
+              0.772,
+              0.5,
+              0.929
+            ],
+            "attach": [
+              0.432,
+              0.772
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Dünner schwarzer Strich.",
+            "box": [
+              0.591,
+              0.772,
+              0.795,
+              0.929
+            ],
+            "attach": [
+              0.625,
+              0.772
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "Ein kurzer schwarzer Strich mit kleinen Strichen daran.",
+            "box": [
+              0.0,
+              0.598,
+              0.25,
+              0.772
+            ],
+            "attach": [
+              0.227,
+              0.709
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Ein kurzer schwarzer Strich an der Seite.",
+            "box": [
+              0.795,
+              0.638,
+              1.0,
+              0.787
+            ],
+            "attach": [
+              0.795,
+              0.685
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Federn oben",
+            "summary": "Kleine braune, gebogene Striche oben am Kopf.",
+            "box": [
+              0.159,
+              0.063,
+              0.489,
+              0.26
+            ],
+            "attach": [
+              0.364,
+              0.236
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-sol",
+        "costUsd": 0.004976,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Rund und rot, mit großen Augen und einem gelben Schnabel.",
+            "box": [
+              0.114,
+              0.079,
+              0.875,
+              0.835
+            ],
+            "attach": [
+              0.46,
+              0.764
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Dünner schwarzer Strich.",
+            "box": [
+              0.33,
+              0.772,
+              0.5,
+              0.929
+            ],
+            "attach": [
+              0.432,
+              0.772
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Dünner schwarzer Strich.",
+            "box": [
+              0.591,
+              0.772,
+              0.795,
+              0.929
+            ],
+            "attach": [
+              0.625,
+              0.772
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "Ein kurzer schwarzer Strich mit kleinen Strichen daran.",
+            "box": [
+              0.0,
+              0.598,
+              0.25,
+              0.772
+            ],
+            "attach": [
+              0.227,
+              0.709
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Ein kurzer schwarzer Strich an der Seite.",
+            "box": [
+              0.795,
+              0.638,
+              1.0,
+              0.787
+            ],
+            "attach": [
+              0.795,
+              0.685
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Federn oben",
+            "summary": "Kleine braune, gebogene Striche oben am Kopf.",
+            "box": [
+              0.159,
+              0.063,
+              0.489,
+              0.26
+            ],
+            "attach": [
+              0.364,
+              0.236
+            ],
+            "attachedTo": 0,
+            "link": "fixed"
+          }
+        ]
+      }
+    },
+    {
+      "actor": 4,
+      "latencyMs": 3301,
+      "costUsd": 0.004344,
+      "answeredBy": "openai/gpt-6-sol",
+      "finishReason": "stop",
+      "inputTokens": 722,
+      "outputTokens": 290,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "OpenAI",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Rund und rot, mit zwei großen Augen.",
+            "box": [
+              0.139,
+              0.176,
+              0.671,
+              0.824
+            ],
+            "attach": [
+              0.391,
+              0.764
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Fuß",
+            "summary": "Ein dünner Strich mit Zehen.",
+            "box": [
+              0.203,
+              0.809,
+              0.354,
+              0.939
+            ],
+            "attach": [
+              0.253,
+              0.817
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Fuß",
+            "summary": "Ein dünner Strich mit Zehen.",
+            "box": [
+              0.367,
+              0.817,
+              0.506,
+              0.939
+            ],
+            "attach": [
+              0.392,
+              0.817
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "Ein roter Flügel an der linken Seite.",
+            "box": [
+              0.127,
+              0.397,
+              0.354,
+              0.733
+            ],
+            "attach": [
+              0.304,
+              0.573
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Ein roter Flügel an der rechten Seite.",
+            "box": [
+              0.392,
+              0.427,
+              0.633,
+              0.748
+            ],
+            "attach": [
+              0.418,
+              0.58
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "openai/gpt-6-sol",
+        "costUsd": 0.004344,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Rund und rot, mit zwei großen Augen.",
+            "box": [
+              0.139,
+              0.176,
+              0.671,
+              0.824
+            ],
+            "attach": [
+              0.391,
+              0.764
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Fuß",
+            "summary": "Ein dünner Strich mit Zehen.",
+            "box": [
+              0.203,
+              0.809,
+              0.354,
+              0.939
+            ],
+            "attach": [
+              0.253,
+              0.817
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Fuß",
+            "summary": "Ein dünner Strich mit Zehen.",
+            "box": [
+              0.367,
+              0.817,
+              0.506,
+              0.939
+            ],
+            "attach": [
+              0.392,
+              0.817
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Flügel",
+            "summary": "Ein roter Flügel an der linken Seite.",
+            "box": [
+              0.127,
+              0.397,
+              0.354,
+              0.733
+            ],
+            "attach": [
+              0.304,
+              0.573
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Ein roter Flügel an der rechten Seite.",
+            "box": [
+              0.392,
+              0.427,
+              0.633,
+              0.748
+            ],
+            "attach": [
+              0.418,
+              0.58
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

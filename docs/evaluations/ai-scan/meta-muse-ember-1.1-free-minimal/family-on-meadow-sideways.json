@@ -1,0 +1,531 @@
+{
+  "model": "meta/muse-ember-1.1:free@minimal",
+  "photo": "family-on-meadow-sideways",
+  "latencyMs": 5315,
+  "costUsd": 0.0,
+  "answeredBy": "meta/muse-ember-1.1:free",
+  "finishReason": "stop",
+  "inputTokens": 3107,
+  "outputTokens": 1422,
+  "reasoningTokens": 186,
+  "failure": null,
+  "error": null,
+  "provider": "Meta",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mädchen mit Pferdeschwanz und Kleid",
+        "box": [
+          0.025,
+          0.16,
+          0.19,
+          0.65
+        ],
+        "name": "die Große",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "brown",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit Pferdeschwanz und einem rot gestrichelten Kleid steht lächelnd da.",
+        "tags": {
+          "kind": [
+            "person",
+            "Mädchen"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "cheerlich"
+          ],
+          "character": [
+            "fröhlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Person mit blauem Oberteil und Haarknoten",
+        "box": [
+          0.205,
+          0.135,
+          0.38,
+          0.55
+        ],
+        "name": "Blau",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "grey",
+          "black"
+        ],
+        "summary": "Eine Person mit Haarknoten, blauem Oberteil und heller Hose steht lächelnd da.",
+        "tags": {
+          "kind": [
+            "person"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "cheerlich"
+          ],
+          "character": [
+            "fröhlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Mädchen mit hohem Pferdeschwanz",
+        "box": [
+          0.4,
+          0.13,
+          0.545,
+          0.52
+        ],
+        "name": "Pferdeschwanz",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit hohem Pferdeschwanz und Kleid steht in der Mitte der Reihe.",
+        "tags": {
+          "kind": [
+            "person",
+            "Mädchen"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "cheerlich"
+          ],
+          "character": [
+            "fröhlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleineres Mädchen mit Pferdeschwanz und Kleid",
+        "box": [
+          0.565,
+          0.2,
+          0.66,
+          0.495
+        ],
+        "name": "kleine Schwester",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "pink",
+          "black"
+        ],
+        "summary": "Ein kleineres Mädchen mit Pferdeschwanz und einem lila Kleid steht in der Reihe.",
+        "tags": {
+          "kind": [
+            "person",
+            "Mädchen"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "cheerlich"
+          ],
+          "character": [
+            "fröhlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleinstes Mädchen mit Pferdeschwanz",
+        "box": [
+          0.665,
+          0.27,
+          0.775,
+          0.505
+        ],
+        "name": "die Kleinste",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Das kleinste Mädchen mit Pferdeschwanz und Kleid steht am Ende der Reihe.",
+        "tags": {
+          "kind": [
+            "person",
+            "Mädchen"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "cheerlich"
+          ],
+          "character": [
+            "fröhlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Sonne mit langen Strahlen",
+        "box": [
+          0.71,
+          0.0,
+          1.0,
+          0.43
+        ],
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Eine große gelbe Sonne mit langen spitzen Strahlen in der oberen rechten Ecke.",
+        "tags": {
+          "kind": [
+            "Sonne",
+            "Natur"
+          ],
+          "form": [
+            "rund",
+            "strahlend"
+          ],
+          "mood": [
+            "cheerlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Regenbogen über Wolke",
+        "box": [
+          0.275,
+          0.01,
+          0.48,
+          0.21
+        ],
+        "name": "Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "green",
+          "blue"
+        ],
+        "summary": "Ein kleiner Regenbogen in bunten Farben über einer weißen Wolke.",
+        "tags": {
+          "kind": [
+            "Regenbogen",
+            "Wolke",
+            "Natur"
+          ],
+          "form": [
+            "bogenförmig",
+            "rund"
+          ],
+          "mood": [
+            "cheerlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Fünf Mädchen unter der Sonne",
+      "summary": "Fünf lächelnde Mädchen stehen nebeneinander auf einer grünen Fläche. Über ihnen scheinen eine große Sonne und ein kleiner Regenbogen mit Wolke.",
+      "tags": {
+        "theme": [
+          "Familie",
+          "Freundschaft"
+        ],
+        "setting": [
+          "Wiese",
+          "draußen"
+        ],
+        "style": [
+          "scribbly"
+        ],
+        "mood": [
+          "cheerlich"
+        ],
+        "technique": [
+          "Buntstift",
+          "Bleistift"
+        ]
+      },
+      "stageSetTitle": "Fünf Mädchen auf der Wiese",
+      "setting": "auf einer Wiese unter Sonne und Regenbogen"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "meta/muse-ember-1.1:free",
+    "costUsd": 0.0,
+    "language": "de",
+    "drawing": {
+      "title": "Fünf Mädchen unter der Sonne",
+      "summary": "Fünf lächelnde Mädchen stehen nebeneinander auf einer grünen Fläche. Über ihnen scheinen eine große Sonne und ein kleiner Regenbogen mit Wolke.",
+      "tags": [
+        "style:scribbly",
+        "mood:cheerlich",
+        "theme:Familie",
+        "theme:Freundschaft",
+        "setting:Wiese",
+        "setting:draußen",
+        "technique:Buntstift",
+        "technique:Bleistift"
+      ],
+      "stageSetTitle": "Fünf Mädchen auf der Wiese",
+      "setting": "auf einer Wiese unter Sonne und Regenbogen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.025,
+          0.16,
+          0.19,
+          0.65
+        ],
+        "what": "Mädchen mit Pferdeschwanz und Kleid",
+        "name": "die Große",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "brown",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit Pferdeschwanz und einem rot gestrichelten Kleid steht lächelnd da.",
+        "tags": [
+          "kind:person",
+          "kind:Mädchen",
+          "form:lang",
+          "mood:cheerlich",
+          "character:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.205,
+          0.135,
+          0.38,
+          0.55
+        ],
+        "what": "Person mit blauem Oberteil und Haarknoten",
+        "name": "Blau",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "grey",
+          "black"
+        ],
+        "summary": "Eine Person mit Haarknoten, blauem Oberteil und heller Hose steht lächelnd da.",
+        "tags": [
+          "kind:person",
+          "form:lang",
+          "mood:cheerlich",
+          "character:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.4,
+          0.13,
+          0.545,
+          0.52
+        ],
+        "what": "Mädchen mit hohem Pferdeschwanz",
+        "name": "Pferdeschwanz",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit hohem Pferdeschwanz und Kleid steht in der Mitte der Reihe.",
+        "tags": [
+          "kind:person",
+          "kind:Mädchen",
+          "form:lang",
+          "mood:cheerlich",
+          "character:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.565,
+          0.2,
+          0.66,
+          0.495
+        ],
+        "what": "kleineres Mädchen mit Pferdeschwanz und Kleid",
+        "name": "kleine Schwester",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "pink",
+          "black"
+        ],
+        "summary": "Ein kleineres Mädchen mit Pferdeschwanz und einem lila Kleid steht in der Reihe.",
+        "tags": [
+          "kind:person",
+          "kind:Mädchen",
+          "form:lang",
+          "mood:cheerlich",
+          "character:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.665,
+          0.27,
+          0.775,
+          0.505
+        ],
+        "what": "kleinstes Mädchen mit Pferdeschwanz",
+        "name": "die Kleinste",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Das kleinste Mädchen mit Pferdeschwanz und Kleid steht am Ende der Reihe.",
+        "tags": [
+          "kind:person",
+          "kind:Mädchen",
+          "form:lang",
+          "mood:cheerlich",
+          "character:fröhlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.71,
+          0.0,
+          1.0,
+          0.43
+        ],
+        "what": "Sonne mit langen Strahlen",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Eine große gelbe Sonne mit langen spitzen Strahlen in der oberen rechten Ecke.",
+        "tags": [
+          "kind:Sonne",
+          "kind:Natur",
+          "form:rund",
+          "form:strahlend",
+          "mood:cheerlich"
+        ]
+      },
+      {
+        "box": [
+          0.275,
+          0.01,
+          0.48,
+          0.21
+        ],
+        "what": "Regenbogen über Wolke",
+        "name": "Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "green",
+          "blue"
+        ],
+        "summary": "Ein kleiner Regenbogen in bunten Farben über einer weißen Wolke.",
+        "tags": [
+          "kind:Regenbogen",
+          "kind:Wolke",
+          "kind:Natur",
+          "form:bogenförmig",
+          "form:rund",
+          "mood:cheerlich"
+        ]
+      }
+    ]
+  }
+}

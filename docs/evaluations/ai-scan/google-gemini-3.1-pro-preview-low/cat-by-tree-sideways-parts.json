@@ -1,0 +1,192 @@
+{
+  "model": "google/gemini-3.1-pro-preview@low",
+  "photo": "cat-by-tree-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 6727,
+      "costUsd": 0.010382,
+      "answeredBy": "google/gemini-3.1-pro-preview",
+      "finishReason": "stop",
+      "inputTokens": 1945,
+      "outputTokens": 541,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Google",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein großer Kopf mit großen Augen, kleinen Ohren und rosa Wangen.",
+            "box": [
+              0.04,
+              0.02,
+              0.85,
+              0.64
+            ],
+            "attach": [
+              0.45,
+              0.64
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "Ein langer, dünner Schwanz mit Streifen.",
+            "box": [
+              0.78,
+              0.46,
+              0.97,
+              0.71
+            ],
+            "attach": [
+              0.8,
+              0.68
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Vorderbein links",
+            "summary": "Ein Bein mit Streifen.",
+            "box": [
+              0.28,
+              0.56,
+              0.46,
+              0.97
+            ],
+            "attach": [
+              0.37,
+              0.56
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Vorderbein rechts",
+            "summary": "Ein Bein mit Streifen.",
+            "box": [
+              0.42,
+              0.63,
+              0.61,
+              0.96
+            ],
+            "attach": [
+              0.51,
+              0.63
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Hinterbein rechts",
+            "summary": "Ein Bein mit Streifen.",
+            "box": [
+              0.59,
+              0.78,
+              0.86,
+              0.91
+            ],
+            "attach": [
+              0.72,
+              0.78
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "google/gemini-3.1-pro-preview",
+        "costUsd": 0.010382,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Ein großer Kopf mit großen Augen, kleinen Ohren und rosa Wangen.",
+            "box": [
+              0.04,
+              0.02,
+              0.85,
+              0.64
+            ],
+            "attach": [
+              0.45,
+              0.64
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "Ein langer, dünner Schwanz mit Streifen.",
+            "box": [
+              0.78,
+              0.46,
+              0.97,
+              0.71
+            ],
+            "attach": [
+              0.8,
+              0.68
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Vorderbein links",
+            "summary": "Ein Bein mit Streifen.",
+            "box": [
+              0.28,
+              0.56,
+              0.46,
+              0.97
+            ],
+            "attach": [
+              0.37,
+              0.56
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Vorderbein rechts",
+            "summary": "Ein Bein mit Streifen.",
+            "box": [
+              0.42,
+              0.63,
+              0.61,
+              0.96
+            ],
+            "attach": [
+              0.51,
+              0.63
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Hinterbein rechts",
+            "summary": "Ein Bein mit Streifen.",
+            "box": [
+              0.59,
+              0.78,
+              0.86,
+              0.91
+            ],
+            "attach": [
+              0.72,
+              0.78
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

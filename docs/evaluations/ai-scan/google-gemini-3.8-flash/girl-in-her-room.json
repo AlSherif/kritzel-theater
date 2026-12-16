@@ -1,13 +1,13 @@
 {
   "model": "google/gemini-3.8-flash",
   "photo": "girl-in-her-room",
-  "latencyMs": 23726,
-  "costUsd": 0.013857,
+  "latencyMs": 20122,
+  "costUsd": 0.01411575,
   "answeredBy": "google/gemini-3.8-flash",
   "finishReason": "stop",
   "inputTokens": 3351,
-  "outputTokens": 3025,
-  "reasoningTokens": 1502,
+  "outputTokens": 3094,
+  "reasoningTokens": 769,
   "failure": null,
   "error": null,
   "provider": "Google",
@@ -15,12 +15,12 @@
   "raw": {
     "figures": [
       {
-        "what": "Mädchen mit Zöpfen",
+        "what": "Mädchen",
         "box": [
           0.44,
           0.36,
           0.62,
-          0.64
+          0.65
         ],
         "name": "Mädchen",
         "role": "actor",
@@ -29,26 +29,27 @@
         "heading": 0,
         "sizeClass": "medium",
         "colours": [
-          "red",
           "brown",
+          "red",
           "grey"
         ],
-        "summary": "Ein Mädchen mit zwei Zöpfen, roten Schleifen und einem rötlichen Pullover steht überrascht im Zimmer.",
+        "summary": "Ein Mädchen mit zwei Zöpfen, einem roten Oberteil und einer grauen Hose steht mitten im Zimmer.",
         "tags": {
           "kind": [
             "person",
-            "kind"
+            "kind",
+            "mädchen"
           ],
           "form": [
-            "aufrecht"
+            "lang"
           ],
           "mood": [
-            "erstaunt",
-            "neugierig"
+            "überrascht",
+            "aufgeregt"
           ],
           "character": [
-            "aufgeweckt",
-            "fröhlich"
+            "neugierig",
+            "mutig"
           ],
           "pose": [
             "stehend"
@@ -56,35 +57,76 @@
         }
       },
       {
-        "what": "großer Schrank",
+        "what": "kleiner Geist",
         "box": [
-          0.73,
-          0.27,
-          0.99,
+          0.41,
+          0.53,
+          0.49,
           0.58
         ],
-        "name": "Kleiderschrank",
-        "role": "fixed",
-        "makesSounds": false,
-        "view": "front",
+        "name": "Geistchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
         "heading": 0,
-        "sizeClass": "large",
+        "sizeClass": "tiny",
         "colours": [
           "white",
           "black"
         ],
-        "summary": "Ein hoher Schrank mit mehreren Türen und runden Griffen.",
+        "summary": "Ein winziges, freundlich lächelndes Geisterchen schwebt mit einem geschwungenen Schweif über den Boden.",
         "tags": {
           "kind": [
-            "furniture",
-            "schrank"
+            "wesen",
+            "geist"
           ],
           "form": [
-            "eckig",
-            "rechteckig"
+            "rund",
+            "geschwungen"
           ],
           "mood": [
-            "ruhig"
+            "fröhlich",
+            "frech"
+          ],
+          "character": [
+            "lustig",
+            "verspielt"
+          ],
+          "pose": [
+            "fliegend",
+            "schwebend"
+          ]
+        }
+      },
+      {
+        "what": "Fernseher auf Standfuß",
+        "box": [
+          0.31,
+          0.44,
+          0.44,
+          0.6
+        ],
+        "name": "Fernseher",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "green"
+        ],
+        "summary": "Ein rechteckiger Bildschirm auf einem schwarzen Fuß, auf dem ein Bild zu sehen ist.",
+        "tags": {
+          "kind": [
+            "gerät",
+            "fernseher"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "neutral"
           ],
           "character": [],
           "pose": [
@@ -93,7 +135,7 @@
         }
       },
       {
-        "what": "Bett mit Kleiderständer",
+        "what": "Bett mit Garderobe",
         "box": [
           0.09,
           0.41,
@@ -108,13 +150,12 @@
         "sizeClass": "large",
         "colours": [
           "pink",
-          "white",
           "black"
         ],
-        "summary": "Ein gemütliches Bett mit rosa Decke und einer kleinen Kleiderstange darüber.",
+        "summary": "Ein gemütliches Bett mit rosa Decke und einer Garderobe voller Kleider dahinter.",
         "tags": {
           "kind": [
-            "furniture",
+            "möbel",
             "bett"
           ],
           "form": [
@@ -130,70 +171,35 @@
         }
       },
       {
-        "what": "Bild auf Staffelei",
+        "what": "Nachttisch mit Lampe",
         "box": [
-          0.3,
-          0.44,
-          0.44,
-          0.6
+          0.03,
+          0.52,
+          0.11,
+          0.65
         ],
-        "name": "Staffelei",
-        "role": "movable",
+        "name": "Nachttischlampe",
+        "role": "fixed",
         "makesSounds": false,
         "view": "front",
         "heading": 0,
-        "sizeClass": "medium",
+        "sizeClass": "small",
         "colours": [
-          "green",
-          "grey",
+          "yellow",
           "black"
         ],
-        "summary": "Ein gemaltes Bild auf einem Ständer mitten im Zimmer.",
+        "summary": "Ein kleiner Tisch, auf dem eine kleine Lampe leuchtet.",
         "tags": {
           "kind": [
-            "toy",
-            "bild"
+            "möbel",
+            "lampe",
+            "tisch"
           ],
           "form": [
             "eckig"
           ],
           "mood": [
-            "kreativ"
-          ],
-          "character": [],
-          "pose": [
-            "stehend"
-          ]
-        }
-      },
-      {
-        "what": "schwarzer Stuhl",
-        "box": [
-          0.65,
-          0.47,
-          0.72,
-          0.57
-        ],
-        "name": "Stuhl",
-        "role": "movable",
-        "makesSounds": false,
-        "view": "side_left",
-        "heading": 0,
-        "sizeClass": "medium",
-        "colours": [
-          "black"
-        ],
-        "summary": "Ein einfacher Stuhl aus Holz, der neben dem Schrank steht.",
-        "tags": {
-          "kind": [
-            "furniture",
-            "stuhl"
-          ],
-          "form": [
-            "eckig"
-          ],
-          "mood": [
-            "ruhig"
+            "hell"
           ],
           "character": [],
           "pose": [
@@ -207,9 +213,9 @@
           0.42,
           0.0,
           0.53,
-          0.14
+          0.15
         ],
-        "name": "Lampe",
+        "name": "Deckenlampe",
         "role": "fixed",
         "makesSounds": false,
         "view": "front",
@@ -219,14 +225,14 @@
           "yellow",
           "black"
         ],
-        "summary": "Eine Hängelampe, die sanft von der Decke leuchtet.",
+        "summary": "Eine Hängelampe mit gelber Glühbirne, die von der Decke herabhängt.",
         "tags": {
           "kind": [
-            "furniture",
+            "möbel",
             "lampe"
           ],
           "form": [
-            "halbrund"
+            "rund"
           ],
           "mood": [
             "hell"
@@ -238,28 +244,138 @@
         }
       },
       {
-        "what": "Nachttisch mit Tischlampe",
+        "what": "großer Schrank",
         "box": [
-          0.03,
-          0.52,
-          0.11,
-          0.64
+          0.74,
+          0.27,
+          0.99,
+          0.49
         ],
-        "name": "Nachttisch",
+        "name": "Kleiderschrank",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "Ein hoher Schrank mit vielen Fächern und Griffen.",
+        "tags": {
+          "kind": [
+            "möbel",
+            "schrank"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "neutral"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Schreibtisch mit Stuhl",
+        "box": [
+          0.65,
+          0.47,
+          0.97,
+          0.58
+        ],
+        "name": "Schreibtisch",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "black",
+          "white"
+        ],
+        "summary": "Ein Schreibtisch mit einem einfachen Stuhl davor.",
+        "tags": {
+          "kind": [
+            "möbel",
+            "tisch",
+            "stuhl"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "ordentlich"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Kiste auf dem Boden",
+        "box": [
+          0.59,
+          0.56,
+          0.65,
+          0.62
+        ],
+        "name": "Kiste",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "white"
+        ],
+        "summary": "Eine kleine Kiste oder Box, die neben dem Mädchen auf dem Teppich steht.",
+        "tags": {
+          "kind": [
+            "behälter",
+            "kiste"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "neutral"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Bild mit Vorhängen links",
+        "box": [
+          0.2,
+          0.21,
+          0.3,
+          0.3
+        ],
+        "name": "Fensterbild links",
         "role": "fixed",
         "makesSounds": false,
         "view": "front",
         "heading": 0,
         "sizeClass": "small",
         "colours": [
-          "yellow",
-          "black"
+          "red",
+          "black",
+          "white"
         ],
-        "summary": "Ein kleines Tischchen neben dem Bett mit einer leuchtenden Lampe darauf.",
+        "summary": "Ein kleines Bild oder Fenster an der Wand mit roten Gardinen.",
         "tags": {
           "kind": [
-            "furniture",
-            "lampe"
+            "bild",
+            "fenster"
           ],
           "form": [
             "eckig"
@@ -269,66 +385,103 @@
           ],
           "character": [],
           "pose": [
-            "stehend"
+            "hängend"
+          ]
+        }
+      },
+      {
+        "what": "Bild mit Vorhängen rechts",
+        "box": [
+          0.5,
+          0.2,
+          0.61,
+          0.28
+        ],
+        "name": "Fensterbild rechts",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black",
+          "white"
+        ],
+        "summary": "Ein kleines Wandbild mit roten Vorhängen und einer Wolke darin.",
+        "tags": {
+          "kind": [
+            "bild",
+            "fenster"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "gemütlich"
+          ],
+          "character": [],
+          "pose": [
+            "hängend"
           ]
         }
       }
     ],
     "drawing": {
-      "title": "Im Kinderzimmer",
-      "summary": "Das Bild zeigt ein gemütliches Zimmer mit Bett, Schrank, Stuhl und Bildern. Mitten im Raum steht ein Mädchen mit Zöpfen und blickt überrascht nach vorn.",
+      "title": "Überraschung im Kinderzimmer",
+      "summary": "Ein Mädchen steht erstaunt in ihrem Zimmer, während ein kleines freundliches Geisterchen über den Boden schwebt. Im Raum gibt es ein Bett, Möbel, einen Fernseher und eine Deckenlampe.",
       "tags": {
         "theme": [
-          "alltag",
-          "zuhause",
-          "spielen"
+          "kinderzimmer",
+          "überraschung",
+          "geheimnis"
         ],
         "setting": [
-          "kinderzimmer",
-          "innenraum"
+          "zimmer",
+          "schlafzimmer"
         ],
         "style": [
           "naiv",
-          "buntstiftzeichnung"
+          "buntstift"
         ],
         "mood": [
-          "freundlich",
-          "gemütlich",
-          "neugierig"
+          "geheimnisvoll",
+          "neugierig",
+          "fröhlich"
         ],
         "technique": [
-          "coloured pencil",
-          "pencil"
+          "farbstift",
+          "bleistift"
         ]
       },
-      "stageSetTitle": "Im Zimmer",
-      "setting": "in einem hellen Kinderzimmer mit Bett, Schrank und Bildern an der Wand"
+      "stageSetTitle": "Im gemütlichen Kinderzimmer",
+      "setting": "in einem hellen Kinderzimmer mit Bett, Schreibtisch und Teppich"
     }
   },
   "parsed": {
     "formatVersion": 1,
     "model": "google/gemini-3.8-flash",
-    "costUsd": 0.013857,
+    "costUsd": 0.01411575,
     "language": "de",
     "drawing": {
-      "title": "Im Kinderzimmer",
-      "summary": "Das Bild zeigt ein gemütliches Zimmer mit Bett, Schrank, Stuhl und Bildern. Mitten im Raum steht ein Mädchen mit Zöpfen und blickt überrascht nach vorn.",
+      "title": "Überraschung im Kinderzimmer",
+      "summary": "Ein Mädchen steht erstaunt in ihrem Zimmer, während ein kleines freundliches Geisterchen über den Boden schwebt. Im Raum gibt es ein Bett, Möbel, einen Fernseher und eine Deckenlampe.",
       "tags": [
         "style:naiv",
-        "style:buntstiftzeichnung",
-        "mood:freundlich",
-        "mood:gemütlich",
+        "style:buntstift",
+        "mood:geheimnisvoll",
         "mood:neugierig",
-        "theme:alltag",
-        "theme:zuhause",
-        "theme:spielen",
-        "setting:kinderzimmer",
-        "setting:innenraum",
-        "technique:coloured pencil",
-        "technique:pencil"
+        "mood:fröhlich",
+        "theme:kinderzimmer",
+        "theme:überraschung",
+        "theme:geheimnis",
+        "setting:zimmer",
+        "setting:schlafzimmer",
+        "technique:farbstift",
+        "technique:bleistift"
       ],
-      "stageSetTitle": "Im Zimmer",
-      "setting": "in einem hellen Kinderzimmer mit Bett, Schrank und Bildern an der Wand"
+      "stageSetTitle": "Im gemütlichen Kinderzimmer",
+      "setting": "in einem hellen Kinderzimmer mit Bett, Schreibtisch und Teppich"
     },
     "figures": [
       {
@@ -336,9 +489,9 @@
           0.44,
           0.36,
           0.62,
-          0.64
+          0.65
         ],
-        "what": "Mädchen mit Zöpfen",
+        "what": "Mädchen",
         "name": "Mädchen",
         "role": "actor",
         "makesSounds": true,
@@ -346,28 +499,170 @@
         "heading": null,
         "sizeClass": "medium",
         "colours": [
-          "red",
           "brown",
+          "red",
           "grey"
         ],
-        "summary": "Ein Mädchen mit zwei Zöpfen, roten Schleifen und einem rötlichen Pullover steht überrascht im Zimmer.",
+        "summary": "Ein Mädchen mit zwei Zöpfen, einem roten Oberteil und einer grauen Hose steht mitten im Zimmer.",
         "tags": [
           "kind:person",
           "kind:kind",
-          "form:aufrecht",
-          "mood:erstaunt",
-          "mood:neugierig",
-          "character:aufgeweckt",
-          "character:fröhlich",
+          "kind:mädchen",
+          "form:lang",
+          "mood:überrascht",
+          "mood:aufgeregt",
+          "character:neugierig",
+          "character:mutig",
           "pose:stehend"
         ]
       },
       {
         "box": [
-          0.73,
+          0.41,
+          0.53,
+          0.49,
+          0.58
+        ],
+        "what": "kleiner Geist",
+        "name": "Geistchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "tiny",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "Ein winziges, freundlich lächelndes Geisterchen schwebt mit einem geschwungenen Schweif über den Boden.",
+        "tags": [
+          "kind:wesen",
+          "kind:geist",
+          "form:rund",
+          "form:geschwungen",
+          "mood:fröhlich",
+          "mood:frech",
+          "character:lustig",
+          "character:verspielt",
+          "pose:fliegend",
+          "pose:schwebend"
+        ]
+      },
+      {
+        "box": [
+          0.31,
+          0.44,
+          0.44,
+          0.6
+        ],
+        "what": "Fernseher auf Standfuß",
+        "name": "Fernseher",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "green"
+        ],
+        "summary": "Ein rechteckiger Bildschirm auf einem schwarzen Fuß, auf dem ein Bild zu sehen ist.",
+        "tags": [
+          "kind:gerät",
+          "kind:fernseher",
+          "form:eckig",
+          "mood:neutral",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.09,
+          0.41,
+          0.31,
+          0.62
+        ],
+        "what": "Bett mit Garderobe",
+        "name": "Bett",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "pink",
+          "black"
+        ],
+        "summary": "Ein gemütliches Bett mit rosa Decke und einer Garderobe voller Kleider dahinter.",
+        "tags": [
+          "kind:möbel",
+          "kind:bett",
+          "form:eckig",
+          "mood:gemütlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.03,
+          0.52,
+          0.11,
+          0.65
+        ],
+        "what": "Nachttisch mit Lampe",
+        "name": "Nachttischlampe",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Ein kleiner Tisch, auf dem eine kleine Lampe leuchtet.",
+        "tags": [
+          "kind:möbel",
+          "kind:lampe",
+          "kind:tisch",
+          "form:eckig",
+          "mood:hell",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.42,
+          0.0,
+          0.53,
+          0.15
+        ],
+        "what": "Deckenlampe",
+        "name": "Deckenlampe",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Eine Hängelampe mit gelber Glühbirne, die von der Decke herabhängt.",
+        "tags": [
+          "kind:möbel",
+          "kind:lampe",
+          "form:rund",
+          "mood:hell",
+          "pose:hängend"
+        ]
+      },
+      {
+        "box": [
+          0.74,
           0.27,
           0.99,
-          0.58
+          0.49
         ],
         "what": "großer Schrank",
         "name": "Kleiderschrank",
@@ -380,69 +675,12 @@
           "white",
           "black"
         ],
-        "summary": "Ein hoher Schrank mit mehreren Türen und runden Griffen.",
+        "summary": "Ein hoher Schrank mit vielen Fächern und Griffen.",
         "tags": [
-          "kind:furniture",
+          "kind:möbel",
           "kind:schrank",
           "form:eckig",
-          "form:rechteckig",
-          "mood:ruhig",
-          "pose:stehend"
-        ]
-      },
-      {
-        "box": [
-          0.09,
-          0.41,
-          0.31,
-          0.62
-        ],
-        "what": "Bett mit Kleiderständer",
-        "name": "Bett",
-        "role": "fixed",
-        "makesSounds": false,
-        "view": "front",
-        "heading": null,
-        "sizeClass": "large",
-        "colours": [
-          "pink",
-          "white",
-          "black"
-        ],
-        "summary": "Ein gemütliches Bett mit rosa Decke und einer kleinen Kleiderstange darüber.",
-        "tags": [
-          "kind:furniture",
-          "kind:bett",
-          "form:eckig",
-          "mood:gemütlich",
-          "pose:stehend"
-        ]
-      },
-      {
-        "box": [
-          0.3,
-          0.44,
-          0.44,
-          0.6
-        ],
-        "what": "Bild auf Staffelei",
-        "name": "Staffelei",
-        "role": "movable",
-        "makesSounds": false,
-        "view": "front",
-        "heading": null,
-        "sizeClass": "medium",
-        "colours": [
-          "green",
-          "grey",
-          "black"
-        ],
-        "summary": "Ein gemaltes Bild auf einem Ständer mitten im Zimmer.",
-        "tags": [
-          "kind:toy",
-          "kind:bild",
-          "form:eckig",
-          "mood:kreativ",
+          "mood:neutral",
           "pose:stehend"
         ]
       },
@@ -450,80 +688,111 @@
         "box": [
           0.65,
           0.47,
-          0.72,
-          0.57
+          0.97,
+          0.58
         ],
-        "what": "schwarzer Stuhl",
-        "name": "Stuhl",
-        "role": "movable",
+        "what": "Schreibtisch mit Stuhl",
+        "name": "Schreibtisch",
+        "role": "fixed",
         "makesSounds": false,
-        "view": "side",
-        "heading": 180,
-        "sizeClass": "medium",
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
         "colours": [
-          "black"
+          "black",
+          "white"
         ],
-        "summary": "Ein einfacher Stuhl aus Holz, der neben dem Schrank steht.",
+        "summary": "Ein Schreibtisch mit einem einfachen Stuhl davor.",
         "tags": [
-          "kind:furniture",
+          "kind:möbel",
+          "kind:tisch",
           "kind:stuhl",
           "form:eckig",
-          "mood:ruhig",
+          "mood:ordentlich",
           "pose:stehend"
         ]
       },
       {
         "box": [
-          0.42,
-          0.0,
-          0.53,
-          0.14
+          0.59,
+          0.56,
+          0.65,
+          0.62
         ],
-        "what": "Deckenlampe",
-        "name": "Lampe",
+        "what": "Kiste auf dem Boden",
+        "name": "Kiste",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "white"
+        ],
+        "summary": "Eine kleine Kiste oder Box, die neben dem Mädchen auf dem Teppich steht.",
+        "tags": [
+          "kind:behälter",
+          "kind:kiste",
+          "form:eckig",
+          "mood:neutral",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.2,
+          0.21,
+          0.3,
+          0.3
+        ],
+        "what": "Bild mit Vorhängen links",
+        "name": "Fensterbild links",
         "role": "fixed",
         "makesSounds": false,
         "view": "front",
         "heading": null,
         "sizeClass": "small",
         "colours": [
-          "yellow",
-          "black"
+          "red",
+          "black",
+          "white"
         ],
-        "summary": "Eine Hängelampe, die sanft von der Decke leuchtet.",
+        "summary": "Ein kleines Bild oder Fenster an der Wand mit roten Gardinen.",
         "tags": [
-          "kind:furniture",
-          "kind:lampe",
-          "form:halbrund",
-          "mood:hell",
+          "kind:bild",
+          "kind:fenster",
+          "form:eckig",
+          "mood:gemütlich",
           "pose:hängend"
         ]
       },
       {
         "box": [
-          0.03,
-          0.52,
-          0.11,
-          0.64
+          0.5,
+          0.2,
+          0.61,
+          0.28
         ],
-        "what": "Nachttisch mit Tischlampe",
-        "name": "Nachttisch",
+        "what": "Bild mit Vorhängen rechts",
+        "name": "Fensterbild rechts",
         "role": "fixed",
         "makesSounds": false,
         "view": "front",
         "heading": null,
         "sizeClass": "small",
         "colours": [
-          "yellow",
-          "black"
+          "red",
+          "black",
+          "white"
         ],
-        "summary": "Ein kleines Tischchen neben dem Bett mit einer leuchtenden Lampe darauf.",
+        "summary": "Ein kleines Wandbild mit roten Vorhängen und einer Wolke darin.",
         "tags": [
-          "kind:furniture",
-          "kind:lampe",
+          "kind:bild",
+          "kind:fenster",
           "form:eckig",
           "mood:gemütlich",
-          "pose:stehend"
+          "pose:hängend"
         ]
       }
     ]

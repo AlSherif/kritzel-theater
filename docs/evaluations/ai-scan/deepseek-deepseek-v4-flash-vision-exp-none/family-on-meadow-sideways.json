@@ -1,0 +1,653 @@
+{
+  "model": "deepseek/deepseek-v4-flash-vision-exp@none",
+  "photo": "family-on-meadow-sideways",
+  "latencyMs": 17238,
+  "costUsd": 0.00121244424,
+  "answeredBy": "deepseek/deepseek-v4-flash-vision-exp",
+  "finishReason": "stop",
+  "inputTokens": 1515,
+  "outputTokens": 1700,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "DeepInfra",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mama mit Zopf",
+        "box": [
+          0.03,
+          0.2,
+          0.24,
+          0.82
+        ],
+        "name": "Mama",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "pink",
+          "black"
+        ],
+        "summary": "Eine Frau mit langem Zopf, die ein oranges Kleid trägt. Sie lächelt und schaut nach vorne.",
+        "tags": {
+          "kind": [
+            "person",
+            "Mutter"
+          ],
+          "form": [
+            "aufrecht"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Papa mit blauem Hemd",
+        "box": [
+          0.26,
+          0.23,
+          0.45,
+          0.73
+        ],
+        "name": "Papa",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein Mann mit einem blauen Hemd und grauen Hosen. Er steht neben der Mama und lächelt.",
+        "tags": {
+          "kind": [
+            "person",
+            "Vater"
+          ],
+          "form": [
+            "aufrecht"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Kind mit Zopf",
+        "box": [
+          0.47,
+          0.25,
+          0.64,
+          0.79
+        ],
+        "name": "Schwester",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "pink",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit einem langen Zopf und einem orangen Kleid. Es steht neben dem Papa.",
+        "tags": {
+          "kind": [
+            "person",
+            "Mädchen"
+          ],
+          "form": [
+            "aufrecht"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "neugierig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Kleines Mädchen",
+        "box": [
+          0.66,
+          0.37,
+          0.82,
+          0.68
+        ],
+        "name": "Kleine",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein kleines Mädchen mit einem rosa Kleid und einem Zopf. Es lächelt fröhlich.",
+        "tags": {
+          "kind": [
+            "person",
+            "Mädchen"
+          ],
+          "form": [
+            "aufrecht"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "verspielt"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Baby im Kleid",
+        "box": [
+          0.84,
+          0.46,
+          0.98,
+          0.73
+        ],
+        "name": "Baby",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "pink",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein sehr kleines Baby mit einem rosa Kleid. Es steht ganz rechts in der Reihe.",
+        "tags": {
+          "kind": [
+            "person",
+            "Baby"
+          ],
+          "form": [
+            "klein"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "lieb"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Sonne mit Strahlen",
+        "box": [
+          0.72,
+          0.02,
+          0.96,
+          0.35
+        ],
+        "name": "Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "Eine große gelbe Sonne mit spitzen Strahlen. Sie leuchtet oben rechts am Himmel.",
+        "tags": {
+          "kind": [
+            "Sonne",
+            "Himmel"
+          ],
+          "form": [
+            "rund",
+            "spitzig"
+          ],
+          "mood": [
+            "warm"
+          ],
+          "character": [],
+          "pose": [
+            "leuchtend"
+          ]
+        }
+      },
+      {
+        "what": "Regenbogen in Wolke",
+        "box": [
+          0.33,
+          0.02,
+          0.5,
+          0.26
+        ],
+        "name": "Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "brown",
+          "orange"
+        ],
+        "summary": "Ein bunter Regenbogen, der aus einer weißen Wolke herauskommt. Er ist in rot, orange und braun gemalt.",
+        "tags": {
+          "kind": [
+            "Regenbogen",
+            "Wolke"
+          ],
+          "form": [
+            "bogenförmig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": [
+            "schwebend"
+          ]
+        }
+      },
+      {
+        "what": "Hügel",
+        "box": [
+          0.02,
+          0.68,
+          0.99,
+          0.99
+        ],
+        "name": "Hügel",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "top",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "green"
+        ],
+        "summary": "Ein großer grüner Hügel mit welligen Linien. Die Familie steht darauf.",
+        "tags": {
+          "kind": [
+            "Landschaft",
+            "Hügel"
+          ],
+          "form": [
+            "gewölbt"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": [
+            "liegend"
+          ]
+        }
+      },
+      {
+        "what": "Grasbüschel",
+        "box": [
+          0.12,
+          0.35,
+          0.2,
+          0.58
+        ],
+        "name": "Gras",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue"
+        ],
+        "summary": "Ein blaues Grasbüschel, das zwischen den Figuren wächst.",
+        "tags": {
+          "kind": [
+            "Pflanze",
+            "Gras"
+          ],
+          "form": [
+            "spitzig"
+          ],
+          "mood": [
+            "naturlich"
+          ],
+          "character": [],
+          "pose": [
+            "stehend"
+          ]
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Familie auf dem Hügel",
+      "summary": "Eine Familie steht zusammen auf einem grünen Hügel. Oben leuchten die Sonne und ein Regenbogen. Alle Lächeln und schauen nach vorne.",
+      "tags": {
+        "theme": [
+          "Familie"
+        ],
+        "setting": [
+          "Hügel"
+        ],
+        "style": [
+          "kindlich"
+        ],
+        "mood": [
+          "fröhlich"
+        ],
+        "technique": [
+          "Buntstift"
+        ]
+      },
+      "stageSetTitle": "Familie auf dem Sonnenhügel",
+      "setting": "Ein grüner Hügel unter der Sonne und einem Regenbogen."
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "deepseek/deepseek-v4-flash-vision-exp",
+    "costUsd": 0.00121244424,
+    "language": "de",
+    "drawing": {
+      "title": "Familie auf dem Hügel",
+      "summary": "Eine Familie steht zusammen auf einem grünen Hügel. Oben leuchten die Sonne und ein Regenbogen. Alle Lächeln und schauen nach vorne.",
+      "tags": [
+        "style:kindlich",
+        "mood:fröhlich",
+        "theme:Familie",
+        "setting:Hügel",
+        "technique:Buntstift"
+      ],
+      "stageSetTitle": "Familie auf dem Sonnenhügel",
+      "setting": "Ein grüner Hügel unter der Sonne und einem Regenbogen."
+    },
+    "figures": [
+      {
+        "box": [
+          0.03,
+          0.2,
+          0.24,
+          0.82
+        ],
+        "what": "Mama mit Zopf",
+        "name": "Mama",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "pink",
+          "black"
+        ],
+        "summary": "Eine Frau mit langem Zopf, die ein oranges Kleid trägt. Sie lächelt und schaut nach vorne.",
+        "tags": [
+          "kind:person",
+          "kind:Mutter",
+          "form:aufrecht",
+          "mood:fröhlich",
+          "character:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.26,
+          0.23,
+          0.45,
+          0.73
+        ],
+        "what": "Papa mit blauem Hemd",
+        "name": "Papa",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein Mann mit einem blauen Hemd und grauen Hosen. Er steht neben der Mama und lächelt.",
+        "tags": [
+          "kind:person",
+          "kind:Vater",
+          "form:aufrecht",
+          "mood:fröhlich",
+          "character:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.47,
+          0.25,
+          0.64,
+          0.79
+        ],
+        "what": "Kind mit Zopf",
+        "name": "Schwester",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "pink",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit einem langen Zopf und einem orangen Kleid. Es steht neben dem Papa.",
+        "tags": [
+          "kind:person",
+          "kind:Mädchen",
+          "form:aufrecht",
+          "mood:fröhlich",
+          "character:neugierig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.66,
+          0.37,
+          0.82,
+          0.68
+        ],
+        "what": "Kleines Mädchen",
+        "name": "Kleine",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein kleines Mädchen mit einem rosa Kleid und einem Zopf. Es lächelt fröhlich.",
+        "tags": [
+          "kind:person",
+          "kind:Mädchen",
+          "form:aufrecht",
+          "mood:fröhlich",
+          "character:verspielt",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.84,
+          0.46,
+          0.98,
+          0.73
+        ],
+        "what": "Baby im Kleid",
+        "name": "Baby",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "pink",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein sehr kleines Baby mit einem rosa Kleid. Es steht ganz rechts in der Reihe.",
+        "tags": [
+          "kind:person",
+          "kind:Baby",
+          "form:klein",
+          "mood:fröhlich",
+          "character:lieb",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.72,
+          0.02,
+          0.96,
+          0.35
+        ],
+        "what": "Sonne mit Strahlen",
+        "name": "Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "Eine große gelbe Sonne mit spitzen Strahlen. Sie leuchtet oben rechts am Himmel.",
+        "tags": [
+          "kind:Sonne",
+          "kind:Himmel",
+          "form:rund",
+          "form:spitzig",
+          "mood:warm",
+          "pose:leuchtend"
+        ]
+      },
+      {
+        "box": [
+          0.33,
+          0.02,
+          0.5,
+          0.26
+        ],
+        "what": "Regenbogen in Wolke",
+        "name": "Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "brown",
+          "orange"
+        ],
+        "summary": "Ein bunter Regenbogen, der aus einer weißen Wolke herauskommt. Er ist in rot, orange und braun gemalt.",
+        "tags": [
+          "kind:Regenbogen",
+          "kind:Wolke",
+          "form:bogenförmig",
+          "mood:fröhlich",
+          "pose:schwebend"
+        ]
+      },
+      {
+        "box": [
+          0.02,
+          0.68,
+          0.99,
+          0.99
+        ],
+        "what": "Hügel",
+        "name": "Hügel",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "top",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "green"
+        ],
+        "summary": "Ein großer grüner Hügel mit welligen Linien. Die Familie steht darauf.",
+        "tags": [
+          "kind:Landschaft",
+          "kind:Hügel",
+          "form:gewölbt",
+          "mood:ruhig",
+          "pose:liegend"
+        ]
+      },
+      {
+        "box": [
+          0.12,
+          0.35,
+          0.2,
+          0.58
+        ],
+        "what": "Grasbüschel",
+        "name": "Gras",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue"
+        ],
+        "summary": "Ein blaues Grasbüschel, das zwischen den Figuren wächst.",
+        "tags": [
+          "kind:Pflanze",
+          "kind:Gras",
+          "form:spitzig",
+          "mood:naturlich",
+          "pose:stehend"
+        ]
+      }
+    ]
+  }
+}

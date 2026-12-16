@@ -1,0 +1,869 @@
+{
+  "model": "qwen/qwen3-vl-235b-a22b-instruct",
+  "photo": "girl-in-her-room",
+  "latencyMs": 47026,
+  "costUsd": 0.00535298,
+  "answeredBy": "qwen/qwen3-vl-235b-a22b-instruct",
+  "finishReason": "stop",
+  "inputTokens": 2428,
+  "outputTokens": 2549,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Parasail",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mädchen mit Zöpfen und rosa Shirt",
+        "box": [
+          0.44,
+          0.37,
+          0.62,
+          0.65
+        ],
+        "name": "Lina",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "brown",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit langen braunen Zöpfen, rosa Shirt und grauen Hosen steht im Raum. Es hält etwas in der Hand und schaut überrascht.",
+        "tags": {
+          "kind": [
+            "person",
+            "Mädchen"
+          ],
+          "form": [
+            "aufrecht",
+            "rundlich"
+          ],
+          "mood": [
+            "überrascht",
+            "freundlich"
+          ],
+          "character": [
+            "neugierig",
+            "lebhaft"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Schreibtisch mit Stuhl",
+        "box": [
+          0.1,
+          0.46,
+          0.31,
+          0.62
+        ],
+        "name": "Schreibtisch von Lina",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Schreibtisch mit runder rosa Tischplatte und einem Stuhl daneben. Darauf stehen kleine Gegenstände.",
+        "tags": {
+          "kind": [
+            "Möbel",
+            "Schreibtisch"
+          ],
+          "form": [
+            "rechteckig",
+            "rund"
+          ],
+          "mood": [
+            "ordentlich",
+            "gemütlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Stehlampe mit gelbem Licht",
+        "box": [
+          0.03,
+          0.53,
+          0.1,
+          0.63
+        ],
+        "name": "Lampi",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "black",
+          "white"
+        ],
+        "summary": "Eine kleine Stehlampe mit einem gelben Lichtkegel. Sie steht links im Raum.",
+        "tags": {
+          "kind": [
+            "Lampe",
+            "Beleuchtung"
+          ],
+          "form": [
+            "lang",
+            "dünn"
+          ],
+          "mood": [
+            "warm",
+            "hell"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Bilderrahmen mit Vorhängen",
+        "box": [
+          0.2,
+          0.22,
+          0.3,
+          0.31
+        ],
+        "name": "Bild mit Herz",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "white",
+          "black"
+        ],
+        "summary": "Ein Bilderrahmen mit roten Vorhängen und einem Herz in der Mitte. Hängt an der Wand.",
+        "tags": {
+          "kind": [
+            "Bild",
+            "Wanddekoration"
+          ],
+          "form": [
+            "rechteckig",
+            "verziert"
+          ],
+          "mood": [
+            "liebevoll",
+            "süß"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Bilderrahmen mit Wolke",
+        "box": [
+          0.51,
+          0.21,
+          0.61,
+          0.29
+        ],
+        "name": "Wolkenbild",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "white",
+          "black"
+        ],
+        "summary": "Ein Bilderrahmen mit roten Vorhängen und einer Wolke in der Mitte. Hängt an der Wand.",
+        "tags": {
+          "kind": [
+            "Bild",
+            "Wanddekoration"
+          ],
+          "form": [
+            "rechteckig",
+            "verziert"
+          ],
+          "mood": [
+            "träumerisch",
+            "leicht"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Hängelampe mit Glühbirne",
+        "box": [
+          0.42,
+          0.0,
+          0.56,
+          0.13
+        ],
+        "name": "Deckenlampe",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "black",
+          "white"
+        ],
+        "summary": "Eine Hängelampe mit einem gelben Licht unten. Hängt von der Decke.",
+        "tags": {
+          "kind": [
+            "Lampe",
+            "Beleuchtung"
+          ],
+          "form": [
+            "halbrund",
+            "hängend"
+          ],
+          "mood": [
+            "hell",
+            "praktisch"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Kleiderschrank mit Knöpfen",
+        "box": [
+          0.75,
+          0.28,
+          0.99,
+          0.53
+        ],
+        "name": "Schrank mit Knöpfen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "black",
+          "white",
+          "grey"
+        ],
+        "summary": "Ein großer Kleiderschrank mit vielen Knöpfen an den Türen. Steht rechts im Raum.",
+        "tags": {
+          "kind": [
+            "Möbel",
+            "Schrank"
+          ],
+          "form": [
+            "rechteckig",
+            "kantig"
+          ],
+          "mood": [
+            "ordentlich",
+            "stabil"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Stuhl neben dem Mädchen",
+        "box": [
+          0.64,
+          0.47,
+          0.72,
+          0.59
+        ],
+        "name": "Stuhl",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "white"
+        ],
+        "summary": "Ein einfacher Stuhl mit geraden Beinen. Steht rechts neben dem Mädchen.",
+        "tags": {
+          "kind": [
+            "Möbel",
+            "Stuhl"
+          ],
+          "form": [
+            "rechteckig",
+            "einfach"
+          ],
+          "mood": [
+            "nützlich",
+            "ruhig"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Kleiderständer mit Jacken",
+        "box": [
+          0.09,
+          0.42,
+          0.2,
+          0.53
+        ],
+        "name": "Kleiderständer",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "grey",
+          "white"
+        ],
+        "summary": "Ein Kleiderständer mit zwei Jacken und einem Hut. Steht links im Raum.",
+        "tags": {
+          "kind": [
+            "Möbel",
+            "Kleiderständer"
+          ],
+          "form": [
+            "lang",
+            "dünn"
+          ],
+          "mood": [
+            "ordentlich",
+            "bereit"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Buch oder Kasten am Boden",
+        "box": [
+          0.59,
+          0.57,
+          0.65,
+          0.62
+        ],
+        "name": "Buch",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "black",
+          "white"
+        ],
+        "summary": "Ein kleines schwarzes Rechteck am Boden, vielleicht ein Buch oder eine Box.",
+        "tags": {
+          "kind": [
+            "Buch",
+            "Gegenstand"
+          ],
+          "form": [
+            "rechteckig",
+            "flach"
+          ],
+          "mood": [
+            "geheimnisvoll",
+            "klein"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Computer oder Bildschirm auf Ständer",
+        "box": [
+          0.31,
+          0.44,
+          0.44,
+          0.61
+        ],
+        "name": "Bildschirm",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "green",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Bildschirm auf einem Ständer mit grünem Bild. Steht hinter dem Mädchen.",
+        "tags": {
+          "kind": [
+            "Elektronik",
+            "Bildschirm"
+          ],
+          "form": [
+            "rechteckig",
+            "flach"
+          ],
+          "mood": [
+            "modern",
+            "nützlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Kleiner Gegenstand in der Hand",
+        "box": [
+          0.57,
+          0.51,
+          0.61,
+          0.55
+        ],
+        "name": "Stift",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "unknown",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "orange",
+          "black"
+        ],
+        "summary": "Ein kleiner orangefarbener Gegenstand, den das Mädchen in der Hand hält. Vielleicht ein Stift oder ein Spielzeug.",
+        "tags": {
+          "kind": [
+            "Spielzeug",
+            "Stift"
+          ],
+          "form": [
+            "lang",
+            "dünn"
+          ],
+          "mood": [
+            "bunt",
+            "klein"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Linas Zimmer mit Überraschung",
+      "summary": "Ein Mädchen namens Lina steht in ihrem Zimmer und hält einen Stift. Um sie herum sind Möbel wie Schreibtisch, Schrank und Stuhl. An der Wand hängen Bilder und eine Lampe leuchtet von oben.",
+      "tags": {
+        "theme": [
+          "Zimmer",
+          "Alltag",
+          "Kind"
+        ],
+        "setting": [
+          "Zimmer",
+          "Innenraum"
+        ],
+        "style": [
+          "kindlich",
+          "einfach"
+        ],
+        "mood": [
+          "freundlich",
+          "überrascht"
+        ],
+        "technique": [
+          "Bleistift",
+          "Buntstift"
+        ]
+      },
+      "stageSetTitle": "Linas Überraschung im Zimmer",
+      "setting": "ein gemütliches Kinderzimmer mit Möbeln und Bildern an der Wand"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "qwen/qwen3-vl-235b-a22b-instruct",
+    "costUsd": 0.00535298,
+    "language": "de",
+    "drawing": {
+      "title": "Linas Zimmer mit Überraschung",
+      "summary": "Ein Mädchen namens Lina steht in ihrem Zimmer und hält einen Stift. Um sie herum sind Möbel wie Schreibtisch, Schrank und Stuhl. An der Wand hängen Bilder und eine Lampe leuchtet von oben.",
+      "tags": [
+        "style:kindlich",
+        "style:einfach",
+        "mood:freundlich",
+        "mood:überrascht",
+        "theme:Zimmer",
+        "theme:Alltag",
+        "theme:Kind",
+        "setting:Zimmer",
+        "setting:Innenraum",
+        "technique:Bleistift",
+        "technique:Buntstift"
+      ],
+      "stageSetTitle": "Linas Überraschung im Zimmer",
+      "setting": "ein gemütliches Kinderzimmer mit Möbeln und Bildern an der Wand"
+    },
+    "figures": [
+      {
+        "box": [
+          0.44,
+          0.37,
+          0.62,
+          0.65
+        ],
+        "what": "Mädchen mit Zöpfen und rosa Shirt",
+        "name": "Lina",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "brown",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit langen braunen Zöpfen, rosa Shirt und grauen Hosen steht im Raum. Es hält etwas in der Hand und schaut überrascht.",
+        "tags": [
+          "kind:person",
+          "kind:Mädchen",
+          "form:aufrecht",
+          "form:rundlich",
+          "mood:überrascht",
+          "mood:freundlich",
+          "character:neugierig",
+          "character:lebhaft",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.1,
+          0.46,
+          0.31,
+          0.62
+        ],
+        "what": "Schreibtisch mit Stuhl",
+        "name": "Schreibtisch von Lina",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Schreibtisch mit runder rosa Tischplatte und einem Stuhl daneben. Darauf stehen kleine Gegenstände.",
+        "tags": [
+          "kind:Möbel",
+          "kind:Schreibtisch",
+          "form:rechteckig",
+          "form:rund",
+          "mood:ordentlich",
+          "mood:gemütlich"
+        ]
+      },
+      {
+        "box": [
+          0.03,
+          0.53,
+          0.1,
+          0.63
+        ],
+        "what": "Stehlampe mit gelbem Licht",
+        "name": "Lampi",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "black",
+          "white"
+        ],
+        "summary": "Eine kleine Stehlampe mit einem gelben Lichtkegel. Sie steht links im Raum.",
+        "tags": [
+          "kind:Lampe",
+          "kind:Beleuchtung",
+          "form:lang",
+          "form:dünn",
+          "mood:warm",
+          "mood:hell"
+        ]
+      },
+      {
+        "box": [
+          0.2,
+          0.22,
+          0.3,
+          0.31
+        ],
+        "what": "Bilderrahmen mit Vorhängen",
+        "name": "Bild mit Herz",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "white",
+          "black"
+        ],
+        "summary": "Ein Bilderrahmen mit roten Vorhängen und einem Herz in der Mitte. Hängt an der Wand.",
+        "tags": [
+          "kind:Bild",
+          "kind:Wanddekoration",
+          "form:rechteckig",
+          "form:verziert",
+          "mood:liebevoll",
+          "mood:süß"
+        ]
+      },
+      {
+        "box": [
+          0.51,
+          0.21,
+          0.61,
+          0.29
+        ],
+        "what": "Bilderrahmen mit Wolke",
+        "name": "Wolkenbild",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "white",
+          "black"
+        ],
+        "summary": "Ein Bilderrahmen mit roten Vorhängen und einer Wolke in der Mitte. Hängt an der Wand.",
+        "tags": [
+          "kind:Bild",
+          "kind:Wanddekoration",
+          "form:rechteckig",
+          "form:verziert",
+          "mood:träumerisch",
+          "mood:leicht"
+        ]
+      },
+      {
+        "box": [
+          0.42,
+          0.0,
+          0.56,
+          0.13
+        ],
+        "what": "Hängelampe mit Glühbirne",
+        "name": "Deckenlampe",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "black",
+          "white"
+        ],
+        "summary": "Eine Hängelampe mit einem gelben Licht unten. Hängt von der Decke.",
+        "tags": [
+          "kind:Lampe",
+          "kind:Beleuchtung",
+          "form:halbrund",
+          "form:hängend",
+          "mood:hell",
+          "mood:praktisch"
+        ]
+      },
+      {
+        "box": [
+          0.75,
+          0.28,
+          0.99,
+          0.53
+        ],
+        "what": "Kleiderschrank mit Knöpfen",
+        "name": "Schrank mit Knöpfen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "black",
+          "white",
+          "grey"
+        ],
+        "summary": "Ein großer Kleiderschrank mit vielen Knöpfen an den Türen. Steht rechts im Raum.",
+        "tags": [
+          "kind:Möbel",
+          "kind:Schrank",
+          "form:rechteckig",
+          "form:kantig",
+          "mood:ordentlich",
+          "mood:stabil"
+        ]
+      },
+      {
+        "box": [
+          0.64,
+          0.47,
+          0.72,
+          0.59
+        ],
+        "what": "Stuhl neben dem Mädchen",
+        "name": "Stuhl",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "white"
+        ],
+        "summary": "Ein einfacher Stuhl mit geraden Beinen. Steht rechts neben dem Mädchen.",
+        "tags": [
+          "kind:Möbel",
+          "kind:Stuhl",
+          "form:rechteckig",
+          "form:einfach",
+          "mood:nützlich",
+          "mood:ruhig"
+        ]
+      },
+      {
+        "box": [
+          0.09,
+          0.42,
+          0.2,
+          0.53
+        ],
+        "what": "Kleiderständer mit Jacken",
+        "name": "Kleiderständer",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "grey",
+          "white"
+        ],
+        "summary": "Ein Kleiderständer mit zwei Jacken und einem Hut. Steht links im Raum.",
+        "tags": [
+          "kind:Möbel",
+          "kind:Kleiderständer",
+          "form:lang",
+          "form:dünn",
+          "mood:ordentlich",
+          "mood:bereit"
+        ]
+      },
+      {
+        "box": [
+          0.59,
+          0.57,
+          0.65,
+          0.62
+        ],
+        "what": "Buch oder Kasten am Boden",
+        "name": "Buch",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "black",
+          "white"
+        ],
+        "summary": "Ein kleines schwarzes Rechteck am Boden, vielleicht ein Buch oder eine Box.",
+        "tags": [
+          "kind:Buch",
+          "kind:Gegenstand",
+          "form:rechteckig",
+          "form:flach",
+          "mood:geheimnisvoll",
+          "mood:klein"
+        ]
+      },
+      {
+        "box": [
+          0.31,
+          0.44,
+          0.44,
+          0.61
+        ],
+        "what": "Computer oder Bildschirm auf Ständer",
+        "name": "Bildschirm",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "green",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Bildschirm auf einem Ständer mit grünem Bild. Steht hinter dem Mädchen.",
+        "tags": [
+          "kind:Elektronik",
+          "kind:Bildschirm",
+          "form:rechteckig",
+          "form:flach",
+          "mood:modern",
+          "mood:nützlich"
+        ]
+      },
+      {
+        "box": [
+          0.57,
+          0.51,
+          0.61,
+          0.55
+        ],
+        "what": "Kleiner Gegenstand in der Hand",
+        "name": "Stift",
+        "role": "movable",
+        "makesSounds": false,
+        "view": null,
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "orange",
+          "black"
+        ],
+        "summary": "Ein kleiner orangefarbener Gegenstand, den das Mädchen in der Hand hält. Vielleicht ein Stift oder ein Spielzeug.",
+        "tags": [
+          "kind:Spielzeug",
+          "kind:Stift",
+          "form:lang",
+          "form:dünn",
+          "mood:bunt",
+          "mood:klein"
+        ]
+      }
+    ]
+  }
+}

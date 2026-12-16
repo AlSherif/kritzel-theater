@@ -1,0 +1,256 @@
+{
+  "model": "z-ai/glm-5.3-flash@low",
+  "photo": "girl-in-her-room",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 3829,
+      "costUsd": 0.00024719,
+      "answeredBy": "z-ai/glm-5.3-flash",
+      "finishReason": "stop",
+      "inputTokens": 761,
+      "outputTokens": 485,
+      "reasoningTokens": 0,
+      "failure": null,
+      "error": null,
+      "provider": "Makora",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Der linke Arm hält ein helles Wunderkerzen-artiges Objekt in der Hand.",
+            "box": [
+              0.49,
+              0.4,
+              0.88,
+              0.68
+            ],
+            "attach": [
+              0.52,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Der rechte Arm hängt locker nach unten, die Hand nach unten gerichtet.",
+            "box": [
+              0.17,
+              0.4,
+              0.31,
+              0.65
+            ],
+            "attach": [
+              0.3,
+              0.42
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linke Haare (Zopf)",
+            "summary": "Lange, dunkle, wellige Haare mit rotem Haargummi, links vom Kopf herabhängend.",
+            "box": [
+              0.0,
+              0.13,
+              0.33,
+              0.72
+            ],
+            "attach": [
+              0.31,
+              0.15
+            ],
+            "attachedTo": -1,
+            "link": "fixed"
+          },
+          {
+            "label": "rechte Haare (Zopf)",
+            "summary": "Lange, dunkle, wellige Haare mit rotem Haargummi, rechts vom Kopf herabhängend.",
+            "box": [
+              0.6,
+              0.13,
+              0.95,
+              0.72
+            ],
+            "attach": [
+              0.65,
+              0.15
+            ],
+            "attachedTo": -1,
+            "link": "fixed"
+          },
+          {
+            "label": "Wunderkerze / Objekt",
+            "summary": "Ein gelb-orangenes Objekt mit roten Stellen, das die linke Hand hält.",
+            "box": [
+              0.62,
+              0.5,
+              0.87,
+              0.65
+            ],
+            "attach": [
+              0.66,
+              0.58
+            ],
+            "attachedTo": 0,
+            "link": "held"
+          },
+          {
+            "label": "linker Fuß / Schuh",
+            "summary": "Ein braun-roter Schuh unter dem linken Bein, nach außen gerichtet.",
+            "box": [
+              0.08,
+              0.9,
+              0.42,
+              1.0
+            ],
+            "attach": [
+              0.3,
+              0.9
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Fuß / Schuh",
+            "summary": "Ein braun-roter Schuh unter dem rechten Bein, nach außen gerichtet.",
+            "box": [
+              0.42,
+              0.9,
+              0.72,
+              1.0
+            ],
+            "attach": [
+              0.58,
+              0.9
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "z-ai/glm-5.3-flash",
+        "costUsd": 0.00024719,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Arm",
+            "summary": "Der linke Arm hält ein helles Wunderkerzen-artiges Objekt in der Hand.",
+            "box": [
+              0.49,
+              0.4,
+              0.88,
+              0.68
+            ],
+            "attach": [
+              0.52,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Der rechte Arm hängt locker nach unten, die Hand nach unten gerichtet.",
+            "box": [
+              0.17,
+              0.4,
+              0.31,
+              0.65
+            ],
+            "attach": [
+              0.3,
+              0.42
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linke Haare (Zopf)",
+            "summary": "Lange, dunkle, wellige Haare mit rotem Haargummi, links vom Kopf herabhängend.",
+            "box": [
+              0.0,
+              0.13,
+              0.33,
+              0.72
+            ],
+            "attach": [
+              0.31,
+              0.15
+            ],
+            "attachedTo": null,
+            "link": "fixed"
+          },
+          {
+            "label": "rechte Haare (Zopf)",
+            "summary": "Lange, dunkle, wellige Haare mit rotem Haargummi, rechts vom Kopf herabhängend.",
+            "box": [
+              0.6,
+              0.13,
+              0.95,
+              0.72
+            ],
+            "attach": [
+              0.65,
+              0.15
+            ],
+            "attachedTo": null,
+            "link": "fixed"
+          },
+          {
+            "label": "Wunderkerze / Objekt",
+            "summary": "Ein gelb-orangenes Objekt mit roten Stellen, das die linke Hand hält.",
+            "box": [
+              0.62,
+              0.5,
+              0.87,
+              0.65
+            ],
+            "attach": [
+              0.66,
+              0.58
+            ],
+            "attachedTo": 0,
+            "link": "held"
+          },
+          {
+            "label": "linker Fuß / Schuh",
+            "summary": "Ein braun-roter Schuh unter dem linken Bein, nach außen gerichtet.",
+            "box": [
+              0.08,
+              0.9,
+              0.42,
+              1.0
+            ],
+            "attach": [
+              0.3,
+              0.9
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Fuß / Schuh",
+            "summary": "Ein braun-roter Schuh unter dem rechten Bein, nach außen gerichtet.",
+            "box": [
+              0.42,
+              0.9,
+              0.72,
+              1.0
+            ],
+            "attach": [
+              0.58,
+              0.9
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

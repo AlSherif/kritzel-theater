@@ -1,0 +1,558 @@
+{
+  "model": "z-ai/glm-5.3-flash@low",
+  "photo": "pencil-princesses-sideways",
+  "latencyMs": 7074,
+  "costUsd": 0.00073233,
+  "answeredBy": "z-ai/glm-5.3-flash",
+  "finishReason": "stop",
+  "inputTokens": 3058,
+  "outputTokens": 1049,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Makora",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "kleines Mädchen mit Ponyschwanz",
+        "box": [
+          0.0,
+          0.44,
+          0.2,
+          1.0
+        ],
+        "name": "Lotte",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein kleines Mädchen mit Haarbändern auf dem Kopf, lächelnd, in einem Kleid mit Rock.",
+        "tags": {
+          "kind": [
+            "person",
+            "mädchen"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "verspielt"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Mädchen mit geflochtenem Zopf",
+        "box": [
+          0.15,
+          0.37,
+          0.41,
+          0.98
+        ],
+        "name": "Zöpfi",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein Mädchen mit langem geflochtenem Zopf und Stern auf der Kleidung, lächelnd.",
+        "tags": {
+          "kind": [
+            "person",
+            "mädchen"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "kleine Prinzessin mit Krone",
+        "box": [
+          0.39,
+          0.61,
+          0.51,
+          0.97
+        ],
+        "name": "Mini-Prinzessin",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine kleine Figur mit Krone, lächelnd, trägt ein Kleid.",
+        "tags": {
+          "kind": [
+            "person",
+            "prinzessin"
+          ],
+          "form": [
+            "klein"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "niedlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Dame mit Krone und Tasche",
+        "box": [
+          0.47,
+          0.21,
+          0.71,
+          0.98
+        ],
+        "name": "Königin Luise",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "red"
+        ],
+        "summary": "Eine Dame mit Krone, langem Haar und Umhängetasche, lächelnd.",
+        "tags": {
+          "kind": [
+            "person",
+            "königin"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "froh"
+          ],
+          "character": [
+            "stolz"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Erwachsener mit Brille und Herz",
+        "box": [
+          0.7,
+          0.14,
+          1.0,
+          1.0
+        ],
+        "name": "Papa Herz",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "grey",
+          "red"
+        ],
+        "summary": "Eine große Figur mit Brille, Blume im Haar und einem Herz auf dem Pullover.",
+        "tags": {
+          "kind": [
+            "person",
+            "papa"
+          ],
+          "form": [
+            "groß"
+          ],
+          "mood": [
+            "froh"
+          ],
+          "character": [
+            "nett"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Herz mit Buch",
+        "box": [
+          0.17,
+          0.1,
+          0.29,
+          0.2
+        ],
+        "name": "Buchherz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein Herz mit einem offenen Buch darin.",
+        "tags": {
+          "kind": [
+            "herz"
+          ],
+          "form": [
+            "herzförmig"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Bilderrahmen mit Gesicht",
+        "box": [
+          0.02,
+          0.11,
+          0.2,
+          0.23
+        ],
+        "name": "Smiley-Bild",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein Bilderrahmen mit lächelndem Gesicht darin.",
+        "tags": {
+          "kind": [
+            "bild",
+            "rahmen"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Blumentopf mit Blumen",
+        "box": [
+          0.34,
+          0.06,
+          0.41,
+          0.13
+        ],
+        "name": "Blümli",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein kleiner Topf mit Blumen darin.",
+        "tags": {
+          "kind": [
+            "pflanze",
+            "blumentopf"
+          ],
+          "form": [
+            "klein"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Familie mit Kronen und Herz",
+      "summary": "Eine Familienszene mit mehreren Personen, zwei tragen Kronen, einer ein Herz auf dem Pulli. Dazu gibt es ein Herz mit Buch, einen Blumentopf und ein Bild mit lächelndem Gesicht.",
+      "tags": {
+        "theme": [
+          "familie"
+        ],
+        "setting": [
+          "zuhause"
+        ],
+        "style": [
+          "kindgerecht",
+          "einfach"
+        ],
+        "mood": [
+          "fröhlich"
+        ],
+        "technique": [
+          "stift"
+        ]
+      },
+      "stageSetTitle": "Die königliche Familie",
+      "setting": "ein Zimmer mit Bildern und Blumen"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "z-ai/glm-5.3-flash",
+    "costUsd": 0.00073233,
+    "language": "de",
+    "drawing": {
+      "title": "Familie mit Kronen und Herz",
+      "summary": "Eine Familienszene mit mehreren Personen, zwei tragen Kronen, einer ein Herz auf dem Pulli. Dazu gibt es ein Herz mit Buch, einen Blumentopf und ein Bild mit lächelndem Gesicht.",
+      "tags": [
+        "style:kindgerecht",
+        "style:einfach",
+        "mood:fröhlich",
+        "theme:familie",
+        "setting:zuhause",
+        "technique:stift"
+      ],
+      "stageSetTitle": "Die königliche Familie",
+      "setting": "ein Zimmer mit Bildern und Blumen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.0,
+          0.44,
+          0.2,
+          1.0
+        ],
+        "what": "kleines Mädchen mit Ponyschwanz",
+        "name": "Lotte",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein kleines Mädchen mit Haarbändern auf dem Kopf, lächelnd, in einem Kleid mit Rock.",
+        "tags": [
+          "kind:person",
+          "kind:mädchen",
+          "form:rund",
+          "mood:fröhlich",
+          "character:verspielt",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.15,
+          0.37,
+          0.41,
+          0.98
+        ],
+        "what": "Mädchen mit geflochtenem Zopf",
+        "name": "Zöpfi",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein Mädchen mit langem geflochtenem Zopf und Stern auf der Kleidung, lächelnd.",
+        "tags": [
+          "kind:person",
+          "kind:mädchen",
+          "form:lang",
+          "mood:fröhlich",
+          "character:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.39,
+          0.61,
+          0.51,
+          0.97
+        ],
+        "what": "kleine Prinzessin mit Krone",
+        "name": "Mini-Prinzessin",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine kleine Figur mit Krone, lächelnd, trägt ein Kleid.",
+        "tags": [
+          "kind:person",
+          "kind:prinzessin",
+          "form:klein",
+          "mood:fröhlich",
+          "character:niedlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.47,
+          0.21,
+          0.71,
+          0.98
+        ],
+        "what": "Dame mit Krone und Tasche",
+        "name": "Königin Luise",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "red"
+        ],
+        "summary": "Eine Dame mit Krone, langem Haar und Umhängetasche, lächelnd.",
+        "tags": [
+          "kind:person",
+          "kind:königin",
+          "form:lang",
+          "mood:froh",
+          "character:stolz",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.7,
+          0.14,
+          1.0,
+          1.0
+        ],
+        "what": "Erwachsener mit Brille und Herz",
+        "name": "Papa Herz",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "grey",
+          "red"
+        ],
+        "summary": "Eine große Figur mit Brille, Blume im Haar und einem Herz auf dem Pullover.",
+        "tags": [
+          "kind:person",
+          "kind:papa",
+          "form:groß",
+          "mood:froh",
+          "character:nett",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.17,
+          0.1,
+          0.29,
+          0.2
+        ],
+        "what": "Herz mit Buch",
+        "name": "Buchherz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein Herz mit einem offenen Buch darin.",
+        "tags": [
+          "kind:herz",
+          "form:herzförmig"
+        ]
+      },
+      {
+        "box": [
+          0.02,
+          0.11,
+          0.2,
+          0.23
+        ],
+        "what": "Bilderrahmen mit Gesicht",
+        "name": "Smiley-Bild",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein Bilderrahmen mit lächelndem Gesicht darin.",
+        "tags": [
+          "kind:bild",
+          "kind:rahmen",
+          "form:eckig",
+          "mood:fröhlich"
+        ]
+      },
+      {
+        "box": [
+          0.34,
+          0.06,
+          0.41,
+          0.13
+        ],
+        "what": "Blumentopf mit Blumen",
+        "name": "Blümli",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein kleiner Topf mit Blumen darin.",
+        "tags": [
+          "kind:pflanze",
+          "kind:blumentopf",
+          "form:klein",
+          "mood:ruhig"
+        ]
+      }
+    ]
+  }
+}

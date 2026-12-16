@@ -1,0 +1,613 @@
+{
+  "model": "google/gemma-4-31b-it",
+  "photo": "girl-in-her-room",
+  "latencyMs": 8818,
+  "costUsd": 0.00072994,
+  "answeredBy": "google/gemma-4-31b-it",
+  "finishReason": "stop",
+  "inputTokens": 1524,
+  "outputTokens": 1756,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "ModelRun",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mädchen mit Zöpfen",
+        "box": [
+          0.43,
+          0.37,
+          0.63,
+          0.66
+        ],
+        "name": "Lina",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Mädchen mit zwei Zöpfen, einem roten Oberteil und einer hellen Hose.",
+        "tags": {
+          "kind": [
+            "Person",
+            "Mädchen"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "ruhig"
+          ],
+          "character": [
+            "neugierig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Kommode",
+        "box": [
+          0.74,
+          0.28,
+          0.99,
+          0.49
+        ],
+        "name": "die Kommode",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "Ein großes weißes Möbelstück mit vielen Schubladen.",
+        "tags": {
+          "kind": [
+            "Möbel",
+            "Kommode"
+          ],
+          "form": [
+            "angular"
+          ],
+          "mood": [
+            "neutral"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Tisch mit Monitor",
+        "box": [
+          0.31,
+          0.45,
+          0.41,
+          0.61
+        ],
+        "name": "der Computer",
+        "role": "fixed",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "summary": "Ein Tisch, auf dem ein Monitor steht.",
+        "tags": {
+          "kind": [
+            "Möbel",
+            "Technik"
+          ],
+          "form": [
+            "angular"
+          ],
+          "mood": [
+            "neutral"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Lampe an der Decke",
+        "box": [
+          0.43,
+          0.0,
+          0.54,
+          0.14
+        ],
+        "name": "die Deckenlampe",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Eine Lampe, die von der Decke herunterhängt und gelbes Licht gibt.",
+        "tags": {
+          "kind": [
+            "Gegenstand",
+            "Lampe"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "hell"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Bett",
+        "box": [
+          0.11,
+          0.53,
+          0.32,
+          0.64
+        ],
+        "name": "das Bett",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Ein Bett mit einem Kopfende.",
+        "tags": {
+          "kind": [
+            "Möbel",
+            "Bett"
+          ],
+          "form": [
+            "angular"
+          ],
+          "mood": [
+            "gemütlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Bild an der Wand",
+        "box": [
+          0.19,
+          0.22,
+          0.29,
+          0.31
+        ],
+        "name": "das erste Bild",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black",
+          "white"
+        ],
+        "summary": "Ein kleiner Rahmen mit einer Zeichnung darin.",
+        "tags": {
+          "kind": [
+            "Gegenstand",
+            "Bild"
+          ],
+          "form": [
+            "angular"
+          ],
+          "mood": [
+            "neutral"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Bild an der Wand",
+        "box": [
+          0.5,
+          0.2,
+          0.6,
+          0.3
+        ],
+        "name": "das zweite Bild",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black",
+          "white"
+        ],
+        "summary": "Ein weiterer kleiner Rahmen mit einer Zeichnung an der Wand.",
+        "tags": {
+          "kind": [
+            "Gegenstand",
+            "Bild"
+          ],
+          "form": [
+            "angular"
+          ],
+          "mood": [
+            "neutral"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "kleine Lampe",
+        "box": [
+          0.42,
+          0.54,
+          0.78,
+          0.57
+        ],
+        "name": "die kleine Lampe",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine kleine Lampe, die leuchtet.",
+        "tags": {
+          "kind": [
+            "Gegenstand",
+            "Lampe"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "hell"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Sessel oder Stuhl",
+        "box": [
+          0.64,
+          0.49,
+          0.71,
+          0.59
+        ],
+        "name": "der Stuhl",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein einfacher schwarzer Stuhl.",
+        "tags": {
+          "kind": [
+            "Möbel",
+            "Stuhl"
+          ],
+          "form": [
+            "angular"
+          ],
+          "mood": [
+            "neutral"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Das Kinderzimmer",
+      "summary": "Ein Bild von einem gemütlichen Zimmer. Ein Mädchen mit Zöpfen steht in der Mitte des Raums zwischen Möbeln wie einer Kommode und einem Bett.",
+      "tags": {
+        "theme": [
+          "Zuhause",
+          "Alltag"
+        ],
+        "setting": [
+          "Kinderzimmer"
+        ],
+        "style": [
+          "kindlich"
+        ],
+        "mood": [
+          "friedlich"
+        ],
+        "technique": [
+          "Buntstift"
+        ]
+      },
+      "stageSetTitle": "Linas Zimmer",
+      "setting": "Ein helles Kinderzimmer mit vielen Möbeln"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "google/gemma-4-31b-it",
+    "costUsd": 0.00072994,
+    "language": "de",
+    "drawing": {
+      "title": "Das Kinderzimmer",
+      "summary": "Ein Bild von einem gemütlichen Zimmer. Ein Mädchen mit Zöpfen steht in der Mitte des Raums zwischen Möbeln wie einer Kommode und einem Bett.",
+      "tags": [
+        "style:kindlich",
+        "mood:friedlich",
+        "theme:Zuhause",
+        "theme:Alltag",
+        "setting:Kinderzimmer",
+        "technique:Buntstift"
+      ],
+      "stageSetTitle": "Linas Zimmer",
+      "setting": "Ein helles Kinderzimmer mit vielen Möbeln"
+    },
+    "figures": [
+      {
+        "box": [
+          0.43,
+          0.37,
+          0.63,
+          0.66
+        ],
+        "what": "Mädchen mit Zöpfen",
+        "name": "Lina",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Mädchen mit zwei Zöpfen, einem roten Oberteil und einer hellen Hose.",
+        "tags": [
+          "kind:Person",
+          "kind:Mädchen",
+          "form:lang",
+          "mood:ruhig",
+          "character:neugierig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.74,
+          0.28,
+          0.99,
+          0.49
+        ],
+        "what": "Kommode",
+        "name": "die Kommode",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "Ein großes weißes Möbelstück mit vielen Schubladen.",
+        "tags": [
+          "kind:Möbel",
+          "kind:Kommode",
+          "form:angular",
+          "mood:neutral"
+        ]
+      },
+      {
+        "box": [
+          0.31,
+          0.45,
+          0.41,
+          0.61
+        ],
+        "what": "Tisch mit Monitor",
+        "name": "der Computer",
+        "role": "fixed",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "summary": "Ein Tisch, auf dem ein Monitor steht.",
+        "tags": [
+          "kind:Möbel",
+          "kind:Technik",
+          "form:angular",
+          "mood:neutral"
+        ]
+      },
+      {
+        "box": [
+          0.43,
+          0.0,
+          0.54,
+          0.14
+        ],
+        "what": "Lampe an der Decke",
+        "name": "die Deckenlampe",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Eine Lampe, die von der Decke herunterhängt und gelbes Licht gibt.",
+        "tags": [
+          "kind:Gegenstand",
+          "kind:Lampe",
+          "form:rund",
+          "mood:hell"
+        ]
+      },
+      {
+        "box": [
+          0.11,
+          0.53,
+          0.32,
+          0.64
+        ],
+        "what": "Bett",
+        "name": "das Bett",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Ein Bett mit einem Kopfende.",
+        "tags": [
+          "kind:Möbel",
+          "kind:Bett",
+          "form:angular",
+          "mood:gemütlich"
+        ]
+      },
+      {
+        "box": [
+          0.19,
+          0.22,
+          0.29,
+          0.31
+        ],
+        "what": "Bild an der Wand",
+        "name": "das erste Bild",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black",
+          "white"
+        ],
+        "summary": "Ein kleiner Rahmen mit einer Zeichnung darin.",
+        "tags": [
+          "kind:Gegenstand",
+          "kind:Bild",
+          "form:angular",
+          "mood:neutral"
+        ]
+      },
+      {
+        "box": [
+          0.5,
+          0.2,
+          0.6,
+          0.3
+        ],
+        "what": "Bild an der Wand",
+        "name": "das zweite Bild",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black",
+          "white"
+        ],
+        "summary": "Ein weiterer kleiner Rahmen mit einer Zeichnung an der Wand.",
+        "tags": [
+          "kind:Gegenstand",
+          "kind:Bild",
+          "form:angular",
+          "mood:neutral"
+        ]
+      },
+      {
+        "box": [
+          0.42,
+          0.54,
+          0.78,
+          0.57
+        ],
+        "what": "kleine Lampe",
+        "name": "die kleine Lampe",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine kleine Lampe, die leuchtet.",
+        "tags": [
+          "kind:Gegenstand",
+          "kind:Lampe",
+          "form:rund",
+          "mood:hell"
+        ]
+      },
+      {
+        "box": [
+          0.64,
+          0.49,
+          0.71,
+          0.59
+        ],
+        "what": "Sessel oder Stuhl",
+        "name": "der Stuhl",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein einfacher schwarzer Stuhl.",
+        "tags": [
+          "kind:Möbel",
+          "kind:Stuhl",
+          "form:angular",
+          "mood:neutral"
+        ]
+      }
+    ]
+  }
+}

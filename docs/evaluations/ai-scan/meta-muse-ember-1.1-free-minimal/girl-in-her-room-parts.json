@@ -1,0 +1,288 @@
+{
+  "model": "meta/muse-ember-1.1:free@minimal",
+  "photo": "girl-in-her-room",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 4107,
+      "costUsd": 0.0,
+      "answeredBy": "meta/muse-ember-1.1:free",
+      "finishReason": "stop",
+      "inputTokens": 897,
+      "outputTokens": 1026,
+      "reasoningTokens": 424,
+      "failure": null,
+      "error": null,
+      "provider": "Meta",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runde Kopf mit langen Haaren und zwei Zöpfen",
+            "box": [
+              0.15,
+              0.03,
+              0.86,
+              0.37
+            ],
+            "attach": [
+              0.5,
+              0.34
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Arm in rosa Ärmel auf der linken Bildseite",
+            "box": [
+              0.19,
+              0.37,
+              0.35,
+              0.66
+            ],
+            "attach": [
+              0.33,
+              0.4
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Arm in rosa Ärmel auf der rechten Bildseite",
+            "box": [
+              0.55,
+              0.42,
+              0.79,
+              0.67
+            ],
+            "attach": [
+              0.57,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Helles Hosenbein mit rotem Schuh",
+            "box": [
+              0.19,
+              0.62,
+              0.45,
+              0.96
+            ],
+            "attach": [
+              0.35,
+              0.64
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Helles Hosenbein mit rotem Schuh",
+            "box": [
+              0.45,
+              0.62,
+              0.64,
+              0.96
+            ],
+            "attach": [
+              0.52,
+              0.64
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Gegenstand in der Hand",
+            "summary": "Kleiner orangefarbener Gegenstand in der linken Hand",
+            "box": [
+              0.7,
+              0.5,
+              0.93,
+              0.62
+            ],
+            "attach": [
+              0.72,
+              0.59
+            ],
+            "attachedTo": 2,
+            "link": "held"
+          },
+          {
+            "label": "Schleife links oben",
+            "summary": "Rote Schleife im linken Zopf",
+            "box": [
+              0.25,
+              0.05,
+              0.35,
+              0.14
+            ],
+            "attach": [
+              0.3,
+              0.12
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "Schleife rechts oben",
+            "summary": "Rote Schleife im rechten Zopf",
+            "box": [
+              0.67,
+              0.05,
+              0.76,
+              0.14
+            ],
+            "attach": [
+              0.71,
+              0.12
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "meta/muse-ember-1.1:free",
+        "costUsd": 0.0,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Runde Kopf mit langen Haaren und zwei Zöpfen",
+            "box": [
+              0.15,
+              0.03,
+              0.86,
+              0.37
+            ],
+            "attach": [
+              0.5,
+              0.34
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechter Arm",
+            "summary": "Arm in rosa Ärmel auf der linken Bildseite",
+            "box": [
+              0.19,
+              0.37,
+              0.35,
+              0.66
+            ],
+            "attach": [
+              0.33,
+              0.4
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linker Arm",
+            "summary": "Arm in rosa Ärmel auf der rechten Bildseite",
+            "box": [
+              0.55,
+              0.42,
+              0.79,
+              0.67
+            ],
+            "attach": [
+              0.57,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Rechtes Bein",
+            "summary": "Helles Hosenbein mit rotem Schuh",
+            "box": [
+              0.19,
+              0.62,
+              0.45,
+              0.96
+            ],
+            "attach": [
+              0.35,
+              0.64
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Linkes Bein",
+            "summary": "Helles Hosenbein mit rotem Schuh",
+            "box": [
+              0.45,
+              0.62,
+              0.64,
+              0.96
+            ],
+            "attach": [
+              0.52,
+              0.64
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Gegenstand in der Hand",
+            "summary": "Kleiner orangefarbener Gegenstand in der linken Hand",
+            "box": [
+              0.7,
+              0.5,
+              0.93,
+              0.62
+            ],
+            "attach": [
+              0.72,
+              0.59
+            ],
+            "attachedTo": 2,
+            "link": "held"
+          },
+          {
+            "label": "Schleife links oben",
+            "summary": "Rote Schleife im linken Zopf",
+            "box": [
+              0.25,
+              0.05,
+              0.35,
+              0.14
+            ],
+            "attach": [
+              0.3,
+              0.12
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          },
+          {
+            "label": "Schleife rechts oben",
+            "summary": "Rote Schleife im rechten Zopf",
+            "box": [
+              0.67,
+              0.05,
+              0.76,
+              0.14
+            ],
+            "attach": [
+              0.71,
+              0.12
+            ],
+            "attachedTo": 0,
+            "link": "worn"
+          }
+        ]
+      }
+    }
+  ]
+}

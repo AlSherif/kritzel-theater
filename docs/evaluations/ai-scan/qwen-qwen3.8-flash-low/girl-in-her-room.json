@@ -1,0 +1,16 @@
+{
+  "model": "qwen/qwen3.8-flash@low",
+  "photo": "girl-in-her-room",
+  "latencyMs": 120009,
+  "costUsd": 0.0,
+  "answeredBy": null,
+  "finishReason": null,
+  "inputTokens": 0,
+  "outputTokens": 0,
+  "reasoningTokens": null,
+  "failure": "AiProviderUnavailable",
+  "error": null,
+  "provider": null,
+  "providerError": null,
+  "raw": null
+}

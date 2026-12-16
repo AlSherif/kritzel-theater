@@ -1,0 +1,224 @@
+{
+  "model": "meta/muse-ember-1.1:free@minimal",
+  "photo": "painted-owl-on-branch",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 4120,
+      "costUsd": 0.0,
+      "answeredBy": "meta/muse-ember-1.1:free",
+      "finishReason": "stop",
+      "inputTokens": 1473,
+      "outputTokens": 933,
+      "reasoningTokens": 466,
+      "failure": null,
+      "error": null,
+      "provider": "Meta",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Großer brauner Flügel an der linken Seite.",
+            "box": [
+              0.005,
+              0.295,
+              0.325,
+              0.78
+            ],
+            "attach": [
+              0.29,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Großer brauner Flügel an der rechten Seite.",
+            "box": [
+              0.73,
+              0.29,
+              0.995,
+              0.78
+            ],
+            "attach": [
+              0.75,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Ohrzipfel",
+            "summary": "Spitzer brauner Zipfel oben links am Kopf.",
+            "box": [
+              0.335,
+              0.01,
+              0.49,
+              0.205
+            ],
+            "attach": [
+              0.4,
+              0.19
+            ],
+            "attachedTo": -1,
+            "link": "fixed"
+          },
+          {
+            "label": "rechter Ohrzipfel",
+            "summary": "Spitzer brauner Zipfel oben rechts am Kopf.",
+            "box": [
+              0.6,
+              0.065,
+              0.73,
+              0.2
+            ],
+            "attach": [
+              0.65,
+              0.185
+            ],
+            "attachedTo": -1,
+            "link": "fixed"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Kurzes schwarzes Bein mit Fuß unten.",
+            "box": [
+              0.37,
+              0.79,
+              0.44,
+              0.92
+            ],
+            "attach": [
+              0.41,
+              0.81
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Langes schwarzes Bein mit Fuß unten.",
+            "box": [
+              0.47,
+              0.845,
+              0.595,
+              0.995
+            ],
+            "attach": [
+              0.52,
+              0.855
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "meta/muse-ember-1.1:free",
+        "costUsd": 0.0,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Großer brauner Flügel an der linken Seite.",
+            "box": [
+              0.005,
+              0.295,
+              0.325,
+              0.78
+            ],
+            "attach": [
+              0.29,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Großer brauner Flügel an der rechten Seite.",
+            "box": [
+              0.73,
+              0.29,
+              0.995,
+              0.78
+            ],
+            "attach": [
+              0.75,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Ohrzipfel",
+            "summary": "Spitzer brauner Zipfel oben links am Kopf.",
+            "box": [
+              0.335,
+              0.01,
+              0.49,
+              0.205
+            ],
+            "attach": [
+              0.4,
+              0.19
+            ],
+            "attachedTo": null,
+            "link": "fixed"
+          },
+          {
+            "label": "rechter Ohrzipfel",
+            "summary": "Spitzer brauner Zipfel oben rechts am Kopf.",
+            "box": [
+              0.6,
+              0.065,
+              0.73,
+              0.2
+            ],
+            "attach": [
+              0.65,
+              0.185
+            ],
+            "attachedTo": null,
+            "link": "fixed"
+          },
+          {
+            "label": "linkes Bein",
+            "summary": "Kurzes schwarzes Bein mit Fuß unten.",
+            "box": [
+              0.37,
+              0.79,
+              0.44,
+              0.92
+            ],
+            "attach": [
+              0.41,
+              0.81
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Langes schwarzes Bein mit Fuß unten.",
+            "box": [
+              0.47,
+              0.845,
+              0.595,
+              0.995
+            ],
+            "attach": [
+              0.52,
+              0.855
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

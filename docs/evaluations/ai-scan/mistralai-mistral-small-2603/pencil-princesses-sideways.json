@@ -1,0 +1,813 @@
+{
+  "model": "mistralai/mistral-small-2603",
+  "photo": "pencil-princesses-sideways",
+  "latencyMs": 12088,
+  "costUsd": 0.001567575,
+  "answeredBy": "mistralai/mistral-small-2603",
+  "finishReason": "stop",
+  "inputTokens": 3124,
+  "outputTokens": 2105,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Mistral",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Kind mit Ball",
+        "box": [
+          0.05,
+          0.6,
+          0.25,
+          0.9
+        ],
+        "name": "Lina",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "blue"
+        ],
+        "summary": "Ein Mädchen mit blonden Haaren trägt ein blaues Kleid und hält einen Ball.",
+        "tags": {
+          "kind": [
+            "person",
+            "Kind"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "verspielt"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Hund",
+        "box": [
+          0.1,
+          0.5,
+          0.3,
+          0.8
+        ],
+        "name": "Bello",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "black"
+        ],
+        "summary": "Ein kleiner Hund mit braunem Fell und schwarzen Flecken sitzt neben dem Mädchen.",
+        "tags": {
+          "kind": [
+            "tier",
+            "Hund"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "freundlich"
+          ],
+          "character": [
+            "treu"
+          ],
+          "pose": [
+            "sitzend"
+          ]
+        }
+      },
+      {
+        "what": "Kind mit Krone",
+        "box": [
+          0.45,
+          0.3,
+          0.65,
+          0.6
+        ],
+        "name": "Prinzessin",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "blue"
+        ],
+        "summary": "Ein Mädchen mit blonden Haaren trägt ein rosa Kleid und eine Krone.",
+        "tags": {
+          "kind": [
+            "person",
+            "Prinzessin"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "glücklich"
+          ],
+          "character": [
+            "freundlich"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Kind mit Regenschirm",
+        "box": [
+          0.55,
+          0.4,
+          0.75,
+          0.8
+        ],
+        "name": "Tom",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "blue",
+          "black"
+        ],
+        "summary": "Ein Junge mit blonden Haaren trägt ein blaues Hemd und hält einen schwarzen Regenschirm.",
+        "tags": {
+          "kind": [
+            "person",
+            "Kind"
+          ],
+          "form": [
+            "lang"
+          ],
+          "mood": [
+            "nachdenklich"
+          ],
+          "character": [
+            "ruhig"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Kind mit Blume",
+        "box": [
+          0.3,
+          0.35,
+          0.5,
+          0.65
+        ],
+        "name": "Emma",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "green"
+        ],
+        "summary": "Ein Mädchen mit blonden Haaren hält eine gelbe Blume in der Hand.",
+        "tags": {
+          "kind": [
+            "person",
+            "Kind"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [
+            "lieb"
+          ],
+          "pose": [
+            "stehend"
+          ]
+        }
+      },
+      {
+        "what": "Haus",
+        "box": [
+          0.7,
+          0.2,
+          0.95,
+          0.6
+        ],
+        "name": "das Haus",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "grey"
+        ],
+        "summary": "Ein blaues Haus mit einem grauen Dach und einem Fenster.",
+        "tags": {
+          "kind": [
+            "gebäude",
+            "Haus"
+          ],
+          "form": [
+            "eckig"
+          ],
+          "mood": [
+            "gemütlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Baum",
+        "box": [
+          0.05,
+          0.2,
+          0.3,
+          0.5
+        ],
+        "name": "der Baum",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "green",
+          "brown"
+        ],
+        "summary": "Ein großer Baum mit grünen Blättern und einem braunen Stamm.",
+        "tags": {
+          "kind": [
+            "pflanze",
+            "Baum"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "friedlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Wolke",
+        "box": [
+          0.8,
+          0.1,
+          0.95,
+          0.25
+        ],
+        "name": "die Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "white"
+        ],
+        "summary": "Eine flauschige weiße Wolke am Himmel.",
+        "tags": {
+          "kind": [
+            "wetter",
+            "Wolke"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "leicht"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Sonne",
+        "box": [
+          0.85,
+          0.05,
+          0.95,
+          0.15
+        ],
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine gelbe Sonne mit Strahlen.",
+        "tags": {
+          "kind": [
+            "wetter",
+            "Sonne"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "warm"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Regenschirm",
+        "box": [
+          0.55,
+          0.4,
+          0.75,
+          0.55
+        ],
+        "name": "der Regenschirm",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein schwarzer Regenschirm mit einem Griff.",
+        "tags": {
+          "kind": [
+            "gegenstand",
+            "Regenschirm"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "schützend"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Ball",
+        "box": [
+          0.15,
+          0.7,
+          0.25,
+          0.8
+        ],
+        "name": "der Ball",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "blue"
+        ],
+        "summary": "Ein blauer Ball.",
+        "tags": {
+          "kind": [
+            "spielzeug",
+            "Ball"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Blume",
+        "box": [
+          0.4,
+          0.55,
+          0.45,
+          0.6
+        ],
+        "name": "die Blume",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine gelbe Blume.",
+        "tags": {
+          "kind": [
+            "pflanze",
+            "Blume"
+          ],
+          "form": [
+            "rund"
+          ],
+          "mood": [
+            "fröhlich"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Kinder spielen im Garten",
+      "summary": "Ein Bild mit Kindern, einem Hund und einem Haus im Garten. Die Sonne scheint und eine Wolke ist am Himmel.",
+      "tags": {
+        "theme": [
+          "Freundschaft",
+          "Spiel"
+        ],
+        "setting": [
+          "Garten",
+          "Haus"
+        ],
+        "style": [
+          "kindlich",
+          "einfach"
+        ],
+        "mood": [
+          "fröhlich",
+          "friedlich"
+        ],
+        "technique": [
+          "Bleistift",
+          "Buntstift"
+        ]
+      },
+      "stageSetTitle": "Im Garten der Freunde",
+      "setting": "ein Garten mit einem Haus und einem Baum unter der Sonne"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "mistralai/mistral-small-2603",
+    "costUsd": 0.001567575,
+    "language": "de",
+    "drawing": {
+      "title": "Kinder spielen im Garten",
+      "summary": "Ein Bild mit Kindern, einem Hund und einem Haus im Garten. Die Sonne scheint und eine Wolke ist am Himmel.",
+      "tags": [
+        "style:kindlich",
+        "style:einfach",
+        "mood:fröhlich",
+        "mood:friedlich",
+        "theme:Freundschaft",
+        "theme:Spiel",
+        "setting:Garten",
+        "setting:Haus",
+        "technique:Bleistift",
+        "technique:Buntstift"
+      ],
+      "stageSetTitle": "Im Garten der Freunde",
+      "setting": "ein Garten mit einem Haus und einem Baum unter der Sonne"
+    },
+    "figures": [
+      {
+        "box": [
+          0.05,
+          0.6,
+          0.25,
+          0.9
+        ],
+        "what": "Kind mit Ball",
+        "name": "Lina",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "blue"
+        ],
+        "summary": "Ein Mädchen mit blonden Haaren trägt ein blaues Kleid und hält einen Ball.",
+        "tags": [
+          "kind:person",
+          "kind:Kind",
+          "form:lang",
+          "mood:fröhlich",
+          "character:verspielt",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.1,
+          0.5,
+          0.3,
+          0.8
+        ],
+        "what": "Hund",
+        "name": "Bello",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "black"
+        ],
+        "summary": "Ein kleiner Hund mit braunem Fell und schwarzen Flecken sitzt neben dem Mädchen.",
+        "tags": [
+          "kind:tier",
+          "kind:Hund",
+          "form:rund",
+          "mood:freundlich",
+          "character:treu",
+          "pose:sitzend"
+        ]
+      },
+      {
+        "box": [
+          0.45,
+          0.3,
+          0.65,
+          0.6
+        ],
+        "what": "Kind mit Krone",
+        "name": "Prinzessin",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "blue"
+        ],
+        "summary": "Ein Mädchen mit blonden Haaren trägt ein rosa Kleid und eine Krone.",
+        "tags": [
+          "kind:person",
+          "kind:Prinzessin",
+          "form:lang",
+          "mood:glücklich",
+          "character:freundlich",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.55,
+          0.4,
+          0.75,
+          0.8
+        ],
+        "what": "Kind mit Regenschirm",
+        "name": "Tom",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "blue",
+          "black"
+        ],
+        "summary": "Ein Junge mit blonden Haaren trägt ein blaues Hemd und hält einen schwarzen Regenschirm.",
+        "tags": [
+          "kind:person",
+          "kind:Kind",
+          "form:lang",
+          "mood:nachdenklich",
+          "character:ruhig",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.3,
+          0.35,
+          0.5,
+          0.65
+        ],
+        "what": "Kind mit Blume",
+        "name": "Emma",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "green"
+        ],
+        "summary": "Ein Mädchen mit blonden Haaren hält eine gelbe Blume in der Hand.",
+        "tags": [
+          "kind:person",
+          "kind:Kind",
+          "form:rund",
+          "mood:fröhlich",
+          "character:lieb",
+          "pose:stehend"
+        ]
+      },
+      {
+        "box": [
+          0.7,
+          0.2,
+          0.95,
+          0.6
+        ],
+        "what": "Haus",
+        "name": "das Haus",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "grey"
+        ],
+        "summary": "Ein blaues Haus mit einem grauen Dach und einem Fenster.",
+        "tags": [
+          "kind:gebäude",
+          "kind:Haus",
+          "form:eckig",
+          "mood:gemütlich"
+        ]
+      },
+      {
+        "box": [
+          0.05,
+          0.2,
+          0.3,
+          0.5
+        ],
+        "what": "Baum",
+        "name": "der Baum",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "large",
+        "colours": [
+          "green",
+          "brown"
+        ],
+        "summary": "Ein großer Baum mit grünen Blättern und einem braunen Stamm.",
+        "tags": [
+          "kind:pflanze",
+          "kind:Baum",
+          "form:rund",
+          "mood:friedlich"
+        ]
+      },
+      {
+        "box": [
+          0.8,
+          0.1,
+          0.95,
+          0.25
+        ],
+        "what": "Wolke",
+        "name": "die Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "white"
+        ],
+        "summary": "Eine flauschige weiße Wolke am Himmel.",
+        "tags": [
+          "kind:wetter",
+          "kind:Wolke",
+          "form:rund",
+          "mood:leicht"
+        ]
+      },
+      {
+        "box": [
+          0.85,
+          0.05,
+          0.95,
+          0.15
+        ],
+        "what": "Sonne",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine gelbe Sonne mit Strahlen.",
+        "tags": [
+          "kind:wetter",
+          "kind:Sonne",
+          "form:rund",
+          "mood:warm"
+        ]
+      },
+      {
+        "box": [
+          0.55,
+          0.4,
+          0.75,
+          0.55
+        ],
+        "what": "Regenschirm",
+        "name": "der Regenschirm",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein schwarzer Regenschirm mit einem Griff.",
+        "tags": [
+          "kind:gegenstand",
+          "kind:Regenschirm",
+          "form:rund",
+          "mood:schützend"
+        ]
+      },
+      {
+        "box": [
+          0.15,
+          0.7,
+          0.25,
+          0.8
+        ],
+        "what": "Ball",
+        "name": "der Ball",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "blue"
+        ],
+        "summary": "Ein blauer Ball.",
+        "tags": [
+          "kind:spielzeug",
+          "kind:Ball",
+          "form:rund",
+          "mood:fröhlich"
+        ]
+      },
+      {
+        "box": [
+          0.4,
+          0.55,
+          0.45,
+          0.6
+        ],
+        "what": "Blume",
+        "name": "die Blume",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine gelbe Blume.",
+        "tags": [
+          "kind:pflanze",
+          "kind:Blume",
+          "form:rund",
+          "mood:fröhlich"
+        ]
+      }
+    ]
+  }
+}

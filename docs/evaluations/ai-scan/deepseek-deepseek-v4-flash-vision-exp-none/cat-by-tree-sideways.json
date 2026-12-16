@@ -1,0 +1,309 @@
+{
+  "model": "deepseek/deepseek-v4-flash-vision-exp@none",
+  "photo": "cat-by-tree-sideways",
+  "latencyMs": 8886,
+  "costUsd": 0.00064045744,
+  "answeredBy": "deepseek/deepseek-v4-flash-vision-exp",
+  "finishReason": "stop",
+  "inputTokens": 1559,
+  "outputTokens": 801,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "DeepInfra",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Katze",
+        "box": [
+          0.53,
+          0.32,
+          0.89,
+          0.77
+        ],
+        "name": "Mimi",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "brown",
+          "pink"
+        ],
+        "summary": "Eine kleine, weiße Katze mit braunen Streifen, großen Augen und rosa Bäckchen. Sie sitzt und schaut freundlich nach vorn.",
+        "tags": {
+          "kind": [
+            "animal",
+            "cat"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "lovely"
+          ],
+          "character": [
+            "friendly",
+            "curious"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        }
+      },
+      {
+        "what": "Herz",
+        "box": [
+          0.63,
+          0.24,
+          0.7,
+          0.33
+        ],
+        "name": "Herzchen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz, das über dem Kopf der Katze schwebt.",
+        "tags": {
+          "kind": [
+            "symbol"
+          ],
+          "form": [
+            "heart-shaped"
+          ],
+          "mood": [
+            "lovely"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Herz",
+        "box": [
+          0.82,
+          0.33,
+          0.89,
+          0.41
+        ],
+        "name": "Herzchen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz rechts neben der Katze.",
+        "tags": {
+          "kind": [
+            "symbol"
+          ],
+          "form": [
+            "heart-shaped"
+          ],
+          "mood": [
+            "lovely"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Herz",
+        "box": [
+          0.48,
+          0.43,
+          0.55,
+          0.51
+        ],
+        "name": "Herzchen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz links neben der Katze.",
+        "tags": {
+          "kind": [
+            "symbol"
+          ],
+          "form": [
+            "heart-shaped"
+          ],
+          "mood": [
+            "lovely"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Katze mit Herzen",
+      "summary": "Eine kleine Katze sitzt auf einer Wiese. Um sie herum schweben drei rote Herzen.",
+      "tags": {
+        "theme": [
+          "Liebe",
+          "Tiere"
+        ],
+        "setting": [
+          "Wiese"
+        ],
+        "style": [
+          "niedlich"
+        ],
+        "mood": [
+          "freundlich",
+          "fröhlich"
+        ],
+        "technique": [
+          "Bleistift",
+          "Buntstift"
+        ]
+      },
+      "stageSetTitle": "Die Katze auf der Wiese",
+      "setting": "Eine Wiese mit einer lieben Katze"
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "deepseek/deepseek-v4-flash-vision-exp",
+    "costUsd": 0.00064045744,
+    "language": "de",
+    "drawing": {
+      "title": "Katze mit Herzen",
+      "summary": "Eine kleine Katze sitzt auf einer Wiese. Um sie herum schweben drei rote Herzen.",
+      "tags": [
+        "style:niedlich",
+        "mood:freundlich",
+        "mood:fröhlich",
+        "theme:Liebe",
+        "theme:Tiere",
+        "setting:Wiese",
+        "technique:Bleistift",
+        "technique:Buntstift"
+      ],
+      "stageSetTitle": "Die Katze auf der Wiese",
+      "setting": "Eine Wiese mit einer lieben Katze"
+    },
+    "figures": [
+      {
+        "box": [
+          0.53,
+          0.32,
+          0.89,
+          0.77
+        ],
+        "what": "Katze",
+        "name": "Mimi",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "brown",
+          "pink"
+        ],
+        "summary": "Eine kleine, weiße Katze mit braunen Streifen, großen Augen und rosa Bäckchen. Sie sitzt und schaut freundlich nach vorn.",
+        "tags": [
+          "kind:animal",
+          "kind:cat",
+          "form:round",
+          "mood:cheerful",
+          "mood:lovely",
+          "character:friendly",
+          "character:curious",
+          "pose:sitting"
+        ]
+      },
+      {
+        "box": [
+          0.63,
+          0.24,
+          0.7,
+          0.33
+        ],
+        "what": "Herz",
+        "name": "Herzchen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz, das über dem Kopf der Katze schwebt.",
+        "tags": [
+          "kind:symbol",
+          "form:heart-shaped",
+          "mood:lovely"
+        ]
+      },
+      {
+        "box": [
+          0.82,
+          0.33,
+          0.89,
+          0.41
+        ],
+        "what": "Herz",
+        "name": "Herzchen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz rechts neben der Katze.",
+        "tags": [
+          "kind:symbol",
+          "form:heart-shaped",
+          "mood:lovely"
+        ]
+      },
+      {
+        "box": [
+          0.48,
+          0.43,
+          0.55,
+          0.51
+        ],
+        "what": "Herz",
+        "name": "Herzchen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz links neben der Katze.",
+        "tags": [
+          "kind:symbol",
+          "form:heart-shaped",
+          "mood:lovely"
+        ]
+      }
+    ]
+  }
+}

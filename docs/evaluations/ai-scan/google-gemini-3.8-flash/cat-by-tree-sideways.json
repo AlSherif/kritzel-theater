@@ -1,13 +1,13 @@
 {
   "model": "google/gemini-3.8-flash",
   "photo": "cat-by-tree-sideways",
-  "latencyMs": 8378,
-  "costUsd": 0.00592575,
+  "latencyMs": 11297,
+  "costUsd": 0.00754575,
   "answeredBy": "google/gemini-3.8-flash",
   "finishReason": "stop",
   "inputTokens": 3351,
-  "outputTokens": 910,
-  "reasoningTokens": 504,
+  "outputTokens": 1342,
+  "reasoningTokens": 936,
   "failure": null,
   "error": null,
   "provider": "Google",
@@ -15,12 +15,12 @@
   "raw": {
     "figures": [
       {
-        "what": "kleiner Tiger",
+        "what": "kleines Tigerbaby",
         "box": [
-          0.589,
+          0.587,
           0.208,
-          0.835,
-          0.627
+          0.836,
+          0.631
         ],
         "name": "Streifchen",
         "role": "actor",
@@ -33,26 +33,24 @@
           "black",
           "pink"
         ],
-        "summary": "Ein süßer kleiner Tiger mit großen, glänzenden Kulleraugen und rosa Bäckchen sitzt brav da.",
+        "summary": "Ein niedliches, gestreiftes Tigerbaby mit großen Glitzeraugen, rosigen Bäckchen und einem kleinen Schwänzchen.",
         "tags": {
           "kind": [
             "Tier",
-            "Raubkatze",
-            "Tiger"
+            "Tiger",
+            "Raubkatze"
           ],
           "form": [
-            "rundlich",
-            "kompakt"
+            "rundlich"
           ],
           "mood": [
             "fröhlich",
-            "lieb",
-            "süß"
+            "herzlich"
           ],
           "character": [
-            "freundlich",
+            "lieb",
             "neugierig",
-            "sanft"
+            "zutraulich"
           ],
           "pose": [
             "sitzend"
@@ -61,68 +59,66 @@
       }
     ],
     "drawing": {
-      "title": "Der kleine Schmuse-Tiger",
-      "summary": "Ein gezeichneter kleiner Tiger mit großen Kulleraugen und kleinen roten Herzchen sitzt auf dem Boden.",
+      "title": "Das kleine Tigerbaby",
+      "summary": "Ein gezeichnetes, niedliches Tigerbaby mit großen Augen sitzt aufmerksam da. Über seinem Kopf schweben kleine rote Herzchen.",
       "tags": {
         "theme": [
           "Tiere",
           "Liebe",
-          "Freundschaft"
+          "Niedlichkeit"
         ],
         "setting": [
           "Zimmer"
         ],
         "style": [
-          "Comic",
-          "niedlich"
+          "Comic"
         ],
         "mood": [
-          "herzlich",
           "fröhlich",
-          "friedlich"
+          "herzlich",
+          "sanft"
         ],
         "technique": [
           "Buntstift",
           "Bleistift"
         ]
       },
-      "stageSetTitle": "Beim kleinen Tiger",
-      "setting": "auf einem weichen Teppich im gemütlichen Zimmer"
+      "stageSetTitle": "Bei Streifchen dem Tigerbaby",
+      "setting": "ein gemütlicher Platz für ein kleines Kätzchen"
     }
   },
   "parsed": {
     "formatVersion": 1,
     "model": "google/gemini-3.8-flash",
-    "costUsd": 0.00592575,
+    "costUsd": 0.00754575,
     "language": "de",
     "drawing": {
-      "title": "Der kleine Schmuse-Tiger",
-      "summary": "Ein gezeichneter kleiner Tiger mit großen Kulleraugen und kleinen roten Herzchen sitzt auf dem Boden.",
+      "title": "Das kleine Tigerbaby",
+      "summary": "Ein gezeichnetes, niedliches Tigerbaby mit großen Augen sitzt aufmerksam da. Über seinem Kopf schweben kleine rote Herzchen.",
       "tags": [
         "style:Comic",
-        "style:niedlich",
-        "mood:herzlich",
         "mood:fröhlich",
-        "mood:friedlich",
+        "mood:herzlich",
+        "mood:sanft",
         "theme:Tiere",
         "theme:Liebe",
-        "theme:Freundschaft",
+        "theme:Niedlichkeit",
         "setting:Zimmer",
         "technique:Buntstift",
         "technique:Bleistift"
       ],
-      "stageSetTitle": "Beim kleinen Tiger",
-      "setting": "auf einem weichen Teppich im gemütlichen Zimmer"
+      "stageSetTitle": "Bei Streifchen dem Tigerbaby",
+      "setting": "ein gemütlicher Platz für ein kleines Kätzchen"
     },
     "figures": [
       {
         "box": [
-          0.589,
+          0.587,
           0.208,
-          0.835,
-          0.627
+          0.836,
+          0.631
         ],
-        "what": "kleiner Tiger",
+        "what": "kleines Tigerbaby",
         "name": "Streifchen",
         "role": "actor",
         "makesSounds": true,
@@ -134,19 +130,17 @@
           "black",
           "pink"
         ],
-        "summary": "Ein süßer kleiner Tiger mit großen, glänzenden Kulleraugen und rosa Bäckchen sitzt brav da.",
+        "summary": "Ein niedliches, gestreiftes Tigerbaby mit großen Glitzeraugen, rosigen Bäckchen und einem kleinen Schwänzchen.",
         "tags": [
           "kind:Tier",
-          "kind:Raubkatze",
           "kind:Tiger",
+          "kind:Raubkatze",
           "form:rundlich",
-          "form:kompakt",
           "mood:fröhlich",
-          "mood:lieb",
-          "mood:süß",
-          "character:freundlich",
+          "mood:herzlich",
+          "character:lieb",
           "character:neugierig",
-          "character:sanft",
+          "character:zutraulich",
           "pose:sitzend"
         ]
       }

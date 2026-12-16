@@ -1,0 +1,256 @@
+{
+  "model": "meta/muse-ember-1.1:free@minimal",
+  "photo": "cat-by-tree-sideways",
+  "actors": [
+    {
+      "actor": 0,
+      "latencyMs": 4448,
+      "costUsd": 0.0,
+      "answeredBy": "meta/muse-ember-1.1:free",
+      "finishReason": "stop",
+      "inputTokens": 1029,
+      "outputTokens": 813,
+      "reasoningTokens": 271,
+      "failure": null,
+      "error": null,
+      "provider": "Meta",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Großer runder Kopf mit Ohren, großen Augen und rosa Wangen.",
+            "box": [
+              0.04,
+              0.01,
+              0.84,
+              0.62
+            ],
+            "attach": [
+              0.4,
+              0.55
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Vorderbein",
+            "summary": "Langes Bein vorn links mit kleinen Zehen am Fuß.",
+            "box": [
+              0.26,
+              0.58,
+              0.44,
+              0.97
+            ],
+            "attach": [
+              0.35,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Hinterbein",
+            "summary": "Gebogenes Bein auf der rechten Seite mit Streifen.",
+            "box": [
+              0.57,
+              0.55,
+              0.85,
+              0.9
+            ],
+            "attach": [
+              0.65,
+              0.6
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Vorderbein",
+            "summary": "Gerades Bein vorn in der Mitte mit kleinen Zehen.",
+            "box": [
+              0.42,
+              0.68,
+              0.61,
+              0.95
+            ],
+            "attach": [
+              0.52,
+              0.7
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "Schmaler Schwanz rechts, hochgebogen und gestreift.",
+            "box": [
+              0.8,
+              0.44,
+              0.97,
+              0.71
+            ],
+            "attach": [
+              0.83,
+              0.68
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Dreieckiges Ohr oben links mit dunkler Innenseite.",
+            "box": [
+              0.08,
+              0.01,
+              0.31,
+              0.25
+            ],
+            "attach": [
+              0.2,
+              0.22
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Dreieckiges Ohr oben rechts mit dunkler Innenseite.",
+            "box": [
+              0.52,
+              0.03,
+              0.79,
+              0.24
+            ],
+            "attach": [
+              0.66,
+              0.22
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "meta/muse-ember-1.1:free",
+        "costUsd": 0.0,
+        "language": "de",
+        "parts": [
+          {
+            "label": "Kopf",
+            "summary": "Großer runder Kopf mit Ohren, großen Augen und rosa Wangen.",
+            "box": [
+              0.04,
+              0.01,
+              0.84,
+              0.62
+            ],
+            "attach": [
+              0.4,
+              0.55
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Vorderbein",
+            "summary": "Langes Bein vorn links mit kleinen Zehen am Fuß.",
+            "box": [
+              0.26,
+              0.58,
+              0.44,
+              0.97
+            ],
+            "attach": [
+              0.35,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Hinterbein",
+            "summary": "Gebogenes Bein auf der rechten Seite mit Streifen.",
+            "box": [
+              0.57,
+              0.55,
+              0.85,
+              0.9
+            ],
+            "attach": [
+              0.65,
+              0.6
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Vorderbein",
+            "summary": "Gerades Bein vorn in der Mitte mit kleinen Zehen.",
+            "box": [
+              0.42,
+              0.68,
+              0.61,
+              0.95
+            ],
+            "attach": [
+              0.52,
+              0.7
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Schwanz",
+            "summary": "Schmaler Schwanz rechts, hochgebogen und gestreift.",
+            "box": [
+              0.8,
+              0.44,
+              0.97,
+              0.71
+            ],
+            "attach": [
+              0.83,
+              0.68
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linkes Ohr",
+            "summary": "Dreieckiges Ohr oben links mit dunkler Innenseite.",
+            "box": [
+              0.08,
+              0.01,
+              0.31,
+              0.25
+            ],
+            "attach": [
+              0.2,
+              0.22
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Ohr",
+            "summary": "Dreieckiges Ohr oben rechts mit dunkler Innenseite.",
+            "box": [
+              0.52,
+              0.03,
+              0.79,
+              0.24
+            ],
+            "attach": [
+              0.66,
+              0.22
+            ],
+            "attachedTo": 0,
+            "link": "joint"
+          }
+        ]
+      }
+    }
+  ]
+}

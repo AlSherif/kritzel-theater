@@ -1,0 +1,327 @@
+{
+  "model": "z-ai/glm-5.3-flash@low",
+  "photo": "cat-by-tree-sideways",
+  "latencyMs": 5329,
+  "costUsd": 0.00074445,
+  "answeredBy": "z-ai/glm-5.3-flash",
+  "finishReason": "stop",
+  "inputTokens": 2823,
+  "outputTokens": 642,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "DeepInfra",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "süßer Tiger mit großen Augen",
+        "box": [
+          0.6,
+          0.15,
+          0.83,
+          0.64
+        ],
+        "name": "Tiger Herz",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "grey",
+          "red"
+        ],
+        "summary": "Ein kleiner Tiger sitzt und schaut mit großen, funkelnden Augen nach vorne. Er hat rot-orange Streifen, rosane Wangen und drei rote Herzen schweben um ihn.",
+        "tags": {
+          "kind": [
+            "Tier",
+            "Tiger",
+            "Kätzchen"
+          ],
+          "form": [
+            "rund",
+            "stachelig"
+          ],
+          "mood": [
+            "liebevoll",
+            "süß",
+            "verträumt"
+          ],
+          "character": [
+            "liebevoll",
+            "verspielt"
+          ],
+          "pose": [
+            "sitzen"
+          ]
+        }
+      },
+      {
+        "what": "rotes Herz",
+        "box": [
+          0.545,
+          0.28,
+          0.575,
+          0.33
+        ],
+        "name": "Klein Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz, das links neben dem Tiger schwebt.",
+        "tags": {
+          "kind": [
+            "Herz"
+          ],
+          "form": [
+            "herzförmig",
+            "klein"
+          ],
+          "mood": [
+            "liebevoll"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Herz",
+        "box": [
+          0.655,
+          0.17,
+          0.69,
+          0.21
+        ],
+        "name": "Schweb Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz, das über dem Kopf des Tigers schwebt.",
+        "tags": {
+          "kind": [
+            "Herz"
+          ],
+          "form": [
+            "herzförmig",
+            "klein"
+          ],
+          "mood": [
+            "liebevoll"
+          ],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Herz",
+        "box": [
+          0.8,
+          0.27,
+          0.835,
+          0.32
+        ],
+        "name": "Recht Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz, das rechts neben dem Tiger schwebt.",
+        "tags": {
+          "kind": [
+            "Herz"
+          ],
+          "form": [
+            "herzförmig",
+            "klein"
+          ],
+          "mood": [
+            "liebevoll"
+          ],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Süßer Tiger mit Herzen",
+      "summary": "Ein kleiner, süßer Tiger sitzt mit großen Augen und rosamen Wangen auf einem schraffierten Boden. Drei rote Herzen schweben um ihn herum.",
+      "tags": {
+        "theme": [
+          "Liebe",
+          "Tiere"
+        ],
+        "setting": [
+          "Himmel",
+          "Wolken"
+        ],
+        "style": [
+          "kindgerecht",
+          "mangaartig"
+        ],
+        "mood": [
+          "liebevoll",
+          "süß",
+          "verträumt"
+        ],
+        "technique": [
+          "Bleistift",
+          "Buntstift"
+        ]
+      },
+      "stageSetTitle": "Tiger Herzenscharade",
+      "setting": "Ein verträumter Ort voller Liebe, wo ein kleiner Tiger von Herzen umgeben ist."
+    }
+  },
+  "parsed": {
+    "formatVersion": 1,
+    "model": "z-ai/glm-5.3-flash",
+    "costUsd": 0.00074445,
+    "language": "de",
+    "drawing": {
+      "title": "Süßer Tiger mit Herzen",
+      "summary": "Ein kleiner, süßer Tiger sitzt mit großen Augen und rosamen Wangen auf einem schraffierten Boden. Drei rote Herzen schweben um ihn herum.",
+      "tags": [
+        "style:kindgerecht",
+        "style:mangaartig",
+        "mood:liebevoll",
+        "mood:süß",
+        "mood:verträumt",
+        "theme:Liebe",
+        "theme:Tiere",
+        "setting:Himmel",
+        "setting:Wolken",
+        "technique:Bleistift",
+        "technique:Buntstift"
+      ],
+      "stageSetTitle": "Tiger Herzenscharade",
+      "setting": "Ein verträumter Ort voller Liebe, wo ein kleiner Tiger von Herzen umgeben ist."
+    },
+    "figures": [
+      {
+        "box": [
+          0.6,
+          0.15,
+          0.83,
+          0.64
+        ],
+        "what": "süßer Tiger mit großen Augen",
+        "name": "Tiger Herz",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "grey",
+          "red"
+        ],
+        "summary": "Ein kleiner Tiger sitzt und schaut mit großen, funkelnden Augen nach vorne. Er hat rot-orange Streifen, rosane Wangen und drei rote Herzen schweben um ihn.",
+        "tags": [
+          "kind:Tier",
+          "kind:Tiger",
+          "kind:Kätzchen",
+          "form:rund",
+          "form:stachelig",
+          "mood:liebevoll",
+          "mood:süß",
+          "mood:verträumt",
+          "character:liebevoll",
+          "character:verspielt",
+          "pose:sitzen"
+        ]
+      },
+      {
+        "box": [
+          0.545,
+          0.28,
+          0.575,
+          0.33
+        ],
+        "what": "rotes Herz",
+        "name": "Klein Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz, das links neben dem Tiger schwebt.",
+        "tags": [
+          "kind:Herz",
+          "form:herzförmig",
+          "form:klein",
+          "mood:liebevoll"
+        ]
+      },
+      {
+        "box": [
+          0.655,
+          0.17,
+          0.69,
+          0.21
+        ],
+        "what": "rotes Herz",
+        "name": "Schweb Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz, das über dem Kopf des Tigers schwebt.",
+        "tags": [
+          "kind:Herz",
+          "form:herzförmig",
+          "form:klein",
+          "mood:liebevoll"
+        ]
+      },
+      {
+        "box": [
+          0.8,
+          0.27,
+          0.835,
+          0.32
+        ],
+        "what": "rotes Herz",
+        "name": "Recht Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz, das rechts neben dem Tiger schwebt.",
+        "tags": [
+          "kind:Herz",
+          "form:herzförmig",
+          "form:klein",
+          "mood:liebevoll"
+        ]
+      }
+    ]
+  }
+}
