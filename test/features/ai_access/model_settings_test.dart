@@ -51,4 +51,46 @@ void main() {
     final settings = ModelSettings(defaults: () async => '{}');
     await expectLater(settings.modelFor(AiModelSlot.vision), throwsStateError);
   });
+
+  test('a reasoning effort is read per slot and model, only a known value',
+      () async {
+    final settings = ModelSettings(
+        defaults: () async => jsonEncode({
+              'vision': 'default/model',
+              'reasoning': {
+                'vision': {
+                  'default/model': 'low',
+                  'odd/model': 'turbo',
+                  'number/model': 3,
+                },
+              },
+            }));
+    expect(
+        await settings.reasoningEffortFor(AiModelSlot.vision, 'default/model'),
+        'low');
+    expect(await settings.reasoningEffortFor(AiModelSlot.vision, 'other/model'),
+        isNull);
+    expect(await settings.reasoningEffortFor(AiModelSlot.vision, 'odd/model'),
+        isNull);
+    expect(
+        await settings.reasoningEffortFor(AiModelSlot.vision, 'number/model'),
+        isNull);
+    expect(
+        await ModelSettings(defaults: () async => '{"vision": "m"}')
+            .reasoningEffortFor(AiModelSlot.vision, 'm'),
+        isNull);
+  });
+
+  test('the bundled reasoning efforts are known values', () async {
+    final defaults =
+        jsonDecode(File('assets/ai_access/models.json').readAsStringSync())
+            as Map<String, Object?>;
+    final reasoning = defaults['reasoning'] as Map? ?? const {};
+    for (final MapEntry(:key, :value) in reasoning.entries) {
+      expect(AiModelSlot.values.map((s) => s.name), contains(key));
+      for (final effort in (value as Map).values) {
+        expect(reasoningEfforts, contains(effort));
+      }
+    }
+  });
 }

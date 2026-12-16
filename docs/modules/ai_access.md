@@ -22,7 +22,11 @@ scan"); a check of the answer's words (offensive or scary content) is an M5 task
 **Owns data:** the OpenRouter key (`flutter_secure_storage`, one entry); the parent's model per slot
 (`shared_preferences`, `ai_access.model.<slot>`); the consent (`shared_preferences`, `ai_access.consent.version`,
 `.givenAt`, `.provider`). Defaults per slot in
-`assets/ai_access/models.json`. Nothing about requests (prompts, images, results) is stored or logged.
+`assets/ai_access/models.json`, which may also set a reasoning effort per slot and model
+(`"reasoning": {"vision": {"<model>": "low"}}`, one of OpenRouter's `max` … `none`); the client sends it as
+`reasoning: {effort: …}` only for the models named there (a model without reasoning support has no endpoint for such a
+request under `require_parameters`), so a parent's other choice gets its provider's default (added for the AI scan
+evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results) is stored or logged.
 
 **Public interface:** `lib/features/ai_access/ai_access.dart` (exports with `show`):
 - `AiGateway`: `complete(AiRequest) → Future<AiResult>` and `estimate(AiRequest) → Future<CostEstimate?>`.

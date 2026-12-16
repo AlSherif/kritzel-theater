@@ -90,6 +90,46 @@ void main() {
       });
     });
 
+    test('sends the reasoning effort set for the model and slot, else none',
+        () async {
+      final asked = <(AiModelSlot, String)>[];
+      sent = [];
+      final client = OpenRouterClient(
+        http: MockClient((request) async {
+          sent.add(request);
+          return http.Response(fixture('chat_completion.json'), 200,
+              headers: {'content-type': 'application/json; charset=utf-8'});
+        }),
+        reasoningEffort: (slot, model) async {
+          asked.add((slot, model));
+          return model == 'tuned/model' ? 'low' : null;
+        },
+      );
+      for (final model in ['tuned/model', 'other/model']) {
+        await client.complete(
+            apiKey: 'sk-test', model: model, request: visionRequest());
+      }
+      expect(asked, [
+        (AiModelSlot.vision, 'tuned/model'),
+        (AiModelSlot.vision, 'other/model'),
+      ]);
+      final bodies = [
+        for (final request in sent)
+          jsonDecode(request.body) as Map<String, Object?>
+      ];
+      expect(bodies.first['reasoning'], {'effort': 'low'});
+      expect(bodies.last.containsKey('reasoning'), isFalse);
+      // Another OpenAI-compatible endpoint gets no OpenRouter-only field.
+      final other = OpenRouterClient(
+          http: MockClient((_) async => http.Response('', 500)),
+          baseUrl: Uri.parse('https://example.org/v1'));
+      expect(
+          other
+              .chatBody('m', visionRequest(), effort: 'low')
+              .containsKey('reasoning'),
+          isFalse);
+    });
+
     test('parses the answer, the model and the usage with its cost', () async {
       final client = clientAnswering(200, fixture('chat_completion.json'));
       final result = await client.complete(
