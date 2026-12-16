@@ -174,7 +174,12 @@ void main() {
   test('the text limit stores must hold is above the gateway check', () {
     expect(AnalysisLimits.maxTextLength,
         greaterThanOrEqualTo(maxOutputStringLength));
-    expect(AnalysisLimits.askedNameLength, FigureLimits.maxNameLength);
+    expect(AnalysisLimits.askedNameLength, FigureLimits.maxTypedNameLength);
+    // A stored name holds every name the AI can return (never cut, owner 2026-12-15).
+    expect(FigureLimits.maxNameLength,
+        greaterThanOrEqualTo(AnalysisLimits.maxTextLength));
+    final long = 'Ä' * AnalysisLimits.maxTextLength;
+    expect(normalizeName(long), long);
   });
 
   test('a finding may have no box and keeps its extras', () {

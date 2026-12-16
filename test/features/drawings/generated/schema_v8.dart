@@ -33,7 +33,7 @@ class Drawings extends Table with TableInfo<Drawings, DrawingsData> {
       'source_id', aliasedName, true,
       type: DriftSqlType.string,
       requiredDuringInsert: false,
-      $customConstraints: 'NULL REFERENCES drawings(id)ON DELETE CASCADE');
+      $customConstraints: 'NULL REFERENCES drawings(id) ON DELETE CASCADE');
   late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
       'created_at', aliasedName, false,
       type: DriftSqlType.string,
@@ -74,7 +74,7 @@ class Drawings extends Table with TableInfo<Drawings, DrawingsData> {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -324,7 +324,7 @@ class Figures extends Table with TableInfo<Figures, FiguresData> {
       'drawing_id', aliasedName, false,
       type: DriftSqlType.string,
       requiredDuringInsert: true,
-      $customConstraints: 'NOT NULL REFERENCES drawings(id)ON DELETE CASCADE');
+      $customConstraints: 'NOT NULL REFERENCES drawings(id) ON DELETE CASCADE');
   late final GeneratedColumn<String> defaultRole = GeneratedColumn<String>(
       'default_role', aliasedName, false,
       type: DriftSqlType.string,
@@ -450,7 +450,7 @@ class Figures extends Table with TableInfo<Figures, FiguresData> {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -925,12 +925,12 @@ class Backdrops extends Table with TableInfo<Backdrops, BackdropsData> {
       'flat_drawing_id', aliasedName, true,
       type: DriftSqlType.string,
       requiredDuringInsert: false,
-      $customConstraints: 'NULL REFERENCES drawings(id)ON DELETE SET NULL');
+      $customConstraints: 'NULL REFERENCES drawings(id) ON DELETE SET NULL');
   late final GeneratedColumn<String> sourceDrawingId = GeneratedColumn<String>(
       'source_drawing_id', aliasedName, true,
       type: DriftSqlType.string,
       requiredDuringInsert: false,
-      $customConstraints: 'NULL REFERENCES drawings(id)ON DELETE CASCADE');
+      $customConstraints: 'NULL REFERENCES drawings(id) ON DELETE CASCADE');
   late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
       'created_at', aliasedName, false,
       type: DriftSqlType.string,
@@ -988,7 +988,7 @@ class Backdrops extends Table with TableInfo<Backdrops, BackdropsData> {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -1290,7 +1290,7 @@ class FigureTags extends Table with TableInfo<FigureTags, FigureTagsData> {
       'figure_id', aliasedName, false,
       type: DriftSqlType.string,
       requiredDuringInsert: true,
-      $customConstraints: 'NOT NULL REFERENCES figures(id)ON DELETE CASCADE');
+      $customConstraints: 'NOT NULL REFERENCES figures(id) ON DELETE CASCADE');
   late final GeneratedColumn<String> tag = GeneratedColumn<String>(
       'tag', aliasedName, false,
       type: DriftSqlType.string,
@@ -1322,7 +1322,7 @@ class FigureTags extends Table with TableInfo<FigureTags, FigureTagsData> {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(figure_id, tag)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (figure_id, tag)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -1465,7 +1465,8 @@ class BackdropTags extends Table
       'backdrop_id', aliasedName, false,
       type: DriftSqlType.string,
       requiredDuringInsert: true,
-      $customConstraints: 'NOT NULL REFERENCES backdrops(id)ON DELETE CASCADE');
+      $customConstraints:
+          'NOT NULL REFERENCES backdrops(id) ON DELETE CASCADE');
   late final GeneratedColumn<String> tag = GeneratedColumn<String>(
       'tag', aliasedName, false,
       type: DriftSqlType.string,
@@ -1497,7 +1498,8 @@ class BackdropTags extends Table
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(backdrop_id, tag)'];
+  List<String> get customConstraints =>
+      const ['PRIMARY KEY (backdrop_id, tag)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -1643,7 +1645,7 @@ class FigureMetadata extends Table
       'figure_id', aliasedName, false,
       type: DriftSqlType.string,
       requiredDuringInsert: true,
-      $customConstraints: 'NOT NULL REFERENCES figures(id)ON DELETE CASCADE');
+      $customConstraints: 'NOT NULL REFERENCES figures(id) ON DELETE CASCADE');
   late final GeneratedColumn<String> measuredJson = GeneratedColumn<String>(
       'measured_json', aliasedName, true,
       type: DriftSqlType.string,
@@ -1710,7 +1712,7 @@ class FigureMetadata extends Table
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(figure_id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (figure_id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -1982,7 +1984,7 @@ class DrawingMetadata extends Table
       'drawing_id', aliasedName, false,
       type: DriftSqlType.string,
       requiredDuringInsert: true,
-      $customConstraints: 'NOT NULL REFERENCES drawings(id)ON DELETE CASCADE');
+      $customConstraints: 'NOT NULL REFERENCES drawings(id) ON DELETE CASCADE');
   late final GeneratedColumn<String> measuredJson = GeneratedColumn<String>(
       'measured_json', aliasedName, true,
       type: DriftSqlType.string,
@@ -2049,7 +2051,7 @@ class DrawingMetadata extends Table
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(drawing_id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (drawing_id)'];
   @override
   bool get dontWriteConstraints => true;
 }

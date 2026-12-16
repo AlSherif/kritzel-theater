@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -302,14 +303,22 @@ List<Widget> librarySection(String id, Widget header, List<Widget> tiles,
       ),
     ];
 
-/// Asks for a new name (a field labelled [label], at most [maxLength] code points), starting
-/// from [current]; null if cancelled.
+/// The limit of a field for a figure's name that starts with [current]: what the family may type
+/// ([FigureLimits.maxTypedNameLength]), or the length of a longer name the AI gave, so showing
+/// and editing it never cuts it (owner, 2026-12-15).
+int typedNameLimit(String? current) =>
+    math.max(FigureLimits.maxTypedNameLength, current?.characters.length ?? 0);
+
+/// Asks for a new name (a field labelled [label], at most [maxLength] characters; by default
+/// [typedNameLimit] of [current]), starting from [current]; null if cancelled.
 Future<String?> askLibraryName(BuildContext context, String current,
-        {required String label, int maxLength = FigureLimits.maxNameLength}) =>
+        {required String label, int? maxLength}) =>
     showDialog<String>(
         context: context,
-        builder: (_) =>
-            _NameDialog(current: current, label: label, maxLength: maxLength));
+        builder: (_) => _NameDialog(
+            current: current,
+            label: label,
+            maxLength: maxLength ?? typedNameLimit(current)));
 
 /// Asks for a new name (owns its text controller, so it outlives the closing animation).
 class _NameDialog extends StatefulWidget {

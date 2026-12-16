@@ -11,17 +11,21 @@ import 'package:path_provider/path_provider.dart';
 import '../domain/backdrop_handover.dart';
 import '../domain/background_plates.dart';
 import '../domain/drawing.dart';
+import '../domain/drawing_analysis.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
+import '../domain/finding_match.dart';
 import '../domain/figure_orientation.dart';
 import '../domain/ids.dart';
 import '../domain/metadata.dart';
 import '../domain/saved_backdrop.dart';
 import '../domain/stage_layout.dart';
+import '../domain/stored_analysis.dart';
 import '../domain/tags.dart';
 import 'drawing_files.dart';
 import 'drawing_images.dart';
 import 'drawings_database.dart';
+import 'analysis_codec.dart';
 import 'metadata_codec.dart';
 import 'imaging/opencv_metadata.dart';
 import 'row_codec.dart';
@@ -178,8 +182,20 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
           ]))
         .get();
     final owners = await _flatOwners();
+    final analysed = {
+      for (final row in await (_db.selectOnly(_db.drawingAnalyses)
+            ..addColumns([
+              _db.drawingAnalyses.drawingId,
+              _db.drawingAnalyses.analysedAt
+            ]))
+          .get())
+        row.read(_db.drawingAnalyses.drawingId)!:
+            row.read(_db.drawingAnalyses.analysedAt),
+    };
     return [
-      for (final row in rows) drawingFromRow(row, flatOf: owners[row.id]),
+      for (final row in rows)
+        drawingFromRow(row,
+            flatOf: owners[row.id], analysedAt: analysed[row.id]),
     ];
   }
 
@@ -192,8 +208,12 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     final owner = await (_db.select(_db.backdrops)
           ..where((t) => t.flatDrawingId.equals(id.value)))
         .getSingleOrNull();
+    final analysis = await (_db.select(_db.drawingAnalyses)
+          ..where((t) => t.drawingId.equals(id.value)))
+        .getSingleOrNull();
     return drawingFromRow(row,
-        flatOf: owner == null ? null : BackdropId(owner.id));
+        flatOf: owner == null ? null : BackdropId(owner.id),
+        analysedAt: analysis?.analysedAt);
   }
 
   @override
@@ -330,17 +350,20 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
         final now = _now();
         final saved = [
           for (var i = 0; i < drafts.length; i++)
-            Figure(
-              id: ids[i],
-              drawing: drawing,
-              defaultRole: drafts[i].defaultRole,
-              name: drafts[i].name,
-              makesSounds: drafts[i].makesSounds,
-              orientation: drafts[i].orientation,
-              box: drafts[i].box,
-              createdAt: existing[ids[i]]?.createdAt ?? now,
-              tags: existing[ids[i]]?.tags ?? const [],
-            ),
+            _withMarks(
+                Figure(
+                  id: ids[i],
+                  drawing: drawing,
+                  defaultRole: drafts[i].defaultRole,
+                  name: drafts[i].name,
+                  makesSounds: drafts[i].makesSounds,
+                  orientation: drafts[i].orientation,
+                  box: drafts[i].box,
+                  createdAt: existing[ids[i]]?.createdAt ?? now,
+                  tags: existing[ids[i]]?.tags ?? const [],
+                ),
+                drafts[i].familyEdited,
+                existing[ids[i]]),
         ];
         final removed =
             existing.keys.where((id) => !keptIds.contains(id)).toSet();
@@ -390,6 +413,16 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     _changed();
     return saved;
   }
+
+  /// [figure] with the family's marks: [marks] (the draft's), and for a kept figure
+  /// ([previous]) its own plus every field whose value changes.
+  static Figure _withMarks(
+          Figure figure, Set<FigureField> marks, Figure? previous) =>
+      figure.withFamilyEdited({
+        ...marks,
+        if (previous != null) ...previous.familyEdited,
+        if (previous != null) ...previous.changedFields(figure),
+      });
 
   FigureMetadataEntriesCompanion? _figureMetadataRow(FigureId id,
       MeasuredLook? measured, FigureMetadataRow? previous, DateTime now) {
@@ -445,6 +478,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
               orientation: drafts[i].orientation,
               box: drafts[i].box,
               createdAt: now,
+              familyEdited: drafts[i].familyEdited,
             ),
         ];
         await _db.batch((batch) {
@@ -649,7 +683,8 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
       {DefaultRole? defaultRole,
       String? name,
       bool? makesSounds,
-      FigureOrientation? orientation}) async {
+      FigureOrientation? orientation,
+      bool byFamily = true}) async {
     final updated = await _db.transaction(() async {
       final current = await figure(id);
       if (current == null) throw ArgumentError('Unknown figure: ${id.value}');
@@ -661,7 +696,8 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
           defaultRole: defaultRole,
           name: name,
           makesSounds: makesSounds,
-          orientation: orientation);
+          orientation: orientation,
+          byFamily: byFamily);
       await (_db.update(_db.figures)..where((t) => t.id.equals(id.value)))
           .write(figureToRow(updated));
       return updated;
@@ -850,6 +886,284 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     return row == null ? null : drawingMetadataFromRow(row);
   }
 
+  @override
+  Future<FigureDescription> setFigureDescription(
+      FigureId id, FigureDescription description,
+      {bool byFamily = true}) async {
+    final stored = await _db.transaction(() async {
+      if (await figure(id) == null) {
+        throw ArgumentError('Unknown figure: ${id.value}');
+      }
+      final previous = (await figureMetadata(id))?.description;
+      final next = byFamily
+          ? description.copyWith(
+              source: previous?.source ?? DescriptionSource.family,
+              editedByFamily: {
+                  ...?previous?.editedByFamily,
+                  ...previous == null
+                      ? {
+                          for (final f in FigureDescriptionField.values)
+                            if (description.has(f)) f
+                        }
+                      : previous.changedFields(description),
+                })
+          : (previous?.mergedWith(description) ?? description);
+      await _writeFigureDescription(id, next);
+      return next;
+    });
+    _changed();
+    return stored;
+  }
+
+  @override
+  Future<DrawingDescription> setDrawingDescription(
+      DrawingId id, DrawingDescription description,
+      {bool byFamily = true}) async {
+    final stored = await _db.transaction(() async {
+      if (await drawing(id) == null) {
+        throw ArgumentError('Unknown drawing: ${id.value}');
+      }
+      final previous = (await drawingMetadata(id))?.description;
+      final next = byFamily
+          ? description.copyWith(
+              source: previous?.source ?? DescriptionSource.family,
+              editedByFamily: {
+                  ...?previous?.editedByFamily,
+                  ...previous == null
+                      ? {
+                          for (final f in DrawingDescriptionField.values)
+                            if (description.has(f)) f
+                        }
+                      : previous.changedFields(description),
+                })
+          : (previous?.mergedWith(description) ?? description);
+      await _writeDrawingDescription(id, next);
+      return next;
+    });
+    _changed();
+    return stored;
+  }
+
+  Future<void> _writeFigureDescription(
+      FigureId id, FigureDescription description) async {
+    final (json, source) = encodeFigureDescription(description);
+    final now = _now();
+    await _db.into(_db.figureMetadataEntries).insert(
+          FigureMetadataEntriesCompanion.insert(
+            figureId: id.value,
+            descriptionJson: Value(json),
+            descriptionSource: Value(source),
+            updatedAt: now,
+          ),
+          onConflict: DoUpdate((_) => FigureMetadataEntriesCompanion(
+                descriptionJson: Value(json),
+                descriptionSource: Value(source),
+                updatedAt: Value(now),
+              )),
+        );
+  }
+
+  Future<void> _writeDrawingDescription(
+      DrawingId id, DrawingDescription description) async {
+    final (json, source) = encodeDrawingDescription(description);
+    final now = _now();
+    await _db.into(_db.drawingMetadataEntries).insert(
+          DrawingMetadataEntriesCompanion.insert(
+            drawingId: id.value,
+            descriptionJson: Value(json),
+            descriptionSource: Value(source),
+            updatedAt: now,
+          ),
+          onConflict: DoUpdate((_) => DrawingMetadataEntriesCompanion(
+                descriptionJson: Value(json),
+                descriptionSource: Value(source),
+                updatedAt: Value(now),
+              )),
+        );
+  }
+
+  // The AI scan's record.
+
+  @override
+  Future<StoredAnalysis?> analysis(DrawingId id) async {
+    final row = await (_db.select(_db.drawingAnalyses)
+          ..where((t) => t.drawingId.equals(id.value)))
+        .getSingleOrNull();
+    return row == null ? null : storedAnalysisFromRow(row);
+  }
+
+  @override
+  Future<StoredAnalysis> applyAnalysis(
+      DrawingId drawing, DrawingAnalysis analysis,
+      {DateTime? analysedAt}) async {
+    final stored = await _db.transaction(() async {
+      final owner = await this.drawing(drawing);
+      if (owner == null) {
+        throw ArgumentError('Unknown drawing: ${drawing.value}');
+      }
+      final previous = await this.analysis(drawing);
+      final figures = await this.figures(drawing: drawing, withPlates: true);
+      final matches = matchFindings([
+        for (final f in figures)
+          normalizedBox(f.box, owner.widthPx, owner.heightPx),
+      ], [
+        for (final f in analysis.figures) f.box
+      ]);
+      final before = (await drawingMetadata(drawing))?.description;
+      final described = DrawingDescription.of(analysis.drawing);
+      final after = !DrawingDescriptionField.values.any(described.has)
+          ? before
+          : before?.mergedWith(described) ?? described;
+      final drawingChange = after == before ? null : Change(before, after);
+      if (drawingChange != null) {
+        await _writeDrawingDescription(drawing, after!);
+      }
+      final applied = <AppliedFigure>[];
+      for (final (i, figure) in figures.indexed) {
+        final finding = matches[i];
+        if (finding == null) continue;
+        applied.add(await _applyFinding(figure, analysis.figures[finding],
+            finding, previous?.applied.of(figure.id)?.aiName));
+      }
+      final used = matches.values.toSet();
+      final stored = StoredAnalysis(
+        analysis: analysis,
+        analysedAt: (analysedAt ?? _clock()).toUtc(),
+        applied: AppliedAnalysis(
+          drawing: drawingChange,
+          figures: applied,
+          unmatched: [
+            for (var j = 0; j < analysis.figures.length; j++)
+              if (!used.contains(j)) j,
+          ],
+        ),
+      );
+      await _db
+          .into(_db.drawingAnalyses)
+          .insertOnConflictUpdate(storedAnalysisToRow(drawing, stored));
+      return stored;
+    });
+    _changed();
+    return stored;
+  }
+
+  @override
+  Future<StoredAnalysis?> applyAnalysisTo(
+      DrawingId drawing, Map<FigureId, int> matches) async {
+    final stored = await _db.transaction(() async {
+      final record = await analysis(drawing);
+      if (record == null) return null;
+      final findings = record.analysis.figures;
+      final applied = [...record.applied.figures];
+      final used = {for (final f in applied) f.finding};
+      for (final MapEntry(key: id, value: finding) in matches.entries) {
+        if (finding < 0 ||
+            finding >= findings.length ||
+            used.contains(finding) ||
+            record.applied.of(id) != null) {
+          continue;
+        }
+        final figure = await this.figure(id);
+        if (figure == null || figure.drawing != drawing) continue;
+        applied
+            .add(await _applyFinding(figure, findings[finding], finding, null));
+        used.add(finding);
+      }
+      final updated = StoredAnalysis(
+        analysis: record.analysis,
+        analysedAt: record.analysedAt,
+        applied: AppliedAnalysis(
+          drawing: record.applied.drawing,
+          figures: applied,
+          unmatched: [
+            for (final j in record.applied.unmatched)
+              if (!used.contains(j)) j,
+          ],
+        ),
+      );
+      await _db
+          .into(_db.drawingAnalyses)
+          .insertOnConflictUpdate(storedAnalysisToRow(drawing, updated));
+      return updated;
+    });
+    if (stored != null) _changed();
+    return stored;
+  }
+
+  /// Applies [finding] (index [index]) to [figure] inside the running transaction: the fields
+  /// the family didn't set (a name also when it is still [previousAiName], the name the
+  /// previous analysis set) and the description's fields the family didn't change. Returns
+  /// what changed.
+  Future<AppliedFigure> _applyFinding(Figure figure, FigureFinding finding,
+      int index, String? previousAiName) async {
+    final edited = figure.familyEdited;
+    final aiName = normalizeName(finding.name);
+    final nameIsAis = previousAiName != null && figure.name == previousAiName;
+    final takeName = aiName != null &&
+        aiName != figure.name &&
+        (!edited.contains(FigureField.name) || nameIsAis);
+    var role = figure.defaultRole;
+    bool? sounds;
+    var orientation = figure.orientation;
+    if (!figure.isPlate) {
+      if (finding.role case final r?
+          when !edited.contains(FigureField.defaultRole)) {
+        role = r;
+      }
+      if (finding.makesSounds case final s?
+          when !edited.contains(FigureField.makesSounds)) {
+        sounds = s;
+      } else if (edited.contains(FigureField.makesSounds)) {
+        sounds = figure.makesSounds;
+      }
+      if (finding.orientation case final o?
+          when !edited.contains(FigureField.orientation)) {
+        orientation = o;
+      }
+    }
+    var updated = figure.withChanges(
+      name: takeName ? aiName : null,
+      defaultRole: role,
+      makesSounds: sounds,
+      orientation: orientation,
+    );
+    if (takeName && nameIsAis) {
+      // The name was the previous analysis's: the new one is the AI's too.
+      updated = updated.withFamilyEdited(
+          {...updated.familyEdited}..remove(FigureField.name));
+    }
+    final fields = <FigureField, Change<Object?>>{
+      for (final field in figure.changedFields(updated))
+        field: switch (field) {
+          FigureField.name => Change(figure.name, updated.name),
+          FigureField.defaultRole =>
+            Change(figure.defaultRole, updated.defaultRole),
+          FigureField.makesSounds =>
+            Change(figure.makesSounds, updated.makesSounds),
+          FigureField.orientation =>
+            Change(figure.orientation, updated.orientation),
+        },
+    };
+    if (fields.isNotEmpty) {
+      await (_db.update(_db.figures)
+            ..where((t) => t.id.equals(figure.id.value)))
+          .write(figureToRow(updated));
+    }
+    final before = (await figureMetadata(figure.id))?.description;
+    final described = FigureDescription.of(finding);
+    final empty = !FigureDescriptionField.values.any(described.has);
+    final after = empty ? before : before?.mergedWith(described) ?? described;
+    final descriptionChange = after == before ? null : Change(before, after);
+    if (descriptionChange != null) {
+      await _writeFigureDescription(figure.id, after!);
+    }
+    return AppliedFigure(
+        figure: figure.id,
+        finding: index,
+        fields: fields,
+        description: descriptionChange);
+  }
+
   /// For the background measuring ([MetadataBackfill]): per drawing (oldest first; never a
   /// saved backdrop's flat image) whether it and which of its figures have no measurement of
   /// the current rules. Drawings with nothing to measure are left out.
@@ -968,6 +1282,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   @override
   Future<void> deleteAll() async {
     await _db.transaction(() async {
+      await _db.delete(_db.drawingAnalyses).go();
       await _db.delete(_db.figureMetadataEntries).go();
       await _db.delete(_db.drawingMetadataEntries).go();
       await _db.delete(_db.backdropTags).go();
