@@ -279,3 +279,4 @@ Approved by the owner on 2026-12-15 (the batch of seven, with the evaluation run
 - Follow-ups for `TASKS.md` (added in T6): the free model as a "free" choice in the AI settings with its effort; a clear message for a 429 on a `:free` model (the daily limit and its reset time, the way out) and for a lost data-policy endpoint; detecting tags in the wrong language (plan 3).
 - Stop (T5 → owner, again): the owner confirms the `vision` default (then `assets/ai_access/models.json` gets the model and the `reasoning` entries proposed in the evaluation) and the free option, and decides on plan 7.
 - Push intent: push `feat/ai-scan-contract` with the reasoning-effort setting, the round-2 report and raw answers.
+- Pushed `feat/ai-scan-contract` at 4a7155c (no PR yet; a branch push runs no CI). Gates: format, analyze, boundaries, SPDX, `flutter test` (1341 passed, 1 skipped), OKF validator conformant (2 known warnings).
