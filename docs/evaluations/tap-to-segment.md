@@ -3,7 +3,7 @@ type: Evaluation
 title: "Tap-to-segment model on the device (re-evaluation after segmentation-refinement)"
 description: Owner decided 2026-12-10 — yes, a spike after the M2.5 batch. What the local seed taps achieve on the six real photos after plan segmentation-refinement, where a learned tap-to-segment model (MobileSAM, EfficientSAM, SAM 2 tiny via ONNX Runtime; Apple Vision instance masks on iOS 17+) would help, the candidates' licences, sizes, runtime and F-Droid consequences from their public model cards, and a recommendation for the owner's decision against the guiding goal "Ease of Use".
 tags: [evaluation, drawings, segmentation, sam, mobilesam, efficientsam, onnx, licence, f-droid, ease-of-use]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-11T22:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T12:00:00Z }
 ---
 
 # Tap-to-segment model on the device (re-evaluation)
