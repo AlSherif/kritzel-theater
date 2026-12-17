@@ -1,0 +1,316 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Eine Geschichte über den Frosch Quaki, der von der Prinzessin mit Tasche geküsst wird und sich in die große Figur mit Krone verwandelt.",
+ "input": "library-prompt-only",
+ "language": "de",
+ "flow": "change",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0013026,
+ "writingMs": 7323,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 23.6,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a starting size (placement scale)": 1,
+  "a size outside 0.5-2 (start)": 1,
+  "a size when entering (placement scale)": 1,
+  "a stage effect (sparkle, magic)": 1,
+  "a figure change within a scene (transformation)": 1,
+  "a stage wish": 1
+ },
+ "lengths": {
+  "title": [
+   21
+  ],
+  "outline summary": [
+   144
+  ],
+  "role name": [
+   5,
+   25
+  ],
+  "stage wish": [
+   85
+  ],
+  "dialogue line": [
+   68
+  ],
+  "narration line": [
+   87,
+   80
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/library-frog-change.story.json",
+ "requested": 1,
+ "unchangedKept": 0,
+ "unchangedChanged": 0,
+ "outputTokens": 1730,
+ "reasoningTokens": 837,
+ "promptId": "library-frog",
+ "first": {
+  "title": "Quaki wird verzaubert",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b4",
+    "summary": "Der traurige Frosch Quaki ist allein auf dem Blatt. Die Prinzessin mit Tasche gibt ihm einen Kuss, und mit Glitzern wird er zur Figur mit Krone."
+   }
+  ],
+  "cast": [
+   {
+    "role": "quaki",
+    "name": "Quaki",
+    "figure": "animals-in-enclosures/1",
+    "voice": "normal"
+   },
+   {
+    "role": "prinzessin",
+    "name": "Die Prinzessin mit Tasche",
+    "figure": "pencil-princesses-sideways/1",
+    "voice": "normal"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b4",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "prinzessin",
+      "figure": "pencil-princesses-sideways/1",
+      "x": 0.8,
+      "y": 0.9,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "who": "quaki",
+      "text": "",
+      "x": 0.25,
+      "y": 0.85,
+      "side": "left",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Quak... ich bin so traurig. Ich bin ganz allein hier auf dem Papier.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "prinzessin",
+      "text": "",
+      "x": 0.45,
+      "y": 0.9,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die Prinzessin mit Tasche kommt zu dem traurigen Quaki und gibt ihm einen kleinen Kuss.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "transform",
+      "who": "quaki",
+      "text": "pencil-princesses-sideways/2",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Mit lauter Glitzern ist Quaki verzaubert und steht jetzt als Figur mit Krone da!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Viele glitzernde Funken und ein helles Leuchten um Quaki, während er sich verwandelt."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "change",
+   "latencyMs": 7323,
+   "costUsd": 0.0013026,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 4376,
+   "outputTokens": 1730,
+   "reasoningTokens": 837,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Quaki wird verzaubert",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b4",
+      "summary": "Der traurige Frosch Quaki ist allein auf dem Blatt. Die Prinzessin mit Tasche gibt ihm einen Kuss, und mit Glitzern wird er zur Figur mit Krone."
+     }
+    ],
+    "cast": [
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": "normal"
+     },
+     {
+      "role": "prinzessin",
+      "name": "Die Prinzessin mit Tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b4",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "prinzessin",
+        "figure": "pencil-princesses-sideways/1",
+        "x": 0.8,
+        "y": 0.9,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "who": "quaki",
+        "text": "",
+        "x": 0.25,
+        "y": 0.85,
+        "side": "left",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Quak... ich bin so traurig. Ich bin ganz allein hier auf dem Papier.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "prinzessin",
+        "text": "",
+        "x": 0.45,
+        "y": 0.9,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Prinzessin mit Tasche kommt zu dem traurigen Quaki und gibt ihm einen kleinen Kuss.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "transform",
+        "who": "quaki",
+        "text": "pencil-princesses-sideways/2",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Mit lauter Glitzern ist Quaki verzaubert und steht jetzt als Figur mit Krone da!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Viele glitzernde Funken und ein helles Leuchten um Quaki, während er sich verwandelt."
+     }
+    ]
+   }
+  }
+ ]
+}

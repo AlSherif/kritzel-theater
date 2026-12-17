@@ -1,0 +1,1041 @@
+{
+ "model": "meta/muse-ember-1.1@high",
+ "prompt": "Ein Picknick auf der Wiese, dann zieht ein Gewitter auf, und danach kommt die Sonne wieder.",
+ "input": "family-on-meadow-sideways",
+ "language": "de",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.00195398,
+ "writingMs": 16028,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 65.1,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "more than 4 roles": 1,
+  "a starting size (placement scale)": 12,
+  "a stage wish": 3,
+  "a stage effect (weather)": 1,
+  "a stage effect (sparkle, magic)": 1
+ },
+ "lengths": {
+  "title": [
+   32
+  ],
+  "outline summary": [
+   71,
+   80,
+   73
+  ],
+  "role name": [
+   15,
+   4,
+   4,
+   4,
+   4,
+   15
+  ],
+  "stage wish": [
+   44,
+   75,
+   73
+  ],
+  "narration line": [
+   64,
+   52,
+   60,
+   52,
+   45,
+   59
+  ],
+  "dialogue line": [
+   40,
+   33,
+   37,
+   28,
+   27,
+   53,
+   51,
+   48,
+   42,
+   52,
+   52
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-high/meadow-storm-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 5124,
+ "reasoningTokens": 3007,
+ "promptId": "meadow-storm",
+ "first": {
+  "title": "Picknick, Regen und wieder Sonne",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Fünf Freunde machen ein fröhliches Picknick auf der Wiese in der Sonne."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "summary": "Ein Gewitter zieht auf, es regnet, und die Freunde kuscheln sich dicht zusammen."
+   },
+   {
+    "scene": 3,
+    "place": "s1",
+    "summary": "Der Regen hört auf, die Sonne kommt zurück, und das Picknick geht weiter."
+   }
+  ],
+  "cast": [
+   {
+    "role": "schwester",
+    "name": "Große Schwester",
+    "figure": "family-on-meadow-sideways/0",
+    "voice": "normal"
+   },
+   {
+    "role": "lena",
+    "name": "Lena",
+    "figure": "family-on-meadow-sideways/1",
+    "voice": "high"
+   },
+   {
+    "role": "paul",
+    "name": "Paul",
+    "figure": "family-on-meadow-sideways/2",
+    "voice": "normal"
+   },
+   {
+    "role": "rosa",
+    "name": "Rosa",
+    "figure": "family-on-meadow-sideways/3",
+    "voice": "high"
+   },
+   {
+    "role": "mini",
+    "name": "Mini",
+    "figure": "family-on-meadow-sideways/4",
+    "voice": "high"
+   },
+   {
+    "role": "sonne",
+    "name": "die große Sonne",
+    "figure": "family-on-meadow-sideways/5",
+    "voice": "deep"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.18,
+      "y": 0.61,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "lena",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.47,
+      "y": 0.5,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "paul",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.33,
+      "y": 0.54,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "rosa",
+      "figure": "family-on-meadow-sideways/3",
+      "x": 0.59,
+      "y": 0.48,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "mini",
+      "figure": "family-on-meadow-sideways/4",
+      "x": 0.68,
+      "y": 0.48,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Ein schöner Tag! Fünf Freunde machen ein Picknick auf der Wiese.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Ich habe Brot und Erdbeeren mitgebracht!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "lena",
+      "text": "Ich habe kühlen Saft mitgebracht!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "paul",
+      "text": "Lasst uns zusammen sitzen und lachen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "paul",
+      "text": "",
+      "x": 0.38,
+      "y": 0.65,
+      "side": "none",
+      "seconds": 1.2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "rosa",
+      "text": "Hier ist es warm und sonnig!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "mini",
+      "text": "Mmh, Erdbeeren sind lecker!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "mini",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Alle setzen sich zusammen und genießen das Picknick.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Die Sonne scheint warm über die grüne Wiese."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.2,
+      "y": 0.63,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "lena",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.46,
+      "y": 0.53,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "paul",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.34,
+      "y": 0.57,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "rosa",
+      "figure": "family-on-meadow-sideways/3",
+      "x": 0.56,
+      "y": 0.51,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "mini",
+      "figure": "family-on-meadow-sideways/4",
+      "x": 0.64,
+      "y": 0.51,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "rain starts",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Plötzlich ziehen dunkle Wolken auf und es beginnt zu regnen.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "rosa",
+      "text": "Oh, ein kleines Gewitter! Wir bleiben dicht zusammen.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Alles ist gut. Wir warten kurz und halten uns fest.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "mini",
+      "text": "",
+      "x": 0.58,
+      "y": 0.58,
+      "side": "none",
+      "seconds": 1.5,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "paul",
+      "text": "Bald hört der Regen wieder auf, das geht vorbei.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Der Regen wird leiser, und die Wolken ziehen weiter.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Dunkle Wolken und sanfter Regen, die Sonne ist hinter den Wolken versteckt."
+   },
+   {
+    "scene": 3,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.18,
+      "y": 0.61,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "lena",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.47,
+      "y": 0.5,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "paul",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.36,
+      "y": 0.6,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "rosa",
+      "figure": "family-on-meadow-sideways/3",
+      "x": 0.59,
+      "y": 0.48,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "mini",
+      "figure": "family-on-meadow-sideways/4",
+      "x": 0.66,
+      "y": 0.48,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "sonne",
+      "figure": "family-on-meadow-sideways/5",
+      "x": 0.79,
+      "y": 0.4,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "who": "sonne",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Nach dem Regen kommt die Sonne wieder heraus!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "mini",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 3,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "lena",
+      "text": "Schaut, die Sonne strahlt wieder so schön!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "paul",
+      "text": "Jetzt können wir unser Picknick noch zu Ende machen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Ja, und wir erzählen vom Regen und vom Sonnenschein.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die Freunde lachen in der Sonne und freuen sich auf morgen.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Die Sonne strahlt warm und ein bunter Regenbogen leuchtet über der Wiese."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 16028,
+   "costUsd": 0.00195398,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 2294,
+   "outputTokens": 5124,
+   "reasoningTokens": 3007,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Picknick, Regen und wieder Sonne",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Fünf Freunde machen ein fröhliches Picknick auf der Wiese in der Sonne."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "summary": "Ein Gewitter zieht auf, es regnet, und die Freunde kuscheln sich dicht zusammen."
+     },
+     {
+      "scene": 3,
+      "place": "s1",
+      "summary": "Der Regen hört auf, die Sonne kommt zurück, und das Picknick geht weiter."
+     }
+    ],
+    "cast": [
+     {
+      "role": "schwester",
+      "name": "Große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": "normal"
+     },
+     {
+      "role": "lena",
+      "name": "Lena",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": "high"
+     },
+     {
+      "role": "paul",
+      "name": "Paul",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": "normal"
+     },
+     {
+      "role": "rosa",
+      "name": "Rosa",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": "high"
+     },
+     {
+      "role": "mini",
+      "name": "Mini",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": "high"
+     },
+     {
+      "role": "sonne",
+      "name": "die große Sonne",
+      "figure": "family-on-meadow-sideways/5",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "schwester",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.18,
+        "y": 0.61,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "lena",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.47,
+        "y": 0.5,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "paul",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.33,
+        "y": 0.54,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "rosa",
+        "figure": "family-on-meadow-sideways/3",
+        "x": 0.59,
+        "y": 0.48,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "mini",
+        "figure": "family-on-meadow-sideways/4",
+        "x": 0.68,
+        "y": 0.48,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Ein schöner Tag! Fünf Freunde machen ein Picknick auf der Wiese.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Ich habe Brot und Erdbeeren mitgebracht!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "lena",
+        "text": "Ich habe kühlen Saft mitgebracht!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "paul",
+        "text": "Lasst uns zusammen sitzen und lachen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "paul",
+        "text": "",
+        "x": 0.38,
+        "y": 0.65,
+        "side": "none",
+        "seconds": 1.2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "rosa",
+        "text": "Hier ist es warm und sonnig!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "mini",
+        "text": "Mmh, Erdbeeren sind lecker!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "mini",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Alle setzen sich zusammen und genießen das Picknick.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Die Sonne scheint warm über die grüne Wiese."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "schwester",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.2,
+        "y": 0.63,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "lena",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.46,
+        "y": 0.53,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "paul",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.34,
+        "y": 0.57,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "rosa",
+        "figure": "family-on-meadow-sideways/3",
+        "x": 0.56,
+        "y": 0.51,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "mini",
+        "figure": "family-on-meadow-sideways/4",
+        "x": 0.64,
+        "y": 0.51,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "rain starts",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Plötzlich ziehen dunkle Wolken auf und es beginnt zu regnen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "rosa",
+        "text": "Oh, ein kleines Gewitter! Wir bleiben dicht zusammen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Alles ist gut. Wir warten kurz und halten uns fest.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "mini",
+        "text": "",
+        "x": 0.58,
+        "y": 0.58,
+        "side": "none",
+        "seconds": 1.5,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "paul",
+        "text": "Bald hört der Regen wieder auf, das geht vorbei.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Der Regen wird leiser, und die Wolken ziehen weiter.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Dunkle Wolken und sanfter Regen, die Sonne ist hinter den Wolken versteckt."
+     },
+     {
+      "scene": 3,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "schwester",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.18,
+        "y": 0.61,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "lena",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.47,
+        "y": 0.5,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "paul",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.36,
+        "y": 0.6,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "rosa",
+        "figure": "family-on-meadow-sideways/3",
+        "x": 0.59,
+        "y": 0.48,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "mini",
+        "figure": "family-on-meadow-sideways/4",
+        "x": 0.66,
+        "y": 0.48,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "sonne",
+        "figure": "family-on-meadow-sideways/5",
+        "x": 0.79,
+        "y": 0.4,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "sonne",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Nach dem Regen kommt die Sonne wieder heraus!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "mini",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "lena",
+        "text": "Schaut, die Sonne strahlt wieder so schön!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "paul",
+        "text": "Jetzt können wir unser Picknick noch zu Ende machen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Ja, und wir erzählen vom Regen und vom Sonnenschein.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Freunde lachen in der Sonne und freuen sich auf morgen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Die Sonne strahlt warm und ein bunter Regenbogen leuchtet über der Wiese."
+     }
+    ]
+   }
+  }
+ ]
+}

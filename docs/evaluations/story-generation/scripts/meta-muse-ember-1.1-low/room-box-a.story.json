@@ -1,0 +1,266 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-room-box-a",
+  "title": "Das Mädchen und die kleine Kiste",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:a",
+   "prompt:room-box"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "maedchen",
+      "name": "das Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kiste",
+      "name": "die kleine Kiste",
+      "figure": "girl-in-her-room/8",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.52,
+         "y": 0.65
+        },
+        "facing": "left"
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.55,
+         "y": 0.62
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "maedchen",
+          "factor": 0.8285714285714287,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "kiste",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "In einem Zimmer steht ein Mädchen. Daneben steht eine kleine Kiste auf dem Boden.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Oh, was ist denn das für eine kleine Kiste?",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "maedchen",
+        "to": {
+         "x": 0.57,
+         "y": 0.65
+        },
+        "durationMs": 1500
+       },
+       {
+        "type": "wiggle",
+        "role": "kiste",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Sie wackelt ein bisschen! Ob etwas darin ist?",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "maedchen",
+        "times": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "wiggle",
+        "role": "kiste",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Ich mache die Kiste jetzt ganz vorsichtig auf.",
+        "recording": null
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.57,
+         "y": 0.65
+        },
+        "facing": "right"
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.55,
+         "y": 0.62
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "maedchen",
+          "factor": 0.8285714285714287,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "kiste",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Das Mädchen öffnet die Kiste - klick, klack! Was schaut hervor?",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "kiste",
+        "durationMs": 1000
+       },
+       {
+        "type": "spin",
+        "role": "kiste",
+        "turns": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Oh! Eine winzige Lampe! Sie leuchtet ja wie ein kleiner Stern!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "maedchen",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Kling, klang, kleine Lampe, du bist mein Spaß!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Kling, klang, kleine Lampe, hell strahlst du hier im Zimmer!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "kiste",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und zusammen singen sie leise: Kling, klang, kleine Lampe, gute Nacht!",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,112 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Die Tiere feiern ein Fest, aber Quaki kommt zu spät. Alle Tiere sollen etwas sagen.",
+ "input": "animals-in-enclosures",
+ "language": "de",
+ "flow": "b",
+ "failure": "AiInvalidOutput",
+ "calls": 2,
+ "costUsd": 0.006118022000000001,
+ "writingMs": 24121,
+ "repairMs": 0,
+ "scenes": 0,
+ "estimatedSeconds": null,
+ "validFirst": null,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {},
+ "script": null,
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 16682,
+ "reasoningTokens": 1303,
+ "promptId": "animals-party",
+ "first": null,
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "plan",
+   "latencyMs": 2522,
+   "costUsd": 0.00038668,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 2114,
+   "outputTokens": 682,
+   "reasoningTokens": 356,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Das große Fest im Gehege",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Alle Tiere freuen sich auf der Wiese auf ein Fest. Hoppel, Brauni, Rotkäppchen und Piepsi sagen Hallo und machen es gemütlich."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "summary": "Das Fest beginnt, aber Quaki ist nicht da. Die Tiere schauen sich um und fragen sich, wo Quaki bleibt."
+     },
+     {
+      "scene": 3,
+      "place": "s1",
+      "summary": "Quaki kommt zu spät gehüpft und sagt fröhlich Entschuldigung. Alle Tiere freuen sich und feiern gemeinsam weiter."
+     }
+    ],
+    "cast": [
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": "high"
+     },
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": "normal"
+     },
+     {
+      "role": "brauni",
+      "name": "Brauni",
+      "figure": "animals-in-enclosures/2",
+      "voice": "deep"
+     },
+     {
+      "role": "rotkaeppchen",
+      "name": "Rotkäppchen",
+      "figure": "animals-in-enclosures/4",
+      "voice": "high"
+     },
+     {
+      "role": "piepsi",
+      "name": "Piepsi",
+      "figure": "animals-in-enclosures/5",
+      "voice": "high"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "scenes",
+   "latencyMs": 21599,
+   "costUsd": 0.005731342,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "length",
+   "inputTokens": 1989,
+   "outputTokens": 16000,
+   "reasoningTokens": 947,
+   "failure": "AiInvalidOutput",
+   "error": null,
+   "providerError": null,
+   "answer": null
+  }
+ ]
+}

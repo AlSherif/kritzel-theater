@@ -1,0 +1,345 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Die große Schwester kommt von der Wiese nach Hause in ihr Zimmer und erzählt, was sie erlebt hat.",
+ "input": "photos-without-stage-set",
+ "language": "de",
+ "flow": "b",
+ "failure": null,
+ "calls": 2,
+ "costUsd": 0.0023602,
+ "writingMs": 14347,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 36.2,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a starting size (placement scale)": 2,
+  "a journey (scrolling background)": 1,
+  "a stage wish": 1
+ },
+ "lengths": {
+  "title": [
+   36
+  ],
+  "outline summary": [
+   121,
+   110
+  ],
+  "role name": [
+   19
+  ],
+  "narration line": [
+   115,
+   39
+  ],
+  "dialogue line": [
+   38,
+   41,
+   45
+  ],
+  "stage wish": [
+   24
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/scan-home-b.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3134,
+ "reasoningTokens": 2221,
+ "promptId": "scan-home",
+ "first": {
+  "title": "Die große Schwester kommt nach Hause",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b1",
+    "summary": "Die große Schwester geht von der Wiese nach Hause. Die große gelbe Sonne scheint, und über ihr steht die Regenbogenwolke."
+   },
+   {
+    "scene": 2,
+    "place": "b2",
+    "summary": "Die Schwester kommt in ihr Zimmer und erzählt von ihrem Tag auf der Wiese. Die Lampe und der Schrank hören zu."
+   }
+  ],
+  "cast": [
+   {
+    "role": "schwester",
+    "name": "die große Schwester",
+    "figure": "family-on-meadow-sideways/0",
+    "voice": "normal"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b1",
+    "transition": "curtain",
+    "journey": true,
+    "start": [
+     {
+      "role": "schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.2,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die große Schwester geht von der Wiese nach Hause. Die große Sonne scheint, und über ihr steht die Regenbogenwolke.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "schwester",
+      "text": "",
+      "x": 0.7,
+      "y": 0.85,
+      "side": "none",
+      "seconds": 5,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Was für ein schöner Tag auf der Wiese!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "b2",
+    "transition": "pan",
+    "journey": false,
+    "start": [
+     {
+      "role": "schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.2,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Ich bin wieder zu Hause in meinem Zimmer!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Auf der Wiese habe ich viele Freunde gesehen.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die Lampe und der Schrank hören ihr zu.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Die Lampe leuchtet warm."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "plan",
+   "latencyMs": 6162,
+   "costUsd": 0.0010679,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 4569,
+   "outputTokens": 1222,
+   "reasoningTokens": 994,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die große Schwester kommt nach Hause",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b1",
+      "summary": "Die große Schwester geht von der Wiese nach Hause. Die große gelbe Sonne scheint, und über ihr steht die Regenbogenwolke."
+     },
+     {
+      "scene": 2,
+      "place": "b2",
+      "summary": "Die Schwester kommt in ihr Zimmer und erzählt von ihrem Tag auf der Wiese. Die Lampe und der Schrank hören zu."
+     }
+    ],
+    "cast": [
+     {
+      "role": "schwester",
+      "name": "die große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": "normal"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "scenes",
+   "latencyMs": 8185,
+   "costUsd": 0.0012923,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 3363,
+   "outputTokens": 1912,
+   "reasoningTokens": 1227,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b1",
+      "transition": "curtain",
+      "journey": true,
+      "start": [
+       {
+        "role": "schwester",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.2,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die große Schwester geht von der Wiese nach Hause. Die große Sonne scheint, und über ihr steht die Regenbogenwolke.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "schwester",
+        "text": "",
+        "x": 0.7,
+        "y": 0.85,
+        "side": "none",
+        "seconds": 5,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Was für ein schöner Tag auf der Wiese!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "b2",
+      "transition": "pan",
+      "journey": false,
+      "start": [
+       {
+        "role": "schwester",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.2,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Ich bin wieder zu Hause in meinem Zimmer!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Auf der Wiese habe ich viele Freunde gesehen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Lampe und der Schrank hören ihr zu.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Die Lampe leuchtet warm."
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,570 @@
+{
+ "model": "google/gemini-3.8-flash@low",
+ "prompt": "Das Mädchen findet in der kleinen Kiste etwas Überraschendes. Lustig, mit einem kleinen Lied am Ende.",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "change",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.009078,
+ "writingMs": 23004,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 32.5,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a starting size (placement scale)": 4,
+  "a size outside 0.5-2 (start)": 2,
+  "an action effect on a figure": 1
+ },
+ "lengths": {
+  "title": [
+   26
+  ],
+  "outline summary": [
+   82,
+   69
+  ],
+  "role name": [
+   7,
+   5
+  ],
+  "narration line": [
+   84,
+   47
+  ],
+  "dialogue line": [
+   49,
+   60,
+   47,
+   33
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/room-box-change.story.json",
+ "requested": 2,
+ "unchangedKept": 0,
+ "unchangedChanged": 0,
+ "outputTokens": 1897,
+ "reasoningTokens": 0,
+ "promptId": "room-box",
+ "first": {
+  "title": "Das Geheimnis in der Kiste",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Das Mädchen schleicht sich neugierig an die geheimnisvolle, wackelnde Kiste heran."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "summary": "Aus der Kiste funkelt es, und das Mädchen tanzt zu einem kurzen Lied."
+   }
+  ],
+  "cast": [
+   {
+    "role": "maedchen",
+    "name": "Mädchen",
+    "figure": "girl-in-her-room/0",
+    "voice": "high"
+   },
+   {
+    "role": "kiste",
+    "name": "Kiste",
+    "figure": "girl-in-her-room/8",
+    "voice": "normal"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "maedchen",
+      "figure": "girl-in-her-room/0",
+      "x": 0.45,
+      "y": 0.65,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "kiste",
+      "figure": "girl-in-her-room/8",
+      "x": 0.58,
+      "y": 0.65,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Pst... Im stillen Zimmer steht eine Kiste, die sich plötzlich ganz von alleine regt!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "kiste",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Huch! Was raschelt und klopft denn da im Dunkeln?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "maedchen",
+      "text": "",
+      "x": 0.52,
+      "y": 0.65,
+      "side": "none",
+      "seconds": 1.5,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "kiste",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Sie bewegt sich wirklich! Ich traue mich und schau hinein...",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "transition": "cut",
+    "journey": false,
+    "start": [
+     {
+      "role": "maedchen",
+      "figure": "girl-in-her-room/0",
+      "x": 0.52,
+      "y": 0.65,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "kiste",
+      "figure": "girl-in-her-room/8",
+      "x": 0.58,
+      "y": 0.65,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "bounce",
+      "who": "kiste",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 3,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "kiste",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Da kitzelt ja lauter bunter Zauberstaub heraus!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "spin",
+      "who": "maedchen",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Kiste fein, tanz hinein, tralala!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "maedchen",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 3,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "kiste",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Gemeinsam tanzen die beiden noch bis zum Abend.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "change",
+   "latencyMs": 23004,
+   "costUsd": 0.009078,
+   "answeredBy": "google/gemini-3.8-flash",
+   "provider": "Google AI Studio",
+   "finishReason": "stop",
+   "inputTokens": 2619,
+   "outputTokens": 1897,
+   "reasoningTokens": 0,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Das Geheimnis in der Kiste",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Das Mädchen schleicht sich neugierig an die geheimnisvolle, wackelnde Kiste heran."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "summary": "Aus der Kiste funkelt es, und das Mädchen tanzt zu einem kurzen Lied."
+     }
+    ],
+    "cast": [
+     {
+      "role": "maedchen",
+      "name": "Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": "high"
+     },
+     {
+      "role": "kiste",
+      "name": "Kiste",
+      "figure": "girl-in-her-room/8",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "girl-in-her-room/0",
+        "x": 0.45,
+        "y": 0.65,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "kiste",
+        "figure": "girl-in-her-room/8",
+        "x": 0.58,
+        "y": 0.65,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Pst... Im stillen Zimmer steht eine Kiste, die sich plötzlich ganz von alleine regt!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "kiste",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Huch! Was raschelt und klopft denn da im Dunkeln?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "maedchen",
+        "text": "",
+        "x": 0.52,
+        "y": 0.65,
+        "side": "none",
+        "seconds": 1.5,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "kiste",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Sie bewegt sich wirklich! Ich traue mich und schau hinein...",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "girl-in-her-room/0",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "kiste",
+        "figure": "girl-in-her-room/8",
+        "x": 0.58,
+        "y": 0.65,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "bounce",
+        "who": "kiste",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "kiste",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Da kitzelt ja lauter bunter Zauberstaub heraus!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "spin",
+        "who": "maedchen",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Kiste fein, tanz hinein, tralala!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "maedchen",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "kiste",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Gemeinsam tanzen die beiden noch bis zum Abend.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

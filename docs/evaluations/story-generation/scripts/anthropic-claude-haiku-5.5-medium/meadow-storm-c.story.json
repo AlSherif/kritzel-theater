@@ -1,0 +1,384 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-medium-meadow-storm-c",
+  "title": "Picknick mit Gewitter",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@medium",
+   "flow:c",
+   "prompt:meadow-storm"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "schwester",
+      "name": "Große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "mitte",
+      "name": "Pferdeschwanz",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "blau",
+      "name": "Blaues Shirt",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kleinste",
+      "name": "Kleinste Rosa",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.18,
+         "y": 0.61
+        },
+        "facing": "right"
+       },
+       {
+        "role": "mitte",
+        "at": {
+         "x": 0.47,
+         "y": 0.5
+        },
+        "facing": "left"
+       },
+       {
+        "role": "blau",
+        "at": {
+         "x": 0.33,
+         "y": 0.54
+        },
+        "facing": "right"
+       },
+       {
+        "role": "kleinste",
+        "at": {
+         "x": 0.68,
+         "y": 0.48
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "schwester",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "mitte",
+          "factor": 1.0571428571428572,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "blau",
+          "factor": 1.1714285714285715,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "kleinste",
+          "factor": 0.6285714285714286,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Hurra, ein Picknick auf der Wiese!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "blau"
+        },
+        "text": "Wir haben Brot und frische Äpfel dabei.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Kleine Rosa: Und ich habe einen Kuchen für alle!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "kleinste",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "mitte"
+        },
+        "text": "Die große Sonne lacht uns an. Wie schön!",
+        "recording": null
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.18,
+         "y": 0.61
+        },
+        "facing": "right"
+       },
+       {
+        "role": "mitte",
+        "at": {
+         "x": 0.47,
+         "y": 0.5
+        },
+        "facing": "left"
+       },
+       {
+        "role": "blau",
+        "at": {
+         "x": 0.33,
+         "y": 0.54
+        },
+        "facing": "right"
+       },
+       {
+        "role": "kleinste",
+        "at": {
+         "x": 0.68,
+         "y": 0.48
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "schwester",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "mitte",
+          "factor": 1.0571428571428572,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "blau",
+          "factor": 1.1714285714285715,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "kleinste",
+          "factor": 0.6285714285714286,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "mitte"
+        },
+        "text": "Oh, dunkle Wolken! Ein Gewitter kommt.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleinste"
+        },
+        "text": "Bumm! Der Donner ist so laut.",
+        "recording": null
+       }
+      ]
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.18,
+         "y": 0.61
+        },
+        "facing": "right"
+       },
+       {
+        "role": "mitte",
+        "at": {
+         "x": 0.47,
+         "y": 0.5
+        },
+        "facing": "left"
+       },
+       {
+        "role": "blau",
+        "at": {
+         "x": 0.33,
+         "y": 0.54
+        },
+        "facing": "right"
+       },
+       {
+        "role": "kleinste",
+        "at": {
+         "x": 0.68,
+         "y": 0.48
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "schwester",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "mitte",
+          "factor": 1.0571428571428572,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "blau",
+          "factor": 1.1714285714285715,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "kleinste",
+          "factor": 0.6285714285714286,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Die Sonne ist wieder da!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleinste"
+        },
+        "text": "Seht mal, der bunte Regenbogen leuchtet!",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "schwester",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "blau"
+        },
+        "text": "Dann essen wir unseren Kuchen weiter!",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

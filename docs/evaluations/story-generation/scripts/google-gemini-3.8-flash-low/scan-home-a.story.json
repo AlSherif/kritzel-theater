@@ -1,0 +1,223 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "google-gemini-3.8-flash-low-scan-home-a",
+  "title": "Von der Wiese nach Hause",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:google/gemini-3.8-flash@low",
+   "flow:a",
+   "prompt:scan-home"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "schwester",
+      "name": "Große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "freundin",
+      "name": "Freundin",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.35,
+         "y": 0.82
+        },
+        "facing": "right"
+       },
+       {
+        "role": "freundin",
+        "at": {
+         "x": 0.65,
+         "y": 0.82
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "schwester",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "freundin",
+          "factor": 1.0571428571428572,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Auf der sonnigen Wiese spielen die beiden Freundinnen vergnügt.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "schwester",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Schau mal, wie schön die Sonne und die Regenbogenwolke heute leuchten!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "freundin",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "freundin"
+        },
+        "text": "Ja, das war herrlich! Aber jetzt wird es langsam Zeit fürs Zimmer.",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "schwester",
+        "durationMs": 300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Stimmt! Ich laufe schnell nach Hause und mache es mir gemütlich. Bis bald!",
+        "recording": null
+       },
+       {
+        "type": "exit",
+        "role": "schwester",
+        "toward": "left",
+        "durationMs": 2000
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "enter",
+        "role": "schwester",
+        "to": {
+         "x": 0.5,
+         "y": 0.8
+        },
+        "from": "left",
+        "durationMs": 2000
+       },
+       {
+        "type": "scale",
+        "role": "schwester",
+        "factor": 1.3142857142857143,
+        "durationMs": 400
+       },
+       {
+        "type": "spin",
+        "role": "schwester",
+        "turns": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Da ist die große Schwester wieder in ihrem gemütlichen Zimmer.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "schwester",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Endlich daheim! Auf der Wiese schien die Sonne so warm und wir haben so schön gelacht.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "schwester",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Jetzt ruhe ich mich hier drinnen gemütlich aus!",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

@@ -50,6 +50,123 @@
   "outputTokens": 2136,
   "reasoningTokens": 1139
  },
+ "anthropic/claude-haiku-5.5@low|animals-party|a": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "animals-party",
+  "input": "animals-in-enclosures",
+  "language": "de",
+  "flow": "a",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.0027656,
+  "writingMs": 15536,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 44.9,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 8,
+   "a size outside 0.5-2 (start)": 6,
+   "a stage wish": 2
+  },
+  "lengths": {
+   "title": [
+    18
+   ],
+   "role name": [
+    6,
+    5,
+    6,
+    11,
+    6
+   ],
+   "stage wish": [
+    33,
+    37
+   ],
+   "narration line": [
+    57
+   ],
+   "dialogue line": [
+    34,
+    42,
+    33,
+    45,
+    58,
+    60,
+    41,
+    36,
+    53,
+    38
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/animals-party-a.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 3640,
+  "reasoningTokens": 1270
+ },
+ "anthropic/claude-haiku-5.5@low|animals-party|b": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "animals-party",
+  "input": "animals-in-enclosures",
+  "language": "de",
+  "flow": "b",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.0026336,
+  "writingMs": 18128,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 34.2,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 4,
+   "a size outside 0.5-2 (start)": 2
+  },
+  "lengths": {
+   "title": [
+    18
+   ],
+   "outline summary": [
+    169
+   ],
+   "role name": [
+    6,
+    5,
+    6,
+    11,
+    6
+   ],
+   "dialogue line": [
+    53,
+    51,
+    46,
+    36,
+    56,
+    57,
+    30
+   ],
+   "narration line": [
+    69
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/animals-party-b.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 3814,
+  "reasoningTokens": 2374
+ },
  "anthropic/claude-haiku-5.5@low|animals-party|c": {
   "model": "anthropic/claude-haiku-5.5@low",
   "prompt": "animals-party",
@@ -109,6 +226,67 @@
   "unchangedChanged": null,
   "outputTokens": 2769,
   "reasoningTokens": 1254
+ },
+ "anthropic/claude-haiku-5.5@low|animals-party|change": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "animals-party",
+  "input": "animals-in-enclosures",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0019236,
+  "writingMs": 10326,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 40.0,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 3,
+   "a size outside 0.5-2 (start)": 2,
+   "a size when entering (placement scale)": 1
+  },
+  "lengths": {
+   "title": [
+    18
+   ],
+   "outline summary": [
+    114
+   ],
+   "role name": [
+    6,
+    5,
+    6,
+    11,
+    6
+   ],
+   "dialogue line": [
+    60,
+    28,
+    16,
+    34,
+    33,
+    32,
+    35,
+    39,
+    41,
+    31
+   ],
+   "narration line": [
+    49,
+    46
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/animals-party-change.story.json",
+  "requested": 1,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 2747,
+  "reasoningTokens": 855
  },
  "anthropic/claude-haiku-5.5@low|cat-float|c": {
   "model": "anthropic/claude-haiku-5.5@low",
@@ -217,6 +395,58 @@
   "outputTokens": 2657,
   "reasoningTokens": 1445
  },
+ "anthropic/claude-haiku-5.5@low|cat-hearts|change": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "cat-hearts",
+  "input": "cat-by-tree-sideways",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0015918,
+  "writingMs": 9301,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 29.9,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 4,
+   "a size outside 0.5-2 (start)": 3,
+   "a way in or out up or down": 1
+  },
+  "lengths": {
+   "title": [
+    34
+   ],
+   "outline summary": [
+    173
+   ],
+   "role name": [
+    16,
+    15,
+    15,
+    15
+   ],
+   "dialogue line": [
+    31,
+    56,
+    37,
+    48
+   ],
+   "narration line": [
+    72
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/cat-hearts-change.story.json",
+  "requested": 1,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 2212,
+  "reasoningTokens": 888
+ },
  "anthropic/claude-haiku-5.5@low|library-frog|c": {
   "model": "anthropic/claude-haiku-5.5@low",
   "prompt": "library-frog",
@@ -270,6 +500,60 @@
   "unchangedChanged": null,
   "outputTokens": 2263,
   "reasoningTokens": 1400
+ },
+ "anthropic/claude-haiku-5.5@low|library-frog|change": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "library-frog",
+  "input": "library-prompt-only",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0013026,
+  "writingMs": 7323,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 23.6,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 1,
+   "a size outside 0.5-2 (start)": 1,
+   "a size when entering (placement scale)": 1,
+   "a stage effect (sparkle, magic)": 1,
+   "a figure change within a scene (transformation)": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    21
+   ],
+   "outline summary": [
+    144
+   ],
+   "role name": [
+    5,
+    25
+   ],
+   "stage wish": [
+    85
+   ],
+   "dialogue line": [
+    68
+   ],
+   "narration line": [
+    87,
+    80
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/library-frog-change.story.json",
+  "requested": 1,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 1730,
+  "reasoningTokens": 837
  },
  "anthropic/claude-haiku-5.5@low|library-winter|c": {
   "model": "anthropic/claude-haiku-5.5@low",
@@ -379,6 +663,128 @@
   "outputTokens": 2160,
   "reasoningTokens": 976
  },
+ "anthropic/claude-haiku-5.5@low|meadow-storm|a": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "meadow-storm",
+  "input": "family-on-meadow-sideways",
+  "language": "de",
+  "flow": "a",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0016962,
+  "writingMs": 12658,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 32.6,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 4,
+   "a stage effect (weather)": 2,
+   "a stage effect (light: day, night)": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    29
+   ],
+   "role name": [
+    19,
+    10,
+    10,
+    20,
+    20
+   ],
+   "stage wish": [
+    81
+   ],
+   "narration line": [
+    73,
+    67
+   ],
+   "dialogue line": [
+    38,
+    29,
+    30,
+    39,
+    38,
+    37
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/meadow-storm-a.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 2600,
+  "reasoningTokens": 1023
+ },
+ "anthropic/claude-haiku-5.5@low|meadow-storm|b": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "meadow-storm",
+  "input": "family-on-meadow-sideways",
+  "language": "de",
+  "flow": "b",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.0023511,
+  "writingMs": 17160,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 45.8,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 12,
+   "a stage wish": 3,
+   "a stage effect (light: day, night)": 2
+  },
+  "lengths": {
+   "title": [
+    30
+   ],
+   "outline summary": [
+    137,
+    102,
+    87
+   ],
+   "role name": [
+    19,
+    25,
+    24,
+    23
+   ],
+   "stage wish": [
+    41,
+    46,
+    58
+   ],
+   "narration line": [
+    86,
+    51,
+    87
+   ],
+   "dialogue line": [
+    51,
+    51,
+    26,
+    35,
+    60,
+    41,
+    31
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/meadow-storm-b.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 3299,
+  "reasoningTokens": 906
+ },
  "anthropic/claude-haiku-5.5@low|meadow-storm|c": {
   "model": "anthropic/claude-haiku-5.5@low",
   "prompt": "meadow-storm",
@@ -440,6 +846,73 @@
   "unchangedChanged": null,
   "outputTokens": 3112,
   "reasoningTokens": 1369
+ },
+ "anthropic/claude-haiku-5.5@low|meadow-storm|change": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "meadow-storm",
+  "input": "family-on-meadow-sideways",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0021948,
+  "writingMs": 12414,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 51.2,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 4,
+   "a stage effect (weather)": 1,
+   "a stage effect (sparkle, magic)": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    24
+   ],
+   "outline summary": [
+    116
+   ],
+   "role name": [
+    19,
+    25,
+    12,
+    15,
+    17,
+    10
+   ],
+   "stage wish": [
+    83
+   ],
+   "narration line": [
+    60,
+    70,
+    53
+   ],
+   "dialogue line": [
+    34,
+    53,
+    32,
+    28,
+    42,
+    32,
+    48,
+    31,
+    32,
+    62
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/meadow-storm-change.story.json",
+  "requested": 1,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 3254,
+  "reasoningTokens": 1089
  },
  "anthropic/claude-haiku-5.5@low|owl-branch|c": {
   "model": "anthropic/claude-haiku-5.5@low",
@@ -546,6 +1019,174 @@
   "outputTokens": 2020,
   "reasoningTokens": 963
  },
+ "anthropic/claude-haiku-5.5@low|owl-night|change": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "owl-night",
+  "input": "painted-owl-on-branch",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0020789,
+  "writingMs": 12136,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 23.0,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 3,
+   "a size outside 0.5-2 (start)": 2,
+   "a stage effect (weather)": 1,
+   "a stage effect (light: day, night)": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    27
+   ],
+   "outline summary": [
+    169
+   ],
+   "role name": [
+    8,
+    14,
+    16
+   ],
+   "stage wish": [
+    45
+   ],
+   "narration line": [
+    49,
+    30,
+    19
+   ],
+   "dialogue line": [
+    25,
+    41,
+    23,
+    25
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/owl-night-change.story.json",
+  "requested": 1,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 3217,
+  "reasoningTokens": 1795
+ },
+ "anthropic/claude-haiku-5.5@low|path-invite|a": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "path-invite",
+  "input": "path-three-screens",
+  "language": "de",
+  "flow": "a",
+  "failure": null,
+  "calls": 3,
+  "costUsd": 0.003595,
+  "writingMs": 16405,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 75.8,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 3,
+   "a size outside 0.5-2 (start)": 2,
+   "a size when entering (placement scale)": 2,
+   "a size outside 0.5-2 (enter)": 2,
+   "a journey (scrolling background)": 2
+  },
+  "lengths": {
+   "title": [
+    17
+   ],
+   "role name": [
+    6,
+    16,
+    8
+   ],
+   "narration line": [
+    88,
+    68,
+    78,
+    95
+   ],
+   "dialogue line": [
+    33,
+    54,
+    76,
+    52,
+    60
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/path-invite-a.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 3342,
+  "reasoningTokens": 1480
+ },
+ "anthropic/claude-haiku-5.5@low|path-invite|b": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "path-invite",
+  "input": "path-three-screens",
+  "language": "de",
+  "flow": "b",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.002785,
+  "writingMs": 15983,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 51.8,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 3,
+   "a size outside 0.5-2 (start)": 2,
+   "a size when entering (placement scale)": 2,
+   "a size outside 0.5-2 (enter)": 2,
+   "a journey (scrolling background)": 2,
+   "an action effect on a figure": 1
+  },
+  "lengths": {
+   "title": [
+    26
+   ],
+   "outline summary": [
+    149,
+    123,
+    105
+   ],
+   "role name": [
+    6,
+    16,
+    8
+   ],
+   "dialogue line": [
+    40,
+    54,
+    54,
+    41,
+    42,
+    33,
+    33
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/path-invite-b.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 3695,
+  "reasoningTokens": 2086
+ },
  "anthropic/claude-haiku-5.5@low|path-invite|c": {
   "model": "anthropic/claude-haiku-5.5@low",
   "prompt": "path-invite",
@@ -600,6 +1241,64 @@
   "unchangedChanged": null,
   "outputTokens": 3010,
   "reasoningTokens": 1364
+ },
+ "anthropic/claude-haiku-5.5@low|path-invite|change": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "path-invite",
+  "input": "path-three-screens",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0020577,
+  "writingMs": 10659,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 60.4,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 5,
+   "a size outside 0.5-2 (start)": 4,
+   "a journey (scrolling background)": 2,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    20
+   ],
+   "outline summary": [
+    124,
+    84,
+    118
+   ],
+   "role name": [
+    6,
+    16,
+    8
+   ],
+   "dialogue line": [
+    53,
+    41,
+    46,
+    48,
+    56,
+    37,
+    46,
+    51
+   ],
+   "stage wish": [
+    41
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/path-invite-change.story.json",
+  "requested": 2,
+  "unchangedKept": 1,
+  "unchangedChanged": 0,
+  "outputTokens": 2933,
+  "reasoningTokens": 1029
  },
  "anthropic/claude-haiku-5.5@low|path-lost|c": {
   "model": "anthropic/claude-haiku-5.5@low",
@@ -711,6 +1410,64 @@
   "outputTokens": 2626,
   "reasoningTokens": 1450
  },
+ "anthropic/claude-haiku-5.5@low|princess-heart|change": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "princess-heart",
+  "input": "pencil-princesses-sideways",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0021113,
+  "writingMs": 13112,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 27.6,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 3,
+   "a size outside 0.5-2 (start)": 2,
+   "a size when entering (placement scale)": 1,
+   "a size outside 0.5-2 (enter)": 1
+  },
+  "lengths": {
+   "title": [
+    14
+   ],
+   "outline summary": [
+    164
+   ],
+   "role name": [
+    17,
+    15,
+    24,
+    11,
+    8
+   ],
+   "narration line": [
+    40
+   ],
+   "dialogue line": [
+    26,
+    29,
+    79,
+    13,
+    42,
+    41,
+    22
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/princess-heart-change.story.json",
+  "requested": 1,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 3184,
+  "reasoningTokens": 1564
+ },
  "anthropic/claude-haiku-5.5@low|princess-tea|c": {
   "model": "anthropic/claude-haiku-5.5@low",
   "prompt": "princess-tea",
@@ -770,6 +1527,108 @@
   "outputTokens": 2758,
   "reasoningTokens": 1476
  },
+ "anthropic/claude-haiku-5.5@low|room-box|a": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "room-box",
+  "input": "girl-in-her-room",
+  "language": "de",
+  "flow": "a",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0013778,
+  "writingMs": 9619,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 23.6,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 2,
+   "a size outside 0.5-2 (start)": 1,
+   "a stage effect (sparkle, magic)": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    29
+   ],
+   "role name": [
+    11,
+    16
+   ],
+   "stage wish": [
+    52
+   ],
+   "narration line": [
+    79,
+    71
+   ],
+   "dialogue line": [
+    29,
+    38,
+    43
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/room-box-a.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 1868,
+  "reasoningTokens": 984
+ },
+ "anthropic/claude-haiku-5.5@low|room-box|b": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "room-box",
+  "input": "girl-in-her-room",
+  "language": "de",
+  "flow": "b",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.0017923000000000001,
+  "writingMs": 12890,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 16.6,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 2,
+   "a size outside 0.5-2 (start)": 1,
+   "a stage effect (sparkle, magic)": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    37
+   ],
+   "outline summary": [
+    197
+   ],
+   "role name": [
+    11,
+    16
+   ],
+   "stage wish": [
+    42
+   ],
+   "dialogue line": [
+    44,
+    36,
+    31,
+    60
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/room-box-b.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 2159,
+  "reasoningTokens": 1204
+ },
  "anthropic/claude-haiku-5.5@low|room-box|c": {
   "model": "anthropic/claude-haiku-5.5@low",
   "prompt": "room-box",
@@ -823,6 +1682,60 @@
   "outputTokens": 2042,
   "reasoningTokens": 1126
  },
+ "anthropic/claude-haiku-5.5@low|room-box|change": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "room-box",
+  "input": "girl-in-her-room",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0013725,
+  "writingMs": 8324,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 22.4,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 2,
+   "a size outside 0.5-2 (start)": 1,
+   "a stage effect (sparkle, magic)": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    32
+   ],
+   "outline summary": [
+    160
+   ],
+   "role name": [
+    11,
+    16
+   ],
+   "stage wish": [
+    61
+   ],
+   "narration line": [
+    80
+   ],
+   "dialogue line": [
+    38,
+    32,
+    42,
+    34
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/room-box-change.story.json",
+  "requested": 1,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 1834,
+  "reasoningTokens": 736
+ },
  "anthropic/claude-haiku-5.5@low|room-goodnight|c": {
   "model": "anthropic/claude-haiku-5.5@low",
   "prompt": "room-goodnight",
@@ -875,6 +1788,61 @@
   "unchangedChanged": null,
   "outputTokens": 1936,
   "reasoningTokens": 1181
+ },
+ "anthropic/claude-haiku-5.5@low|room-goodnight|change": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "room-goodnight",
+  "input": "girl-in-her-room",
+  "language": "en",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0011063,
+  "writingMs": 6228,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 24.8,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 1,
+   "an action effect on a figure": 1,
+   "a stage effect (light: day, night)": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    15
+   ],
+   "outline summary": [
+    151
+   ],
+   "role name": [
+    4
+   ],
+   "stage wish": [
+    57
+   ],
+   "narration line": [
+    53,
+    70,
+    57
+   ],
+   "dialogue line": [
+    37,
+    45,
+    46,
+    50
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/room-goodnight-change.story.json",
+  "requested": 1,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 1365,
+  "reasoningTokens": 461
  },
  "anthropic/claude-haiku-5.5@low|room-screen|c": {
   "model": "anthropic/claude-haiku-5.5@low",
@@ -989,6 +1957,113 @@
   "outputTokens": 3561,
   "reasoningTokens": 2172
  },
+ "anthropic/claude-haiku-5.5@low|scan-home|a": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "scan-home",
+  "input": "photos-without-stage-set",
+  "language": "de",
+  "flow": "a",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.0028146,
+  "writingMs": 14309,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 45.2,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a role played by another figure in a later scene": 1,
+   "a starting size (placement scale)": 2,
+   "a stage wish": 2,
+   "a journey (scrolling background)": 1,
+   "a stage effect (sparkle, magic)": 1
+  },
+  "lengths": {
+   "title": [
+    28
+   ],
+   "role name": [
+    19
+   ],
+   "stage wish": [
+    56,
+    56
+   ],
+   "narration line": [
+    51,
+    78
+   ],
+   "dialogue line": [
+    36,
+    49,
+    55,
+    52,
+    68
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/scan-home-a.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 3371,
+  "reasoningTokens": 2156
+ },
+ "anthropic/claude-haiku-5.5@low|scan-home|b": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "scan-home",
+  "input": "photos-without-stage-set",
+  "language": "de",
+  "flow": "b",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.0023602,
+  "writingMs": 14347,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 36.2,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 2,
+   "a journey (scrolling background)": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    36
+   ],
+   "outline summary": [
+    121,
+    110
+   ],
+   "role name": [
+    19
+   ],
+   "narration line": [
+    115,
+    39
+   ],
+   "dialogue line": [
+    38,
+    41,
+    45
+   ],
+   "stage wish": [
+    24
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/scan-home-b.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 3134,
+  "reasoningTokens": 2221
+ },
  "anthropic/claude-haiku-5.5@low|scan-home|c": {
   "model": "anthropic/claude-haiku-5.5@low",
   "prompt": "scan-home",
@@ -1043,6 +2118,355 @@
   "unchangedChanged": null,
   "outputTokens": 2316,
   "reasoningTokens": 1265
+ },
+ "anthropic/claude-haiku-5.5@low|scan-home|change": {
+  "model": "anthropic/claude-haiku-5.5@low",
+  "prompt": "scan-home",
+  "input": "photos-without-stage-set",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0014853,
+  "writingMs": 8153,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 35.0,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a role played by another figure in a later scene": 1,
+   "a starting size (placement scale)": 2,
+   "a stage wish": 2,
+   "a stage effect (sparkle, magic)": 1
+  },
+  "lengths": {
+   "title": [
+    30
+   ],
+   "outline summary": [
+    114,
+    95
+   ],
+   "role name": [
+    19
+   ],
+   "stage wish": [
+    67,
+    122
+   ],
+   "dialogue line": [
+    69,
+    57,
+    59,
+    47,
+    51,
+    59
+   ],
+   "narration line": [
+    57
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/scan-home-change.story.json",
+  "requested": 2,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 2008,
+  "reasoningTokens": 748
+ },
+ "anthropic/claude-haiku-5.5@medium|animals-party|c": {
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "prompt": "animals-party",
+  "input": "animals-in-enclosures",
+  "language": "de",
+  "flow": "c",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0020687,
+  "writingMs": 13059,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 36.4,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 3,
+   "a size outside 0.5-2 (start)": 3,
+   "a size when entering (placement scale)": 1,
+   "a stage effect (sparkle, magic)": 1
+  },
+  "lengths": {
+   "title": [
+    18
+   ],
+   "outline summary": [
+    105
+   ],
+   "role name": [
+    6,
+    5,
+    6,
+    11,
+    6
+   ],
+   "narration line": [
+    72
+   ],
+   "dialogue line": [
+    51,
+    50,
+    47,
+    25,
+    60,
+    52,
+    30,
+    45
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-medium/animals-party-c.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 3287,
+  "reasoningTokens": 1752
+ },
+ "anthropic/claude-haiku-5.5@medium|library-frog|c": {
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "prompt": "library-frog",
+  "input": "library-prompt-only",
+  "language": "de",
+  "flow": "c",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0033388,
+  "writingMs": 20057,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 18.8,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 1,
+   "a size when entering (placement scale)": 1,
+   "a size outside 0.5-2 (enter)": 1,
+   "an action effect on a figure": 1,
+   "a figure change within a scene (transformation)": 1
+  },
+  "lengths": {
+   "title": [
+    24
+   ],
+   "outline summary": [
+    142
+   ],
+   "role name": [
+    5,
+    21
+   ],
+   "narration line": [
+    55,
+    63
+   ],
+   "dialogue line": [
+    35,
+    16
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-medium/library-frog-c.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 4764,
+  "reasoningTokens": 3827
+ },
+ "anthropic/claude-haiku-5.5@medium|meadow-storm|c": {
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "prompt": "meadow-storm",
+  "input": "family-on-meadow-sideways",
+  "language": "de",
+  "flow": "c",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0026912,
+  "writingMs": 17686,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 30.8,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 12,
+   "a stage wish": 3,
+   "a stage effect (weather)": 2,
+   "a stage effect (light: day, night)": 1
+  },
+  "lengths": {
+   "title": [
+    21
+   ],
+   "outline summary": [
+    88,
+    91,
+    93
+   ],
+   "role name": [
+    15,
+    13,
+    12,
+    11,
+    13
+   ],
+   "stage wish": [
+    47,
+    49,
+    82
+   ],
+   "dialogue line": [
+    34,
+    39,
+    35,
+    40,
+    38,
+    29,
+    24,
+    40,
+    37
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-medium/meadow-storm-c.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 4561,
+  "reasoningTokens": 2074
+ },
+ "anthropic/claude-haiku-5.5@medium|path-invite|c": {
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "prompt": "path-invite",
+  "input": "path-three-screens",
+  "language": "de",
+  "flow": "c",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0031885,
+  "writingMs": 21862,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 56.0,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 3,
+   "a size outside 0.5-2 (start)": 2,
+   "a size when entering (placement scale)": 3,
+   "a size outside 0.5-2 (enter)": 2,
+   "a stage wish": 2,
+   "a journey (scrolling background)": 2,
+   "a stage effect (sparkle, magic)": 1
+  },
+  "lengths": {
+   "title": [
+    17
+   ],
+   "outline summary": [
+    95,
+    82,
+    92
+   ],
+   "role name": [
+    6,
+    16,
+    8
+   ],
+   "narration line": [
+    68
+   ],
+   "dialogue line": [
+    43,
+    46,
+    46,
+    55,
+    46,
+    36
+   ],
+   "stage wish": [
+    40,
+    41
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-medium/path-invite-c.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 5168,
+  "reasoningTokens": 3505
+ },
+ "anthropic/claude-haiku-5.5@medium|room-box|c": {
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "prompt": "room-box",
+  "input": "girl-in-her-room",
+  "language": "de",
+  "flow": "c",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0017423,
+  "writingMs": 10677,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 28.0,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 2,
+   "a size outside 0.5-2 (start)": 1,
+   "a stage effect (sparkle, magic)": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    29
+   ],
+   "outline summary": [
+    128
+   ],
+   "role name": [
+    11,
+    16
+   ],
+   "stage wish": [
+    40
+   ],
+   "narration line": [
+    79,
+    75
+   ],
+   "dialogue line": [
+    25,
+    46,
+    36,
+    44
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-medium/room-box-c.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 2568,
+  "reasoningTokens": 1415
  },
  "anthropic/claude-sonnet-5.5@low|animals-lines|c": {
   "model": "anthropic/claude-sonnet-5.5@low",
@@ -2199,6 +3623,122 @@
   "outputTokens": 1603,
   "reasoningTokens": 0
  },
+ "google/gemini-3.8-flash@low|animals-party|a": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "animals-party",
+  "input": "animals-in-enclosures",
+  "language": "de",
+  "flow": "a",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.009216,
+  "writingMs": 11179,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 34.3,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 3,
+   "a size outside 0.5-2 (start)": 2,
+   "a size when entering (placement scale)": 1
+  },
+  "lengths": {
+   "title": [
+    14
+   ],
+   "role name": [
+    6,
+    6,
+    11,
+    6,
+    5
+   ],
+   "narration line": [
+    55,
+    72
+   ],
+   "dialogue line": [
+    48,
+    48,
+    39,
+    30,
+    65,
+    43
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/animals-party-a.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 1878,
+  "reasoningTokens": 0
+ },
+ "google/gemini-3.8-flash@low|animals-party|b": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "animals-party",
+  "input": "animals-in-enclosures",
+  "language": "de",
+  "flow": "b",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.013809749999999999,
+  "writingMs": 17326,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 39.7,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 8,
+   "a size outside 0.5-2 (start)": 6,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    18
+   ],
+   "outline summary": [
+    127,
+    108
+   ],
+   "role name": [
+    6,
+    6,
+    11,
+    6,
+    5
+   ],
+   "stage wish": [
+    44
+   ],
+   "narration line": [
+    62,
+    52
+   ],
+   "dialogue line": [
+    39,
+    41,
+    49,
+    39,
+    65,
+    31,
+    37
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/animals-party-b.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 2671,
+  "reasoningTokens": 0
+ },
  "google/gemini-3.8-flash@low|animals-party|c": {
   "model": "google/gemini-3.8-flash@low",
   "prompt": "animals-party",
@@ -2257,6 +3797,66 @@
   "unchangedKept": null,
   "unchangedChanged": null,
   "outputTokens": 2133,
+  "reasoningTokens": 0
+ },
+ "google/gemini-3.8-flash@low|animals-party|change": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "animals-party",
+  "input": "animals-in-enclosures",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0150225,
+  "writingMs": 16340,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 41.2,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 8,
+   "a size outside 0.5-2 (start)": 6
+  },
+  "lengths": {
+   "title": [
+    18
+   ],
+   "outline summary": [
+    50,
+    63
+   ],
+   "role name": [
+    6,
+    6,
+    11,
+    6,
+    5
+   ],
+   "dialogue line": [
+    69,
+    26,
+    54,
+    33,
+    46,
+    53,
+    30,
+    26,
+    28,
+    27
+   ],
+   "narration line": [
+    59
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/animals-party-change.story.json",
+  "requested": 2,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 3147,
   "reasoningTokens": 0
  },
  "google/gemini-3.8-flash@low|cat-float|c": {
@@ -2381,6 +3981,68 @@
   "outputTokens": 4127,
   "reasoningTokens": 0
  },
+ "google/gemini-3.8-flash@low|cat-hearts|change": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "cat-hearts",
+  "input": "cat-by-tree-sideways",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.01307325,
+  "writingMs": 14199,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 47.1,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 5,
+   "a size outside 0.5-2 (start)": 3,
+   "a way in or out up or down": 4,
+   "a stage wish": 2,
+   "a size when entering (placement scale)": 3,
+   "a size outside 0.5-2 (enter)": 3
+  },
+  "lengths": {
+   "title": [
+    27
+   ],
+   "outline summary": [
+    95,
+    78
+   ],
+   "role name": [
+    12,
+    11,
+    11,
+    12
+   ],
+   "stage wish": [
+    72,
+    53
+   ],
+   "narration line": [
+    73,
+    48,
+    80
+   ],
+   "dialogue line": [
+    48,
+    55,
+    33,
+    74
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/cat-hearts-change.story.json",
+  "requested": 2,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 2682,
+  "reasoningTokens": 0
+ },
  "google/gemini-3.8-flash@low|library-frog|c": {
   "model": "google/gemini-3.8-flash@low",
   "prompt": "library-frog",
@@ -2438,6 +4100,69 @@
   "unchangedKept": null,
   "unchangedChanged": null,
   "outputTokens": 1633,
+  "reasoningTokens": 0
+ },
+ "google/gemini-3.8-flash@low|library-frog|change": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "library-frog",
+  "input": "library-prompt-only",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.01075425,
+  "writingMs": 13773,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 43.2,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 2,
+   "a size outside 0.5-2 (start)": 1,
+   "a size when entering (placement scale)": 2,
+   "a way in or out up or down": 1,
+   "a size outside 0.5-2 (enter)": 1,
+   "an action effect on a figure": 1,
+   "a figure change within a scene (transformation)": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    24
+   ],
+   "outline summary": [
+    87,
+    87
+   ],
+   "role name": [
+    5,
+    10,
+    4
+   ],
+   "narration line": [
+    56,
+    53,
+    51
+   ],
+   "dialogue line": [
+    60,
+    65,
+    50,
+    67,
+    24
+   ],
+   "stage wish": [
+    61
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/library-frog-change.story.json",
+  "requested": 2,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 2110,
   "reasoningTokens": 0
  },
  "google/gemini-3.8-flash@low|library-winter|c": {
@@ -2555,6 +4280,127 @@
   "outputTokens": 2285,
   "reasoningTokens": 0
  },
+ "google/gemini-3.8-flash@low|meadow-storm|a": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "meadow-storm",
+  "input": "family-on-meadow-sideways",
+  "language": "de",
+  "flow": "a",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.00819,
+  "writingMs": 9510,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 30.5,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 3,
+   "a stage effect (weather)": 1,
+   "a stage effect (sparkle, magic)": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    23
+   ],
+   "role name": [
+    5,
+    3,
+    3
+   ],
+   "stage wish": [
+    77
+   ],
+   "narration line": [
+    65,
+    59
+   ],
+   "dialogue line": [
+    43,
+    49,
+    51,
+    39,
+    64
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/meadow-storm-a.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 1624,
+  "reasoningTokens": 0
+ },
+ "google/gemini-3.8-flash@low|meadow-storm|b": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "meadow-storm",
+  "input": "family-on-meadow-sideways",
+  "language": "de",
+  "flow": "b",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.01558875,
+  "writingMs": 31544,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 54.4,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 12,
+   "a stage wish": 3,
+   "a stage effect (weather)": 1,
+   "an action effect on a figure": 1
+  },
+  "lengths": {
+   "title": [
+    33
+   ],
+   "outline summary": [
+    80,
+    84,
+    87
+   ],
+   "role name": [
+    15,
+    8,
+    14,
+    11
+   ],
+   "stage wish": [
+    42,
+    57,
+    65
+   ],
+   "narration line": [
+    84,
+    70,
+    82
+   ],
+   "dialogue line": [
+    57,
+    62,
+    30,
+    52,
+    50,
+    34,
+    58,
+    47,
+    37
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/meadow-storm-b.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 3250,
+  "reasoningTokens": 0
+ },
  "google/gemini-3.8-flash@low|meadow-storm|c": {
   "model": "google/gemini-3.8-flash@low",
   "prompt": "meadow-storm",
@@ -2611,6 +4457,67 @@
   "unchangedKept": null,
   "unchangedChanged": null,
   "outputTokens": 1876,
+  "reasoningTokens": 0
+ },
+ "google/gemini-3.8-flash@low|meadow-storm|change": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "meadow-storm",
+  "input": "family-on-meadow-sideways",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0070725,
+  "writingMs": 10030,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 44.4,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 3,
+   "a stage effect (weather)": 1,
+   "a stage effect (sparkle, magic)": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    23
+   ],
+   "outline summary": [
+    105
+   ],
+   "role name": [
+    5,
+    3,
+    3
+   ],
+   "stage wish": [
+    93
+   ],
+   "narration line": [
+    66,
+    64,
+    80
+   ],
+   "dialogue line": [
+    41,
+    14,
+    45,
+    65,
+    33,
+    57,
+    38,
+    33
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/meadow-storm-change.story.json",
+  "requested": 1,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 1157,
   "reasoningTokens": 0
  },
  "google/gemini-3.8-flash@low|owl-branch|c": {
@@ -2725,6 +4632,183 @@
   "outputTokens": 2154,
   "reasoningTokens": 0
  },
+ "google/gemini-3.8-flash@low|owl-night|change": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "owl-night",
+  "input": "painted-owl-on-branch",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.01283625,
+  "writingMs": 15921,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 39.7,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 4,
+   "a size outside 0.5-2 (start)": 3,
+   "a stage effect (light: day, night)": 1,
+   "a size when entering (placement scale)": 3,
+   "a size outside 0.5-2 (enter)": 2,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    27
+   ],
+   "outline summary": [
+    103
+   ],
+   "role name": [
+    4,
+    13,
+    11,
+    9,
+    10
+   ],
+   "stage wish": [
+    62
+   ],
+   "narration line": [
+    50,
+    43,
+    44
+   ],
+   "dialogue line": [
+    23,
+    52,
+    43,
+    46
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/owl-night-change.story.json",
+  "requested": 1,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 2641,
+  "reasoningTokens": 0
+ },
+ "google/gemini-3.8-flash@low|path-invite|a": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "path-invite",
+  "input": "path-three-screens",
+  "language": "de",
+  "flow": "a",
+  "failure": null,
+  "calls": 3,
+  "costUsd": 0.02321925,
+  "writingMs": 29240,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 85.4,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 4,
+   "a size outside 0.5-2 (start)": 2,
+   "a size when entering (placement scale)": 3,
+   "a size outside 0.5-2 (enter)": 2,
+   "a journey (scrolling background)": 2
+  },
+  "lengths": {
+   "title": [
+    23
+   ],
+   "role name": [
+    6,
+    5,
+    5,
+    4
+   ],
+   "narration line": [
+    78,
+    50,
+    67,
+    83
+   ],
+   "dialogue line": [
+    55,
+    48,
+    28,
+    53,
+    38,
+    38,
+    61,
+    66,
+    54
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/path-invite-a.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 3423,
+  "reasoningTokens": 0
+ },
+ "google/gemini-3.8-flash@low|path-invite|b": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "path-invite",
+  "input": "path-three-screens",
+  "language": "de",
+  "flow": "b",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.012357,
+  "writingMs": 26922,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 50.4,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 3,
+   "a size outside 0.5-2 (start)": 2,
+   "a size when entering (placement scale)": 3,
+   "a size outside 0.5-2 (enter)": 2
+  },
+  "lengths": {
+   "title": [
+    23
+   ],
+   "outline summary": [
+    89,
+    72,
+    77
+   ],
+   "role name": [
+    6,
+    8,
+    4
+   ],
+   "narration line": [
+    69,
+    56
+   ],
+   "dialogue line": [
+    55,
+    47,
+    45,
+    49,
+    50
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/path-invite-b.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 2142,
+  "reasoningTokens": 0
+ },
  "google/gemini-3.8-flash@low|path-invite|c": {
   "model": "google/gemini-3.8-flash@low",
   "prompt": "path-invite",
@@ -2780,6 +4864,66 @@
   "unchangedKept": null,
   "unchangedChanged": null,
   "outputTokens": 1899,
+  "reasoningTokens": 0
+ },
+ "google/gemini-3.8-flash@low|path-invite|change": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "path-invite",
+  "input": "path-three-screens",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.00804,
+  "writingMs": 8818,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 61.3,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 3,
+   "a size outside 0.5-2 (start)": 2,
+   "a size when entering (placement scale)": 2,
+   "a size outside 0.5-2 (enter)": 2,
+   "a journey (scrolling background)": 1
+  },
+  "lengths": {
+   "title": [
+    29
+   ],
+   "outline summary": [
+    82,
+    57,
+    83
+   ],
+   "role name": [
+    6,
+    12,
+    4
+   ],
+   "narration line": [
+    71,
+    73
+   ],
+   "dialogue line": [
+    49,
+    46,
+    47,
+    39,
+    41,
+    62,
+    39,
+    51
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/path-invite-change.story.json",
+  "requested": 2,
+  "unchangedKept": 1,
+  "unchangedChanged": 0,
+  "outputTokens": 1321,
   "reasoningTokens": 0
  },
  "google/gemini-3.8-flash@low|path-lost|c": {
@@ -2904,6 +5048,65 @@
   "outputTokens": 2233,
   "reasoningTokens": 0
  },
+ "google/gemini-3.8-flash@low|princess-heart|change": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "princess-heart",
+  "input": "pencil-princesses-sideways",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.01292925,
+  "writingMs": 15743,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 41.0,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 4,
+   "a size outside 0.5-2 (start)": 2,
+   "an action effect on a figure": 4,
+   "a stage effect (other)": 1
+  },
+  "lengths": {
+   "title": [
+    16
+   ],
+   "outline summary": [
+    107
+   ],
+   "role name": [
+    21,
+    16,
+    25,
+    17,
+    11
+   ],
+   "narration line": [
+    68
+   ],
+   "dialogue line": [
+    53,
+    37,
+    32,
+    25,
+    57,
+    28,
+    33,
+    47
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/princess-heart-change.story.json",
+  "requested": 1,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 2647,
+  "reasoningTokens": 0
+ },
  "google/gemini-3.8-flash@low|princess-tea|c": {
   "model": "google/gemini-3.8-flash@low",
   "prompt": "princess-tea",
@@ -2961,6 +5164,113 @@
   "outputTokens": 1543,
   "reasoningTokens": 0
  },
+ "google/gemini-3.8-flash@low|room-box|a": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "room-box",
+  "input": "girl-in-her-room",
+  "language": "de",
+  "flow": "a",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.00681225,
+  "writingMs": 10577,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 22.4,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 2,
+   "a size outside 0.5-2 (start)": 1,
+   "an action effect on a figure": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    26
+   ],
+   "role name": [
+    7,
+    5
+   ],
+   "stage wish": [
+    53
+   ],
+   "narration line": [
+    64
+   ],
+   "dialogue line": [
+    35,
+    56,
+    61
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/room-box-a.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 1193,
+  "reasoningTokens": 0
+ },
+ "google/gemini-3.8-flash@low|room-box|b": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "room-box",
+  "input": "girl-in-her-room",
+  "language": "de",
+  "flow": "b",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.01097925,
+  "writingMs": 12948,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 33.7,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 4,
+   "a size outside 0.5-2 (start)": 2,
+   "an action effect on a figure": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    26
+   ],
+   "outline summary": [
+    114,
+    99
+   ],
+   "role name": [
+    7,
+    12
+   ],
+   "narration line": [
+    62,
+    41,
+    44
+   ],
+   "dialogue line": [
+    41,
+    66,
+    43,
+    63
+   ],
+   "stage wish": [
+    45
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/room-box-b.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 1929,
+  "reasoningTokens": 0
+ },
  "google/gemini-3.8-flash@low|room-box|c": {
   "model": "google/gemini-3.8-flash@low",
   "prompt": "room-box",
@@ -3011,6 +5321,58 @@
   "unchangedKept": null,
   "unchangedChanged": null,
   "outputTokens": 1410,
+  "reasoningTokens": 0
+ },
+ "google/gemini-3.8-flash@low|room-box|change": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "room-box",
+  "input": "girl-in-her-room",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.009078,
+  "writingMs": 23004,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 32.5,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 4,
+   "a size outside 0.5-2 (start)": 2,
+   "an action effect on a figure": 1
+  },
+  "lengths": {
+   "title": [
+    26
+   ],
+   "outline summary": [
+    82,
+    69
+   ],
+   "role name": [
+    7,
+    5
+   ],
+   "narration line": [
+    84,
+    47
+   ],
+   "dialogue line": [
+    49,
+    60,
+    47,
+    33
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/room-box-change.story.json",
+  "requested": 2,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 1897,
   "reasoningTokens": 0
  },
  "google/gemini-3.8-flash@low|room-goodnight|c": {
@@ -3064,6 +5426,60 @@
   "unchangedKept": null,
   "unchangedChanged": null,
   "outputTokens": 1106,
+  "reasoningTokens": 0
+ },
+ "google/gemini-3.8-flash@low|room-goodnight|change": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "room-goodnight",
+  "input": "girl-in-her-room",
+  "language": "en",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.0050085,
+  "writingMs": 18269,
+  "repairMs": 0,
+  "scenes": 1,
+  "estimatedSeconds": 32.1,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 1,
+   "a stage effect (light: day, night)": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    23
+   ],
+   "outline summary": [
+    98
+   ],
+   "role name": [
+    4
+   ],
+   "stage wish": [
+    73
+   ],
+   "narration line": [
+    54,
+    60
+   ],
+   "dialogue line": [
+    27,
+    55,
+    49,
+    52,
+    25
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/room-goodnight-change.story.json",
+  "requested": 1,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 873,
   "reasoningTokens": 0
  },
  "google/gemini-3.8-flash@low|room-screen|c": {
@@ -3176,6 +5592,107 @@
   "outputTokens": 2219,
   "reasoningTokens": 0
  },
+ "google/gemini-3.8-flash@low|scan-home|a": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "scan-home",
+  "input": "photos-without-stage-set",
+  "language": "de",
+  "flow": "a",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.012693,
+  "writingMs": 11876,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 44.7,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 2,
+   "a size when entering (placement scale)": 1,
+   "a figure change within a scene (transformation)": 1
+  },
+  "lengths": {
+   "title": [
+    24
+   ],
+   "role name": [
+    15,
+    8
+   ],
+   "narration line": [
+    63,
+    62
+   ],
+   "dialogue line": [
+    70,
+    66,
+    74,
+    86,
+    47
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/scan-home-a.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 1815,
+  "reasoningTokens": 0
+ },
+ "google/gemini-3.8-flash@low|scan-home|b": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "scan-home",
+  "input": "photos-without-stage-set",
+  "language": "de",
+  "flow": "b",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.01023225,
+  "writingMs": 12441,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 38.2,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 2,
+   "a size when entering (placement scale)": 1
+  },
+  "lengths": {
+   "title": [
+    31
+   ],
+   "outline summary": [
+    125,
+    113
+   ],
+   "role name": [
+    15,
+    14
+   ],
+   "narration line": [
+    55,
+    55
+   ],
+   "dialogue line": [
+    56,
+    49,
+    51,
+    49,
+    67
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/scan-home-b.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 1614,
+  "reasoningTokens": 0
+ },
  "google/gemini-3.8-flash@low|scan-home|c": {
   "model": "google/gemini-3.8-flash@low",
   "prompt": "scan-home",
@@ -3232,6 +5749,367 @@
   "unchangedChanged": null,
   "outputTokens": 2273,
   "reasoningTokens": 0
+ },
+ "google/gemini-3.8-flash@low|scan-home|change": {
+  "model": "google/gemini-3.8-flash@low",
+  "prompt": "scan-home",
+  "input": "photos-without-stage-set",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.00794625,
+  "writingMs": 9312,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 47.1,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 3,
+   "a size when entering (placement scale)": 1,
+   "a figure change within a scene (transformation)": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    24
+   ],
+   "outline summary": [
+    81,
+    75
+   ],
+   "role name": [
+    15,
+    6,
+    15
+   ],
+   "narration line": [
+    51,
+    46
+   ],
+   "dialogue line": [
+    46,
+    32,
+    30,
+    46,
+    46,
+    40,
+    45,
+    46,
+    48
+   ],
+   "stage wish": [
+    40
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/scan-home-change.story.json",
+  "requested": 2,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 1304,
+  "reasoningTokens": 0
+ },
+ "meta/muse-ember-1.1@high|animals-party|c": {
+  "model": "meta/muse-ember-1.1@high",
+  "prompt": "animals-party",
+  "input": "animals-in-enclosures",
+  "language": "de",
+  "flow": "c",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.00191898,
+  "writingMs": 12342,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 63.4,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 10,
+   "a size outside 0.5-2 (start)": 6,
+   "a stage effect (sparkle, magic)": 1,
+   "a stage wish": 2,
+   "a size when entering (placement scale)": 1
+  },
+  "lengths": {
+   "title": [
+    24
+   ],
+   "outline summary": [
+    63,
+    82,
+    64
+   ],
+   "role name": [
+    6,
+    5,
+    6,
+    11,
+    6
+   ],
+   "stage wish": [
+    46,
+    38
+   ],
+   "narration line": [
+    55,
+    43,
+    35,
+    47,
+    42
+   ],
+   "dialogue line": [
+    42,
+    61,
+    36,
+    56,
+    41,
+    49,
+    55,
+    30,
+    29,
+    28,
+    45,
+    31
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-high/animals-party-c.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 5002,
+  "reasoningTokens": 2426
+ },
+ "meta/muse-ember-1.1@high|library-frog|c": {
+  "model": "meta/muse-ember-1.1@high",
+  "prompt": "library-frog",
+  "input": "library-prompt-only",
+  "language": "de",
+  "flow": "c",
+  "failure": "AiInvalidOutput",
+  "calls": 1,
+  "costUsd": 0.005902908,
+  "writingMs": 27706,
+  "repairMs": 0,
+  "scenes": 0,
+  "estimatedSeconds": null,
+  "validFirst": null,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {},
+  "lengths": {},
+  "script": null,
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 16000,
+  "reasoningTokens": 6341
+ },
+ "meta/muse-ember-1.1@high|meadow-storm|c": {
+  "model": "meta/muse-ember-1.1@high",
+  "prompt": "meadow-storm",
+  "input": "family-on-meadow-sideways",
+  "language": "de",
+  "flow": "c",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.00195398,
+  "writingMs": 16028,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 65.1,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 12,
+   "a stage wish": 3,
+   "a stage effect (weather)": 1,
+   "a stage effect (sparkle, magic)": 1
+  },
+  "lengths": {
+   "title": [
+    32
+   ],
+   "outline summary": [
+    71,
+    80,
+    73
+   ],
+   "role name": [
+    15,
+    4,
+    4,
+    4,
+    4,
+    15
+   ],
+   "stage wish": [
+    44,
+    75,
+    73
+   ],
+   "narration line": [
+    64,
+    52,
+    60,
+    52,
+    45,
+    59
+   ],
+   "dialogue line": [
+    40,
+    33,
+    37,
+    28,
+    27,
+    53,
+    51,
+    48,
+    42,
+    52,
+    52
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-high/meadow-storm-c.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 5124,
+  "reasoningTokens": 3007
+ },
+ "meta/muse-ember-1.1@high|path-invite|c": {
+  "model": "meta/muse-ember-1.1@high",
+  "prompt": "path-invite",
+  "input": "path-three-screens",
+  "language": "de",
+  "flow": "c",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.002138938,
+  "writingMs": 11975,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 74.2,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 3,
+   "a size outside 0.5-2 (start)": 2,
+   "a size when entering (placement scale)": 2,
+   "a size outside 0.5-2 (enter)": 2,
+   "a journey (scrolling background)": 2
+  },
+  "lengths": {
+   "title": [
+    22
+   ],
+   "outline summary": [
+    59,
+    52,
+    59
+   ],
+   "role name": [
+    6,
+    16,
+    8
+   ],
+   "narration line": [
+    67,
+    56,
+    64
+   ],
+   "dialogue line": [
+    57,
+    54,
+    51,
+    62,
+    60
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-high/path-invite-c.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 5669,
+  "reasoningTokens": 3764
+ },
+ "meta/muse-ember-1.1@high|room-box|c": {
+  "model": "meta/muse-ember-1.1@high",
+  "prompt": "room-box",
+  "input": "girl-in-her-room",
+  "language": "de",
+  "flow": "c",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.003078972,
+  "writingMs": 13153,
+  "repairMs": 2988,
+  "scenes": 2,
+  "estimatedSeconds": 48.9,
+  "validFirst": false,
+  "validRepaired": true,
+  "problemsFirst": [
+   "scene 1, step 2, role \"maedchen\": the role enters but is already on stage",
+   "scene 1, step 4, role \"kiste\": the role enters but is already on stage"
+  ],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 4,
+   "a size outside 0.5-2 (start)": 2,
+   "an action effect on a figure": 1,
+   "a stage wish": 2,
+   "a figure change within a scene (transformation)": 1,
+   "a stage effect (sparkle, magic)": 1
+  },
+  "lengths": {
+   "title": [
+    26
+   ],
+   "outline summary": [
+    7,
+    7
+   ],
+   "role name": [
+    11,
+    16
+   ],
+   "stage wish": [
+    7,
+    7
+   ],
+   "narration line": [
+    77,
+    63,
+    55
+   ],
+   "dialogue line": [
+    51,
+    50,
+    42,
+    54,
+    38,
+    39,
+    46
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-high/room-box-c.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 7795,
+  "reasoningTokens": 4648
  },
  "meta/muse-ember-1.1@low|animals-lines|c": {
   "model": "meta/muse-ember-1.1@low",
@@ -3290,6 +6168,95 @@
   "unchangedChanged": null,
   "outputTokens": 3128,
   "reasoningTokens": 1147
+ },
+ "meta/muse-ember-1.1@low|animals-party|a": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "animals-party",
+  "input": "animals-in-enclosures",
+  "language": "de",
+  "flow": "a",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.00153682,
+  "writingMs": 7900,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 46.0,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 8,
+   "a size outside 0.5-2 (start)": 6,
+   "a stage wish": 1,
+   "a stage effect (sparkle, magic)": 1
+  },
+  "lengths": {
+   "title": [
+    28
+   ],
+   "role name": [
+    6,
+    5,
+    6,
+    11,
+    6
+   ],
+   "stage wish": [
+    57
+   ],
+   "narration line": [
+    76,
+    38,
+    36,
+    43
+   ],
+   "dialogue line": [
+    47,
+    47,
+    40,
+    36,
+    40,
+    37,
+    39,
+    35,
+    37
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/animals-party-a.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 3668,
+  "reasoningTokens": 1734
+ },
+ "meta/muse-ember-1.1@low|animals-party|b": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "animals-party",
+  "input": "animals-in-enclosures",
+  "language": "de",
+  "flow": "b",
+  "failure": "AiInvalidOutput",
+  "calls": 2,
+  "costUsd": 0.006118022000000001,
+  "writingMs": 24121,
+  "repairMs": 0,
+  "scenes": 0,
+  "estimatedSeconds": null,
+  "validFirst": null,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {},
+  "lengths": {},
+  "script": null,
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 16682,
+  "reasoningTokens": 1303
  },
  "meta/muse-ember-1.1@low|animals-party|c": {
   "model": "meta/muse-ember-1.1@low",
@@ -3351,6 +6318,67 @@
   "unchangedChanged": null,
   "outputTokens": 2215,
   "reasoningTokens": 504
+ },
+ "meta/muse-ember-1.1@low|animals-party|change": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "animals-party",
+  "input": "animals-in-enclosures",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.001096432,
+  "writingMs": 4460,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 49.4,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 8,
+   "a size outside 0.5-2 (start)": 6,
+   "a stage effect (sparkle, magic)": 1
+  },
+  "lengths": {
+   "title": [
+    28
+   ],
+   "outline summary": [
+    84,
+    92
+   ],
+   "role name": [
+    6,
+    5,
+    6,
+    11,
+    6
+   ],
+   "narration line": [
+    86,
+    68
+   ],
+   "dialogue line": [
+    63,
+    45,
+    40,
+    43,
+    53,
+    43,
+    51,
+    43,
+    38
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/animals-party-change.story.json",
+  "requested": 2,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 2544,
+  "reasoningTokens": 630
  },
  "meta/muse-ember-1.1@low|cat-float|c": {
   "model": "meta/muse-ember-1.1@low",
@@ -3467,6 +6495,64 @@
   "outputTokens": 3979,
   "reasoningTokens": 1751
  },
+ "meta/muse-ember-1.1@low|cat-hearts|change": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "cat-hearts",
+  "input": "cat-by-tree-sideways",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.000965178,
+  "writingMs": 4491,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 54.8,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 7,
+   "a size outside 0.5-2 (start)": 5,
+   "a way in or out up or down": 2,
+   "a size when entering (placement scale)": 1,
+   "a size outside 0.5-2 (enter)": 1,
+   "a stage effect (sparkle, magic)": 1
+  },
+  "lengths": {
+   "title": [
+    34
+   ],
+   "outline summary": [
+    93,
+    97
+   ],
+   "role name": [
+    16,
+    15,
+    15,
+    15
+   ],
+   "narration line": [
+    85,
+    66,
+    85
+   ],
+   "dialogue line": [
+    47,
+    63,
+    42,
+    59
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/cat-hearts-change.story.json",
+  "requested": 2,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 2354,
+  "reasoningTokens": 1034
+ },
  "meta/muse-ember-1.1@low|library-frog|c": {
   "model": "meta/muse-ember-1.1@low",
   "prompt": "library-frog",
@@ -3526,6 +6612,66 @@
   "unchangedChanged": null,
   "outputTokens": 2088,
   "reasoningTokens": 567
+ },
+ "meta/muse-ember-1.1@low|library-frog|change": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "library-frog",
+  "input": "library-prompt-only",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.000977988,
+  "writingMs": 4327,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 55.9,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a role played by another figure in a later scene": 1,
+   "a starting size (placement scale)": 3,
+   "a size when entering (placement scale)": 1,
+   "a size outside 0.5-2 (enter)": 1,
+   "an action effect on a figure": 2,
+   "a figure change within a scene (transformation)": 1,
+   "a size outside 0.5-2 (start)": 2
+  },
+  "lengths": {
+   "title": [
+    24
+   ],
+   "outline summary": [
+    105,
+    92
+   ],
+   "role name": [
+    5,
+    21
+   ],
+   "narration line": [
+    80,
+    63,
+    60
+   ],
+   "dialogue line": [
+    60,
+    72,
+    67,
+    47,
+    52,
+    60,
+    58
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/library-frog-change.story.json",
+  "requested": 2,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 2428,
+  "reasoningTokens": 857
  },
  "meta/muse-ember-1.1@low|library-winter|c": {
   "model": "meta/muse-ember-1.1@low",
@@ -3663,6 +6809,144 @@
   "outputTokens": 3546,
   "reasoningTokens": 867
  },
+ "meta/muse-ember-1.1@low|meadow-storm|a": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "meadow-storm",
+  "input": "family-on-meadow-sideways",
+  "language": "de",
+  "flow": "a",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.002137888,
+  "writingMs": 12682,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 78.8,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 8,
+   "a stage wish": 2,
+   "a stage effect (weather)": 1,
+   "a stage effect (sparkle, magic)": 1
+  },
+  "lengths": {
+   "title": [
+    28
+   ],
+   "role name": [
+    19,
+    25,
+    24,
+    23,
+    25,
+    15
+   ],
+   "stage wish": [
+    84,
+    111
+   ],
+   "narration line": [
+    80,
+    85,
+    84,
+    68,
+    68
+   ],
+   "dialogue line": [
+    60,
+    46,
+    67,
+    52,
+    36,
+    59,
+    56,
+    52,
+    63,
+    54
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/meadow-storm-a.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 5268,
+  "reasoningTokens": 1991
+ },
+ "meta/muse-ember-1.1@low|meadow-storm|b": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "meadow-storm",
+  "input": "family-on-meadow-sideways",
+  "language": "de",
+  "flow": "b",
+  "failure": null,
+  "calls": 3,
+  "costUsd": 0.003407424,
+  "writingMs": 11536,
+  "repairMs": 7351,
+  "scenes": 3,
+  "estimatedSeconds": 55.8,
+  "validFirst": false,
+  "validRepaired": true,
+  "problemsFirst": [
+   "scene 2, step 3, role \"schwester\": one role does two things together (withPrevious)"
+  ],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 12,
+   "a stage effect (weather)": 1,
+   "a stage wish": 2,
+   "a stage effect (sparkle, magic)": 1
+  },
+  "lengths": {
+   "title": [
+    28
+   ],
+   "outline summary": [
+    90,
+    119,
+    110
+   ],
+   "role name": [
+    19,
+    25,
+    17,
+    19,
+    21,
+    15
+   ],
+   "narration line": [
+    65,
+    49,
+    59,
+    55
+   ],
+   "dialogue line": [
+    56,
+    54,
+    37,
+    43,
+    49,
+    54,
+    66,
+    48
+   ],
+   "stage wish": [
+    99,
+    97
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/meadow-storm-b.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 8410,
+  "reasoningTokens": 2239
+ },
  "meta/muse-ember-1.1@low|meadow-storm|c": {
   "model": "meta/muse-ember-1.1@low",
   "prompt": "meadow-storm",
@@ -3729,6 +7013,80 @@
   "unchangedChanged": null,
   "outputTokens": 2948,
   "reasoningTokens": 1149
+ },
+ "meta/muse-ember-1.1@low|meadow-storm|change": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "meadow-storm",
+  "input": "family-on-meadow-sideways",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.001294458,
+  "writingMs": 5691,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 61.2,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 12,
+   "a stage effect (weather)": 1,
+   "a stage wish": 2,
+   "a stage effect (sparkle, magic)": 1
+  },
+  "lengths": {
+   "title": [
+    25
+   ],
+   "outline summary": [
+    110,
+    110,
+    92
+   ],
+   "role name": [
+    15,
+    4,
+    3,
+    4,
+    3,
+    10
+   ],
+   "narration line": [
+    65,
+    60,
+    57,
+    7
+   ],
+   "dialogue line": [
+    28,
+    15,
+    16,
+    13,
+    23,
+    48,
+    48,
+    35,
+    49,
+    53,
+    52,
+    36,
+    49
+   ],
+   "stage wish": [
+    81,
+    61
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/meadow-storm-change.story.json",
+  "requested": 2,
+  "unchangedKept": 1,
+  "unchangedChanged": 0,
+  "outputTokens": 3166,
+  "reasoningTokens": 1058
  },
  "meta/muse-ember-1.1@low|owl-branch|c": {
   "model": "meta/muse-ember-1.1@low",
@@ -3859,6 +7217,200 @@
   "outputTokens": 3470,
   "reasoningTokens": 959
  },
+ "meta/muse-ember-1.1@low|owl-night|change": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "owl-night",
+  "input": "painted-owl-on-branch",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.001604138,
+  "writingMs": 7181,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 77.7,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 9,
+   "a size outside 0.5-2 (start)": 7,
+   "a stage effect (weather)": 1,
+   "a stage wish": 2,
+   "a stage effect (light: day, night)": 1,
+   "a size when entering (placement scale)": 3,
+   "a size outside 0.5-2 (enter)": 2
+  },
+  "lengths": {
+   "title": [
+    30
+   ],
+   "outline summary": [
+    74,
+    61,
+    86
+   ],
+   "role name": [
+    8,
+    14,
+    16,
+    13,
+    14
+   ],
+   "narration line": [
+    80,
+    58,
+    69,
+    68,
+    52,
+    73
+   ],
+   "dialogue line": [
+    81,
+    65,
+    62,
+    43,
+    29,
+    23,
+    24,
+    58
+   ],
+   "stage wish": [
+    37,
+    37
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/owl-night-change.story.json",
+  "requested": 2,
+  "unchangedKept": 0,
+  "unchangedChanged": 1,
+  "outputTokens": 4046,
+  "reasoningTokens": 1087
+ },
+ "meta/muse-ember-1.1@low|path-invite|a": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "path-invite",
+  "input": "path-three-screens",
+  "language": "de",
+  "flow": "a",
+  "failure": null,
+  "calls": 3,
+  "costUsd": 0.002290786,
+  "writingMs": 15272,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 76.0,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 4,
+   "a size outside 0.5-2 (start)": 2,
+   "a size when entering (placement scale)": 2,
+   "a size outside 0.5-2 (enter)": 2
+  },
+  "lengths": {
+   "title": [
+    30
+   ],
+   "role name": [
+    6,
+    5,
+    16,
+    8
+   ],
+   "narration line": [
+    70,
+    50,
+    44,
+    63,
+    49,
+    70
+   ],
+   "dialogue line": [
+    61,
+    49,
+    54,
+    46,
+    56,
+    55
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/path-invite-a.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 4568,
+  "reasoningTokens": 2199
+ },
+ "meta/muse-ember-1.1@low|path-invite|b": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "path-invite",
+  "input": "path-three-screens",
+  "language": "de",
+  "flow": "b",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.001062828,
+  "writingMs": 6019,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 66.8,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 3,
+   "a size outside 0.5-2 (start)": 2,
+   "a stage wish": 2,
+   "a size when entering (placement scale)": 2,
+   "a size outside 0.5-2 (enter)": 2,
+   "a journey (scrolling background)": 2,
+   "a stage effect (sparkle, magic)": 1
+  },
+  "lengths": {
+   "title": [
+    29
+   ],
+   "outline summary": [
+    101,
+    76,
+    100
+   ],
+   "role name": [
+    6,
+    16,
+    8
+   ],
+   "stage wish": [
+    45,
+    39
+   ],
+   "narration line": [
+    54,
+    68
+   ],
+   "dialogue line": [
+    67,
+    37,
+    56,
+    44,
+    51,
+    54
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/path-invite-b.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 2097,
+  "reasoningTokens": 850
+ },
  "meta/muse-ember-1.1@low|path-invite|c": {
   "model": "meta/muse-ember-1.1@low",
   "prompt": "path-invite",
@@ -3916,6 +7468,67 @@
   "unchangedChanged": null,
   "outputTokens": 2101,
   "reasoningTokens": 549
+ },
+ "meta/muse-ember-1.1@low|path-invite|change": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "path-invite",
+  "input": "path-three-screens",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.00106953,
+  "writingMs": 5936,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 74.4,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 3,
+   "a size outside 0.5-2 (start)": 2,
+   "a size when entering (placement scale)": 2,
+   "a size outside 0.5-2 (enter)": 2,
+   "a journey (scrolling background)": 2
+  },
+  "lengths": {
+   "title": [
+    20
+   ],
+   "outline summary": [
+    104,
+    83,
+    101
+   ],
+   "role name": [
+    6,
+    16,
+    8
+   ],
+   "narration line": [
+    46,
+    59
+   ],
+   "dialogue line": [
+    61,
+    59,
+    46,
+    43,
+    35,
+    43,
+    61,
+    53,
+    49
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/path-invite-change.story.json",
+  "requested": 2,
+  "unchangedKept": 1,
+  "unchangedChanged": 0,
+  "outputTokens": 2341,
+  "reasoningTokens": 578
  },
  "meta/muse-ember-1.1@low|path-lost|c": {
   "model": "meta/muse-ember-1.1@low",
@@ -4050,6 +7663,75 @@
   "outputTokens": 3355,
   "reasoningTokens": 1138
  },
+ "meta/muse-ember-1.1@low|princess-heart|change": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "princess-heart",
+  "input": "pencil-princesses-sideways",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.00147231,
+  "writingMs": 7938,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 66.1,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "more than 4 roles": 1,
+   "a starting size (placement scale)": 8,
+   "a size outside 0.5-2 (start)": 4,
+   "an action effect on a figure": 5,
+   "a stage effect (other)": 2,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    33
+   ],
+   "outline summary": [
+    132,
+    94
+   ],
+   "role name": [
+    21,
+    16,
+    25,
+    17,
+    17,
+    11
+   ],
+   "narration line": [
+    76,
+    69,
+    36
+   ],
+   "dialogue line": [
+    54,
+    52,
+    55,
+    60,
+    45,
+    52,
+    59,
+    57,
+    35,
+    60
+   ],
+   "stage wish": [
+    46
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/princess-heart-change.story.json",
+  "requested": 2,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 3410,
+  "reasoningTokens": 737
+ },
  "meta/muse-ember-1.1@low|princess-tea|c": {
   "model": "meta/muse-ember-1.1@low",
   "prompt": "princess-tea",
@@ -4119,6 +7801,119 @@
   "outputTokens": 3211,
   "reasoningTokens": 764
  },
+ "meta/muse-ember-1.1@low|room-box|a": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "room-box",
+  "input": "girl-in-her-room",
+  "language": "de",
+  "flow": "a",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.001591284,
+  "writingMs": 8257,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 47.3,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 4,
+   "a size outside 0.5-2 (start)": 2,
+   "an action effect on a figure": 2,
+   "a figure change within a scene (transformation)": 1
+  },
+  "lengths": {
+   "title": [
+    32
+   ],
+   "role name": [
+    11,
+    16
+   ],
+   "narration line": [
+    81,
+    63,
+    70
+   ],
+   "dialogue line": [
+    43,
+    45,
+    46,
+    62,
+    46,
+    60
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/room-box-a.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 3629,
+  "reasoningTokens": 1928
+ },
+ "meta/muse-ember-1.1@low|room-box|b": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "room-box",
+  "input": "girl-in-her-room",
+  "language": "de",
+  "flow": "b",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.001441182,
+  "writingMs": 10425,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 45.8,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 6,
+   "a size outside 0.5-2 (start)": 3,
+   "a stage effect (sparkle, magic)": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    32
+   ],
+   "outline summary": [
+    85,
+    84,
+    71
+   ],
+   "role name": [
+    11,
+    16
+   ],
+   "narration line": [
+    74,
+    45,
+    52,
+    45
+   ],
+   "dialogue line": [
+    44,
+    38,
+    44,
+    40,
+    58,
+    59
+   ],
+   "stage wish": [
+    74
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/room-box-b.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 3310,
+  "reasoningTokens": 1513
+ },
  "meta/muse-ember-1.1@low|room-box|c": {
   "model": "meta/muse-ember-1.1@low",
   "prompt": "room-box",
@@ -4176,6 +7971,63 @@
   "unchangedChanged": null,
   "outputTokens": 2258,
   "reasoningTokens": 549
+ },
+ "meta/muse-ember-1.1@low|room-box|change": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "room-box",
+  "input": "girl-in-her-room",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.000776462,
+  "writingMs": 3659,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 34.4,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 4,
+   "a size outside 0.5-2 (start)": 2,
+   "an action effect on a figure": 2,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    34
+   ],
+   "outline summary": [
+    75,
+    86
+   ],
+   "role name": [
+    11,
+    16
+   ],
+   "narration line": [
+    60,
+    46
+   ],
+   "dialogue line": [
+    41,
+    65,
+    48,
+    40,
+    40
+   ],
+   "stage wish": [
+    58
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/room-box-change.story.json",
+  "requested": 2,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 1720,
+  "reasoningTokens": 696
  },
  "meta/muse-ember-1.1@low|room-goodnight|c": {
   "model": "meta/muse-ember-1.1@low",
@@ -4236,6 +8088,70 @@
   "unchangedChanged": null,
   "outputTokens": 2974,
   "reasoningTokens": 1080
+ },
+ "meta/muse-ember-1.1@low|room-goodnight|change": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "room-goodnight",
+  "input": "girl-in-her-room",
+  "language": "en",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.000848002,
+  "writingMs": 3416,
+  "repairMs": 0,
+  "scenes": 3,
+  "estimatedSeconds": 58.4,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 6,
+   "a size outside 0.5-2 (start)": 3,
+   "an action effect on a figure": 1,
+   "a stage wish": 2,
+   "a stage effect (light: day, night)": 1
+  },
+  "lengths": {
+   "title": [
+    15
+   ],
+   "outline summary": [
+    67,
+    70,
+    80
+   ],
+   "role name": [
+    8,
+    14
+   ],
+   "dialogue line": [
+    41,
+    64,
+    68,
+    60,
+    65,
+    67,
+    54,
+    56,
+    55
+   ],
+   "narration line": [
+    64,
+    51
+   ],
+   "stage wish": [
+    53,
+    70
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/room-goodnight-change.story.json",
+  "requested": 2,
+  "unchangedKept": 1,
+  "unchangedChanged": 0,
+  "outputTokens": 1907,
+  "reasoningTokens": 616
  },
  "meta/muse-ember-1.1@low|room-screen|c": {
   "model": "meta/muse-ember-1.1@low",
@@ -4359,6 +8275,110 @@
   "outputTokens": 2412,
   "reasoningTokens": 540
  },
+ "meta/muse-ember-1.1@low|scan-home|a": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "scan-home",
+  "input": "photos-without-stage-set",
+  "language": "de",
+  "flow": "a",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.001253784,
+  "writingMs": 7374,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 49.8,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 1,
+   "a size when entering (placement scale)": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    24
+   ],
+   "role name": [
+    19
+   ],
+   "narration line": [
+    96,
+    83
+   ],
+   "dialogue line": [
+    65,
+    48,
+    24,
+    42,
+    62,
+    67
+   ],
+   "stage wish": [
+    40
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/scan-home-a.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 2660,
+  "reasoningTokens": 1547
+ },
+ "meta/muse-ember-1.1@low|scan-home|b": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "scan-home",
+  "input": "photos-without-stage-set",
+  "language": "de",
+  "flow": "b",
+  "failure": null,
+  "calls": 2,
+  "costUsd": 0.001343616,
+  "writingMs": 7849,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 38.1,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a role played by another figure in a later scene": 1,
+   "a starting size (placement scale)": 2
+  },
+  "lengths": {
+   "title": [
+    36
+   ],
+   "outline summary": [
+    106,
+    96
+   ],
+   "role name": [
+    19
+   ],
+   "narration line": [
+    63,
+    51
+   ],
+   "dialogue line": [
+    41,
+    43,
+    44,
+    47,
+    47,
+    40
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/scan-home-b.story.json",
+  "requested": null,
+  "unchangedKept": null,
+  "unchangedChanged": null,
+  "outputTokens": 3334,
+  "reasoningTokens": 2212
+ },
  "meta/muse-ember-1.1@low|scan-home|c": {
   "model": "meta/muse-ember-1.1@low",
   "prompt": "scan-home",
@@ -4418,6 +8438,71 @@
   "unchangedChanged": null,
   "outputTokens": 2020,
   "reasoningTokens": 634
+ },
+ "meta/muse-ember-1.1@low|scan-home|change": {
+  "model": "meta/muse-ember-1.1@low",
+  "prompt": "scan-home",
+  "input": "photos-without-stage-set",
+  "language": "de",
+  "flow": "change",
+  "failure": null,
+  "calls": 1,
+  "costUsd": 0.000781122,
+  "writingMs": 4589,
+  "repairMs": 0,
+  "scenes": 2,
+  "estimatedSeconds": 61.2,
+  "validFirst": true,
+  "validRepaired": null,
+  "problemsFirst": [],
+  "problemsRepaired": [],
+  "needs": {
+   "a starting size (placement scale)": 2,
+   "a stage effect (sparkle, magic)": 1,
+   "a size when entering (placement scale)": 1,
+   "an action effect on a figure": 1,
+   "a stage wish": 1
+  },
+  "lengths": {
+   "title": [
+    24
+   ],
+   "outline summary": [
+    88,
+    100
+   ],
+   "role name": [
+    19,
+    20
+   ],
+   "narration line": [
+    68,
+    48
+   ],
+   "dialogue line": [
+    38,
+    47,
+    43,
+    46,
+    36,
+    44,
+    35,
+    50,
+    26,
+    45,
+    49,
+    52
+   ],
+   "stage wish": [
+    91
+   ]
+  },
+  "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/scan-home-change.story.json",
+  "requested": 2,
+  "unchangedKept": 0,
+  "unchangedChanged": 0,
+  "outputTokens": 1886,
+  "reasoningTokens": 526
  },
  "openai/gpt-6-luna@low|animals-lines|c": {
   "model": "openai/gpt-6-luna@low",
