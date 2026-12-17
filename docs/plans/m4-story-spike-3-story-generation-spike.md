@@ -8,9 +8,9 @@ contract_version: 3
 plan_id: story-generation-spike
 milestone: M4
 batch: "Story spike"
-revision: 1
+revision: 2
 mode: detailed
-baseline: 9e7fde4
+baseline: 2f1355f
 ---
 # M4 · Story spike · 3/4 · Story generation spike
 
@@ -21,6 +21,11 @@ and the measuring half of "Per-field length limits for AI output". Owner's decis
 planning): the requests use **the rest of the test key** (about 2.13 USD), and the executor asks for a new key if that
 looks too little; the owner sees the stories **played on the real stage** through a developer-only player. Batch plan
 3 of 4. Mode **detailed**: real paid requests, new evaluation tooling and the decisions that shape all of M4.
+
+Revision 2 (owner, 2026-12-17, after the [architecture review of the batch "AI scan"](../evaluations/architecture-review-ai-scan.md)):
+the prototype writer uses plan 2's shared AI helpers and per-field limits (A5, A3) instead of a third copy; question 9
+sets the story fields' stored and asked limits on that mechanism. The review's A6, A9, A10 and A14 join the `stories`
+seam check (Decision 10): each gets a proposed fix there, carried out in the rest of M4.
 
 ## Outcome and scope
 - **Outcome:** `docs/evaluations/story-generation.md` answers each question below with evidence, a recommendation and
@@ -101,7 +106,7 @@ flowchart LR
 | 7 | Script target | The prototype maps the model's answer to today's `StoryScript` and validates it; what doesn't fit today's format (more than 4 cast, scale, vertical ways, loops, effects, a role changing figure) is played the nearest valid way and recorded as a format need (question 10). One repair round on an invalid answer, then recorded as a failure | Plays on today's stage without a format change; the gaps become the M4 format change's input | ADR-0003 |
 | 8 | Developer player | A separate entry point (e.g. `flutter run -t <dev entry>`) that the app's `lib/main.dart` doesn't import and the release build doesn't contain, with no assets added to the shipped app; it builds the six photos' figures and stage sets the same way the eval does (or loads them from a folder the eval writes) and plays a chosen committed script through the existing theater; runs on the iOS simulator, an Android emulator and a device connected to the owner's Mac. It follows the precedent of `tool/marionette_main.dart` (a debug entry point outside `lib/`, run with `flutter run -t tool/…`; fixture photos fed in the way the usability review did); how the owner starts it is documented in the evaluation ("How to watch the stories") | Owner wants to judge the stories as a show; keeping it out of the app keeps the hard rules and the release clean | owner |
 | 9 | End of the spike | **Stop for the owner** with: the answers and recommendations, the proposed default story model, the proposed flow (and whether the outline step is offered), the format needs list for the M4 format change, the characters/roles proposal, the per-field limits, and the architecture result (Decision 10). The owner's answers are recorded in this plan and in FIRST_DRAFT.md; they are the input for planning the rest of M4 | TASKS.md: the spike is the gate | TASKS.md |
-| 10 | `stories` seam | After the measurements, an architecture check with `isaqb-software-architect` (in planning mode inside this plan: it writes only the evaluation's architecture section and a proposed ADR text, no code): should stage sets (editor, tab, `stage_set*` tables) become a `stage` module that `stories` uses, and/or `.story` sharing its own module, given what generation needs (question 1 and 10)? A new top-level module and moved data ownership are the owner's decision at the stop | TASKS.md, architecture §11 | TASKS.md |
+| 10 | `stories` seam | After the measurements, an architecture check with `isaqb-software-architect` (in planning mode inside this plan: it writes only the evaluation's architecture section and a proposed ADR text, no code): should stage sets (editor, tab, `stage_set*` tables) become a `stage` module that `stories` uses, and/or `.story` sharing its own module, given what generation needs (question 1 and 10)? A new top-level module and moved data ownership are the owner's decision at the stop. The check also proposes fixes for the review's A6 (`stories` sees the whole `DrawingLibrary` port: a narrow read port for other modules), A9 (stage set draft rules and the size-class mapping in `stories/presentation` → domain), A10 (AI tags as `TagSet` in `drawings` but `category:word` strings in `stories`: one form) and A14 (the scan contract carries stage set fields), placed in the rest of M4 | TASKS.md, architecture §11, review | TASKS.md, review |
 
 ## Tasks
 ### T1 — Inputs offline
@@ -116,7 +121,9 @@ flowchart LR
   per request: model, effort, flow, input, prompt, tokens, cost, time, validity before and after repair, lengths per
   field; raw answers committed under `docs/evaluations/story-generation/`; the mapped scripts committed as JSON (the
   storage codec's form) so the player can load them.
-- Paths: `test/eval/story_eval*.dart`, `test/eval/story_models.json`, `docs/evaluations/story-generation/`.
+- Paths: `test/eval/story_eval*.dart`, `test/eval/story_models.json`, `docs/evaluations/story-generation/`. The
+  request is built with `ai_access`'s shared helpers (portable schema builder, answer reading, failure mapping, per-field
+  limits from plan 2); no own copies.
 - Check: the dry-run test passes without a key; the real run is skipped without the key (like the scan eval).
 
 ### T3 — Real runs
@@ -161,4 +168,6 @@ toolchain already has. Blocking questions: none.
 ## Review
 Revision 1 — budget and the developer player decided by the owner on 2026-12-17; submitted for approval with the batch.
 
-Approved by the owner on 2026-12-17 (the batch of four; plan 4 in parallel; the paid story requests on the rest of the test key and public downloads for the voice research).
+Revision 2 (2026-12-17) — uses plan 2's helpers (A3, A5) and takes A6, A9, A10 and A14 into the seam check.
+
+Revision 1 approved by the owner on 2026-12-17 (the batch of four; plan 4 in parallel; the paid story requests on the rest of the test key and public downloads for the voice research).
