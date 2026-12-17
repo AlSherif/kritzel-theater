@@ -1,19 +1,68 @@
 ---
 type: Evaluation
 title: "AI scan: vision models on the six real photos"
-description: The AI scan request (one straightened drawing in; per figure a rough box, name, default role, orientation, size class, description and tags) and the parts request (one cut-out figure in; its movable parts with attach points and links) run on the six real photos for several paid and free vision models through OpenRouter with data_collection deny; boxes measured against expected.json, roles, names and tags side by side, parts drawn as local overlays; cost and time per model.
+description: The AI scan request (one straightened drawing in; per figure a rough box, name, default role, orientation, size class, description and tags) and the parts request (one cut-out figure in; its movable parts with attach points and links) run on the six real photos for several paid and free vision models through OpenRouter with data_collection deny; boxes measured against expected.json, roles, names and tags side by side, parts drawn as local overlays; cost and time per model. Plus the cut assist measured offline with the recorded answers (actors acceptable without a tap 2 → 13 of 18).
 tags: [evaluation, drawings, ai, openrouter, vision, ai-scan, m3]
 generated: { by: test/eval/ai_scan_eval_test.dart, at: 2026-12-16T01:14:33Z }
 ---
 
 # AI scan: vision models on the six real photos
-Status: measured 2026-12-16 with plan [ai-scan-contract](../plans/m3-ai-scan-2-ai-scan-contract.md) (T4 harness, run with a credit-limited key of the owner); findings and recommendation: T5; the owner's decision and a confirmation run with English tags at the top of the findings.
+Status: measured 2026-12-16 with plan [ai-scan-contract](../plans/m3-ai-scan-2-ai-scan-contract.md) (T4 harness, run with a credit-limited key of the owner); findings and recommendation: T5; the owner's decision and a confirmation run with English tags at the top of the findings. The cut assist measured offline on 2026-12-17 (plan [ai-cut-assist](../plans/m3-ai-scan-4-ai-cut-assist.md)), first in the findings.
 
 ## Findings
 Written 2026-12-16 from round 2 (the tables below this section; owner's decision of 2026-12-16: every model on the same
 six photos and the same 18 parts crops, each at the reasoning effort picked by the sweep). Judgements of names,
 tags and parts are marked *(judgement)*. Round 1 (2026-12-15, five models at their default effort) is summarised at
 the end of this section; its raw answers are in the git history (commit `b81fc3a`).
+
+### Cut assist (plan ai-cut-assist, 2026-12-17)
+The AI's boxes help the local cut (plan [ai-cut-assist](../plans/m3-ai-scan-4-ai-cut-assist.md), ADR-0017): a local
+figure holding findings is split at their centres inside their boxes, the other figures take the findings they match,
+and a finding no figure shows is cut inside its box with GrabCut, kept to the ink. The masks stay local. Measured
+offline by `test/features/drawings/ai_cut_assist_eval_test.dart` (runs in `flutter test`, no network) on the six
+real photos with the recorded answers: the confirmed default `meta/muse-ember-1.1` @minimal (confirmation run of
+2026-12-16, scan format 2, `ai-scan/meta-muse-ember-1.1-minimal/`; asserted), the free variant of the same model
+(round 2) and `anthropic/claude-haiku-5.5` @medium (confirmation run, `ai-scan/anthropic-claude-haiku-5.5-medium/`).
+*Ideal* and *acceptable* as in `test/fixtures/drawings/real/README.md`: a proposed figure with box IoU ≥ 0.7 or ≥ 0.6
+against the expected box that holds no other actor's (or item's) seed, **without any tap** (the README's
+*acceptable* counts after seed taps; here the proposals alone).
+
+| Proposals | Actors ideal (≥ 0.7) | Actors acceptable (≥ 0.6) | Items ideal | Items acceptable | Figures proposed | Found by the AI |
+| --- | --- | --- | --- | --- | --- | --- |
+| Local presort alone | 2/18 | 2/18 | 7/36 | 8/36 | 32 | 0 |
+| With the cut assist, `meta/muse-ember-1.1` @minimal (default) | **10/18** | **13/18** | **18/36** | **20/36** | 67 | 28 |
+| With the cut assist, `meta/muse-ember-1.1:free` @minimal (round 2) | 10/18 | 11/18 | 16/36 | 19/36 | 66 | 28 |
+| With the cut assist, `anthropic/claude-haiku-5.5` @medium | 9/18 | 12/18 | 15/36 | 16/36 | 57 | 21 |
+
+Acceptable actors per photo:
+
+| Photo | Presort alone | `meta/muse-ember-1.1` (default) | `meta/muse-ember-1.1:free` (round 2) | `anthropic/claude-haiku-5.5` @medium |
+| --- | --- | --- | --- | --- |
+| family-on-meadow-sideways | 1/5 | 5/5 | 4/5 | 5/5 |
+| cat-by-tree-sideways | 0/1 | 1/1 | 1/1 | 1/1 |
+| painted-owl-on-branch | 1/1 | 1/1 | 1/1 | 1/1 |
+| pencil-princesses-sideways | 0/5 | 0/5 | 0/5 | 2/5 |
+| animals-in-enclosures | 0/5 | 5/5 | 4/5 | 2/5 |
+| girl-in-her-room | 0/1 | 1/1 | 1/1 | 1/1 |
+
+- **The assist helps a lot and loses nothing:** with the default model's answers 13 of 18 actors are acceptable
+  without a tap (2 before; the seed taps reached 3 with one tap per actor and 7 with extra background taps), 10
+  ideal; items 20 of 36 (8 before). No actor acceptable before falls below (the owl goes from 0.88 to 0.76: split
+  from the leaves the AI found on it). The animals come out of their fences, the cat off its ground, the girl off the
+  furniture, the family's people off the rainbow and the hill line.
+- **What stays:** the pencil princesses (0 of 5 with the default's answers): the local search cuts the two large ones
+  into several pieces each, and the AI's finding then matches one piece (a figure split too finely is not one of this
+  plan's two cases: a merge, or a figure missing). Haiku's boxes split the left pair better (2 of 5). A finding that
+  spans several local pieces is a follow-up (`TASKS.md`).
+- **Cost to the family:** twice the proposals (67 instead of 32): a merge leaves its rest (fence, ground, scribble) as
+  a figure of its own, so no pixel is lost, and the family deletes what it doesn't want. Time on the host: 0.1–1.2 s
+  per photo for the assist (GrabCut on a large box is the slow part).
+- **Tuning (recorded in the plan's execution notes):** the plan's watershed on the whole merged figure pulled fences
+  into the animals (3 of 18); kept inside the findings' grown boxes, with the rest as its own figure: 10 of 18; a
+  figure counting as a merge from one finding covering less than 70 % of its box (planned: two): 13 of 18. Box growth
+  0.04 (0: 12, 0.08: 10). Tried and dropped: GrabCut in the box for merged findings (11), the better of both by
+  agreement with the AI's box (12, 3× slower).
+- The free variant of the same model and Haiku land close (11 and 12 of 18): the assist doesn't depend on one model.
 
 ### Owner's decision and the confirmation run (2026-12-16)
 The owner chose, after this report: default `meta/muse-ember-1.1:free` at `minimal`, then `meta/muse-ember` (paid)
