@@ -18,7 +18,7 @@ Ticket: none. TASKS.md, M4: "**First in M4**, before the audio ADR: Clean German
 Background: [neural-voice evaluation](../evaluations/neural-voice.md) (2026-12-10: runtime `sherpa_onnx` fine; blocked
 by the missing permissive German phonemizer and by voices fine-tuned from the research-only "lessac" voice; owner: no
 GPL exception for espeak-ng, no voices derived from lessac, Thorsten sounded better than the premium voices; lines as
-audio clips, ADR-0010). Batch plan 4 of 4 (last). Mode **detailed**: licence questions decide the outcome, and the
+audio clips, ADR-0010). Batch plan 4 of 4, run in parallel with plans 1–3 (owner, 2026-12-17). Mode **detailed**: licence questions decide the outcome, and the
 training estimate touches money (estimate only).
 
 ## Outcome and scope
@@ -75,11 +75,14 @@ No diagram: research plan without code changes in the app.
 ### T4 — Report, stop, close
 - `docs/evaluations/clean-german-voice.md`, linked from `docs/evaluations/index.md` and from the neural-voice
   evaluation; stop for the owner; record the answers; TASKS.md and `docs/log.md`.
-- Delivery: the batch pipeline (branch `feat/clean-german-voice`; docs-only PR; `/code-review` medium is skipped if the
-  diff has no code, record it). As the last plan of the batch, the close-out goes on `docs/close-story-spike` as
-  CLAUDE.md describes, with the CLAUDE.md "Batches" line updated (the batch done; next: planning the rest of M4 from
-  the spike's decisions). After the close-out is merged, the architecture review of the batch follows (CLAUDE.md
-  "Architecture review after each batch"); its findings go to the owner and into planning the rest of M4.
+- Delivery (owner, 2026-12-17: this plan runs **in parallel** with plans 1–3, in its own worktree
+  `../kritzel-theater-voice` from `origin/main`, branch `feat/clean-german-voice`): docs-only PR; `/code-review` medium
+  is skipped if the diff has no code, record it. It shares `TASKS.md`, `docs/log.md` and `docs/evaluations/index.md`
+  with the other plans: rebase on `origin/main` right before pushing and again before the merge if main moved. After
+  its merge it adds its `Done` line on a short `docs/close-clean-german-voice` branch (docs-only PR, merged once green),
+  unless it is the last of the batch to merge: then it closes the batch on `docs/close-story-spike` as CLAUDE.md
+  describes, with the "Batches" line updated (the batch done; next: the architecture review of the batch, then
+  planning the rest of M4).
 
 ## Verification
 The OKF validator; the licence table complete for every candidate named; CI green (docs only). Owner acceptance:
@@ -92,3 +95,5 @@ describes. Blocking questions: none.
 
 ## Review
 Revision 1 — submitted for approval with the batch.
+
+Approved by the owner on 2026-12-17 (the batch of four; plan 4 in parallel; the paid story requests on the rest of the test key and public downloads for the voice research).
