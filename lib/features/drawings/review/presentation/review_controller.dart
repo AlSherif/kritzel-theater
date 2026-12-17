@@ -513,44 +513,6 @@ class ReviewController extends ChangeNotifier {
         return null;
       });
 
-  /// The draft of [figure] cut as [cut]: the review's values, but the values before the AI's in
-  /// the fields that still show the AI's (the library applies the finding after the save). A
-  /// new figure's typed name and picked orientation are marked as the family's.
-  static FigureDraft _draft(ReviewFigure figure, FigureCut cut) {
-    final ai = figure.ai;
-    bool fromAi(FigureField field) => ai?.fields.contains(field) ?? false;
-    final name =
-        normalizeName(fromAi(FigureField.name) ? ai!.before.name : figure.name);
-    final isNew = figure.savedId == null;
-    return FigureDraft(
-      id: figure.savedId,
-      spritePng: cut.spritePng,
-      maskPng: cut.maskPng,
-      box: cut.box,
-      defaultRole: fromAi(FigureField.defaultRole)
-          ? ai!.before.defaultRole
-          : figure.defaultRole,
-      name: name,
-      makesSounds: fromAi(FigureField.makesSounds)
-          ? ai!.before.makesSounds
-          : figure.makesSounds,
-      orientation: fromAi(FigureField.orientation)
-          ? ai!.before.orientation
-          : figure.orientation,
-      measured: cut.look,
-      familyEdited: {
-        // A field the AI set and the family changed (also a cleared name) is theirs.
-        ...?ai?.byFamily,
-        if (isNew && name != null && !fromAi(FigureField.name))
-          FigureField.name,
-        if (isNew &&
-            !figure.orientationGuessed &&
-            !fromAi(FigureField.orientation))
-          FigureField.orientation,
-      },
-    );
-  }
-
   /// Saves every figure to the library (sprites and masks at the drawing's size, names,
   /// orientation and default roles): in
   /// [ReviewMode.edit] they replace the drawing's figures, in [ReviewMode.more] they are added
@@ -571,7 +533,7 @@ class ReviewController extends ChangeNotifier {
           if (cuts[i] case final cut?) (figures[i], cut),
       ];
       final drafts = [
-        for (final (figure, cut) in kept) _draft(figure, cut),
+        for (final (figure, cut) in kept) draftOf(figure, cut),
       ];
       final changed = mode == ReviewMode.edit || drafts.isNotEmpty;
       final List<Figure> stored;
