@@ -76,7 +76,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   Future<void> _analyze() async {
     final run = _runOf(context);
-    if (!await ensureAiConsent(context)) return;
+    if (!await ensureAiSend(context,
+        slot: AiModelSlot.vision,
+        maxCostUsd: () async => (await run.estimate())?.maxUsd)) {
+      return;
+    }
     await run.start();
   }
 

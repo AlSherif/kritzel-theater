@@ -88,10 +88,14 @@ class FigurePartsRun extends ChangeNotifier {
 
   /// What sending every figure not yet done would cost; null if it can't be estimated now
   /// (offline, not connected, no consent).
-  Future<AnalysisCost?> estimate() async {
+  ///
+  /// With [only], what sending that one again would cost (for "try again").
+  Future<AnalysisCost?> estimate({int? only}) async {
     var min = 0.0, max = 0.0;
     for (var i = 0; i < _items.length; i++) {
-      if (_items[i].status == PartsStatus.done) continue;
+      final skip =
+          only != null ? i != only : _items[i].status == PartsStatus.done;
+      if (skip) continue;
       final AnalysisCost? cost;
       try {
         cost = await _analyzer.estimateParts(await _input(i));

@@ -87,7 +87,12 @@ Future<Map<FigureId, StoredParts>> findPartsWithAi(BuildContext context,
         builder: (context) => _PartsQuestion(
             run: run, count: chosen.length, withParts: withParts));
     if (confirmed != true || !context.mounted) return const {};
-    if (!await ensureAiConsent(context) || !context.mounted) return const {};
+    if (!await ensureAiSend(context,
+            slot: AiModelSlot.vision,
+            maxCostUsd: () async => (await run.estimate())?.maxUsd) ||
+        !context.mounted) {
+      return const {};
+    }
     await showDialog<void>(
         context: context,
         barrierDismissible: false,
@@ -306,7 +311,12 @@ class FigurePartsProgress extends StatelessWidget {
                 onPressed: run.running
                     ? null
                     : () async {
-                        if (!await ensureAiConsent(context)) return;
+                        if (!await ensureAiSend(context,
+                            slot: AiModelSlot.vision,
+                            maxCostUsd: () async =>
+                                (await run.estimate(only: index))?.maxUsd)) {
+                          return;
+                        }
                         await run.retry(index);
                       },
                 icon: const Icon(Icons.refresh),
