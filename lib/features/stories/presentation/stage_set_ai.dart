@@ -32,6 +32,7 @@ String stageSetFailureMessage(AppLocalizations l10n,
       StageSetAnalysisProblem.modelUnsupported => l10n.aiScanErrorModel,
       StageSetAnalysisProblem.invalidOutput => l10n.aiScanErrorAnswer,
       StageSetAnalysisProblem.imageUnusable => l10n.stageSetDescribeErrorImage,
+      StageSetAnalysisProblem.notStored => l10n.actionFailed,
     };
 
 /// Whether the way out of [failure] is in the AI settings (connect, another key or model).
@@ -203,6 +204,12 @@ class _DescribeProgressState extends State<_DescribeProgress> {
       if (mounted) setState(() => _result = result);
     } on StageSetAnalysisFailure catch (failure) {
       if (mounted) setState(() => _failure = failure);
+    } on StateError {
+      // The stored description is a newer version's: left as it is (architecture review A8).
+      if (mounted) {
+        setState(() => _failure =
+            const StageSetAnalysisFailure(StageSetAnalysisProblem.notStored));
+      }
     } on Object {
       // A failed write after a good answer: as an unreadable answer (try again).
       if (mounted) {
