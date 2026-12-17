@@ -31,7 +31,8 @@ class LibraryHomeScreen extends ConsumerStatefulWidget {
       {super.key,
       this.onTryOnStage = _tryOnStage,
       this.onTryStageSet = _tryStageSet,
-      this.onMakeStageSet = _makeStageSet});
+      this.onMakeStageSet = _makeStageSet,
+      this.onMakeStageSetDrafts = makeStageSetDrafts});
 
   /// Plays a show on a drawing (the stories module's try-on-stage screen by default).
   final TryOnStage onTryOnStage;
@@ -41,6 +42,9 @@ class LibraryHomeScreen extends ConsumerStatefulWidget {
 
   /// Makes a stage set from a drawing (the stories module's "stage set from an image").
   final MakeStageSet onMakeStageSet;
+
+  /// Makes stage set drafts after the AI scan (the stories module's flow, pre-filled).
+  final MakeStageSetDrafts onMakeStageSetDrafts;
 
   @override
   ConsumerState<LibraryHomeScreen> createState() => _LibraryHomeScreenState();
@@ -143,6 +147,7 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
                 LibraryTab.images => ImagesTab(
                     onTryOnStage: widget.onTryOnStage,
                     onMakeStageSet: widget.onMakeStageSet,
+                    onMakeStageSetDrafts: widget.onMakeStageSetDrafts,
                     maxImagesPerStageSet: StageSetLimits.maxScreens,
                     onShowFigures: _showFigures,
                     onShowStageSets: _showStageSets),

@@ -840,13 +840,15 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
           TextField(
             key: const ValueKey('stageSetTitle'),
             controller: _title,
-            maxLength: StageSetLimits.maxNameLength,
+            maxLength: typedStageTextLimit(
+                StageSetLimits.maxTypedNameLength, _initialTitle),
             decoration: InputDecoration(labelText: l10n.stageSetTitle),
           ),
           TextField(
             key: const ValueKey('stageSetSetting'),
             controller: _setting,
-            maxLength: StageSetLimits.maxSettingLength,
+            maxLength: typedStageTextLimit(
+                StageSetLimits.maxTypedSettingLength, _initialSetting),
             minLines: 1,
             maxLines: 4,
             decoration: InputDecoration(labelText: l10n.stageSetSetting),
@@ -1055,7 +1057,8 @@ class _FigurePanelState extends State<_FigurePanel> {
           TextField(
             key: const ValueKey('stageSetFigureName'),
             controller: _name,
-            maxLength: StageSetLimits.maxNameLength,
+            maxLength: typedStageTextLimit(
+                StageSetLimits.maxTypedNameLength, widget.figure.name),
             decoration: InputDecoration(labelText: l10n.stageSetFigureName),
             onChanged: (text) =>
                 widget.onChanged((f) => f.withChanges(name: text)),

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/drawings/domain/figure.dart'
+    show FigureLimits;
 import 'package:kritzel_theater/features/drawings/domain/tags.dart' as drawings;
 import 'package:kritzel_theater/features/stories/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/domain/stage_set_tags.dart';
@@ -32,6 +34,18 @@ StageSet stageSet({List<StageScreen>? screens, String? title}) => StageSet(
     );
 
 void main() {
+  test(
+      'stored names hold a library figure\'s whole name (nothing the AI '
+      'writes is cut); typing stays short', () {
+    expect(StageSetLimits.maxNameLength,
+        greaterThanOrEqualTo(FigureLimits.maxNameLength));
+    expect(StageSetLimits.maxSettingLength,
+        greaterThanOrEqualTo(FigureLimits.maxNameLength));
+    expect(StageSetLimits.maxTypedNameLength, 40);
+    expect(typedStageTextLimit(40, null), 40);
+    expect(typedStageTextLimit(40, 'x' * 70), 70);
+  });
+
   group('PlacedFigure', () {
     test('a fixed silent figure is flattened, every other one is live', () {
       expect(placed().isLive, isFalse);
@@ -99,8 +113,10 @@ void main() {
 
     test('texts are trimmed and cut to their limits', () {
       final f = placed().withChanges(
-          name: 'x' * 50, description: 'y' * 250, tags: [' a ', 'A', 'b']);
+          name: 'x' * 1200, description: 'y' * 250, tags: [' a ', 'A', 'b']);
       expect(f.name!.length, StageSetLimits.maxNameLength);
+      // A long name from the library (the AI's, up to 1,000 characters) is kept whole.
+      expect(placed().withChanges(name: 'n' * 1000).name!.length, 1000);
       expect(f.description!.length, StageSetLimits.maxDescriptionLength);
       expect(f.tags, ['a', 'b']);
       expect(f.withChanges(name: '').name, isNull);
@@ -189,7 +205,8 @@ void main() {
     });
 
     test('title and setting are normalized; a copy gets new ids', () {
-      final set = stageSet(title: '  Castle  ').withChanges(setting: 's' * 600);
+      final set =
+          stageSet(title: '  Castle  ').withChanges(setting: 's' * 1200);
       expect(set.title, 'Castle');
       expect(set.setting!.length, StageSetLimits.maxSettingLength);
       final copy =

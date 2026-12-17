@@ -307,7 +307,9 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
                 stageSet: current, copy: action == 'stageSetDuplicate')));
       case 'stageSetRename':
         final title = await askLibraryName(context, set.title ?? '',
-            label: l10n.stageSetTitle, maxLength: StageSetLimits.maxNameLength);
+            label: l10n.stageSetTitle,
+            maxLength: typedStageTextLimit(
+                StageSetLimits.maxTypedNameLength, set.title));
         if (title != null) {
           // Re-read: the stage set may have changed while the dialog was open.
           final current = await _stageSets.stageSet(set.id);

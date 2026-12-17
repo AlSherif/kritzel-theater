@@ -16,6 +16,7 @@ import '../domain/stored_analysis.dart';
 import 'ai_results_pager.dart';
 import 'ai_scan_run.dart';
 import 'drawing_thumbnail.dart';
+import 'library_widgets.dart' show MakeStageSetDrafts;
 import 'review_controller.dart' show ReviewMode;
 import 'review_screen.dart';
 
@@ -81,9 +82,11 @@ Future<void> cutAiFound(BuildContext context, Drawing drawing) =>
 
 /// "Check the AI's results" (plan ai-results-review): the pager through [drawings] and their
 /// figures.
-Future<void> checkAiResults(BuildContext context, List<Drawing> drawings) =>
+Future<void> checkAiResults(BuildContext context, List<Drawing> drawings,
+        {MakeStageSetDrafts? onMakeStageSet}) =>
     Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => AiResultsPager(drawings: drawings)));
+        builder: (_) => AiResultsPager(
+            drawings: drawings, onMakeStageSet: onMakeStageSet)));
 
 /// Opens the AI settings behind the parent gate.
 Future<void> openAiSettings(BuildContext context) async {
@@ -237,7 +240,8 @@ Future<int> aiFoundToCut(DrawingLibrary library, Drawing drawing,
 Future<void> analyzeDrawingWithAi(BuildContext context,
     {required Drawing drawing,
     required DrawingAnalyzer analyzer,
-    required DrawingLibrary library}) async {
+    required DrawingLibrary library,
+    MakeStageSetDrafts? onMakeStageSet}) async {
   final run = AiScanRun(
       drawings: [drawing],
       analyzer: analyzer,
@@ -259,7 +263,8 @@ Future<void> analyzeDrawingWithAi(BuildContext context,
       case _AfterAnalysis.cut:
         await cutAiFound(context, drawing);
       case _AfterAnalysis.check:
-        await checkAiResults(context, [drawing]);
+        await checkAiResults(context, [drawing],
+            onMakeStageSet: onMakeStageSet);
       case null:
         break;
     }
