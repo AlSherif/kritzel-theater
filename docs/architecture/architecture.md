@@ -232,9 +232,10 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
   strict schema may hold. Mitigation: models are configuration with a recommended order (`assets/ai_access/models.json`),
   a reproducible evaluation that runs the app's own request path, a portable schema subset, parsers that keep
   everything and convert boxes without losing the value as written.
-- **A paid answer can be refused by the gateway's output check** (architecture review A3): one string over 500
-  characters fails the whole answer, against the rule "never cut or drop AI output"; not observed yet (longest string
-  247 characters). Per-request string caps are decided in the story spike (plan 3).
+- **A paid answer can be refused by the gateway's output check** (architecture review A3): resolved by plan
+  [scan-follow-ups](../plans/m4-story-spike-2-scan-follow-ups.md) (2026-12-17): the check refuses only a string over
+  its field's stored limit (default 4,000 code points) or an answer over 256 KiB, never one a store could hold
+  ([ADR-0016](adr/0016-ai-access-gate.md), last amendment).
 - **`drawings` grows** (about 21,500 hand-written lines after the AI scan, ADR-0017 Consequences): since plan
   [drawings-inner-parts](../plans/m4-story-spike-1-drawings-inner-parts.md) (2026-12-17) it has six parts that the
   boundary check enforces (one database, one barrel). A real split is due when a part needs its own data or is used

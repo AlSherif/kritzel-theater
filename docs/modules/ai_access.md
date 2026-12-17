@@ -31,8 +31,8 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
 
 **Public interface:** `lib/features/ai_access/ai_access.dart` (exports with `show`):
 - `AiGateway`: `complete(AiRequest) → Future<AiResult>` and `estimate(AiRequest) → Future<CostEstimate?>`.
-- `AiRequest` (`slot`, `instructions`, `parts`, `schemaName`, `jsonSchema`, `maxOutputTokens`), `AiPart` (`AiText`,
-  `AiImage` with bytes and MIME type), `AiModelSlot` (`vision`; `text` joins in M4).
+- `AiRequest` (`slot`, `instructions`, `parts`, `schemaName`, `jsonSchema`, `maxOutputTokens`, `fieldLimits`),
+  `AiPart` (`AiText`, `AiImage` with bytes and MIME type), `AiModelSlot` (`vision`; `text` joins in M4).
 - `AiResult` (`json`, `model`, `usage`), `AiUsage` (`inputTokens`, `outputTokens`, `costUsd` when reported),
   `CostEstimate` (`minUsd` … `maxUsd`: the parts' input plus 0 … `maxOutputTokens` output).
 - `AiFailure` (sealed): `AiNotConnected`, `AiNoConsent`, `AiInvalidKey`, `AiNoCredit`, `AiRateLimited`, `AiOffline`,
@@ -76,18 +76,21 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   consumer bug: at most 4 images of at most 2 MB each, at most 20,000 characters of instructions and text parts) →
   the kid-safe preamble before the consumer's instructions in the system message
   (`domain/kid_safe_prompt.dart`) → the slot's model → the provider → the output check (`AiInvalidOutput`: one JSON
-  object of at most 64 KB; every string value loses its control characters except the newline; a string still longer
-  than 500 user-perceived characters, counted as grapheme clusters with `package:characters`, fails the whole answer:
-  nothing is cut, since a cut story line would be read aloud broken off, owner 2026-12-15). `estimate` counts the
-  preamble too.
+  object of at most 256 KiB; every string value loses its control characters except the newline; a string still
+  longer than its field's stored limit fails the whole answer: nothing is cut, since a cut story line would be read
+  aloud broken off, owner 2026-12-15). The limits come with the request (`AiRequest.fieldLimits`: answer field → the
+  longest text the consumer stores, in Unicode code points, the unit the stores cut by; a list's strings count for
+  the list's field); a field without one may hold `defaultFieldLimit`, 4,000 (architecture review A3, ADR-0016's last
+  amendment). `estimate` counts the preamble too.
 - The kid-safe preamble (owner, 2026-12-15): describe only what is drawn; friendly, simple words; gentle and suitable
   for young children (a little fairy-tale suspense is fine; nothing gory, cruel or truly frightening, no mockery); no
   personal data; never identify real people. A parent-gated audience choice is an M4 task.
 - Limits in a consumer's JSON Schema: the gateway passes the consumer's schema unchanged. A schema keeps to the subset
   every candidate provider accepts (the AI scan's first run, 2026-12-15: Anthropic answers 400 to `maxLength`,
   `minLength`, number limits and array limits beyond `minItems` 0/1 and allows few union types; Gemini drops length
-  limits): so a consumer says its limits (at most 500 characters per string) in its instructions, not in the schema;
-  an answer over 500 comes back as `AiInvalidOutput`, and the consumer retries or shows the error.
+  limits): so a consumer says the limits it asks for in its instructions, not in the schema, and gives the gateway the
+  higher limits it stores (`fieldLimits`); only an answer over those comes back as `AiInvalidOutput`, and the
+  consumer retries or shows the error.
 - An answer cut off at the token cap (`finish_reason: "length"`) is `AiInvalidOutput`, even when what came is valid
   JSON; reasoning models need a cap with room for their thinking.
 - Every OpenRouter chat request sets `provider: {data_collection: "deny", require_parameters: true}` and

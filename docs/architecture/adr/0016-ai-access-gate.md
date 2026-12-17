@@ -90,5 +90,21 @@ here so this ADR describes the gate as it is:
   (`finish_reason: "length"`) is `AiInvalidOutput`, never read as an answer; a 404 (no endpoint for the model and the
   request, or a withdrawn free model) is `AiModelUnsupported`.
 - **Unchanged:** consent before anything is sent, `data_collection: deny`, the kid-safe preamble, the whole-answer
-  output check (a string over 500 characters fails the answer; architecture review A3 proposes per-request caps) and no
-  logging.
+  output check (a string over 500 characters fails the answer; replaced by per-field limits, see the next amendment)
+  and no logging.
+
+## Amendment: per-field limits in the output check (2026-12-17, plan scan-follow-ups, architecture review A3)
+The output check refused a whole paid answer when one string was over 500 characters or the answer over 64 KB, so the
+1,000 characters the stores hold could never be reached, against the owner's rule that nothing the AI returns is cut
+or dropped (2026-12-15). Now:
+- `AiRequest.fieldLimits` maps an answer field (a JSON key at any depth; a list's strings count for the list's field)
+  to the longest text the consumer **stores** for it, in Unicode code points, the unit the stores cut by. Never sent:
+  the instructions ask for far less (the asked limits stay below the stored ones).
+- `checkOutput` refuses (`AiInvalidOutput`) only a string over its field's limit, or over `defaultFieldLimit` (4,000)
+  for a field the request names no limit for, and an answer over `maxOutputBytes` (256 KiB). Nothing is cut; control
+  characters still go.
+- The scan names `name` (`FigureLimits.maxNameLength`), `stageSetTitle` and `setting` (`AnalysisLimits.maxTextLength`);
+  the stage set analysis `title` and `setting` (`StageSetLimits`); the parts request none (stored whole).
+- Counting moved from grapheme clusters (`package:characters`, dropped as a direct dependency) to code points: a
+  string that passes is never cut when stored, whatever accents or joined emoji it holds.
+
