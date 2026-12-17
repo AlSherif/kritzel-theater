@@ -136,7 +136,7 @@ vision LLM → generate a short story script from a prompt or the user's own lin
   plugin changes, otherwise the affected test files) and reports the results in its pull request; updates of Dart-only
   packages (e.g. `drift`, `material_ui`) are left to the nightly run (owner, 2026-12-14). A change is done only when its pull request's checks pass in
   CI; a check that can't run is reported as pending, never as passed.
-- Big, playful touch targets (parent and kid use it together). Parent gate only on settings, OpenRouter, costs, sharing, deleting.
+- Big, playful touch targets (parent and kid use it together). Parent gate only on settings, OpenRouter, costs (opt-in daily limit), sharing, deleting.
 - UI in **German + English** from day one (i18n, no hard-coded user-facing strings). Code, comments and docs in English.
 
 ## Documentation

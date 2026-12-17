@@ -22,7 +22,8 @@ limits, the kid-safe preamble and the structural output check too (plan
 
 **Owns data:** the OpenRouter key (`flutter_secure_storage`, one entry); the parent's model per slot
 (`shared_preferences`, `ai_access.model.<slot>`); the consent (`shared_preferences`, `ai_access.consent.version`,
-`.givenAt`, `.provider`). Defaults per slot in
+`.givenAt`, `.provider`); the cost gate and today's spend (`shared_preferences`, `ai_access.costGate.on`,
+`.limitUsd`, `ai_access.spend.day`, `.usd`: numbers only). Defaults per slot in
 `assets/ai_access/models.json`, which may also set a reasoning effort per slot and model
 (`"reasoning": {"vision": {"<model>": "low"}}`, one of OpenRouter's `max` … `none`); the client sends it as
 `reasoning: {effort: …}` only for the models named there (a model without reasoning support has no endpoint for such a
@@ -45,7 +46,7 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   message with its reset time in local time ("today at …" or the day) and the way out (a paid model in the AI
   settings, or 10 USD of credits for 1,000 free requests a day); a short-term limit keeps "try again in a moment".
 - `AiSettingsScreen` (connect by login or pasted key, then the consent; connection with label, limit and usage; the
-  consent given on a date or not, give or withdraw it; model per slot with prices; disconnect; opened from the app's
+  consent given on a date or not, give or withdraw it; the cost gate's switch, daily limit and today's spend; model per slot with prices; disconnect; opened from the app's
   settings hub behind the parent gate). The model picker lists the slot's recommended models first, in the order of
   `"recommended"` in `assets/ai_access/models.json` (marked "Recommended", the default "Default"), then the other
   fitting models cheapest first; beside each its price for a typical picture (sized like the AI scan: about 1,500
@@ -54,6 +55,17 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   2026-12-16, from the AI scan evaluation); recommended in this order: `meta/muse-ember-1.1:free` (shown only while
   OpenRouter's live list offers it; withdrawn on 2026-12-16), `meta/muse-ember-1.1`, `anthropic/claude-haiku-5.5` at
   `medium`. A recommended model missing from the live list is left out.
+- `ensureAiSend(context, slot:, maxCostUsd:) → Future<bool>`, called by every consumer before every send (first
+  send and "try again"): `ensureAiConsent`, then the cost gate (owner, 2026-12-17, architecture review A7). When the
+  parent switched it on in the AI settings ("Ask a parent before paid requests", off by default, daily limit 0.50 USD,
+  adjustable) and the slot's model is paid (not `…:free`), today's spend plus the send's upper estimate
+  (`maxCostUsd`; unknown counts as nothing) over the limit shows the parent gate ("Today's AI requests would go over
+  the daily limit of … USD. Allow this request?"); passing it allows this one send. The rule is the domain's
+  `CostGate.needsParent`; today's spend comes through the `CostGateStore` port (`CostGatePrefs`: one day and one
+  number in `shared_preferences`, `ai_access.spend.day`/`.usd`, plus `ai_access.costGate.on`/`.limitUsd`; a new day
+  starts from nothing). The gateway adds each paid request's cost to it: the provider's reported cost, else the
+  upper estimate from the model's prices, also when the answer then fails the output check; a failing store never
+  costs the answer.
 - `ensureAiConsent(context) → Future<bool>` for a consumer's send button: true at once with the current consent,
   otherwise the parent gate ("Allow sending to OpenRouter?") and the consent dialog; false for a closed gate or
   "Not now" (nothing stored).
