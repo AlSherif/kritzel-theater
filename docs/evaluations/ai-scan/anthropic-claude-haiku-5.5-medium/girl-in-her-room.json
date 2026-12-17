@@ -1,0 +1,647 @@
+{
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "photo": "girl-in-her-room",
+  "latencyMs": 9175,
+  "costUsd": 0.0015281,
+  "answeredBy": "anthropic/claude-haiku-5.5",
+  "finishReason": "stop",
+  "inputTokens": 5641,
+  "outputTokens": 1928,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "provider": "Azure",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mädchen mit Zöpfen",
+        "box": [
+          0.44,
+          0.37,
+          0.63,
+          0.645
+        ],
+        "name": "Mia",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "black",
+          "grey"
+        ],
+        "summary": "Ein Mädchen mit dunklen Haaren und roten Haarspangen steht da und hat den Mund offen. Es trägt ein rosa Oberteil und eine lange graue Hose.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [
+            "surprised"
+          ],
+          "character": [
+            "lively"
+          ],
+          "pose": [
+            "standing"
+          ]
+        }
+      },
+      {
+        "what": "Bett",
+        "box": [
+          0.13,
+          0.51,
+          0.32,
+          0.62
+        ],
+        "name": "das Bett",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "grey"
+        ],
+        "summary": "Ein einfaches Bett mit roter Decke steht an der linken Wand.",
+        "tags": {
+          "kind": [
+            "furniture",
+            "bed"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Schrank mit Knöpfen",
+        "box": [
+          0.75,
+          0.28,
+          1.0,
+          0.6
+        ],
+        "name": "der große Schrank",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "grey",
+          "white"
+        ],
+        "summary": "Ein großer heller Schrank mit vielen runden Knöpfen steht rechts im Zimmer.",
+        "tags": {
+          "kind": [
+            "furniture",
+            "cupboard"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Hängelampe",
+        "box": [
+          0.42,
+          0.0,
+          0.54,
+          0.15
+        ],
+        "name": "die Lampe",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey",
+          "yellow"
+        ],
+        "summary": "Eine Lampe hängt von der Decke herab mit einem kleinen gelben Licht.",
+        "tags": {
+          "kind": [
+            "object",
+            "lamp"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": [
+            "hanging"
+          ]
+        }
+      },
+      {
+        "what": "Bild mit Vorhängen",
+        "box": [
+          0.2,
+          0.22,
+          0.3,
+          0.3
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "grey"
+        ],
+        "summary": "Ein Fenster-Bild mit roten Vorhängen und einer kleinen Wolke.",
+        "tags": {
+          "kind": [
+            "picture",
+            "window"
+          ],
+          "form": [
+            "square"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Bild mit Vorhängen",
+        "box": [
+          0.51,
+          0.2,
+          0.61,
+          0.27
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "grey"
+        ],
+        "summary": "Ein zweites Fenster-Bild mit roten Vorhängen und einer Wolke.",
+        "tags": {
+          "kind": [
+            "picture",
+            "window"
+          ],
+          "form": [
+            "square"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Fernseher",
+        "box": [
+          0.31,
+          0.44,
+          0.44,
+          0.6
+        ],
+        "name": "der Fernseher",
+        "role": "fixed",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein Bildschirm steht auf einem schwarzen Ständer.",
+        "tags": {
+          "kind": [
+            "electronics",
+            "television"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Stuhl",
+        "box": [
+          0.66,
+          0.47,
+          0.72,
+          0.58
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein schwarzer Stuhl steht neben dem Mädchen.",
+        "tags": {
+          "kind": [
+            "furniture",
+            "chair"
+          ],
+          "form": [
+            "angular"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "kleiner Koffer",
+        "box": [
+          0.59,
+          0.56,
+          0.65,
+          0.62
+        ],
+        "name": "",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein kleiner dunkler Kasten steht auf dem Boden.",
+        "tags": {
+          "kind": [
+            "object",
+            "box"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "Nachttischlampe",
+        "box": [
+          0.03,
+          0.53,
+          0.1,
+          0.65
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "grey"
+        ],
+        "summary": "Eine kleine Lampe mit gelbem Licht steht auf einem Tisch.",
+        "tags": {
+          "kind": [
+            "object",
+            "lamp"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Mein Zimmer",
+      "summary": "Ein Mädchen steht in seinem Zimmer mit Bett, Schrank und Fernseher. Die Fenster haben rote Vorhänge und eine Lampe hängt von der Decke.",
+      "tags": {
+        "theme": [
+          "home",
+          "daily life"
+        ],
+        "setting": [
+          "bedroom"
+        ],
+        "style": [
+          "simple"
+        ],
+        "mood": [
+          "calm"
+        ],
+        "technique": [
+          "pencil",
+          "coloured_pencil"
+        ]
+      },
+      "stageSetTitle": "Im Kinderzimmer",
+      "setting": "ein gemütliches Kinderzimmer mit Bett und Schrank"
+    }
+  },
+  "parsed": {
+    "formatVersion": 2,
+    "model": "anthropic/claude-haiku-5.5",
+    "costUsd": 0.0015281,
+    "language": "de",
+    "drawing": {
+      "title": "Mein Zimmer",
+      "summary": "Ein Mädchen steht in seinem Zimmer mit Bett, Schrank und Fernseher. Die Fenster haben rote Vorhänge und eine Lampe hängt von der Decke.",
+      "tags": [
+        "style:simple",
+        "mood:calm",
+        "theme:home",
+        "theme:daily life",
+        "setting:bedroom",
+        "technique:pencil",
+        "technique:coloured_pencil"
+      ],
+      "stageSetTitle": "Im Kinderzimmer",
+      "setting": "ein gemütliches Kinderzimmer mit Bett und Schrank"
+    },
+    "figures": [
+      {
+        "box": [
+          0.44,
+          0.37,
+          0.63,
+          0.645
+        ],
+        "what": "Mädchen mit Zöpfen",
+        "name": "Mia",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "black",
+          "grey"
+        ],
+        "summary": "Ein Mädchen mit dunklen Haaren und roten Haarspangen steht da und hat den Mund offen. Es trägt ein rosa Oberteil und eine lange graue Hose.",
+        "tags": [
+          "kind:person",
+          "kind:girl",
+          "form:rectangular",
+          "mood:surprised",
+          "character:lively",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.13,
+          0.51,
+          0.32,
+          0.62
+        ],
+        "what": "Bett",
+        "name": "das Bett",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "grey"
+        ],
+        "summary": "Ein einfaches Bett mit roter Decke steht an der linken Wand.",
+        "tags": [
+          "kind:furniture",
+          "kind:bed",
+          "form:rectangular"
+        ]
+      },
+      {
+        "box": [
+          0.75,
+          0.28,
+          1.0,
+          0.6
+        ],
+        "what": "Schrank mit Knöpfen",
+        "name": "der große Schrank",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "grey",
+          "white"
+        ],
+        "summary": "Ein großer heller Schrank mit vielen runden Knöpfen steht rechts im Zimmer.",
+        "tags": [
+          "kind:furniture",
+          "kind:cupboard",
+          "form:rectangular"
+        ]
+      },
+      {
+        "box": [
+          0.42,
+          0.0,
+          0.54,
+          0.15
+        ],
+        "what": "Hängelampe",
+        "name": "die Lampe",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "grey",
+          "yellow"
+        ],
+        "summary": "Eine Lampe hängt von der Decke herab mit einem kleinen gelben Licht.",
+        "tags": [
+          "kind:object",
+          "kind:lamp",
+          "form:round",
+          "pose:hanging"
+        ]
+      },
+      {
+        "box": [
+          0.2,
+          0.22,
+          0.3,
+          0.3
+        ],
+        "what": "Bild mit Vorhängen",
+        "name": null,
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "grey"
+        ],
+        "summary": "Ein Fenster-Bild mit roten Vorhängen und einer kleinen Wolke.",
+        "tags": [
+          "kind:picture",
+          "kind:window",
+          "form:square"
+        ]
+      },
+      {
+        "box": [
+          0.51,
+          0.2,
+          0.61,
+          0.27
+        ],
+        "what": "Bild mit Vorhängen",
+        "name": null,
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "grey"
+        ],
+        "summary": "Ein zweites Fenster-Bild mit roten Vorhängen und einer Wolke.",
+        "tags": [
+          "kind:picture",
+          "kind:window",
+          "form:square"
+        ]
+      },
+      {
+        "box": [
+          0.31,
+          0.44,
+          0.44,
+          0.6
+        ],
+        "what": "Fernseher",
+        "name": "der Fernseher",
+        "role": "fixed",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein Bildschirm steht auf einem schwarzen Ständer.",
+        "tags": [
+          "kind:electronics",
+          "kind:television",
+          "form:rectangular"
+        ]
+      },
+      {
+        "box": [
+          0.66,
+          0.47,
+          0.72,
+          0.58
+        ],
+        "what": "Stuhl",
+        "name": null,
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein schwarzer Stuhl steht neben dem Mädchen.",
+        "tags": [
+          "kind:furniture",
+          "kind:chair",
+          "form:angular"
+        ]
+      },
+      {
+        "box": [
+          0.59,
+          0.56,
+          0.65,
+          0.62
+        ],
+        "what": "kleiner Koffer",
+        "name": null,
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein kleiner dunkler Kasten steht auf dem Boden.",
+        "tags": [
+          "kind:object",
+          "kind:box",
+          "form:rectangular"
+        ]
+      },
+      {
+        "box": [
+          0.03,
+          0.53,
+          0.1,
+          0.65
+        ],
+        "what": "Nachttischlampe",
+        "name": null,
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "grey"
+        ],
+        "summary": "Eine kleine Lampe mit gelbem Licht steht auf einem Tisch.",
+        "tags": [
+          "kind:object",
+          "kind:lamp",
+          "form:round"
+        ]
+      }
+    ]
+  }
+}

@@ -16,6 +16,8 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/presentation/ai_scan_run.dart';
 import 'package:kritzel_theater/features/drawings/presentation/ai_scan_widgets.dart';
 import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
+import 'package:kritzel_theater/features/drawings/presentation/review_controller.dart';
+import 'package:kritzel_theater/features/drawings/presentation/review_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -216,6 +218,8 @@ void main() {
         expect(find.byKey(const ValueKey('aiAnalyzeProgress')), findsOneWidget);
         expect(find.text('2 figures named, 1 more found'), findsOneWidget,
             reason: 'Mimi stays the family\'s');
+        // The cat isn't cut out yet: the result offers it (plan ai-cut-assist).
+        expect(find.text('Cut out the figure the AI found'), findsOneWidget);
         await h.tapKey(tester, 'aiAnalyzeClose');
         expect(find.byKey(const ValueKey('aiAnalyzeProgress')), findsNothing);
 
@@ -253,6 +257,48 @@ void main() {
         await h.tapKey(tester, 'aiAnalyzeCancel');
         expect(find.byKey(const ValueKey('aiAnalyzeQuestion')), findsNothing);
         expect(analyzer.sent, isEmpty);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final locale in ['en', 'de']) {
+      testWidgets(
+          '"Cut out the figures the AI found" opens a "Cut more" round with '
+          'only those, from the menu and from the result ($locale)',
+          (tester) async {
+        await h.fill(tester);
+        final l10n = lookupAppLocalizations(Locale(locale));
+        final analyzer = FakeAnalyzer([
+          analysis([
+            at(10, 120, 'Girl'),
+            FigureFinding(box: NormRect(0.9, 0.8, 0.95, 0.9), name: 'Cat'),
+            FigureFinding(box: NormRect(0.8, 0.8, 0.85, 0.9), name: 'Dog'),
+            FigureFinding(name: 'No box'),
+          ]),
+        ]);
+        await h.pump(tester, const Size(390, 844), const ImagesTab(),
+            locale: locale,
+            extra: [drawingAnalyzerProvider.overrideWithValue(analyzer)]);
+        await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+        expect(find.byKey(const ValueKey('drawingCutAiFound')), findsNothing,
+            reason: 'not analysed yet');
+        await h.tapKey(tester, 'drawingAnalyze');
+        await h.tapKey(tester, 'aiAnalyzeConfirm');
+        expect(find.text(l10n.drawingCutAiFound(2)), findsOneWidget,
+            reason: 'the finding without a box can\'t be cut');
+        await h.tapKey(tester, 'aiAnalyzeCutFound');
+        FigureReviewScreen review() =>
+            tester.widget<FigureReviewScreen>(find.byType(FigureReviewScreen));
+        expect(review().aiFoundOnly, isTrue);
+        expect(review().mode, ReviewMode.more);
+        expect(review().drawings.single.id, h.room.id);
+        await tester.binding.handlePopRoute();
+        await h.settle(tester);
+
+        await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+        expect(find.text(l10n.drawingCutAiFound(2)), findsOneWidget);
+        await h.tapKey(tester, 'drawingCutAiFound');
+        expect(review().aiFoundOnly, isTrue);
         expect(tester.takeException(), isNull);
       });
     }

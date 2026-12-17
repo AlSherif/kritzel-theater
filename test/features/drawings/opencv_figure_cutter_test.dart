@@ -8,6 +8,8 @@ import 'package:kritzel_theater/features/drawings/data/imaging/opencv_figure_cut
 import 'package:kritzel_theater/features/drawings/data/imaging/opencv_memory.dart';
 import 'package:kritzel_theater/features/drawings/data/imaging/opencv_paper.dart';
 import 'package:kritzel_theater/features/drawings/data/imaging/opencv_segmenter.dart';
+import 'package:kritzel_theater/features/drawings/domain/cut_assist.dart';
+import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/domain/figure.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask_ops.dart';
@@ -297,6 +299,61 @@ void main() {
 
     test('readMask refuses unreadable bytes', () {
       expect(() => readMaskSync(Uint8List(0)), throwsArgumentError);
+    });
+  });
+
+  group('cutInBox (cut assist)', () {
+    // A sheet with an outlined circle (unpainted inside) and a green band at the bottom.
+    ReviewImage sheet() {
+      final picture = cv.Mat.fromScalar(
+          200, 300, cv.MatType.CV_8UC3, cv.Scalar(235, 235, 235));
+      cv.circle(picture, cv.Point(80, 70), 35, cv.Scalar(40, 40, 40),
+          thickness: 3);
+      cv.rectangle(picture, cv.Rect(0, 150, 300, 50), cv.Scalar(60, 170, 60),
+          thickness: -1);
+      final (_, png) = cv.imencode('.png', picture);
+      return ReviewImage(width: 300, height: 200, bytes: png);
+    }
+
+    test('cuts the figure inside a rough box, holes filled', () {
+      // A rough box around the circle (x 45–115, y 35–105), too large and off to one side.
+      final mask = cutInBoxSync(sheet(), NormRect(0.13, 0.1, 0.45, 0.6))!;
+      expect(mask.width, 300);
+      final box = mask.bounds!;
+      expect(box.x, inInclusiveRange(40, 47));
+      expect(box.y, inInclusiveRange(30, 37));
+      expect(box.width, inInclusiveRange(68, 80));
+      expect(box.height, inInclusiveRange(68, 80));
+      expect(mask.isSet(80, 70), isTrue, reason: 'the unpainted inside');
+      expect(mask.isSet(20, 70), isFalse, reason: 'paper outside');
+    });
+
+    test('runs on the port off the UI isolate', () async {
+      final mask = await const OpenCvFigureCutter()
+          .cutInBox(sheet(), NormRect(0.13, 0.1, 0.45, 0.6));
+      expect(mask?.isSet(80, 70), isTrue);
+    });
+
+    test('a background band passing through the box is refused', () {
+      expect(cutInBoxSync(sheet(), NormRect(0.4, 0.8, 0.6, 0.95)), isNull);
+    });
+
+    test('a box over empty paper or a speck is refused', () {
+      expect(cutInBoxSync(sheet(), NormRect(0.6, 0.1, 0.9, 0.6)), isNull);
+      final picture = cv.Mat.fromScalar(
+          200, 300, cv.MatType.CV_8UC3, cv.Scalar(235, 235, 235));
+      cv.circle(picture, cv.Point(150, 100), 3, cv.Scalar(40, 40, 40),
+          thickness: -1);
+      final (_, png) = cv.imencode('.png', picture);
+      expect(
+          cutInBoxSync(ReviewImage(width: 300, height: 200, bytes: png),
+              NormRect(0.3, 0.3, 0.7, 0.7)),
+          isNull,
+          reason: 'under ${CutAssistRules.minBoxShare} of the box');
+    });
+
+    test('a box over the whole image has no background to learn from', () {
+      expect(cutInBoxSync(sheet(), NormRect(0, 0, 1, 1)), isNull);
     });
   });
 

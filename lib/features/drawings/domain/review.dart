@@ -96,6 +96,7 @@ final class ReviewFigure {
     this.orientationGuessed = false,
     this.fromSplit = false,
     this.ai,
+    this.foundByAi = false,
   }) : makesSounds = makesSounds ?? defaultMakesSounds(defaultRole);
 
   /// A new figure with the pre-sorted default role ([presortDefaultRole]) and the orientation
@@ -160,6 +161,11 @@ final class ReviewFigure {
   /// The AI scan's finding it was matched to, or null (plan ai-scan).
   final ReviewAi? ai;
 
+  /// Whether the cut assist made it from the AI scan's box (cut inside a finding's box, or split
+  /// off a figure holding several findings; plan ai-cut-assist). The review marks it "found by
+  /// the AI"; the mark stays through the family's edits and is not saved.
+  final bool foundByAi;
+
   /// Whether [field] still shows the AI's value.
   bool fromAi(FigureField field) => ai?.fields.contains(field) ?? false;
 
@@ -182,6 +188,7 @@ final class ReviewFigure {
         orientation: orientation ?? this.orientation,
         orientationGuessed: orientationGuessed ?? this.orientationGuessed,
         fromSplit: fromSplit ?? this.fromSplit,
+        foundByAi: foundByAi,
         ai: ai?.without({
           if (name != null) FigureField.name,
           if (orientation != null) FigureField.orientation,
@@ -190,8 +197,10 @@ final class ReviewFigure {
 
   /// This new figure with the AI's values of [finding] (index [index]): its name, default role,
   /// "makes sounds" and orientation, where the AI gave one; the values before are kept, so the
-  /// library records the change when the figure is saved.
-  ReviewFigure withFinding(int index, FigureFinding finding) {
+  /// library records the change when the figure is saved. [foundByAi] marks a figure the cut
+  /// assist made (default: as it was).
+  ReviewFigure withFinding(int index, FigureFinding finding,
+      {bool? foundByAi}) {
     final name = normalizeName(finding.name);
     final role = finding.role;
     final sounds = finding.makesSounds;
@@ -215,6 +224,7 @@ final class ReviewFigure {
       orientation: orientation ?? this.orientation,
       orientationGuessed: orientation == null && orientationGuessed,
       fromSplit: fromSplit,
+      foundByAi: foundByAi ?? this.foundByAi,
       ai: ReviewAi(
         finding: index,
         fields: fields,

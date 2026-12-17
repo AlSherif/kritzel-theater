@@ -2,15 +2,16 @@
 type: Decision
 title: "ADR-0017: The AI scan: one request per drawing, a portable strict schema, a parser that keeps everything, English tags"
 description: Accepted - drawings asks the vision slot once per straightened drawing through its DrawingAnalyzer port (per figure a rough box in 0..1, name, default role, makes sounds, view and heading, size class, what, colours, description and tags; per drawing title, description, tags, stage set title and setting) and once per cut-out figure for its parts; the JSON schema uses only the subset every candidate provider accepts and asks for limits in the instructions; the parser cuts and drops nothing and keeps what it can't map; tags are stored in English, six categories with fixed word lists; the default model and its reasoning effort are configuration chosen by the evaluation.
-tags: [adr, ai, drawings, openrouter, vision, schema, tags, scan-record, accepted]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-16T18:00:00Z }
+tags: [adr, ai, drawings, openrouter, vision, schema, tags, scan-record, cut-assist, accepted]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T12:00:00Z }
 ---
 
 # ADR-0017: The AI scan: one request per drawing, a portable strict schema, a parser that keeps everything, English tags
 Status: **accepted** with the owner's approval of the M3 batch "AI scan" (2026-12-15); written by plan
 [ai-scan-contract](../../plans/m3-ai-scan-2-ai-scan-contract.md) with the owner's decisions of 2026-12-15 and
 2026-12-16 recorded there; amended by plan [ai-scan](../../plans/m3-ai-scan-3-ai-scan.md) (the scan record, matching,
-whose value wins; see the amendment below). Plans 3–7 of the batch amend it (the scan record and matching, the cut assist, the review of
+whose value wins) and by plan [ai-cut-assist](../../plans/m3-ai-scan-4-ai-cut-assist.md) (the cut assist); see the
+amendments below. Plans 3–7 of the batch amend it (the scan record and matching, the cut assist, the review of
 the results, stage set drafts, the parts action).
 
 ## Context
@@ -84,7 +85,7 @@ Plan [ai-scan](../../plans/m3-ai-scan-3-ai-scan.md) stores and applies the scan:
    unreadable record counts as none; the record goes with its drawing.
 2. **Matching.** A finding belongs to a figure when their boxes (both in 0..1 of the drawing) overlap with an IoU of at
    least 0.3, best pairs first; then a figure and a finding whose centres lie in each other's box. One finding per
-   figure (`matchFindings`, domain). Unmatched findings stay in the record for the cut assist (plan 4).
+   figure (`matchFindings`, domain). Unmatched findings stay in the record for the cut assist (see its amendment).
 3. **Whose value wins.** The family's: a figure remembers the fields the family set (`familyEdited`: name, default
    role, makes sounds, orientation; the migration marks every existing name as the family's), and the descriptions
    remember theirs per field. An analysis sets only the fields the family didn't set and only to values the AI gave;
@@ -100,6 +101,41 @@ Plan [ai-scan](../../plans/m3-ai-scan-3-ai-scan.md) stores and applies the scan:
    (`TagSet`), colours, parts; drawing title, summary, tags, stage set title, setting; each with the fields the family
    edited. Format 1 is migrated when read (category → kind tag, attributes → form tags, themes, style and mood into
    their categories).
+
+## Amendment: the cut assist (plan ai-cut-assist, 2026-12-17)
+Plan [ai-cut-assist](../../plans/m3-ai-scan-4-ai-cut-assist.md) lets the AI's rough boxes help the local cut; the
+masks stay local (no mask or polygon from the AI), and nothing the AI returns is cut or dropped:
+1. **Where.** `assistCut` (domain, `cut_assist.dart`, rules in `CutAssistRules`) runs in the review when it finds
+   figures (a new photo, "Find figures again", "Cut more") and the drawing has a stored analysis. Only the open
+   findings take part: those no saved figure has matched (or whose figure was deleted). Background plates and figures
+   the family fixed (copied in, saved) are not touched; a finding whose centre lies on one is left out.
+2. **Pieces are joined first** (owner, 2026-12-17). Fresh figures lying at least 80 % inside one open finding's grown
+   box, two or more, whose box together overlaps the finding's by IoU ≥ 0.5 and by 0.1 more than the best single
+   piece, become one figure with that finding (`findJoins`); a piece that is another finding's better match, holds
+   another finding's centre (the split takes it apart) or is a background piece for a figure finding stays apart. Only their pixels inside the grown box are joined: what lies outside (a neighbour in front) stays a figure of
+   its own. A joined figure carries its finding, so the split below never splits it again, and split parts are never
+   joined.
+3. **A merge is split.** A local figure holding open findings' centres (by its mask) is a merge when they cover less
+   than 70 % of its box, from **one** finding (`findMerges`). It is split on the device by the watershed of the
+   review's split (`FigureCutter.separate`), seeded at the findings' centres and **kept inside their boxes grown by
+   4 %**; what lies outside them (fence, ground, scribble) stays a figure of its own, so no pixel is lost.
+4. **A missing figure is cut in its box.** A finding no figure shows is cut by `FigureCutter.cutInBox`: GrabCut
+   initialised with the grown box, kept to the drawing's ink (the segmenter's ink map, dilated 2 px), closed, its
+   largest part filled. No cut when it is smaller than 15 % of the box or touches all four sides of it (the box was
+   mostly paper or background); the finding then stays open. A cut overlapping a figure already there (IoU ≥ 0.8) is
+   not added.
+5. **Marked.** A figure from a join, a split or a cut takes its finding (name, role, orientation; `withFindings`) and is
+   marked "found by the AI" (`ReviewFigure.foundByAi`: a badge on the canvas and a hint), so the family checks it.
+   Saving applies the findings as before; open findings stay in the record.
+6. **Later.** An image with open findings that have a box (a background finding on a saved background figure
+   doesn't count) offers "Cut out the N figures the AI found" in its menu and
+   in the analysis result: a "Cut more" round (`aiFoundOnly`) proposing only the figures that show one of them.
+
+Measured offline on the six real photos with the default model's recorded answers: actors acceptable without a tap
+2 → 15 of 18 (13 without the join), items 8 → 20 of 36 ([evaluation](../../evaluations/ai-scan.md), "Cut assist").
+Deviations from the plan, each measured: the watershed kept inside the boxes (on the whole figure it pulled fences
+into the animals), a merge from one finding (planned two), the background rule also for merges; the join was added
+by the owner's decision of 2026-12-17.
 
 ## Consequences
 - Plans 3–7 build on typed results; the review (plan 5) shows the extras and lets the family correct every field;

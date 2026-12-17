@@ -1,0 +1,524 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "family-on-meadow-sideways",
+  "latencyMs": 3342,
+  "costUsd": 0.0008288,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 2605,
+  "outputTokens": 1847,
+  "reasoningTokens": 258,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "ein sonniger Tag unter Regenbogen und Wolke",
+      "stageSetTitle": "Fünf Freunde unter der Sonne",
+      "summary": "Fünf lächelnde Figuren in Kleidern und Hosen stehen nebeneinander auf einer grünen Wiese. Darüber scheinen eine große gelbe Sonne und ein Regenbogen über einer Wolke.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "friendly"
+        ],
+        "setting": [
+          "meadow"
+        ],
+        "style": [],
+        "technique": [
+          "pencil",
+          "coloured_pencil"
+        ],
+        "theme": [
+          "family",
+          "friendship"
+        ]
+      },
+      "title": "Fünf Freunde unter der Sonne"
+    },
+    "figures": [
+      {
+        "box": [
+          0.03,
+          0.15,
+          0.2,
+          0.61
+        ],
+        "colours": [
+          "pink",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "die große Schwester",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Eine Figur mit Pferdeschwanz und lächelndem Gesicht in einem rosafarbenen Kleid.",
+        "tags": {
+          "character": [
+            "friendly",
+            "cheerful"
+          ],
+          "form": [
+            "triangular"
+          ],
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "Mädchen in rosa Kleid"
+      },
+      {
+        "box": [
+          0.39,
+          0.13,
+          0.54,
+          0.5
+        ],
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Eine Figur mit hohem Pferdeschwanz, dunkler Kleidung und langen Beinen in der Mitte.",
+        "tags": {
+          "character": [
+            "friendly"
+          ],
+          "form": [
+            "triangular"
+          ],
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "Mädchen mit Pferdeschwanz"
+      },
+      {
+        "box": [
+          0.21,
+          0.13,
+          0.38,
+          0.54
+        ],
+        "colours": [
+          "blue",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Eine Figur mit kleinen Haaren oben am Kopf, blauem Oberteil und heller Hose.",
+        "tags": {
+          "character": [
+            "friendly",
+            "cheerful"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "kind": [
+            "person"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "Figur in blauem Oberteil"
+      },
+      {
+        "box": [
+          0.56,
+          0.2,
+          0.66,
+          0.48
+        ],
+        "colours": [
+          "pink",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Eine kleinere Figur mit Pferdeschwanz und rosafarbenem Kleid.",
+        "tags": {
+          "character": [
+            "friendly"
+          ],
+          "form": [
+            "triangular"
+          ],
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "mood": [
+            "calm"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "kleines Mädchen in Rosa"
+      },
+      {
+        "box": [
+          0.67,
+          0.26,
+          0.76,
+          0.48
+        ],
+        "colours": [
+          "pink",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Die kleinste Figur mit Pferdeschwanz und rosafarbenem Kleid am rechten Rand der Reihe.",
+        "tags": {
+          "character": [
+            "friendly"
+          ],
+          "form": [
+            "triangular"
+          ],
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "mood": [
+            "calm"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "kleinstes Mädchen in Rosa"
+      },
+      {
+        "box": [
+          0.71,
+          0.0,
+          1.0,
+          0.4
+        ],
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die große Sonne",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Eine große gelbe Sonne mit spitzen Strahlen in der oberen rechten Ecke.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round",
+            "pointed"
+          ],
+          "kind": [
+            "sun"
+          ],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "gelbe Sonne mit Strahlen"
+      },
+      {
+        "box": [
+          0.27,
+          0.01,
+          0.47,
+          0.2
+        ],
+        "colours": [
+          "red",
+          "green",
+          "blue"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Regenbogenwolke",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "Eine weiße Wolke mit einem bunten Regenbogen in Rot, Grün und Blau darüber.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round",
+            "curved"
+          ],
+          "kind": [
+            "cloud",
+            "rainbow"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Wolke mit Regenbogen"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 2,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.0008288,
+    "language": "de",
+    "drawing": {
+      "title": "Fünf Freunde unter der Sonne",
+      "summary": "Fünf lächelnde Figuren in Kleidern und Hosen stehen nebeneinander auf einer grünen Wiese. Darüber scheinen eine große gelbe Sonne und ein Regenbogen über einer Wolke.",
+      "tags": [
+        "mood:cheerful",
+        "mood:friendly",
+        "theme:family",
+        "theme:friendship",
+        "setting:meadow",
+        "technique:pencil",
+        "technique:coloured_pencil"
+      ],
+      "stageSetTitle": "Fünf Freunde unter der Sonne",
+      "setting": "ein sonniger Tag unter Regenbogen und Wolke"
+    },
+    "figures": [
+      {
+        "box": [
+          0.03,
+          0.15,
+          0.2,
+          0.61
+        ],
+        "what": "Mädchen in rosa Kleid",
+        "name": "die große Schwester",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "black"
+        ],
+        "summary": "Eine Figur mit Pferdeschwanz und lächelndem Gesicht in einem rosafarbenen Kleid.",
+        "tags": [
+          "kind:person",
+          "kind:girl",
+          "form:triangular",
+          "mood:cheerful",
+          "character:friendly",
+          "character:cheerful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.39,
+          0.13,
+          0.54,
+          0.5
+        ],
+        "what": "Mädchen mit Pferdeschwanz",
+        "name": null,
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Eine Figur mit hohem Pferdeschwanz, dunkler Kleidung und langen Beinen in der Mitte.",
+        "tags": [
+          "kind:person",
+          "kind:girl",
+          "form:triangular",
+          "mood:cheerful",
+          "character:friendly",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.21,
+          0.13,
+          0.38,
+          0.54
+        ],
+        "what": "Figur in blauem Oberteil",
+        "name": null,
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "black"
+        ],
+        "summary": "Eine Figur mit kleinen Haaren oben am Kopf, blauem Oberteil und heller Hose.",
+        "tags": [
+          "kind:person",
+          "form:rectangular",
+          "mood:cheerful",
+          "character:friendly",
+          "character:cheerful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.56,
+          0.2,
+          0.66,
+          0.48
+        ],
+        "what": "kleines Mädchen in Rosa",
+        "name": null,
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "black"
+        ],
+        "summary": "Eine kleinere Figur mit Pferdeschwanz und rosafarbenem Kleid.",
+        "tags": [
+          "kind:person",
+          "kind:girl",
+          "form:triangular",
+          "mood:calm",
+          "character:friendly",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.67,
+          0.26,
+          0.76,
+          0.48
+        ],
+        "what": "kleinstes Mädchen in Rosa",
+        "name": null,
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "black"
+        ],
+        "summary": "Die kleinste Figur mit Pferdeschwanz und rosafarbenem Kleid am rechten Rand der Reihe.",
+        "tags": [
+          "kind:person",
+          "kind:girl",
+          "form:triangular",
+          "mood:calm",
+          "character:friendly",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.71,
+          0.0,
+          1.0,
+          0.4
+        ],
+        "what": "gelbe Sonne mit Strahlen",
+        "name": "die große Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Eine große gelbe Sonne mit spitzen Strahlen in der oberen rechten Ecke.",
+        "tags": [
+          "kind:sun",
+          "form:round",
+          "form:pointed",
+          "mood:cheerful",
+          "mood:bright"
+        ]
+      },
+      {
+        "box": [
+          0.27,
+          0.01,
+          0.47,
+          0.2
+        ],
+        "what": "Wolke mit Regenbogen",
+        "name": "Regenbogenwolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "green",
+          "blue"
+        ],
+        "summary": "Eine weiße Wolke mit einem bunten Regenbogen in Rot, Grün und Blau darüber.",
+        "tags": [
+          "kind:cloud",
+          "kind:rainbow",
+          "form:round",
+          "form:curved",
+          "mood:cheerful"
+        ]
+      }
+    ]
+  }
+}

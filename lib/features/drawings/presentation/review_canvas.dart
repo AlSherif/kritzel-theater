@@ -163,6 +163,24 @@ class _ReviewCanvasState extends State<ReviewCanvas> {
                     ),
                   ),
                 ),
+          // The cut assist's figures (plan ai-cut-assist): a sparkle at the box's top left.
+          for (final figure in session.figures)
+            if (figure.foundByAi)
+              if (figure.mask.bounds case final box?)
+                Positioned(
+                  left: math.max(0, box.x * _fit - 14),
+                  top: math.max(0, box.y * _fit - 14),
+                  child: Tooltip(
+                    message: l10n.reviewFoundByAiBadge,
+                    child: CircleAvatar(
+                      key: ValueKey('aiBadge-${figure.key}'),
+                      radius: 14,
+                      backgroundColor: reviewColorOf(figure.key),
+                      child: const Icon(Icons.auto_awesome,
+                          size: 16, color: Colors.white),
+                    ),
+                  ),
+                ),
           // "Cut more": the existing figures, dimmed and numbered (never part of the session).
           for (final (i, reference) in controller.references.indexed)
             if (reference.mask.bounds case final box?)

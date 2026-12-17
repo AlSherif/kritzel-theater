@@ -133,6 +133,24 @@ class _FakeCutter implements FigureCutter {
 
   @override
   Future<Mask> readMask(Uint8List maskPng) async => _decodeMask(maskPng);
+
+  /// The boxes the cut assist asked for; each is cut as the box itself (or as [cuts] says).
+  final cutBoxes = <NormRect>[];
+  Mask? Function(NormRect box)? cuts;
+
+  @override
+  Future<Mask?> cutInBox(ReviewImage image, NormRect box) async {
+    cutBoxes.add(box);
+    if (cuts case final cut?) return cut(box);
+    final b = box.toPixels(image.width, image.height);
+    final mask = Mask.empty(image.width, image.height);
+    for (var y = b.y; y < b.y + b.height; y++) {
+      for (var x = b.x; x < b.x + b.width; x++) {
+        mask.pixels[y * image.width + x] = 255;
+      }
+    }
+    return mask;
+  }
 }
 
 class _FailingSegmenter implements Segmenter {
@@ -167,6 +185,8 @@ class _SlowCutter extends _FakeCutter {
     return mask;
   }
 }
+
+AppLocalizations l10nOf(Locale locale) => lookupAppLocalizations(locale);
 
 const _sizes = [
   (Size(390, 844), 'phone portrait'),
@@ -1160,6 +1180,65 @@ void main() {
       });
     }
 
+    for (final (size, label) in _sizes) {
+      for (final locale in const [Locale('en'), Locale('de')]) {
+        testWidgets(
+            '"Cut out the figures the AI found" proposes only those '
+            '(plan ai-cut-assist, $label, ${locale.languageCode})',
+            (tester) async {
+          await saveExisting(tester);
+          await tester.runAsync(() => library.applyAnalysis(
+              drawing.id,
+              DrawingAnalysis(
+                formatVersion: 2,
+                model: 'test/model',
+                language: 'en',
+                drawing: DrawingFindings(),
+                figures: [
+                  FigureFinding(
+                      box: NormRect(0.1, 0.2, 0.4, 0.8), name: 'Lotte'),
+                  FigureFinding(
+                      box: NormRect(0.4, 0.2, 0.75, 0.8), name: 'Rita'),
+                  FigureFinding(
+                      box: NormRect(0, 0.9, 0.05, 0.95), name: 'Mouse'),
+                  FigureFinding(name: 'Cloud'),
+                ],
+              )));
+          final before =
+              (await tester.runAsync(() => library.analysis(drawing.id)))!;
+          expect(before.findingsToCut(), [1, 2]);
+          await pump(
+              tester,
+              FigureReviewScreen(
+                  drawings: [drawing],
+                  mode: ReviewMode.more,
+                  aiFoundOnly: true),
+              size: size,
+              locale: locale);
+          final controller = controllerOf(tester);
+          expect(controller.references, hasLength(2));
+          expect({for (final f in controller.session!.figures) f.name},
+              {'Rita', 'Mouse'});
+          expect(
+              controller.session!.figures
+                  .singleWhere((f) => f.name == 'Mouse')
+                  .foundByAi,
+              isTrue);
+          expect(find.text(l10nOf(locale).reviewMoreSave), findsOneWidget);
+          expect(tester.takeException(), isNull);
+
+          await saveReview(tester);
+          final saved = (await tester.runAsync(() => library.figures()))!;
+          expect({for (final f in saved) f.name},
+              {'Lotte', 'Ball', 'Rita', 'Mouse'});
+          final after =
+              (await tester.runAsync(() => library.analysis(drawing.id)))!;
+          expect(after.unmatchedFindings, [3]);
+          expect(after.findingsToCut(), isEmpty);
+        });
+      }
+    }
+
     testWidgets(
         'nothing new found: the hint says so and "New figure" is in view '
         '(phone portrait, U10)', (tester) async {
@@ -1276,6 +1355,9 @@ void main() {
       ],
     );
 
+    // Nothing is drawn where the third finding is: the cut assist finds nothing there.
+    setUp(() => cutter.cuts = (_) => null);
+
     for (final (size, label) in _sizes) {
       testWidgets(
           'new figures show the AI\'s names and roles; saving records them '
@@ -1354,6 +1436,94 @@ void main() {
           reason: 'the family cleared it');
       expect(saved.where((f) => f.familyEdited.contains(FigureField.name)),
           hasLength(1));
+    });
+  });
+
+  group('with the cut assist (plan ai-cut-assist)', () {
+    // Two findings on the left figure (work 20–80 × 30–120): a merge, split between them; a
+    // mouse where the local search found nothing (cut in its box, work 0–10 × 135–143).
+    final analysis = DrawingAnalysis(
+      formatVersion: 2,
+      model: 'test/model',
+      language: 'en',
+      drawing: DrawingFindings(),
+      figures: [
+        FigureFinding(
+            box: NormRect(0.1, 0.2, 0.25, 0.8),
+            name: 'Anna',
+            role: DefaultRole.actor),
+        FigureFinding(
+            box: NormRect(0.25, 0.2, 0.4, 0.8),
+            name: 'Ben',
+            role: DefaultRole.actor),
+        FigureFinding(
+            box: NormRect(0, 0.9, 0.05, 0.95),
+            name: 'Mouse',
+            role: DefaultRole.movable),
+      ],
+    );
+
+    for (final (size, label) in _sizes) {
+      for (final locale in const [Locale('en'), Locale('de')]) {
+        testWidgets(
+            'the AI\'s figures are cut, marked and can be removed '
+            '($label, ${locale.languageCode})', (tester) async {
+          await tester
+              .runAsync(() => library.applyAnalysis(drawing.id, analysis));
+          await pump(tester, FigureReviewScreen(drawings: [drawing]),
+              size: size, locale: locale);
+          final controller = controllerOf(tester);
+          final figures = controller.session!.figures;
+          final found = [
+            for (final f in figures)
+              if (f.foundByAi) f.name
+          ]..sort();
+          expect(found, ['Anna', 'Ben', 'Mouse']);
+          expect(cutter.separated, hasLength(1), reason: 'the merge');
+          expect(cutter.cutBoxes, [analysis.figures[2].box]);
+          for (final f in figures.where((f) => f.foundByAi)) {
+            expect(find.byKey(ValueKey('aiBadge-${f.key}')), findsOneWidget);
+          }
+          final badge = l10nOf(locale).reviewFoundByAiBadge;
+          expect(find.byTooltip(badge), findsNWidgets(3));
+
+          // Select the mouse: the hint says the AI found it; delete it.
+          final mouse = figures.firstWhere((f) => f.name == 'Mouse');
+          controller.session!.selectOnly(mouse.key);
+          controller.setTool(ReviewTool.select);
+          await tester.pumpAndSettle();
+          expect(find.text(l10nOf(locale).reviewHintFoundByAi), findsOneWidget);
+          controller.delete();
+          await tester.pumpAndSettle();
+          expect(find.byKey(ValueKey('aiBadge-${mouse.key}')), findsNothing);
+          expect(tester.takeException(), isNull);
+
+          await saveReview(tester);
+          final saved = (await tester.runAsync(() => library.figures()))!;
+          expect([for (final f in saved) f.name ?? ''],
+              containsAll(['Anna', 'Ben']));
+          expect(saved.where((f) => f.name == 'Mouse'), isEmpty);
+          final record =
+              (await tester.runAsync(() => library.analysis(drawing.id)))!;
+          expect(record.unmatchedFindings, [2],
+              reason: 'the removed mouse stays open in the record');
+        });
+      }
+    }
+
+    testWidgets(
+        'a failing cut leaves the review as without the assist '
+        '(phone portrait, code review)', (tester) async {
+      await tester.runAsync(() => library.applyAnalysis(drawing.id, analysis));
+      cutter.cuts = (_) => throw StateError('OpenCV failed');
+      await pump(tester, FigureReviewScreen(drawings: [drawing]));
+      final controller = controllerOf(tester);
+      expect(controller.phase, ReviewPhase.editing);
+      final figures = controller.session!.figures;
+      expect(figures.where((f) => f.foundByAi), isEmpty);
+      // The figures found on the device still take the AI's names they match.
+      expect(figures.where((f) => f.ai != null), isNotEmpty);
+      expect(find.byKey(const ValueKey('reviewLoadFailed')), findsNothing);
     });
   });
 }

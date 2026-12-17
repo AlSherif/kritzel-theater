@@ -1,0 +1,142 @@
+{
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "photo": "cat-by-tree-sideways",
+  "latencyMs": 8675,
+  "costUsd": 0.0012036,
+  "answeredBy": "anthropic/claude-haiku-5.5",
+  "finishReason": "stop",
+  "inputTokens": 5641,
+  "outputTokens": 1279,
+  "reasoningTokens": 845,
+  "failure": null,
+  "error": null,
+  "provider": "Anthropic",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Katze mit großen Augen",
+        "box": [
+          0.59,
+          0.209,
+          0.834,
+          0.628
+        ],
+        "name": "Mieze",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "brown",
+          "white"
+        ],
+        "summary": "Eine süße Katze mit großen Augen, rosa Bäckchen und getigertem Fell. Sie sitzt da und schaut fröhlich nach oben.",
+        "tags": {
+          "kind": [
+            "animal",
+            "cat"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cute",
+            "cheerful",
+            "loving"
+          ],
+          "character": [
+            "friendly",
+            "cuddly"
+          ],
+          "pose": [
+            "standing"
+          ]
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Die süße Katze mit den Herzen",
+      "summary": "Eine kleine Katze mit großen Augen steht auf dem Papier. Rund um sie herum schweben drei rote Herzen. Unter ihr liegt ein grauer Schatten.",
+      "tags": {
+        "theme": [
+          "animals",
+          "love"
+        ],
+        "setting": [],
+        "style": [
+          "cute",
+          "colourful"
+        ],
+        "mood": [
+          "cheerful",
+          "loving"
+        ],
+        "technique": [
+          "pencil",
+          "coloured_pencil"
+        ]
+      },
+      "stageSetTitle": "Die verliebte Katze",
+      "setting": "ein weiches Plätzchen mit Herzen"
+    }
+  },
+  "parsed": {
+    "formatVersion": 2,
+    "model": "anthropic/claude-haiku-5.5",
+    "costUsd": 0.0012036,
+    "language": "de",
+    "drawing": {
+      "title": "Die süße Katze mit den Herzen",
+      "summary": "Eine kleine Katze mit großen Augen steht auf dem Papier. Rund um sie herum schweben drei rote Herzen. Unter ihr liegt ein grauer Schatten.",
+      "tags": [
+        "style:cute",
+        "style:colourful",
+        "mood:cheerful",
+        "mood:loving",
+        "theme:animals",
+        "theme:love",
+        "technique:pencil",
+        "technique:coloured_pencil"
+      ],
+      "stageSetTitle": "Die verliebte Katze",
+      "setting": "ein weiches Plätzchen mit Herzen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.59,
+          0.209,
+          0.834,
+          0.628
+        ],
+        "what": "Katze mit großen Augen",
+        "name": "Mieze",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "brown",
+          "white"
+        ],
+        "summary": "Eine süße Katze mit großen Augen, rosa Bäckchen und getigertem Fell. Sie sitzt da und schaut fröhlich nach oben.",
+        "tags": [
+          "kind:animal",
+          "kind:cat",
+          "form:round",
+          "mood:cute",
+          "mood:cheerful",
+          "mood:loving",
+          "character:friendly",
+          "character:cuddly",
+          "pose:standing"
+        ]
+      }
+    ]
+  }
+}
