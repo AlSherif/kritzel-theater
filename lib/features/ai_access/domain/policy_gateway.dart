@@ -13,7 +13,7 @@ import 'request_limits.dart';
 /// request ([AiNoConsent], checked before the key is read or anything is sent); no key,
 /// [AiNotConnected]; a request beyond the limits throws an [ArgumentError] before sending; the
 /// system message starts with the [kidSafePreamble]; the model of the request's slot; the
-/// answer must pass [checkOutput] ([AiInvalidOutput]). The provider adds the privacy settings
+/// answer must pass [checkOutput] with the request's field limits ([AiInvalidOutput]). The provider adds the privacy settings
 /// (`data_collection: deny`).
 final class PolicyGateway implements AiGateway {
   PolicyGateway({
@@ -44,7 +44,7 @@ final class PolicyGateway implements AiGateway {
     final result = await _provider.complete(
         apiKey: key, model: model, request: _withPreamble(request));
     return AiResult(
-        json: checkOutput(result.json),
+        json: checkOutput(result.json, fieldLimits: request.fieldLimits),
         model: result.model,
         usage: result.usage);
   }
@@ -57,6 +57,7 @@ final class PolicyGateway implements AiGateway {
         schemaName: request.schemaName,
         jsonSchema: request.jsonSchema,
         maxOutputTokens: request.maxOutputTokens,
+        fieldLimits: request.fieldLimits,
       );
 
   @override

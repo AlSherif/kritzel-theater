@@ -16,7 +16,8 @@ String fixture(String name) =>
 AiRequest visionRequest(
         {int maxOutputTokens = 500,
         String instructions = 'Name the figures.',
-        List<AiPart>? parts}) =>
+        List<AiPart>? parts,
+        Map<String, int> fieldLimits = const {}}) =>
     AiRequest(
       slot: AiModelSlot.vision,
       instructions: instructions,
@@ -35,6 +36,7 @@ AiRequest visionRequest(
         'additionalProperties': false,
       },
       maxOutputTokens: maxOutputTokens,
+      fieldLimits: fieldLimits,
     );
 
 /// A key store in memory.
