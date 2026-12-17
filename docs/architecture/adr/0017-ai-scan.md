@@ -88,8 +88,10 @@ Plan [ai-scan](../../plans/m3-ai-scan-3-ai-scan.md) stores and applies the scan:
 3. **Whose value wins.** The family's: a figure remembers the fields the family set (`familyEdited`: name, default
    role, makes sounds, orientation; the migration marks every existing name as the family's), and the descriptions
    remember theirs per field. An analysis sets only the fields the family didn't set and only to values the AI gave;
-   a name the previous analysis set may be replaced by the next. Background plates take only the name and the
-   description. Edits in the library sheet and typed names in the review are the family's; the AI's values that the
+   a name the previous analysis set may be replaced by the next. Background plates are not matched (their box is the
+   whole drawing and would take any big finding from the figure it means); the drawing's findings describe the drawing.
+   A finding whose figure was deleted is open again. A stored description this version can't read is left as it is.
+   Edits in the library sheet and typed names in the review are the family's; the AI's values that the
    review shows and the family keeps stay the AI's.
 4. **No cutting.** The stored name holds 1,000 characters (`FigureLimits.maxNameLength`, at least
    `AnalysisLimits.maxTextLength`); the family still types at most 40. The AI's tags never go into the family's

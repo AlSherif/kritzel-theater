@@ -384,12 +384,12 @@ record in `drawing_analyses` (the whole answer with its extras and figures witho
 findings; `data/analysis_codec.dart`, record version 1), the drawing's description, and per matched figure (IoU ≥ 0.3
 of the boxes in 0..1, then mutual centre containment; `domain/finding_match.dart`) the name, default role, "makes
 sounds", orientation and description, each only where the AI gave a value and the family hasn't set one (a figure's
-`familyEdited`, a description's `editedByFamily`; a name the previous analysis set may be replaced). Plates take only
-the name and the description. `Drawing.analysedAt` marks an analysed drawing (a small mark on its thumbnail); a figure
+`familyEdited`, a description's `editedByFamily`; a name the previous analysis set may be replaced). Plates are not matched (their box is the whole drawing); a finding whose figure was deleted is open again; a stored
+description this version can't read is left as it is. `Drawing.analysedAt` marks an analysed drawing (a small mark on its thumbnail); a figure
 whose name is the AI's says "Named by the AI" in its sheet and in the review until the family changes it.
 
 The review (`ReviewController`) reads the stored record: new figures it finds take the unmatched findings' name, role,
-"makes sounds" and orientation (`withFindings`, `ReviewFigure.ai`); a field the family changes in the review is
+"makes sounds" and orientation (`withFindings`, `ReviewFigure.ai`; also after "Find figures again"); a field the family changes or clears in the review is
 theirs. Saving stores the values before the AI in the record and applies the findings to the saved figures
 (`applyAnalysisTo`); typed names and picked orientations of new figures are marked as the family's.
 
