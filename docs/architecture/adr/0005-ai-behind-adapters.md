@@ -51,3 +51,8 @@ Option 1.
 - A future proxy or hosted tier (ADR-0001) is another provider inside `ai_access/data`.
 - Contract drift with OpenRouter is caught by recorded-response tests, not by a generator.
 - The rule "only `ai_access` sends data off the device" needs a network guard test (TASKS.md).
+
+## Amendment: the ports that exist (2026-12-17, plan drawings-inner-parts, architecture review A12)
+`FigureNamer` was never built. The ports as implemented: `DrawingAnalyzer` in `drawings` (the AI scan of a drawing
+and the parts of a figure, [ADR-0017](0017-ai-scan.md); in the part `ai_scan`) and `StageSetAnalyzer` in `stories`
+(a stage set's description). `ScriptAuthor` comes with M4. The rest of the decision is unchanged.

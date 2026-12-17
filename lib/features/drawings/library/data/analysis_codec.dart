@@ -1,0 +1,461 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:convert';
+
+import '../domain/description_vocabulary.dart';
+import '../domain/drawing_analysis.dart';
+import '../domain/figure.dart';
+import '../domain/figure_orientation.dart';
+import '../domain/ids.dart';
+import '../domain/metadata.dart';
+import '../domain/stored_analysis.dart';
+import 'drawings_database.dart';
+import 'metadata_codec.dart';
+
+// The JSON of the scan record (`drawing_analyses`, schema v9; ADR-0017 as amended by plan
+// ai-scan) and the pieces of an analysis the description sections share (tags, size class,
+// parts). Like the metadata codec: stored names are fixed strings, not Dart enum names; a value
+// that can't be read is a [FormatException] and the record then reads as absent. Texts are
+// stored as the AI wrote them: nothing is cut or dropped (owner, 2026-12-15). Never image data,
+// never the prompt.
+
+/// The version of the record's JSON (`result_json`, `applied_json`). Raise it with a migration
+/// in [decodeStoredAnalysis].
+const analysisRecordVersion = 1;
+
+const _sizes = {
+  SizeClass.tiny: 'tiny',
+  SizeClass.small: 'small',
+  SizeClass.medium: 'medium',
+  SizeClass.large: 'large',
+  SizeClass.huge: 'huge',
+};
+
+const _links = {
+  PartLink.joint: 'joint',
+  PartLink.held: 'held',
+  PartLink.worn: 'worn',
+  PartLink.fixed: 'fixed',
+};
+
+const _colours = {
+  ColourWord.red: 'red',
+  ColourWord.orange: 'orange',
+  ColourWord.yellow: 'yellow',
+  ColourWord.green: 'green',
+  ColourWord.blue: 'blue',
+  ColourWord.purple: 'purple',
+  ColourWord.pink: 'pink',
+  ColourWord.brown: 'brown',
+  ColourWord.black: 'black',
+  ColourWord.grey: 'grey',
+  ColourWord.white: 'white',
+};
+
+const _roles = {
+  DefaultRole.fixed: 'fixed',
+  DefaultRole.movable: 'movable',
+  DefaultRole.actor: 'actor',
+};
+
+const _views = {
+  FigureView.side: 'side',
+  FigureView.top: 'top',
+  FigureView.front: 'front',
+  FigureView.none: 'none',
+};
+
+const _figureFields = {
+  FigureField.name: 'name',
+  FigureField.defaultRole: 'defaultRole',
+  FigureField.makesSounds: 'makesSounds',
+  FigureField.orientation: 'orientation',
+};
+
+T _named<T>(Map<T, String> names, Object? stored, String what) {
+  for (final MapEntry(:key, :value) in names.entries) {
+    if (value == stored) return key;
+  }
+  throw FormatException('Unknown $what: $stored');
+}
+
+T? _namedOrNull<T>(Map<T, String> names, Object? stored, String what) =>
+    stored == null ? null : _named(names, stored, what);
+
+Map<String, Object?> _map(Object? json, String what) {
+  if (json is! Map<String, Object?>) {
+    throw FormatException('$what: not an object');
+  }
+  return json;
+}
+
+List<Object?> _list(Object? json, String what) {
+  if (json is! List) throw FormatException('$what: not a list');
+  return json;
+}
+
+String? _text(Object? value, String what) {
+  if (value != null && value is! String) {
+    throw FormatException('$what: not a string');
+  }
+  return value as String?;
+}
+
+String _string(Object? value, String what) =>
+    _text(value, what) ?? (throw FormatException('$what: missing'));
+
+int? _intOrNull(Object? value, String what) {
+  if (value != null && value is! int) {
+    throw FormatException('$what: not an integer');
+  }
+  return value as int?;
+}
+
+bool? _boolOrNull(Object? value, String what) {
+  if (value != null && value is! bool) {
+    throw FormatException('$what: not a boolean');
+  }
+  return value as bool?;
+}
+
+double? _numberOrNull(Object? value, String what) {
+  if (value != null && value is! num) {
+    throw FormatException('$what: not a number');
+  }
+  return (value as num?)?.toDouble();
+}
+
+/// Builds a domain value, turning its [ArgumentError] into a [FormatException].
+T _checked<T>(T Function() build) {
+  try {
+    return build();
+  } on ArgumentError catch (error) {
+    throw FormatException(error.toString());
+  }
+}
+
+// Pieces shared with the description sections.
+
+/// [tags] as `{category id: [words]}`: the known categories first, then the unknown ones by
+/// their id (`''`: words without a category).
+Map<String, List<String>> tagsToJson(TagSet tags) => {
+      for (final MapEntry(:key, :value) in tags.words.entries) key.name: value,
+      ...tags.extra,
+    };
+
+TagSet tagsFromJson(Object? json) {
+  final words = <TagCategory, List<String>>{};
+  final extra = <String, List<String>>{};
+  for (final MapEntry(:key, :value) in _map(json, 'tags').entries) {
+    final list = [
+      for (final word in _list(value, 'tag words')) _string(word, 'tag word'),
+    ];
+    switch (TagCategory.byId(key)) {
+      case final category?:
+        words[category] = list;
+      case null:
+        extra[key] = list;
+    }
+  }
+  return TagSet(words, extra: extra);
+}
+
+String? sizeClassToJson(SizeClass? size) => size == null ? null : _sizes[size];
+
+SizeClass? sizeClassFromJson(Object? json) =>
+    _namedOrNull(_sizes, json, 'size class');
+
+List<String> coloursToJson(List<ColourWord> colours) =>
+    [for (final c in colours) _colours[c]!];
+
+List<ColourWord> coloursFromJson(Object? json) => [
+      for (final c in _list(json, 'colours'))
+        _named(_colours, c, 'colour word'),
+    ];
+
+List<double>? _rectToJson(NormRect? box) => box?.toList();
+
+NormRect? _rectFromJson(Object? json) {
+  if (json == null) return null;
+  final v = [
+    for (final n in _list(json, 'box')) _numberOrNull(n, 'box') ?? double.nan
+  ];
+  if (v.length != 4) throw const FormatException('box: not four numbers');
+  return _checked(() => NormRect(v[0], v[1], v[2], v[3]));
+}
+
+List<double>? _pointToJson(NormPoint? point) => point?.toList();
+
+NormPoint? _pointFromJson(Object? json) {
+  if (json == null) return null;
+  final v = [
+    for (final n in _list(json, 'point'))
+      _numberOrNull(n, 'point') ?? double.nan
+  ];
+  if (v.length != 2) throw const FormatException('point: not two numbers');
+  return _checked(() => NormPoint(v[0], v[1]));
+}
+
+AnswerExtras _extrasFromJson(Object? json) =>
+    json == null ? const {} : _map(json, 'extras');
+
+Map<String, Object?> partToJson(PartFinding part) => {
+      'label': part.label,
+      'summary': part.summary,
+      'box': _rectToJson(part.box),
+      'attach': _pointToJson(part.attach),
+      'attachedTo': part.attachedTo,
+      'link': part.link == null ? null : _links[part.link],
+      'extras': part.extras,
+    };
+
+PartFinding partFromJson(Object? json) {
+  final o = _map(json, 'part');
+  return PartFinding(
+    label: _text(o['label'], 'label'),
+    summary: _text(o['summary'], 'summary'),
+    box: _rectFromJson(o['box']),
+    attach: _pointFromJson(o['attach']),
+    attachedTo: _intOrNull(o['attachedTo'], 'attachedTo'),
+    link: _namedOrNull(_links, o['link'], 'part link'),
+    extras: _extrasFromJson(o['extras']),
+  );
+}
+
+Map<String, Object?>? _orientationToJson(FigureOrientation? o) =>
+    o == null ? null : {'view': _views[o.view], 'headingDeg': o.headingDeg};
+
+FigureOrientation? _orientationFromJson(Object? json) {
+  if (json == null) return null;
+  final o = _map(json, 'orientation');
+  return _checked(() => FigureOrientation.of(_named(_views, o['view'], 'view'),
+      _intOrNull(o['headingDeg'], 'headingDeg')));
+}
+
+// The analysis.
+
+Map<String, Object?> _findingToJson(FigureFinding f) => {
+      'box': _rectToJson(f.box),
+      'name': f.name,
+      'role': f.role == null ? null : _roles[f.role],
+      'makesSounds': f.makesSounds,
+      'orientation': _orientationToJson(f.orientation),
+      'sizeClass': sizeClassToJson(f.sizeClass),
+      'what': f.what,
+      'summary': f.summary,
+      'tags': tagsToJson(f.tags),
+      'colours': coloursToJson(f.colours),
+      'sameAs': f.sameAs,
+      'extras': f.extras,
+    };
+
+FigureFinding _findingFromJson(Object? json) {
+  final o = _map(json, 'figure finding');
+  return FigureFinding(
+    box: _rectFromJson(o['box']),
+    name: _text(o['name'], 'name'),
+    role: _namedOrNull(_roles, o['role'], 'role'),
+    makesSounds: _boolOrNull(o['makesSounds'], 'makesSounds'),
+    orientation: _orientationFromJson(o['orientation']),
+    sizeClass: sizeClassFromJson(o['sizeClass']),
+    what: _text(o['what'], 'what'),
+    summary: _text(o['summary'], 'summary'),
+    tags: tagsFromJson(o['tags']),
+    colours: coloursFromJson(o['colours']),
+    sameAs: _intOrNull(o['sameAs'], 'sameAs'),
+    extras: _extrasFromJson(o['extras']),
+  );
+}
+
+/// [analysis] as the record's `result_json`: everything the parser kept, extras included.
+String encodeAnalysis(DrawingAnalysis analysis) => jsonEncode({
+      'version': analysisRecordVersion,
+      'formatVersion': analysis.formatVersion,
+      'model': analysis.model,
+      'costUsd': analysis.costUsd,
+      'language': analysis.language,
+      'drawing': {
+        'title': analysis.drawing.title,
+        'summary': analysis.drawing.summary,
+        'tags': tagsToJson(analysis.drawing.tags),
+        'stageSetTitle': analysis.drawing.stageSetTitle,
+        'setting': analysis.drawing.setting,
+        'extras': analysis.drawing.extras,
+      },
+      'figures': [for (final f in analysis.figures) _findingToJson(f)],
+      'extras': analysis.extras,
+    });
+
+DrawingAnalysis decodeAnalysis(String json) {
+  final o = _map(jsonDecode(json), 'analysis');
+  _checkVersion(o);
+  final d = _map(o['drawing'], 'drawing');
+  return DrawingAnalysis(
+    formatVersion: _intOrNull(o['formatVersion'], 'formatVersion') ??
+        (throw const FormatException('formatVersion: missing')),
+    model: _string(o['model'], 'model'),
+    costUsd: _numberOrNull(o['costUsd'], 'costUsd'),
+    language: _string(o['language'], 'language'),
+    drawing: DrawingFindings(
+      title: _text(d['title'], 'title'),
+      summary: _text(d['summary'], 'summary'),
+      tags: tagsFromJson(d['tags']),
+      stageSetTitle: _text(d['stageSetTitle'], 'stageSetTitle'),
+      setting: _text(d['setting'], 'setting'),
+      extras: _extrasFromJson(d['extras']),
+    ),
+    figures: [
+      for (final f in _list(o['figures'], 'figures')) _findingFromJson(f)
+    ],
+    extras: _extrasFromJson(o['extras']),
+  );
+}
+
+void _checkVersion(Map<String, Object?> o) {
+  final version = o['version'];
+  if (version is! int || version < 1) {
+    throw FormatException('Record version $version');
+  }
+  if (version > analysisRecordVersion) {
+    throw FormatException(
+        'Record version $version is newer than $analysisRecordVersion');
+  }
+}
+
+// What the apply changed.
+
+Map<String, Object?> _changeToJson<T>(
+        Change<T> change, Object? Function(T) encode) =>
+    {'before': encode(change.before), 'after': encode(change.after)};
+
+Change<T> _changeFromJson<T>(Object? json, T Function(Object?) decode) {
+  final o = _map(json, 'change');
+  return Change(decode(o['before']), decode(o['after']));
+}
+
+Object? _figureValueToJson(FigureField field, Object? value) => switch (field) {
+      FigureField.name => value,
+      FigureField.defaultRole => _roles[value],
+      FigureField.makesSounds => value,
+      FigureField.orientation => _orientationToJson(value as FigureOrientation),
+    };
+
+Object? _figureValueFromJson(FigureField field, Object? json) =>
+    switch (field) {
+      FigureField.name => _text(json, 'name'),
+      FigureField.defaultRole => _named(_roles, json, 'role'),
+      FigureField.makesSounds => _boolOrNull(json, 'makesSounds') ??
+          (throw const FormatException('makesSounds: missing')),
+      FigureField.orientation => _orientationFromJson(json) ??
+          (throw const FormatException('orientation: missing')),
+    };
+
+/// [applied] and the findings left unmatched as the record's `applied_json`. Descriptions are
+/// stored with the description section's own codec (version included).
+String encodeApplied(AppliedAnalysis applied,
+        {required (String, String)? Function(DrawingDescription?) drawing,
+        required (String, String)? Function(FigureDescription?) figure}) =>
+    jsonEncode({
+      'version': analysisRecordVersion,
+      'drawing': applied.drawing == null
+          ? null
+          : _changeToJson(applied.drawing!, (d) => _description(drawing(d))),
+      'figures': [
+        for (final f in applied.figures)
+          {
+            'figure': f.figure.value,
+            'finding': f.finding,
+            'fields': {
+              for (final MapEntry(:key, :value) in f.fields.entries)
+                _figureFields[key]!: {
+                  'before': _figureValueToJson(key, value.before),
+                  'after': _figureValueToJson(key, value.after),
+                },
+            },
+            'description': f.description == null
+                ? null
+                : _changeToJson(f.description!, (d) => _description(figure(d))),
+          },
+      ],
+      'unmatched': applied.unmatched,
+    });
+
+Map<String, Object?>? _description((String, String)? encoded) =>
+    encoded == null ? null : {'json': encoded.$1, 'source': encoded.$2};
+
+AppliedAnalysis decodeApplied(String json,
+    {required DrawingDescription Function(String json, String source) drawing,
+    required FigureDescription Function(String json, String source) figure}) {
+  final o = _map(jsonDecode(json), 'applied');
+  _checkVersion(o);
+  T? described<T>(Object? json, T Function(String, String) decode) {
+    if (json == null) return null;
+    final d = _map(json, 'description');
+    return decode(_string(d['json'], 'json'), _string(d['source'], 'source'));
+  }
+
+  return AppliedAnalysis(
+    drawing: o['drawing'] == null
+        ? null
+        : _changeFromJson(o['drawing'], (d) => described(d, drawing)),
+    figures: [
+      for (final item in _list(o['figures'], 'figures'))
+        () {
+          final f = _map(item, 'figure');
+          return AppliedFigure(
+            figure: FigureId(_string(f['figure'], 'figure')),
+            finding: _intOrNull(f['finding'], 'finding') ??
+                (throw const FormatException('finding: missing')),
+            fields: {
+              for (final MapEntry(:key, :value)
+                  in _map(f['fields'], 'fields').entries)
+                _named(_figureFields, key, 'figure field'): _changeFromJson(
+                    value,
+                    (v) => _figureValueFromJson(
+                        _named(_figureFields, key, 'figure field'), v)),
+            },
+            description: f['description'] == null
+                ? null
+                : _changeFromJson(
+                    f['description'], (d) => described(d, figure)),
+          );
+        }(),
+    ],
+    unmatched: [
+      for (final i in _list(o['unmatched'], 'unmatched'))
+        _intOrNull(i, 'unmatched') ??
+            (throw const FormatException('unmatched: null')),
+    ],
+  );
+}
+
+// Rows.
+
+DrawingAnalysesCompanion storedAnalysisToRow(
+        DrawingId drawing, StoredAnalysis stored) =>
+    DrawingAnalysesCompanion.insert(
+      drawingId: drawing.value,
+      analysedAt: stored.analysedAt,
+      model: stored.analysis.model,
+      formatVersion: stored.analysis.formatVersion,
+      language: stored.analysis.language,
+      resultJson: encodeAnalysis(stored.analysis),
+      appliedJson: encodeApplied(stored.applied,
+          drawing: (d) => d == null ? null : encodeDrawingDescription(d),
+          figure: (d) => d == null ? null : encodeFigureDescription(d)),
+    );
+
+/// The record of [row], or null if it can't be read (a newer version, a broken value): such a
+/// record reads as none and stays stored as it is until the drawing is analysed again.
+StoredAnalysis? storedAnalysisFromRow(DrawingAnalysisRow row) {
+  try {
+    return StoredAnalysis(
+      analysis: decodeAnalysis(row.resultJson),
+      analysedAt: row.analysedAt,
+      applied: decodeApplied(row.appliedJson,
+          drawing: decodeDrawingDescription, figure: decodeFigureDescription),
+    );
+  } on FormatException {
+    return null;
+  }
+}

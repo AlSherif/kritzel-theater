@@ -4,14 +4,14 @@
 // from its size class.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/drawings/domain/metadata.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/metadata.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/domain/start_size.dart';
 import 'package:kritzel_theater/features/stories/presentation/stage_set_editor_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../drawings/library_tab_harness.dart';
+import '../drawings/library_tabs/library_tab_harness.dart';
 
 void main() {
   group('startScale', () {

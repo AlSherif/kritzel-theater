@@ -1,0 +1,514 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/review/domain/mask_ops.dart';
+import 'package:kritzel_theater/features/drawings/review/domain/review.dart';
+import 'package:kritzel_theater/features/drawings/review/domain/review_ports.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/review/presentation/review_providers.dart';
+import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_scan_providers.dart';
+import 'package:kritzel_theater/features/drawings/review/presentation/review_screen.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../ai_scan/fake_analyzer.dart';
+
+/// A 1×1 transparent PNG.
+final _png = Uint8List.fromList(const [
+  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, //
+  0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+  0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
+  0x0B, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x60, 0x00, 0x02, 0x00,
+  0x00, 0x05, 0x00, 0x01, 0x7A, 0x5E, 0xAB, 0x3F, 0x00, 0x00, 0x00, 0x00,
+  0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+]);
+
+final _jpeg =
+    Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, ...List.filled(16, 0)]);
+
+class _FakePhoto implements PickedPhoto {
+  _FakePhoto(this.bytes, {this.slow = false});
+
+  final Uint8List bytes;
+
+  /// Reading waits for a (fake) timer, so the UI stays busy until the test pumps.
+  final bool slow;
+  int discarded = 0;
+
+  @override
+  Future<Uint8List> readBytes() async {
+    if (slow) await Future<void>.delayed(const Duration(milliseconds: 100));
+    return bytes;
+  }
+
+  @override
+  Future<void> discard() async => discarded++;
+}
+
+class _FakeSource implements PhotoSource {
+  _FakeSource(this.photos);
+
+  final List<_FakePhoto> photos;
+
+  @override
+  Future<PickedPhoto?> takePhoto() async => photos.first;
+
+  @override
+  Future<List<PickedPhoto>> pickPhotos(
+          {int limit = maxPhotosPerSession}) async =>
+      photos;
+}
+
+class _FakeScanner implements PaperScanner {
+  final straightened = <PaperCorners>[];
+
+  @override
+  Future<PaperDetection> findPaper(Uint8List photo) async {
+    if (photo.isEmpty) throw ArgumentError('Not a readable image');
+    if (photo.length == 1) throw StateError('decoder crashed');
+    return PaperDetection(
+      width: 400,
+      height: 300,
+      corners: PaperCorners.inset(400, 300, inset: 0.1),
+      found: true,
+      preview: _png,
+    );
+  }
+
+  @override
+  Future<Uint8List> straighten(Uint8List photo, PaperCorners corners,
+      {int maxLongSide = 2048}) async {
+    straightened.add(corners);
+    return _jpeg;
+  }
+}
+
+/// The review after a scan finds nothing here; its own tests are in review_screen_test.dart.
+class _NoFigures implements Segmenter, FigureCutter {
+  @override
+  Future<List<Candidate>> segment(Uint8List drawingJpeg) async => const [];
+
+  @override
+  Future<ReviewImage> prepare(Uint8List drawing,
+          {int maxLongSide = reviewLongSide}) async =>
+      ReviewImage(width: 30, height: 20, bytes: drawing);
+
+  @override
+  Future<Mask> refineEdge(ReviewImage image, Mask mask) async => mask;
+
+  @override
+  Future<List<FigureCut?>> cutOut(
+          Uint8List drawing, List<Mask> workMasks) async =>
+      [for (final _ in workMasks) null];
+
+  @override
+  Future<List<Mask>> separate(
+          ReviewImage image, Mask figure, List<MaskPoint> seeds) async =>
+      [figure];
+
+  @override
+  Future<Mask> readMask(Uint8List maskPng) async => throw UnimplementedError();
+
+  @override
+  Future<Mask?> cutInBox(ReviewImage image, NormRect box) async => null;
+}
+
+const _sizes = [
+  (Size(390, 844), 'phone portrait'),
+  (Size(844, 390), 'phone landscape'),
+  (Size(1024, 1366), 'tablet portrait'),
+  (Size(1366, 1024), 'tablet landscape'),
+];
+
+void main() {
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  late Directory root;
+  late DrawingLibrary library;
+  late _FakeScanner scanner;
+
+  setUp(() {
+    root = Directory.systemTemp.createTempSync('scan_test');
+    library = DriftDrawingLibrary(
+      DrawingsDatabase(NativeDatabase.memory()),
+      DrawingFiles(() async => root),
+      inspect: (_) async => (width: 300, height: 200, thumbnail: _png),
+    );
+    scanner = _FakeScanner();
+  });
+
+  tearDown(() => root.deleteSync(recursive: true));
+
+  /// Lets real I/O (database, files) finish, then settles the UI.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 50; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+      if (find.byType(CircularProgressIndicator).evaluate().isEmpty) break;
+    }
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> pump(WidgetTester tester, Widget screen,
+      {required Size size,
+      List<_FakePhoto> photos = const [],
+      DrawingAnalyzer? analyzer,
+      Locale? locale}) async {
+    SharedPreferences.setMockInitialValues(aiTestConsent);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        drawingLibraryProvider.overrideWithValue(library),
+        paperScannerProvider.overrideWithValue(scanner),
+        photoSourceProvider.overrideWithValue(_FakeSource(photos)),
+        segmenterProvider.overrideWithValue(_NoFigures()),
+        figureCutterProvider.overrideWithValue(_NoFigures()),
+        drawingAnalyzerProvider
+            .overrideWithValue(analyzer ?? FakeAnalyzer(const [])),
+      ],
+      child: MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => Navigator.of(context)
+                    .push(MaterialPageRoute<void>(builder: (_) => screen)),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await settle(tester);
+  }
+
+  for (final (size, label) in _sizes) {
+    testWidgets('two picked photos lead through two crop steps ($label)',
+        (tester) async {
+      final photos = [_FakePhoto(_jpeg), _FakePhoto(_jpeg)];
+      await pump(tester, const ScanScreen(), size: size, photos: photos);
+
+      expect(
+          tester.getSize(find.byKey(const ValueKey('scanPickPhotos'))).height,
+          greaterThanOrEqualTo(48));
+      await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+      await settle(tester);
+      expect(find.text('Drawing 1 of 2'), findsOneWidget);
+      for (final key in ['scanReset', 'scanRotate', 'scanSkip', 'scanSave']) {
+        final button = find.byKey(ValueKey(key));
+        expect(button, findsOneWidget);
+        expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+      }
+      for (var i = 0; i < 4; i++) {
+        expect(tester.getSize(find.byKey(ValueKey('scanCorner$i'))),
+            const Size.square(56));
+      }
+
+      await tester.tap(find.byKey(const ValueKey('scanSave')));
+      await settle(tester);
+      expect(find.text('Drawing 2 of 2'), findsOneWidget);
+      expect(photos[0].discarded, 1);
+
+      await tester.tap(find.byKey(const ValueKey('scanSkip')));
+      await settle(tester);
+      expect(find.text('1 drawing saved'), findsOneWidget);
+      expect(photos[1].discarded, 1);
+      expect(scanner.straightened, hasLength(1));
+      expect(await tester.runAsync(library.drawings), hasLength(1));
+
+      // Below the AI step on a small screen.
+      await tester.ensureVisible(find.byKey(const ValueKey('scanDone')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('scanDone')));
+      await settle(tester);
+      expect(find.byType(ScanScreen), findsNothing);
+    });
+  }
+
+  for (final (size, label) in _sizes) {
+    testWidgets(
+        'at the end the AI analyses each picture in turn, with "try again" '
+        '($label)', (tester) async {
+      final analyzer = FakeAnalyzer([
+        DrawingAnalysis(
+            formatVersion: 2,
+            model: 'test/model',
+            language: 'en',
+            drawing: DrawingFindings(title: 'Owl'),
+            figures: [
+              FigureFinding(box: NormRect(0.1, 0.1, 0.5, 0.9), name: 'Owl'),
+              FigureFinding(box: NormRect(0.6, 0.1, 0.9, 0.5), name: 'Moon'),
+            ]),
+        const AnalysisOffline(),
+      ]);
+      await pump(tester, const ScanScreen(),
+          size: size,
+          photos: [_FakePhoto(_jpeg), _FakePhoto(_jpeg)],
+          analyzer: analyzer);
+      await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+      await settle(tester);
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byKey(const ValueKey('scanSave')));
+        await settle(tester);
+      }
+      expect(find.text('2 drawings saved'), findsOneWidget);
+      final analyze = find.byKey(const ValueKey('scanAnalyze'));
+      expect(
+          find.text('Let the AI analyze and name the figures'), findsOneWidget);
+      expect(tester.getSize(analyze).height, greaterThanOrEqualTo(48));
+      expect(
+          find.textContaining('2 pictures and a little text'), findsOneWidget);
+      // The estimate reads the saved pictures (real I/O, no spinner to wait for).
+      for (var i = 0; i < 20; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump();
+      }
+      expect(find.textContaining('less than 1 cent'), findsOneWidget);
+      expect(analyzer.sent, isEmpty);
+
+      await tester.ensureVisible(analyze);
+      await tester.pumpAndSettle();
+      await tester.tap(analyze);
+      await settle(tester);
+      expect(analyzer.sent, hasLength(2));
+      expect(find.byKey(const ValueKey('aiScanProgress')), findsOneWidget);
+      expect(find.text('2 figures found'), findsOneWidget);
+      expect(find.text('No internet connection.'), findsOneWidget);
+      // One picture is left: the notice and the button stay for it.
+      expect(
+          find.textContaining('One picture and a little text'), findsOneWidget);
+      final saved = (await tester.runAsync(library.drawings))!;
+      final analysed = [
+        for (final d in saved)
+          if (d.analysedAt != null) d
+      ];
+      expect(analysed, hasLength(1));
+
+      analyzer.answers
+        ..clear()
+        ..add(DrawingAnalysis(
+            formatVersion: 2,
+            model: 'test/model',
+            language: 'en',
+            drawing: DrawingFindings(),
+            figures: const []));
+      final retry = find.byKey(const ValueKey('aiScanRetry-1'));
+      await tester.ensureVisible(retry);
+      await tester.pumpAndSettle();
+      await tester.tap(retry);
+      await settle(tester);
+      expect(analyzer.sent, hasLength(3));
+      expect(find.text('No figures found'), findsOneWidget);
+      expect(find.byKey(const ValueKey('scanAnalyze')), findsNothing,
+          reason: 'every picture is analysed');
+      final review = find.byKey(const ValueKey('scanReviewFigures'));
+      await tester.ensureVisible(review);
+      expect(tester.widget<FilledButton>(review).onPressed, isNotNull);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('the AI step in German; "Stop" ends after the running picture',
+      (tester) async {
+    final analyzer = FakeAnalyzer([
+      DrawingAnalysis(
+          formatVersion: 2,
+          model: 'test/model',
+          language: 'de',
+          drawing: DrawingFindings(),
+          figures: const []),
+    ])
+      ..gate = Completer<void>();
+    await pump(tester, const ScanScreen(),
+        size: const Size(390, 844),
+        photos: [_FakePhoto(_jpeg), _FakePhoto(_jpeg)],
+        analyzer: analyzer,
+        locale: const Locale('de'));
+    await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+    await settle(tester);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byKey(const ValueKey('scanSave')));
+      await settle(tester);
+    }
+    expect(find.text('Von der KI analysieren und benennen lassen'),
+        findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('scanAnalyze')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scanAnalyze')));
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+    }
+    expect(find.text('Die KI schaut es sich an …'), findsOneWidget);
+    final review = find.byKey(const ValueKey('scanReviewFigures'));
+    expect(tester.widget<FilledButton>(review).onPressed, isNull,
+        reason: 'the answers aren\'t there yet');
+    await tester.ensureVisible(find.byKey(const ValueKey('scanAnalyzeStop')));
+    await tester.tap(find.byKey(const ValueKey('scanAnalyzeStop')));
+    analyzer.gate!.complete();
+    await settle(tester);
+    expect(analyzer.sent, hasLength(1));
+    expect(find.text('Angehalten'), findsOneWidget);
+    expect(find.text('Keine Figuren gefunden'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the camera path saves one drawing', (tester) async {
+    final photo = _FakePhoto(_jpeg);
+    await pump(tester, const ScanScreen(),
+        size: const Size(390, 844), photos: [photo]);
+    await tester.tap(find.byKey(const ValueKey('scanTakePhoto')));
+    await settle(tester);
+    expect(find.text('Scan a drawing'), findsWidgets);
+    await tester.tap(find.byKey(const ValueKey('scanSave')));
+    await settle(tester);
+    expect(find.text('1 drawing saved'), findsOneWidget);
+    expect(photo.discarded, 1);
+
+    // The session goes on into the figure review of the saved drawing.
+    await tester.tap(find.byKey(const ValueKey('scanReviewFigures')));
+    // The route transition needs time to pass, the review's loading real I/O.
+    for (var i = 0; i < 20; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pumpAndSettle();
+    expect(find.byType(ScanScreen), findsNothing);
+    expect(find.byType(FigureReviewScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('reviewHint')), findsOneWidget);
+  });
+
+  testWidgets('dragging a corner moves it; a non-convex quad is refused',
+      (tester) async {
+    await pump(tester, const ScanScreen(),
+        size: const Size(390, 844), photos: [_FakePhoto(_jpeg)]);
+    await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+    await settle(tester);
+
+    final corner = find.byKey(const ValueKey('scanCorner0'));
+    final start = tester.getCenter(corner);
+    await tester.drag(corner, const Offset(20, 15));
+    await tester.pumpAndSettle();
+    final moved = tester.getCenter(corner);
+    expect(moved.dx, greaterThan(start.dx + 10));
+    expect(moved.dy, greaterThan(start.dy + 5));
+
+    // Past the opposite corner: the quad would fold over, so the corner stays.
+    final opposite =
+        tester.getCenter(find.byKey(const ValueKey('scanCorner2')));
+    final gesture = await tester.startGesture(moved);
+    await gesture.moveBy(opposite - moved + const Offset(30, 30));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(corner), moved);
+
+    // Reset puts it back where the corners were found.
+    await tester.tap(find.byKey(const ValueKey('scanReset')));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(corner), start);
+  });
+
+  testWidgets('turning hands the turned corners to straightening',
+      (tester) async {
+    await pump(tester, const ScanScreen(),
+        size: const Size(1366, 1024), photos: [_FakePhoto(_jpeg)]);
+    await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('scanRotate')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scanSave')));
+    await settle(tester);
+    expect(scanner.straightened.single,
+        PaperCorners.inset(400, 300, inset: 0.1).rotatedCounterClockwise());
+  });
+
+  testWidgets('an unreadable photo is skipped with a note', (tester) async {
+    final unreadable = _FakePhoto(Uint8List(0));
+    await pump(tester, const ScanScreen(),
+        size: const Size(390, 844), photos: [unreadable]);
+    await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+    await settle(tester);
+    expect(find.text('No drawing saved'), findsOneWidget);
+    expect(find.textContaining("can't be read"), findsOneWidget);
+    expect(unreadable.discarded, 1);
+  });
+
+  testWidgets('a photo that fails is skipped and the next crop step says so',
+      (tester) async {
+    final broken = _FakePhoto(Uint8List(1)), good = _FakePhoto(_jpeg);
+    await pump(tester, const ScanScreen(),
+        size: const Size(390, 844), photos: [broken, good]);
+    await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+    await settle(tester);
+    expect(find.text('Drawing 2 of 2'), findsOneWidget);
+    expect(find.textContaining("can't be read"), findsOneWidget);
+    expect(broken.discarded, 1);
+  });
+
+  testWidgets('a double tap on skip skips one photo only', (tester) async {
+    final photos = [for (var i = 0; i < 3; i++) _FakePhoto(_jpeg, slow: true)];
+    await pump(tester, const ScanScreen(),
+        size: const Size(390, 844), photos: photos);
+    await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+    await tester.pump(const Duration(milliseconds: 200));
+    await settle(tester);
+    final skip = find.byKey(const ValueKey('scanSkip'));
+    await tester.tap(skip);
+    await tester.tap(skip, warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 200));
+    await settle(tester);
+    expect(find.text('Drawing 2 of 3'), findsOneWidget);
+    expect([for (final p in photos) p.discarded], [1, 0, 0]);
+  });
+
+  for (final (size, label) in _sizes) {
+    testWidgets('the Images tab shows the saved drawings ($label)',
+        (tester) async {
+      await tester.runAsync(() async {
+        await library.addDrawing(_jpeg);
+        await library.addDrawing(_jpeg);
+      });
+      await pump(tester, const Scaffold(body: ImagesTab()), size: size);
+      expect(find.byKey(const ValueKey('imagesScan')), findsOneWidget);
+      expect(
+          find.byWidgetPredicate((w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith('drawing-')),
+          findsNWidgets(2));
+    });
+  }
+
+  testWidgets('the Images tab without drawings invites a scan (German)',
+      (tester) async {
+    tester.platformDispatcher.localesTestValue = [const Locale('de')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await pump(tester, const Scaffold(body: ImagesTab()),
+        size: const Size(390, 844));
+    expect(find.text('Noch keine Bilder. Scanne eins!'), findsOneWidget);
+  });
+}

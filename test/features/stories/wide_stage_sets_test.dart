@@ -10,7 +10,7 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../drawings/library_tab_harness.dart';
+import '../drawings/library_tabs/library_tab_harness.dart';
 
 /// Wide stage sets (plan wide-stage-sets): the editor's path of screens and way sheet, the
 /// "N screens" badge and "Play through".

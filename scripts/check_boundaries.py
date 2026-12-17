@@ -5,6 +5,16 @@ Usage:  python3 check_boundaries.py [path/to/architecture-rules.json]
 Config: see references/enforcement.md (same format as check-boundaries.mjs). Dart is used when the
 config says "language": "dart", or when the root has a pubspec.yaml and the config names no language.
 Exit code 1 on violations, so it can run in tests/CI.
+
+Parts (optional): "parts": {"<module>": {"<part>": ["<part it may use>", ...]}} splits one module into
+folders lib/features/<module>/<part>/ with their own layers. Another part is reached only through its
+entry "<part>/<part>.dart" ("partEntry"; it must not export the part's private layers) or, from a
+private layer (data/) only, its data entry "<part>/<part>_data.dart" ("partDataEntry"; exports only
+that layer). Files of the module outside a part, other than its public entry, are an error, and so are
+part cycles. "partDiagrams": {"<module>": "<file or folder>"} compares a Mermaid block marked
+"%% arch:level-2 <module>" with the part graph, as the level-1 diagram is compared with the modules.
+
+Self-test:  python3 check_boundaries.py --self-test
 """
 import ast
 import json
@@ -62,11 +72,11 @@ ARROW = re.compile(r'\s*(-->|---|-\.->|==>|-\.-)\s*')
 SKIP_LINE = re.compile(r'^(flowchart|graph|subgraph|end\b|classDef|class |style |direction|linkStyle|click )')
 
 
-def level1_diagram(target):
+def level1_diagram(target, marker=r"arch:level-1\b"):
     files = sorted(p for p in target.rglob("*.md") if not SKIP_DIRS & set(p.parts)) if target.is_dir() else [target]
     for f in files:
         for body in re.findall(r"```mermaid\n(.*?)```", f.read_text(errors="ignore"), re.S):
-            if re.search(r"^\s*%%\s*arch:level-1\b", body, re.M):
+            if re.search(r"^\s*%%\s*" + marker, body, re.M):
                 return f, body
     return None
 
@@ -131,8 +141,14 @@ class Checker:
         self.comp_roots = {Path(c).as_posix() for c in cfg.get("compositionRoots", [])}
         w = cfg.get("wiringEntry")
         self.wiring = w.rsplit(".", 1)[0] if w else None
+        # parts: {module key: {part: [parts it may use]}}
+        self.parts = cfg.get("parts", {})
+        self.part_entry = cfg.get("partEntry", "{part}.dart")
+        self.part_data_entry = cfg.get("partDataEntry", "{part}_data.dart")
+        self.part_diagrams = cfg.get("partDiagrams", {})
         self.violations = []
         self.group_graph, self.module_graph = {}, {}
+        self.part_graph = {key: {} for key in self.parts}
 
     # --- locating files -------------------------------------------------
     def locate(self, rel_parts):
@@ -159,6 +175,23 @@ class Checker:
 
     def is_wiring(self, name):
         return self.wiring is not None and name.rsplit(".", 1)[0] == self.wiring
+
+    def part_of(self, loc):
+        """The part a module file belongs to, or None (no parts, the module entry, a stray file)."""
+        parts = self.parts.get(loc["key"]) if loc and loc["module"] else None
+        rest = loc["rest"] if parts else []
+        return rest[0] if len(rest) > 1 and rest[0] in parts else None
+
+    def part_entry_kind(self, loc, part):
+        """'main' or 'data' if loc is that part's entry or data entry, else None."""
+        rest = loc["rest"]
+        if len(rest) != 2 or rest[0] != part:
+            return None
+        if rest[1] == self.part_entry.replace("{part}", part):
+            return "main"
+        if rest[1] == self.part_data_entry.replace("{part}", part):
+            return "data"
+        return None
 
     def shared_of(self, rel_parts):
         return next((s for s in self.shared if tuple(rel_parts[:len(s["parts"])]) == s["parts"]), None)
@@ -235,6 +268,7 @@ class Checker:
         comp = rel.as_posix() in self.comp_roots
         if src and src["module"]:
             self.module_graph.setdefault(src["key"], set())
+            self.check_part_file(rel, src)
         if self.nested and src:
             self.group_graph.setdefault(src["group"], set())
         if self.lang == "dart":
@@ -297,6 +331,8 @@ class Checker:
             return
         if src["module"] and src["module"] == tgt["module"]:
             tgt_layer = self.layer_of(tgt)
+            if src["key"] in self.parts:
+                self.check_part_edge(where, node, src, tgt, src_layer, tgt_layer)
             if src_layer and tgt_layer and self.layers.index(tgt_layer) > self.layers.index(src_layer):
                 self.report(where, f"{src_layer}/ imports outer layer {tgt_layer}/")
             # importing adapters to wire them is fine; re-exporting them (__all__, Dart `export`) is not
@@ -308,15 +344,86 @@ class Checker:
                 if leaked:
                     self.report(where, f"public entry exports adapter(s) {leaked}; keep adapters private")
 
+    # --- parts inside a module ------------------------------------------
+    def check_part_file(self, rel, src):
+        parts = self.parts.get(src["key"])
+        if not parts:
+            return
+        rest = src["rest"]
+        if len(rest) == 1 and self.is_entry(rest[0], src["module"]):
+            return
+        part = self.part_of(src)
+        if part is None:
+            self.report(rel, f"file outside the parts of '{src['key']}' ({', '.join(sorted(parts))}); "
+                             f"only its public entry sits at the top")
+            return
+        self.part_graph[src["key"]].setdefault(part, set())
+        if len(rest) == 2 and not self.part_entry_kind(src, part):
+            self.report(rel, f"file directly in part '{part}'; put it in a layer folder "
+                             f"({', '.join(self.layers)}) or make it the part's entry")
+
+    def check_part_edge(self, where, node, src, tgt, src_layer, tgt_layer):
+        key, parts = src["key"], self.parts[src["key"]]
+        sp, tp = self.part_of(src), self.part_of(tgt)
+        if tp is None:
+            if sp and len(tgt["rest"]) == 1 and self.is_entry(tgt["rest"][0], tgt["module"]):
+                self.report(where, f"part '{sp}' imports its own module's public entry; use the part entries")
+            return
+        if sp is None:  # the module's public entry: the layer rules below still apply
+            return
+        src_entry = self.part_entry_kind(src, sp)
+        if sp == tp:
+            if src_entry == "main" and tgt_layer in self.private and node.kind == "export":
+                self.report(where, f"entry of part '{sp}' exports {tgt_layer}/ file "
+                                   f"{'/'.join(tgt['rest'][1:])}; only its data entry may")
+            elif src_entry == "data" and tgt_layer not in self.private and node.kind == "export":
+                self.report(where, f"data entry of part '{sp}' exports {tgt_layer or 'non-layer'} file "
+                                   f"{'/'.join(tgt['rest'][1:])}; it exports only {', '.join(sorted(self.private))}/")
+            return
+        self.part_graph[key].setdefault(sp, set()).add(tp)
+        if src_entry:
+            self.report(where, f"entry of part '{sp}' reaches into part '{tp}'; an entry exports only its own part")
+        kind = self.part_entry_kind(tgt, tp)
+        if kind is None:
+            self.report(where, f"imports internals of part '{tp}' ({'/'.join(tgt['rest'][1:])}); "
+                               f"use its entry {tp}/{self.part_entry.replace('{part}', tp)}")
+        elif kind == "data" and src_layer not in self.private:
+            self.report(where, f"{src_layer or 'non-layer'} file imports the data entry of part '{tp}'; "
+                               f"only {', '.join(sorted(self.private))}/ may")
+        if tp not in parts.get(sp, []):
+            self.report(where, f"part dependency {sp} -> {tp} not in parts.{key}.{sp}")
+
+    def check_parts_config(self):
+        for key, parts in self.parts.items():
+            for p, deps in sorted(parts.items()):
+                for d in deps:
+                    if d not in parts:
+                        self.violations.append(f"parts.{key}.{p}: unknown part '{d}'")
+            for c in find_cycles({p: set(d) for p, d in parts.items()}):
+                self.violations.append(f"parts.{key}: allowed part dependencies form a cycle: " + " -> ".join(c))
+
+    def check_part_diagrams(self):
+        for key, target in sorted(self.part_diagrams.items()):
+            found = level1_diagram(self.root / target, rf"arch:level-2\s+{re.escape(key)}\b")
+            if not found:
+                self.violations.append(f"diagram: no Mermaid block marked '%% arch:level-2 {key}' in {target}")
+                continue
+            f, body = found
+            self.compare_diagram(f"{f.relative_to(self.root)} (level-2 diagram of {key})", body,
+                                 self.part_graph.get(key, {}), self.parts.get(key), f"parts.{key}")
+
     def check_diagram(self):
         found = level1_diagram(self.root / self.cfg["diagram"])
         if not found:
             self.violations.append(f"diagram: no Mermaid block marked '%% arch:level-1' in {self.cfg['diagram']}")
             return
         f, body = found
-        where = f"{f.relative_to(self.root)} (level-1 diagram)"
-        labels, edges = parse_diagram(body)
         graph = self.group_graph if self.nested else self.module_graph
+        self.compare_diagram(f"{f.relative_to(self.root)} (level-1 diagram)", body, graph, self.allowed,
+                             "allowedDependencies")
+
+    def compare_diagram(self, where, body, graph, allowed, rules):
+        labels, edges = parse_diagram(body)
         blocks = sorted(graph)
         node_of = {b: i for i, names in labels.items() for b in blocks if b.lower() in names}
         block_of = {i: b for b, i in node_of.items()}
@@ -331,11 +438,11 @@ class Checker:
             for b in sorted(graph[a]):
                 if a in node_of and b in node_of and not shown(a, b):
                     self.violations.append(f"{where}: code depends {a} -> {b}, the diagram doesn't show it")
-        if self.allowed is not None:
+        if allowed is not None:
             for x, y, dashed in edges:
                 a, b = block_of.get(x), block_of.get(y)
-                if a and b and not dashed and b not in self.allowed.get(a, []):
-                    self.violations.append(f"{where}: diagram shows {a} -> {b}, allowedDependencies doesn't allow it")
+                if a and b and not dashed and b not in allowed.get(a, []):
+                    self.violations.append(f"{where}: diagram shows {a} -> {b}, {rules} doesn't allow it")
 
     def run(self):
         pattern, skip = ("*.dart", DART_SKIP_DIRS) if self.lang == "dart" else ("*.py", SKIP_DIRS)
@@ -347,14 +454,112 @@ class Checker:
                 self.violations.append("group cycle: " + " -> ".join(c))
         for c in find_cycles(self.module_graph):
             self.violations.append("module cycle: " + " -> ".join(c))
+        self.check_parts_config()
+        for key in sorted(self.part_graph):
+            for c in find_cycles(self.part_graph[key]):
+                self.violations.append(f"part cycle in {key}: " + " -> ".join(c))
         if self.cfg.get("diagram"):
             self.check_diagram()
+        self.check_part_diagrams()
         for v in self.violations:
             print("ARCH VIOLATION", v)
         scope = (f"{len(self.group_graph)} group(s), " if self.nested else "") + f"{len(self.module_graph)} module(s)"
+        scope += "".join(f", {len(g)} part(s) in {k}" for k, g in sorted(self.part_graph.items()))
         print(f"{len(self.violations)} violation(s) across {scope}")
         return 1 if self.violations else 0
 
 
+# --- self-test (CI job `checks`) -------------------------------------------
+def _self_test():
+    """Builds small Dart projects with parts and checks which rules fire."""
+    import contextlib
+    import io
+    import tempfile
+
+    base = {
+        "lib/features/m/m.dart": "export 'a/domain/t.dart' show T;\nexport 'b/presentation/w.dart' show W;\n",
+        "lib/features/m/a/a.dart": "export 'domain/t.dart' show T;\n",
+        "lib/features/m/a/a_data.dart": "export 'data/d.dart' show d;\n",
+        "lib/features/m/a/domain/t.dart": "class T {}\n",
+        "lib/features/m/a/data/d.dart": "import '../domain/t.dart';\nT d() => T();\n",
+        "lib/features/m/b/b.dart": "export 'presentation/w.dart' show W;\n",
+        "lib/features/m/b/domain/u.dart": "import '../../a/a.dart';\nclass U { T? t; }\n",
+        "lib/features/m/b/data/e.dart": "import 'package:demo/features/m/a/a_data.dart';\nfinal e = d();\n",
+        "lib/features/m/b/presentation/w.dart": "import '../../a/a.dart';\nimport '../domain/u.dart';\nclass W { T? t; U? u; }\n",
+        "lib/features/n/n.dart": "import 'package:demo/features/m/m.dart';\nT? t;\n",
+        "docs/parts.md": "```mermaid\nflowchart LR\n  %% arch:level-2 m\n  a[\"a<br/>base\"]\n  b --> a\n```\n",
+        "docs/arch.md": "```mermaid\nflowchart LR\n  %% arch:level-1\n  n --> m\n```\n",
+    }
+    cfg = {"language": "dart", "modulesRoot": "lib/features", "layers": ["domain", "data", "presentation"],
+           "privateLayers": ["data"], "allowedDependencies": {"m": [], "n": ["m"]},
+           "parts": {"m": {"a": [], "b": ["a"]}}, "partDiagrams": {"m": "docs/parts.md"}, "diagram": "docs/arch.md"}
+
+    def run(changes=None, cfg_changes=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            files = dict(base, **(changes or {}))
+            files["pubspec.yaml"] = "name: demo\n"
+            for rel, text in files.items():
+                if text is None:
+                    continue
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(text)
+            (root / "rules.json").write_text(json.dumps(dict(cfg, **(cfg_changes or {}))))
+            checker = Checker(root / "rules.json")
+            with contextlib.redirect_stdout(io.StringIO()):
+                checker.run()
+            return checker.violations
+
+    def expect(name, violations, *fragments):
+        if not fragments:
+            assert not violations, f"{name}: expected none, got {violations}"
+            return
+        for fragment in fragments:
+            assert any(fragment in v for v in violations), f"{name}: no violation with '{fragment}' in {violations}"
+
+    expect("clean project", run())
+    expect("import past an entry",
+           run({"lib/features/m/b/domain/u.dart": "import '../../a/domain/t.dart';\nclass U { T? t; }\n"}),
+           "imports internals of part 'a' (domain/t.dart)")
+    expect("disallowed part and cycle",
+           run({"lib/features/m/a/domain/t.dart": "import '../../b/b.dart';\nclass T {}\n"}),
+           "part dependency a -> b not in parts.m.a", "part cycle in m: a -> b -> a")
+    expect("data entry from a domain file",
+           run({"lib/features/m/b/domain/u.dart": "import '../../a/a_data.dart';\nclass U {}\n"}),
+           "domain file imports the data entry of part 'a'")
+    expect("entry exports data",
+           run({"lib/features/m/a/a.dart": "export 'domain/t.dart' show T;\nexport 'data/d.dart' show d;\n"}),
+           "entry of part 'a' exports data/ file data/d.dart")
+    expect("data entry exports domain",
+           run({"lib/features/m/a/a_data.dart": "export 'domain/t.dart' show T;\n"}),
+           "data entry of part 'a' exports domain file domain/t.dart")
+    expect("entry re-exports another part",
+           run({"lib/features/m/b/b.dart": "export '../a/a.dart' show T;\n"}),
+           "entry of part 'b' reaches into part 'a'")
+    expect("stray files", run({"lib/features/m/stray.dart": "class S {}\n", "lib/features/m/a/loose.dart": "class L {}\n"}),
+           "lib/features/m/stray.dart: file outside the parts of 'm'", "file directly in part 'a'")
+    expect("own module entry from a part",
+           run({"lib/features/m/b/domain/u.dart": "import '../../m.dart';\nclass U {}\n"}),
+           "part 'b' imports its own module's public entry")
+    expect("module entry still may not export data",
+           run({"lib/features/m/m.dart": "export 'a/data/d.dart' show d;\n"}),
+           "public entry exports adapter file a/data/d.dart")
+    expect("diagram lacks a code dependency",
+           run({"docs/parts.md": "```mermaid\nflowchart LR\n  %% arch:level-2 m\n  a\n  b\n```\n"}),
+           "code depends b -> a, the diagram doesn't show it")
+    expect("diagram shows a disallowed dependency",
+           run({"docs/parts.md": "```mermaid\nflowchart LR\n  %% arch:level-2 m\n  b --> a\n  a --> b\n```\n"}),
+           "diagram shows a -> b, parts.m doesn't allow it")
+    expect("config cycle and unknown part", run(cfg_changes={"parts": {"m": {"a": ["b", "c"], "b": ["a"]}}}),
+           "parts.m.a: unknown part 'c'", "allowed part dependencies form a cycle")
+    expect("modules without parts are unchanged",
+           run({"lib/features/n/n.dart": "import 'package:demo/features/m/a/domain/t.dart';\nT? t;\n"}),
+           "imports internals of 'm' (a/domain/t.dart)")
+    print("check_boundaries self-test passed")
+
+
 if __name__ == "__main__":
-    sys.exit(Checker(sys.argv[1] if len(sys.argv) > 1 else "architecture-rules.json").run())
+    if sys.argv[1:] == ["--self-test"]:
+        _self_test()
+    else:
+        sys.exit(Checker(sys.argv[1] if len(sys.argv) > 1 else "architecture-rules.json").run())

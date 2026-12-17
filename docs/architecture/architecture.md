@@ -3,7 +3,7 @@ type: Architecture
 title: Kritzel-Theater architecture
 description: Lean arc42 description of Kritzel-Theater, covering goals, constraints, context, solution strategy, building blocks, crosscutting rules, decisions, risks and glossary.
 tags: [architecture, arc42]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T20:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T23:30:00Z }
 sources:
   - id: first-draft
     resource: repository root, FIRST_DRAFT.md
@@ -23,7 +23,7 @@ paper-puppet show with captions and on-device voices. Parent and kid use it toge
 
 | # | Quality | Scenario | How it's checked |
 |---|---|---|---|
-| 1 | Kids' privacy | Without parent consent, scanning a drawing makes no network request. With consent, the only outbound request carries the cropped paper image, `provider.data_collection: "deny"`, and nothing about it is logged. | `ai_access` tests against a fake HTTP server; only `ai_access/data` may talk to the network (`test/architecture/network_guard_test.dart`) |
+| 1 | Kids' privacy | Without parent consent, scanning a drawing makes no network request. With consent and only when the family starts it, a request carries the straightened paper image (the AI scan), one cut-out figure on white (its parts) or a contact sheet of a stage set's painted scenes (its description), plus text metadata (figure names, what they are, descriptions, tags); every request has `provider.data_collection: "deny"`, and nothing about it is logged. | `ai_access` tests against a fake HTTP server; only `ai_access/data` may talk to the network (`test/architecture/network_guard_test.dart`) |
 | 2 | Robust story model | A script from the LLM, a user edit, an imported `.story` file or an older storage version is decoded (and migrated) into the model and validated before the theater sees it. Invalid input leads to repair or a friendly error, never a crash on stage. | validation tests in `story_script`; codec fixtures (good, bad, old versions) in `stories` |
 | 3 | Swappable AI per task | Moving one task (naming figures or writing stories) from OpenRouter to an own server or an on-device model means a new adapter of that task's port, or a provider change in `ai_access`; no domain code changes. | review; domains depend only on their ports |
 | 4 | Local-first, for phones and tablets | Scanning, cutting out, editing and playing saved stories work in airplane mode; every screen works on phone and tablet sizes. | manual airplane-mode run; widget/golden tests at phone and tablet sizes |
@@ -66,7 +66,7 @@ The app offers no API to other processes. Its only file format crossing devices 
   `.story`, the LLM format) is a serializer in `stories/data`. New ways to perform a story extend the theater (voice
   sources, renderers), not the model. The theater depends on `story_script` and nothing else.
 - **Each module owns its data** (ADR-0004): its own drift database and file folder; other modules refer to its data by id.
-- **AI behind adapters, one gate off the device** (ADR-0005): domains declare ports (`ScriptAuthor`, `FigureNamer`),
+- **AI behind adapters, one gate off the device** (ADR-0005): domains declare ports (`DrawingAnalyzer` in `drawings`, `StageSetAnalyzer` in `stories`, later `ScriptAuthor`),
   implemented by adapters in the consuming module's `data/`. Every adapter that calls a provider goes through
   `ai_access`, which owns connection and consent and enforces `data_collection: deny`, kid-safe prompting and output checks.
 - Quality goals: 1 and 3 by ADR-0005 and ADR-0016; 2 by ADR-0003; 4 by on-device CV/TTS and local storage (ADR-0004);
@@ -112,7 +112,7 @@ it uses no module.
 |---|---|---|---|
 | [`story_script`](../modules/story_script.md) | Defines the story script model and validates scripts (no wire format). | none | `story_script.dart`: script model (cast, scenes with backdrops, transitions and travel, sealed steps), `validateScript` → `ValidScript` |
 | [`theater`](../modules/theater.md) | Performs a story script as a paper-puppet show with captions and voices. | voice settings (preferred voice per language, tempo) | `theater.dart`: `TheaterScreen` (a `ValidScript`, the story language, `TheaterImages` for sprites and drawings, optional `VoiceSource`), `VoiceSettingsScreen` |
-| [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. Level 2: [structure](../modules/drawings.md#structure-level-2). | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata, AI scan records (`drawings.sqlite`) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, figure lookup, sprite bytes, `FlatImages` (paints a fill or plate with placed figures), `BackdropHandover` (old saved backdrops, read once), figure import |
+| [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. Level 2: six enforced parts, [structure](../modules/drawings.md#structure-level-2). | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata, AI scan records and parts records (`drawings.sqlite`) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, figure lookup, sprite bytes, `FlatImages` (paints a fill or plate with placed figures), `ContactSheets` (a stage set's scenes on one sheet for its analysis), `BackdropHandover` (old saved backdrops, read once), the AI scan's vocabulary (`TagCategory`, `TagSet`, `SizeClass`, `AiTagChips`), `MakeStageSetDrafts`, figure import (M5) |
 | [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories; owns `Story` and the story formats. | stage sets with their tags, flat images and the AI's descriptions (`stories.sqlite`, ADR-0015, ADR-0017); stories with metadata, scripts in the storage format, attachments (M4) | `stories.dart`: Story model (`Story`, sealed `StoryContent`, `ScriptedStory`); `TryOnStageScreen` with `ShowChoice`, the library's `StageSetsTab` and `StoriesTab` (placeholder), `StageSetFromImageScreen`, `makeStageSetFromImages` and `makeStageSetDrafts` (drafts from the AI scan); story screens, story list (M4) |
 | [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per slot (ADR-0016) | `ai_access.dart`: `AiGateway` (structured completion per model slot, cost estimate), request, result and failure types, `AiSettingsScreen` (connect, consent, model per slot), `ensureAiConsent`, `AiSendNotice`, providers |
 | `app shell` (`lib/app`, `lib/main.dart`) | Composition root: home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), the settings hub (`SettingsScreen`: Theater, AI; behind the parent gate), wiring; planned: a router (deep links, many routes) and an about screen (M5). | app settings (language), the library's last tab (in memory) | none |
@@ -121,7 +121,11 @@ it uses no module.
 **Dependency rules:** modules use only each other's barrel file `lib/features/<module>/<module>.dart`; inside a module,
 `presentation → data → domain`, and `domain/` imports no Flutter, plugin, database or HTTP package and no `lib/core`;
 `data/` is never exported; `lib/core` imports no module. Allowed module dependencies are exactly the arrows above; no cycles.
-Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.json`, which also compares this diagram with the code).
+A module may have **parts** (so far only `drawings`, since plan
+[drawings-inner-parts](../plans/m4-story-spike-1-drawings-inner-parts.md)): folders `<module>/<part>/` with their own
+layers, reached only through the part's entry `<part>/<part>.dart` along the allowed part dependencies, no cycles.
+Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.json`, which also compares this diagram
+and the parts' level-2 diagram with the code; `--self-test` checks the checker).
 
 ## 8. Crosscutting concepts
 - **Privacy and logging:** no logging, crash reporting or analytics of images, prompts, names or story text in any module.
@@ -136,8 +140,8 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   output check, and keeps the OpenRouter key only in `flutter_secure_storage`. Consumers ask for the consent with
   `ensureAiConsent` (behind the parent gate) and show `AiSendNotice` (what goes out, the estimated cost) at their send
   button. The parent connects their own account by OAuth PKCE with a
-  localhost callback the app serves for one login, or pastes a key. Which bytes a consumer may send (only the cropped
-  paper area) is the consumer's rule.
+  localhost callback the app serves for one login, or pastes a key. Which bytes a consumer may send (the straightened
+  paper, a cut-out on white, a stage set's contact sheet, text metadata; §1) is the consumer's rule.
 - **Language:** every user-facing string comes from l10n (German + English, `lib/core`); the story language follows the app language.
 - **Phone and tablet:** layouts adapt by width (one column on phones, side by side on tablets); the stage keeps a fixed
   aspect ratio (16:9) with letterboxing ([ADR-0007](adr/0007-theater-stage.md)); touch targets are large enough for kids.
@@ -168,8 +172,8 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   only through its `@visibleForTesting` `TheaterProbe`.
   Architecture tests in `test/architecture` guard rules the compiler can't: the network guard (only `ai_access/data`
   uses network APIs, including the login's loopback `HttpServer`), the no-logging guard (no `print`, `debugPrint` or
-  `dart:developer` logging in `lib/`) and the OpenCV memory guard (in `drawings/data`, Mat pixels only through `opencv_memory.dart`,
-  [drawings](../modules/drawings.md#opencv-memory)).
+  `dart:developer` logging in `lib/`) and the OpenCV memory guard (in every `data/` folder, Mat pixels only through `opencv_memory.dart`, and OpenCV
+  imported only in `drawings`' `data/` folders, [drawings](../modules/drawings.md#opencv-memory)).
 
 ## 9. Architecture decisions
 - [ADR-0001](adr/0001-flutter-app-without-backend.md): one Flutter app without own backend; given stack.
@@ -188,6 +192,7 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 - [ADR-0014](adr/0014-figure-and-drawing-metadata.md): figure knowledge comes in three kinds kept apart: fields the app acts on, user tags for organising and metadata that only describes; metadata is one row per figure and drawing with a `measured` section (colours, brightness, size; OpenCV on the device, recomputable) and a `description` section (M3 AI scan or the family), versioned JSON behind a typed codec; part descriptions later become a section.
 - [ADR-0015](adr/0015-role-free-figures-and-stage-sets.md): figures are library items without a story role (amended 2026-12-11: a default role and "makes sounds" stay as placing defaults, renamed in schema v8); every scanned drawing keeps an automatic background plate, a figure with its cut-outs painted out and the holes filled from the surroundings; stage sets (screens with a base, placed figures with roles and the way between screens) are owned by `stories` in `stories.sqlite`; rendering stays in `drawings` (`FlatImages`, `BackgroundPlates`); saved backdrops are handed over to `stories`.
 - [ADR-0016](adr/0016-ai-access-gate.md): the AI access gate: one public `AiGateway` with typed results and failures; an OpenAI-compatible client behind a base URL that adds `data_collection: deny` for OpenRouter; OAuth PKCE with a localhost callback the app serves (or a pasted key), checked and kept only in secure storage; models per generic slot (`vision`, later `text`) as configuration; no request without the current parent consent.
+- [ADR-0017](adr/0017-ai-scan.md): the AI scan: one request per straightened drawing through `drawings`' `DrawingAnalyzer` port with a portable strict schema, a parser that keeps everything, English tags by category; the scan record (applied in the store's transaction, the family's values win, undo), the cut assist (the AI's box, the cut stays on the device), checking the results, stage set drafts and descriptions (`stories`' `StageSetAnalyzer`, one contact sheet), finding a figure's parts on request.
 
 ## 11. Risks and technical debt
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask
@@ -222,6 +227,19 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   reported "All tests passed!" (plan [ci-hardening](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). The runner counts a
   reported result after a grace period and retries an attempt without a result once after an adb and app restart;
   `test_run_integration_tests.sh` covers these paths with a fake `flutter`.
+- **AI providers change under the app** (ADR-0017): a free model chosen by the evaluation was withdrawn the day it was
+  picked, models change their box convention (0..1 vs 0..1000) or their schema support, and providers differ on what a
+  strict schema may hold. Mitigation: models are configuration with a recommended order (`assets/ai_access/models.json`),
+  a reproducible evaluation that runs the app's own request path, a portable schema subset, parsers that keep
+  everything and convert boxes without losing the value as written.
+- **A paid answer can be refused by the gateway's output check** (architecture review A3): one string over 500
+  characters fails the whole answer, against the rule "never cut or drop AI output"; not observed yet (longest string
+  247 characters). Per-request string caps are decided in the story spike (plan 3).
+- **`drawings` grows** (about 21,500 hand-written lines after the AI scan, ADR-0017 Consequences): since plan
+  [drawings-inner-parts](../plans/m4-story-spike-1-drawings-inner-parts.md) (2026-12-17) it has six parts that the
+  boundary check enforces (one database, one barrel). A real split is due when a part needs its own data or is used
+  by another module on its own; `ai_scan` is the first candidate. One store class still serves every part
+  (`DriftDrawingLibrary`, review A11).
 - **`stories` is the busiest module** (depends on four others, and owns stage sets since ADR-0015). Seams if it grows:
   split `.story` sharing into its own module, or stage sets (editor, library tab, database) into a `stage` module that
   `stories` uses.
@@ -251,6 +269,13 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 | Live layer | A placed figure that stays a cast member on stage instead of being painted into the flat image: actors, movable figures and fixed figures that make sounds (these speak but never move); at most four per show, the rest is painted in (`stories`). |
 | Tag | A word the family gives a figure or stage set to organise the library (by tag); never acted on by the app's rules and never sent anywhere (`drawings` for figures, `stories` for stage sets). |
 | Metadata | What the app knows to describe a figure or drawing, apart from its fields and tags: measured locally (main colours with colour words, brightness, size) and, from M3, a description by the AI scan or the family; no app rule acts on it (`drawings`, ADR-0014). |
+| Finding | What the AI scan says about one figure it sees in a drawing: a rough box, name, default role, "makes sounds", orientation, size class, what it is, colours, description and tags; matched to a cut-out figure or left open (`drawings`, ADR-0017). |
+| Open finding | A finding no cut-out figure was matched to; the cut assist offers to cut it out (`drawings`). |
+| Scan record | What `drawings` keeps of an analysis: the whole answer, when and with which model, and what it changed on the drawing and each figure (before and after), so the family can check and undo (`drawings`, ADR-0017). |
+| Cut assist | Cutting out a figure the AI found: the cut is made on the device inside the finding's box; the AI never draws a mask (`drawings`, ADR-0017). |
+| Size class | How big a figure is meant to be in its world (tiny, small, medium, large, huge); sets the start size when it is placed (`drawings`, `stories`). |
+| Part | A named piece of a figure (a head, a wing) the AI found on request, with its box and what it is attached to (`drawings`, ADR-0017); not to be confused with the parts of the `drawings` module (folders, architecture §5). |
+| Extras | Whatever an AI answer said that the parser couldn't map, kept as written so nothing is lost (`drawings`, `stories`). |
 | Scene transition | How a scene is entered: cut, fade, curtain or pan; in a pan, roles in both scenes glide to their new places (`story_script`). |
 | Travel | Optional opening of a scene: a repeating tile scrolls for a number of screens and stops on the scene's backdrop (`story_script`). |
 | Narrator | The voice telling the story; not a cast member. |

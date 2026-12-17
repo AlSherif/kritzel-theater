@@ -1,0 +1,253 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'description_vocabulary.dart';
+import 'drawing_analysis.dart';
+import 'finding_match.dart' show boxCentre;
+import 'figure.dart';
+import 'ids.dart';
+import 'metadata.dart';
+
+/// One value the AI scan set: the value [before] it and the AI's ([after]), so the review can
+/// put the family's value back (plan 5).
+final class Change<T> {
+  const Change(this.before, this.after);
+
+  final T before;
+  final T after;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Change && other.before == before && other.after == after;
+
+  @override
+  int get hashCode => Object.hash(before, after);
+
+  @override
+  String toString() => 'Change($before → $after)';
+}
+
+/// What the AI scan set on one figure it matched to its [finding] (the index in
+/// [DrawingAnalysis.figures]): per field the value before and the AI's ([fields]: a name is a
+/// `String?`, a default role a [DefaultRole], "makes sounds" a `bool`, an orientation a
+/// `FigureOrientation`), and its description. A field the family set itself is not changed and
+/// not listed; a match that changed nothing is still listed.
+final class AppliedFigure {
+  AppliedFigure({
+    required this.figure,
+    required this.finding,
+    Map<FigureField, Change<Object?>> fields = const {},
+    this.description,
+  }) : fields = Map.unmodifiable(fields);
+
+  final FigureId figure;
+  final int finding;
+  final Map<FigureField, Change<Object?>> fields;
+  final Change<FigureDescription?>? description;
+
+  /// The name the AI set, if it set one.
+  String? get aiName => fields[FigureField.name]?.after as String?;
+
+  /// The value [field] had before the AI set it; null if the AI didn't change it (or it was
+  /// empty: a name).
+  Object? beforeValue(FigureField field) => fields[field]?.before;
+
+  /// Whether the results review offers to put [field] of [current] back to its value before
+  /// the AI (plan ai-results-review, Decision 2): the AI changed it, [current] still holds the
+  /// AI's value and the family hasn't set it since. The AI's value is never offered back
+  /// (analysing again does that).
+  bool canUndo(Figure current, FigureField field) {
+    final change = fields[field];
+    if (change == null ||
+        change.before == change.after ||
+        current.familyEdited.contains(field)) {
+      return false;
+    }
+    return figureFieldValue(current, field) == change.after;
+  }
+
+  /// Whether [field] of the figure's [current] description can be put back to its value before
+  /// the AI, by the same rule as [canUndo].
+  bool canUndoDescription(
+      FigureDescription? current, FigureDescriptionField field) {
+    final after = description?.after;
+    if (after == null ||
+        current == null ||
+        after.sameField(field, description!.before) ||
+        current.editedByFamily.contains(field)) {
+      return false;
+    }
+    return current.sameField(field, after);
+  }
+
+  /// [current] with [field] put back to its value before the AI (to be stored as the family's).
+  FigureDescription undoneDescription(
+          FigureDescription current, FigureDescriptionField field) =>
+      current.withFieldFrom(field, description?.before);
+
+  /// The value "before" a new analysis records for [field] of [current]: while [current] still
+  /// holds this analysis's value ([canUndo]), the value from before this analysis, so an undo
+  /// after analysing again goes back to the value from before the AI first changed it, not to
+  /// an earlier AI value (code review of PR #86); otherwise [current]'s value.
+  Object? firstBefore(Figure current, FigureField field) =>
+      canUndo(current, field)
+          ? fields[field]!.before
+          : figureFieldValue(current, field);
+
+  /// [current] with every field that still holds this analysis's value
+  /// ([canUndoDescription]) put back to its value before it: the "before" a new analysis
+  /// records, by the rule of [firstBefore].
+  FigureDescription? firstBeforeDescription(FigureDescription? current) {
+    if (current == null) return null;
+    var first = current;
+    for (final field in FigureDescriptionField.values) {
+      if (canUndoDescription(current, field)) {
+        first = first.withFieldFrom(field, description!.before);
+      }
+    }
+    return first;
+  }
+}
+
+/// The value of [field] on [figure].
+Object? figureFieldValue(Figure figure, FigureField field) => switch (field) {
+      FigureField.name => figure.name,
+      FigureField.defaultRole => figure.defaultRole,
+      FigureField.makesSounds => figure.makesSounds,
+      FigureField.orientation => figure.orientation,
+    };
+
+/// What one apply of an analysis changed: the drawing's description, the figures it matched and
+/// the findings it left unmatched (stored for the cut assist of plan 4, not shown yet).
+final class AppliedAnalysis {
+  AppliedAnalysis({
+    this.drawing,
+    List<AppliedFigure> figures = const [],
+    List<int> unmatched = const [],
+  })  : figures = List.unmodifiable(figures),
+        unmatched = List.unmodifiable(unmatched);
+
+  /// Nothing applied yet.
+  static final none = AppliedAnalysis();
+
+  final Change<DrawingDescription?>? drawing;
+  final List<AppliedFigure> figures;
+
+  /// Indices in [DrawingAnalysis.figures] no figure was matched to.
+  final List<int> unmatched;
+
+  /// Whether [field] of the drawing's [current] description can be put back to its value
+  /// before the AI, by the rule of [AppliedFigure.canUndo].
+  bool canUndoDrawing(
+      DrawingDescription? current, DrawingDescriptionField field) {
+    final after = drawing?.after;
+    if (after == null ||
+        current == null ||
+        after.sameField(field, drawing!.before) ||
+        current.editedByFamily.contains(field)) {
+      return false;
+    }
+    return current.sameField(field, after);
+  }
+
+  /// [current] with [field] put back to its value before the AI (to be stored as the family's).
+  DrawingDescription undoneDrawing(
+          DrawingDescription current, DrawingDescriptionField field) =>
+      current.withFieldFrom(field, drawing?.before);
+
+  /// The drawing's "before" a new analysis records, by the rule of
+  /// [AppliedFigure.firstBeforeDescription].
+  DrawingDescription? firstBeforeDrawing(DrawingDescription? current) {
+    if (current == null) return null;
+    var first = current;
+    for (final field in DrawingDescriptionField.values) {
+      if (canUndoDrawing(current, field)) {
+        first = first.withFieldFrom(field, drawing!.before);
+      }
+    }
+    return first;
+  }
+
+  /// The entry of [figure], or null if the analysis wasn't applied to it.
+  AppliedFigure? of(FigureId figure) {
+    for (final f in figures) {
+      if (f.figure == figure) return f;
+    }
+    return null;
+  }
+}
+
+/// The scan record of one drawing (ADR-0017 as amended by plan ai-scan): the AI's answer as the
+/// parser kept it ([analysis], extras included), when it was made and what applying it changed.
+/// One per drawing; analysing again replaces it. Text only: no image data, no prompt.
+final class StoredAnalysis {
+  StoredAnalysis(
+      {required this.analysis,
+      required this.analysedAt,
+      required this.applied});
+
+  final DrawingAnalysis analysis;
+  final DateTime analysedAt;
+  final AppliedAnalysis applied;
+
+  /// The findings no figure was matched to (indices in [DrawingAnalysis.figures]).
+  List<int> get unmatchedFindings => applied.unmatched;
+
+  /// The [unmatchedFindings] the cut assist can cut out (plan ai-cut-assist): those with a box,
+  /// except a background finding whose centre lies in one of the [background] boxes (the
+  /// drawing's saved background figures, in 0..1): that is the saved figure, and "Cut more"
+  /// leaves it out too (`assistCut`). Background plates are not passed: they are never matched.
+  List<int> findingsToCut({Iterable<NormRect> background = const []}) => [
+        for (final i in unmatchedFindings)
+          if (i >= 0 && i < analysis.figures.length)
+            if (analysis.figures[i] case FigureFinding(:final box?, :final role)
+                when role != DefaultRole.fixed ||
+                    !background.any((b) => _holds(b, boxCentre(box))))
+              i
+      ];
+
+  static bool _holds(NormRect box, NormPoint p) =>
+      p.x >= box.x0 && p.x <= box.x1 && p.y >= box.y0 && p.y <= box.y1;
+}
+
+/// The parts record of one figure (plan figure-parts, ADR-0017 as amended): the AI's answer as
+/// the parser kept it ([result], extras included), when it was made and the figure's parts
+/// [before] it. One per figure; finding parts again replaces it. Text only: no image data, no
+/// prompt.
+final class StoredParts {
+  StoredParts(
+      {required this.result,
+      required this.analysedAt,
+      List<PartFinding> before = const []})
+      : before = List.unmodifiable(before);
+
+  final FigureParts result;
+  final DateTime analysedAt;
+
+  /// The figure's parts before the AI set them: before this run, or before an earlier run
+  /// while the parts still held that run's answer ([firstBefore]).
+  final List<PartFinding> before;
+
+  FigureDescription get _after =>
+      FigureDescription(parts: result.parts, source: DescriptionSource.ai);
+
+  /// Whether the parts row offers to put the parts of [current] back to [before], by the undo
+  /// rule of [AppliedFigure.canUndo] with the parts list as one field: they still are the AI's
+  /// answer, the family hasn't changed them since, and the answer changed them.
+  bool canUndo(FigureDescription? current) =>
+      current != null &&
+      !current.editedByFamily.contains(FigureDescriptionField.parts) &&
+      current.sameField(FigureDescriptionField.parts, _after) &&
+      !_after.sameField(FigureDescriptionField.parts,
+          FigureDescription(parts: before, source: DescriptionSource.ai));
+
+  /// [current] with its parts put back to [before] (to be stored as the family's).
+  FigureDescription undone(FigureDescription current) => current.withFieldFrom(
+      FigureDescriptionField.parts,
+      FigureDescription(parts: before, source: DescriptionSource.family));
+
+  /// The "before" a new run records for the figure's [current] parts: [before] while they
+  /// still are this run's answer ([canUndo]), else [current]'s parts (the rule of
+  /// [AppliedFigure.firstBefore]).
+  List<PartFinding> firstBefore(FigureDescription? current) =>
+      canUndo(current) ? before : current?.parts ?? const [];
+}
