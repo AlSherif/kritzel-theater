@@ -40,8 +40,8 @@ paper-puppet show with captions and on-device voices. Parent and kid use it toge
 ```mermaid
 flowchart LR
   family([Parent and kid]) -- "drawing photos, prompts, own lines, watch stories" --> sys[Kritzel-Theater app]
-  sys -- "cropped drawing + figure boxes, story requests" --> openrouter[[OpenRouter]]
-  openrouter -- "figure names, story scripts as JSON" --> sys
+  sys -- "the straightened drawing, story requests" --> openrouter[[OpenRouter]]
+  openrouter -- "names, roles, descriptions, boxes; story scripts as JSON" --> sys
   sys -- "camera, photos, TTS, speech-to-text, secure key storage" --> device[[Device platform]]
   sys -- ".story bundles via share sheet" --> others([Other families])
   sys -- "source code link, AGPL section 13" --> repo[[Source repository]]
@@ -49,7 +49,7 @@ flowchart LR
 
 | External system | Purpose | Protocol / format |
 |---|---|---|
-| OpenRouter | Connect account (OAuth PKCE returns a user API key); vision model names figures; text model writes scripts | HTTPS, OpenAI-compatible chat completions with JSON-schema output, hand-written client (ADR-0005) |
+| OpenRouter | Connect account (OAuth PKCE returns a user API key); vision model describes a drawing and names its figures (AI scan, ADR-0017); text model writes scripts | HTTPS, OpenAI-compatible chat completions with JSON-schema output, hand-written client (ADR-0005) |
 | Device platform | Camera and photo picker, text-to-speech, speech-to-text, Keychain/Keystore for the key, share sheet | Flutter plugins |
 | Other families | Receive and import shared stories | `.story` file: zip with the story in the versioned storage format, figure PNGs and attachments (ADR-0003) |
 | Source repository | AGPL "Source code" link in About | browser link |
@@ -98,7 +98,7 @@ flowchart LR
   stories -- "figures, sprites, plates, flat images, backdrop handover" --> drawings
   stories -- "play" --> theater
   stories -- "LLM adapter: write script" --> ai_access
-  drawings -- "LLM adapter: name figures" --> ai_access
+  drawings -- "AI scan: describe, name, find figures" --> ai_access
   theater -- "read script" --> story_script
   ai_access -- "chat + vision, OAuth PKCE" --> openrouter[[OpenRouter]]
   drawings -- "camera, photos" --> device[[Device platform]]
@@ -112,7 +112,7 @@ it uses no module.
 |---|---|---|---|
 | [`story_script`](../modules/story_script.md) | Defines the story script model and validates scripts (no wire format). | none | `story_script.dart`: script model (cast, scenes with backdrops, transitions and travel, sealed steps), `validateScript` → `ValidScript` |
 | [`theater`](../modules/theater.md) | Performs a story script as a paper-puppet show with captions and voices. | voice settings (preferred voice per language, tempo) | `theater.dart`: `TheaterScreen` (a `ValidScript`, the story language, `TheaterImages` for sprites and drawings, optional `VoiceSource`), `VoiceSettingsScreen` |
-| [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. Level 2: [structure](../modules/drawings.md#structure-level-2). | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata (`drawings.sqlite`) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, figure lookup, sprite bytes, `FlatImages` (paints a fill or plate with placed figures), `BackdropHandover` (old saved backdrops, read once), figure import |
+| [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. Level 2: [structure](../modules/drawings.md#structure-level-2). | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata, AI scan records (`drawings.sqlite`) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, figure lookup, sprite bytes, `FlatImages` (paints a fill or plate with placed figures), `BackdropHandover` (old saved backdrops, read once), figure import |
 | [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories; owns `Story` and the story formats. | stage sets with their tags and flat images (`stories.sqlite`, ADR-0015); stories with metadata, scripts in the storage format, attachments (M4) | `stories.dart`: Story model (`Story`, sealed `StoryContent`, `ScriptedStory`); `TryOnStageScreen` with `ShowChoice`, the library's `StageSetsTab` and `StoriesTab` (placeholder), `StageSetFromImageScreen`; story screens, story list (M4) |
 | [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per slot (ADR-0016) | `ai_access.dart`: `AiGateway` (structured completion per model slot, cost estimate), request, result and failure types, `AiSettingsScreen` (connect, consent, model per slot), `ensureAiConsent`, `AiSendNotice`, providers |
 | `app shell` (`lib/app`, `lib/main.dart`) | Composition root: home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), the settings hub (`SettingsScreen`: Theater, AI; behind the parent gate), wiring; planned: a router (deep links, many routes) and an about screen (M5). | app settings (language), the library's last tab (in memory) | none |
