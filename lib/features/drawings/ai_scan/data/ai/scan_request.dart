@@ -37,7 +37,18 @@ AiRequest scanRequest(Uint8List jpeg, String language) => AiRequest(
       schemaName: scanSchemaName,
       jsonSchema: scanSchema,
       maxOutputTokens: scanMaxOutputTokens,
+      fieldLimits: scanFieldLimits,
     );
+
+/// The longest texts stored per answer field (architecture review A3): a figure's name, and the
+/// stage set title and setting a stage set takes over (`AnalysisLimits.maxTextLength`, which
+/// every store of them holds). The other texts (descriptions, tag words) have no stored limit:
+/// the gateway's default applies. The instructions ask for far less.
+const scanFieldLimits = {
+  'name': FigureLimits.maxNameLength,
+  'stageSetTitle': AnalysisLimits.maxTextLength,
+  'setting': AnalysisLimits.maxTextLength,
+};
 
 /// The instructions for [language] (in English, like all model instructions; the gateway puts
 /// its kid-safe preamble before them). The limits the answer is asked to keep are here, not in

@@ -3,7 +3,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/ai_access/domain/output_check.dart';
+import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_request.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
@@ -173,9 +173,15 @@ void main() {
     });
   });
 
-  test('the text limit stores must hold is above the gateway check', () {
+  test('the stores hold every text the gateway lets through', () {
+    // The scan request gives the gateway the stored limits (architecture review A3).
+    expect(scanFieldLimits, {
+      'name': FigureLimits.maxNameLength,
+      'stageSetTitle': AnalysisLimits.maxTextLength,
+      'setting': AnalysisLimits.maxTextLength,
+    });
     expect(AnalysisLimits.maxTextLength,
-        greaterThanOrEqualTo(maxOutputStringLength));
+        greaterThan(AnalysisLimits.askedSettingLength));
     expect(AnalysisLimits.askedNameLength, FigureLimits.maxTypedNameLength);
     // A stored name holds every name the AI can return (never cut, owner 2026-12-15).
     expect(FigureLimits.maxNameLength,
