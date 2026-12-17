@@ -287,9 +287,11 @@ class ReviewController extends ChangeNotifier {
     try {
       // Keys from the next free one on; replaceAll moves past the last one used. Figures that
       // match one already there keep its library id, default role and name.
+      // New figures that carry over nothing take the AI's open findings too (plan ai-scan).
       final fresh = await _find(bytes, image, session.takeKey());
-      session.replaceAll(
-          carryOver(withoutExisting(fresh, _references), session.figures));
+      session.replaceAll(await _withAnalysis(
+          carryOver(withoutExisting(fresh, _references), session.figures),
+          image));
     } on Object {
       // Keep the figures as they were.
     }
@@ -510,6 +512,8 @@ class ReviewController extends ChangeNotifier {
           : figure.orientation,
       measured: cut.look,
       familyEdited: {
+        // A field the AI set and the family changed (also a cleared name) is theirs.
+        ...?ai?.byFamily,
         if (isNew && name != null && !fromAi(FigureField.name))
           FigureField.name,
         if (isNew &&
