@@ -147,3 +147,5 @@ Approved by the owner on 2026-12-15 (the batch of seven, with the evaluation run
 - Intent: push `feat/figure-parts` with `-u origin` and open the PR (title `feat(drawings): find a figure's parts with the AI`); no merge (the coordinator watches CI).
 - Pushed `feat/figure-parts` (head 81f862a) and opened PR #87 (https://github.com/AlSherif/kritzel-theater/pull/87); runs on 81f862a: CI 49997208727, Platform 49997208783, CLA 49997208631 (passed). Not merged; the coordinator watches CI. This commit stays local.
 - Intent: merge PR #87 with a merge commit at head 81f862a (CI green per the coordinator).
+- Merged PR #87 with a merge commit: c6312fd76677cb52f5d9f21ec33ab3497d7c6514 (state MERGED). Close-out on `docs/close-ai-scan` from origin/main with the notes commits cherry-picked; `feat/figure-parts` deleted locally (it differed from this branch only in this file) and on the remote by GitHub; `git fetch --prune`.
+- Done: delivered and merged as PR #87 on 2026-12-17; the batch "AI scan" is closed (PRs #78, #79, #81, #83, #85, #86, #87); pending: the owner's device checks with a key (TASKS.md). Not to be resumed.
