@@ -16,15 +16,17 @@ final class CostGate {
   /// Today's limit in USD.
   final double dailyLimitUsd;
 
-  /// Whether a send with [model] that costs at most [estimateUsd] (null: unknown, counted as
-  /// nothing) needs the parent gate after [spentTodayUsd]: only when the gate is on, the model is
-  /// paid ([isFreeModel]) and the sum is over the limit.
+  /// Whether a send with [model] that costs at most [estimateUsd] needs the parent gate after
+  /// [spentTodayUsd]: only when the gate is on and the model is paid ([isFreeModel]), and then
+  /// when the sum is over the limit or the cost is unknown ([estimateUsd] null: offline, prices
+  /// not readable, a picture that can't be prepared), so nothing paid slips through uncounted.
   bool needsParent(
       {required String model,
       required double spentTodayUsd,
       double? estimateUsd}) {
     if (!enabled || isFreeModel(model)) return false;
-    return spentTodayUsd + (estimateUsd ?? 0) > dailyLimitUsd;
+    if (estimateUsd == null) return true;
+    return spentTodayUsd + estimateUsd > dailyLimitUsd;
   }
 
   CostGate copyWith({bool? enabled, double? dailyLimitUsd}) => CostGate(

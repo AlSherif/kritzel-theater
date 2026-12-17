@@ -74,9 +74,10 @@ void main() {
           on.needsParent(
               model: 'paid/model', spentTodayUsd: 0.2, estimateUsd: 0.31),
           isTrue);
-      expect(on.needsParent(model: 'paid/model', spentTodayUsd: 0.51), isTrue,
-          reason: 'an unknown estimate counts as nothing');
-      expect(on.needsParent(model: 'paid/model', spentTodayUsd: 0.4), isFalse);
+      expect(on.needsParent(model: 'paid/model', spentTodayUsd: 0), isTrue,
+          reason: 'an unknown cost asks: nothing paid slips through uncounted');
+      expect(
+          on.needsParent(model: 'free/model:free', spentTodayUsd: 0), isFalse);
     });
 
     test('free models never ask', () {
@@ -165,6 +166,26 @@ void main() {
           gateway(provider, 'paid/model').complete(visionRequest()),
           throwsA(isA<AiInvalidOutput>()));
       expect(await costs.spentToday(), closeTo(0.008, 1e-12));
+    });
+
+    test(
+        'an answer the client rejects (cut off, unreadable) counts at its estimate',
+        () async {
+      const info = AiModelInfo(
+        id: 'paid/model',
+        name: 'Paid',
+        takesImages: true,
+        structuredOutputs: true,
+        promptUsdPerToken: 0.00001,
+        completionUsdPerToken: 0.00005,
+      );
+      final provider = FakeProvider(list: const [info])
+        ..completeFailure = const AiInvalidOutput();
+      await expectLater(
+          gateway(provider, 'paid/model').complete(visionRequest()),
+          throwsA(isA<AiInvalidOutput>()));
+      final expected = estimateCost(provider.lastRequest!, info).maxUsd;
+      expect(await costs.spentToday(), closeTo(expected, 1e-12));
     });
 
     test('without a reported cost: the estimate from the model\'s prices',
@@ -302,8 +323,8 @@ void main() {
       expect(result, ['true']);
     });
 
-    testWidgets('today\'s spend alone over the limit asks too', (tester) async {
-      await pump(tester, spent: 0.02, estimate: null);
+    testWidgets('an unknown cost asks too', (tester) async {
+      await pump(tester, estimate: null);
       expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
     });
   });

@@ -3,8 +3,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/ai_access/domain/ai_model.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
 
 /// The cost estimate before a send (ADR-0016 item 1): input from the parts, output 0 … cap.
 void main() {
@@ -17,7 +17,7 @@ void main() {
             AiImage(Uint8List.fromList([i]), 'image/png'),
         ],
         schemaName: 's',
-        jsonSchema: const {'type': 'object'},
+        jsonSchema: PortableSchema.object(const {}),
         maxOutputTokens: 1000,
       );
 

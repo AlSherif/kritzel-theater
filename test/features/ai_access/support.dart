@@ -97,6 +97,9 @@ final class FakeProvider implements AiProvider {
 
   /// The cost [complete] reports (null: none).
   double? costUsd;
+
+  /// What [complete] alone throws (an answer the client rejects after it was paid for).
+  Object? completeFailure;
   final calls = <String>[];
 
   /// The request [complete] got last, as the gateway passed it on.
@@ -110,6 +113,7 @@ final class FakeProvider implements AiProvider {
     calls.add('complete $model');
     lastRequest = request;
     if (failure case final failure?) throw failure;
+    if (completeFailure case final failure?) throw failure;
     return AiResult(
         json: answer,
         model: model,

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'ai_request.dart';
 import 'ai_result.dart';
+import 'portable_schema.dart';
 
 /// A model a provider offers, with what it accepts and its prices in USD.
 final class AiModelInfo {
@@ -89,6 +90,6 @@ final typicalVisionRequest = AiRequest(
   instructions: 'x' * 6000,
   parts: [AiImage(Uint8List(0), 'image/jpeg')],
   schemaName: 'typical',
-  jsonSchema: const {'type': 'object'},
+  jsonSchema: PortableSchema.object(const {}),
   maxOutputTokens: 2000,
 );
