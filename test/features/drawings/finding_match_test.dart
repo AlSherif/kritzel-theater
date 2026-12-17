@@ -149,6 +149,10 @@ void main() {
     Map<int, List<int>> joins(List<NormRect> pieces, List<NormRect?> findings,
             {double minGain = 0.1}) =>
         findJoins(pieces, findings,
+            open: [
+              for (var j = 0; j < findings.length; j++)
+                if (findings[j] != null) j
+            ],
             inside: (i, j) => inside(pieces, findings, i, j),
             insideShare: 0.8,
             minIou: 0.5,
@@ -198,6 +202,35 @@ void main() {
       expect(joins(pieces, findings), {
         0: [0, 1]
       });
+    });
+
+    test('only open findings join; a closed finding still keeps its piece', () {
+      final pieces = [
+        NormRect(0.5, 0.2, 0.7, 0.5),
+        NormRect(0.5, 0.5, 0.7, 0.9),
+        NormRect(0.55, 0.6, 0.65, 0.8),
+      ];
+      final findings = [
+        NormRect(0.5, 0.2, 0.7, 0.9),
+        NormRect(0.55, 0.6, 0.65, 0.8), // matched before, not open
+      ];
+      final result = findJoins(pieces, findings,
+          open: [0],
+          inside: (i, j) => 1,
+          insideShare: 0.8,
+          minIou: 0.5,
+          minGain: 0.1);
+      expect(result, {
+        0: [0, 1]
+      });
+      expect(
+          findJoins(pieces, findings,
+              open: [1],
+              inside: (i, j) => 1,
+              insideShare: 0.8,
+              minIou: 0.5,
+              minGain: 0.1),
+          isEmpty);
     });
 
     test('each piece joins one finding, the best overlap first', () {
