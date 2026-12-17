@@ -8,6 +8,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../domain/apply_rules.dart';
 import '../domain/backdrop_handover.dart';
 import '../domain/background_plates.dart';
 import '../domain/drawing.dart';
@@ -922,17 +923,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
       }
       final previous = (await figureMetadata(id))?.description;
       final next = byFamily
-          ? description.copyWith(
-              source: previous?.source ?? DescriptionSource.family,
-              editedByFamily: {
-                  ...?previous?.editedByFamily,
-                  ...previous == null
-                      ? {
-                          for (final f in FigureDescriptionField.values)
-                            if (description.has(f)) f
-                        }
-                      : previous.changedFields(description),
-                })
+          ? figureDescriptionByFamily(previous, description)
           : (previous?.mergedWith(description) ?? description);
       await _writeFigureDescription(id, next);
       return next;
@@ -955,17 +946,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
       }
       final previous = (await drawingMetadata(id))?.description;
       final next = byFamily
-          ? description.copyWith(
-              source: previous?.source ?? DescriptionSource.family,
-              editedByFamily: {
-                  ...?previous?.editedByFamily,
-                  ...previous == null
-                      ? {
-                          for (final f in DrawingDescriptionField.values)
-                            if (description.has(f)) f
-                        }
-                      : previous.changedFields(description),
-                })
+          ? drawingDescriptionByFamily(previous, description)
           : (previous?.mergedWith(description) ?? description);
       await _writeDrawingDescription(id, next);
       return next;
@@ -1023,30 +1004,8 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     if (stored == null) return null;
     // A finding whose figure was deleted since is open again, so a new cut of it can take it
     // (code review).
-    final ids = {
-      for (final f in await figures(drawing: id, withPlates: true)) f.id
-    };
-    final applied = stored.applied;
-    final gone = [
-      for (final f in applied.figures)
-        if (!ids.contains(f.figure)) f
-    ];
-    if (gone.isEmpty) return stored;
-    return StoredAnalysis(
-      analysis: stored.analysis,
-      analysedAt: stored.analysedAt,
-      applied: AppliedAnalysis(
-        drawing: applied.drawing,
-        figures: [
-          for (final f in applied.figures)
-            if (ids.contains(f.figure)) f
-        ],
-        unmatched: [
-          ...applied.unmatched,
-          for (final f in gone) f.finding,
-        ]..sort(),
-      ),
-    );
+    return reopenDeletedFindings(stored,
+        {for (final f in await figures(drawing: id, withPlates: true)) f.id});
   }
 
   @override
@@ -1068,18 +1027,11 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
       ], [
         for (final f in analysis.figures) f.box
       ]);
-      final before = (await drawingMetadata(drawing))?.description;
-      final described = DrawingDescription.of(analysis.drawing);
-      // A description this version can't read (a newer format) is left as it is.
-      final after = !DrawingDescriptionField.values.any(described.has) ||
-              await _drawingDescriptionUnreadable(drawing)
-          ? before
-          : before?.mergedWith(described) ?? described;
-      // While a field still holds the previous analysis's value, its "before" stays the value
-      // from before the AI first changed it.
-      final first = previous?.applied.firstBeforeDrawing(before) ?? before;
-      final drawingChange =
-          after == before && first == before ? null : Change(first, after);
+      final (:after, change: drawingChange) = applyDrawingFindings(
+          (await drawingMetadata(drawing))?.description,
+          analysis.drawing,
+          previous?.applied,
+          descriptionReadable: !await _drawingDescriptionUnreadable(drawing));
       if (drawingChange != null) {
         await _writeDrawingDescription(drawing, after!);
       }
@@ -1155,83 +1107,26 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     return stored;
   }
 
-  /// Applies [finding] (index [index]) to [figure] inside the running transaction: the fields
-  /// the family didn't set (a name also when it is still the name the [previous] analysis set)
-  /// and the description's fields the family didn't change. Returns what changed; a field that
-  /// still holds the [previous] analysis's value keeps the value from before that analysis as
-  /// its "before" ([AppliedFigure.firstBefore]).
+  /// Applies [finding] (index [index]) to [figure] inside the running transaction by the rules
+  /// of [applyFinding], and stores what changed.
   Future<AppliedFigure> _applyFinding(Figure figure, FigureFinding finding,
       int index, AppliedFigure? previous) async {
-    final previousAiName = previous?.aiName;
-    final edited = figure.familyEdited;
-    final aiName = normalizeName(finding.name);
-    final nameIsAis = previousAiName != null && figure.name == previousAiName;
-    final takeName = aiName != null &&
-        aiName != figure.name &&
-        (!edited.contains(FigureField.name) || nameIsAis);
-    var role = figure.defaultRole;
-    bool? sounds;
-    var orientation = figure.orientation;
-    if (!figure.isPlate) {
-      if (finding.role case final r?
-          when !edited.contains(FigureField.defaultRole)) {
-        role = r;
-      }
-      if (finding.makesSounds case final s?
-          when !edited.contains(FigureField.makesSounds)) {
-        sounds = s;
-      } else if (edited.contains(FigureField.makesSounds)) {
-        sounds = figure.makesSounds;
-      }
-      if (finding.orientation case final o?
-          when !edited.contains(FigureField.orientation)) {
-        orientation = o;
-      }
-    }
-    var updated = figure.withChanges(
-      name: takeName ? aiName : null,
-      defaultRole: role,
-      makesSounds: sounds,
-      orientation: orientation,
-    );
-    if (takeName && nameIsAis) {
-      // The name was the previous analysis's: the new one is the AI's too.
-      updated = updated.withFamilyEdited(
-          {...updated.familyEdited}..remove(FigureField.name));
-    }
-    final changed = figure.changedFields(updated);
-    final fields = <FigureField, Change<Object?>>{
-      for (final field in FigureField.values)
-        if (changed.contains(field) ||
-            (previous?.canUndo(figure, field) ?? false))
-          field: Change(
-              previous == null
-                  ? figureFieldValue(figure, field)
-                  : previous.firstBefore(figure, field),
-              figureFieldValue(updated, field)),
-    };
-    if (changed.isNotEmpty) {
+    final result = applyFinding(
+        figure,
+        (await figureMetadata(figure.id))?.description,
+        finding,
+        index,
+        previous,
+        descriptionReadable: !await _figureDescriptionUnreadable(figure.id));
+    if (result.figure case final updated?) {
       await (_db.update(_db.figures)
             ..where((t) => t.id.equals(figure.id.value)))
           .write(figureToRow(updated));
     }
-    final before = (await figureMetadata(figure.id))?.description;
-    final described = FigureDescription.of(finding);
-    // A description this version can't read (a newer format) is left as it is.
-    final empty = !FigureDescriptionField.values.any(described.has) ||
-        await _figureDescriptionUnreadable(figure.id);
-    final after = empty ? before : before?.mergedWith(described) ?? described;
-    final first = previous?.firstBeforeDescription(before) ?? before;
-    final descriptionChange =
-        after == before && first == before ? null : Change(first, after);
-    if (after != before) {
-      await _writeFigureDescription(figure.id, after!);
+    if (result.description case final description?) {
+      await _writeFigureDescription(figure.id, description);
     }
-    return AppliedFigure(
-        figure: figure.id,
-        finding: index,
-        fields: fields,
-        description: descriptionChange);
+    return result.applied;
   }
 
   // Parts (plan figure-parts).
