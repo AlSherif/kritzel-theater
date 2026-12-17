@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/metadata_codec.dart';
 import 'package:kritzel_theater/features/drawings/domain/colours.dart';
+import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/domain/metadata.dart';
 
 Uint8List _pixels(List<((int, int, int), int)> runs) => Uint8List.fromList([
@@ -128,27 +129,122 @@ void main() {
           drawing);
     });
 
-    test('round trips descriptions with their source', () {
+    test('round trips descriptions with their source (version 2)', () {
       final figure = FigureDescription(
-        what: 'a fox',
-        category: 'animal',
-        attributes: ['bushy tail'],
+        what: 'Fuchs mit buschigem Schwanz',
+        summary: 'Ein kleiner Fuchs, der lacht.',
+        sizeClass: SizeClass.small,
+        tags: TagSet({
+          TagCategory.kind: ['animal', 'fox'],
+          TagCategory.mood: ['cheerful'],
+        }, extra: {
+          'weather': ['sunny'],
+          '': ['bare'],
+        }),
         colours: [ColourWord.orange, ColourWord.white],
+        parts: [
+          PartFinding(
+            label: 'Schwanz',
+            summary: 'buschig',
+            box: NormRect(0.6, 0.4, 1, 0.8),
+            attach: NormPoint(0.62, 0.5),
+            link: PartLink.joint,
+            extras: const {'stiff': true},
+          ),
+          PartFinding(label: 'Ohr', attachedTo: 0),
+        ],
         source: DescriptionSource.ai,
+        editedByFamily: {FigureDescriptionField.what},
       );
       final (json, source) = encodeFigureDescription(figure);
       expect(source, 'ai');
-      expect(jsonDecode(json)['version'], descriptionVersion);
-      expect(decodeFigureDescription(json, source), figure);
+      expect(jsonDecode(json)['version'], 2);
+      expect(jsonDecode(json)['editedByFamily'], ['what']);
+      final decoded = decodeFigureDescription(json, source);
+      expect(decoded, figure);
+      expect(decoded.tags.extra, {
+        'weather': ['sunny'],
+        '': ['bare'],
+      });
+      expect(decoded.parts.first.extras, {'stiff': true});
       final sheet = DrawingDescription(
-        title: 'In the forest',
-        themes: ['forest', 'friends'],
-        mood: 'cheerful',
+        title: 'Im Wald',
+        summary: 'Freunde im Wald.',
+        tags: TagSet({
+          TagCategory.theme: ['forest', 'friends'],
+          TagCategory.mood: ['cheerful'],
+        }),
+        stageSetTitle: 'Der Wald',
+        setting: 'ein Wald im Herbst',
         source: DescriptionSource.family,
-        editedByFamily: true,
+        editedByFamily: DrawingDescriptionField.values.toSet(),
       );
       final (sheetJson, sheetSource) = encodeDrawingDescription(sheet);
       expect(decodeDrawingDescription(sheetJson, sheetSource), sheet);
+    });
+
+    test('keeps a text of any length the AI can return', () {
+      final long = 'ä' * 1000;
+      final figure = FigureDescription(
+          what: long, summary: long, source: DescriptionSource.ai);
+      final (json, source) = encodeFigureDescription(figure);
+      expect(decodeFigureDescription(json, source).summary, long);
+    });
+
+    test('migrates version 1 descriptions', () {
+      final figure = decodeFigureDescription(
+          jsonEncode({
+            'version': 1,
+            'what': 'a fox',
+            'category': 'animal',
+            'attributes': ['bushy tail', 'small'],
+            'colours': ['orange'],
+            'editedByFamily': false,
+          }),
+          'ai');
+      expect(figure.what, 'a fox');
+      expect(figure.tags.prefixed,
+          ['kind:animal', 'form:bushy tail', 'form:small']);
+      expect(figure.colours, [ColourWord.orange]);
+      expect(figure.parts, isEmpty);
+      expect(figure.summary, isNull);
+      expect(figure.editedByFamily, isEmpty);
+      final edited = decodeFigureDescription(
+          jsonEncode({
+            'version': 1,
+            'what': null,
+            'category': null,
+            'attributes': <String>[],
+            'colours': <String>[],
+            'editedByFamily': true,
+          }),
+          'family');
+      expect(edited.tags.isEmpty, isTrue);
+      expect(edited.editedByFamily, FigureDescriptionField.values.toSet());
+      expect(edited.source, DescriptionSource.family);
+
+      final sheet = decodeDrawingDescription(
+          jsonEncode({
+            'version': 1,
+            'title': 'In the forest',
+            'themes': ['forest', 'friends'],
+            'style': 'scribbly',
+            'mood': 'cheerful',
+            'editedByFamily': true,
+          }),
+          'family');
+      expect(sheet.title, 'In the forest');
+      expect(sheet.tags.prefixed, [
+        'style:scribbly',
+        'mood:cheerful',
+        'theme:forest',
+        'theme:friends',
+      ]);
+      expect(sheet.editedByFamily, DrawingDescriptionField.values.toSet());
+      // Stored again, it is a version 2 section.
+      final (json, source) = encodeDrawingDescription(sheet);
+      expect(jsonDecode(json)['version'], 2);
+      expect(decodeDrawingDescription(json, source), sheet);
     });
 
     test('rejects unknown and missing keys, unknown words and a newer version',

@@ -13,6 +13,7 @@ final class Drawing {
     required this.widthPx,
     required this.heightPx,
     this.origin = const Scanned(),
+    this.analysedAt,
   });
 
   final DrawingId id;
@@ -20,6 +21,9 @@ final class Drawing {
   final int widthPx;
   final int heightPx;
   final DrawingOrigin origin;
+
+  /// When the AI scan last analysed it (its scan record); null if never.
+  final DateTime? analysedAt;
 }
 
 /// Where a drawing comes from.

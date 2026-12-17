@@ -1,0 +1,575 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// The AI scan's record and its apply rules in the drift library (plan ai-scan, Decisions 1–5):
+// who wins per field, the record's before/after values, re-analysis, descriptions.
+
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/drawings/data/analysis_codec.dart';
+import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/data/drawing_images.dart';
+import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/domain/figure.dart';
+import 'package:kritzel_theater/features/drawings/domain/metadata.dart';
+import 'package:kritzel_theater/features/drawings/domain/stored_analysis.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+
+/// Every "JPEG" is a 400 × 300 image.
+Future<InspectedDrawing> _inspect(Uint8List encoded) async =>
+    (width: 400, height: 300, thumbnail: Uint8List.fromList([7, 7]));
+
+Uint8List _jpeg() => Uint8List.fromList([0xFF, 0xD8, 0xFF, 1]);
+
+/// A box in the 400 × 300 drawing.
+PixelBox _box(int x, int y, int w, int h) =>
+    PixelBox(x: x, y: y, width: w, height: h);
+
+/// [box] in 0..1 of the 400 × 300 drawing.
+NormRect _norm(PixelBox box) => NormRect(box.x / 400, box.y / 300,
+    (box.x + box.width) / 400, (box.y + box.height) / 300);
+
+DrawingAnalysis analysisOf(List<FigureFinding> figures,
+        {DrawingFindings? drawing, String model = 'test/model'}) =>
+    DrawingAnalysis(
+      formatVersion: 2,
+      model: model,
+      costUsd: 0.0008,
+      language: 'de',
+      drawing: drawing ?? DrawingFindings(title: 'Im Garten'),
+      figures: figures,
+    );
+
+void main() {
+  late Directory temp;
+  late DriftDrawingLibrary library;
+  late DrawingsDatabase db;
+  var tick = 0;
+
+  setUp(() async {
+    temp = await Directory.systemTemp.createTemp('analysis_test');
+    db = DrawingsDatabase(NativeDatabase.memory());
+    library = DriftDrawingLibrary(
+      db,
+      DrawingFiles(() async => Directory('${temp.path}/drawings')),
+      inspect: _inspect,
+      clock: () => DateTime.utc(2026, 12, 16).add(Duration(seconds: tick++)),
+    );
+  });
+
+  tearDown(() async {
+    await library.close();
+    await temp.delete(recursive: true);
+  });
+
+  FigureDraft draft(PixelBox box,
+          {String? name,
+          DefaultRole role = DefaultRole.movable,
+          FigureOrientation orientation = FigureOrientation.sideRight,
+          Set<FigureField> familyEdited = const {}}) =>
+      FigureDraft(
+        spritePng: Uint8List.fromList([1]),
+        maskPng: Uint8List.fromList([1]),
+        box: box,
+        defaultRole: role,
+        name: name,
+        orientation: orientation,
+        familyEdited: familyEdited,
+      );
+
+  final catBox = _box(20, 30, 100, 120);
+  final treeBox = _box(250, 10, 120, 260);
+  final sunBox = _box(300, 0, 60, 50);
+
+  FigureFinding cat({String? name = 'Minka'}) => FigureFinding(
+        box: NormRect(0.06, 0.11, 0.31, 0.52),
+        name: name,
+        role: DefaultRole.actor,
+        makesSounds: true,
+        orientation: FigureOrientation.sideLeft,
+        sizeClass: SizeClass.small,
+        what: 'Katze',
+        summary: 'Eine Katze mit Streifen.',
+        tags: TagSet({
+          TagCategory.kind: ['animal', 'cat'],
+          TagCategory.mood: ['cheerful'],
+        }),
+        colours: [ColourWord.orange],
+      );
+
+  FigureFinding tree() => FigureFinding(
+        box: _norm(treeBox),
+        name: 'Großer Baum',
+        role: DefaultRole.fixed,
+        makesSounds: false,
+        orientation: FigureOrientation.none,
+        what: 'Baum',
+      );
+
+  FigureFinding unmatchedBird() => FigureFinding(
+      box: NormRect(0.4, 0.7, 0.5, 0.8), name: 'Vogel', what: 'Vogel');
+
+  test(
+      'applies names, roles, sounds, orientation and descriptions to matched '
+      'figures and records before and after', () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final [catFigure, treeFigure] =
+        await library.saveFigures(drawing.id, [draft(catBox), draft(treeBox)]);
+
+    final stored = await library.applyAnalysis(
+        drawing.id,
+        analysisOf([cat(), tree(), unmatchedBird(), FigureFinding(name: 'x')],
+            drawing: DrawingFindings(
+                title: 'Im Garten',
+                summary: 'Eine Katze unter einem Baum.',
+                tags: TagSet({
+                  TagCategory.theme: ['garden']
+                }),
+                stageSetTitle: 'Der Garten',
+                setting: 'ein Garten im Sommer')),
+        analysedAt: DateTime.utc(2026, 12, 16, 9));
+
+    final cat1 = (await library.figure(catFigure.id))!;
+    expect((cat1.name, cat1.defaultRole, cat1.makesSounds, cat1.orientation),
+        ('Minka', DefaultRole.actor, true, FigureOrientation.sideLeft));
+    expect(cat1.familyEdited, isEmpty);
+    expect(cat1.namedByAi, isTrue);
+    final tree1 = (await library.figure(treeFigure.id))!;
+    expect((tree1.name, tree1.defaultRole, tree1.orientation),
+        ('Großer Baum', DefaultRole.fixed, FigureOrientation.none));
+
+    final catDescription =
+        (await library.figureMetadata(catFigure.id))!.description!;
+    expect(catDescription.what, 'Katze');
+    expect(catDescription.sizeClass, SizeClass.small);
+    expect(catDescription.tags.prefixed,
+        ['kind:animal', 'kind:cat', 'mood:cheerful']);
+    expect(catDescription.source, DescriptionSource.ai);
+    final sheet = (await library.drawingMetadata(drawing.id))!.description!;
+    expect((sheet.title, sheet.stageSetTitle, sheet.setting),
+        ('Im Garten', 'Der Garten', 'ein Garten im Sommer'));
+
+    // The record.
+    expect(stored.applied.unmatched, [2, 3]);
+    expect(stored.unmatchedFindings, [2, 3]);
+    final catApplied = stored.applied.of(catFigure.id)!;
+    expect(catApplied.finding, 0);
+    expect(catApplied.fields[FigureField.name], const Change(null, 'Minka'));
+    expect(catApplied.fields[FigureField.defaultRole],
+        const Change(DefaultRole.movable, DefaultRole.actor));
+    expect(
+        catApplied.fields[FigureField.makesSounds], const Change(false, true));
+    expect(catApplied.fields[FigureField.orientation],
+        const Change(FigureOrientation.sideRight, FigureOrientation.sideLeft));
+    expect(catApplied.description!.before, isNull);
+    expect(catApplied.description!.after!.what, 'Katze');
+    expect(stored.applied.drawing!.before, isNull);
+    expect(stored.applied.drawing!.after!.title, 'Im Garten');
+
+    // Read back from the database.
+    final read = (await library.analysis(drawing.id))!;
+    expect(read.analysedAt, DateTime.utc(2026, 12, 16, 9));
+    expect(read.analysis.model, 'test/model');
+    expect(read.analysis.costUsd, 0.0008);
+    expect(read.analysis.figures, hasLength(4));
+    expect(read.analysis.figures[3].box, isNull);
+    expect(read.analysis.figures[0].tags.prefixed, cat().tags.prefixed);
+    expect(read.applied.of(catFigure.id)!.fields, catApplied.fields);
+    expect(read.applied.of(treeFigure.id)!.finding, 1);
+    expect(read.applied.unmatched, [2, 3]);
+    expect((await library.drawing(drawing.id))!.analysedAt,
+        DateTime.utc(2026, 12, 16, 9));
+    expect((await library.drawings()).single.analysedAt,
+        DateTime.utc(2026, 12, 16, 9));
+  });
+
+  test('never overwrites what the family set', () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final [catFigure] = await library.saveFigures(drawing.id, [
+      draft(catBox,
+          name: 'Tiger',
+          orientation: FigureOrientation.front,
+          familyEdited: {FigureField.name, FigureField.orientation}),
+    ]);
+    // The family makes it fixed and silent in the figure sheet.
+    await library.updateFigure(catFigure.id, defaultRole: DefaultRole.fixed);
+    expect((await library.figure(catFigure.id))!.familyEdited, {
+      FigureField.name,
+      FigureField.orientation,
+      FigureField.defaultRole,
+    });
+    await library.setFigureDescription(catFigure.id,
+        FigureDescription(what: 'Tiger', source: DescriptionSource.family));
+
+    final stored = await library.applyAnalysis(drawing.id, analysisOf([cat()]));
+    final figure = (await library.figure(catFigure.id))!;
+    expect(figure.name, 'Tiger');
+    expect(figure.defaultRole, DefaultRole.fixed);
+    expect(figure.orientation, FigureOrientation.front);
+    // "Makes sounds" wasn't the family's own choice: the AI's applies.
+    expect(figure.makesSounds, isTrue);
+    expect(figure.namedByAi, isFalse);
+    final description =
+        (await library.figureMetadata(catFigure.id))!.description!;
+    expect(description.what, 'Tiger', reason: 'the family wrote it');
+    expect(description.summary, 'Eine Katze mit Streifen.');
+    expect(description.source, DescriptionSource.family);
+    final applied = stored.applied.of(catFigure.id)!;
+    expect(applied.fields.keys, [FigureField.makesSounds]);
+  });
+
+  test(
+      'a plate is never matched (its box is the whole drawing); remaking it '
+      'keeps the family\'s name', () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final plate = await library.storePlate(
+        drawing.id, _jpeg(), const AllCutOutsRemoved());
+    final stored = await library.applyAnalysis(
+        drawing.id,
+        analysisOf([
+          FigureFinding(
+              box: NormRect(0.2, 0.2, 0.8, 0.8),
+              name: 'Drache',
+              role: DefaultRole.actor,
+              what: 'Drache'),
+        ]));
+    expect(stored.applied.figures, isEmpty);
+    expect(stored.applied.unmatched, [0],
+        reason: 'the uncut dragon stays open for its own figure');
+    expect((await library.figure(plate.id))!.name, isNull);
+    expect((await library.figureMetadata(plate.id))?.description, isNull);
+
+    await library.updateFigure(plate.id, name: 'Unser Garten');
+    final remade = await library.storePlate(
+        drawing.id, _jpeg(), const AllCutOutsRemoved());
+    expect(remade.id, plate.id);
+    expect(remade.familyEdited, {FigureField.name});
+    expect((await library.figure(plate.id))!.namedByAi, isFalse);
+  });
+
+  test('a finding whose figure was deleted is open again', () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final [catFigure] = await library.saveFigures(drawing.id, [draft(catBox)]);
+    await library.applyAnalysis(drawing.id, analysisOf([cat(), tree()]));
+    expect((await library.analysis(drawing.id))!.unmatchedFindings, [1]);
+    await library.deleteFigure(catFigure.id);
+    final record = (await library.analysis(drawing.id))!;
+    expect(record.applied.figures, isEmpty);
+    expect(record.unmatchedFindings, [0, 1]);
+    // A new cut of the cat takes it.
+    final [again] = await library.addFigures(drawing.id, [draft(catBox)]);
+    final updated = (await library.applyAnalysisTo(drawing.id, {again.id: 0}))!;
+    expect(updated.applied.of(again.id)!.finding, 0);
+    expect((await library.figure(again.id))!.name, 'Minka');
+  });
+
+  test('a description this version can\'t read is left as it is', () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final [catFigure] = await library.saveFigures(drawing.id, [draft(catBox)]);
+    const newer = '{"version":99,"what":"Tiger"}';
+    await db.into(db.figureMetadataEntries).insertOnConflictUpdate(
+        FigureMetadataEntriesCompanion.insert(
+            figureId: catFigure.id.value,
+            descriptionJson: const Value(newer),
+            descriptionSource: const Value('family'),
+            updatedAt: DateTime.utc(2026, 12, 16)));
+    await db.into(db.drawingMetadataEntries).insertOnConflictUpdate(
+        DrawingMetadataEntriesCompanion.insert(
+            drawingId: drawing.id.value,
+            descriptionJson: const Value(newer),
+            descriptionSource: const Value('family'),
+            updatedAt: DateTime.utc(2026, 12, 16)));
+    final stored = await library.applyAnalysis(drawing.id, analysisOf([cat()]));
+    expect(stored.applied.drawing, isNull);
+    expect(stored.applied.of(catFigure.id)!.description, isNull);
+    final figureRow = await (db.select(db.figureMetadataEntries)
+          ..where((t) => t.figureId.equals(catFigure.id.value)))
+        .getSingle();
+    expect(figureRow.descriptionJson, newer);
+    final drawingRow = await (db.select(db.drawingMetadataEntries)
+          ..where((t) => t.drawingId.equals(drawing.id.value)))
+        .getSingle();
+    expect(drawingRow.descriptionJson, newer);
+    expect((await library.figure(catFigure.id))!.name, 'Minka',
+        reason: 'the fields are applied as usual');
+  });
+
+  test('a name the AI left out or left empty changes nothing', () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final [figure] = await library.saveFigures(drawing.id, [draft(catBox)]);
+    final stored = await library.applyAnalysis(
+        drawing.id,
+        analysisOf([
+          FigureFinding(box: cat().box, name: null),
+        ]));
+    expect((await library.figure(figure.id))!.name, isNull);
+    final applied = stored.applied.of(figure.id)!;
+    expect(applied.fields, isEmpty, reason: 'still matched and listed');
+    expect(applied.description, isNull, reason: 'nothing to describe');
+    expect(await library.figureMetadata(figure.id), isNull);
+  });
+
+  test(
+      'analysing again replaces the record; its before values are the values '
+      'just before that run; the previous AI name may be replaced', () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final [catFigure, sunFigure] = await library.saveFigures(drawing.id, [
+      draft(catBox),
+      draft(sunBox, name: 'Sonne', familyEdited: {FigureField.name}),
+    ]);
+    await library.applyAnalysis(drawing.id, analysisOf([cat(name: 'Minka')]));
+    // The family saves it again with the AI's name marked as its own: still the AI's name,
+    // so a new analysis may replace it.
+    final [kept, _] = await library.saveFigures(drawing.id, [
+      FigureDraft(
+          id: catFigure.id,
+          spritePng: Uint8List.fromList([1]),
+          maskPng: Uint8List.fromList([1]),
+          box: catBox,
+          defaultRole: DefaultRole.actor,
+          name: 'Minka',
+          makesSounds: true,
+          orientation: FigureOrientation.sideLeft,
+          familyEdited: {FigureField.name}),
+      FigureDraft(
+          id: sunFigure.id,
+          spritePng: Uint8List.fromList([1]),
+          maskPng: Uint8List.fromList([1]),
+          box: sunBox,
+          defaultRole: DefaultRole.movable,
+          name: 'Sonne'),
+    ]);
+    expect(kept.familyEdited, {FigureField.name});
+
+    final second = await library.applyAnalysis(
+        drawing.id,
+        analysisOf([
+          cat(name: 'Mieze'),
+          FigureFinding(box: _norm(sunBox), name: 'Sonnenschein'),
+        ], model: 'test/other'),
+        analysedAt: DateTime.utc(2026, 12, 17));
+    final renamed = (await library.figure(catFigure.id))!;
+    expect(renamed.name, 'Mieze');
+    expect(renamed.familyEdited, isEmpty, reason: 'the AI\'s name again');
+    expect((await library.figure(sunFigure.id))!.name, 'Sonne',
+        reason: 'typed by the family');
+    final catApplied = second.applied.of(catFigure.id)!;
+    expect(catApplied.fields[FigureField.name], const Change('Minka', 'Mieze'));
+    expect(catApplied.fields.containsKey(FigureField.defaultRole), isFalse,
+        reason: 'already the AI\'s role');
+    final read = (await library.analysis(drawing.id))!;
+    expect(read.analysis.model, 'test/other');
+    expect(read.analysedAt, DateTime.utc(2026, 12, 17));
+  });
+
+  test('a name the family typed stays, also when an analysis gave the same one',
+      () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final [catFigure] = await library.saveFigures(drawing.id, [
+      draft(catBox, name: 'Minka', familyEdited: {FigureField.name})
+    ]);
+    // A first analysis that the family's name happens to equal.
+    await library.applyAnalysis(drawing.id, analysisOf([cat(name: 'Minka')]));
+    // Not the AI's: the family typed it, and the AI's name was the same.
+    final first = (await library.analysis(drawing.id))!;
+    expect(first.applied.of(catFigure.id)!.aiName, isNull,
+        reason: 'the name didn\'t change');
+    await library.applyAnalysis(drawing.id, analysisOf([cat(name: 'Mieze')]));
+    expect((await library.figure(catFigure.id))!.name, 'Minka',
+        reason: 'the AI never set it, so it stays the family\'s');
+  });
+
+  test('applyAnalysisTo applies the record to figures saved afterwards',
+      () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final first = await library.applyAnalysis(
+        drawing.id, analysisOf([cat(), tree(), unmatchedBird()]));
+    expect(first.applied.figures, isEmpty);
+    expect(first.applied.unmatched, [0, 1, 2]);
+    expect((await library.drawingMetadata(drawing.id))!.description!.title,
+        'Im Garten');
+
+    final [catFigure, treeFigure] =
+        await library.saveFigures(drawing.id, [draft(catBox), draft(treeBox)]);
+    final updated = (await library
+        .applyAnalysisTo(drawing.id, {catFigure.id: 0, treeFigure.id: 0}))!;
+    expect(updated.applied.figures.map((f) => f.figure), [catFigure.id],
+        reason: 'a finding is used once');
+    expect(updated.applied.unmatched, [1, 2]);
+    expect((await library.figure(catFigure.id))!.name, 'Minka');
+    expect((await library.figure(treeFigure.id))!.name, isNull);
+    // Again for the same figure: left out.
+    final again = (await library
+        .applyAnalysisTo(drawing.id, {catFigure.id: 2, treeFigure.id: 1}))!;
+    expect(again.applied.of(catFigure.id)!.finding, 0);
+    expect(again.applied.of(treeFigure.id)!.finding, 1);
+    expect(again.applied.unmatched, [2]);
+    expect(
+        await library.applyAnalysisTo(
+            (await library.addDrawing(_jpeg())).id, {catFigure.id: 0}),
+        isNull);
+  });
+
+  test('saveFigures keeps the marks and marks what the review changed',
+      () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final [figure] = await library.saveFigures(drawing.id, [draft(catBox)]);
+    await library.applyAnalysis(drawing.id, analysisOf([cat()]));
+    final named = (await library.figure(figure.id))!;
+    // Saved again unchanged: no marks.
+    var [saved] = await library.saveFigures(drawing.id, [
+      FigureDraft(
+          id: figure.id,
+          spritePng: Uint8List.fromList([1]),
+          maskPng: Uint8List.fromList([1]),
+          box: catBox,
+          defaultRole: named.defaultRole,
+          name: named.name,
+          makesSounds: named.makesSounds,
+          orientation: named.orientation),
+    ]);
+    expect(saved.familyEdited, isEmpty);
+    // Renamed in the review: marked.
+    [saved] = await library.saveFigures(drawing.id, [
+      FigureDraft(
+          id: figure.id,
+          spritePng: Uint8List.fromList([1]),
+          maskPng: Uint8List.fromList([1]),
+          box: catBox,
+          defaultRole: named.defaultRole,
+          name: 'Tiger',
+          makesSounds: named.makesSounds,
+          orientation: named.orientation),
+    ]);
+    expect(saved.familyEdited, {FigureField.name});
+    expect((await library.figure(figure.id))!.familyEdited, {FigureField.name});
+  });
+
+  test('updateFigure by the AI marks nothing', () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final [figure] = await library.saveFigures(drawing.id, [draft(catBox)]);
+    final updated =
+        await library.updateFigure(figure.id, name: 'Minka', byFamily: false);
+    expect(updated.familyEdited, isEmpty);
+    final byFamily =
+        await library.updateFigure(figure.id, defaultRole: DefaultRole.actor);
+    expect(byFamily.familyEdited,
+        {FigureField.defaultRole, FigureField.makesSounds});
+  });
+
+  test('descriptions: the family\'s fields win field by field', () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final mine = await library.setDrawingDescription(
+        drawing.id,
+        DrawingDescription(
+            title: 'Unser Garten', source: DescriptionSource.family));
+    expect(mine.editedByFamily, {DrawingDescriptionField.title});
+    final ai = await library.setDrawingDescription(
+        drawing.id,
+        DrawingDescription(
+            title: 'Im Garten',
+            summary: 'Ein Garten.',
+            source: DescriptionSource.ai),
+        byFamily: false);
+    expect((ai.title, ai.summary), ('Unser Garten', 'Ein Garten.'));
+    final edited = await library.setDrawingDescription(
+        drawing.id,
+        DrawingDescription(
+            title: 'Unser Garten',
+            summary: 'Unser Garten im Mai.',
+            source: DescriptionSource.family));
+    expect(edited.editedByFamily,
+        {DrawingDescriptionField.title, DrawingDescriptionField.summary});
+    expect(edited.source, DescriptionSource.family);
+    await expectLater(
+        library.setFigureDescription(const FigureId('nope'),
+            FigureDescription(source: DescriptionSource.family)),
+        throwsArgumentError);
+  });
+
+  test('keeps every AI text whole, however long', () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final [figure] = await library.saveFigures(drawing.id, [draft(catBox)]);
+    final long = 'Ü' * AnalysisLimits.maxTextLength;
+    await library.applyAnalysis(
+        drawing.id,
+        analysisOf([
+          FigureFinding(
+            box: cat().box,
+            name: long,
+            summary: long,
+            tags: TagSet({
+              TagCategory.kind: [for (var i = 0; i < 40; i++) 'word $i $long'],
+            }),
+          ),
+        ], drawing: DrawingFindings(title: long)));
+    expect((await library.figure(figure.id))!.name, long);
+    final description = (await library.figureMetadata(figure.id))!.description!;
+    expect(description.summary, long);
+    expect(description.tags.words[TagCategory.kind], hasLength(40));
+    expect(
+        (await library.drawingMetadata(drawing.id))!.description!.title, long);
+    expect((await library.analysis(drawing.id))!.analysis.figures.single.name,
+        long);
+  });
+
+  test(
+      'a record this app can\'t read reads as none; deleting the drawing '
+      'deletes it', () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final stored = await library.applyAnalysis(drawing.id, analysisOf([cat()]));
+    final row = storedAnalysisToRow(drawing.id, stored);
+    final newer = {
+      ...(jsonDecode(row.resultJson.value) as Map<String, Object?>),
+      'version': analysisRecordVersion + 1,
+    };
+    final broken = DrawingAnalysisRow(
+      drawingId: drawing.id.value,
+      analysedAt: stored.analysedAt,
+      model: 'm',
+      formatVersion: 2,
+      language: 'de',
+      resultJson: jsonEncode(newer),
+      appliedJson: row.appliedJson.value,
+    );
+    expect(storedAnalysisFromRow(broken), isNull);
+    await library.deleteDrawing(drawing.id);
+    expect(await library.analysis(drawing.id), isNull);
+    await expectLater(
+        library.applyAnalysis(drawing.id, analysisOf([])), throwsArgumentError);
+  });
+
+  test('the record keeps extras and figures without a box', () async {
+    final drawing = await library.addDrawing(_jpeg());
+    await library.applyAnalysis(
+        drawing.id,
+        DrawingAnalysis(
+          formatVersion: 2,
+          model: 'm',
+          language: 'en',
+          drawing: DrawingFindings(extras: const {'weather': 'sunny'}),
+          figures: [
+            FigureFinding(extras: const {
+              'box': [5, 5, 5, 5],
+              'role': 'villain',
+            }),
+          ],
+          extras: const {
+            'figures': ['not an object'],
+          },
+        ));
+    final read = (await library.analysis(drawing.id))!.analysis;
+    expect(read.extras, {
+      'figures': ['not an object'],
+    });
+    expect(read.drawing.extras, {'weather': 'sunny'});
+    expect(read.figures.single.extras['role'], 'villain');
+    expect(read.costUsd, isNull);
+  });
+}

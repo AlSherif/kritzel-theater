@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -17,7 +18,11 @@ import 'package:kritzel_theater/features/drawings/domain/review_ports.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
 import 'package:kritzel_theater/features/drawings/presentation/review_screen.dart';
+import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_analyzer.dart';
 
 /// A 1×1 transparent PNG.
 final _png = Uint8List.fromList(const [
@@ -154,7 +159,11 @@ void main() {
   }
 
   Future<void> pump(WidgetTester tester, Widget screen,
-      {required Size size, List<_FakePhoto> photos = const []}) async {
+      {required Size size,
+      List<_FakePhoto> photos = const [],
+      DrawingAnalyzer? analyzer,
+      Locale? locale}) async {
+    SharedPreferences.setMockInitialValues(aiTestConsent);
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -165,8 +174,11 @@ void main() {
         photoSourceProvider.overrideWithValue(_FakeSource(photos)),
         segmenterProvider.overrideWithValue(_NoFigures()),
         figureCutterProvider.overrideWithValue(_NoFigures()),
+        drawingAnalyzerProvider
+            .overrideWithValue(analyzer ?? FakeAnalyzer(const [])),
       ],
       child: MaterialApp(
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
@@ -220,11 +232,144 @@ void main() {
       expect(scanner.straightened, hasLength(1));
       expect(await tester.runAsync(library.drawings), hasLength(1));
 
+      // Below the AI step on a small screen.
+      await tester.ensureVisible(find.byKey(const ValueKey('scanDone')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('scanDone')));
       await settle(tester);
       expect(find.byType(ScanScreen), findsNothing);
     });
   }
+
+  for (final (size, label) in _sizes) {
+    testWidgets(
+        'at the end the AI analyses each picture in turn, with "try again" '
+        '($label)', (tester) async {
+      final analyzer = FakeAnalyzer([
+        DrawingAnalysis(
+            formatVersion: 2,
+            model: 'test/model',
+            language: 'en',
+            drawing: DrawingFindings(title: 'Owl'),
+            figures: [
+              FigureFinding(box: NormRect(0.1, 0.1, 0.5, 0.9), name: 'Owl'),
+              FigureFinding(box: NormRect(0.6, 0.1, 0.9, 0.5), name: 'Moon'),
+            ]),
+        const AnalysisOffline(),
+      ]);
+      await pump(tester, const ScanScreen(),
+          size: size,
+          photos: [_FakePhoto(_jpeg), _FakePhoto(_jpeg)],
+          analyzer: analyzer);
+      await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+      await settle(tester);
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byKey(const ValueKey('scanSave')));
+        await settle(tester);
+      }
+      expect(find.text('2 drawings saved'), findsOneWidget);
+      final analyze = find.byKey(const ValueKey('scanAnalyze'));
+      expect(
+          find.text('Let the AI analyze and name the figures'), findsOneWidget);
+      expect(tester.getSize(analyze).height, greaterThanOrEqualTo(48));
+      expect(
+          find.textContaining('2 pictures and a little text'), findsOneWidget);
+      // The estimate reads the saved pictures (real I/O, no spinner to wait for).
+      for (var i = 0; i < 20; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump();
+      }
+      expect(find.textContaining('less than 1 cent'), findsOneWidget);
+      expect(analyzer.sent, isEmpty);
+
+      await tester.ensureVisible(analyze);
+      await tester.pumpAndSettle();
+      await tester.tap(analyze);
+      await settle(tester);
+      expect(analyzer.sent, hasLength(2));
+      expect(find.byKey(const ValueKey('aiScanProgress')), findsOneWidget);
+      expect(find.text('2 figures found'), findsOneWidget);
+      expect(find.text('No internet connection.'), findsOneWidget);
+      // One picture is left: the notice and the button stay for it.
+      expect(
+          find.textContaining('One picture and a little text'), findsOneWidget);
+      final saved = (await tester.runAsync(library.drawings))!;
+      final analysed = [
+        for (final d in saved)
+          if (d.analysedAt != null) d
+      ];
+      expect(analysed, hasLength(1));
+
+      analyzer.answers
+        ..clear()
+        ..add(DrawingAnalysis(
+            formatVersion: 2,
+            model: 'test/model',
+            language: 'en',
+            drawing: DrawingFindings(),
+            figures: const []));
+      final retry = find.byKey(const ValueKey('aiScanRetry-1'));
+      await tester.ensureVisible(retry);
+      await tester.pumpAndSettle();
+      await tester.tap(retry);
+      await settle(tester);
+      expect(analyzer.sent, hasLength(3));
+      expect(find.text('No figures found'), findsOneWidget);
+      expect(find.byKey(const ValueKey('scanAnalyze')), findsNothing,
+          reason: 'every picture is analysed');
+      final review = find.byKey(const ValueKey('scanReviewFigures'));
+      await tester.ensureVisible(review);
+      expect(tester.widget<FilledButton>(review).onPressed, isNotNull);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('the AI step in German; "Stop" ends after the running picture',
+      (tester) async {
+    final analyzer = FakeAnalyzer([
+      DrawingAnalysis(
+          formatVersion: 2,
+          model: 'test/model',
+          language: 'de',
+          drawing: DrawingFindings(),
+          figures: const []),
+    ])
+      ..gate = Completer<void>();
+    await pump(tester, const ScanScreen(),
+        size: const Size(390, 844),
+        photos: [_FakePhoto(_jpeg), _FakePhoto(_jpeg)],
+        analyzer: analyzer,
+        locale: const Locale('de'));
+    await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+    await settle(tester);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byKey(const ValueKey('scanSave')));
+      await settle(tester);
+    }
+    expect(find.text('Von der KI analysieren und benennen lassen'),
+        findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('scanAnalyze')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scanAnalyze')));
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+    }
+    expect(find.text('Die KI schaut es sich an …'), findsOneWidget);
+    final review = find.byKey(const ValueKey('scanReviewFigures'));
+    expect(tester.widget<FilledButton>(review).onPressed, isNull,
+        reason: 'the answers aren\'t there yet');
+    await tester.ensureVisible(find.byKey(const ValueKey('scanAnalyzeStop')));
+    await tester.tap(find.byKey(const ValueKey('scanAnalyzeStop')));
+    analyzer.gate!.complete();
+    await settle(tester);
+    expect(analyzer.sent, hasLength(1));
+    expect(find.text('Angehalten'), findsOneWidget);
+    expect(find.text('Keine Figuren gefunden'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('the camera path saves one drawing', (tester) async {
     final photo = _FakePhoto(_jpeg);

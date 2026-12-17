@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'drawing_analysis.dart';
 import 'figure.dart';
 import 'figure_orientation.dart';
+import 'finding_match.dart';
 import 'ids.dart';
 import 'mask.dart';
 import 'mask_ops.dart';
@@ -93,6 +95,7 @@ final class ReviewFigure {
     this.orientation = FigureOrientation.sideRight,
     this.orientationGuessed = false,
     this.fromSplit = false,
+    this.ai,
   }) : makesSounds = makesSounds ?? defaultMakesSounds(defaultRole);
 
   /// A new figure with the pre-sorted default role ([presortDefaultRole]) and the orientation
@@ -154,6 +157,14 @@ final class ReviewFigure {
   /// Whether it came from an automatic split and wasn't edited since ("check the cut").
   final bool fromSplit;
 
+  /// The AI scan's finding it was matched to, or null (plan ai-scan).
+  final ReviewAi? ai;
+
+  /// Whether [field] still shows the AI's value.
+  bool fromAi(FigureField field) => ai?.fields.contains(field) ?? false;
+
+  /// With [name] or [orientation] given, that field is the family's from now on: it no longer
+  /// counts as the AI's.
   ReviewFigure copyWith({
     Mask? mask,
     String? name,
@@ -171,7 +182,123 @@ final class ReviewFigure {
         orientation: orientation ?? this.orientation,
         orientationGuessed: orientationGuessed ?? this.orientationGuessed,
         fromSplit: fromSplit ?? this.fromSplit,
+        ai: ai?.without({
+          if (name != null) FigureField.name,
+          if (orientation != null) FigureField.orientation,
+        }),
       );
+
+  /// This new figure with the AI's values of [finding] (index [index]): its name, default role,
+  /// "makes sounds" and orientation, where the AI gave one; the values before are kept, so the
+  /// library records the change when the figure is saved.
+  ReviewFigure withFinding(int index, FigureFinding finding) {
+    final name = normalizeName(finding.name);
+    final role = finding.role;
+    final sounds = finding.makesSounds;
+    final orientation = finding.orientation;
+    final fields = {
+      if (name != null) FigureField.name,
+      if (role != null) FigureField.defaultRole,
+      if (sounds != null || (role != null && role != defaultRole))
+        FigureField.makesSounds,
+      if (orientation != null) FigureField.orientation,
+    };
+    final newRole = role ?? defaultRole;
+    return ReviewFigure(
+      key: key,
+      savedId: savedId,
+      mask: mask,
+      defaultRole: newRole,
+      makesSounds: sounds ??
+          (newRole == defaultRole ? makesSounds : defaultMakesSounds(newRole)),
+      name: name ?? this.name,
+      orientation: orientation ?? this.orientation,
+      orientationGuessed: orientation == null && orientationGuessed,
+      fromSplit: fromSplit,
+      ai: ReviewAi(
+        finding: index,
+        fields: fields,
+        before: (
+          name: this.name,
+          defaultRole: defaultRole,
+          makesSounds: makesSounds,
+          orientation: this.orientation,
+        ),
+      ),
+    );
+  }
+}
+
+/// The values a review figure had before the AI scan's.
+typedef ReviewValues = ({
+  String name,
+  DefaultRole defaultRole,
+  bool makesSounds,
+  FigureOrientation orientation,
+});
+
+/// The AI scan on a new review figure (plan ai-scan): the [finding] it was matched to, the
+/// [fields] that still show the AI's value (a field the family changes in the review leaves the
+/// set) and the values [before] the AI's. On save the figure is stored with the values before
+/// in these fields, and the library applies the finding (`applyAnalysisTo`), which records the
+/// change for the review of the AI's results (plan 5). The AI's fields the family changed are
+/// [byFamily]: saved as the family's, so the finding never overwrites them (also a name the
+/// family cleared).
+final class ReviewAi {
+  ReviewAi(
+      {required this.finding,
+      required Set<FigureField> fields,
+      required this.before,
+      Set<FigureField> byFamily = const {}})
+      : fields = Set.unmodifiable(fields),
+        byFamily = Set.unmodifiable(byFamily);
+
+  final int finding;
+  final Set<FigureField> fields;
+  final ReviewValues before;
+  final Set<FigureField> byFamily;
+
+  ReviewAi without(Set<FigureField> changed) {
+    final taken = fields.intersection(changed);
+    return taken.isEmpty
+        ? this
+        : ReviewAi(
+            finding: finding,
+            fields: fields.difference(taken),
+            before: before,
+            byFamily: {...byFamily, ...taken});
+  }
+}
+
+/// [figures] with the AI's values of the [findings] they match by box (`matchFindings`); only
+/// new figures (not saved, not yet matched) take part, and only the findings in [open] (those
+/// no saved figure was matched to) that no figure in [figures] shows yet. Masks are at the working size [width] × [height].
+List<ReviewFigure> withFindings(List<ReviewFigure> figures,
+    List<FigureFinding> findings, Iterable<int> open,
+    {required int width, required int height}) {
+  final candidates = [
+    for (final f in figures)
+      if (f.savedId == null && f.ai == null && f.mask.bounds != null) f,
+  ];
+  // A finding a figure already shows stays with it.
+  final taken = {
+    for (final f in figures)
+      if (f.ai case final ai?) ai.finding
+  };
+  final openFindings = open
+      .where((i) => i >= 0 && i < findings.length && !taken.contains(i))
+      .toList();
+  final matches = matchFindings([
+    for (final f in candidates) normalizedBox(f.mask.bounds!, width, height),
+  ], [
+    for (final i in openFindings) findings[i].box,
+  ]);
+  final matched = {
+    for (final MapEntry(key: c, value: o) in matches.entries)
+      candidates[c].key:
+          candidates[c].withFinding(openFindings[o], findings[openFindings[o]]),
+  };
+  return [for (final f in figures) matched[f.key] ?? f];
 }
 
 /// A list of states with undo and redo; keeps the newest [limit] steps.
@@ -693,6 +820,7 @@ List<ReviewFigure> carryOver(
           orientation: old.orientation,
           orientationGuessed: old.orientationGuessed,
           fromSplit: fresh[i].fromSplit,
+          ai: old.ai,
         )
       else
         fresh[i],

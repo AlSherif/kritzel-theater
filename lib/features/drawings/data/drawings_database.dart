@@ -32,7 +32,9 @@ class Drawings extends Table {
 /// ADR-0012; schema v2 stored `facing` as `left` or `right`). `plate` is null for a cut-out, or
 /// `all` (the drawing's automatic background plate) or `chosen` (a plate with the figures of
 /// `plate_removed_json`, a JSON list of figure ids, painted out) for a background plate (schema
-/// v7, ADR-0015; its sprite is a JPEG, it has no mask).
+/// v7, ADR-0015; its sprite is a JPEG, it has no mask). `family_edited` lists the fields the
+/// family set itself, comma-separated (`name`, `defaultRole`, `makesSounds`, `orientation`;
+/// schema v9, plan ai-scan): the AI scan never overwrites them.
 @DataClassName('FigureRow')
 class Figures extends Table {
   TextColumn get id => text()();
@@ -50,6 +52,7 @@ class Figures extends Table {
   DateTimeColumn get createdAt => dateTime()();
   TextColumn get plate => text().nullable()();
   TextColumn get plateRemovedJson => text().nullable()();
+  TextColumn get familyEdited => text().withDefault(const Constant(''))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -142,6 +145,26 @@ class DrawingMetadataEntries extends Table {
   Set<Column> get primaryKey => {drawingId};
 }
 
+/// The AI scan record of a drawing (schema v9, ADR-0017 as amended by plan ai-scan): one row per
+/// drawing, replaced when it is analysed again. `result_json` is the parsed answer (extras
+/// included), `applied_json` what applying it changed (per field the value before and the AI's)
+/// and the findings no figure matched; both read by `analysis_codec.dart`. Text only: no image
+/// data, no prompt.
+@DataClassName('DrawingAnalysisRow')
+class DrawingAnalyses extends Table {
+  TextColumn get drawingId =>
+      text().references(Drawings, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get analysedAt => dateTime()();
+  TextColumn get model => text()();
+  IntColumn get formatVersion => integer()();
+  TextColumn get language => text()();
+  TextColumn get resultJson => text()();
+  TextColumn get appliedJson => text()();
+
+  @override
+  Set<Column> get primaryKey => {drawingId};
+}
+
 /// `drawings.sqlite`, owned by the drawings module (ADR-0004).
 @DriftDatabase(tables: [
   Drawings,
@@ -151,6 +174,7 @@ class DrawingMetadataEntries extends Table {
   BackdropTags,
   FigureMetadataEntries,
   DrawingMetadataEntries,
+  DrawingAnalyses,
 ])
 class DrawingsDatabase extends _$DrawingsDatabase {
   DrawingsDatabase(super.executor);
@@ -158,7 +182,7 @@ class DrawingsDatabase extends _$DrawingsDatabase {
   /// Raise it with a new step in [migration], then run `dart run drift_dev make-migrations`
   /// (schema dump in `drift_schemas/drawings/`, helpers for the migration test).
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -254,6 +278,15 @@ class DrawingsDatabase extends _$DrawingsDatabase {
         },
         newColumns: [schema.figures.defaultRole, schema.figures.makesSounds],
       ));
+    },
+    // v9 (plan ai-scan): the AI scan's record per drawing, and the fields the family set on a
+    // figure. Every stored name was typed by the family (no AI existed), so it is marked; roles,
+    // "makes sounds" and orientation stay unmarked (they were set automatically).
+    from8To9: (m, schema) async {
+      await m.addColumn(schema.figures, schema.figures.familyEdited);
+      await m.database.customStatement(
+          "UPDATE figures SET family_edited = 'name' WHERE name IS NOT NULL");
+      await m.createTable(schema.drawingAnalyses);
     },
   );
 }

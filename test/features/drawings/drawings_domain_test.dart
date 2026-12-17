@@ -33,12 +33,16 @@ void main() {
       expect(figure(DefaultRole.movable, name: ' ').name, isNull);
     });
 
-    test('are cut to 40 code points without splitting a character', () {
-      expect(normalizeName('a' * 40), 'a' * 40);
-      expect(normalizeName('a' * 41), 'a' * 40);
-      final fox = '🦊' * 45; // surrogate pairs in UTF-16
-      expect(normalizeName(fox), '🦊' * 40);
-      expect(normalizeName('${'a' * 39} b'), 'a' * 39);
+    test(
+        'are cut only beyond the stored limit (above any AI name), without '
+        'splitting a character', () {
+      const max = FigureLimits.maxNameLength;
+      expect(normalizeName('a' * 41), 'a' * 41, reason: 'an AI name is kept');
+      expect(normalizeName('a' * max), 'a' * max);
+      expect(normalizeName('a' * (max + 1)), 'a' * max);
+      final fox = '🦊' * (max + 5); // surrogate pairs in UTF-16
+      expect(normalizeName(fox), '🦊' * max);
+      expect(normalizeName('${'a' * (max - 1)} b'), 'a' * (max - 1));
     });
   });
 

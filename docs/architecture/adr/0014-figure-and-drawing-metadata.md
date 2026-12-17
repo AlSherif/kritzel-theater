@@ -96,3 +96,12 @@ Nothing of this is implemented here.
 - A new measuring rule raises `measuredVersion`, and the backfill re-measures everything on the next start.
 - What may later leave the device as text is the colour words and the description, never image data; sending
   anything still needs `ai_access`'s consent ([ADR-0005](0005-ai-behind-adapters.md)).
+
+## Note: description format 2 (plan ai-scan, 2026-12-16)
+The AI scan raised the description section to `version: 2` as planned here (a codec bump, no schema change for the
+section): a figure's what, summary, size class, tags by category (English ids and words,
+[ADR-0017](0017-ai-scan.md)), colours and parts; a drawing's title, summary, tags, stage set title and setting; and
+per field whether the family edited it (`editedByFamily`), so an analysis fills only the family's untouched fields.
+Version 1 is read and migrated (category → kind tag, attributes → form tags, themes, style and mood into their
+categories; the old flag marks all fields or none). The scan's whole answer and what it changed are kept apart in the
+scan record (`drawing_analyses`, schema 9, ADR-0017 amendment).

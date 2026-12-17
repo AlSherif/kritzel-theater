@@ -2,14 +2,15 @@
 type: Decision
 title: "ADR-0017: The AI scan: one request per drawing, a portable strict schema, a parser that keeps everything, English tags"
 description: Accepted - drawings asks the vision slot once per straightened drawing through its DrawingAnalyzer port (per figure a rough box in 0..1, name, default role, makes sounds, view and heading, size class, what, colours, description and tags; per drawing title, description, tags, stage set title and setting) and once per cut-out figure for its parts; the JSON schema uses only the subset every candidate provider accepts and asks for limits in the instructions; the parser cuts and drops nothing and keeps what it can't map; tags are stored in English, six categories with fixed word lists; the default model and its reasoning effort are configuration chosen by the evaluation.
-tags: [adr, ai, drawings, openrouter, vision, schema, tags, accepted]
+tags: [adr, ai, drawings, openrouter, vision, schema, tags, scan-record, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-16T18:00:00Z }
 ---
 
 # ADR-0017: The AI scan: one request per drawing, a portable strict schema, a parser that keeps everything, English tags
 Status: **accepted** with the owner's approval of the M3 batch "AI scan" (2026-12-15); written by plan
 [ai-scan-contract](../../plans/m3-ai-scan-2-ai-scan-contract.md) with the owner's decisions of 2026-12-15 and
-2026-12-16 recorded there. Plans 3–7 of the batch amend it (the scan record and matching, the cut assist, the review of
+2026-12-16 recorded there; amended by plan [ai-scan](../../plans/m3-ai-scan-3-ai-scan.md) (the scan record, matching,
+whose value wins; see the amendment below). Plans 3–7 of the batch amend it (the scan record and matching, the cut assist, the review of
 the results, stage set drafts, the parts action).
 
 ## Context
@@ -70,6 +71,35 @@ in an `enum`; one model wrote boxes in 0..1000 and mixed both scales within a bo
    while OpenRouter offers it, since the picker shows the live model list), `meta/muse-ember-1.1` at `minimal`,
    `anthropic/claude-haiku-5.5` at `medium`. The evaluation harness (`test/eval/ai_scan_eval_test.dart`, skipped
    without a key, never in CI) runs the app's own request path and is how a default is chosen again.
+
+## Amendment: the scan record, matching and whose value wins (plan ai-scan, 2026-12-16)
+Plan [ai-scan](../../plans/m3-ai-scan-3-ai-scan.md) stores and applies the scan:
+1. **The scan record.** Each analysis is stored the moment it arrives, so a paid answer is never lost: table
+   `drawing_analyses` (one row per drawing, the latest analysis; schema 9) with the whole `DrawingAnalysis` (extras,
+   figures without a box, the reported cost) as JSON, its model, format version and language, the time, and what the
+   apply changed (`AppliedAnalysis`: per matched figure the finding's index and each field's value before and after,
+   the descriptions before and after, the unmatched findings). There is no separate "save the analysis": 
+   `DrawingLibrary.applyAnalysis` stores and applies in one transaction, also for a drawing without figures (all
+   findings unmatched); the review applies the stored findings to the figures it saves (`applyAnalysisTo`). An
+   unreadable record counts as none; the record goes with its drawing.
+2. **Matching.** A finding belongs to a figure when their boxes (both in 0..1 of the drawing) overlap with an IoU of at
+   least 0.3, best pairs first; then a figure and a finding whose centres lie in each other's box. One finding per
+   figure (`matchFindings`, domain). Unmatched findings stay in the record for the cut assist (plan 4).
+3. **Whose value wins.** The family's: a figure remembers the fields the family set (`familyEdited`: name, default
+   role, makes sounds, orientation; the migration marks every existing name as the family's), and the descriptions
+   remember theirs per field. An analysis sets only the fields the family didn't set and only to values the AI gave;
+   a name the previous analysis set may be replaced by the next. Background plates are not matched (their box is the
+   whole drawing and would take any big finding from the figure it means); the drawing's findings describe the drawing.
+   A finding whose figure was deleted is open again. A stored description this version can't read is left as it is.
+   Edits in the library sheet and typed names in the review are the family's; the AI's values that the
+   review shows and the family keeps stay the AI's.
+4. **No cutting.** The stored name holds 1,000 characters (`FigureLimits.maxNameLength`, at least
+   `AnalysisLimits.maxTextLength`); the family still types at most 40. The AI's tags never go into the family's
+   `figure_tags` (their limits stay); they live in the description (format 2) and the record.
+5. **Description format 2** ([ADR-0014](0014-figure-and-drawing-metadata.md)): figure what, summary, size class, tags
+   (`TagSet`), colours, parts; drawing title, summary, tags, stage set title, setting; each with the fields the family
+   edited. Format 1 is migrated when read (category → kind tag, attributes → form tags, themes, style and mood into
+   their categories).
 
 ## Consequences
 - Plans 3–7 build on typed results; the review (plan 5) shows the extras and lets the family correct every field;

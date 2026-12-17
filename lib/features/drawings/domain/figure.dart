@@ -26,9 +26,19 @@ enum DefaultRole {
 
 /// Limits for figure data.
 abstract final class FigureLimits {
-  /// Longest name, in Unicode code points.
-  static const maxNameLength = 40;
+  /// Longest name stored, in Unicode code points: a safe margin above any name the AI scan can
+  /// return (`AnalysisLimits.maxTextLength`), so an AI name is never cut (owner, 2026-12-15).
+  static const maxNameLength = 1000;
+
+  /// Longest name the family types in a name field, in Unicode code points (a field showing a
+  /// longer AI name allows that name's length).
+  static const maxTypedNameLength = 40;
 }
+
+/// A figure field whose value the family or the AI scan may set (`DrawingLibrary.updateFigure`,
+/// `applyAnalysis`). The library remembers which ones the family set itself: the AI never
+/// overwrites those (owner, 2026-12-15).
+enum FigureField { name, defaultRole, makesSounds, orientation }
 
 /// A name as stored: trimmed, empty → null, cut to [FigureLimits.maxNameLength] code points.
 String? normalizeName(String? name) {
@@ -98,9 +108,11 @@ final class Figure {
     required this.createdAt,
     Iterable<String> tags = const [],
     this.plate,
+    Set<FigureField> familyEdited = const {},
   })  : name = normalizeName(name),
         makesSounds = makesSounds ?? defaultMakesSounds(defaultRole),
-        tags = normalizeTags(tags);
+        tags = normalizeTags(tags),
+        familyEdited = Set.unmodifiable(familyEdited);
 
   final FigureId id;
 
@@ -131,6 +143,14 @@ final class Figure {
   /// an opaque JPEG sprite without a mask; ADR-0015); null for a cut-out.
   final PlateRecipe? plate;
 
+  /// The fields the family set itself (in the review, the figure sheet); the AI scan leaves
+  /// them as they are.
+  final Set<FigureField> familyEdited;
+
+  /// Whether the AI scan named it: it has a name the family didn't set.
+  bool get namedByAi =>
+      name != null && !familyEdited.contains(FigureField.name);
+
   /// Whether it is a background plate ([plate]).
   bool get isPlate => plate != null;
 
@@ -140,17 +160,20 @@ final class Figure {
   /// This figure with the given fields changed. A [name] of `''` clears the name; null keeps it.
   ///
   /// A changed [defaultRole] without [makesSounds] sets [makesSounds] to its
-  /// [defaultMakesSounds] (on for an actor, off otherwise), as in the stage set editor.
+  /// [defaultMakesSounds] (on for an actor, off otherwise), as in the stage set editor. With
+  /// [byFamily], every field whose value changes is marked as set by the family
+  /// ([familyEdited]).
   Figure withChanges({
     DefaultRole? defaultRole,
     String? name,
     bool? makesSounds,
     FigureOrientation? orientation,
     Iterable<String>? tags,
+    bool byFamily = false,
   }) {
     final newRole = defaultRole ?? this.defaultRole;
     final keptSounds = newRole == this.defaultRole ? this.makesSounds : null;
-    return Figure(
+    final changed = Figure(
       id: id,
       drawing: drawing,
       defaultRole: newRole,
@@ -161,8 +184,35 @@ final class Figure {
       createdAt: createdAt,
       tags: tags ?? this.tags,
       plate: plate,
+      familyEdited: familyEdited,
     );
+    if (!byFamily) return changed;
+    return changed
+        .withFamilyEdited({...familyEdited, ...changedFields(changed)});
   }
+
+  /// The fields whose value differs between this figure and [other].
+  Set<FigureField> changedFields(Figure other) => {
+        if (other.name != name) FigureField.name,
+        if (other.defaultRole != defaultRole) FigureField.defaultRole,
+        if (other.makesSounds != makesSounds) FigureField.makesSounds,
+        if (other.orientation != orientation) FigureField.orientation,
+      };
+
+  /// This figure with [fields] as the ones the family set.
+  Figure withFamilyEdited(Set<FigureField> fields) => Figure(
+        id: id,
+        drawing: drawing,
+        defaultRole: defaultRole,
+        name: name,
+        makesSounds: makesSounds,
+        orientation: orientation,
+        box: box,
+        createdAt: createdAt,
+        tags: tags,
+        plate: plate,
+        familyEdited: fields,
+      );
 }
 
 /// A figure to save for a drawing (see `DrawingLibrary.saveFigures`).
@@ -177,6 +227,7 @@ final class FigureDraft {
     this.makesSounds,
     this.orientation = FigureOrientation.sideRight,
     this.measured,
+    this.familyEdited = const {},
   });
 
   /// The id of an existing figure of the same drawing to keep, or null for a new figure.
@@ -200,4 +251,8 @@ final class FigureDraft {
   /// The cut's measured look (ADR-0014), if it was measured with the cut-out; null leaves the
   /// figure for the background measuring at the next start.
   final MeasuredLook? measured;
+
+  /// The fields the family set itself in the review (a typed name, a picked orientation). A
+  /// kept figure also keeps its marks and gets one for every field whose value changes.
+  final Set<FigureField> familyEdited;
 }
