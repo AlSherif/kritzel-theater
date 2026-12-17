@@ -2,11 +2,14 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../support/real_photos.dart';
 import 'ai_scan_eval.dart';
@@ -260,6 +263,52 @@ void main() {
             .existsSync(),
         isTrue);
   }, timeout: const Timeout(Duration(minutes: 2)));
+
+  test(
+      'parts on the cut-outs (plan figure-parts): no scans, each actor cut out '
+      'and sent on white, sizes reported', () async {
+    final base = config();
+    final runs = await runEvaluation(
+        EvalConfig(
+          apiKey: _fakeKey,
+          models: ['test/paid'],
+          photos: [cat, owl],
+          language: 'de',
+          partsOnCutouts: true,
+          reportPath: '${dir.path}/build/ai-scan-parts-cutout.md',
+          rawDir: '${dir.path}/build/ai-scan',
+          overlayDir: base.overlayDir,
+        ),
+        http: () => RecordingClient(_fakeOpenRouter(cat), _fakeKey));
+    final paid = runs.single;
+    expect(paid.scans, isEmpty);
+    expect(paid.parts.map((c) => c.failure), [null, 'AnalysisInvalidOutput']);
+    for (final call in paid.parts) {
+      expect(call.sent, isNotNull);
+      expect(call.longSide, greaterThan(AnalysisLimits.minPartsLongSide));
+      expect(call.cutFrom, isNotNull);
+    }
+    final sent = cv.imdecode(paid.parts.first.sent!, cv.IMREAD_COLOR);
+    expect(math.max(sent.cols, sent.rows), lessThanOrEqualTo(768));
+    // Laid on white: the corners of a cut-out are paper-white, not black.
+    final corner = sent.at<cv.Vec3b>(0, 0);
+    expect([corner.val1, corner.val2, corner.val3], everyElement(255));
+    sent.dispose();
+    final report =
+        File('${dir.path}/build/ai-scan-parts-cutout.md').readAsStringSync();
+    expect(report, contains('### By size'));
+    expect(report, contains('tail (joint → body)'));
+    expect(report, isNot(contains(_fakeKey)));
+    final raw = jsonDecode(File(
+            '${dir.path}/build/ai-scan/test-paid/cat-by-tree-sideways-parts.json')
+        .readAsStringSync()) as Map<String, Object?>;
+    expect((raw['actors']! as List).single,
+        containsPair('cutFrom', isA<String>()));
+    expect(
+        File('${dir.path}/build/ai-scan-parts/test-paid/cat-by-tree-sideways-0.png')
+            .existsSync(),
+        isTrue);
+  }, timeout: const Timeout(Duration(minutes: 3)));
 
   test('the budget guard stops new requests', () async {
     final runs = await runEvaluation(config(budgetUsd: 0.001),

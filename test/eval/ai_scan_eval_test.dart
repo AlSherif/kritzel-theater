@@ -28,7 +28,11 @@ import 'ai_scan_eval.dart';
 /// Optional: `KRITZEL_EVAL_MODELS` (comma-separated ids instead of `ai_scan_models.json`),
 /// `KRITZEL_EVAL_BUDGET_USD` (default 2.00), `KRITZEL_EVAL_LANGUAGE` (`de` or `en`, default
 /// `de`), `KRITZEL_EVAL_PHOTOS` (comma-separated photo names, default all six),
-/// `KRITZEL_EVAL_PARTS=0` (no parts requests), `KRITZEL_EVAL_CONCURRENCY` (models side by side,
+/// `KRITZEL_EVAL_PARTS=0` (no parts requests), `KRITZEL_EVAL_PARTS=cutout` (parts only, no
+/// scans: each expected actor cut out as the app cuts it and sent on white exactly as the app's
+/// `PartsInput` is prepared; plan figure-parts; writes `<out>/ai-scan-parts-cutout.md`; use it
+/// with `KRITZEL_EVAL_OUT=build/eval/parts-cutout` so the scan report stays),
+/// `KRITZEL_EVAL_CONCURRENCY` (models side by side,
 /// default 4), `KRITZEL_EVAL_OUT` (folder of the report and raw answers instead of
 /// `docs/evaluations`, e.g. `build/eval/sweep` for a reasoning-effort sweep). A model entry
 /// `<model>@<effort>` runs it with that reasoning effort (see `evalModels`).
@@ -54,6 +58,7 @@ void main() {
     // A sweep writes elsewhere (e.g. build/eval/sweep) so it doesn't replace the report.
     final out = env['KRITZEL_EVAL_OUT'] ?? 'docs/evaluations';
     final local = out == 'docs/evaluations' ? 'build/eval' : out;
+    final cutouts = env['KRITZEL_EVAL_PARTS'] == 'cutout';
     final config = EvalConfig(
       apiKey: key!,
       models: evalModels(override: env['KRITZEL_EVAL_MODELS']),
@@ -61,8 +66,9 @@ void main() {
       budgetUsd: double.parse(env['KRITZEL_EVAL_BUDGET_USD'] ?? '2.00'),
       language: language,
       withParts: env['KRITZEL_EVAL_PARTS'] != '0',
+      partsOnCutouts: cutouts,
       minValidForParts: (photos.length * 2 / 3).ceil(),
-      reportPath: '$out/ai-scan.md',
+      reportPath: cutouts ? '$out/ai-scan-parts-cutout.md' : '$out/ai-scan.md',
       rawDir: '$out/ai-scan',
       overlayDir: '$local/ai-scan-parts',
       concurrency: int.parse(env['KRITZEL_EVAL_CONCURRENCY'] ?? '4'),
