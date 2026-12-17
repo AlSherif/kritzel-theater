@@ -18,8 +18,8 @@ import 'package:kritzel_theater/core/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../drawings/fake_analyzer.dart' show aiTestConsent;
-import '../drawings/library_tab_harness.dart';
+import '../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
+import '../drawings/library_tabs/library_tab_harness.dart';
 
 /// Answers with [answers] in turn (a [StageSetAnalysis] or a [StageSetAnalysisFailure]).
 class _FakeStageSetAnalyzer implements StageSetAnalyzer {

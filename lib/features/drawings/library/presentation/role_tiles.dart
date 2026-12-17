@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/l10n/app_localizations.dart';
+import '../domain/figure.dart';
+
+/// The icon of a default role (library, figure sheet; the stage set editor uses the same).
+IconData roleIcon(DefaultRole role) => switch (role) {
+      DefaultRole.fixed => Icons.park,
+      DefaultRole.movable => Icons.toys,
+      DefaultRole.actor => Icons.emoji_people,
+    };
+
+/// The label of a default role: the stage set editor's words (fixed, movable, actor).
+String roleLabel(AppLocalizations l10n, DefaultRole role) => switch (role) {
+      DefaultRole.fixed => l10n.stageRoleFixed,
+      DefaultRole.movable => l10n.stageRoleMovable,
+      DefaultRole.actor => l10n.stageRoleActor,
+    };
+
+/// The default roles as a row of big tiles, one per [DefaultRole] value. Tile keys are
+/// `defaultRole-<role name>`.
+class DefaultRoleTiles extends StatelessWidget {
+  const DefaultRoleTiles({
+    super.key,
+    required this.role,
+    required this.onChanged,
+  });
+
+  /// The selected role.
+  final DefaultRole role;
+
+  final ValueChanged<DefaultRole> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        for (final value in DefaultRole.values)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ChoiceTile(
+                key: ValueKey('defaultRole-${value.name}'),
+                icon: roleIcon(value),
+                label: roleLabel(l10n, value),
+                selected: role == value,
+                compact: false,
+                onPressed: () => onChanged(value),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// A big selectable tile with an icon over a label (role tiles, the view tiles of the figure
+/// panel, the stage set editor's role tiles).
+class ChoiceTile extends StatelessWidget {
+  const ChoiceTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.compact,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final bool compact;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final iconWidget = Icon(icon,
+        size: compact ? 24 : 36,
+        color: selected ? colors.onPrimaryContainer : colors.onSurfaceVariant);
+    final text = Text(label,
+        textAlign: TextAlign.center,
+        maxLines: compact ? 1 : 2,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.labelMedium);
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected ? colors.primaryContainer : colors.surfaceContainerHigh,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+              color: selected ? colors.primary : Colors.transparent, width: 2),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: compact ? 56 : 84),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                  vertical: compact ? 6 : 8, horizontal: 4),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  iconWidget,
+                  SizedBox(height: compact ? 2 : 4),
+                  text,
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

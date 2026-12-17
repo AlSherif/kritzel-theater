@@ -10,9 +10,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
-import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
-import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
-import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:material_ui/material_ui.dart';
 

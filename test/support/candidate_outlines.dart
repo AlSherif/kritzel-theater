@@ -2,7 +2,7 @@
 
 import 'dart:typed_data';
 
-import 'package:kritzel_theater/features/drawings/domain/mask.dart';
+import 'package:kritzel_theater/features/drawings/review/domain/mask.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 /// Colours (RGB) the outlines cycle through.

@@ -5,8 +5,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/features/drawings/data/imaging/opencv_paper.dart';
-import 'package:kritzel_theater/features/drawings/data/imaging/opencv_segmenter.dart';
+import 'package:kritzel_theater/features/drawings/scanning/data/imaging/opencv_paper.dart';
+import 'package:kritzel_theater/features/drawings/review/data/imaging/opencv_segmenter.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:material_ui/material_ui.dart';
 

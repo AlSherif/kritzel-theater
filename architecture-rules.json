@@ -14,6 +14,16 @@
     "theater": ["story_script"],
     "stories": ["story_script", "drawings", "theater", "ai_access"]
   },
+  "parts": {
+    "drawings": {
+      "library": [],
+      "rendering": ["library"],
+      "ai_scan": ["library"],
+      "review": ["library", "ai_scan"],
+      "scanning": ["library", "ai_scan", "review"],
+      "library_tabs": ["library", "ai_scan", "review", "scanning"]
+    }
+  },
   "shared": [{ "path": "lib/core" }],
   "compositionRoots": ["lib/main.dart", "lib/app/app.dart"],
   "diagram": "docs/architecture/architecture.md"

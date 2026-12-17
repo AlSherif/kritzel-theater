@@ -6,7 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:kritzel_theater/app/demo/crayon.dart';
 import 'package:kritzel_theater/app/demo/demo_art.dart';
-import 'package:kritzel_theater/features/drawings/domain/mask.dart';
+import 'package:kritzel_theater/features/drawings/review/domain/mask.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 /// Synthetic children's drawings with known figure masks, for the segmentation tests (see

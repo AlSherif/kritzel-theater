@@ -5,13 +5,14 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Plan native-crash: a view of a Mat's pixels (`.data`, `.dataPtr`) keeps nothing alive, so a
-/// copy taken from it may read memory the Mat's finalizer already freed. In `drawings/data`,
-/// only `imaging/opencv_memory.dart` touches them (`bytesOf`, `matFromBytes`, …). Fails when `.data` or
-/// `.dataPtr` shows up in another file there that imports OpenCV (other `.data` uses, such as
-/// drift rows, are no Mats).
+/// copy taken from it may read memory the Mat's finalizer already freed. In the modules' `data/`
+/// folders (the parts of `drawings` included), only `library/data/imaging/opencv_memory.dart`
+/// touches them (`bytesOf`, `matFromBytes`, …). Fails when `.data` or `.dataPtr` shows up in
+/// another file there that imports OpenCV (other `.data` uses, such as drift rows, are no Mats).
 void main() {
-  const dataDir = 'lib/features/drawings/data/';
-  const helper = '${dataDir}imaging/opencv_memory.dart';
+  const featuresDir = 'lib/features/';
+  const helper =
+      '${featuresDir}drawings/library/data/imaging/opencv_memory.dart';
   final importsOpenCv = RegExp(r'''import\s+['"]package:opencv_dart/''');
   final rawPixels = RegExp(r'\.(data|dataPtr)\b');
 
@@ -21,13 +22,13 @@ void main() {
     return comment < 0 ? line : line.substring(0, comment);
   }
 
-  test('only $helper reads or writes Mat pixels directly in $dataDir', () {
+  test('only $helper reads or writes Mat pixels directly in data/', () {
     final checked = <String>[];
     final offenders = <String>[];
-    for (final entity in Directory(dataDir).listSync(recursive: true)) {
+    for (final entity in Directory(featuresDir).listSync(recursive: true)) {
       if (entity is! File || !entity.path.endsWith('.dart')) continue;
       final path = entity.path.replaceAll(r'\', '/');
-      if (path == helper) continue;
+      if (path == helper || !path.contains('/data/')) continue;
       final source = entity.readAsStringSync();
       if (!importsOpenCv.hasMatch(source)) continue;
       checked.add(path);
