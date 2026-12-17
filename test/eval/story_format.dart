@@ -261,6 +261,31 @@ String describeInput(StoryInput input, StoryPrompt prompt,
     out.writeln('The family marked these figures as the same being (one '
         'character drawn twice): ${link.map((f) => f.id).join(' and ')}.');
   }
+  if (only != null) {
+    // Narrowed for size, but every id stays choosable: a repair of an unknown id or a change
+    // that brings in a new figure needs them.
+    final otherPlaces = [
+      for (final place in input.places)
+        if (!only.places.contains(place.id))
+          '${place.id} ${quote(place.photo.analysis.drawing.title)}',
+    ];
+    final otherFigures = <String>[];
+    final seen = <String>{...listed};
+    for (final f in [
+      ...input.figures,
+      for (final place in input.places) ...place.painted,
+    ]) {
+      if (seen.add(f.id)) otherFigures.add('${f.id} ${quote(f.name)}');
+    }
+    if (otherPlaces.isNotEmpty) {
+      out.writeln();
+      out.writeln('Other places it may use: ${otherPlaces.join('; ')}.');
+    }
+    if (otherFigures.isNotEmpty) {
+      out.writeln();
+      out.writeln('Other figures it may use: ${otherFigures.join('; ')}.');
+    }
+  }
   out.writeln();
   out.writeln('The family asks for (${_languageName(prompt.language)}): '
       '${prompt.text}');
@@ -432,12 +457,20 @@ List<Map<Object?, Object?>> _objects(AnswerReader r, String key) {
   ];
 }
 
+/// [key] as a word as written; any other value is kept as an extra (never a crash).
+String? _word(AnswerReader r, String key) {
+  final value = r.take(key);
+  if (value is String) return value;
+  r.keep(key);
+  return null;
+}
+
 DraftScene readScene(Map<Object?, Object?> json) {
   final r = AnswerReader(json);
   return DraftScene(
     r.integer('scene') ?? 0,
     r.text('place') ?? '',
-    r.take('transition') as String?,
+    _word(r, 'transition'),
     r.flag('journey') ?? false,
     [
       for (final s in _objects(r, 'start'))
@@ -449,7 +482,7 @@ DraftScene readScene(Map<Object?, Object?> json) {
               _number(sr, 'x'),
               _number(sr, 'y'),
               _number(sr, 'size'),
-              sr.take('looks') as String?);
+              _word(sr, 'looks'));
         }(),
     ],
     [
@@ -457,12 +490,12 @@ DraftScene readScene(Map<Object?, Object?> json) {
         () {
           final sr = AnswerReader(s);
           return DraftStep(
-              sr.take('action') as String?,
+              _word(sr, 'action'),
               sr.text('who') ?? '',
               sr.text('text') ?? '',
               _number(sr, 'x'),
               _number(sr, 'y'),
-              sr.take('side') as String?,
+              _word(sr, 'side'),
               _number(sr, 'seconds'),
               _number(sr, 'amount'),
               sr.flag('withPrevious') ?? false);
@@ -477,7 +510,7 @@ List<DraftCast> readCast(AnswerReader r) => [
         () {
           final cr = AnswerReader(c);
           return DraftCast(cr.text('role') ?? '', cr.text('name') ?? '',
-              cr.text('figure') ?? '', cr.take('voice') as String?);
+              cr.text('figure') ?? '', _word(cr, 'voice'));
         }(),
     ];
 
