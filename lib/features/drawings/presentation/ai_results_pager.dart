@@ -13,6 +13,7 @@ import 'drawing_fields.dart';
 import 'drawing_thumbnail.dart';
 import 'drawings_providers.dart';
 import 'figure_fields.dart';
+import 'figure_parts_widgets.dart' show findPartsWithAi;
 import 'figure_sprite.dart';
 import 'library_widgets.dart' show MakeStageSetDrafts;
 
@@ -58,8 +59,8 @@ final class _DrawingPage extends _Page {
 }
 
 final class _FigurePage extends _Page {
-  const _FigurePage(
-      this.figure, this.number, this.count, this.metadata, this.applied);
+  const _FigurePage(this.figure, this.number, this.count, this.metadata,
+      this.applied, this.parts);
 
   final Figure figure;
 
@@ -68,6 +69,9 @@ final class _FigurePage extends _Page {
   final int count;
   final FigureMetadata? metadata;
   final AppliedFigure? applied;
+
+  /// Its parts record (plan figure-parts).
+  final StoredParts? parts;
 }
 
 /// The last page: "Make a stage set from these" (with [onMakeStageSet]).
@@ -100,7 +104,8 @@ Future<List<_Page>> _loadPages(
           j + 1,
           figures.length,
           await library.figureMetadata(figure.id),
-          record?.applied.of(figure.id)));
+          record?.applied.of(figure.id),
+          await library.partsRecord(figure.id)));
     }
   }
   return pages;
@@ -347,7 +352,8 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
         :final number,
         :final count,
         :final metadata,
-        :final applied
+        :final applied,
+        :final parts
       ) =>
         (
           l10n.aiResultsFigure(number, count),
@@ -366,6 +372,11 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
                 _library.updateFigure(figure.id, orientation: orientation)),
             onDescription: (description) =>
                 _library.setFigureDescription(figure.id, description),
+            partsRecord: parts,
+            onFindParts: () async => (await findPartsWithAi(context,
+                figures: [figure],
+                analyzer: ref.read(drawingAnalyzerProvider),
+                library: _library))[figure.id],
           ),
         ),
       _EndPage() => throw StateError('the end page is built above'),

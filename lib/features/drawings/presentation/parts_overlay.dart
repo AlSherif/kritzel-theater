@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/drawing_analysis.dart' show NormRect, PartFinding;
+import '../domain/figure.dart';
+import 'figure_sprite.dart';
+
+/// The colour of part [index] (its box, its attach point and the dot on its chip).
+Color partColour(int index) => _partColours[index % _partColours.length];
+
+const _partColours = [
+  Color(0xFFD81B60),
+  Color(0xFF1E88E5),
+  Color(0xFF43A047),
+  Color(0xFFFB8C00),
+  Color(0xFF8E24AA),
+  Color(0xFF00897B),
+  Color(0xFF6D4C41),
+  Color(0xFF3949AB),
+];
+
+/// A figure's sprite with its [parts] drawn over it (plan figure-parts, Decision 7): each
+/// part's box, its attach point and a line from the attach point to the part it is attached to
+/// (none for the body), in the part's colour. The [highlighted] part is drawn strong, the others
+/// faint. Boxes and points are in 0..1 of the sprite, so the sprite is shown at its own aspect
+/// ratio, as large as fits.
+class PartsOverlay extends StatelessWidget {
+  const PartsOverlay(
+      {super.key, required this.figure, required this.parts, this.highlighted});
+
+  final Figure figure;
+  final List<PartFinding> parts;
+  final int? highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: AspectRatio(
+        key: const ValueKey('partsOverlay'),
+        aspectRatio: figure.box.width / figure.box.height,
+        child: Stack(fit: StackFit.expand, children: [
+          FigureSprite(figure: figure.id, fit: BoxFit.fill),
+          ExcludeSemantics(
+            child: CustomPaint(
+                painter: PartsPainter(parts: parts, highlighted: highlighted)),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Paints [parts] over a sprite that fills the canvas.
+class PartsPainter extends CustomPainter {
+  PartsPainter({required this.parts, this.highlighted});
+
+  final List<PartFinding> parts;
+  final int? highlighted;
+
+  Rect _rect(NormRect box, Size size) => Rect.fromLTRB(box.x0 * size.width,
+      box.y0 * size.height, box.x1 * size.width, box.y1 * size.height);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // The highlighted part last, so it lies on top.
+    final order = [
+      for (var i = 0; i < parts.length; i++)
+        if (i != highlighted) i,
+      if (highlighted case final h? when h >= 0 && h < parts.length) h,
+    ];
+    for (final i in order) {
+      final part = parts[i];
+      final strong = highlighted == null || highlighted == i;
+      final colour = partColour(i).withValues(alpha: strong ? 1 : 0.35);
+      final stroke = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = highlighted == i ? 4 : 2.5
+        ..color = colour;
+      if (part.box case final box?) {
+        canvas.drawRect(_rect(box, size), stroke);
+      }
+      if (part.attach case final attach?) {
+        final point = Offset(attach.x * size.width, attach.y * size.height);
+        final parent = part.attachedTo;
+        if (parent != null && parent >= 0 && parent < parts.length) {
+          if (parts[parent].box case final parentBox?) {
+            canvas.drawLine(point, _rect(parentBox, size).center, stroke);
+          }
+        }
+        canvas.drawCircle(
+            point, highlighted == i ? 8 : 6, Paint()..color = colour);
+        canvas.drawCircle(
+            point,
+            highlighted == i ? 8 : 6,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.5
+              ..color = Colors.white.withValues(alpha: strong ? 1 : 0.5));
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(PartsPainter old) =>
+      !identical(old.parts, parts) || old.highlighted != highlighted;
+}

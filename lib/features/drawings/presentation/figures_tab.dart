@@ -15,6 +15,7 @@ import '../domain/figure.dart';
 import '../domain/ids.dart';
 import '../domain/tags.dart';
 import 'drawings_providers.dart';
+import 'figure_parts_widgets.dart' show findPartsWithAi;
 import 'figure_sheet.dart';
 import 'figure_sprite.dart';
 import 'library_widgets.dart';
@@ -228,9 +229,13 @@ class FiguresTab extends ConsumerWidget {
     final metadata = library.figureMetadata(figure.id);
     // The scan record, for the undo back to the values before the AI.
     final analysis = library.analysis(figure.drawing);
+    // The parts record, for the parts' undo (plan figure-parts).
+    final parts = library.partsRecord(figure.id);
+    final analyzer = ref.read(drawingAnalyzerProvider);
     // The sheet listens from its first build on; an error before that is not unhandled.
     metadata.ignore();
     analysis.ignore();
+    parts.ignore();
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -270,6 +275,11 @@ class FiguresTab extends ConsumerWidget {
                 library.setFigureDescription(figure.id, description),
             metadata: metadata,
             analysis: analysis,
+            parts: parts,
+            onFindParts: () async => (await findPartsWithAi(context,
+                figures: [figure],
+                analyzer: analyzer,
+                library: library))[figure.id],
           ),
         ),
       ),
