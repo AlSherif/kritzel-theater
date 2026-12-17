@@ -20,6 +20,7 @@ export 'domain/backdrop_handover.dart'
         LegacyPaper;
 export 'domain/background_plates.dart'
     show AllCutOutsRemoved, BackgroundPlates, ChosenRemoved, PlateRecipe;
+export 'domain/drawing_analysis.dart' show SizeClass;
 export 'domain/drawing.dart'
     show BackdropImage, Drawing, DrawingOrigin, Scanned, WithoutActors;
 export 'domain/drawing_library.dart' show DrawingLibrary;
