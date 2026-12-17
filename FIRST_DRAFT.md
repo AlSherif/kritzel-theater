@@ -300,6 +300,22 @@ default (on iOS usually a "compact" voice). Decisions (2026-12-08):
   owner approves the estimate before anything is booked), bundling versus download on demand (a download changes a
   hard rule), and a wider search for other open TTS engines and models with permissive code, weight and dataset
   licences (including Thorsten-Voice's own models). Until then the system voices stay.
+- **Voice decision (owner, 2026-12-17):** after the evaluation "Clean German neural voice"
+  ([evaluation](docs/evaluations/clean-german-voice.md)) and listening to its samples: the **German default voice is
+  Piper-Thorsten-CC0 with the apptor-g2p-de phonemizer** ("pretty good, let's ship it as German default"). The owner
+  accepts the grey zone of apptor-g2p-de (Apache-2.0 as its publisher states, learned from espeak-ng's readings; no
+  espeak-ng code or data ships). No training. Taken as recommended, the owner may revise: no CC BY-SA data in the app,
+  the voice bundled with the app, built after M4's story flow as a clip source (ADR-0010). English: LJSpeech is "not
+  very good"; maybe another good platform-independent English default later; a quick check of other English voices
+  followed the same day, the English default is open until the owner has listened to it.
+- **Final voice choice (owner, 2026-12-17, replaces the German choice above):** after listening to all samples:
+  **German default: rhasspy's Thorsten medium** (retrained on 2026-11-09 from the clean "rdh" base, not lessac) **with
+  apptor-g2p-de**; the CC0 Thorsten voice is not used. **English default: Piper `en_US-hifi_tts_92` medium with
+  CMUdict + northlight G2P** (CC BY 4.0 data: credit Hi-Fi TTS and Cori Samuel on the app's licences/about page).
+  "Ship them and make them the defaults." **When:** built first in the rest of M4, together with recorded lines (both
+  play through the clip port of ADR-0010). **Distribution:** the owner wants the voices offered as downloads in the
+  app without a server of our own; the options (store-hosted asset packs, a third-party host, the F-Droid build) are
+  settled in that increment's plan (see the evaluation, "Distribution as in-app downloads").
 
 ### Owner feedback after the M2 batch (2026-12-09): **PLANNED, see TASKS.md**
 Tested on an iPhone and the Android emulator: premium voices, choosing figures and backdrops and playing work well;
