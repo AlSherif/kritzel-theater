@@ -120,6 +120,12 @@ Muse rewrote one of them (owl-night). Haiku missed the cat-hearts request: it pu
 hearts fly off and kept the sad ending. Seven requests needed something today's format lacks (stretch, a lamp going
 dark, glitter, shake, bow). The models carried them out in narration or with the nearest step.
 
+The change and repair requests of these rounds listed only the places and figures the story already used. A change
+that brings in a new figure ("say goodbye to Quaki") saw that figure's id at most as "standing on it as drawn",
+without its name. The code review found this after the runs, and the runner now also names every other place and
+figure. The rounds were not repeated: the requests were carried out anyway, and all repairs of paid models
+succeeded. The app's change round should send every id and name.
+
 ### Problems before the repair round (all flows)
 | Problem | Count |
 | --- | --- |

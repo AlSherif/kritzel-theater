@@ -206,6 +206,7 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
     listing.close();
   }
   var spent = 0.0;
+  var reserved = 0.0;
   final jobs = <StoryJob>[];
 
   Future<void> runModel(String model) async {
@@ -222,9 +223,20 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
     final price = prices[modelIdOf(model)];
 
     Future<StoryCall> call(String kind, AiRequest request) async {
-      if (spent >= config.budgetUsd) {
+      // Workers run side by side: each reserves a rough cost before it sends, so the cap holds
+      // while other requests are still open.
+      final text = request.instructions.length +
+          request.parts
+              .whereType<AiText>()
+              .fold<int>(0, (n, p) => n + p.text.length);
+      final reserve = price == null
+          ? 0.0
+          : text / 3 * price.promptUsdPerToken +
+              4000 * price.completionUsdPerToken;
+      if (spent + reserved + reserve > config.budgetUsd) {
         return StoryCall(kind, 0, CallRecord(), 'skipped: budget', null, null);
       }
+      reserved += reserve;
       final watch = Stopwatch()..start();
       StoryCall result;
       try {
@@ -248,6 +260,7 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
                   record.outputTokens * price.completionUsdPerToken);
       final done = StoryCall(result.kind, result.latencyMs, record,
           result.failure, result.answer, cost);
+      reserved -= reserve;
       spent += cost ?? 0;
       return done;
     }
@@ -259,6 +272,9 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
           final input = byId[prompt.input]!;
           final job = StoryJob(model, prompt, flow);
           jobs.add(job);
+          // A rerun that ends without a valid script must not leave an earlier round's script.
+          final stale = File(scriptFile(config.out, job));
+          if (stale.existsSync()) stale.deleteSync();
           try {
             Map<String, Object?>? story;
             switch (flow) {
@@ -381,6 +397,9 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
                 '${job.validRepaired == null ? '' : ' → ${job.validRepaired}'}, '
                 '\$${job.costUsd.toStringAsFixed(4)}, ${job.writingMs} ms'
                 '${job.problemsFirst.isEmpty ? '' : ' (${job.problemsFirst.take(3).join('; ')})'}');
+          } on TypeError catch (error) {
+            // An answer with a value of the wrong type is recorded, not a crash of the run.
+            job.failure = 'malformed answer: $error';
           } finally {
             // Written job by job, so an interrupted run keeps what it paid for.
             writeRaw(config.out, job);
@@ -433,10 +452,13 @@ void writeRaw(String out, StoryJob job) {
 }
 
 /// Writes the valid script of [job] in the storage format (the developer player loads it).
+/// Where [job]'s mapped script goes.
+String scriptFile(String out, StoryJob job) =>
+    '$out/scripts/${modelSlug(job.model)}/${job.prompt.id}-${job.flow.name}.story.json';
+
 String writeScript(
     String out, StoryJob job, DraftStory draft, StoryScript script) {
-  final path =
-      '$out/scripts/${modelSlug(job.model)}/${job.prompt.id}-${job.flow.name}.story.json';
+  final path = scriptFile(out, job);
   final now = DateTime.utc(2026, 12, 17);
   final story = Story(
     id: StoryId('${modelSlug(job.model)}-${job.prompt.id}-${job.flow.name}'),

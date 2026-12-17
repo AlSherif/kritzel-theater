@@ -204,6 +204,17 @@ void main() {
         expect(text, contains(f.id), reason: '${prompt.id}: ${f.id}');
       }
       expect(text, contains(prompt.text));
+      // A narrowed request (repair, change, follow-ups) still names every place and figure id.
+      final narrowed =
+          repairRequest(input, prompt, story, ['scene 1: a problem']);
+      final narrowedText = (narrowed.parts.single as AiText).text;
+      for (final f in input.figures) {
+        expect(narrowedText, contains(f.id), reason: '${prompt.id}: ${f.id}');
+      }
+      for (final place in input.places) {
+        expect(narrowedText, contains(place.id),
+            reason: '${prompt.id}: ${place.id}');
+      }
       for (final (kind, request) in [
         ('story', oneCallRequest(input, prompt)),
         ('plan', planRequest(input, prompt)),
