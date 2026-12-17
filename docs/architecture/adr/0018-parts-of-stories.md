@@ -1,0 +1,64 @@
+---
+type: Decision
+title: "ADR-0018: Parts of `stories`; stage sets stay in `stories`"
+description: Accepted - stories gets enforced inner parts like drawings (stage_sets, writing, sharing, library), each with its own layers and a part barrel, checked by parts.stories in architecture-rules.json; the data stays in stories.sqlite with each table owned by one part; stories reads figures only through a narrow FigureCatalog port of drawings; no stage module and no .story sharing module for now.
+tags: [adr, stories, structure, stage-sets, story-generation, accepted]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-18T10:00:00Z }
+---
+
+# ADR-0018: Parts of `stories`; stage sets stay in `stories`
+Status: **accepted** by the owner on 2026-12-18 ("as recommended"), from the architecture check of the story spike
+(plan [story-generation-spike](../../plans/m4-story-spike-3-story-generation-spike.md), Decision 10;
+[evaluation](../../evaluations/story-generation.md), "Architecture: the `stories` seam"). Not built yet: the first
+plan of the rest of M4 after the own voices and recorded lines carries it out.
+
+## Context
+`stories` owns stories and, since [ADR-0015](0015-role-free-figures-and-stage-sets.md), stage sets. In December 2026
+it has about 11,400 hand-written lines, about 6,200 of them (54 %) for stage sets: model, editor, library tab, drafts
+from the AI scan, the stage set AI and the `stage_set*` tables in `stories.sqlite`. The rest of M4 adds story writing
+(a `ScriptAuthor` port with its own LLM format), a prompt screen, the review with change requests and a story editor,
+roughly 6,000–8,000 more lines. The story spike showed what writing needs from the rest of the module:
+
+- a scene refers to a stage set screen;
+- the writer reads stage sets (screens, ways, placed figures) and figure metadata (names, roles, descriptions,
+  character links);
+- the `.story` export resolves a scene's stage set screen into a snapshot (plate and figures).
+
+Only `stories` uses stage sets. Architecture §11 named two seams if the module grew: a `stage` module for stage sets
+and a module for `.story` sharing. The architecture review of the batch "AI scan" found that `stories` sees the whole
+`DrawingLibrary` port, including the AI writes (A6), and that stage set draft rules sit in `stories/presentation` (A9).
+
+## Decision
+1. `stories` gets **enforced inner parts**, like `drawings` (ADR-0017, plan drawings-inner-parts). Each part has its
+   own `domain/`, `data/` and `presentation/` folders and a part barrel `lib/features/stories/<part>/<part>.dart`;
+   other parts use it only through that barrel, checked by `parts.stories` in `architecture-rules.json`:
+   - `stage_sets`: the stage set model, editor, library tab, drafts, the stage set AI;
+   - `writing`: the `ScriptAuthor` port, the LLM format, the prompt and review screens, the change round;
+   - `sharing`: the `.story` export and import with the snapshot;
+   - `library`: the story list and the story storage.
+2. The data stays in `stories.sqlite`; each table belongs to one part, which alone reads and writes it.
+3. `stories` reads figures only through a narrow read port of `drawings`, `FigureCatalog` (`drawings`, `figures`,
+   `figure`, `spriteBytes`, `figureMetadata`, `drawingMetadata`, `changes`, later the character links), exported by the
+   `drawings` barrel in place of `DrawingLibrary`. Writes keep their own ports (`BackgroundPlates`, `FlatImages`)
+   (review A6).
+4. The stage set draft rules and the size class → start size mapping become pure functions in
+   `stories/stage_sets/domain` (review A9).
+5. No `stage` module and no `.story` sharing module for now.
+
+## Alternatives
+- **A `stage` module** (stage sets with their own `stage.sqlite`, `stories → stage`): a clearer level 1, but a new
+  top-level module, moved data ownership, a table move between database files and a new module dependency, without a
+  second user of stage sets. It stays the next step when one appears (for example a free-play stage) or stage sets need
+  their own data file; the `stage_sets` part's barrel already is that seam.
+- **A `.story` sharing module:** rejected; it needs stories, stage sets and figure snapshots, while `stories`' share
+  button needs it, which makes a cycle or app wiring for one button.
+- **No change:** rejected; M4's growth would land in a module without inner boundaries.
+
+## Consequences
+- Level 1 doesn't change: no new module, no new module dependency.
+- `docs/modules/stories.md` gets a level-2 view of the four parts when they are built; the boundary check compares it
+  with the code, as for `drawings`.
+- The plan that carries this out moves files without changing behaviour, then later plans add to the parts.
+- Moving `stage_sets` into a module later is a folder move plus a database split.
+- `stories` loses access to `drawings`' AI writes (`applyAnalysis`, `setFigureDescription`, …), which only
+  `drawings` itself needs.
