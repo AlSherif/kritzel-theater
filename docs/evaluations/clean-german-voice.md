@@ -8,11 +8,30 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T16:00:00Z }
 
 # Clean German neural voice
 Status: measured 2026-12-17 with plan [clean-german-voice](../plans/m4-story-spike-4-clean-german-voice.md);
-**the owner's decisions are pending** (listening to the samples first). Background: the
+**the owner decided the German default the same day** (see "Owner's answers"); the English default is open until the
+owner has listened to the English options. Background: the
 [neural-voice evaluation](neural-voice.md) (2026-12-10) found the runtime fine (`sherpa_onnx`, Apache-2.0) and two
 blockers: no permissive German phonemizer, and voices fine-tuned from the research-only "lessac" voice. Owner then:
 no GPL exception for espeak-ng, no voices derived from lessac, Thorsten sounded better than the premium voices, lines
 as audio clips ([ADR-0010](../architecture/adr/0010-lines-as-audio-clips.md)).
+
+## Owner's answers (2026-12-17)
+- **German default: Piper-Thorsten-CC0 with apptor-g2p-de** (sample `de-thorsten_cc0-apptor_g2p.wav`: "it's pretty
+  good, let's ship it as German default"). Decision 1: yes; decision 2: option 3. The owner heard the explanation of
+  the grey zone (apptor-g2p-de is Apache-2.0 as claimed by its publisher and was learned from espeak-ng's readings;
+  no espeak-ng code or data ships) and **accepts it for the German default**. No training now (decision 3: none).
+- **English: LJSpeech is "not very good"**; maybe another good platform-independent English default later; a quick
+  check of other English options followed the same day (section "English options"). Decision 5 open until the owner
+  has listened to those samples.
+- Decisions 4 (no CC BY-SA data in the app), 6 (bundle) and 7 (the own-voice increment after M4's story flow, as a
+  clip source per ADR-0010): **recommendation taken, the owner may revise.**
+- Correction found during the English check: rhasspy's `de_DE-thorsten-medium` was **retrained on 2026-11-09 from
+  the "rdh" base** (a Flemish CC0 voice trained from scratch), so it is no longer lessac-derived. The sample first
+  named `de-thorsten_lessac-espeak-OLD.wav` was rendered from that current file: it is renamed
+  `de-thorsten_rhasspy_rdh-espeak-REFERENCE.wav`, and `de-thorsten_rhasspy_rdh-apptor_g2p.wav` adds it with the
+  chosen phonemizer. The first evaluation (2026-12-10) and this plan still assumed the lessac lineage (probably from sherpa-onnx's
+  packaged 2023 copy); the file measured here is the current rhasspy one (SHA-256 `fd270eb3…`, card checked). Both Thorsten voices
+  are clean now; the owner may compare the two with apptor-g2p-de before the default is built (same size and speed).
 
 ## Result in short
 - **The voice blocker is gone.** Thorsten-Voice published
@@ -107,7 +126,7 @@ PER = mismatch against espeak-ng after the convention map; stress-free numbers a
 |---|---|---|---|---|---|
 | **Piper-Thorsten-CC0** (de, medium) | sherpa-onnx Apache-2.0 (Piper training code piper1-gpl is GPL-3.0, used only as a tool) | CC0 | Thorsten-Voice 2021.02 + 2022.10 neutral, CC0, single speaker | **Yes** | needs espeak-style phonemes; its config merges vowel clusters (aɪ, aʊ, ɔɪ) into one token each, which sherpa-onnx 2.0.4's `tokens.txt` can't hold (one code point per token): mapped to private-use code points here, a small integration detail |
 | Piper-Scratch / Piper-Base (Thorsten-Voice) | as above | CC0 (incl. checkpoints, ~850 MB each) | as above | **Yes** | the starting points for our own fine-tune |
-| de_DE-thorsten medium/high (rhasspy) | — | — | fine-tuned from lessac | **No** (owner) | kept as an A/B sample only |
+| de_DE-thorsten medium (rhasspy, retrained 2026-11-09) | sherpa-onnx | repo MIT | Thorsten CC0, fine-tuned from the rdh base (nl_BE, CC0, trained from scratch) | **Yes** | the same voice as before in a clean retrain; `thorsten_emotional` (8 emotions) was retrained from it on 2026-12-12; `thorsten-high` is still lessac-based (**no**) |
 | de_DE-mls-medium (236 speakers) | sherpa-onnx | — | Multilingual LibriSpeech, CC BY 4.0, trained from scratch | **Yes** with attribution | many voices (per-character voices in M5); audiobook quality varies by speaker; speaker 0 reads at half speed |
 | vits-coqui-de-css10 (Coqui VITS, **characters, no phonemizer**) | sherpa-onnx | BSD-3-Clause (Neon) | CSS10 German (LibriVox, public domain; dataset repo Apache-2.0) | **Yes** | proof that a German voice can read plain letters: no phonemizer, names read by learned spelling rules; older, audiobook sound; 71 MB |
 | Thorsten-Voice Coqui VITS / Tacotron2 | Coqui TTS (MPL-2.0) | Apache-2.0 | CC0 | voice yes; VITS uses gruut (Wiktionary, CC BY-SA), Tacotron2 espeak-ng | older (2022), needs an ONNX export; not listened to |
@@ -116,8 +135,8 @@ PER = mismatch against espeak-ng after the convention map; stress-free numbers a
 | Supertonic 3 (31 languages incl. de) | MIT samples | **OpenRAIL-M** (use restrictions) | — | **No** (not on the allowlist; upstream archived) | in sherpa-onnx |
 | MMS-TTS deu, Phonon 40M de | — | CC BY-NC | — | **No** | non-commercial |
 | Kyutai Pocket TTS | MIT | CC BY 4.0 per mirrors; the official download is gated (account) | English | not checked further | its German derivative Phonon is CC BY-NC |
-| Kitten TTS 0.8 | Apache-2.0 | Apache-2.0 | undocumented | not checked further | English only |
-| en_US-ljspeech, en_GB-cori, en_US-kristin/norman, en_US-joe | sherpa-onnx | — | public domain / CC0, from scratch (first evaluation) | **Yes** | English voices |
+| Kitten TTS mini 0.8 | Apache-2.0 | Apache-2.0 | undocumented | see "English options" | English only |
+| en_US-ljspeech, en_US-kristin/norman (from scratch), en_US-john (from Kristin), en_US-joe (rdh base) | sherpa-onnx | — | public domain / CC0 | **Yes** | English voices; more in "English options" |
 
 F-Droid: unchanged from the [first evaluation](neural-voice.md#f-droid): the sherpa-onnx packages ship prebuilt native
 libraries (build from source in an F-Droid flavor, or a flavor without the neural voice); CC0 / CC BY / public-domain
@@ -136,7 +155,8 @@ line. Whisper WER from one render, noisy (see Method).
 | `de-thorsten_cc0-mfa_epitran.wav` | CC0 Thorsten | MFA dictionary (CC BY 4.0) + Epitran | 28 % |
 | `de-thorsten_cc0-gruut_wiktionary.wav` / `-nostress.wav` | CC0 Thorsten | gruut (CC BY-SA), with / without our stress rule | 24 % / 41 % |
 | `de-thorsten_cc0-int8-espeak-REFERENCE.wav` | CC0 Thorsten int8 (19.3 MB) | espeak-ng | 22 % (RTF 0.18 instead of 0.05) |
-| `de-thorsten_lessac-espeak-OLD.wav` | old lessac-based Thorsten (not allowed) | espeak-ng | 14 % (A/B only) |
+| `de-thorsten_rhasspy_rdh-espeak-REFERENCE.wav` (first named `de-thorsten_lessac-espeak-OLD.wav`) | rhasspy Thorsten medium, rdh base (clean, see Owner's answers) | espeak-ng | 14 % |
+| `de-thorsten_rhasspy_rdh-apptor_g2p.wav` | rhasspy Thorsten medium, rdh base | apptor-g2p-de | — |
 | `de-css10_chars-no_phonemizer.wav` | Coqui CSS10, letters | none | 17–26 % |
 | `de-mls_speaker124-espeak-REFERENCE.wav`, `de-mls_speaker44-…`, `de-mls_speaker124-apptor_g2p.wav`, `de-mls_speaker124-mfa_epitran.wav` | MLS speakers 124, 44 | as named | 29–47 % |
 | `de-mls-12_speakers-espeak-REFERENCE.wav` | 12 MLS speakers, one line each | espeak-ng | — |
@@ -148,6 +168,49 @@ Extra renders for the variance check: `samples-variance/`. The phonemes sent for
 `results/samples.json`. Questions for the ear: does CC0 Thorsten sound as good as the old voice and better than the
 iPhone premium voice; can you hear a difference between the espeak, apptor and clean (Epitran, MFA) phonemes,
 especially on the names; is the letter-based CSS10 voice acceptable as a fallback idea?
+
+## English options (2026-12-17, after the owner's answer)
+A quick check, about an hour: English voices that sound better than LJSpeech, run on the device on iOS and Android
+through sherpa-onnx, with code, weights and data checked. Same five English lines with one invented name each;
+phonemes from CMUdict + northlight where a phonemizer is needed (espeak-ng only as a local reference); all through
+sherpa-onnx 2.0.4 on the Mac (two threads); Whisper WER on one render (noisy, but the gap to LJSpeech's 21–30 % is
+large).
+
+**The Piper set changed in November and December 2026:** rhasspy retrained most voices away from lessac onto two clean
+bases: `hifi_tts_92` (Cori Samuel, Hi-Fi TTS, CC BY 4.0, **trained from scratch**, "base model for finetuning,
+replacing lessac") and `rdh` (CC0). The voices named in the first evaluation: Kristin and Norman trained from scratch
+(LibriVox, public domain), Joe from the rdh base (CC0), Cori now a fine-tune of hifi_tts_92 on her own recordings
+(CC BY 4.0; Bryce Beattie's earlier from-scratch Cori replaced). None is lessac-derived. Still lessac-based or not
+usable: libritts_r (lessac), reza_ibrahim (lessac), kathleen and danny (Ryan, NC), hfc_female/male, semaine,
+l2arctic (NC data), northern/southern_english (CC BY-SA data), amy, jenny_dioco, kusal ("see URL", unclear).
+
+| Option | Code | Weights | Training data | Verdict | Size | RTF (Mac, 2 threads) | Whisper WER |
+|---|---|---|---|---|---|---|---|
+| **Piper `en_US-hifi_tts_92` medium** (US, female) | sherpa-onnx Apache-2.0 | repo MIT | Hi-Fi TTS reader 92, **CC BY 4.0**, from scratch | **Yes** (credit NVIDIA's Hi-Fi TTS dataset and Cori Samuel) | 63 MB | 0.05 | 9 % (clean phonemes), 5 % (espeak) |
+| **Piper `en_GB-cori` medium** (British, same reader) | as above | repo MIT | same, fine-tuned from hifi_tts_92 | **Yes** (as above) | 63 MB | 0.05 | 14 % (US phonemes on a British voice), 9 % (espeak `en-gb-x-rp`) |
+| **Kokoro v1.0** int8 (54 voices; `af_heart`, `bm_george` rendered) | Apache-2.0 | Apache-2.0 | "permissive/non-copyrighted" audio incl. **synthetic audio from closed commercial TTS models** | **Owner decision** (provider terms of that synthetic data are unknown); its own `lexicon-us-en.txt` (178k words, provenance undocumented) + northlight for unknown words | 132 MB (int8, with voices; fp32 ≈ 330 MB) | **0.74–0.78** (too slow for older phones) | 7 % |
+| **Kitten TTS mini 0.8** (8 voices; `expr-voice-2-f` rendered) | Apache-2.0 | Apache-2.0 | **undocumented** | Owner decision (data unknown) | 67 MB | 0.45 | 7 % |
+| **Pocket TTS** int8 (Kyutai; voice from a reference clip, plain text, no phonemizer) | MIT / Apache-2.0 (ONNX export) | **CC BY 4.0** | 88k hours of public English speech (list not checked); voice = any reference clip (`bria.wav` from Kyutai's repo, licence not checked) | Probably yes with attribution, plus a voice clip we own (e.g. one recorded by the owner or a CC0 one) | 98 MB | 0.19 | 7 % |
+| Matcha-TTS LJSpeech (icefall) | Apache-2.0 | Apache-2.0 | LJSpeech (public domain) | Yes | 77 MB | not rendered (same LJSpeech voice the owner found weak) | — |
+| MeloTTS English | MIT | MIT | undocumented | not rendered | 163 MB | — | — |
+| ZipVoice (zh/en) | Apache-2.0 | Apache-2.0 | Emilia (**CC BY-NC**) | **No** | — | — | — |
+| Supertonic 3 | MIT | **OpenRAIL-M** | — | **No** (allowlist) | 129 MB | — | — |
+| Parler-TTS mini, StyleTTS2 LJSpeech | Apache-2.0 / MIT | — | — | not rendered: Parler mini has 880M parameters (no phone fit); StyleTTS2 is Kokoro's architecture without an ONNX package and needs espeak-ng | — | — | — |
+
+Samples, each five lines (`/Users/patric.sherif/private/development/kritzel-theater-voice/build/voice-spike/samples/`):
+`en-piper_hifi_tts_92-cmudict_northlight.wav`, `en-piper_hifi_tts_92-espeak-REFERENCE.wav`,
+`en-piper_cori-cmudict_northlight.wav`, `en-piper_cori-espeak-REFERENCE.wav`,
+`en-kokoro_v1_int8_af_heart-lexicon_northlight.wav`, `en-kokoro_v1_int8_bm_george-lexicon_northlight.wav`,
+`en-kitten_mini_0_8_f1-cmudict_northlight.wav`, `en-kitten_mini_0_8_f1-espeak-REFERENCE.wav`,
+`en-pocket_tts_int8_bria-plain_text.wav`; the LJSpeech ones for comparison: `en-ljspeech-*.wav`. Phonemes sent:
+`results/en_samples.json`.
+
+**Recommendation for English: Piper `en_US-hifi_tts_92` medium** (or `en_GB-cori` if the owner prefers a British
+reader; the same reader and licence, but a British voice wants British phonemes: CMUdict is American, so Cori would
+need a British lexicon or a US/GB mapping). Same engine, size and speed as the German default, clean licences
+(CC BY 4.0 with attribution), and the clean phonemizer path is already measured. Kokoro and Kitten may sound more
+lively, but their training data can't be checked and Kokoro is 15× slower; Pocket TTS is the interesting
+alternative if a voice clip of our own is acceptable (to check: its training-data list, and RTF on a phone).
 
 ## Training estimate (Question 3)
 Published runs (Thorsten-Voice model cards, one NVIDIA A40 48 GB, piper1-gpl, batch 32):
@@ -237,6 +300,9 @@ on the rented machine; the weights it produces are not covered by it (Thorsten-V
 - **5. Stay on system voices** (today's state, ADR-0010 ready for a neural voice later).
 
 ## Owner decisions needed
+Answers of 2026-12-17 are in "Owner's answers"; open: 5 (English, after listening to the English options) and the
+choice between the two clean Thorsten voices for the default (both with apptor-g2p-de).
+
 1. After listening: is **Piper-Thorsten-CC0** good enough as the German voice (compared with the old lessac voice
    and the iPhone premium voice)? yes / no.
 2. **German phonemizer:** option 1 (own clean rules, no training), 2 (own rules + fine-tune), 3 (apptor-g2p-de,
