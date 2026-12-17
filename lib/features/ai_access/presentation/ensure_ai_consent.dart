@@ -32,8 +32,8 @@ Future<bool> ensureAiConsent(BuildContext context) async {
 /// For a consumer's send button, before every send ("Analyze", "try again", …): the consent
 /// ([ensureAiConsent]), then the cost gate (owner, 2026-12-17; architecture review A7). When the
 /// parent switched it on in the AI settings and the slot's model is paid, today's spend plus
-/// [maxCostUsd] (the send's upper estimate; null: unknown, counted as nothing) over the daily
-/// limit asks for the parent gate; passing it allows this one send. Returns false when nothing
+/// [maxCostUsd] (the send's upper estimate) over the daily limit, or an unknown estimate (null),
+/// asks for the parent gate; passing it allows this one send. Returns false when nothing
 /// may be sent.
 Future<bool> ensureAiSend(BuildContext context,
     {required AiModelSlot slot,

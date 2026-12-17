@@ -359,7 +359,7 @@ AiRequest _scanLikeRequest() => AiRequest(
         AiImage(Uint8List(200 * 1024), 'image/jpeg'),
       ],
       schemaName: 'figures',
-      jsonSchema: const {'type': 'object'},
+      jsonSchema: PortableSchema.object(const {}),
       maxOutputTokens: 1000,
     );
 

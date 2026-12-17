@@ -16,7 +16,8 @@ import 'request_limits.dart';
 /// system message starts with the [kidSafePreamble]; the model of the request's slot; the
 /// answer must pass [checkOutput] with the request's field limits ([AiInvalidOutput]). The provider adds the privacy settings
 /// (`data_collection: deny`). What a paid request cost is added to today's spend in [costs] (the
-/// cost gate's total), also when its answer then fails the check: it was paid.
+/// cost gate's total), also when its answer is then refused (by the client: cut off or unreadable;
+/// or by the output check): it was paid.
 final class PolicyGateway implements AiGateway {
   PolicyGateway({
     required ConsentCheck consent,
@@ -47,8 +48,17 @@ final class PolicyGateway implements AiGateway {
     checkRequestLimits(request);
     final model = await _models.modelFor(request.slot);
     final sent = _withPreamble(request);
-    final result =
-        await _provider.complete(apiKey: key, model: model, request: sent);
+    final AiResult result;
+    try {
+      result =
+          await _provider.complete(apiKey: key, model: model, request: sent);
+    } on AiInvalidOutput {
+      // Cut off at the token cap or not readable: the provider charged it all the same, at an
+      // unknown cost; the upper estimate counts.
+      await _addSpent(
+          model, sent, const AiUsage(inputTokens: 0, outputTokens: 0));
+      rethrow;
+    }
     await _addSpent(model, sent, result.usage);
     return AiResult(
         json: checkOutput(result.json, fieldLimits: request.fieldLimits),
