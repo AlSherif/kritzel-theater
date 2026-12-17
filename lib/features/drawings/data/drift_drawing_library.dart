@@ -27,6 +27,7 @@ import 'drawing_images.dart';
 import 'drawings_database.dart';
 import 'analysis_codec.dart';
 import 'metadata_codec.dart';
+import 'parts_record_codec.dart';
 import 'imaging/opencv_metadata.dart';
 import 'row_codec.dart';
 
@@ -1233,6 +1234,57 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
         description: descriptionChange);
   }
 
+  // Parts (plan figure-parts).
+
+  @override
+  Future<StoredParts?> partsRecord(FigureId id) async {
+    final row = await (_db.select(_db.figurePartAnalyses)
+          ..where((t) => t.figureId.equals(id.value)))
+        .getSingleOrNull();
+    return row == null ? null : storedPartsFromRow(row);
+  }
+
+  @override
+  Future<StoredParts> applyParts(FigureId id, FigureParts parts,
+      {DateTime? analysedAt}) async {
+    final stored = await _db.transaction(() async {
+      final figure = await this.figure(id);
+      if (figure == null) throw ArgumentError('Unknown figure: ${id.value}');
+      if (figure.isPlate) {
+        throw ArgumentError('A background plate has no parts: ${id.value}');
+      }
+      if (await _figureDescriptionUnreadable(id)) {
+        throw StateError('The description was written by a newer version');
+      }
+      final current = (await figureMetadata(id))?.description;
+      final previous = await partsRecord(id);
+      final stored = StoredParts(
+        result: parts,
+        analysedAt: (analysedAt ?? _clock()).toUtc(),
+        before: previous?.firstBefore(current) ?? current?.parts ?? const [],
+      );
+      // Asked for, so it replaces the parts the family changed too (their mark goes).
+      final base = current ?? FigureDescription(source: DescriptionSource.ai);
+      await _writeFigureDescription(
+          id,
+          base
+              .withFieldFrom(
+                  FigureDescriptionField.parts,
+                  FigureDescription(
+                      parts: parts.parts, source: DescriptionSource.ai))
+              .copyWith(editedByFamily: {
+            for (final f in base.editedByFamily)
+              if (f != FigureDescriptionField.parts) f,
+          }));
+      await _db
+          .into(_db.figurePartAnalyses)
+          .insertOnConflictUpdate(storedPartsToRow(id, stored));
+      return stored;
+    });
+    _changed();
+    return stored;
+  }
+
   /// For the background measuring ([MetadataBackfill]): per drawing (oldest first; never a
   /// saved backdrop's flat image) whether it and which of its figures have no measurement of
   /// the current rules. Drawings with nothing to measure are left out.
@@ -1352,6 +1404,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   Future<void> deleteAll() async {
     await _db.transaction(() async {
       await _db.delete(_db.drawingAnalyses).go();
+      await _db.delete(_db.figurePartAnalyses).go();
       await _db.delete(_db.figureMetadataEntries).go();
       await _db.delete(_db.drawingMetadataEntries).go();
       await _db.delete(_db.backdropTags).go();
