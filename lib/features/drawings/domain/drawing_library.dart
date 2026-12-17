@@ -4,10 +4,12 @@ import 'dart:typed_data';
 
 import 'background_plates.dart';
 import 'drawing.dart';
+import 'drawing_analysis.dart';
 import 'figure.dart';
 import 'figure_orientation.dart';
 import 'ids.dart';
 import 'metadata.dart';
+import 'stored_analysis.dart';
 import 'tags.dart';
 
 /// The family's library: drawings and the figures cut out of them (background plates
@@ -54,7 +56,9 @@ abstract interface class DrawingLibrary {
   /// ([Figure.plate]) stay as they are. A draft with an id keeps
   /// that figure (it must belong to [drawing]); figures without a draft are deleted. Each box must lie inside the drawing. A kept figure keeps its tags and
   /// metadata description; its measured look becomes the draft's [FigureDraft.measured] (none:
-  /// measured in the background at the next start).
+  /// measured in the background at the next start). The family's marks
+  /// ([Figure.familyEdited]) are the draft's [FigureDraft.familyEdited]; a kept figure also keeps
+  /// its own and gets one for every field whose value the draft changes.
   Future<List<Figure>> saveFigures(DrawingId drawing, List<FigureDraft> drafts);
 
   /// Appends [drafts] as new figures of [drawing] ("Cut more from this image"), in this order,
@@ -89,14 +93,17 @@ abstract interface class DrawingLibrary {
   /// The figure's mask (8-bit alpha PNG of its box size); null for a background plate.
   Future<Uint8List?> maskBytes(FigureId id);
 
-  /// Changes a figure's fields ([Figure.withChanges]). Throws an [ArgumentError] for an unknown
-  /// id, and for a default role, "makes sounds" or orientation change of a background plate
-  /// (only its name changes).
+  /// Changes a figure's fields ([Figure.withChanges]). [byFamily] (the family's edits in the
+  /// figure sheet) marks every field whose value changes as set by the family
+  /// ([Figure.familyEdited]): the AI scan never overwrites it. Throws an [ArgumentError] for an
+  /// unknown id, and for a default role, "makes sounds" or orientation change of a background
+  /// plate (only its name changes).
   Future<Figure> updateFigure(FigureId id,
       {DefaultRole? defaultRole,
       String? name,
       bool? makesSounds,
-      FigureOrientation? orientation});
+      FigureOrientation? orientation,
+      bool byFamily = true});
 
   /// Deletes the figure, its tags and its files (stage sets that show it skip it). Unknown ids
   /// are ignored. Throws an [ArgumentError] for a drawing's automatic background plate
@@ -114,7 +121,8 @@ abstract interface class DrawingLibrary {
   Future<List<TagCount>> allTags();
 
   // Metadata (ADR-0014): describes, never acted on. The measured look is written only by the
-  // library itself (at save, at add and in the background); descriptions come with M3.
+  // library itself (at save, at add and in the background); descriptions by the AI scan and the
+  // family.
 
   /// The figure's metadata, or null until something is stored for it (or for an unknown id).
   Future<FigureMetadata?> figureMetadata(FigureId id);
@@ -122,6 +130,45 @@ abstract interface class DrawingLibrary {
   /// The drawing's metadata, or null until something is stored for it (or for an unknown id).
   /// A legacy saved backdrop's flat image has none.
   Future<DrawingMetadata?> drawingMetadata(DrawingId id);
+
+  /// Stores the figure's [description]. [byFamily] (the family's edit) marks every field whose
+  /// value changes as the family's ([FigureDescription.editedByFamily]); otherwise (the AI)
+  /// only the fields the family hasn't changed are written ([FigureDescription.mergedWith]).
+  /// Throws an [ArgumentError] for an unknown id.
+  Future<FigureDescription> setFigureDescription(
+      FigureId id, FigureDescription description,
+      {bool byFamily = true});
+
+  /// Stores the drawing's [description], like [setFigureDescription].
+  Future<DrawingDescription> setDrawingDescription(
+      DrawingId id, DrawingDescription description,
+      {bool byFamily = true});
+
+  // The AI scan's record (ADR-0017 as amended by plan ai-scan).
+
+  /// The drawing's scan record, or null if it was never analysed (an unknown id, or a record
+  /// this app can't read, reads as none).
+  Future<StoredAnalysis?> analysis(DrawingId id);
+
+  /// Stores [analysis] of [drawing] (made at [analysedAt], default now) as its scan record,
+  /// replacing an earlier one, and applies it in one transaction: the drawing's description, and
+  /// for each of its figures (plates included) matched to a finding by box ([matchFindings])
+  /// the name, default role, "makes sounds", orientation (not on a plate) and description. A
+  /// field the family set itself is never overwritten (a name also when it is still the name
+  /// the previous analysis set); a value the AI left out changes nothing. The record keeps,
+  /// per changed field, the value before and the AI's, and the findings left unmatched. Throws
+  /// an [ArgumentError] for an unknown drawing.
+  Future<StoredAnalysis> applyAnalysis(
+      DrawingId drawing, DrawingAnalysis analysis,
+      {DateTime? analysedAt});
+
+  /// Applies the stored record of [drawing] to the figures of [matches] (figure → finding
+  /// index), as [applyAnalysis] does: for figures saved after the analysis (the review of new
+  /// photos matches them before the family sees them). A figure the record already lists, a
+  /// finding already matched or out of range, and a figure of another drawing are left out.
+  /// Returns the updated record, or null if the drawing has none.
+  Future<StoredAnalysis?> applyAnalysisTo(
+      DrawingId drawing, Map<FigureId, int> matches);
 
   // Everything.
 

@@ -7,6 +7,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/parent_gate.dart';
 import '../domain/drawing.dart';
 import '../domain/ids.dart';
+import 'ai_scan_widgets.dart';
 import 'drawing_thumbnail.dart';
 import 'drawings_providers.dart';
 import 'library_widgets.dart';
@@ -15,9 +16,10 @@ import 'review_screen.dart';
 import 'scan_screen.dart';
 
 /// The library's Images tab (a body without a Scaffold; the app shell hosts it): a big "Scan a
-/// drawing" tile, then the scanned drawings. Tapping a drawing opens its actions: what was made
-/// of it, cut more, edit the cut-outs, try it on stage, make a stage set from it, and delete it
-/// behind the parent gate. "Several images → one stage set" switches to a selection mode: taps
+/// drawing" tile, then the scanned drawings (an analysed one carries the AI's mark). Tapping a
+/// drawing opens its actions: what was made of it, cut more, edit the cut-outs, let the AI
+/// analyze it, try it on stage, make a stage set from it, and delete it behind the parent
+/// gate. "Several images → one stage set" switches to a selection mode: taps
 /// pick up to [maxImagesPerStageSet] images, numbered in tap order (the scenes' order), and a
 /// bottom bar makes the stage set from them (plan add-scene-dialog).
 class ImagesTab extends ConsumerStatefulWidget {
@@ -203,6 +205,7 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
     final l10n = AppLocalizations.of(context);
     // Read before waiting: the tab may be gone once the sheet closes.
     final library = ref.read(drawingLibraryProvider);
+    final analyzer = ref.read(drawingAnalyzerProvider);
     final action = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -221,6 +224,8 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
                   l10n.drawingCutMore),
               libraryActionTile(context, 'drawingReview', Icons.content_cut,
                   l10n.drawingReview),
+              libraryActionTile(context, 'drawingAnalyze', Icons.auto_awesome,
+                  l10n.drawingAnalyze),
               if (onTryOnStage != null)
                 libraryActionTile(context, 'drawingTryOnStage', Icons.theaters,
                     l10n.tryOnStage),
@@ -247,6 +252,12 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
       case 'drawingReview':
         await Navigator.of(context).push(MaterialPageRoute<void>(
             builder: (_) => FigureReviewScreen(drawings: [drawing])));
+      case 'drawingAnalyze':
+        // The latest record: the drawing in the grid may be older than its analysis.
+        final current = await library.drawing(drawing.id);
+        if (current == null || !context.mounted) return;
+        await analyzeDrawingWithAi(context,
+            drawing: current, analyzer: analyzer, library: library);
       case 'drawingTryOnStage':
         onTryOnStage?.call(context, drawing.id);
       case 'drawingMakeStageSet':

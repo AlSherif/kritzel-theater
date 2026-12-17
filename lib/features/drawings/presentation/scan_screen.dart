@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import 'ai_scan_run.dart';
+import 'ai_scan_widgets.dart';
 import 'corner_editor.dart';
 import 'drawings_providers.dart';
 import 'drawing_thumbnail.dart';
@@ -14,6 +17,13 @@ import 'scan_session.dart';
 /// turn, skip or save), and at the end the drawings saved in this session. The session's rules
 /// (photo queue, discarding every photo once its step is done or the screen closes early) live
 /// in [ScanSession]; this screen renders its state and forwards taps.
+///
+/// At the end the family may "Let the AI analyze and name the figures" (plan ai-scan): with the
+/// send notice for the pictures and their estimated cost, after the parent's consent, one
+/// request per picture in the foreground ([AiScanRun]), each with its progress, result or
+/// failure and "try again"; "Stop" ends after the running request, leaving the screen too.
+/// "Find figures" then shows the AI's names and roles in the review; without the AI the flow
+/// stays as it was.
 class ScanScreen extends ConsumerStatefulWidget {
   const ScanScreen({super.key});
 
@@ -28,6 +38,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     library: ref.read(drawingLibraryProvider),
   )..addListener(_changed);
 
+  /// The AI scan of this session's drawings, once the family asked for it (or its cost).
+  AiScanRun? _run;
+
   void _changed() {
     if (mounted) setState(() {});
   }
@@ -38,7 +51,28 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     _session
       ..removeListener(_changed)
       ..dispose();
+    // Stops after the running request (its answer is still stored).
+    _run
+      ?..removeListener(_changed)
+      ..dispose();
     super.dispose();
+  }
+
+  /// The run for the drawings saved so far (more photos scanned later join it).
+  AiScanRun _runOf(BuildContext context) {
+    final run = _run ??= AiScanRun(
+      drawings: _session.saved,
+      analyzer: ref.read(drawingAnalyzerProvider),
+      library: ref.read(drawingLibraryProvider),
+      language: analysisLanguageOf(context),
+    )..addListener(_changed);
+    return run..include(_session.saved);
+  }
+
+  Future<void> _analyze() async {
+    final run = _runOf(context);
+    if (!await ensureAiConsent(context)) return;
+    await run.start();
   }
 
   @override
@@ -205,8 +239,48 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     });
   }
 
+  /// The AI step: the send notice and "Let the AI analyze and name the figures", or "Stop"
+  /// while it runs.
+  Widget _aiStep(AppLocalizations l10n, int remaining, bool analysing) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AiSendNotice.estimated(
+          key: const ValueKey('scanAnalyzeNotice'),
+          pictures: remaining,
+          estimateKey: remaining,
+          estimate: () async => switch (await _runOf(context).estimate()) {
+            final cost? =>
+              CostEstimate(minUsd: cost.minUsd, maxUsd: cost.maxUsd),
+            null => null,
+          },
+        ),
+        const SizedBox(height: 12),
+        if (analysing)
+          OutlinedButton.icon(
+            key: const ValueKey('scanAnalyzeStop'),
+            onPressed: () => _run?.stop(),
+            icon: const Icon(Icons.stop),
+            label: Text(l10n.aiScanStop),
+            style: _buttonStyle,
+          )
+        else
+          FilledButton.tonalIcon(
+            key: const ValueKey('scanAnalyze'),
+            onPressed: _analyze,
+            icon: const Icon(Icons.auto_awesome),
+            label: Text(l10n.scanAnalyze, textAlign: TextAlign.center),
+            style: _buttonStyle,
+          ),
+      ],
+    );
+  }
+
   Widget _summary(AppLocalizations l10n) {
     final saved = _session.saved;
+    final run = _run?..include(saved);
+    final remaining = run == null ? saved.length : run.remaining;
+    final analysing = run?.running ?? false;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -222,17 +296,30 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
               Text(l10n.scanUnreadable, textAlign: TextAlign.center),
             ],
             const SizedBox(height: 24),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              alignment: WrapAlignment.center,
-              children: [
-                for (final drawing in saved)
-                  SizedBox.square(
-                      dimension: 120,
-                      child: DrawingThumbnail(drawing: drawing)),
-              ],
-            ),
+            if (run != null && run.started)
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: AiScanProgress(run: run),
+              )
+            else
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final drawing in saved)
+                    SizedBox.square(
+                        dimension: 120,
+                        child: DrawingThumbnail(drawing: drawing)),
+                ],
+              ),
+            if (saved.isNotEmpty && remaining > 0) ...[
+              const SizedBox(height: 24),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: _aiStep(l10n, remaining, analysing),
+              ),
+            ],
             const SizedBox(height: 32),
             Wrap(
               spacing: 16,
@@ -241,7 +328,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
               children: [
                 OutlinedButton.icon(
                   key: const ValueKey('scanMore'),
-                  onPressed: _session.more,
+                  onPressed: analysing ? null : _session.more,
                   icon: const Icon(Icons.add_a_photo),
                   label: Text(l10n.scanMore),
                   style: _buttonStyle,
@@ -265,10 +352,13 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                   // The scan session goes on into the figure review, one drawing after another.
                   FilledButton.icon(
                     key: const ValueKey('scanReviewFigures'),
-                    onPressed: () => Navigator.of(context).pushReplacement(
-                        MaterialPageRoute<void>(
-                            builder: (_) =>
-                                FigureReviewScreen(drawings: saved))),
+                    // While the AI runs, its answers aren't there for the review yet.
+                    onPressed: analysing
+                        ? null
+                        : () => Navigator.of(context).pushReplacement(
+                            MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    FigureReviewScreen(drawings: saved))),
                     icon: const Icon(Icons.auto_fix_high),
                     label: Text(l10n.scanReviewFigures),
                     style: _buttonStyle,

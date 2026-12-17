@@ -2,7 +2,9 @@
 
 import 'dart:convert';
 
+import '../domain/drawing_analysis.dart';
 import '../domain/metadata.dart';
+import 'analysis_codec.dart';
 import 'drawings_database.dart';
 
 // The JSON sections of the metadata tables (ADR-0014), like the story storage format: every key
@@ -12,8 +14,10 @@ import 'drawings_database.dart';
 // Stored names are fixed strings, not Dart enum names.
 
 /// The version of the description sections' JSON. Raise it with a migration in
-/// [decodeFigureDescription] / [decodeDrawingDescription] when M3 adds fields.
-const descriptionVersion = 1;
+/// [decodeFigureDescription] / [decodeDrawingDescription]. Version 2 (plan ai-scan): the AI
+/// scan's fields (summary, size class, categorized tags stored in English, parts, stage set
+/// title, setting) and the family's marks per field.
+const descriptionVersion = 2;
 
 const _words = {
   ColourWord.red: 'red',
@@ -162,46 +166,111 @@ int _descriptionVersionOf(Map<String, Object?> json) {
   return version;
 }
 
+const _figureFields = {
+  FigureDescriptionField.what: 'what',
+  FigureDescriptionField.summary: 'summary',
+  FigureDescriptionField.sizeClass: 'sizeClass',
+  FigureDescriptionField.tags: 'tags',
+  FigureDescriptionField.colours: 'colours',
+  FigureDescriptionField.parts: 'parts',
+};
+
+const _drawingFields = {
+  DrawingDescriptionField.title: 'title',
+  DrawingDescriptionField.summary: 'summary',
+  DrawingDescriptionField.tags: 'tags',
+  DrawingDescriptionField.stageSetTitle: 'stageSetTitle',
+  DrawingDescriptionField.setting: 'setting',
+};
+
+bool _bool(Object? value, String what) {
+  if (value is! bool) throw FormatException('$what: not a boolean');
+  return value;
+}
+
+/// The family's marks of a v2 section: a list of field names.
+Set<F> _edited<F>(Object? json, Map<F, String> names) => {
+      for (final name in _list(json, _stringItem, 'editedByFamily'))
+        _named(names, name, 'field'),
+    };
+
 /// A figure description as stored: (JSON, source).
 (String, String) encodeFigureDescription(FigureDescription d) => (
       jsonEncode({
         'version': descriptionVersion,
         'what': d.what,
-        'category': d.category,
-        'attributes': d.attributes,
+        'summary': d.summary,
+        'sizeClass': sizeClassToJson(d.sizeClass),
+        'tags': tagsToJson(d.tags),
         'colours': [for (final w in d.colours) _words[w]],
-        'editedByFamily': d.editedByFamily,
+        'parts': [for (final p in d.parts) partToJson(p)],
+        'editedByFamily': [
+          for (final f in FigureDescriptionField.values)
+            if (d.editedByFamily.contains(f)) _figureFields[f],
+        ],
       }),
       _sources[d.source]!,
     );
 
+/// The figure description stored as [json] by [source]; a version 1 section (M2.5: `category`,
+/// `attributes`, a single `editedByFamily` flag) is migrated: the category becomes the `kind`
+/// tag, the attributes the `form` tags, the flag marks every field or none.
 FigureDescription decodeFigureDescription(String json, String source) {
   final raw = jsonDecode(json);
   if (raw is! Map<String, Object?>) {
     throw const FormatException('description: not an object');
   }
-  _descriptionVersionOf(raw);
+  final sourceValue = _named(_sources, source, 'description source');
+  List<ColourWord> colours(Object? v) =>
+      _list(v, (w) => _named(_words, w, 'colour word'), 'colours');
+  if (_descriptionVersionOf(raw) == 1) {
+    final o = _object(
+        raw,
+        const {
+          'version',
+          'what',
+          'category',
+          'attributes',
+          'colours',
+          'editedByFamily'
+        },
+        'figure description');
+    final category = _text(o['category'], 'category');
+    return FigureDescription(
+      what: _text(o['what'], 'what'),
+      tags: TagSet({
+        TagCategory.kind: [if (category != null) category],
+        TagCategory.form: _list(o['attributes'], _stringItem, 'attributes'),
+      }),
+      colours: colours(o['colours']),
+      source: sourceValue,
+      editedByFamily: _bool(o['editedByFamily'], 'editedByFamily')
+          ? FigureDescriptionField.values.toSet()
+          : const {},
+    );
+  }
   final o = _object(
       raw,
       const {
         'version',
         'what',
-        'category',
-        'attributes',
+        'summary',
+        'sizeClass',
+        'tags',
         'colours',
+        'parts',
         'editedByFamily'
       },
       'figure description');
-  final edited = o['editedByFamily'];
-  if (edited is! bool) throw const FormatException('editedByFamily');
   return FigureDescription(
     what: _text(o['what'], 'what'),
-    category: _text(o['category'], 'category'),
-    attributes: _list(o['attributes'], _stringItem, 'attributes'),
-    colours:
-        _list(o['colours'], (v) => _named(_words, v, 'colour word'), 'colours'),
-    source: _named(_sources, source, 'description source'),
-    editedByFamily: edited,
+    summary: _text(o['summary'], 'summary'),
+    sizeClass: sizeClassFromJson(o['sizeClass']),
+    tags: tagsFromJson(o['tags']),
+    colours: colours(o['colours']),
+    parts: _list(o['parts'], partFromJson, 'parts'),
+    source: sourceValue,
+    editedByFamily: _edited(o['editedByFamily'], _figureFields),
   );
 }
 
@@ -210,33 +279,67 @@ FigureDescription decodeFigureDescription(String json, String source) {
       jsonEncode({
         'version': descriptionVersion,
         'title': d.title,
-        'themes': d.themes,
-        'style': d.style,
-        'mood': d.mood,
-        'editedByFamily': d.editedByFamily,
+        'summary': d.summary,
+        'tags': tagsToJson(d.tags),
+        'stageSetTitle': d.stageSetTitle,
+        'setting': d.setting,
+        'editedByFamily': [
+          for (final f in DrawingDescriptionField.values)
+            if (d.editedByFamily.contains(f)) _drawingFields[f],
+        ],
       }),
       _sources[d.source]!,
     );
 
+/// The drawing description stored as [json] by [source]; a version 1 section (`themes`,
+/// `style`, `mood`, one flag) is migrated: the themes become `theme` tags, the style a `style`
+/// tag, the mood a `mood` tag, the flag marks every field or none.
 DrawingDescription decodeDrawingDescription(String json, String source) {
   final raw = jsonDecode(json);
   if (raw is! Map<String, Object?>) {
     throw const FormatException('description: not an object');
   }
-  _descriptionVersionOf(raw);
+  final sourceValue = _named(_sources, source, 'description source');
+  if (_descriptionVersionOf(raw) == 1) {
+    final o = _object(
+        raw,
+        const {'version', 'title', 'themes', 'style', 'mood', 'editedByFamily'},
+        'drawing description');
+    final style = _text(o['style'], 'style');
+    final mood = _text(o['mood'], 'mood');
+    return DrawingDescription(
+      title: _text(o['title'], 'title'),
+      tags: TagSet({
+        TagCategory.theme: _list(o['themes'], _stringItem, 'themes'),
+        TagCategory.style: [if (style != null) style],
+        TagCategory.mood: [if (mood != null) mood],
+      }),
+      source: sourceValue,
+      editedByFamily: _bool(o['editedByFamily'], 'editedByFamily')
+          ? DrawingDescriptionField.values.toSet()
+          : const {},
+    );
+  }
   final o = _object(
       raw,
-      const {'version', 'title', 'themes', 'style', 'mood', 'editedByFamily'},
+      const {
+        'version',
+        'title',
+        'summary',
+        'tags',
+        'stageSetTitle',
+        'setting',
+        'editedByFamily'
+      },
       'drawing description');
-  final edited = o['editedByFamily'];
-  if (edited is! bool) throw const FormatException('editedByFamily');
   return DrawingDescription(
     title: _text(o['title'], 'title'),
-    themes: _list(o['themes'], _stringItem, 'themes'),
-    style: _text(o['style'], 'style'),
-    mood: _text(o['mood'], 'mood'),
-    source: _named(_sources, source, 'description source'),
-    editedByFamily: edited,
+    summary: _text(o['summary'], 'summary'),
+    tags: tagsFromJson(o['tags']),
+    stageSetTitle: _text(o['stageSetTitle'], 'stageSetTitle'),
+    setting: _text(o['setting'], 'setting'),
+    source: sourceValue,
+    editedByFamily: _edited(o['editedByFamily'], _drawingFields),
   );
 }
 

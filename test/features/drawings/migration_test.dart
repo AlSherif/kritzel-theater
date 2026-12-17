@@ -7,12 +7,14 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/domain/figure.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 
 import 'generated/schema.dart';
@@ -24,6 +26,7 @@ import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
 import 'generated/schema_v8.dart' as v8;
+import 'generated/schema_v9.dart' as v9;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -868,6 +871,111 @@ void main() {
       expect([for (final d in await library.drawings()) d.id.value], ['d1']);
       expect(await library.drawingBytes(const DrawingId('d2')), isNull);
       expect(await library.figures(withPlates: true), hasLength(5));
+    });
+  });
+
+  group('v8 → v9 (plan ai-scan: the scan record and the family\'s marks)', () {
+    const created = '2026-12-16T09:00:00.000Z';
+    const drawing = v8.DrawingsData(
+      id: 'd1',
+      widthPx: 400,
+      heightPx: 300,
+      origin: 'scanned',
+      createdAt: created,
+    );
+    v8.FiguresData oldFigure(String id, {String? name}) => v8.FiguresData(
+          id: id,
+          drawingId: 'd1',
+          defaultRole: 'actor',
+          name: name,
+          makesSounds: 1,
+          view: 'side',
+          headingDeg: 0,
+          boxX: 0,
+          boxY: 0,
+          boxW: 30,
+          boxH: 40,
+          createdAt: created,
+        );
+    final oldFigures = [
+      oldFigure('fox', name: 'Fox'),
+      oldFigure('ball'),
+    ];
+    const tag = v8.FigureTagsData(figureId: 'fox', tag: 'forest');
+
+    test(
+        'marks every stored name as the family\'s and adds an empty record table',
+        () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 8,
+        newVersion: 9,
+        createOld: v8.DatabaseAtV8.new,
+        createNew: v9.DatabaseAtV9.new,
+        openTestedDatabase: DrawingsDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.drawings, [drawing]);
+          batch.insertAll(oldDb.figures, oldFigures);
+          batch.insertAll(oldDb.figureTags, [tag]);
+        },
+        validateItems: (newDb) async {
+          final figures = await (newDb.select(newDb.figures)
+                ..orderBy([(t) => OrderingTerm.asc(t.rowId)]))
+              .get();
+          expect([
+            for (final f in figures) (f.id, f.name, f.familyEdited)
+          ], [
+            ('fox', 'Fox', 'name'),
+            ('ball', null, ''),
+          ]);
+          expect(await newDb.select(newDb.figureTags).get(), hasLength(1));
+          expect(await newDb.select(newDb.drawingAnalyses).get(), isEmpty);
+        },
+      );
+    });
+
+    test('the upgraded library keeps the family\'s names from an analysis',
+        () async {
+      final schema = await verifier.schemaAt(8);
+      final old = v8.DatabaseAtV8(schema.newConnection());
+      await old.batch((batch) {
+        batch.insertAll(old.drawings, [drawing]);
+        batch.insertAll(old.figures, oldFigures);
+      });
+      await old.close();
+
+      final temp = await Directory.systemTemp.createTemp('drawings_migration');
+      addTearDown(() => temp.delete(recursive: true));
+      final library = DriftDrawingLibrary(
+        DrawingsDatabase(schema.newConnection()),
+        DrawingFiles(() async => Directory('${temp.path}/drawings')),
+      );
+      addTearDown(library.close);
+
+      final [fox, ball] = await library.figures();
+      expect(fox.familyEdited, {FigureField.name});
+      expect(ball.familyEdited, isEmpty);
+      expect(
+          (await library.drawing(const DrawingId('d1')))!.analysedAt, isNull);
+      // Both boxes are the same: the first finding goes to the first figure.
+      final box = NormRect(0, 0, 30 / 400, 40 / 300);
+      await library.applyAnalysis(
+          const DrawingId('d1'),
+          DrawingAnalysis(
+            formatVersion: 2,
+            model: 'm',
+            language: 'en',
+            drawing: DrawingFindings(),
+            figures: [
+              FigureFinding(box: box, name: 'Red fox', role: DefaultRole.fixed),
+              FigureFinding(box: box, name: 'Ball'),
+            ],
+          ));
+      final [fox2, ball2] = await library.figures();
+      expect((fox2.name, fox2.defaultRole), ('Fox', DefaultRole.fixed),
+          reason: 'the name was typed, the role was automatic');
+      expect(ball2.name, 'Ball');
+      expect((await library.drawing(const DrawingId('d1')))!.analysedAt,
+          isNotNull);
     });
   });
 }

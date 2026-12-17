@@ -13,6 +13,9 @@ import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/domain/actor_free.dart';
+import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/domain/figure.dart';
+import 'package:kritzel_theater/features/drawings/domain/stored_analysis.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask_ops.dart';
 import 'package:kritzel_theater/features/drawings/domain/review.dart';
 import 'package:kritzel_theater/features/drawings/domain/review_ports.dart';
@@ -1244,6 +1247,113 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('drawingCutMore')));
       await settle(tester);
       expect(controllerOf(tester).mode, ReviewMode.more);
+    });
+  });
+
+  group('with the AI scan\'s analysis (plan ai-scan)', () {
+    final analysis = DrawingAnalysis(
+      formatVersion: 2,
+      model: 'test/model',
+      language: 'en',
+      drawing: DrawingFindings(title: 'Granny and the ball'),
+      figures: [
+        // The left figure (40–160 × 60–240 of 400 × 300).
+        FigureFinding(
+            box: NormRect(0.1, 0.2, 0.4, 0.8),
+            name: 'Granny',
+            role: DefaultRole.actor,
+            makesSounds: true,
+            orientation: FigureOrientation.sideLeft,
+            what: 'grandmother'),
+        // The prop (330–360 × 30–60).
+        FigureFinding(
+            box: NormRect(0.82, 0.1, 0.9, 0.2),
+            name: 'Ball',
+            role: DefaultRole.movable,
+            what: 'ball'),
+        // Nothing there.
+        FigureFinding(box: NormRect(0, 0.9, 0.05, 0.95), name: 'Mouse'),
+      ],
+    );
+
+    for (final (size, label) in _sizes) {
+      testWidgets(
+          'new figures show the AI\'s names and roles; saving records them '
+          '($label)', (tester) async {
+        await tester
+            .runAsync(() => library.applyAnalysis(drawing.id, analysis));
+        await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
+        final controller = controllerOf(tester);
+        final figures = controller.session!.figures;
+        expect(
+            [for (final f in figures) f.name]..sort(), ['', 'Ball', 'Granny']);
+        final granny = figures.firstWhere((f) => f.name == 'Granny');
+        expect(granny.orientation, FigureOrientation.sideLeft);
+        expect(granny.defaultRole, DefaultRole.actor);
+
+        // The family renames the ball.
+        await tapImage(tester, 172, 22);
+        await openFigure(tester);
+        expect(find.byKey(const ValueKey('figureNamedByAi')), findsOneWidget);
+        await tester.enterText(
+            find.byKey(const ValueKey('figureName')), 'Kugel');
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('figureNamedByAi')), findsNothing);
+        if (find.byKey(const ValueKey('figureRowOpen')).evaluate().isNotEmpty) {
+          await tester.binding.handlePopRoute(); // closes the phone's sheet
+          await tester.pumpAndSettle();
+        }
+        await saveReview(tester);
+
+        final saved = (await tester.runAsync(() => library.figures()))!;
+        final grannyFigure = saved.firstWhere((f) => f.name == 'Granny');
+        expect(grannyFigure.namedByAi, isTrue);
+        expect(grannyFigure.orientation, FigureOrientation.sideLeft);
+        final ball = saved.firstWhere((f) => f.name == 'Kugel');
+        expect(ball.familyEdited, {FigureField.name});
+        final record =
+            (await tester.runAsync(() => library.analysis(drawing.id)))!;
+        final applied = record.applied.of(grannyFigure.id)!;
+        expect(applied.finding, 0);
+        expect(applied.fields[FigureField.name], const Change(null, 'Granny'));
+        expect(
+            applied.fields[FigureField.orientation],
+            const Change(
+                FigureOrientation.sideRight, FigureOrientation.sideLeft));
+        expect(applied.description!.after!.what, 'grandmother');
+        expect(record.applied.of(ball.id)!.fields.containsKey(FigureField.name),
+            isFalse,
+            reason: 'the family\'s name stays');
+        expect(record.unmatchedFindings, [2]);
+      });
+    }
+
+    testWidgets(
+        'a name the family clears stays cleared; finding again offers the '
+        'AI\'s values to new figures', (tester) async {
+      await tester.runAsync(() => library.applyAnalysis(drawing.id, analysis));
+      await pump(tester, FigureReviewScreen(drawings: [drawing]));
+      final controller = controllerOf(tester);
+      var granny =
+          controller.session!.figures.firstWhere((f) => f.name == 'Granny');
+      // Delete Granny and find again: the new cut takes the AI's values again.
+      controller.session!.selectOnly(granny.key);
+      controller.delete();
+      expect(
+          controller.session!.figures.any((f) => f.name == 'Granny'), isFalse);
+      await controller.findAgain();
+      await settle(tester);
+      granny =
+          controller.session!.figures.firstWhere((f) => f.name == 'Granny');
+      expect(granny.ai!.finding, 0);
+
+      controller.setName(granny.key, '');
+      await saveReview(tester);
+      final saved = (await tester.runAsync(() => library.figures()))!;
+      expect(saved.where((f) => f.name == 'Granny'), isEmpty,
+          reason: 'the family cleared it');
+      expect(saved.where((f) => f.familyEdited.contains(FigureField.name)),
+          hasLength(1));
     });
   });
 }

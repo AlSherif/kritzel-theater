@@ -31,9 +31,13 @@ flowchart LR
     library["Library and metadata<br/>DrawingLibrary: drift_drawing_library, drawings_database, drawing_files, row_codec<br/>tags, metadata, colours, metadata_codec, imaging/opencv_metadata, imaging/opencv_thumbnail<br/>MetadataBackfill, PlateBackfill, ThumbnailBackfill<br/>FiguresTab, ImagesTab, library_widgets, FigureSheet"]
     rendering["Image rendering<br/>BackgroundPlates, ActorRemover: imaging/opencv_actor_remover, exemplar_fill, pale_fill<br/>FlatImages, BackdropRenderer: imaging/opencv_backdrop_renderer"]
     handover["Legacy backdrop handover<br/>(until the M5 drop)<br/>BackdropHandover, saved_backdrop, legacy tables"]
-    aiscan["AI scan (ADR-0017)<br/>DrawingAnalyzer: ai/openrouter_drawing_analyzer<br/>ai/scan_request, scan_response, parts_request, parts_response, answer_reading<br/>imaging/opencv_ai_image"]
+    aiscan["AI scan (ADR-0017)<br/>AiScanRun, ai_scan_widgets<br/>stored_analysis, finding_match, analysis_codec<br/>DrawingAnalyzer: ai/openrouter_drawing_analyzer<br/>ai/scan_request, scan_response, parts_request, parts_response, answer_reading<br/>imaging/opencv_ai_image"]
   end
   aiscan -- "scan, parts" --> ai[["ai_access"]]
+  scan -- "analyse at the end" --> aiscan
+  library -- "analyse from the image menu" --> aiscan
+  aiscan -- "store the record, apply" --> library
+  review -- "the stored findings" --> library
   scan -- "store the straightened drawing" --> library
   scan -- "open the review" --> review
   review -- "save figures, sprites, masks" --> library
@@ -50,7 +54,7 @@ flowchart LR
 | Finding and reviewing figures | `domain/segmenter.dart`, `mask.dart`, `mask_ops.dart`, `review.dart`, `review_ports.dart`; `data/imaging/opencv_segmenter.dart`, `opencv_figure_cutter.dart`, `outline_relief.dart`; `presentation/review_*.dart`, `figure_panel.dart` | candidates, the review's edits, cut-outs ("Finding figures", "Reviewing figures") |
 | Library and metadata | `domain/drawing_library.dart`, `drawing.dart`, `figure.dart`, `tags.dart`, `metadata.dart`, `colours.dart`, `figure_orientation.dart`; `data/drift_drawing_library.dart`, `drawings_database.dart`, `drawing_files.dart`, `row_codec.dart`, `metadata_codec.dart`, `metadata_backfill.dart`, `thumbnail_backfill.dart`, `data/imaging/opencv_metadata.dart`, `opencv_thumbnail.dart`; `presentation/figures_tab.dart`, `images_tab.dart`, `library_widgets.dart`, `figure_sheet.dart` | the store, tags, measured metadata, the library tabs ("The library") |
 | Image rendering | `domain/background_plates.dart`, `actor_free.dart`, `flat_images.dart`; `data/plate_backfill.dart`, `data/imaging/opencv_actor_remover.dart`, `exemplar_fill.dart`, `pale_fill.dart`, `opencv_backdrop_renderer.dart` | background plates, hole filling, flat images ("Background plates", "Library tabs, flat images and the handover") |
-| AI scan | `domain/drawing_analysis.dart`; `data/ai/openrouter_drawing_analyzer.dart`, `scan_request.dart`, `scan_response.dart`, `parts_request.dart`, `parts_response.dart`, `answer_reading.dart`; `data/imaging/opencv_ai_image.dart`; `drawingAnalyzerProvider` | one request per drawing (boxes, names, roles, orientation, size class, descriptions, English tags), one per figure for its parts; not yet used by a screen (plan 3 of the "AI scan" batch) |
+| AI scan | `domain/drawing_analysis.dart`, `stored_analysis.dart`, `finding_match.dart`; `data/ai/openrouter_drawing_analyzer.dart`, `scan_request.dart`, `scan_response.dart`, `parts_request.dart`, `parts_response.dart`, `answer_reading.dart`, `data/analysis_codec.dart`, `data/imaging/opencv_ai_image.dart`; `presentation/ai_scan_run.dart`, `ai_scan_widgets.dart`; `drawingAnalyzerProvider` | one request per drawing (boxes, names, roles, orientation, size class, descriptions, English tags), one per figure for its parts (not used by a screen yet); the scan record, matching and apply ("The AI scan") |
 | Legacy backdrop handover | `domain/backdrop_handover.dart`, `saved_backdrop.dart`; the legacy tables in `drawings_database.dart`, read by `drift_drawing_library.dart` | hands M2.5 saved backdrops to `stories` once; dropped with the tables before the beta (M5) |
 
 ### OpenCV memory
@@ -72,9 +76,10 @@ survives app restarts. Every cut-out is a figure ([ADR-0011](../architecture/adr
 `DefaultRole` (fixed, movable, actor; the stage set editor's words) and `makesSounds` are what it starts with when it
 is placed in a stage set (copied once; [ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md) as
 amended 2026-12-11, plan [default-roles](../plans/m2.6-library-stage-sets-4-default-roles.md)). The scan's offline
-pre-sort sets them (later the AI scan), the family changes them in the figure sheet; they are never a limit on where a
+pre-sort sets them, the AI scan may set them where the family hasn't (see "The AI scan"), the family changes them in the figure sheet; they are never a limit on where a
 figure is used, and the story's script alone decides who acts. Rules (domain): a figure name is trimmed, empty becomes
-null, and it is cut to 40 code points; "makes sounds" defaults to the role (`defaultMakesSounds`: on for an actor, off
+null, and it is cut only beyond 1,000 code points (`FigureLimits.maxNameLength`, room for any name the AI writes; the
+family types at most 40, `maxTypedNameLength`); "makes sounds" defaults to the role (`defaultMakesSounds`: on for an actor, off
 for fixed and movable), any role may make sounds or not, and changing the default role without an explicit choice
 sets it to the new role's default (as in the stage set editor); ids are 128-bit random hex strings from
 `Random.secure()`. Stage sets, which place figures on screens, belong to `stories`
@@ -133,9 +138,12 @@ have no tags; stage sets have their own tags in `stories` under the same rules.
 **Metadata** ([ADR-0014](../architecture/adr/0014-figure-and-drawing-metadata.md)) describes a figure or drawing; no app
 rule acts on it, and it is kept apart from the fields (name, default role, "makes sounds", orientation, box) and from the
 tags. `figureMetadata(id)` / `drawingMetadata(id)` return a `FigureMetadata` / `DrawingMetadata` (null until something is
-stored) with two sections: `measured`, measured on the device and recomputable, and `description` (`FigureDescription`:
-what, category, attributes, colour words; `DrawingDescription`: title, themes, style, mood; each with `source` ai or
-family and `editedByFamily`), declared for the M3 AI scan and written by nothing yet (no setter before M3).
+stored) with two sections: `measured`, measured on the device and recomputable, and `description` (format 2, plan
+[ai-scan](../plans/m3-ai-scan-3-ai-scan.md): `FigureDescription`: what, summary, size class, tags by category
+(`TagSet`, English ids and words, ADR-0017), colours, parts; `DrawingDescription`: title, summary, tags, stage set
+title, setting; each with `source` ai or family and the fields the family edited, `editedByFamily`), written by the AI
+scan (`applyAnalysis`, only the fields the family didn't edit) and by `setFigureDescription` / `setDrawingDescription`
+(the family's by default). Format 1 is migrated when read.
 - **Measured look** (`MeasuredLook`): up to three main colours (`ColourShare`: ARGB, share 0..1, `ColourWord`), the
   brightness (mean CIE L*, 0..100) and the size (`areaShare`: opaque area / drawing area; `heightShare`: box height /
   drawing height). A drawing's `MeasuredDrawing` has the colours of its ink, the brightness of the whole sheet, the
@@ -178,6 +186,7 @@ erDiagram
   FIGURES ||--o{ FIGURE_TAGS : "tagged"
   BACKDROPS ||--o{ BACKDROP_TAGS : "tagged"
   FIGURES ||--o| FIGURE_METADATA : "described by"
+  DRAWINGS ||--o| DRAWING_ANALYSES : "analysed (latest scan)"
   DRAWINGS ||--o| DRAWING_METADATA : "described by"
   DRAWINGS |o--o{ BACKDROPS : "drawing base (source_drawing_id)"
   BACKDROPS |o--o| DRAWINGS : "flat image (flat_drawing_id)"
@@ -237,8 +246,17 @@ erDiagram
     string description_source
     datetime updated_at
   }
+  DRAWING_ANALYSES {
+    string drawing_id PK
+    datetime analysed_at
+    string model
+    int format_version
+    string language
+    string result_json
+    string applied_json
+  }
 ```
-`figures.drawing_id`, `drawings.source_id`, `backdrops.source_drawing_id`, `figure_tags.figure_id`, `backdrop_tags.backdrop_id`, `figure_metadata.figure_id` and `drawing_metadata.drawing_id` cascade on delete (so `saveFigures`, which deletes and re-inserts a drawing's figures, writes the kept figures' tags and descriptions again; rows with dependants are written with an upsert, never a replace), `backdrops.flat_drawing_id` is set null (foreign keys are switched on when the database
+`figures.drawing_id`, `drawings.source_id`, `backdrops.source_drawing_id`, `figure_tags.figure_id`, `backdrop_tags.backdrop_id`, `figure_metadata.figure_id`, `drawing_metadata.drawing_id` and `drawing_analyses.drawing_id` cascade on delete (so `saveFigures`, which deletes and re-inserts a drawing's figures, writes the kept figures' tags and descriptions again; rows with dependants are written with an upsert, never a replace), `backdrops.flat_drawing_id` is set null (foreign keys are switched on when the database
 opens). Stored strings are fixed names, not Dart identifiers: origin `scanned`/`without_actors`/`backdrop_image`, default role
 `fixed`/`movable`/`actor` (through one mapping in `row_codec.dart`, so a value can be added; unknown text reads as `actor`, like the migration's fallback), view `side`/`top`/`front`/`none` with `heading_deg` (side 0 or 180, top 0..359, else null; one mapping, a combination the model doesn't allow reads as side/0), a backdrop's base JSON (`paper` with its fill, or `drawing` with `choices` `keep`/`remove` per figure id; an unknown choice is rejected, not read as a default), an item's `id` and `facing` `left`/`right` (the look wanted on stage); times are ISO-8601 text in UTC. Figures list in save order,
 drawings newest first. `backdrops` and `backdrop_tags` are legacy (ADR-0013): no longer written, read only by
@@ -272,7 +290,10 @@ them. v6 → v7 (ADR-0015): `figures` gets `plate` (null for a cut-out, `all` or
 rows are cut-outs; the plate backfill makes the automatic plates. v7 → v8 (ADR-0015 as amended 2026-12-11): the
 `figures` table is rebuilt; `suggested_role` becomes `default_role` (`scenery` → `fixed`, `prop` → `movable`, `actor`
 and any unknown value → `actor`) and `speaks` becomes `makes_sounds`; plates become `fixed` and silent; rows, tags,
-metadata and the save order are kept (no snapshot table). Metadata sections are versioned JSON read by `metadata_codec.dart` (every key written, unknown or missing keys
+metadata and the save order are kept (no snapshot table). v8 → v9 (ADR-0017 amendment, plan
+[ai-scan](../plans/m3-ai-scan-3-ai-scan.md)): `figures` gets `family_edited` (the fields the family set, comma-separated
+names `name`, `defaultRole`, `makesSounds`, `orientation`; unknown names ignored), every existing name marked as the
+family's; the empty table `drawing_analyses` is created. Metadata sections are versioned JSON read by `metadata_codec.dart` (every key written, unknown or missing keys
 rejected; `measured` by `measured_version`, `description` by its `version` key); a section it can't read (newer) reads
 as absent and is not overwritten.
 
@@ -298,7 +319,8 @@ It talks only to the ports `PhotoSource`, `PaperScanner` and `DrawingLibrary`. R
 photos per round (more are discarded at once); every photo is discarded once its step is done (saved, skipped,
 unreadable) and, on `cancel` or when the screen closes, every photo not yet done; an unreadable photo is noted and the
 next one follows; a failed save goes back to the crop step with the photo kept; a second tap while a step runs does
-nothing; nothing is stored after the session closed during straightening. The M3 AI scan adds its step here.
+nothing; nothing is stored after the session closed during straightening. At the end the family may let the AI analyse the
+session's drawings (see "The AI scan").
 
 ```mermaid
 sequenceDiagram
@@ -342,6 +364,39 @@ a strong blur, scaled back up), so the paper becomes near-white and shadows fade
 picker's temporary file is deleted when the step ends (saved, skipped, unreadable or the screen closed); no image is
 logged. iOS asks for the camera and the photo library with localized purpose strings (`InfoPlist.strings`, de and en);
 Android uses the system photo picker and the camera intent.
+
+## The AI scan
+Plan [ai-scan](../plans/m3-ai-scan-3-ai-scan.md), [ADR-0017](../architecture/adr/0017-ai-scan.md) with its amendment.
+Two places send a drawing, both in the foreground and only after the parent's consent (`ensureAiConsent`, behind the
+parent gate the first time):
+- **At the end of a scan**, "Let the AI analyze and name the figures" under the send notice
+  (`AiSendNotice.estimated`: the number of pictures and their summed estimate). `AiScanRun`
+  (`presentation/ai_scan_run.dart`) sends one request per picture in order; each row shows waiting, running, the
+  result ("3 figures found") or the failure's message with "Try again" (and "AI settings" where the way out is there);
+  "Stop" ends after the running request, and leaving the screen stops the same way. "Find figures" waits while a
+  request runs; skipping the AI keeps the flow as before.
+- **From an image's menu**, "Let the AI analyze": a dialog with the notice (for an analysed image first "Analyzed on
+  …", analysing again replaces the AI's values, the family's stay; cancel sends nothing), then the progress and the
+  summary ("3 figures named, 1 more found").
+
+Every answer is stored and applied the moment it arrives (`DrawingLibrary.applyAnalysis`, one transaction): the
+record in `drawing_analyses` (the whole answer with its extras and figures without a box, what changed, the unmatched
+findings; `data/analysis_codec.dart`, record version 1), the drawing's description, and per matched figure (IoU ≥ 0.3
+of the boxes in 0..1, then mutual centre containment; `domain/finding_match.dart`) the name, default role, "makes
+sounds", orientation and description, each only where the AI gave a value and the family hasn't set one (a figure's
+`familyEdited`, a description's `editedByFamily`; a name the previous analysis set may be replaced). Plates are not matched (their box is the whole drawing); a finding whose figure was deleted is open again; a stored
+description this version can't read is left as it is. `Drawing.analysedAt` marks an analysed drawing (a small mark on its thumbnail); a figure
+whose name is the AI's says "Named by the AI" in its sheet and in the review until the family changes it.
+
+The review (`ReviewController`) reads the stored record: new figures it finds take the unmatched findings' name, role,
+"makes sounds" and orientation (`withFindings`, `ReviewFigure.ai`; also after "Find figures again"); a field the family changes or clears in the review is
+theirs. Saving stores the values before the AI in the record and applies the findings to the saved figures
+(`applyAnalysisTo`); typed names and picked orientations of new figures are marked as the family's.
+
+Failure messages (`aiScanFailureMessage`): not connected, no consent, key refused, no credit, too many requests (the
+free models' daily limit with its reset time, `dailyLimitMessage`), offline, provider unavailable, the model can't be
+used (any more; choose another in the AI settings), unreadable answer (try again), picture couldn't be prepared.
+Nothing about images, prompts or answers is logged.
 
 ## Finding figures (segmentation)
 `Segmenter.segment(drawingJpeg)` returns the figure candidates of a saved drawing, largest first, at most 24; an empty
@@ -491,7 +546,7 @@ selection is not part of the history).
 **Name and look.** The review asks no role questions (plan
 [default-roles](../plans/m2.6-library-stage-sets-4-default-roles.md)): the selected figure's panel (`FigurePanel`; the
 side panel in landscape and on tablets, a bottom sheet from the compact figure row on phones in portrait, whose button
-"Name and look" shows the figure's colour dot and name) holds an optional name (40 characters, normalized on save) and
+"Name and look" shows the figure's colour dot and name) holds an optional name (40 characters typed, normalized on save; a longer AI name is kept) and
 **"How is it drawn?"**: four big view tiles (from the side, from above, from the front, no direction;
 [ADR-0012](../architecture/adr/0012-figure-orientation.md)); a side view shows the left/right toggle, a view from above
 eight arrow buttons (45° steps) around the figure's thumbnail; switching to a side view keeps the nearer look, to a

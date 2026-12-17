@@ -216,13 +216,14 @@ class LibraryTabHarness {
 
   /// Pumps [tab] (a tab body) inside a minimal Scaffold at [size].
   Future<void> pump(WidgetTester tester, Size size, Widget tab,
-      {String? locale}) async {
+      {String? locale, List<Override> extra = const []}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
       overrides: [
         ...overrides,
+        ...extra,
       ],
       child: MaterialApp(
         locale: locale == null ? null : Locale(locale),

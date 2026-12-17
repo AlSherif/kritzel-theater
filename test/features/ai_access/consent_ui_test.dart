@@ -262,6 +262,38 @@ void main() {
     expect(gateway.estimates, 2);
   });
 
+  testWidgets(
+      'the estimated notice names the pictures, sums nothing itself and '
+      'estimates again when its key changes', (tester) async {
+    var calls = 0;
+    late StateSetter rebuild;
+    var key = 1;
+    await pump(
+        tester,
+        (_) => StatefulBuilder(builder: (context, setState) {
+              rebuild = setState;
+              return AiSendNotice.estimated(
+                pictures: 3,
+                estimateKey: key,
+                estimate: () async {
+                  calls++;
+                  return const CostEstimate(minUsd: 0.012, maxUsd: 0.031);
+                },
+              );
+            }));
+    final text = tester
+        .widget<Text>(find.byKey(const ValueKey('aiSendNoticeText')))
+        .data!;
+    expect(text, contains('3 pictures'));
+    expect(text, contains('0.01 to 0.03 USD'));
+    rebuild(() {});
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+    rebuild(() => key = 2);
+    await tester.pumpAndSettle();
+    expect(calls, 2);
+  });
+
   test('the cost line: under a cent, whole cents, one value when equal', () {
     final en = lookupAppLocalizations(const Locale('en'));
     final de = lookupAppLocalizations(const Locale('de'));

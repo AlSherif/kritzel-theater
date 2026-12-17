@@ -5,11 +5,13 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/app_localizations.dart';
 import '../domain/drawing.dart';
 import 'drawings_providers.dart';
 
 /// A saved drawing's thumbnail on a paper-coloured card; a placeholder while it loads or if its
-/// file is missing.
+/// file is missing. A drawing the AI analysed carries a small mark in its corner (plan
+/// ai-scan).
 class DrawingThumbnail extends ConsumerStatefulWidget {
   const DrawingThumbnail({super.key, required this.drawing});
 
@@ -35,7 +37,7 @@ class _DrawingThumbnailState extends ConsumerState<DrawingThumbnail> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Card(
+    final card = Card(
       key: ValueKey('drawing-${widget.drawing.id.value}'),
       clipBehavior: Clip.antiAlias,
       color: colors.surfaceContainerHighest,
@@ -55,5 +57,31 @@ class _DrawingThumbnailState extends ConsumerState<DrawingThumbnail> {
         },
       ),
     );
+    if (widget.drawing.analysedAt == null) return card;
+    final label = AppLocalizations.of(context).drawingAnalyzed;
+    return Stack(children: [
+      Positioned.fill(child: card),
+      Positioned(
+        left: 8,
+        bottom: 8,
+        child: Tooltip(
+          message: label,
+          child: Semantics(
+            label: label,
+            child: Container(
+              key: ValueKey('analysedMark-${widget.drawing.id.value}'),
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: colors.secondaryContainer,
+                shape: BoxShape.circle,
+                border: Border.all(color: colors.onSecondaryContainer),
+              ),
+              child: Icon(Icons.auto_awesome,
+                  size: 18, color: colors.onSecondaryContainer),
+            ),
+          ),
+        ),
+      ),
+    ]);
   }
 }
