@@ -316,6 +316,85 @@ void main() {
       }
     }
 
+    for (final (size, label) in librarySizes) {
+      for (final locale in ['en', 'de']) {
+        testWidgets(
+            'the last page makes a stage set from the pictures, one or one per '
+            'picture ($label, $locale)', (tester) async {
+          await h.fill(tester);
+          await analyse(tester);
+          await tester.runAsync(() => h.library
+              .applyAnalysis(h.sheet.id, analysis(const [], title: 'Sheet')));
+          final l10n = lookupAppLocalizations(Locale(locale));
+          final made = <(List<DrawingId>, bool)>[];
+          await h.pump(
+              tester,
+              size,
+              Builder(
+                  builder: (context) => TextButton(
+                      key: const ValueKey('openPager'),
+                      onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                              builder: (_) => AiResultsPager(
+                                  drawings: [h.room, h.sheet],
+                                  onMakeStageSet: (context, drawings,
+                                          {required onePerPhoto}) =>
+                                      made.add((drawings, onePerPhoto))))),
+                      child: const Text('open'))),
+              locale: locale);
+          await h.tapKey(tester, 'openPager');
+          // The room, its 3 figures, the sheet, its 2 figures, then the last page.
+          for (var i = 0; i < 7; i++) {
+            await next(tester);
+          }
+          expect(find.byKey(const ValueKey('aiResultsEnd')), findsOneWidget);
+          expect(headingOf(tester), l10n.aiResultsEndTitle);
+          expect(find.text(l10n.aiResultsEndText(2)), findsOneWidget);
+          expect(find.text(l10n.aiResultsMakeStageSet), findsOneWidget);
+          await h.tapKey(tester, 'aiResultsOnePerPhoto');
+          expect(find.text(l10n.aiResultsMakeStageSets(2)), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await h.tapKey(tester, 'aiResultsMakeStageSet');
+          // The pager closed, then the flow started with both pictures.
+          expect(find.byKey(const ValueKey('aiResultsPages')), findsNothing);
+          expect(made, hasLength(1));
+          expect(made.single.$1, [h.room.id, h.sheet.id]);
+          expect(made.single.$2, isTrue);
+        });
+      }
+    }
+
+    testWidgets('one picture: no switch; without the wiring no last page',
+        (tester) async {
+      await h.fill(tester);
+      await analyse(tester);
+      final made = <bool>[];
+      await h.pump(
+          tester,
+          librarySizes.first.$1,
+          AiResultsPager(
+              drawings: [h.room],
+              onMakeStageSet: (context, drawings, {required onePerPhoto}) =>
+                  made.add(onePerPhoto)));
+      for (var i = 0; i < 4; i++) {
+        await next(tester);
+      }
+      expect(find.byKey(const ValueKey('aiResultsEnd')), findsOneWidget);
+      expect(find.byKey(const ValueKey('aiResultsOnePerPhoto')), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await h.pump(
+          tester, librarySizes.first.$1, AiResultsPager(drawings: [h.room]));
+      for (var i = 0; i < 3; i++) {
+        await next(tester);
+      }
+      expect(find.byKey(const ValueKey('aiResultsEnd')), findsNothing);
+      expect(
+          tester
+              .widget<FilledButton>(find.byKey(const ValueKey('aiResultsNext')))
+              .onPressed,
+          isNull);
+    });
+
     testWidgets('at text scale 1.3 (phone portrait and tablet landscape, de)',
         (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = 1.3;

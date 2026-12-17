@@ -10,6 +10,7 @@ import 'ai_scan_widgets.dart';
 import 'corner_editor.dart';
 import 'drawings_providers.dart';
 import 'drawing_thumbnail.dart';
+import 'library_widgets.dart' show MakeStageSetDrafts;
 import 'review_screen.dart';
 import 'scan_session.dart';
 
@@ -24,8 +25,14 @@ import 'scan_session.dart';
 /// failure and "try again"; "Stop" ends after the running request, leaving the screen too.
 /// "Find figures" then shows the AI's names and roles in the review; without the AI the flow
 /// stays as it was.
+///
+/// With [onMakeStageSet], the AI's results after the review end with "Make a stage set from
+/// these" (plan stage-set-drafts).
 class ScanScreen extends ConsumerStatefulWidget {
-  const ScanScreen({super.key});
+  const ScanScreen({super.key, this.onMakeStageSet});
+
+  /// Makes stage set drafts from the analysed pictures (wired by the app).
+  final MakeStageSetDrafts? onMakeStageSet;
 
   @override
   ConsumerState<ScanScreen> createState() => _ScanScreenState();
@@ -360,7 +367,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                                 builder: (_) => FigureReviewScreen(
                                     drawings: saved,
                                     // Analysed pictures go on to the AI's results.
-                                    checkAiResults: run?.started ?? false))),
+                                    checkAiResults: run?.started ?? false,
+                                    onMakeStageSet: widget.onMakeStageSet))),
                     icon: const Icon(Icons.auto_fix_high),
                     label: Text(l10n.scanReviewFigures),
                     style: _buttonStyle,

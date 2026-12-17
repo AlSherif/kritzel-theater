@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/l10n/app_localizations.dart';
 import '../core/widgets/parent_gate.dart';
 import '../features/drawings/drawings.dart';
+import '../features/stories/stories.dart' show makeStageSetDrafts;
 import '../features/story_script/story_script.dart';
 import '../features/theater/theater.dart';
 import 'demo/demo_images.dart';
@@ -84,7 +85,8 @@ class _StartScreen extends StatelessWidget {
               const SizedBox(height: 16),
               FilledButton.tonalIcon(
                 key: const ValueKey('scanDrawing'),
-                onPressed: () => _open(context, const ScanScreen()),
+                onPressed: () => _open(context,
+                    const ScanScreen(onMakeStageSet: makeStageSetDrafts)),
                 icon: const Icon(Icons.document_scanner, size: 36),
                 label: Text(l10n.scanDrawing),
                 style: style,

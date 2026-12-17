@@ -20,6 +20,7 @@ export 'domain/backdrop_handover.dart'
         LegacyPaper;
 export 'domain/background_plates.dart'
     show AllCutOutsRemoved, BackgroundPlates, ChosenRemoved, PlateRecipe;
+export 'domain/drawing_analysis.dart' show SizeClass, TagCategory, TagSet;
 export 'domain/drawing.dart'
     show BackdropImage, Drawing, DrawingOrigin, Scanned, WithoutActors;
 export 'domain/drawing_library.dart' show DrawingLibrary;
@@ -73,6 +74,7 @@ export 'presentation/drawings_providers.dart'
         segmenterProvider;
 export 'presentation/drawing_figure_chooser.dart' show DrawingFigureChooser;
 export 'presentation/drawing_thumbnail.dart' show DrawingThumbnail;
+export 'presentation/figure_fields.dart' show AiTagChips;
 export 'presentation/figure_sprite.dart' show FigureSprite;
 export 'presentation/figures_tab.dart' show FiguresTab;
 export 'presentation/images_tab.dart' show ImagesTab;
@@ -83,6 +85,7 @@ export 'presentation/library_widgets.dart'
         LibraryViewChooser,
         LibraryViewNotifier,
         MakeStageSet,
+        MakeStageSetDrafts,
         ShowFromDrawing,
         TryOnStage,
         askLibraryName,

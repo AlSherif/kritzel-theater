@@ -2,8 +2,8 @@
 type: Decision
 title: "ADR-0017: The AI scan: one request per drawing, a portable strict schema, a parser that keeps everything, English tags"
 description: Accepted - drawings asks the vision slot once per straightened drawing through its DrawingAnalyzer port (per figure a rough box in 0..1, name, default role, makes sounds, view and heading, size class, what, colours, description and tags; per drawing title, description, tags, stage set title and setting) and once per cut-out figure for its parts; the JSON schema uses only the subset every candidate provider accepts and asks for limits in the instructions; the parser cuts and drops nothing and keeps what it can't map; tags are stored in English, six categories with fixed word lists; the default model and its reasoning effort are configuration chosen by the evaluation.
-tags: [adr, ai, drawings, openrouter, vision, schema, tags, scan-record, cut-assist, results-review, accepted]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T12:00:00Z }
+tags: [adr, ai, drawings, stories, openrouter, vision, schema, tags, scan-record, cut-assist, results-review, stage-sets, accepted]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T18:00:00Z }
 ---
 
 # ADR-0017: The AI scan: one request per drawing, a portable strict schema, a parser that keeps everything, English tags
@@ -11,8 +11,8 @@ Status: **accepted** with the owner's approval of the M3 batch "AI scan" (2026-1
 [ai-scan-contract](../../plans/m3-ai-scan-2-ai-scan-contract.md) with the owner's decisions of 2026-12-15 and
 2026-12-16 recorded there; amended by plan [ai-scan](../../plans/m3-ai-scan-3-ai-scan.md) (the scan record, matching,
 whose value wins), by plan [ai-cut-assist](../../plans/m3-ai-scan-4-ai-cut-assist.md) (the cut assist) and by plan
-[ai-results-review](../../plans/m3-ai-scan-5-ai-results-review.md) (checking the results, edit and undo); see the
-amendments below. Plans 3–7 of the batch amend it (the scan record and matching, the cut assist, the review of
+[ai-results-review](../../plans/m3-ai-scan-5-ai-results-review.md) (checking the results, edit and undo) and by plan
+[stage-set-drafts](../../plans/m3-ai-scan-6-stage-set-drafts.md) (stage sets); see the amendments below. Plans 3–7 of the batch amend it (the scan record and matching, the cut assist, the review of
 the results, stage set drafts, the parts action).
 
 ## Context
@@ -164,6 +164,39 @@ afterwards" (2026-12-15):
 
 No storage format changed. Not shown: the review's "found by the AI" mark on saved figures (plan ai-cut-assist keeps
 it in the review only, so the pager can't know it).
+
+## Amendment: stage sets (plan stage-set-drafts, 2026-12-17)
+Plan [stage-set-drafts](../../plans/m3-ai-scan-6-stage-set-drafts.md) uses the scan for stage sets and adds a second,
+smaller request owned by `stories`:
+1. **Drafts.** The last page of "Check the AI's results" offers "Make a stage set from these" (one picture: "Make a
+   stage set"). It opens the existing "stage set from an image" flow (no second flow): per image the figures whose
+   default role isn't `fixed` are taken out already (a hint says the AI chose them; the family changes the choice as
+   before), the title and setting come from the first analysed picture's stage set title and setting (the family's
+   values win, as they are read from the applied description). A switch "One stage set per photo" saves one stage set
+   per picture at once instead. `stories` reads this through `drawings`' barrel (`drawingMetadata`, `figures`); the
+   wiring is a callback the app passes in, so `drawings` doesn't depend on `stories`.
+2. **Start sizes.** A figure placed from the editor's chooser starts at a height from its size class (tiny 0.12, small
+   0.22, medium 0.35, large 0.55, huge 0.8 of the stage height; `start_size.dart`, stories domain), clamped to its
+   role's scale range; without a size class it starts at 1 as before.
+3. **Describing a stage set.** "Let the AI describe this stage set" (`StageSetAnalyzer` port in `stories/domain`, an
+   adapter on the gateway in `stories/data/ai`) sends one request on the `vision` slot with its configured model and
+   reasoning effort (the same shape as the scan: one image and structured JSON, so no other slot): one contact sheet
+   (each scene painted with all its placed figures, numbered, laid out in 1, 2 or 3 columns, long side 1,536 px, JPEG)
+   and a text part with the number of scenes, the ways between them and per placed figure its name, stage role and
+   what the scan said about it (what it is, its description, its tags). The text part stays under 16,000 characters
+   (figure descriptions are left out first, then the last figures): a bound on what is sent, not a cut of the answer.
+   The answer (same portable schema rules) has a description, tags in the drawing-level categories (theme, setting,
+   style, mood, technique; fixed lists as enums, English), a title and a setting; it is kept whole (extras included).
+4. **Applying and undo.** Stored in a new table `stage_set_descriptions` (schema 2 of `stories.sqlite`, additive; the
+   stage set format and the `.story` format don't change): the description, the whole analysis, when, the model, what
+   was applied. The title and setting are filled when empty or still the previous analysis's value and not marked as
+   the family's; the description and tags unless the family set them. The editor shows them in the same `FieldRow`s
+   (moved to `lib/core/widgets/`) with an undo while a field still holds the AI's value; an undo or edit is marked as
+   the family's. Send notice, consent, failure messages (the daily limit included), the "described" mark and "describe
+   again?" follow the scan's.
+5. **Limits.** Stage set titles and placed figure names may be up to 1,000 characters when they come from the AI
+   (stored limit; nothing is cut), the setting up to 1,000; typing stays at 40 and 500 unless the value shown is
+   longer.
 
 ## Consequences
 - Plans 3–7 build on typed results; the review (plan 5) shows the extras and lets the family correct every field;

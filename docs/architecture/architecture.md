@@ -49,7 +49,7 @@ flowchart LR
 
 | External system | Purpose | Protocol / format |
 |---|---|---|
-| OpenRouter | Connect account (OAuth PKCE returns a user API key); vision model describes a drawing and names its figures (AI scan, ADR-0017); text model writes scripts | HTTPS, OpenAI-compatible chat completions with JSON-schema output, hand-written client (ADR-0005) |
+| OpenRouter | Connect account (OAuth PKCE returns a user API key); vision model describes a drawing and names its figures (AI scan, ADR-0017) and describes a stage set from one contact sheet of its scenes (`stories`, ADR-0017 amendment); text model writes scripts | HTTPS, OpenAI-compatible chat completions with JSON-schema output, hand-written client (ADR-0005) |
 | Device platform | Camera and photo picker, text-to-speech, speech-to-text, Keychain/Keystore for the key, share sheet | Flutter plugins |
 | Other families | Receive and import shared stories | `.story` file: zip with the story in the versioned storage format, figure PNGs and attachments (ADR-0003) |
 | Source repository | AGPL "Source code" link in About | browser link |
@@ -97,7 +97,7 @@ flowchart LR
   stories -- "script model, validate" --> story_script
   stories -- "figures, sprites, plates, flat images, backdrop handover" --> drawings
   stories -- "play" --> theater
-  stories -- "LLM adapter: write script" --> ai_access
+  stories -- "AI: write script, describe stage sets" --> ai_access
   drawings -- "AI scan: describe, name, find figures" --> ai_access
   theater -- "read script" --> story_script
   ai_access -- "chat + vision, OAuth PKCE" --> openrouter[[OpenRouter]]
@@ -113,7 +113,7 @@ it uses no module.
 | [`story_script`](../modules/story_script.md) | Defines the story script model and validates scripts (no wire format). | none | `story_script.dart`: script model (cast, scenes with backdrops, transitions and travel, sealed steps), `validateScript` → `ValidScript` |
 | [`theater`](../modules/theater.md) | Performs a story script as a paper-puppet show with captions and voices. | voice settings (preferred voice per language, tempo) | `theater.dart`: `TheaterScreen` (a `ValidScript`, the story language, `TheaterImages` for sprites and drawings, optional `VoiceSource`), `VoiceSettingsScreen` |
 | [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. Level 2: [structure](../modules/drawings.md#structure-level-2). | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata, AI scan records (`drawings.sqlite`) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, figure lookup, sprite bytes, `FlatImages` (paints a fill or plate with placed figures), `BackdropHandover` (old saved backdrops, read once), figure import |
-| [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories; owns `Story` and the story formats. | stage sets with their tags and flat images (`stories.sqlite`, ADR-0015); stories with metadata, scripts in the storage format, attachments (M4) | `stories.dart`: Story model (`Story`, sealed `StoryContent`, `ScriptedStory`); `TryOnStageScreen` with `ShowChoice`, the library's `StageSetsTab` and `StoriesTab` (placeholder), `StageSetFromImageScreen`; story screens, story list (M4) |
+| [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories; owns `Story` and the story formats. | stage sets with their tags, flat images and the AI's descriptions (`stories.sqlite`, ADR-0015, ADR-0017); stories with metadata, scripts in the storage format, attachments (M4) | `stories.dart`: Story model (`Story`, sealed `StoryContent`, `ScriptedStory`); `TryOnStageScreen` with `ShowChoice`, the library's `StageSetsTab` and `StoriesTab` (placeholder), `StageSetFromImageScreen`, `makeStageSetFromImages` and `makeStageSetDrafts` (drafts from the AI scan); story screens, story list (M4) |
 | [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per slot (ADR-0016) | `ai_access.dart`: `AiGateway` (structured completion per model slot, cost estimate), request, result and failure types, `AiSettingsScreen` (connect, consent, model per slot), `ensureAiConsent`, `AiSendNotice`, providers |
 | `app shell` (`lib/app`, `lib/main.dart`) | Composition root: home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), the settings hub (`SettingsScreen`: Theater, AI; behind the parent gate), wiring; planned: a router (deep links, many routes) and an about screen (M5). | app settings (language), the library's last tab (in memory) | none |
 | `core` (`lib/core`) | Technical helpers without business rules: storage paths, theme, l10n, parent gate. | none | imported directly |
@@ -152,7 +152,7 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
   `drift_schemas/<database>/`, generated test helpers, and a migration test that upgrades data from every old version
   (first used by `drawings` schema v2, [ADR-0011](adr/0011-figures-with-suggested-roles.md); v3 in
   [ADR-0012](adr/0012-figure-orientation.md)). Two databases so far: `drawings.sqlite` (`drawings`) and `stories.sqlite`
-  (`stories`, v1 since stage sets). Data that changes owner moves through a port of the old owner, never by reading its
+  (`stories`, v2 since the AI's stage set descriptions). Data that changes owner moves through a port of the old owner, never by reading its
   tables: saved backdrops reach `stories` through `drawings`' `BackdropHandover` (pending, then finished per item;
   idempotent, run once at start), and the legacy rows are dropped before the beta.
 - **Licensing:** SPDX header `AGPL-3.0-or-later` in every source file; new dependencies are licence-checked before they are added.
@@ -243,6 +243,9 @@ Enforced by `python3 scripts/check_boundaries.py` (config `architecture-rules.js
 | Screen | One 16:9 view of a stage set: a base (paper fill or background plate) and placed figures; up to six form a path and play as one scene each (`stories`). |
 | Way | How a screen is reached from the previous one on a stage set's path: a direction (left or right until M4; the format also holds up and down) and optionally one repeating tile that scrolls for 1–8 screens; plays as a pan, with a travel over the tile (`stories`). |
 | Play-through | The automatic show of a whole stage set: its screens in path order joined by pans and travels, a figure on two screens gliding across (`stories`). |
+| Stage set draft | A stage set made from analysed pictures at the end of "Check the AI's results": per picture the figures the AI didn't call fixed are taken out and placed where drawn, the title and setting from the first picture's analysis; one for all pictures or one per picture (`stories`, ADR-0017 amendment). |
+| Start size | The height a figure placed from the editor's chooser starts at, from its size class (tiny to huge: 0.12 to 0.8 of the stage height); copied once on placing (`stories`). |
+| Stage set description | What the AI says about a whole stage set from one contact sheet of its scenes and its figures' texts: a description, tags by category and a title and setting where the family left them empty; kept apart from the stage set, with undo (`stories`, ADR-0017 amendment). |
 | Placed figure | A library figure put on a screen with position, scale, facing, a stage role, "makes sounds" and an optional name and description; it starts with its figure's default role (`stories`). |
 | Stage role | What a placed figure does on stage: fixed (painted into the flat image, or a still live layer if it makes sounds), movable (a live prop) or actor (`stories`). |
 | Live layer | A placed figure that stays a cast member on stage instead of being painted into the flat image: actors, movable figures and fixed figures that make sounds (these speak but never move); at most four per show, the rest is painted in (`stories`). |

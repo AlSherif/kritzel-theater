@@ -24,6 +24,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fixtures/real_photos.dart';
+import 'support/typing.dart';
 
 /// A stage set from an image on a real device with the real OpenCV (ADR-0015): the owner's
 /// real photo `girl-in-her-room.jpg` is scanned and its figures saved (the largest, the girl,
@@ -77,25 +78,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(finder);
     await settle(tester);
-  }
-
-  String fieldText(WidgetTester tester, String key) =>
-      tester.widget<TextField>(find.byKey(ValueKey(key))).controller!.text;
-
-  /// Types [text] into the field [key] until it holds it, bounded by real time (#54).
-  Future<void> enterField(WidgetTester tester, String key, String text,
-      {Duration limit = const Duration(seconds: 20)}) async {
-    final finder = find.byKey(ValueKey(key));
-    final clock = Stopwatch()..start();
-    do {
-      await tester.ensureVisible(finder);
-      await tester.pumpAndSettle();
-      await tester.enterText(finder, text);
-      await tester.pumpAndSettle();
-      if (fieldText(tester, key) == text) return;
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    } while (clock.elapsed < limit);
-    fail('$key never held "$text"');
   }
 
   /// Taps figure [id] in the chooser at a spot no smaller figure's target covers.
@@ -223,8 +205,10 @@ void main() {
       expect(plates.single.plate, ChosenRemoved({mia.id, other.id}));
       await takeScreenshot(tester, 'stage-set-from-image-editor-$lang');
 
-      await enterField(tester, 'stageSetTitle', 'Mia');
-      await enterField(tester, 'stageSetSetting', 'In her room');
+      await typeInto(
+          tester, find.byKey(const ValueKey('stageSetTitle')), 'Mia');
+      await typeInto(
+          tester, find.byKey(const ValueKey('stageSetSetting')), 'In her room');
       await tapKey(tester, 'stageSetSave');
       final clock = Stopwatch()..start();
       while (shows(find.byType(StageSetEditorScreen)) &&

@@ -52,11 +52,21 @@ abstract final class StageSetLimits {
   static const minLiveScale = ScriptLimits.minScale;
   static const maxLiveScale = ScriptLimits.maxScale;
 
-  /// Title and figure name, in Unicode code points.
-  static const maxNameLength = 40;
+  /// Title and figure name as stored, in Unicode code points: a safe margin above the longest
+  /// text the AI scan writes (a figure's name holds 1,000 characters, `FigureLimits.maxNameLength`
+  /// of drawings), so a name placed from the library or a title the AI suggests is never cut
+  /// (owner, 2026-12-15: nothing the AI returns is cut).
+  static const maxNameLength = 1000;
 
-  /// Setting description, in code points.
-  static const maxSettingLength = 500;
+  /// Title and figure name as the family types them, in code points (a field showing a longer
+  /// value allows its length).
+  static const maxTypedNameLength = 40;
+
+  /// Setting description as stored, in code points (a safe margin, like [maxNameLength]).
+  static const maxSettingLength = 1000;
+
+  /// Setting description as the family types it, in code points.
+  static const maxTypedSettingLength = 500;
 
   /// Figure description, in code points.
   static const maxDescriptionLength = 200;
@@ -75,6 +85,12 @@ abstract final class StageSetLimits {
   /// Tiles of a loop the format can hold.
   static const maxFormatLoopTiles = 3;
 }
+
+/// The limit of a text field that starts with [initial]: [typed] (what the family may type), or
+/// the length of a longer value it shows (an AI title or a library figure's name), so showing and
+/// editing it never cuts it (owner, 2026-12-15).
+int typedStageTextLimit(int typed, String? initial) =>
+    max(typed, initial?.runes.length ?? 0);
 
 /// [text] trimmed, empty → null, cut to [maxLength] code points.
 String? normalizeStageText(String? text, int maxLength) {
