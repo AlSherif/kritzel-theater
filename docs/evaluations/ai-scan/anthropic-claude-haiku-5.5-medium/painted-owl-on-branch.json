@@ -1,0 +1,438 @@
+{
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "photo": "painted-owl-on-branch",
+  "latencyMs": 14748,
+  "costUsd": 0.002004,
+  "answeredBy": "anthropic/claude-haiku-5.5",
+  "finishReason": "stop",
+  "inputTokens": 5835,
+  "outputTokens": 2841,
+  "reasoningTokens": 1530,
+  "failure": null,
+  "error": null,
+  "provider": "Anthropic",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Eule mit geschlossenen Augen",
+        "box": [
+          0.02,
+          0.037,
+          0.965,
+          0.94
+        ],
+        "name": "Mümmel",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "green",
+          "black"
+        ],
+        "summary": "Eine braune Eule mit geschlossenen Augen und einem grünen Schnabel. Sie hat breite Flügel und zwei dünne Beine.",
+        "tags": {
+          "kind": [
+            "animal",
+            "owl"
+          ],
+          "form": [
+            "round",
+            "wide"
+          ],
+          "mood": [
+            "calm",
+            "sleepy",
+            "gentle"
+          ],
+          "character": [
+            "calm",
+            "gentle",
+            "sleepy"
+          ],
+          "pose": [
+            "standing",
+            "wings_spread"
+          ]
+        }
+      },
+      {
+        "what": "dunkler Ast",
+        "box": [
+          0.0,
+          0.84,
+          0.97,
+          0.99
+        ],
+        "name": "der Ast",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "brown",
+          "black"
+        ],
+        "summary": "Ein langer, dunkler Ast quer durch das Bild, unten auf dem Papier.",
+        "tags": {
+          "kind": [
+            "plant",
+            "branch"
+          ],
+          "form": [
+            "long",
+            "thin"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "großes rotes Blatt",
+        "box": [
+          0.7,
+          0.0,
+          1.0,
+          0.31
+        ],
+        "name": "das große Blatt",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein großes rotes Blatt oben rechts.",
+        "tags": {
+          "kind": [
+            "plant",
+            "leaf"
+          ],
+          "form": [
+            "irregular"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Blatt mit schwarzem Zweig",
+        "box": [
+          0.06,
+          0.0,
+          0.31,
+          0.28
+        ],
+        "name": "das kleine Blatt",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein rotes Blatt oben links mit einem dünnen schwarzen Zweig.",
+        "tags": {
+          "kind": [
+            "plant",
+            "leaf"
+          ],
+          "form": [
+            "irregular"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rotes Blatt unten links",
+        "box": [
+          0.11,
+          0.74,
+          0.3,
+          0.89
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein rotes Blatt unten links auf dem Papier.",
+        "tags": {
+          "kind": [
+            "plant",
+            "leaf"
+          ],
+          "form": [
+            "irregular"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      },
+      {
+        "what": "rosa Blatt mit Stiel",
+        "box": [
+          0.61,
+          0.71,
+          0.89,
+          0.93
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "pink"
+        ],
+        "summary": "Ein hellrotes Blatt unten rechts, mit einem dunklen Stiel.",
+        "tags": {
+          "kind": [
+            "plant",
+            "leaf"
+          ],
+          "form": [
+            "irregular"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Die müde Eule im Herbst",
+      "summary": "Eine braune Eule mit geschlossenen Augen sitzt auf einem dunklen Ast. Rund um sie herum liegen rote Herbstblätter. Das Bild wirkt ruhig und gemütlich.",
+      "tags": {
+        "theme": [
+          "autumn",
+          "owl",
+          "nature"
+        ],
+        "setting": [
+          "autumn forest",
+          "tree branch"
+        ],
+        "style": [
+          "simple",
+          "colourful"
+        ],
+        "mood": [
+          "calm",
+          "sleepy",
+          "cosy"
+        ],
+        "technique": [
+          "paint"
+        ]
+      },
+      "stageSetTitle": "Die Eule im Herbstwald",
+      "setting": "ein Ast im Herbstwald mit roten Blättern"
+    }
+  },
+  "parsed": {
+    "formatVersion": 2,
+    "model": "anthropic/claude-haiku-5.5",
+    "costUsd": 0.002004,
+    "language": "de",
+    "drawing": {
+      "title": "Die müde Eule im Herbst",
+      "summary": "Eine braune Eule mit geschlossenen Augen sitzt auf einem dunklen Ast. Rund um sie herum liegen rote Herbstblätter. Das Bild wirkt ruhig und gemütlich.",
+      "tags": [
+        "style:simple",
+        "style:colourful",
+        "mood:calm",
+        "mood:sleepy",
+        "mood:cosy",
+        "theme:autumn",
+        "theme:owl",
+        "theme:nature",
+        "setting:autumn forest",
+        "setting:tree branch",
+        "technique:paint"
+      ],
+      "stageSetTitle": "Die Eule im Herbstwald",
+      "setting": "ein Ast im Herbstwald mit roten Blättern"
+    },
+    "figures": [
+      {
+        "box": [
+          0.02,
+          0.037,
+          0.965,
+          0.94
+        ],
+        "what": "Eule mit geschlossenen Augen",
+        "name": "Mümmel",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "green",
+          "black"
+        ],
+        "summary": "Eine braune Eule mit geschlossenen Augen und einem grünen Schnabel. Sie hat breite Flügel und zwei dünne Beine.",
+        "tags": [
+          "kind:animal",
+          "kind:owl",
+          "form:round",
+          "form:wide",
+          "mood:calm",
+          "mood:sleepy",
+          "mood:gentle",
+          "character:calm",
+          "character:gentle",
+          "character:sleepy",
+          "pose:standing",
+          "pose:wings_spread"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.84,
+          0.97,
+          0.99
+        ],
+        "what": "dunkler Ast",
+        "name": "der Ast",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "brown",
+          "black"
+        ],
+        "summary": "Ein langer, dunkler Ast quer durch das Bild, unten auf dem Papier.",
+        "tags": [
+          "kind:plant",
+          "kind:branch",
+          "form:long",
+          "form:thin"
+        ]
+      },
+      {
+        "box": [
+          0.7,
+          0.0,
+          1.0,
+          0.31
+        ],
+        "what": "großes rotes Blatt",
+        "name": "das große Blatt",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein großes rotes Blatt oben rechts.",
+        "tags": [
+          "kind:plant",
+          "kind:leaf",
+          "form:irregular"
+        ]
+      },
+      {
+        "box": [
+          0.06,
+          0.0,
+          0.31,
+          0.28
+        ],
+        "what": "rotes Blatt mit schwarzem Zweig",
+        "name": "das kleine Blatt",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein rotes Blatt oben links mit einem dünnen schwarzen Zweig.",
+        "tags": [
+          "kind:plant",
+          "kind:leaf",
+          "form:irregular"
+        ]
+      },
+      {
+        "box": [
+          0.11,
+          0.74,
+          0.3,
+          0.89
+        ],
+        "what": "rotes Blatt unten links",
+        "name": null,
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein rotes Blatt unten links auf dem Papier.",
+        "tags": [
+          "kind:plant",
+          "kind:leaf",
+          "form:irregular"
+        ]
+      },
+      {
+        "box": [
+          0.61,
+          0.71,
+          0.89,
+          0.93
+        ],
+        "what": "rosa Blatt mit Stiel",
+        "name": null,
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "pink"
+        ],
+        "summary": "Ein hellrotes Blatt unten rechts, mit einem dunklen Stiel.",
+        "tags": [
+          "kind:plant",
+          "kind:leaf",
+          "form:irregular"
+        ]
+      }
+    ]
+  }
+}
