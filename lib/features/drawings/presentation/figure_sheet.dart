@@ -30,6 +30,8 @@ class FigureSheet extends StatefulWidget {
     this.onDescription,
     this.metadata,
     this.analysis,
+    this.parts,
+    this.onFindParts,
   });
 
   final Figure figure;
@@ -60,6 +62,12 @@ class FigureSheet extends StatefulWidget {
   /// Its drawing's scan record, for the undo (a failed read: no undo).
   final Future<StoredAnalysis?>? analysis;
 
+  /// Its parts record, for the parts' undo (a failed read: no undo).
+  final Future<StoredParts?>? parts;
+
+  /// "Find parts (AI)" for this figure (null: no button), see [FigureFields.onFindParts].
+  final Future<StoredParts?> Function()? onFindParts;
+
   @override
   State<FigureSheet> createState() => _FigureSheetState();
 }
@@ -69,14 +77,21 @@ class _FigureSheetState extends State<FigureSheet> {
   // read means no swatches and no description rows (an edit must not replace a description
   // it couldn't read, code review); a failed record read means no undo.
   late final Future<
-          ({FigureMetadata? metadata, bool read, StoredAnalysis? analysis})>
-      _loaded = (
+      ({
+        FigureMetadata? metadata,
+        bool read,
+        StoredAnalysis? analysis,
+        StoredParts? parts
+      })> _loaded = (
     (widget.metadata ?? Future<FigureMetadata?>.value())
         .then<(FigureMetadata?, bool)>((m) => (m, true),
             onError: (Object _) => (null, false)),
     (widget.analysis ?? Future<StoredAnalysis?>.value())
         .then<StoredAnalysis?>((a) => a, onError: (Object _) => null),
-  ).wait.then((r) => (metadata: r.$1.$1, read: r.$1.$2, analysis: r.$2));
+    (widget.parts ?? Future<StoredParts?>.value())
+        .then<StoredParts?>((p) => p, onError: (Object _) => null),
+  ).wait.then(
+      (r) => (metadata: r.$1.$1, read: r.$1.$2, analysis: r.$2, parts: r.$3));
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +114,9 @@ class _FigureSheetState extends State<FigureSheet> {
                 figure: figure,
                 description: metadata?.description,
                 applied: analysis?.applied.of(figure.id),
+                partsRecord: loaded?.parts,
+                // Only once the stored description is known (the parts are written into it).
+                onFindParts: loaded?.read ?? false ? widget.onFindParts : null,
                 colours: metadata?.measured?.colours ?? const [],
                 onRename: widget.onRename,
                 onDefaultRole: widget.onDefaultRole,

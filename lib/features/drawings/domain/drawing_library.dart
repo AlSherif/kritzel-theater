@@ -134,7 +134,9 @@ abstract interface class DrawingLibrary {
   /// Stores the figure's [description]. [byFamily] (the family's edit) marks every field whose
   /// value changes as the family's ([FigureDescription.editedByFamily]); otherwise (the AI)
   /// only the fields the family hasn't changed are written ([FigureDescription.mergedWith]).
-  /// Throws an [ArgumentError] for an unknown id.
+  /// Throws an [ArgumentError] for an unknown id, and a [StateError] when the stored
+  /// description was written by a newer app version ([figureMetadata] reads it as none): it is
+  /// left as it is, since writing would replace the fields this version can't read.
   Future<FigureDescription> setFigureDescription(
       FigureId id, FigureDescription description,
       {bool byFamily = true});
@@ -169,6 +171,22 @@ abstract interface class DrawingLibrary {
   /// Returns the updated record, or null if the drawing has none.
   Future<StoredAnalysis?> applyAnalysisTo(
       DrawingId drawing, Map<FigureId, int> matches);
+
+  // Parts (plan figure-parts): asked for one figure at a time, only when the family asks.
+
+  /// The figure's parts record, or null if its parts were never asked for (an unknown id, or a
+  /// record this app can't read, reads as none).
+  Future<StoredParts?> partsRecord(FigureId id);
+
+  /// Stores [parts] of figure [id] (asked at [analysedAt], default now) as its parts record,
+  /// replacing an earlier one, and writes them as the parts of its description, as the AI's, in
+  /// one transaction. A run is always asked for, so it replaces the parts the family changed
+  /// too; the record keeps the parts before ([StoredParts.firstBefore]) for the undo. The other
+  /// fields of the description stay. Throws an [ArgumentError] for an unknown id or a
+  /// background plate, and a [StateError] when the stored description was written by a newer
+  /// app version (it is left as it is, like [setFigureDescription]).
+  Future<StoredParts> applyParts(FigureId id, FigureParts parts,
+      {DateTime? analysedAt});
 
   // Everything.
 

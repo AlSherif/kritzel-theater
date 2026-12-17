@@ -23,6 +23,7 @@ current word. None is planned at the moment.
 | Figure, cut-out | Figur, Ausschnitt | A part cut out of an image: mask, name, tags, orientation, default role, "makes sounds". "Edit cut-outs" / "Ausschnitte bearbeiten" edits an image's figures. | `Figure` |
 | Background (plate) | Hintergrund | An image with chosen parts painted out, kept as a special figure that remembers how it was made (its recipe). Made automatically by the review or by "Make a stage set". | `Figure` with `plate` (`isPlate`), `PlateRecipe` |
 | Default role | Fest / Beweglich / Spielt mit | How a figure starts when placed in a stage set: fixed (part of the scenery), movable (a prop), actor. Pre-sorted offline, changed in the figure sheet. | `DefaultRole` |
+| Part (of a figure) | Teil | A piece of a figure the AI suggests on request ("Find parts (AI)" / "Teile finden (KI)"): a label, a short description, a rough box and an attach point on the sprite, what it hangs on (the body or another part) and how (joint, held, worn, fixed). The family removes or undoes them; groundwork for animating parts (M6). | `PartFinding`, `FigureParts`, `StoredParts` |
 | Makes sounds | Spricht / macht Geräusche | The figure can speak or make sounds, so it glows while it talks. | `Figure.makesSounds` |
 | Orientation | Wie ist es gemalt? | View (side, top, front) and heading (left, right), so the theater can turn the figure. | `FigureOrientation` |
 

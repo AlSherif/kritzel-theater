@@ -1,19 +1,57 @@
 ---
 type: Evaluation
 title: "AI scan: vision models on the six real photos"
-description: The AI scan request (one straightened drawing in; per figure a rough box, name, default role, orientation, size class, description and tags) and the parts request (one cut-out figure in; its movable parts with attach points and links) run on the six real photos for several paid and free vision models through OpenRouter with data_collection deny; boxes measured against expected.json, roles, names and tags side by side, parts drawn as local overlays; cost and time per model. Plus the cut assist measured offline with the recorded answers (actors acceptable without a tap 2 → 15 of 18).
+description: The AI scan request (one straightened drawing in; per figure a rough box, name, default role, orientation, size class, description and tags) and the parts request (one cut-out figure in; its movable parts with attach points and links) run on the six real photos for several paid and free vision models through OpenRouter with data_collection deny; boxes measured against expected.json, roles, names and tags side by side, parts drawn as local overlays; cost and time per model. Plus the cut assist measured offline with the recorded answers (actors acceptable without a tap 2 → 15 of 18) and the parts request again on the cut-out figures on white as the app sends them (plan figure-parts, 17 of 17 valid for both recommended models, 0.017 USD, the 200 px threshold stays).
 tags: [evaluation, drawings, ai, openrouter, vision, ai-scan, m3]
 generated: { by: test/eval/ai_scan_eval_test.dart, at: 2026-12-16T01:14:33Z }
 ---
 
 # AI scan: vision models on the six real photos
-Status: measured 2026-12-16 with plan [ai-scan-contract](../plans/m3-ai-scan-2-ai-scan-contract.md) (T4 harness, run with a credit-limited key of the owner); findings and recommendation: T5; the owner's decision and a confirmation run with English tags at the top of the findings. The cut assist measured offline on 2026-12-17 (plan [ai-cut-assist](../plans/m3-ai-scan-4-ai-cut-assist.md)), first in the findings.
+Status: measured 2026-12-16 with plan [ai-scan-contract](../plans/m3-ai-scan-2-ai-scan-contract.md) (T4 harness, run with a credit-limited key of the owner); findings and recommendation: T5; the owner's decision and a confirmation run with English tags at the top of the findings. The cut assist measured offline on 2026-12-17 (plan [ai-cut-assist](../plans/m3-ai-scan-4-ai-cut-assist.md)) and the parts on the cut-out figures the same day (plan [figure-parts](../plans/m3-ai-scan-7-figure-parts.md)), first in the findings.
 
 ## Findings
 Written 2026-12-16 from round 2 (the tables below this section; owner's decision of 2026-12-16: every model on the same
 six photos and the same 18 parts crops, each at the reasoning effort picked by the sweep). Judgements of names,
 tags and parts are marked *(judgement)*. Round 1 (2026-12-15, five models at their default effort) is summarised at
 the end of this section; its raw answers are in the git history (commit `b81fc3a`).
+
+### Parts on the cut-out figures (plan figure-parts, 2026-12-17)
+The owner's condition for plan 7: measure the parts request again on the figure as the app sends it. Run with
+`KRITZEL_EVAL_PARTS=cutout` (`test/eval/ai_scan_eval_test.dart`): each expected actor cut out as the app cuts it (local
+segmentation plus the cut assist on the default model's recorded scan, the figure holding the actor's seed and no
+other's, best box IoU ≥ 0.5; else a cut in the expected box), its sprite laid on white and scaled to at most 768 px
+exactly as `OpenRouterDrawingAnalyzer` prepares a `PartsInput`, with the recorded scan's name and "what"; German; the
+two recommended paid models at their chosen efforts. 17 of 18 actors were cut (14 as the app cut them, IoU 0.50–0.96;
+3 in the expected box; pencil-princesses #0, the half-hidden princess, gave no cut and was not sent). **Spent: 0.0170
+USD** for 34 requests (budget 0.50 USD). Raw answers: `ai-scan/parts-cutout/<model>/<photo>-parts.json` (with each
+figure's long side and how it was cut).
+
+| Model | Valid | Parts per figure | Without box / attach outside / broken links | Time mean (max) | Cost |
+|---|---|---|---|---|---|
+| `meta/muse-ember-1.1` at `minimal` | 17/17 | 5.6 | 0 / 0 / 0 | 2.5 s (4.0 s) | 0.0054 USD |
+| `anthropic/claude-haiku-5.5` at `medium` | 17/17 | 3.8 | 0 / 0 / 0 | 6.2 s (11.2 s) | 0.0116 USD |
+
+| Model | under 200 px (5 figures): valid, parts per figure | 200 px and more (12): valid, parts per figure |
+|---|---|---|
+| `meta/muse-ember-1.1` at `minimal` | 5/5, 5.0 | 12/12, 5.8 |
+| `anthropic/claude-haiku-5.5` at `medium` | 5/5, 2.2 | 12/12, 4.5 |
+
+- **Same as on the crops** *(judgement)*: per figure about as many parts as from the sheet crops (Muse Ember 5.6 vs
+  5.7–6.3, Haiku 3.8 vs 3.7–4.0) and the same kinds: head, arms, legs, ponytails and plaits on the head, crowns and
+  hats worn, a bag or a thing held by an arm, shoes worn on a leg; boxes as rough as before, good for heads, crowns,
+  wings and held things, rough for limbs inside clothing. The white background did not add or lose parts; Haiku again
+  links a few parts with no `link` (the cat's ears, the owl's claws), kept as they come.
+- **The 200 px threshold stays.** Under 200 px (the five animals of the enclosure photo and a small princess cut in
+  her box) the answers are valid but Haiku finds half as many parts (2.2) and Muse Ember keeps finding five, partly
+  invented (four limbs and a feather crest on a 109 px bird; crowded, overlapping boxes on the 152 px princess) *(judgement)*.
+  The smallest figure the app would send (204 px, the hooded child) got sensible parts from both.
+- **Time and cost per figure:** Muse Ember about 0.0003 USD and 2.5 s, Haiku about 0.0007 USD and 6 s; "Find parts
+  of 5 figures" costs well under a cent.
+
+Overlays (local, not committed), under `/Users/patric.sherif/private/development/kritzel-theater-next/build/eval/parts-cutout/ai-scan-parts/`:
+`meta-muse-ember-1.1-minimal/family-on-meadow-sideways-1.png` (typical: head, arms, legs on a 466 px figure),
+`meta-muse-ember-1.1-minimal/animals-in-enclosures-3.png` (under the threshold: parts on a 109 px bird),
+`anthropic-claude-haiku-5.5-medium/pencil-princesses-sideways-3.png` (bag held by the left arm, crown).
 
 ### Cut assist (plan ai-cut-assist, 2026-12-17)
 The AI's boxes help the local cut (plan [ai-cut-assist](../plans/m3-ai-scan-4-ai-cut-assist.md), ADR-0017): pieces

@@ -300,6 +300,52 @@ void main() {
         reason: 'the fields are applied as usual');
   });
 
+  test(
+      'an edit never replaces a description this version can\'t read '
+      '(the family\'s and the AI\'s writes)', () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final [catFigure] = await library.saveFigures(drawing.id, [draft(catBox)]);
+    const newer = '{"version":99,"what":"Tiger","mood":"brave"}';
+    await db.into(db.figureMetadataEntries).insertOnConflictUpdate(
+        FigureMetadataEntriesCompanion.insert(
+            figureId: catFigure.id.value,
+            descriptionJson: const Value(newer),
+            descriptionSource: const Value('family'),
+            updatedAt: DateTime.utc(2026, 12, 16)));
+    await db.into(db.drawingMetadataEntries).insertOnConflictUpdate(
+        DrawingMetadataEntriesCompanion.insert(
+            drawingId: drawing.id.value,
+            descriptionJson: const Value(newer),
+            descriptionSource: const Value('family'),
+            updatedAt: DateTime.utc(2026, 12, 16)));
+    expect((await library.figureMetadata(catFigure.id))!.description, isNull,
+        reason: 'read as none');
+    for (final byFamily in [true, false]) {
+      await expectLater(
+          library.setFigureDescription(
+              catFigure.id,
+              FigureDescription(
+                  what: 'Katze', source: DescriptionSource.family),
+              byFamily: byFamily),
+          throwsStateError);
+      await expectLater(
+          library.setDrawingDescription(
+              drawing.id,
+              DrawingDescription(
+                  title: 'Garten', source: DescriptionSource.family),
+              byFamily: byFamily),
+          throwsStateError);
+    }
+    final figureRow = await (db.select(db.figureMetadataEntries)
+          ..where((t) => t.figureId.equals(catFigure.id.value)))
+        .getSingle();
+    expect(figureRow.descriptionJson, newer);
+    final drawingRow = await (db.select(db.drawingMetadataEntries)
+          ..where((t) => t.drawingId.equals(drawing.id.value)))
+        .getSingle();
+    expect(drawingRow.descriptionJson, newer);
+  });
+
   test('a name the AI left out or left empty changes nothing', () async {
     final drawing = await library.addDrawing(_jpeg());
     final [figure] = await library.saveFigures(drawing.id, [draft(catBox)]);
@@ -317,7 +363,8 @@ void main() {
 
   test(
       'analysing again replaces the record; its before values are the values '
-      'just before that run; the previous AI name may be replaced', () async {
+      'just before that run, or before the previous analysis where a field '
+      'still holds its value; the previous AI name may be replaced', () async {
     final drawing = await library.addDrawing(_jpeg());
     final [catFigure, sunFigure] = await library.saveFigures(drawing.id, [
       draft(catBox),
@@ -361,8 +408,10 @@ void main() {
         reason: 'typed by the family');
     final catApplied = second.applied.of(catFigure.id)!;
     expect(catApplied.fields[FigureField.name], const Change('Minka', 'Mieze'));
-    expect(catApplied.fields.containsKey(FigureField.defaultRole), isFalse,
-        reason: 'already the AI\'s role');
+    expect(catApplied.fields[FigureField.defaultRole],
+        const Change(DefaultRole.movable, DefaultRole.actor),
+        reason: 'still the first analysis\'s role: before is the value from '
+            'before the AI');
     final read = (await library.analysis(drawing.id))!;
     expect(read.analysis.model, 'test/other');
     expect(read.analysedAt, DateTime.utc(2026, 12, 17));
@@ -619,6 +668,75 @@ void main() {
       expect(applied.canUndo(figure, FigureField.defaultRole), isFalse);
       expect(applied.canUndo(figure, FigureField.makesSounds), isTrue,
           reason: 'sounds still the AI\'s');
+    });
+
+    test(
+        'after a second analysis the undo goes back to the value from before '
+        'the first, not to the first analysis\'s value', () async {
+      final drawing = await library.addDrawing(_jpeg());
+      final [catFigure] =
+          await library.saveFigures(drawing.id, [draft(catBox)]);
+      await library.applyAnalysis(drawing.id, analysisOf([cat()]));
+      // The family changes the orientation after the first analysis: theirs, never carried.
+      await library.updateFigure(catFigure.id,
+          orientation: FigureOrientation.front);
+      final second = await library.applyAnalysis(
+          drawing.id,
+          analysisOf([
+            FigureFinding(
+              box: cat().box,
+              name: 'Mieze',
+              role: DefaultRole.actor,
+              makesSounds: true,
+              orientation: FigureOrientation.sideRight,
+              what: 'Kater',
+            )
+          ], drawing: DrawingFindings(title: 'Im Park')));
+      final applied = second.applied.of(catFigure.id)!;
+      var figure = (await library.figure(catFigure.id))!;
+      expect((figure.name, figure.defaultRole), ('Mieze', DefaultRole.actor));
+      // The name: changed twice by the AI, its undo clears it (empty before the first).
+      expect(applied.canUndo(figure, FigureField.name), isTrue);
+      expect(applied.beforeValue(FigureField.name), isNull);
+      // The role: set by the first analysis, confirmed by the second: still undoable to the
+      // value from before the AI.
+      expect(applied.canUndo(figure, FigureField.defaultRole), isTrue);
+      expect(applied.beforeValue(FigureField.defaultRole), DefaultRole.movable);
+      expect(applied.canUndo(figure, FigureField.orientation), isFalse,
+          reason: 'the family\'s');
+      // The description: "what" goes back to none, the summary (only the first analysis gave
+      // one) too.
+      final description =
+          (await library.figureMetadata(catFigure.id))!.description!;
+      expect(description.what, 'Kater');
+      for (final field in [
+        FigureDescriptionField.what,
+        FigureDescriptionField.summary
+      ]) {
+        expect(applied.canUndoDescription(description, field), isTrue,
+            reason: field.name);
+        expect(
+            applied.undoneDescription(description, field).has(field), isFalse,
+            reason: field.name);
+      }
+      // The drawing's title: back to none, not to the first analysis's.
+      final drawingDescription =
+          (await library.drawingMetadata(drawing.id))!.description!;
+      expect(drawingDescription.title, 'Im Park');
+      expect(
+          second.applied
+              .undoneDrawing(drawingDescription, DrawingDescriptionField.title)
+              .title,
+          isNull);
+      // The undo is the family's and stays through a third analysis.
+      figure = await library.updateFigure(catFigure.id,
+          name: applied.beforeValue(FigureField.name) as String? ?? '');
+      final third = await library.applyAnalysis(
+          drawing.id, analysisOf([cat(name: 'Tiger')]));
+      figure = (await library.figure(catFigure.id))!;
+      expect(figure.name, isNull);
+      expect(third.applied.of(catFigure.id)!.canUndo(figure, FigureField.name),
+          isFalse);
     });
 
     test('an undone field stays when the image is analysed again', () async {

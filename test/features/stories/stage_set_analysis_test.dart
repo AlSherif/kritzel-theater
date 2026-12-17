@@ -77,8 +77,36 @@ void main() {
           first.set, first.description, _analysis(title: 'Rainbow land'),
           previousApplied: first.applied);
       expect(again.set.title, 'Rainbow land');
-      expect(
-          again.applied.changes[StageSetField.title]!.before, 'On the meadow');
+      // The undo goes back to the value from before the AI first changed it, not to the
+      // previous analysis's.
+      expect(again.applied.changes[StageSetField.title]!.before, isNull);
+    });
+
+    test(
+        'the same answer again keeps the field the AI\'s (undo stays, a later '
+        'analysis still replaces it)', () {
+      final first = applyStageSetAnalysis(_set(), null, _analysis());
+      final same = applyStageSetAnalysis(
+          first.set, first.description, _analysis(),
+          previousApplied: first.applied);
+      for (final field in StageSetField.values) {
+        expect(same.applied.changes[field]?.before,
+            first.applied.changes[field]?.before,
+            reason: '$field');
+        expect(same.applied.changes.containsKey(field),
+            first.applied.changes.containsKey(field),
+            reason: '$field');
+      }
+      final stored = StoredStageSetDescription(
+          description: same.description, applied: same.applied);
+      expect(stored.canUndo(StageSetField.title, same.set.title), isTrue);
+      expect(stored.canUndo(StageSetField.tags, same.description.tags), isTrue);
+      final third = applyStageSetAnalysis(same.set, same.description,
+          _analysis(title: 'Zoo day', tags: const ['theme:zoo']),
+          previousApplied: same.applied);
+      expect(third.set.title, 'Zoo day');
+      expect(third.description.tags, ['theme:zoo']);
+      expect(third.applied.changes[StageSetField.tags]!.before, isEmpty);
     });
 
     test('a long AI title is kept whole', () {

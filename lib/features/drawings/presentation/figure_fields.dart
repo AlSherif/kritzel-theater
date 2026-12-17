@@ -5,15 +5,23 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/field_row.dart';
 import '../domain/drawing_analysis.dart'
-    show AnalysisLimits, SizeClass, TagCategory, TagSet;
+    show
+        AnalysisLimits,
+        SizeClass,
+        TagCategory,
+        TagSet,
+        canFindParts,
+        withoutPart;
 import '../domain/figure.dart';
 import '../domain/figure_orientation.dart';
 import '../domain/metadata.dart';
 import '../domain/stored_analysis.dart';
 import 'ai_labels.dart';
 import 'figure_panel.dart' show OrientationChoice;
+import 'figure_parts_widgets.dart' show partLabel, partTooltip;
 import 'figure_sprite.dart';
 import 'library_widgets.dart' show typedNameLimit;
+import 'parts_overlay.dart';
 import 'role_tiles.dart';
 
 /// The AI's tags by category as chips with the category's localized label and each word shown
@@ -80,9 +88,11 @@ class AiTagChips extends StatelessWidget {
 /// A figure's fields, shared by the library's figure sheet and the AI results (plan
 /// ai-results-review, Decision 1), one [FieldRow] each, in this order: name, default role with
 /// "makes sounds", orientation, size class, what it is, description, the AI's tags by category,
-/// the measured colours (read-only). A background plate has only its name and colours. Every
-/// field the AI set shows a small undo while it still holds the AI's value ([AppliedFigure]
-/// of [applied]); an edit or an undo is the family's (the AI never overwrites it).
+/// the parts (plan figure-parts), the measured colours (read-only). A background plate has only
+/// its name and colours. Every field the AI set shows a small undo while it still holds the
+/// AI's value ([AppliedFigure] of [applied], [StoredParts] of [partsRecord]); an edit or an undo
+/// is the family's (the AI never overwrites it; finding parts again, asked for by the family,
+/// replaces the parts).
 ///
 /// Writes happen at once (a name when it is submitted or left, or when the fields close), through
 /// the callbacks; without [onOrientation] or [onDescription] those rows are left out. A failed
@@ -97,6 +107,8 @@ class FigureFields extends StatefulWidget {
     this.onDescription,
     this.description,
     this.applied,
+    this.partsRecord,
+    this.onFindParts,
     this.colours = const [],
   });
 
@@ -121,6 +133,14 @@ class FigureFields extends StatefulWidget {
   /// What the AI scan set on this figure (null: nothing; no undo).
   final AppliedFigure? applied;
 
+  /// The figure's parts record (null: its parts were never asked for; no undo of the parts).
+  final StoredParts? partsRecord;
+
+  /// Asks the AI for the figure's parts ("Find parts (AI)", with its question, consent and
+  /// progress) and returns the stored record, or null if nothing was found (cancelled, failed).
+  /// Null: no button (the parts are still shown).
+  final Future<StoredParts?> Function()? onFindParts;
+
   /// Its measured main colours.
   final List<ColourShare> colours;
 
@@ -138,6 +158,11 @@ class _FigureFieldsState extends State<FigureFields> {
   var _writes = 0;
   var _descriptionWrites = 0;
   var _closing = false;
+  late StoredParts? _partsRecord = widget.partsRecord;
+
+  /// The part whose chip was tapped last (drawn strong on the sprite).
+  int? _highlightedPart;
+  var _findingParts = false;
 
   @override
   void didUpdateWidget(FigureFields old) {
@@ -150,6 +175,9 @@ class _FigureFieldsState extends State<FigureFields> {
       _description = widget.description;
       _what.show(widget.description?.what);
       _summary.show(widget.description?.summary);
+    }
+    if (!identical(old.partsRecord, widget.partsRecord)) {
+      _partsRecord = widget.partsRecord;
     }
   }
 
@@ -232,10 +260,26 @@ class _FigureFieldsState extends State<FigureFields> {
       }
     }, onError: (Object _) {
       if (!mounted || serial != _descriptionWrites) return;
-      setState(() => _description = previous);
-      _what.show(previous?.what);
-      _summary.show(previous?.summary);
+      // Only the written field goes back: text typed meanwhile in another field stays (code
+      // review of PR #86).
+      setState(() => _description = _reverted(field, previous));
+      if (field == FigureDescriptionField.what) _what.show(previous?.what);
+      if (field == FigureDescriptionField.summary) {
+        _summary.show(previous?.summary);
+      }
       _failed();
+    });
+  }
+
+  /// The shown description with [field] (value and family mark) as in [previous].
+  FigureDescription? _reverted(
+      FigureDescriptionField field, FigureDescription? previous) {
+    final current = _description;
+    if (current == null) return previous;
+    return current.withFieldFrom(field, previous).copyWith(editedByFamily: {
+      for (final f in current.editedByFamily)
+        if (f != field) f,
+      if (previous?.editedByFamily.contains(field) ?? false) field,
     });
   }
 
@@ -258,6 +302,162 @@ class _FigureFieldsState extends State<FigureFields> {
       source: DescriptionSource.family,
     );
     _setField(field, from);
+  }
+
+  /// Asks for the parts and shows them once stored (the library wrote them as the AI's, the
+  /// other fields as they were).
+  Future<void> _findParts() async {
+    final find = widget.onFindParts;
+    if (find == null || _findingParts) return;
+    setState(() => _findingParts = true);
+    StoredParts? record;
+    try {
+      record = await find();
+    } on Object {
+      record = null;
+    }
+    if (!mounted) return;
+    setState(() {
+      _findingParts = false;
+      if (record == null) return;
+      _partsRecord = record;
+      _highlightedPart = null;
+      final base = _base;
+      _description = base
+          .withFieldFrom(
+              FigureDescriptionField.parts,
+              FigureDescription(
+                  parts: record.result.parts, source: DescriptionSource.ai))
+          .copyWith(editedByFamily: {
+        for (final f in base.editedByFamily)
+          if (f != FigureDescriptionField.parts) f,
+      });
+    });
+  }
+
+  void _removePart(int index) {
+    final parts = _description?.parts ?? const [];
+    if (index >= parts.length) return;
+    _highlightedPart = null;
+    _setField(
+        FigureDescriptionField.parts,
+        FigureDescription(
+            parts: withoutPart(parts, index),
+            source: DescriptionSource.family));
+  }
+
+  VoidCallback? _undoParts() {
+    final record = _partsRecord;
+    final current = _description;
+    if (record == null || current == null || !record.canUndo(current)) {
+      return null;
+    }
+    return () {
+      _highlightedPart = null;
+      _describe(FigureDescriptionField.parts, record.undone(current));
+    };
+  }
+
+  Widget _partsRow(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final figure = _figure;
+    final parts = _description?.parts ?? const [];
+    final find = widget.onFindParts;
+    final allowed = canFindParts(figure);
+    // While the question, consent and progress are open, the buttons wait.
+    final onFind = _findingParts ? null : _findParts;
+    if (parts.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+              allowed
+                  ? l10n.figurePartsNone
+                  : l10n.figurePartsTooSmall(AnalysisLimits.minPartsLongSide),
+              key:
+                  ValueKey(allowed ? 'figurePartsNone' : 'figurePartsTooSmall'),
+              style: theme.textTheme.bodyMedium),
+          if (find != null && allowed) ...[
+            const SizedBox(height: 8),
+            FilledButton.tonalIcon(
+              key: const ValueKey('figureFindParts'),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+              onPressed: onFind,
+              icon: const Icon(Icons.auto_awesome),
+              label: Text(l10n.figureFindParts),
+            ),
+          ],
+        ],
+      );
+    }
+    final highlighted = _highlightedPart;
+    return Column(
+      key: const ValueKey('figureParts'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          height: 180,
+          child: PartsOverlay(
+              figure: figure,
+              parts: parts,
+              highlighted: highlighted != null && highlighted < parts.length
+                  ? highlighted
+                  : null),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (var i = 0; i < parts.length; i++)
+              Tooltip(
+                message: partTooltip(l10n, parts, i),
+                child: InputChip(
+                  key: ValueKey('figurePart-$i'),
+                  avatar: CircleAvatar(backgroundColor: partColour(i)),
+                  label: Text(partLabel(l10n, parts, i),
+                      style: theme.textTheme.titleSmall),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                  selected: highlighted == i,
+                  showCheckmark: false,
+                  onSelected: (on) =>
+                      setState(() => _highlightedPart = on ? i : null),
+                  deleteIcon: Icon(Icons.close,
+                      size: 22, key: ValueKey('figurePartRemove-$i')),
+                  deleteButtonTooltipMessage:
+                      l10n.partRemove(partLabel(l10n, parts, i)),
+                  onDeleted: () => _removePart(i),
+                ),
+              ),
+          ],
+        ),
+        Row(children: [
+          Expanded(
+            child: Text(l10n.figurePartsSuggested,
+                style: theme.textTheme.bodySmall),
+          ),
+          if (find != null && allowed)
+            PopupMenuButton<String>(
+              key: const ValueKey('figurePartsMenu'),
+              tooltip: l10n.figurePartsMenu,
+              enabled: onFind != null,
+              icon: const Icon(Icons.more_vert),
+              onSelected: (_) => onFind?.call(),
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  key: const ValueKey('figureFindPartsAgain'),
+                  value: 'again',
+                  height: 56,
+                  child: Text(l10n.figureFindPartsAgain),
+                ),
+              ],
+            ),
+        ]),
+      ],
+    );
   }
 
   VoidCallback? _undo(FigureField field, VoidCallback undo) =>
@@ -460,6 +660,12 @@ class _FigureFieldsState extends State<FigureFields> {
                     FigureDescription(
                         tags: tags, source: DescriptionSource.family)),
               ),
+            ),
+            FieldRow(
+              id: 'parts',
+              label: l10n.figurePartsLabel,
+              onUndo: _undoParts(),
+              child: _partsRow(context, l10n),
             ),
           ],
         ],
