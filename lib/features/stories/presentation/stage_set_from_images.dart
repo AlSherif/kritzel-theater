@@ -17,7 +17,8 @@ import 'stories_providers.dart';
 typedef DraftHint = ({Set<FigureId> takenOut, String? title, String? setting});
 
 /// "Make a stage set" from one or several images (ADR-0015, plan add-scene-dialog): runs
-/// [StageSetFromImageScreen] once per image in order (at most [StageSetLimits.maxScreens]),
+/// [StageSetFromImageScreen] once per image in order (at most [StageSetLimits.maxScreens], a
+/// note says so; with [onePerPhoto] all of them),
 /// then opens the editor on a new, unsaved stage set with one scene per image, each on its
 /// plate with its taken-out parts, joined by ways to the right. Back on an image returns to the
 /// one before with its choice preselected (a replaced plate is deleted); back on the first
@@ -36,7 +37,16 @@ Future<void> makeStageSetFromImages(
   final tidier = container.read(plateTidierProvider);
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
-  final run = images.take(StageSetLimits.maxScreens).toList();
+  // One stage set holds at most [StageSetLimits.maxScreens] scenes; one stage set per picture
+  // takes every picture.
+  final run = onePerPhoto
+      ? images.toList()
+      : images.take(StageSetLimits.maxScreens).toList();
+  if (run.length < images.length) {
+    messenger?.showSnackBar(SnackBar(
+        key: const ValueKey('fromImagesCapped'),
+        content: Text(l10n.fromImagesCapped(StageSetLimits.maxScreens))));
+  }
   final choices = <PlateChoice>[];
   Future<void> tidy(Iterable<PlateChoice> made) => tidier.deleteUnused([
         for (final choice in made)

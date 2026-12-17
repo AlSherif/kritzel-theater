@@ -493,6 +493,8 @@
   "@reviewFigureHeading": { "description": "Review: heading of the selected figure's panel (name and how it is drawn)." },
   "reviewFigureOpen": "Name and look",
   "@reviewFigureOpen": { "description": "Review on phones: button that opens the selected figure's name and how it is drawn." },
+  "fromImagesCapped": "A stage set holds up to {max} scenes, so it uses the first {max} pictures.",
+  "@fromImagesCapped": { "description": "Stage set from more images than a stage set has scenes: only the first ones are used.", "placeholders": { "max": { "type": "int" } } },
   "fromImageProgress": "Image {index} of {count}",
   "@fromImageProgress": { "description": "Stage set from several images: which image is being chosen.", "placeholders": { "index": { "type": "int" }, "count": { "type": "int" } } },
   "addSceneBackground": "Background",
