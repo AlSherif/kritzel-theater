@@ -204,6 +204,32 @@ void main() {
     expect(await db.select(db.figurePartAnalyses).get(), isEmpty);
   });
 
+  test(
+      'a parts record of a newer version is never replaced; a broken one is '
+      '(architecture review A8)', () async {
+    await library.applyParts(cat.id, partsOf([part('Schwanz')]));
+    const newer = '{"version":99,"parts":[]}';
+    await (db.update(db.figurePartAnalyses)
+          ..where((t) => t.figureId.equals(cat.id.value)))
+        .write(const FigurePartAnalysesCompanion(resultJson: Value(newer)));
+    final before = (await description())!;
+    await expectLater(
+        library.applyParts(cat.id, partsOf([part('Ohr')])), throwsStateError);
+    final row = await (db.select(db.figurePartAnalyses)
+          ..where((t) => t.figureId.equals(cat.id.value)))
+        .getSingle();
+    expect(row.resultJson, newer, reason: 'the record is left as it is');
+    expect(labels(await description()), labels(before),
+        reason: 'nothing of the answer is applied');
+
+    await (db.update(db.figurePartAnalyses)
+          ..where((t) => t.figureId.equals(cat.id.value)))
+        .write(const FigurePartAnalysesCompanion(resultJson: Value('{')));
+    await library.applyParts(cat.id, partsOf([part('Ohr')]));
+    expect(labels(await description()), ['Ohr'],
+        reason: 'a broken record is not newer: asking again replaces it');
+  });
+
   test('the record JSON keeps everything', () {
     final parts = partsOf([
       PartFinding(label: 'Krone', extras: const {'link': 'glued'}),

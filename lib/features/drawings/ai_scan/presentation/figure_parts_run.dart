@@ -171,9 +171,13 @@ class FigurePartsRun extends ChangeNotifier {
       item = PartsItem(figure, status: PartsStatus.done, result: result);
     } on AnalysisFailure catch (failure) {
       item = PartsItem(figure, status: PartsStatus.failed, failure: failure);
+    } on StateError {
+      // The record or description it would replace is a newer version's: left as it is.
+      item = PartsItem(figure,
+          status: PartsStatus.failed, failure: const AnalysisNotStored());
     } on Object {
       // No details are logged: they could describe the family's drawing. The figure was
-      // deleted meanwhile, or its file or description can't be read.
+      // deleted meanwhile, or its file can't be read.
       item = PartsItem(figure,
           status: PartsStatus.failed, failure: const AnalysisImageUnusable());
     }

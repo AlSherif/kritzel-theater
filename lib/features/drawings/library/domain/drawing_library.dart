@@ -160,7 +160,8 @@ abstract interface class DrawingLibrary {
   /// field the family set itself is never overwritten (a name also when it is still the name
   /// the previous analysis set); a value the AI left out changes nothing. The record keeps,
   /// per changed field, the value before and the AI's, and the findings left unmatched. Throws
-  /// an [ArgumentError] for an unknown drawing.
+  /// an [ArgumentError] for an unknown drawing, and a [StateError] when its scan record was
+  /// written by a newer app version (it is left as it is; architecture review A8).
   Future<StoredAnalysis> applyAnalysis(
       DrawingId drawing, DrawingAnalysis analysis,
       {DateTime? analysedAt});
@@ -184,8 +185,8 @@ abstract interface class DrawingLibrary {
   /// one transaction. A run is always asked for, so it replaces the parts the family changed
   /// too; the record keeps the parts before ([StoredParts.firstBefore]) for the undo. The other
   /// fields of the description stay. Throws an [ArgumentError] for an unknown id or a
-  /// background plate, and a [StateError] when the stored description was written by a newer
-  /// app version (it is left as it is, like [setFigureDescription]).
+  /// background plate, and a [StateError] when the stored description or the parts record was
+  /// written by a newer app version (both are left as they are, like [setFigureDescription]).
   Future<StoredParts> applyParts(FigureId id, FigureParts parts,
       {DateTime? analysedAt});
 

@@ -177,6 +177,10 @@ class AiScanRun extends ChangeNotifier {
       item = AiScanItem(drawing, status: AiScanStatus.done, result: result);
     } on AnalysisFailure catch (failure) {
       item = AiScanItem(drawing, status: AiScanStatus.failed, failure: failure);
+    } on StateError {
+      // The record or description it would replace is a newer version's: left as it is.
+      item = AiScanItem(drawing,
+          status: AiScanStatus.failed, failure: const AnalysisNotStored());
     } on Object {
       // No details are logged: they could describe the family's drawing. The drawing was
       // deleted meanwhile, or its file can't be read.

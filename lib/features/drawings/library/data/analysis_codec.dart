@@ -459,3 +459,22 @@ StoredAnalysis? storedAnalysisFromRow(DrawingAnalysisRow row) {
     return null;
   }
 }
+
+/// Whether [row] was written by a newer version of the app (a record version above
+/// [analysisRecordVersion] in either JSON): such a record is never overwritten (architecture
+/// review A8). A broken value is not newer: analysing again replaces it.
+bool isNewerAnalysisRecord(DrawingAnalysisRow row) =>
+    isNewerRecordJson(row.resultJson, analysisRecordVersion) ||
+    isNewerRecordJson(row.appliedJson, analysisRecordVersion);
+
+/// Whether [json] is an object whose `version` is above [supported].
+bool isNewerRecordJson(String json, int supported) {
+  try {
+    final o = jsonDecode(json);
+    return o is Map<String, Object?> &&
+        o['version'] is int &&
+        (o['version']! as int) > supported;
+  } on FormatException {
+    return false;
+  }
+}

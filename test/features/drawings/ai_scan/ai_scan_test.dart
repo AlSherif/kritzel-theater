@@ -3,7 +3,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -137,6 +137,31 @@ void main() {
       expect(run.items[0].failure, isA<AnalysisImageUnusable>());
       expect(analyzer.sent, isEmpty);
     });
+
+    test(
+        'a scan record of a newer version is left as it is: "That didn\'t '
+        'work" (architecture review A8)', () async {
+      final analyzer = FakeAnalyzer([analysis(const [])]);
+      final db = DrawingsDatabase(NativeDatabase.memory());
+      final guarded = DriftDrawingLibrary(db, DrawingFiles(() async => root),
+          inspect: (_) async =>
+              (width: 300, height: 200, thumbnail: libraryTestPng));
+      addTearDown(guarded.close);
+      final drawing = await guarded.addDrawing(libraryTestJpeg);
+      await guarded.applyAnalysis(drawing.id, analysis(const []));
+      await (db.update(db.drawingAnalyses)).write(
+          const DrawingAnalysesCompanion(resultJson: Value('{"version":99}')));
+      final run = AiScanRun(
+          drawings: [drawing],
+          analyzer: analyzer,
+          library: guarded,
+          language: 'de');
+      await run.start();
+      expect(run.items.single.failure, isA<AnalysisNotStored>());
+      final en = lookupAppLocalizations(const Locale('en'));
+      expect(aiScanFailureMessage(en, run.items.single.failure!, 'en'),
+          en.actionFailed);
+    });
   });
 
   group('failure messages', () {
@@ -156,6 +181,7 @@ void main() {
         AnalysisModelUnsupported(),
         AnalysisInvalidOutput(),
         AnalysisImageUnusable(),
+        AnalysisNotStored(),
       ];
       for (final l10n in [en, de]) {
         final messages = {
@@ -165,8 +191,21 @@ void main() {
       }
       expect(aiScanFailureMessage(en, const AnalysisModelUnsupported(), 'en'),
           contains('AI settings'));
-      expect([for (final f in failures) aiScanFailureNeedsSettings(f)],
-          [true, false, true, true, false, false, false, true, false, false]);
+      expect([
+        for (final f in failures) aiScanFailureNeedsSettings(f)
+      ], [
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]);
     });
 
     test('the free models\' daily limit says when it resets', () {
