@@ -182,6 +182,8 @@ void main() {
             descriptionJson: const Value(newer),
             descriptionSource: const Value('ai'),
             updatedAt: DateTime.utc(2026, 12, 17)));
+    expect(await library.canStoreParts(cat.id), isFalse,
+        reason: 'a newer description: asked before a paid send');
     await expectLater(library.applyParts(cat.id, partsOf([part('Schwanz')])),
         throwsStateError);
     expect(await library.partsRecord(cat.id), isNull);
@@ -213,6 +215,7 @@ void main() {
           ..where((t) => t.figureId.equals(cat.id.value)))
         .write(const FigurePartAnalysesCompanion(resultJson: Value(newer)));
     final before = (await description())!;
+    expect(await library.canStoreParts(cat.id), isFalse);
     await expectLater(
         library.applyParts(cat.id, partsOf([part('Ohr')])), throwsStateError);
     final row = await (db.select(db.figurePartAnalyses)
@@ -225,6 +228,7 @@ void main() {
     await (db.update(db.figurePartAnalyses)
           ..where((t) => t.figureId.equals(cat.id.value)))
         .write(const FigurePartAnalysesCompanion(resultJson: Value('{')));
+    expect(await library.canStoreParts(cat.id), isTrue);
     await library.applyParts(cat.id, partsOf([part('Ohr')]));
     expect(labels(await description()), ['Ohr'],
         reason: 'a broken record is not newer: asking again replaces it');

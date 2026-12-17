@@ -305,23 +305,26 @@ class FigurePartsProgress extends StatelessWidget {
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
             const SizedBox(height: 4),
             Wrap(spacing: 8, runSpacing: 8, children: [
-              OutlinedButton.icon(
-                key: ValueKey('findPartsRetry-$index'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                onPressed: run.running
-                    ? null
-                    : () async {
-                        if (!await ensureAiSend(context,
-                            slot: AiModelSlot.vision,
-                            maxCostUsd: () async =>
-                                (await run.estimate(only: index))?.maxUsd)) {
-                          return;
-                        }
-                        await run.retry(index);
-                      },
-                icon: const Icon(Icons.refresh),
-                label: Text(l10n.aiScanRetry),
-              ),
+              // Trying again can't store it either.
+              if (failure is! AnalysisNotStored)
+                OutlinedButton.icon(
+                  key: ValueKey('findPartsRetry-$index'),
+                  style:
+                      OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                  onPressed: run.running
+                      ? null
+                      : () async {
+                          if (!await ensureAiSend(context,
+                              slot: AiModelSlot.vision,
+                              maxCostUsd: () async =>
+                                  (await run.estimate(only: index))?.maxUsd)) {
+                            return;
+                          }
+                          await run.retry(index);
+                        },
+                  icon: const Icon(Icons.refresh),
+                  label: Text(l10n.aiScanRetry),
+                ),
               if (aiScanFailureNeedsSettings(failure))
                 TextButton.icon(
                   key: ValueKey('findPartsSettings-$index'),

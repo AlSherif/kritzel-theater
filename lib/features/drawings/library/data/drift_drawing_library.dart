@@ -1011,16 +1011,37 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
         {for (final f in await figures(drawing: id, withPlates: true)) f.id});
   }
 
-  /// Throws a [StateError] if [drawing]'s scan record was written by a newer version: it is
-  /// never replaced (architecture review A8; as the descriptions, plan figure-parts).
-  Future<void> _refuseNewerAnalysis(DrawingId drawing) async {
+  /// Whether [drawing]'s scan record was written by a newer version.
+  Future<bool> _newerAnalysis(DrawingId drawing) async {
     final row = await (_db.select(_db.drawingAnalyses)
           ..where((t) => t.drawingId.equals(drawing.value)))
         .getSingleOrNull();
-    if (row != null && isNewerAnalysisRecord(row)) {
+    return row != null && isNewerAnalysisRecord(row);
+  }
+
+  /// Throws a [StateError] if [drawing]'s scan record was written by a newer version: it is
+  /// never replaced (architecture review A8; as the descriptions, plan figure-parts).
+  Future<void> _refuseNewerAnalysis(DrawingId drawing) async {
+    if (await _newerAnalysis(drawing)) {
       throw StateError('The scan record was written by a newer version');
     }
   }
+
+  @override
+  Future<bool> canStoreAnalysis(DrawingId drawing) async =>
+      !await _newerAnalysis(drawing);
+
+  /// Whether figure [id]'s parts record was written by a newer version.
+  Future<bool> _newerParts(FigureId id) async {
+    final row = await (_db.select(_db.figurePartAnalyses)
+          ..where((t) => t.figureId.equals(id.value)))
+        .getSingleOrNull();
+    return row != null && isNewerPartsRecord(row);
+  }
+
+  @override
+  Future<bool> canStoreParts(FigureId id) async =>
+      !await _figureDescriptionUnreadable(id) && !await _newerParts(id);
 
   @override
   Future<StoredAnalysis> applyAnalysis(
@@ -1167,10 +1188,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
         throw StateError('The description was written by a newer version');
       }
       // A parts record of a newer version is never replaced (architecture review A8).
-      final row = await (_db.select(_db.figurePartAnalyses)
-            ..where((t) => t.figureId.equals(id.value)))
-          .getSingleOrNull();
-      if (row != null && isNewerPartsRecord(row)) {
+      if (await _newerParts(id)) {
         throw StateError('The parts record was written by a newer version');
       }
       final current = (await figureMetadata(id))?.description;

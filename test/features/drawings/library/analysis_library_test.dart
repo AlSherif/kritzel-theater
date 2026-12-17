@@ -369,6 +369,8 @@ void main() {
               analysisOf([FigureFinding(box: cat().box, name: 'Tiger')])),
           throwsStateError,
           reason: 'newer $column');
+      expect(await library.canStoreAnalysis(drawing.id), isFalse,
+          reason: 'asked before a paid send');
       final row = await (db.select(db.drawingAnalyses)
             ..where((t) => t.drawingId.equals(drawing.id.value)))
           .getSingle();
@@ -381,6 +383,7 @@ void main() {
     await (db.update(db.drawingAnalyses)
           ..where((t) => t.drawingId.equals(drawing.id.value)))
         .write(const DrawingAnalysesCompanion(resultJson: Value('[')));
+    expect(await library.canStoreAnalysis(drawing.id), isTrue);
     await library.applyAnalysis(
         drawing.id, analysisOf([FigureFinding(box: cat().box, name: 'Tiger')]));
     expect((await library.analysis(drawing.id))!.analysis.figures.single.name,

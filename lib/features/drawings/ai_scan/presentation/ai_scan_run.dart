@@ -175,6 +175,10 @@ class AiScanRun extends ChangeNotifier {
     _changed();
     AiScanItem item;
     try {
+      // Nothing is paid for that couldn't be stored (architecture review A8).
+      if (!await _library.canStoreAnalysis(drawing.id)) {
+        throw StateError('The scan record was written by a newer version');
+      }
       final analysis = await _analyzer.analyze(await _input(index));
       // Stored even when the family left meanwhile: the answer is paid for.
       final result = await _library.applyAnalysis(drawing.id, analysis);

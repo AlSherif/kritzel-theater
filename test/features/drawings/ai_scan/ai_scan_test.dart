@@ -16,6 +16,7 @@ import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysi
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_scan_run.dart';
+import 'package:kritzel_theater/features/drawings/ai_scan/presentation/figure_parts_run.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_scan_widgets.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_scan_providers.dart';
 import 'package:kritzel_theater/features/drawings/review/presentation/review_controller.dart';
@@ -139,8 +140,8 @@ void main() {
     });
 
     test(
-        'a scan record of a newer version is left as it is: "That didn\'t '
-        'work" (architecture review A8)', () async {
+        'a scan record of a newer version is left as it is, nothing is sent: '
+        '"That didn\'t work" (architecture review A8)', () async {
       final analyzer = FakeAnalyzer([analysis(const [])]);
       final db = DrawingsDatabase(NativeDatabase.memory());
       final guarded = DriftDrawingLibrary(db, DrawingFiles(() async => root),
@@ -158,9 +159,47 @@ void main() {
           language: 'de');
       await run.start();
       expect(run.items.single.failure, isA<AnalysisNotStored>());
+      expect(analyzer.sent, isEmpty,
+          reason: 'nothing is paid for that could not be stored');
       final en = lookupAppLocalizations(const Locale('en'));
       expect(aiScanFailureMessage(en, run.items.single.failure!, 'en'),
           en.actionFailed);
+    });
+
+    test(
+        'parts over a parts record of a newer version: nothing is sent, '
+        '"That didn\'t work" (architecture review A8)', () async {
+      final analyzer = FakeAnalyzer(const [], partsAnswers: [
+        partsAnswer(['arm'])
+      ]);
+      final db = DrawingsDatabase(NativeDatabase.memory());
+      final guarded = DriftDrawingLibrary(db, DrawingFiles(() async => root),
+          inspect: (_) async =>
+              (width: 300, height: 200, thumbnail: libraryTestPng));
+      addTearDown(guarded.close);
+      final drawing = await guarded.addDrawing(libraryTestJpeg);
+      final knight = (await guarded.addFigures(drawing.id, [
+        FigureDraft(
+          spritePng: libraryTestPng,
+          maskPng: libraryTestPng,
+          box: PixelBox(x: 0, y: 0, width: 200, height: 200),
+          defaultRole: DefaultRole.actor,
+        )
+      ]))
+          .single;
+      await guarded.applyParts(knight.id, partsAnswer(['sword']));
+      await (db.update(db.figurePartAnalyses)).write(
+          const FigurePartAnalysesCompanion(
+              resultJson: Value('{"version":99}')));
+      final run = FigurePartsRun(
+          figures: [knight],
+          analyzer: analyzer,
+          library: guarded,
+          language: 'de');
+      await run.start();
+      expect(run.items.single.failure, isA<AnalysisNotStored>());
+      expect(analyzer.partsSent, isEmpty,
+          reason: 'nothing is paid for that could not be stored');
     });
   });
 
