@@ -228,6 +228,9 @@ class FiguresTab extends ConsumerWidget {
     final metadata = library.figureMetadata(figure.id);
     // The scan record, for the undo back to the values before the AI.
     final analysis = library.analysis(figure.drawing);
+    // The sheet listens from its first build on; an error before that is not unhandled.
+    metadata.ignore();
+    analysis.ignore();
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,

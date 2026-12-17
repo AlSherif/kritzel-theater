@@ -11,18 +11,31 @@ import 'stage_set_editor_screen.dart';
 import 'stage_set_from_image_screen.dart';
 import 'stories_providers.dart';
 
+/// What the AI scan suggests for a draft from one image (plan stage-set-drafts, Decision 1): the
+/// cut-outs taken out at first ([takenOut]: its movable figures and actors) and the stage set's
+/// [title] and [setting] (the drawing's description, the family's edits included).
+typedef DraftHint = ({Set<FigureId> takenOut, String? title, String? setting});
+
 /// "Make a stage set" from one or several images (ADR-0015, plan add-scene-dialog): runs
 /// [StageSetFromImageScreen] once per image in order (at most [StageSetLimits.maxScreens]),
 /// then opens the editor on a new, unsaved stage set with one scene per image, each on its
 /// plate with its taken-out parts, joined by ways to the right. Back on an image returns to the
 /// one before with its choice preselected (a replaced plate is deleted); back on the first
 /// cancels the run and deletes the [ChosenRemoved] plates made in it, unless in use.
+///
+/// A draft from the AI scan (plan stage-set-drafts) passes [hints]: an image with a hint starts
+/// with its [DraftHint.takenOut] parts taken out, and the stage set gets the first hinted title
+/// and setting. With [onePerPhoto] every image becomes a stage set of its own with its own title
+/// and setting, saved at once without the editor (Decision 2); a note says how many.
 Future<void> makeStageSetFromImages(
-    BuildContext context, List<DrawingId> images) async {
+    BuildContext context, List<DrawingId> images,
+    {Map<DrawingId, DraftHint> hints = const {},
+    bool onePerPhoto = false}) async {
   final navigator = Navigator.of(context);
-  final tidier = ProviderScope.containerOf(context, listen: false)
-      .read(plateTidierProvider);
+  final container = ProviderScope.containerOf(context, listen: false);
+  final tidier = container.read(plateTidierProvider);
   final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.maybeOf(context);
   final run = images.take(StageSetLimits.maxScreens).toList();
   final choices = <PlateChoice>[];
   Future<void> tidy(Iterable<PlateChoice> made) => tidier.deleteUnused([
@@ -36,6 +49,7 @@ Future<void> makeStageSetFromImages(
         builder: (_) => StageSetFromImageScreen(
             drawing: run[i],
             current: previous?.plate.plate,
+            preselected: hints[run[i]]?.takenOut,
             progress: run.length > 1
                 ? l10n.fromImageProgress(i + 1, run.length)
                 : null)));
@@ -61,15 +75,45 @@ Future<void> makeStageSetFromImages(
   }
   if (choices.isEmpty) return;
   final now = DateTime.now().toUtc();
+  StageScreen screenOf(PlateChoice choice, {required bool first}) =>
+      StageScreen(
+        base: PlateScreenBase(FigureRef(choice.plate.id.value)),
+        figures: choice.parts,
+        way: first ? null : ScreenWay(toward: ScreenDirection.right),
+      );
+  if (onePerPhoto) {
+    final saved = await _saveEach(container, [
+      for (final (i, choice) in choices.indexed)
+        StageSet(
+          id: StageSetId(newStageSetId()),
+          title: hints[run[i]]?.title,
+          setting: hints[run[i]]?.setting,
+          screens: [screenOf(choice, first: true)],
+          createdAt: now,
+          updatedAt: now,
+        ),
+    ]);
+    // The plates of stage sets that couldn't be saved are not used.
+    await tidy([
+      for (final (i, choice) in choices.indexed)
+        if (!saved[i]) choice
+    ]);
+    final count = saved.where((s) => s).length;
+    messenger?.showSnackBar(SnackBar(
+        key: const ValueKey('stageSetDraftsSaved'),
+        content: Text(count == choices.length
+            ? l10n.stageSetDraftsSaved(count)
+            : l10n.actionFailed)));
+    return;
+  }
+  final hinted = [for (final id in run) hints[id]].nonNulls;
   final draft = StageSet(
     id: StageSetId(newStageSetId()),
+    title: hinted.map((h) => h.title).nonNulls.firstOrNull,
+    setting: hinted.map((h) => h.setting).nonNulls.firstOrNull,
     screens: [
       for (final (i, choice) in choices.indexed)
-        StageScreen(
-          base: PlateScreenBase(FigureRef(choice.plate.id.value)),
-          figures: choice.parts,
-          way: i == 0 ? null : ScreenWay(toward: ScreenDirection.right),
-        ),
+        screenOf(choice, first: i == 0),
     ],
     createdAt: now,
     updatedAt: now,
@@ -83,4 +127,78 @@ Future<void> makeStageSetFromImages(
       },
     ),
   ));
+}
+
+/// Saves each of [sets] and paints its flat images (as the editor's save does); per set whether
+/// it was saved. A flat image that fails is painted again on first use.
+Future<List<bool>> _saveEach(
+    ProviderContainer container, List<StageSet> sets) async {
+  final library = container.read(stageSetLibraryProvider);
+  final flats = container.read(stageSetFlatsProvider);
+  final saved = <bool>[];
+  for (final set in sets) {
+    final StageSet stored;
+    try {
+      stored = await library.save(set);
+    } on Object {
+      saved.add(false);
+      continue;
+    }
+    saved.add(true);
+    for (final screen in stored.screens) {
+      for (final paint in [flats.flatOf, flats.tileFlatOf]) {
+        try {
+          await paint(stored.id, screen);
+        } on Object {
+          // Painted again on first use.
+        }
+      }
+    }
+  }
+  return saved;
+}
+
+/// "Make a stage set from these" after the AI scan (plan stage-set-drafts): the hints of the
+/// analysed ones among [images] ([draftHints]), then [makeStageSetFromImages] with them. Built
+/// on the device; no AI request.
+Future<void> makeStageSetDrafts(BuildContext context, List<DrawingId> images,
+    {required bool onePerPhoto}) async {
+  final library = ProviderScope.containerOf(context, listen: false)
+      .read(drawingLibraryProvider);
+  final Map<DrawingId, DraftHint> hints;
+  try {
+    hints = await draftHints(library, images);
+  } on Object {
+    if (context.mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
+    }
+    return;
+  }
+  if (!context.mounted) return;
+  await makeStageSetFromImages(context, images,
+      hints: hints, onePerPhoto: onePerPhoto);
+}
+
+/// The draft hints of the analysed ones among [images] (Decision 1): its cut-outs whose default
+/// role is movable or actor (no background plates), and its description's stage set title and
+/// setting. An image that wasn't analysed gets none (it starts as without the AI).
+Future<Map<DrawingId, DraftHint>> draftHints(
+    DrawingLibrary library, List<DrawingId> images) async {
+  final hints = <DrawingId, DraftHint>{};
+  for (final id in images) {
+    final drawing = await library.drawing(id);
+    if (drawing == null || drawing.analysedAt == null) continue;
+    final figures = await library.figures(drawing: id);
+    final description = (await library.drawingMetadata(id))?.description;
+    hints[id] = (
+      takenOut: {
+        for (final f in figures)
+          if (f.defaultRole != DefaultRole.fixed) f.id
+      },
+      title: description?.stageSetTitle,
+      setting: description?.setting,
+    );
+  }
+  return hints;
 }

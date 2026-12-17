@@ -70,13 +70,22 @@ PlacedFigure _placed(Figure figure, SetupFigure place) {
 /// the editor's "Change what stays" and "Add scene" into a scene.
 ///
 /// With [current] (a plate's recipe, from "Change what stays") it starts with that recipe's
-/// parts taken out. [progress] ("Image 2 of 3") is shown under the title.
+/// parts taken out; otherwise with [preselected] (a draft from the AI scan: the movable figures
+/// and actors, plan stage-set-drafts), with a hint saying so. [progress] ("Image 2 of 3") is
+/// shown under the title.
 class StageSetFromImageScreen extends ConsumerStatefulWidget {
   const StageSetFromImageScreen(
-      {super.key, required this.drawing, this.current, this.progress});
+      {super.key,
+      required this.drawing,
+      this.current,
+      this.preselected,
+      this.progress});
 
   final DrawingId drawing;
   final PlateRecipe? current;
+
+  /// The cut-outs taken out at first when there is no [current] recipe.
+  final Set<FigureId>? preselected;
   final String? progress;
 
   @override
@@ -141,7 +150,7 @@ class _StageSetFromImageScreenState
       _takenOut = switch (widget.current) {
         AllCutOutsRemoved() => ids,
         ChosenRemoved(:final removed) => removed.intersection(ids),
-        null => const {},
+        null => widget.preselected?.intersection(ids) ?? const {},
       };
     });
     if (_takenOut.isNotEmpty) _schedulePreview();
@@ -395,6 +404,18 @@ class _StageSetFromImageScreenState
           data.cutOuts.isEmpty ? l10n.fromImageNoParts : l10n.fromImageHint,
           key: const ValueKey('fromImageHint'),
         ),
+        if (widget.current == null &&
+            (widget.preselected?.isNotEmpty ?? false) &&
+            data.cutOuts.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Row(children: [
+            const Icon(Icons.auto_awesome),
+            const SizedBox(width: 8),
+            Expanded(
+                child: Text(l10n.fromImageAiChose,
+                    key: const ValueKey('fromImageAiChose'))),
+          ]),
+        ],
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           OutlinedButton.icon(

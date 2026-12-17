@@ -11,6 +11,7 @@ import '../../../core/widgets/parent_gate.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_library.dart';
 import '../domain/stage_set_tags.dart';
+import 'stage_set_ai.dart';
 import 'stage_set_canvas.dart';
 import 'stage_set_editor_screen.dart';
 import 'stage_set_play.dart';
@@ -40,6 +41,7 @@ typedef _Contents = ({
   List<Drawing> drawings,
   Map<FigureId, Figure> figures,
   List<StageSetTagCount> tags,
+  Map<StageSetId, DateTime> analysed,
 });
 
 SliverGridDelegate _grid(BuildContext context) =>
@@ -47,9 +49,10 @@ SliverGridDelegate _grid(BuildContext context) =>
 
 /// The library's stage sets (a tab body without a Scaffold; the app shell hosts it, ADR-0015):
 /// "New stage set" and the stage sets, all together, by the drawing of their background plate
-/// or by tag. A stage set with several screens shows an "N screens" badge. A stage set's sheet
-/// edits its tags and offers try on stage, "Play through" (several screens), edit, duplicate
-/// and edit, rename and delete (behind the parent gate).
+/// or by tag. A stage set with several screens shows an "N screens" badge, one the AI
+/// described a small mark. A stage set's sheet edits its tags and offers try on stage, "Play
+/// through" (several screens), edit, "Let the AI describe this stage set" (plan
+/// stage-set-drafts), duplicate and edit, rename and delete (behind the parent gate).
 class StageSetsTab extends ConsumerStatefulWidget {
   const StageSetsTab({super.key, this.onTry});
 
@@ -100,6 +103,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
           for (final f in await _library.figures(withPlates: true)) f.id: f
         },
         tags: await _stageSets.allTags(),
+        analysed: await _stageSets.analysedStageSets(),
       );
       if (!mounted || generation != _generation) return;
       setState(() => _contents = contents);
@@ -140,6 +144,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
           key: ValueKey('stageSet-${set.id.value}'),
           stageSet: set,
           figures: contents.figures,
+          analysed: contents.analysed.containsKey(set.id),
           label: set.title ?? l10n.stageSetUnnamed,
           onTap: () => _actions(context, set, contents),
         );
@@ -271,6 +276,8 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
                       Icons.play_circle, l10n.stageSetPlayThrough),
                 libraryActionTile(
                     context, 'stageSetEdit', Icons.edit, l10n.layoutEdit),
+                libraryActionTile(context, 'stageSetDescribe',
+                    Icons.auto_awesome, l10n.stageSetDescribe),
                 libraryActionTile(context, 'stageSetDuplicate', Icons.copy,
                     l10n.layoutDuplicate),
                 libraryActionTile(context, 'stageSetRename',
@@ -298,6 +305,14 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
         } catch (_) {
           messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
         }
+      case 'stageSetDescribe':
+        // Re-read: the sheet may have changed it.
+        final current = await _stageSets.stageSet(set.id) ?? set;
+        if (!context.mounted) return;
+        final described = await describeStageSetWithAi(context, ref, current);
+        if (described == null || !described.check || !context.mounted) return;
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => StageSetEditorScreen(stageSet: described.set)));
       case 'stageSetEdit' || 'stageSetDuplicate':
         // Re-read: the sheet may have changed its tags.
         final current = await _stageSets.stageSet(set.id) ?? set;
@@ -307,7 +322,9 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
                 stageSet: current, copy: action == 'stageSetDuplicate')));
       case 'stageSetRename':
         final title = await askLibraryName(context, set.title ?? '',
-            label: l10n.stageSetTitle, maxLength: StageSetLimits.maxNameLength);
+            label: l10n.stageSetTitle,
+            maxLength: typedStageTextLimit(
+                StageSetLimits.maxTypedNameLength, set.title));
         if (title != null) {
           // Re-read: the stage set may have changed while the dialog was open.
           final current = await _stageSets.stageSet(set.id);
@@ -331,12 +348,16 @@ class _StageSetTile extends StatelessWidget {
     super.key,
     required this.stageSet,
     required this.figures,
+    this.analysed = false,
     required this.label,
     required this.onTap,
   });
 
   final StageSet stageSet;
   final Map<FigureId, Figure> figures;
+
+  /// The AI described it (a small mark, as on an analysed image).
+  final bool analysed;
   final String label;
   final VoidCallback onTap;
 
@@ -367,10 +388,41 @@ class _StageSetTile extends StatelessWidget {
                   const Icon(Icons.landscape),
                   const SizedBox(width: 6),
                   Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
+                  if (analysed) _AnalysedMark(stageSet.id),
                 ],
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The small "described by the AI" mark on a stage set's card.
+class _AnalysedMark extends StatelessWidget {
+  const _AnalysedMark(this.id);
+
+  final StageSetId id;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final label = AppLocalizations.of(context).stageSetDescribed;
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        label: label,
+        child: Container(
+          key: ValueKey('stageSetAnalysedMark-${id.value}'),
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: colors.secondaryContainer,
+            shape: BoxShape.circle,
+            border: Border.all(color: colors.onSecondaryContainer),
+          ),
+          child: Icon(Icons.auto_awesome,
+              size: 18, color: colors.onSecondaryContainer),
         ),
       ),
     );

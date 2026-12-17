@@ -27,6 +27,7 @@ class ImagesTab extends ConsumerStatefulWidget {
       {super.key,
       this.onTryOnStage,
       this.onMakeStageSet,
+      this.onMakeStageSetDrafts,
       this.onShowFigures,
       this.onShowStageSets,
       this.maxImagesPerStageSet = 6});
@@ -36,6 +37,10 @@ class ImagesTab extends ConsumerStatefulWidget {
 
   /// Null: no "make a stage set" actions.
   final MakeStageSet? onMakeStageSet;
+
+  /// Makes stage set drafts after the AI scan (the scan's and an analysed image's AI results end
+  /// with it, plan stage-set-drafts). Null: they don't.
+  final MakeStageSetDrafts? onMakeStageSetDrafts;
 
   /// "Existing figures": the Figures tab by image, at this one. Null: no such action.
   final ShowFromDrawing? onShowFigures;
@@ -124,7 +129,9 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
             gridDelegate: libraryGridOf(context),
             itemCount: scanned.length + scanTile,
             itemBuilder: (context, index) {
-              if (index < scanTile) return const _ScanTile();
+              if (index < scanTile) {
+                return _ScanTile(onMakeStageSet: widget.onMakeStageSetDrafts);
+              }
               final drawing = scanned[index - scanTile];
               final order = selection?.indexOf(drawing.id) ?? -1;
               return Semantics(
@@ -264,13 +271,17 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
       case 'drawingCutAiFound':
         await cutAiFound(context, drawing);
       case 'drawingAiResults':
-        await checkAiResults(context, [drawing]);
+        await checkAiResults(context, [drawing],
+            onMakeStageSet: widget.onMakeStageSetDrafts);
       case 'drawingAnalyze':
         // The latest record: the drawing in the grid may be older than its analysis.
         final current = await library.drawing(drawing.id);
         if (current == null || !context.mounted) return;
         await analyzeDrawingWithAi(context,
-            drawing: current, analyzer: analyzer, library: library);
+            drawing: current,
+            analyzer: analyzer,
+            library: library,
+            onMakeStageSet: widget.onMakeStageSetDrafts);
       case 'drawingTryOnStage':
         onTryOnStage?.call(context, drawing.id);
       case 'drawingMakeStageSet':
@@ -313,7 +324,9 @@ class _OrderBadge extends StatelessWidget {
 
 /// The first tile of the Images tab: opens the scan flow.
 class _ScanTile extends StatelessWidget {
-  const _ScanTile();
+  const _ScanTile({this.onMakeStageSet});
+
+  final MakeStageSetDrafts? onMakeStageSet;
 
   @override
   Widget build(BuildContext context) {
@@ -324,8 +337,8 @@ class _ScanTile extends StatelessWidget {
       color: colors.primaryContainer,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => Navigator.of(context)
-            .push(MaterialPageRoute<void>(builder: (_) => const ScanScreen())),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => ScanScreen(onMakeStageSet: onMakeStageSet))),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(

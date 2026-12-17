@@ -3,6 +3,7 @@
 import 'dart:typed_data';
 
 import 'stage_set.dart';
+import 'stage_set_analysis.dart';
 import 'stage_set_tags.dart';
 
 /// Id of a stored flat image of a screen (a JPEG in the stories folder). The theater reaches it
@@ -63,6 +64,36 @@ abstract interface class StageSetLibrary {
 
   /// Deletes the stage set with its tags, flat images and their files. Unknown ids are ignored.
   Future<void> delete(StageSetId id);
+
+  // Descriptions and the AI's analysis (plan stage-set-drafts, Decision 5): a table of their
+  // own, apart from the stage set format.
+
+  /// The stage set's description with its last analysis; null if there is none (or for an
+  /// unknown id, or a row this version can't read).
+  Future<StoredStageSetDescription?> description(StageSetId id);
+
+  /// When each analysed stage set was last analysed (for the mark on its card).
+  Future<Map<StageSetId, DateTime>> analysedStageSets();
+
+  /// Stores [analysis] of stage set [id] (made at [analysedAt], default now) and applies it in
+  /// one transaction ([applyStageSetAnalysis]): the title and the setting where empty (or still
+  /// the previous analysis's) and not the family's, the description's summary and tags unless
+  /// the family set them. Returns the stored description and the stage set as it is now. Throws
+  /// an [ArgumentError] for an unknown id.
+  Future<({StageSet set, StoredStageSetDescription stored})> applyAnalysis(
+      StageSetId id, StageSetAnalysis analysis,
+      {DateTime? analysedAt});
+
+  /// The family's edit of the description's [summary] or [tags] (null: unchanged); every field
+  /// whose value changes is marked as the family's. Throws an [ArgumentError] for an unknown id.
+  Future<StoredStageSetDescription> editDescription(StageSetId id,
+      {String? Function()? summary, List<String>? tags});
+
+  /// Undoes [field] back to its value before the AI, as the family's ([undoStageSetField]);
+  /// nothing changes when it offers no undo. Returns the stage set and its description as they
+  /// are now. Throws an [ArgumentError] for an unknown id.
+  Future<({StageSet set, StoredStageSetDescription? stored})> undoAnalysis(
+      StageSetId id, StageSetField field);
 
   /// Every tag in use on stage sets, with how many carry it: for suggestions.
   Future<List<StageSetTagCount>> allTags();

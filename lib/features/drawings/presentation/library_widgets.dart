@@ -25,6 +25,13 @@ typedef TryOnStage = void Function(BuildContext context, DrawingId drawing);
 typedef MakeStageSet = void Function(
     BuildContext context, List<DrawingId> drawings);
 
+/// Makes stage set drafts from [drawings] after the AI scan: one stage set with one scene each,
+/// or with [onePerPhoto] one stage set per drawing (wired by the app: the stories module's
+/// "stage set from an image" pre-filled from the scan, plan stage-set-drafts).
+typedef MakeStageSetDrafts = void Function(
+    BuildContext context, List<DrawingId> drawings,
+    {required bool onePerPhoto});
+
 /// Shows in another library tab what was made from [drawing] (wired by the app: the Figures or
 /// the Stage sets tab in its by-image view, starting at that image).
 typedef ShowFromDrawing = void Function(

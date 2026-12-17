@@ -912,6 +912,461 @@ class StageSetFlatEntriesCompanion extends UpdateCompanion<StageSetFlatRow> {
   }
 }
 
+class $StageSetDescriptionsTable extends StageSetDescriptions
+    with TableInfo<$StageSetDescriptionsTable, StageSetDescriptionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StageSetDescriptionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _stageSetIdMeta =
+      const VerificationMeta('stageSetId');
+  @override
+  late final GeneratedColumn<String> stageSetId = GeneratedColumn<String>(
+      'stage_set_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES stage_sets (id) ON DELETE CASCADE'));
+  static const VerificationMeta _descriptionJsonMeta =
+      const VerificationMeta('descriptionJson');
+  @override
+  late final GeneratedColumn<String> descriptionJson = GeneratedColumn<String>(
+      'description_json', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+      'source', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _familyEditedMeta =
+      const VerificationMeta('familyEdited');
+  @override
+  late final GeneratedColumn<String> familyEdited = GeneratedColumn<String>(
+      'family_edited', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _analysedAtMeta =
+      const VerificationMeta('analysedAt');
+  @override
+  late final GeneratedColumn<DateTime> analysedAt = GeneratedColumn<DateTime>(
+      'analysed_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _modelMeta = const VerificationMeta('model');
+  @override
+  late final GeneratedColumn<String> model = GeneratedColumn<String>(
+      'model', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _appliedJsonMeta =
+      const VerificationMeta('appliedJson');
+  @override
+  late final GeneratedColumn<String> appliedJson = GeneratedColumn<String>(
+      'applied_json', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        stageSetId,
+        descriptionJson,
+        version,
+        source,
+        familyEdited,
+        analysedAt,
+        model,
+        appliedJson
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stage_set_descriptions';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<StageSetDescriptionRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('stage_set_id')) {
+      context.handle(
+          _stageSetIdMeta,
+          stageSetId.isAcceptableOrUnknown(
+              data['stage_set_id']!, _stageSetIdMeta));
+    } else if (isInserting) {
+      context.missing(_stageSetIdMeta);
+    }
+    if (data.containsKey('description_json')) {
+      context.handle(
+          _descriptionJsonMeta,
+          descriptionJson.isAcceptableOrUnknown(
+              data['description_json']!, _descriptionJsonMeta));
+    } else if (isInserting) {
+      context.missing(_descriptionJsonMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(_sourceMeta,
+          source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('family_edited')) {
+      context.handle(
+          _familyEditedMeta,
+          familyEdited.isAcceptableOrUnknown(
+              data['family_edited']!, _familyEditedMeta));
+    }
+    if (data.containsKey('analysed_at')) {
+      context.handle(
+          _analysedAtMeta,
+          analysedAt.isAcceptableOrUnknown(
+              data['analysed_at']!, _analysedAtMeta));
+    }
+    if (data.containsKey('model')) {
+      context.handle(
+          _modelMeta, model.isAcceptableOrUnknown(data['model']!, _modelMeta));
+    }
+    if (data.containsKey('applied_json')) {
+      context.handle(
+          _appliedJsonMeta,
+          appliedJson.isAcceptableOrUnknown(
+              data['applied_json']!, _appliedJsonMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {stageSetId};
+  @override
+  StageSetDescriptionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StageSetDescriptionRow(
+      stageSetId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}stage_set_id'])!,
+      descriptionJson: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}description_json'])!,
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      source: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}source'])!,
+      familyEdited: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}family_edited'])!,
+      analysedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}analysed_at']),
+      model: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}model']),
+      appliedJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}applied_json']),
+    );
+  }
+
+  @override
+  $StageSetDescriptionsTable createAlias(String alias) {
+    return $StageSetDescriptionsTable(attachedDatabase, alias);
+  }
+}
+
+class StageSetDescriptionRow extends DataClass
+    implements Insertable<StageSetDescriptionRow> {
+  final String stageSetId;
+  final String descriptionJson;
+  final int version;
+
+  /// Who wrote it first: `ai` or `family`.
+  final String source;
+  final String familyEdited;
+  final DateTime? analysedAt;
+  final String? model;
+  final String? appliedJson;
+  const StageSetDescriptionRow(
+      {required this.stageSetId,
+      required this.descriptionJson,
+      required this.version,
+      required this.source,
+      required this.familyEdited,
+      this.analysedAt,
+      this.model,
+      this.appliedJson});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['stage_set_id'] = Variable<String>(stageSetId);
+    map['description_json'] = Variable<String>(descriptionJson);
+    map['version'] = Variable<int>(version);
+    map['source'] = Variable<String>(source);
+    map['family_edited'] = Variable<String>(familyEdited);
+    if (!nullToAbsent || analysedAt != null) {
+      map['analysed_at'] = Variable<DateTime>(analysedAt);
+    }
+    if (!nullToAbsent || model != null) {
+      map['model'] = Variable<String>(model);
+    }
+    if (!nullToAbsent || appliedJson != null) {
+      map['applied_json'] = Variable<String>(appliedJson);
+    }
+    return map;
+  }
+
+  StageSetDescriptionsCompanion toCompanion(bool nullToAbsent) {
+    return StageSetDescriptionsCompanion(
+      stageSetId: Value(stageSetId),
+      descriptionJson: Value(descriptionJson),
+      version: Value(version),
+      source: Value(source),
+      familyEdited: Value(familyEdited),
+      analysedAt: analysedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(analysedAt),
+      model:
+          model == null && nullToAbsent ? const Value.absent() : Value(model),
+      appliedJson: appliedJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(appliedJson),
+    );
+  }
+
+  factory StageSetDescriptionRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StageSetDescriptionRow(
+      stageSetId: serializer.fromJson<String>(json['stageSetId']),
+      descriptionJson: serializer.fromJson<String>(json['descriptionJson']),
+      version: serializer.fromJson<int>(json['version']),
+      source: serializer.fromJson<String>(json['source']),
+      familyEdited: serializer.fromJson<String>(json['familyEdited']),
+      analysedAt: serializer.fromJson<DateTime?>(json['analysedAt']),
+      model: serializer.fromJson<String?>(json['model']),
+      appliedJson: serializer.fromJson<String?>(json['appliedJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'stageSetId': serializer.toJson<String>(stageSetId),
+      'descriptionJson': serializer.toJson<String>(descriptionJson),
+      'version': serializer.toJson<int>(version),
+      'source': serializer.toJson<String>(source),
+      'familyEdited': serializer.toJson<String>(familyEdited),
+      'analysedAt': serializer.toJson<DateTime?>(analysedAt),
+      'model': serializer.toJson<String?>(model),
+      'appliedJson': serializer.toJson<String?>(appliedJson),
+    };
+  }
+
+  StageSetDescriptionRow copyWith(
+          {String? stageSetId,
+          String? descriptionJson,
+          int? version,
+          String? source,
+          String? familyEdited,
+          Value<DateTime?> analysedAt = const Value.absent(),
+          Value<String?> model = const Value.absent(),
+          Value<String?> appliedJson = const Value.absent()}) =>
+      StageSetDescriptionRow(
+        stageSetId: stageSetId ?? this.stageSetId,
+        descriptionJson: descriptionJson ?? this.descriptionJson,
+        version: version ?? this.version,
+        source: source ?? this.source,
+        familyEdited: familyEdited ?? this.familyEdited,
+        analysedAt: analysedAt.present ? analysedAt.value : this.analysedAt,
+        model: model.present ? model.value : this.model,
+        appliedJson: appliedJson.present ? appliedJson.value : this.appliedJson,
+      );
+  StageSetDescriptionRow copyWithCompanion(StageSetDescriptionsCompanion data) {
+    return StageSetDescriptionRow(
+      stageSetId:
+          data.stageSetId.present ? data.stageSetId.value : this.stageSetId,
+      descriptionJson: data.descriptionJson.present
+          ? data.descriptionJson.value
+          : this.descriptionJson,
+      version: data.version.present ? data.version.value : this.version,
+      source: data.source.present ? data.source.value : this.source,
+      familyEdited: data.familyEdited.present
+          ? data.familyEdited.value
+          : this.familyEdited,
+      analysedAt:
+          data.analysedAt.present ? data.analysedAt.value : this.analysedAt,
+      model: data.model.present ? data.model.value : this.model,
+      appliedJson:
+          data.appliedJson.present ? data.appliedJson.value : this.appliedJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StageSetDescriptionRow(')
+          ..write('stageSetId: $stageSetId, ')
+          ..write('descriptionJson: $descriptionJson, ')
+          ..write('version: $version, ')
+          ..write('source: $source, ')
+          ..write('familyEdited: $familyEdited, ')
+          ..write('analysedAt: $analysedAt, ')
+          ..write('model: $model, ')
+          ..write('appliedJson: $appliedJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(stageSetId, descriptionJson, version, source,
+      familyEdited, analysedAt, model, appliedJson);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StageSetDescriptionRow &&
+          other.stageSetId == this.stageSetId &&
+          other.descriptionJson == this.descriptionJson &&
+          other.version == this.version &&
+          other.source == this.source &&
+          other.familyEdited == this.familyEdited &&
+          other.analysedAt == this.analysedAt &&
+          other.model == this.model &&
+          other.appliedJson == this.appliedJson);
+}
+
+class StageSetDescriptionsCompanion
+    extends UpdateCompanion<StageSetDescriptionRow> {
+  final Value<String> stageSetId;
+  final Value<String> descriptionJson;
+  final Value<int> version;
+  final Value<String> source;
+  final Value<String> familyEdited;
+  final Value<DateTime?> analysedAt;
+  final Value<String?> model;
+  final Value<String?> appliedJson;
+  final Value<int> rowid;
+  const StageSetDescriptionsCompanion({
+    this.stageSetId = const Value.absent(),
+    this.descriptionJson = const Value.absent(),
+    this.version = const Value.absent(),
+    this.source = const Value.absent(),
+    this.familyEdited = const Value.absent(),
+    this.analysedAt = const Value.absent(),
+    this.model = const Value.absent(),
+    this.appliedJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StageSetDescriptionsCompanion.insert({
+    required String stageSetId,
+    required String descriptionJson,
+    required int version,
+    required String source,
+    this.familyEdited = const Value.absent(),
+    this.analysedAt = const Value.absent(),
+    this.model = const Value.absent(),
+    this.appliedJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : stageSetId = Value(stageSetId),
+        descriptionJson = Value(descriptionJson),
+        version = Value(version),
+        source = Value(source);
+  static Insertable<StageSetDescriptionRow> custom({
+    Expression<String>? stageSetId,
+    Expression<String>? descriptionJson,
+    Expression<int>? version,
+    Expression<String>? source,
+    Expression<String>? familyEdited,
+    Expression<DateTime>? analysedAt,
+    Expression<String>? model,
+    Expression<String>? appliedJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (stageSetId != null) 'stage_set_id': stageSetId,
+      if (descriptionJson != null) 'description_json': descriptionJson,
+      if (version != null) 'version': version,
+      if (source != null) 'source': source,
+      if (familyEdited != null) 'family_edited': familyEdited,
+      if (analysedAt != null) 'analysed_at': analysedAt,
+      if (model != null) 'model': model,
+      if (appliedJson != null) 'applied_json': appliedJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StageSetDescriptionsCompanion copyWith(
+      {Value<String>? stageSetId,
+      Value<String>? descriptionJson,
+      Value<int>? version,
+      Value<String>? source,
+      Value<String>? familyEdited,
+      Value<DateTime?>? analysedAt,
+      Value<String?>? model,
+      Value<String?>? appliedJson,
+      Value<int>? rowid}) {
+    return StageSetDescriptionsCompanion(
+      stageSetId: stageSetId ?? this.stageSetId,
+      descriptionJson: descriptionJson ?? this.descriptionJson,
+      version: version ?? this.version,
+      source: source ?? this.source,
+      familyEdited: familyEdited ?? this.familyEdited,
+      analysedAt: analysedAt ?? this.analysedAt,
+      model: model ?? this.model,
+      appliedJson: appliedJson ?? this.appliedJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (stageSetId.present) {
+      map['stage_set_id'] = Variable<String>(stageSetId.value);
+    }
+    if (descriptionJson.present) {
+      map['description_json'] = Variable<String>(descriptionJson.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (familyEdited.present) {
+      map['family_edited'] = Variable<String>(familyEdited.value);
+    }
+    if (analysedAt.present) {
+      map['analysed_at'] = Variable<DateTime>(analysedAt.value);
+    }
+    if (model.present) {
+      map['model'] = Variable<String>(model.value);
+    }
+    if (appliedJson.present) {
+      map['applied_json'] = Variable<String>(appliedJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StageSetDescriptionsCompanion(')
+          ..write('stageSetId: $stageSetId, ')
+          ..write('descriptionJson: $descriptionJson, ')
+          ..write('version: $version, ')
+          ..write('source: $source, ')
+          ..write('familyEdited: $familyEdited, ')
+          ..write('analysedAt: $analysedAt, ')
+          ..write('model: $model, ')
+          ..write('appliedJson: $appliedJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$StoriesDatabase extends GeneratedDatabase {
   _$StoriesDatabase(QueryExecutor e) : super(e);
   $StoriesDatabaseManager get managers => $StoriesDatabaseManager(this);
@@ -919,12 +1374,14 @@ abstract class _$StoriesDatabase extends GeneratedDatabase {
   late final $StageSetTagsTable stageSetTags = $StageSetTagsTable(this);
   late final $StageSetFlatEntriesTable stageSetFlatEntries =
       $StageSetFlatEntriesTable(this);
+  late final $StageSetDescriptionsTable stageSetDescriptions =
+      $StageSetDescriptionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [stageSets, stageSetTags, stageSetFlatEntries];
+      [stageSets, stageSetTags, stageSetFlatEntries, stageSetDescriptions];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
         [
@@ -940,6 +1397,13 @@ abstract class _$StoriesDatabase extends GeneratedDatabase {
                 limitUpdateKind: UpdateKind.delete),
             result: [
               TableUpdate('stage_set_flats', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('stage_sets',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('stage_set_descriptions', kind: UpdateKind.delete),
             ],
           ),
         ],
@@ -1000,6 +1464,24 @@ final class $$StageSetsTableReferences
 
     final cache =
         $_typedResult.readTableOrNull(_stageSetFlatEntriesRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$StageSetDescriptionsTable,
+      List<StageSetDescriptionRow>> _stageSetDescriptionsRefsTable(
+          _$StoriesDatabase db) =>
+      MultiTypedResultKey.fromTable(db.stageSetDescriptions,
+          aliasName: 'stage_sets__id__stage_set_descriptions__stage_set_id');
+
+  $$StageSetDescriptionsTableProcessedTableManager
+      get stageSetDescriptionsRefs {
+    final manager = $$StageSetDescriptionsTableTableManager(
+            $_db, $_db.stageSetDescriptions)
+        .filter((f) => f.stageSetId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_stageSetDescriptionsRefsTable($_db));
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
@@ -1070,6 +1552,28 @@ class $$StageSetsTableFilterComposer
             $$StageSetFlatEntriesTableFilterComposer(
               $db: $db,
               $table: $db.stageSetFlatEntries,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<bool> stageSetDescriptionsRefs(
+      Expression<bool> Function($$StageSetDescriptionsTableFilterComposer f)
+          f) {
+    final $$StageSetDescriptionsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.stageSetDescriptions,
+        getReferencedColumn: (t) => t.stageSetId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StageSetDescriptionsTableFilterComposer(
+              $db: $db,
+              $table: $db.stageSetDescriptions,
               $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
               joinBuilder: joinBuilder,
               $removeJoinBuilderFromRootComposer:
@@ -1184,6 +1688,29 @@ class $$StageSetsTableAnnotationComposer
                 ));
     return f(composer);
   }
+
+  Expression<T> stageSetDescriptionsRefs<T extends Object>(
+      Expression<T> Function($$StageSetDescriptionsTableAnnotationComposer a)
+          f) {
+    final $$StageSetDescriptionsTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.stageSetDescriptions,
+            getReferencedColumn: (t) => t.stageSetId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$StageSetDescriptionsTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.stageSetDescriptions,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
 }
 
 class $$StageSetsTableTableManager extends RootTableManager<
@@ -1198,7 +1725,9 @@ class $$StageSetsTableTableManager extends RootTableManager<
     (StageSetRow, $$StageSetsTableReferences),
     StageSetRow,
     PrefetchHooks Function(
-        {bool stageSetTagsRefs, bool stageSetFlatEntriesRefs})> {
+        {bool stageSetTagsRefs,
+        bool stageSetFlatEntriesRefs,
+        bool stageSetDescriptionsRefs})> {
   $$StageSetsTableTableManager(_$StoriesDatabase db, $StageSetsTable table)
       : super(TableManagerState(
           db: db,
@@ -1256,12 +1785,15 @@ class $$StageSetsTableTableManager extends RootTableManager<
                   ))
               .toList(),
           prefetchHooksCallback: (
-              {stageSetTagsRefs = false, stageSetFlatEntriesRefs = false}) {
+              {stageSetTagsRefs = false,
+              stageSetFlatEntriesRefs = false,
+              stageSetDescriptionsRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
                 if (stageSetTagsRefs) db.stageSetTags,
-                if (stageSetFlatEntriesRefs) db.stageSetFlatEntries
+                if (stageSetFlatEntriesRefs) db.stageSetFlatEntries,
+                if (stageSetDescriptionsRefs) db.stageSetDescriptions
               ],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
@@ -1295,6 +1827,21 @@ class $$StageSetsTableTableManager extends RootTableManager<
                                 .stageSetFlatEntriesRefs,
                         currentColumn: 'id',
                         referencedColumn: 'stage_set_id',
+                        typedResults: items),
+                  if (stageSetDescriptionsRefs)
+                    await $_getPrefetchedDataByColumns<
+                            StageSetRow,
+                            $StageSetsTable,
+                            StageSetDescriptionRow,
+                            $StageSetDescriptionsTable>(
+                        currentTable: table,
+                        referencedTable: $$StageSetsTableReferences
+                            ._stageSetDescriptionsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$StageSetsTableReferences(db, table, p0)
+                                .stageSetDescriptionsRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'stage_set_id',
                         typedResults: items)
                 ];
               },
@@ -1315,7 +1862,9 @@ typedef $$StageSetsTableProcessedTableManager = ProcessedTableManager<
     (StageSetRow, $$StageSetsTableReferences),
     StageSetRow,
     PrefetchHooks Function(
-        {bool stageSetTagsRefs, bool stageSetFlatEntriesRefs})>;
+        {bool stageSetTagsRefs,
+        bool stageSetFlatEntriesRefs,
+        bool stageSetDescriptionsRefs})>;
 typedef $$StageSetTagsTableCreateCompanionBuilder = StageSetTagsCompanion
     Function({
   required String stageSetId,
@@ -1826,6 +2375,335 @@ typedef $$StageSetFlatEntriesTableProcessedTableManager = ProcessedTableManager<
     (StageSetFlatRow, $$StageSetFlatEntriesTableReferences),
     StageSetFlatRow,
     PrefetchHooks Function({bool stageSetId})>;
+typedef $$StageSetDescriptionsTableCreateCompanionBuilder
+    = StageSetDescriptionsCompanion Function({
+  required String stageSetId,
+  required String descriptionJson,
+  required int version,
+  required String source,
+  Value<String> familyEdited,
+  Value<DateTime?> analysedAt,
+  Value<String?> model,
+  Value<String?> appliedJson,
+  Value<int> rowid,
+});
+typedef $$StageSetDescriptionsTableUpdateCompanionBuilder
+    = StageSetDescriptionsCompanion Function({
+  Value<String> stageSetId,
+  Value<String> descriptionJson,
+  Value<int> version,
+  Value<String> source,
+  Value<String> familyEdited,
+  Value<DateTime?> analysedAt,
+  Value<String?> model,
+  Value<String?> appliedJson,
+  Value<int> rowid,
+});
+
+final class $$StageSetDescriptionsTableReferences extends BaseReferences<
+    _$StoriesDatabase, $StageSetDescriptionsTable, StageSetDescriptionRow> {
+  $$StageSetDescriptionsTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $StageSetsTable _stageSetIdTable(_$StoriesDatabase db) => db.stageSets
+      .createAlias('stage_set_descriptions__stage_set_id__stage_sets__id');
+
+  $$StageSetsTableProcessedTableManager get stageSetId {
+    final $_column = $_itemColumn<String>('stage_set_id')!;
+
+    final manager = $$StageSetsTableTableManager($_db, $_db.stageSets)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_stageSetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$StageSetDescriptionsTableFilterComposer
+    extends Composer<_$StoriesDatabase, $StageSetDescriptionsTable> {
+  $$StageSetDescriptionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get descriptionJson => $composableBuilder(
+      column: $table.descriptionJson,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get source => $composableBuilder(
+      column: $table.source, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get familyEdited => $composableBuilder(
+      column: $table.familyEdited, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get analysedAt => $composableBuilder(
+      column: $table.analysedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get model => $composableBuilder(
+      column: $table.model, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get appliedJson => $composableBuilder(
+      column: $table.appliedJson, builder: (column) => ColumnFilters(column));
+
+  $$StageSetsTableFilterComposer get stageSetId {
+    final $$StageSetsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.stageSetId,
+        referencedTable: $db.stageSets,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StageSetsTableFilterComposer(
+              $db: $db,
+              $table: $db.stageSets,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$StageSetDescriptionsTableOrderingComposer
+    extends Composer<_$StoriesDatabase, $StageSetDescriptionsTable> {
+  $$StageSetDescriptionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get descriptionJson => $composableBuilder(
+      column: $table.descriptionJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get source => $composableBuilder(
+      column: $table.source, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get familyEdited => $composableBuilder(
+      column: $table.familyEdited,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get analysedAt => $composableBuilder(
+      column: $table.analysedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get model => $composableBuilder(
+      column: $table.model, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get appliedJson => $composableBuilder(
+      column: $table.appliedJson, builder: (column) => ColumnOrderings(column));
+
+  $$StageSetsTableOrderingComposer get stageSetId {
+    final $$StageSetsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.stageSetId,
+        referencedTable: $db.stageSets,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StageSetsTableOrderingComposer(
+              $db: $db,
+              $table: $db.stageSets,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$StageSetDescriptionsTableAnnotationComposer
+    extends Composer<_$StoriesDatabase, $StageSetDescriptionsTable> {
+  $$StageSetDescriptionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get descriptionJson => $composableBuilder(
+      column: $table.descriptionJson, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get familyEdited => $composableBuilder(
+      column: $table.familyEdited, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get analysedAt => $composableBuilder(
+      column: $table.analysedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get model =>
+      $composableBuilder(column: $table.model, builder: (column) => column);
+
+  GeneratedColumn<String> get appliedJson => $composableBuilder(
+      column: $table.appliedJson, builder: (column) => column);
+
+  $$StageSetsTableAnnotationComposer get stageSetId {
+    final $$StageSetsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.stageSetId,
+        referencedTable: $db.stageSets,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StageSetsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.stageSets,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$StageSetDescriptionsTableTableManager extends RootTableManager<
+    _$StoriesDatabase,
+    $StageSetDescriptionsTable,
+    StageSetDescriptionRow,
+    $$StageSetDescriptionsTableFilterComposer,
+    $$StageSetDescriptionsTableOrderingComposer,
+    $$StageSetDescriptionsTableAnnotationComposer,
+    $$StageSetDescriptionsTableCreateCompanionBuilder,
+    $$StageSetDescriptionsTableUpdateCompanionBuilder,
+    (StageSetDescriptionRow, $$StageSetDescriptionsTableReferences),
+    StageSetDescriptionRow,
+    PrefetchHooks Function({bool stageSetId})> {
+  $$StageSetDescriptionsTableTableManager(
+      _$StoriesDatabase db, $StageSetDescriptionsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StageSetDescriptionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StageSetDescriptionsTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StageSetDescriptionsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> stageSetId = const Value.absent(),
+            Value<String> descriptionJson = const Value.absent(),
+            Value<int> version = const Value.absent(),
+            Value<String> source = const Value.absent(),
+            Value<String> familyEdited = const Value.absent(),
+            Value<DateTime?> analysedAt = const Value.absent(),
+            Value<String?> model = const Value.absent(),
+            Value<String?> appliedJson = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              StageSetDescriptionsCompanion(
+            stageSetId: stageSetId,
+            descriptionJson: descriptionJson,
+            version: version,
+            source: source,
+            familyEdited: familyEdited,
+            analysedAt: analysedAt,
+            model: model,
+            appliedJson: appliedJson,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String stageSetId,
+            required String descriptionJson,
+            required int version,
+            required String source,
+            Value<String> familyEdited = const Value.absent(),
+            Value<DateTime?> analysedAt = const Value.absent(),
+            Value<String?> model = const Value.absent(),
+            Value<String?> appliedJson = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              StageSetDescriptionsCompanion.insert(
+            stageSetId: stageSetId,
+            descriptionJson: descriptionJson,
+            version: version,
+            source: source,
+            familyEdited: familyEdited,
+            analysedAt: analysedAt,
+            model: model,
+            appliedJson: appliedJson,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$StageSetDescriptionsTable,
+                        StageSetDescriptionRow>(table),
+                    $$StageSetDescriptionsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({stageSetId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (stageSetId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.stageSetId,
+                    referencedTable: $$StageSetDescriptionsTableReferences
+                        ._stageSetIdTable(db),
+                    referencedColumn: $$StageSetDescriptionsTableReferences
+                        ._stageSetIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$StageSetDescriptionsTableProcessedTableManager
+    = ProcessedTableManager<
+        _$StoriesDatabase,
+        $StageSetDescriptionsTable,
+        StageSetDescriptionRow,
+        $$StageSetDescriptionsTableFilterComposer,
+        $$StageSetDescriptionsTableOrderingComposer,
+        $$StageSetDescriptionsTableAnnotationComposer,
+        $$StageSetDescriptionsTableCreateCompanionBuilder,
+        $$StageSetDescriptionsTableUpdateCompanionBuilder,
+        (StageSetDescriptionRow, $$StageSetDescriptionsTableReferences),
+        StageSetDescriptionRow,
+        PrefetchHooks Function({bool stageSetId})>;
 
 class $StoriesDatabaseManager {
   final _$StoriesDatabase _db;
@@ -1836,4 +2714,6 @@ class $StoriesDatabaseManager {
       $$StageSetTagsTableTableManager(_db, _db.stageSetTags);
   $$StageSetFlatEntriesTableTableManager get stageSetFlatEntries =>
       $$StageSetFlatEntriesTableTableManager(_db, _db.stageSetFlatEntries);
+  $$StageSetDescriptionsTableTableManager get stageSetDescriptions =>
+      $$StageSetDescriptionsTableTableManager(_db, _db.stageSetDescriptions);
 }

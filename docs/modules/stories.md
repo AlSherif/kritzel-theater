@@ -4,16 +4,16 @@ title: stories
 description: Writes, edits, keeps, shares and plays the family's stories and keeps their stage sets; owns the Story model with its metadata, the persisted story formats and stage sets.
 tags: [module, supporting, story-model]
 status: draft
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T15:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T18:00:00Z }
 ---
 
 # stories
 **Responsibility:** writes, edits, keeps, shares and plays the family's stories, and keeps the stage sets they play in. Owns `Story`: metadata for every kind (title, dates, language, cast figures, tags for search) plus a sealed `StoryContent`, in v1 only `ScriptedStory` ([ADR-0003](../architecture/adr/0003-story-model-first.md)); owns stage sets ([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md)).
-**Owns data:** `stories.sqlite` (drift, schema v1 since plan stage-sets: stage sets, their tags and their flat images' index; stories and their metadata, scripts in the storage format from M4) and `<app documents>/stories/` (the stage sets' flat images under `flats/`; later attachments such as recorded lines) ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
+**Owns data:** `stories.sqlite` (drift, schema v2 since plan stage-set-drafts: stage sets, their tags, their flat images' index and the AI's descriptions of them; stories and their metadata, scripts in the storage format from M4) and `<app documents>/stories/` (the stage sets' flat images under `flats/`; later attachments such as recorded lines) ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
 **Public interface:** `lib/features/stories/stories.dart`: the Story model `Story`, `StoryId`, `StoryContent`, `ScriptedStory` (now); `StageSetId`; `TryOnStageScreen` with its `ShowChoice` (`PaperShow`, `ImageShow`, `StageSetShow`; opened by the app shell and the library); the library's tab bodies `StageSetsTab` (with a `TryStageSet` callback) and `StoriesTab` (a placeholder, "Coming soon", until the M4 story store), hosted by the shell's `LibraryHomeScreen`; story list and story screens (new story, edit, play) from M4. The storage codecs and the database in `data/` are private.
-**Depends on:** `story_script` (script model, validation), `drawings` (figures, sprites, background plates, `FlatImages`, the `BackdropHandover`, the shared library widgets; `.story` import/export later), `theater` (play), `ai_access` (only from the LLM adapter of its `ScriptAuthor` port); on-device speech-to-text and the share sheet.
-**Invariants:** loading checks the format only; script rules are checked at save (the store validates before it writes) and at play (`ValidScript`), so a story saved under older limits still loads and can be repaired ([ADR-0006](../architecture/adr/0006-story-storage-format.md)); the storage format is versioned and every older version has a migration; the family's own lines are kept word for word and the LLM only adds staging (Q10); a failed generation gets one repair round-trip, then a clear error. Stage sets: `stories/domain` uses only `story_script` types (`FigureRef`, `Fill`), never `drawings` types; a placed figure starts with its figure's default role, read in `presentation/`; a stored flat image is used only while its recipe is unchanged; a fixed figure never moves on stage.
-**Internal layout:** `domain/` `Story`, `StoryContent`, the stage set model (`stage_set.dart`), its tag rules (`stage_set_tags.dart`), the `StageSetLibrary` port with `FlatId` and `FlatSlot` (`stage_set_library.dart`), flat recipes and `StageSetFlats` with the `FlatPainter` port (`stage_set_flats.dart`), `PlateTidier` with the `PlateStore` port (`stage_set_plates.dart`), the play-through of a stage set (`stage_set_show.dart`: `stageSetCasting`, `buildStageSetShow`), `buildPreviewScript` (`stage_preview.dart`), later prompt and script-mode rules, repair loop, port `ScriptAuthor`; `data/` `StoriesDatabase` (drift, generated `stories_database.g.dart`, schema dump in `drift_schemas/stories/`), `stage_set_codec.dart` (screens JSON, version 1), `DriftStageSetLibrary`, `LibraryFlatPainter` (on `FlatImages`), `LibraryPlateStore`, `BackdropImport` (the handover), later the story storage codec with migrations and JSON Schema per version, `.story` zip, LLM author, speech-to-text; `presentation/` the providers (`stageSetLibraryProvider`, `stageSetFlatsProvider`), `StageSetsTab`, `StageSetEditorScreen` with `StageSetCanvas` and the path strip and way sheet (`stage_set_path.dart`), `playStageSet` and `openShow` (`stage_set_play.dart`), `StageSetFromImageScreen` (with `takenOutFigures`), `plateTidierProvider`, `TryOnStageScreen`, `resolveBackdrop`, `StageTheaterImages` and `StoriesTab` (now); prompt screen with mic, editor, story list (later).
+**Depends on:** `story_script` (script model, validation), `drawings` (figures, sprites, background plates, `FlatImages`, the `BackdropHandover`, the shared library widgets, the AI scan's descriptions and tag categories, `AiTagChips`; `.story` import/export later), `theater` (play), `ai_access` (only from the adapters of its AI ports: `StageSetAnalyzer` now, `ScriptAuthor` in M4); on-device speech-to-text and the share sheet.
+**Invariants:** loading checks the format only; script rules are checked at save (the store validates before it writes) and at play (`ValidScript`), so a story saved under older limits still loads and can be repaired ([ADR-0006](../architecture/adr/0006-story-storage-format.md)); the storage format is versioned and every older version has a migration; the family's own lines are kept word for word and the LLM only adds staging (Q10); a failed generation gets one repair round-trip, then a clear error. Stage sets: `stories/domain` uses only `story_script` types (`FigureRef`, `Fill`), never `drawings` types; a placed figure starts with its figure's default role, read in `presentation/`, and placed from the chooser at its start size; the stage set analysis never overwrites a value the family set; a stored flat image is used only while its recipe is unchanged; a fixed figure never moves on stage.
+**Internal layout:** `domain/` `Story`, `StoryContent`, the stage set model (`stage_set.dart`), its tag rules (`stage_set_tags.dart`), the `StageSetLibrary` port with `FlatId` and `FlatSlot` (`stage_set_library.dart`), flat recipes and `StageSetFlats` with the `FlatPainter` port (`stage_set_flats.dart`), `PlateTidier` with the `PlateStore` port (`stage_set_plates.dart`), the play-through of a stage set (`stage_set_show.dart`: `stageSetCasting`, `buildStageSetShow`), start sizes (`start_size.dart`), the stage set analysis (`stage_set_analysis.dart`: `StageSetAnalyzer` port, `StageSetAnalysis`, `StageSetDescription`, `applyStageSetAnalysis`, `undoStageSetField`), `buildPreviewScript` (`stage_preview.dart`), later prompt and script-mode rules, repair loop, port `ScriptAuthor`; `data/` `StoriesDatabase` (drift, generated `stories_database.g.dart`, schema dump in `drift_schemas/stories/`), `stage_set_codec.dart` (screens JSON, version 1), `DriftStageSetLibrary`, `LibraryFlatPainter` (on `FlatImages`), `LibraryPlateStore`, `BackdropImport` (the handover), `stage_set_description_codec.dart`, `ai/` (`OpenRouterStageSetAnalyzer`, `stage_set_request.dart`, `contact_sheet.dart`, `stage_set_input.dart`), later the story storage codec with migrations and JSON Schema per version, `.story` zip, LLM author, speech-to-text; `presentation/` the providers (`stageSetLibraryProvider`, `stageSetFlatsProvider`), `StageSetsTab`, `StageSetEditorScreen` with `StageSetCanvas` and the path strip and way sheet (`stage_set_path.dart`), `playStageSet` and `openShow` (`stage_set_play.dart`), `StageSetFromImageScreen` (with `takenOutFigures`), `makeStageSetFromImages` and `makeStageSetDrafts` (`stage_set_from_images.dart`), `describeStageSetWithAi` (`stage_set_ai.dart`), `plateTidierProvider`, `stageSetAnalyzerProvider`, `stageSetAnalysisInputProvider`, `TryOnStageScreen`, `resolveBackdrop`, `StageTheaterImages` and `StoriesTab` (now); prompt screen with mic, editor, story list (later).
 
 ## Story model
 `Story` (`domain/story.dart`) holds id, title, language (BCP 47), `createdAt`/`updatedAt` (UTC once stored), tags and a
@@ -52,13 +52,17 @@ Level 1 and the dependency rules: [architecture §5](../architecture/architectur
 ## Stage sets
 A *stage set* ([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md), plan
 [stage-sets](../plans/m2.6-library-stage-sets-3-stage-sets.md)) is what the family builds and keeps to play stories
-in: an optional title (40 code points), a setting text (500, given to the story writer in M3), tags (the figure tag
+in: an optional title (typed up to 40 code points; up to 1,000 when it comes from the AI, nothing is cut), a setting
+text (typed up to 500, stored up to 1,000; given to the story writer in M4), tags (the figure tag
 rules of `drawings`, re-implemented in `stage_set_tags.dart`) and 1–6 screens. A *screen* has a base, the paper fill
 (`PaperScreenBase`, a `story_script` `Fill`) or a background plate (`PlateScreenBase` with its `FigureRef`), up to 24
 placed figures back to front, and from the second screen on the *way* in from the previous one (`ScreenWay`: a
 direction and an optional repeating tile; see "Path of screens" below). A *placed figure* has a stable id, its library figure
 (`FigureRef`), x (centre) and y (foot line) in 0..1, a scale, the wanted look, a stage role and "makes sounds", plus an
-optional name (40) and description (200) that overrule the figure's for this set.
+optional name (typed 40, stored up to 1,000 so an AI name stays whole) and description (200) that overrule the
+figure's for this set. A figure placed from the editor's chooser starts at its *start size*: the height of its size
+class (`StartSize`: tiny 0.12, small 0.22, medium 0.35, large 0.55, huge 0.8 of the stage height) over the base
+figure height (`StageFrame.figureHeightShare`), clamped to its role's range; without a size class at 1.
 - **Stage roles:** *fixed* (painted into the screen's flat image; with "makes sounds" a still live layer that speaks but
   never moves), *movable* (a live prop) and *actor* (live, makes sounds by default). Live figures are clamped to the
   script's scale range (0.5–2.0), painted ones to 0.1–3.0 (`PlacedFigure.scaleRange`); `withRole` sets "makes sounds"
@@ -68,12 +72,26 @@ optional name (40) and description (200) that overrule the figure's for this set
   its `makesSounds`, copied once; a background plate is fixed and silent. Changing a figure's default role later
   changes no stage set; the stage set's role is the only one a story uses. `startingRole` in the editor reads them
   through the drawings barrel.
-- **Storage** (`stories.sqlite` v1): `stage_sets` (id, title, setting, `screens_json` with its `screens_version`,
+- **Storage** (`stories.sqlite` v2; v1 → v2 only adds `stage_set_descriptions`): `stage_sets` (id, title, setting, `screens_json` with its `screens_version`,
   times), `stage_set_tags`, and `stage_set_flats` (one row per stage set, screen and slot (`screen` or `tile-<i>`):
   the canonical recipe JSON and the flat image's file `flats/<id>.jpg`). The screens JSON (`stage_set_codec.dart`,
   version 1) writes every key, rejects unknown ones and unknown versions with a `FormatException`. Saving is an upsert
   that keeps `createdAt`, sets `updatedAt`, replaces the tags and deletes the flat images of screens that are gone;
-  deleting a stage set deletes its tags, flat rows and files.
+  deleting a stage set deletes its tags, flat rows and files, and its description.
+- **The AI's description** (plan [stage-set-drafts](../plans/m3-ai-scan-6-stage-set-drafts.md), ADR-0017 amendment
+  "stage sets"): "Let the AI describe this stage set" in a stage set's sheet and in the editor (there only without
+  unsaved changes) sends one request on the `vision` slot through the `StageSetAnalyzer` port: one contact sheet of
+  the scenes, each painted with all its placed figures (`FlatPainter`), numbered, 1/2/3 columns, long side 1,536 px;
+  and the scene count, the ways and per placed figure its name, stage role and the scan's what, description and tags
+  (under 16,000 characters). The answer (description, tags in the drawing-level categories, title, setting) is kept
+  whole and stored in `stage_set_descriptions` (one row per stage set: `description_json` version 1 with the summary,
+  the tags and the whole analysis; `family_edited`; `analysed_at`; `model`; `applied_json` with each changed field's
+  value before and after). Applying (`applyStageSetAnalysis`, one transaction with the title and setting): the title
+  and setting where empty or still the previous analysis's value and not the family's, the description and tags
+  unless the family set them. The editor shows title, setting, description and the AI's tags as `FieldRow`s
+  (`lib/core/widgets/field_row.dart`) with an undo while a field holds the AI's value; an undo or an edit is written at
+  once and marked as the family's. A described stage set's card shows a small mark; the question before sending shows
+  the send notice and, for one described before, when. The family's own tags (`stage_set_tags`) are never touched.
 - **Flat images** (`StageSetFlats`): a screen's recipe is its base and its fixed silent figures in list order;
   `flatOf(set, screen)` returns the stored flat image while its key is unchanged, otherwise paints one through
   the `FlatPainter` port (`LibraryFlatPainter` on `FlatImages` of `drawings`) and stores it; concurrent requests for
@@ -123,6 +141,13 @@ optional name (40) and description (200) that overrule the figure's for this set
   "Save" stores the set and paints its flat images (every screen's, and the plate tiles'); the editor pops with
   the saved `StageSet` (keeping the tags stored meanwhile, e.g. from the tab's sheet). A copy gets a new id and new
   placed-figure ids. A stored stage set whose screens can't be read (a newer version) is left out of the lists.
+- **Drafts from the AI scan** (`makeStageSetDrafts`, plan
+  [stage-set-drafts](../plans/m3-ai-scan-6-stage-set-drafts.md)): the last page of "Check the AI's results" (wired by
+  the app through `drawings`' `MakeStageSetDrafts` callback) makes a stage set from the pictures shown. `draftHints`
+  reads per analysed picture the figures whose default role isn't fixed (preselected as taken out in the chooser below,
+  with a hint that the AI chose them) and the applied stage set title and setting (the first picture's that has them);
+  with "One stage set per photo" each picture's plate is made at once and one stage set per picture is saved with its
+  own title and setting (a snackbar says how many), without opening the editor.
 - **From an image** (`StageSetFromImageScreen`, plans
   [stage-set-from-image](../plans/m2.6-library-stage-sets-5-stage-set-from-image.md) and
   [add-scene-dialog](../plans/m2.6-single-add-scene-dialog.md)): the Images tab's "Make a stage set" (one image) or

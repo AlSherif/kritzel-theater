@@ -2,6 +2,8 @@
 
 import 'package:drift/drift.dart';
 
+import 'stories_database.steps.dart';
+
 part 'stories_database.g.dart';
 
 /// Stage sets (ADR-0015). The screens are versioned JSON (`stage_set_codec.dart`; one owner,
@@ -56,21 +58,59 @@ class StageSetFlatEntries extends Table {
       ];
 }
 
+/// A stage set's description and its last AI analysis (plan stage-set-drafts, Decision 5; schema
+/// 2): one row per stage set, apart from the stage set format, which stays unchanged.
+/// `description_json` (version `version`, `stage_set_description_codec.dart`) holds the summary,
+/// the tags and the whole analysis as the AI answered it; `family_edited` the fields the family
+/// set (comma-separated); `applied_json` the values before and after the last analysis.
+@DataClassName('StageSetDescriptionRow')
+class StageSetDescriptions extends Table {
+  TextColumn get stageSetId =>
+      text().references(StageSets, #id, onDelete: KeyAction.cascade)();
+  TextColumn get descriptionJson => text()();
+  IntColumn get version => integer()();
+
+  /// Who wrote it first: `ai` or `family`.
+  TextColumn get source => text()();
+  TextColumn get familyEdited => text().withDefault(const Constant(''))();
+  DateTimeColumn get analysedAt => dateTime().nullable()();
+  TextColumn get model => text().nullable()();
+  TextColumn get appliedJson => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {stageSetId};
+}
+
 /// `stories.sqlite`, owned by the stories module (ADR-0004, ADR-0015); the M4 story store adds
 /// its tables here.
-@DriftDatabase(tables: [StageSets, StageSetTags, StageSetFlatEntries])
+@DriftDatabase(tables: [
+  StageSets,
+  StageSetTags,
+  StageSetFlatEntries,
+  StageSetDescriptions,
+])
 class StoriesDatabase extends _$StoriesDatabase {
   StoriesDatabase(super.executor);
 
-  /// Raise it with a migration step, then run `dart run drift_dev make-migrations` (schema dump
-  /// in `drift_schemas/stories/`, helpers for the migration test).
+  /// Raise it with a new step in [migration], then run `dart run drift_dev make-migrations`
+  /// (schema dump in `drift_schemas/stories/`, helpers for the migration test).
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          await transaction(() => _upgrade(m, from, to));
+        },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );
+
+  static final _upgrade = stepByStep(
+    // v2 (plan stage-set-drafts): stage set descriptions and their AI analysis, additive.
+    from1To2: (m, schema) async {
+      await m.createTable(schema.stageSetDescriptions);
+    },
+  );
 }
