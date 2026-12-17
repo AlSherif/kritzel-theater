@@ -80,7 +80,7 @@ No diagram: research plan without code changes in the app.
   is skipped if the diff has no code, record it. It shares `TASKS.md`, `docs/log.md` and `docs/evaluations/index.md`
   with the other plans: rebase on `origin/main` right before pushing and again before the merge if main moved. After
   its merge it adds its `Done` line on a short `docs/close-clean-german-voice` branch (docs-only PR, merged once green),
-  unless it is the last of the batch to merge: then it closes the batch on `docs/close-story-spike` as CLAUDE.md
+  unless it is the last of the batch to merge (after plan 5, personal-voice): then it closes the batch on `docs/close-story-spike` as CLAUDE.md
   describes, with the "Batches" line updated (the batch done; next: the architecture review of the batch, then
   planning the rest of M4).
 

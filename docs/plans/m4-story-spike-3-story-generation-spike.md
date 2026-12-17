@@ -150,9 +150,8 @@ flowchart LR
   AI scan output" or a new dated section), write the accepted ADR(s) if any, update TASKS.md (spike lines ticked, the
   M4 lines adjusted to the decisions, new lines for what the decisions add), `docs/log.md`; the batch pipeline
   (branch `feat/story-generation-spike`, `/code-review` medium, PR, CI green).
-- If plan 4 (parallel) has already merged, this plan is the last of the batch and closes it on `docs/close-story-spike`
-  (CLAUDE.md; the "Batches" line: the batch done, next the architecture review of the batch, then planning the rest
-  of M4); otherwise it closes out onto a short `docs/close-story-generation-spike` branch the same way.
+- Close-out onto the next plan's branch `feat/personal-voice` (plan 5, added by the owner on 2026-12-17), as the batch
+  pipeline describes.
 
 ## Verification
 Dry-run tests in `flutter test`; the real run's totals; the player on the iPhone simulator and an Android emulator;
