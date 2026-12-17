@@ -5,12 +5,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../domain/drawing.dart';
-import '../domain/drawing_analysis.dart' show AnalysisLimits, canFindParts;
+import '../domain/drawing_analysis.dart' show AnalysisLimits;
+import '../domain/drawing_analyzer.dart' show canFindParts;
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
 import '../domain/ids.dart';
 import 'drawing_figure_chooser.dart';
 import 'drawings_providers.dart';
+import 'ai_scan_providers.dart';
 import 'figure_parts_widgets.dart';
 import 'figure_sprite.dart';
 

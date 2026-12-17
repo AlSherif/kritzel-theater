@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'description_vocabulary.dart';
 import 'drawing_analysis.dart';
 import 'figure.dart';
 import 'finding_match.dart';

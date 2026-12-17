@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import '../../domain/description_vocabulary.dart';
 import '../../domain/drawing_analysis.dart';
 
 /// Helpers shared by the scan's and the parts request's parsers. They never cut or drop what an

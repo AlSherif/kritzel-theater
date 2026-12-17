@@ -4,7 +4,9 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/domain/output_check.dart';
+import 'package:kritzel_theater/features/drawings/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/domain/drawing_analyzer.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 
 /// The AI scan's domain types (plan ai-scan-contract, T1).

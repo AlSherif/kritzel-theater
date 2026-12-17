@@ -15,6 +15,7 @@ import '../domain/figure.dart';
 import '../domain/ids.dart';
 import '../domain/tags.dart';
 import 'drawings_providers.dart';
+import 'ai_scan_providers.dart';
 import 'figure_parts_widgets.dart' show findPartsWithAi;
 import 'figure_sheet.dart';
 import 'figure_sprite.dart';

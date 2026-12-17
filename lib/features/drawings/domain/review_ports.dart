@@ -2,7 +2,7 @@
 
 import 'dart:typed_data';
 
-import 'drawing_analysis.dart';
+import 'description_vocabulary.dart';
 import 'figure.dart';
 import 'mask.dart';
 import 'mask_ops.dart';

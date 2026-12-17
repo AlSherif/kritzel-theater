@@ -14,11 +14,13 @@ import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/data/imaging/opencv_segmenter.dart';
+import 'package:kritzel_theater/features/drawings/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/domain/drawing_analyzer.dart';
 import 'package:kritzel_theater/features/drawings/domain/figure.dart'
     show FigureField;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
-import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
+import 'package:kritzel_theater/features/drawings/presentation/ai_scan_providers.dart';
 import 'package:kritzel_theater/features/drawings/presentation/review_controller.dart';
 import 'package:kritzel_theater/features/drawings/presentation/review_screen.dart';
 import 'package:material_ui/material_ui.dart';

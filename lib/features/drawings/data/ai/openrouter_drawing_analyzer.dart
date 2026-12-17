@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
 import '../../domain/drawing_analysis.dart';
+import '../../domain/drawing_analyzer.dart';
 import '../imaging/opencv_ai_image.dart';
 import 'parts_request.dart';
 import 'parts_response.dart';

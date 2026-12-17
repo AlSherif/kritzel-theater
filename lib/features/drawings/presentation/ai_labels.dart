@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import '../../../core/l10n/app_localizations.dart';
-import '../domain/drawing_analysis.dart' show SizeClass, TagCategory;
+import '../domain/description_vocabulary.dart' show SizeClass, TagCategory;
 
 /// Labels of the AI scan's values (plan ai-results-review): tag categories, size classes and the
 /// fixed tag words. The words are stored in English (owner, 2026-12-16): a fixed-list id is shown

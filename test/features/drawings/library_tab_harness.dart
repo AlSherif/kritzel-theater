@@ -18,6 +18,8 @@ import 'package:kritzel_theater/features/drawings/domain/actor_free.dart';
 import 'package:kritzel_theater/features/drawings/domain/flat_images.dart';
 import 'package:kritzel_theater/features/drawings/domain/review_ports.dart';
 import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
+import 'package:kritzel_theater/features/drawings/presentation/review_providers.dart';
+import 'package:kritzel_theater/features/drawings/presentation/rendering_providers.dart';
 import 'package:kritzel_theater/features/stories/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/presentation/stories_providers.dart';

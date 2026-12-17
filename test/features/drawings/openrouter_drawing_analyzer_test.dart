@@ -8,8 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/drawings/data/ai/openrouter_drawing_analyzer.dart';
 import 'package:kritzel_theater/features/drawings/data/imaging/opencv_ai_image.dart';
-import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
-import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
+import 'package:kritzel_theater/features/drawings/domain/drawing_analyzer.dart';
+import 'package:kritzel_theater/features/drawings/presentation/ai_scan_providers.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 /// A gateway that records its requests and answers from fields.

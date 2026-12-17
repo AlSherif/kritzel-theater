@@ -16,6 +16,7 @@ import '../domain/ids.dart';
 import '../domain/mask.dart';
 import '../domain/review_ports.dart';
 import 'drawings_providers.dart';
+import 'review_providers.dart';
 import 'mask_shape.dart';
 import 'review_canvas.dart' show reviewColorOf;
 

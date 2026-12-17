@@ -11,7 +11,9 @@ import 'package:kritzel_theater/features/drawings/data/ai/parts_request.dart';
 import 'package:kritzel_theater/features/drawings/data/ai/parts_response.dart';
 import 'package:kritzel_theater/features/drawings/data/ai/scan_request.dart';
 import 'package:kritzel_theater/features/drawings/data/ai/scan_response.dart';
+import 'package:kritzel_theater/features/drawings/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/domain/drawing_analyzer.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 
 /// The AI scan's and the parts request's requests and parsers (plan ai-scan-contract, T2), on

@@ -10,7 +10,7 @@ import '../../domain/colours.dart';
 import '../../domain/figure.dart';
 import '../../domain/metadata.dart';
 import 'opencv_memory.dart';
-import 'opencv_segmenter.dart' show inkMap;
+import 'ink_map.dart';
 import 'outline_relief.dart' show paperLevelOf;
 
 // The measured metadata (ADR-0014) with OpenCV: decoding, scaling and the segmenter's ink map;

@@ -14,6 +14,7 @@ import 'package:kritzel_theater/features/drawings/data/drawing_images.dart';
 import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/data/parts_record_codec.dart';
+import 'package:kritzel_theater/features/drawings/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/domain/metadata.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
