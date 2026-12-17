@@ -100,6 +100,11 @@ void main() {
       final request = gateway.requests.single;
       expect(request.slot, AiModelSlot.vision);
       expect(request.schemaName, stageSetSchemaName);
+      // The stored limits go to the gateway (architecture review A3).
+      expect(request.fieldLimits, {
+        'title': StageSetLimits.maxNameLength,
+        'setting': StageSetLimits.maxSettingLength,
+      });
       final images = request.parts.whereType<AiImage>().toList();
       expect(images, hasLength(1));
       expect(images.single.mimeType, 'image/jpeg');

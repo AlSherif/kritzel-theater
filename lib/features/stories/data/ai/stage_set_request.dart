@@ -51,7 +51,16 @@ AiRequest stageSetRequest(StageSetAnalysisInput input, Uint8List sheet) =>
       schemaName: stageSetSchemaName,
       jsonSchema: stageSetSchema,
       maxOutputTokens: stageSetMaxOutputTokens,
+      fieldLimits: stageSetFieldLimits,
     );
+
+/// The longest texts stored per answer field (architecture review A3): the stage set's title
+/// and setting. The description's summary and tag words have no stored limit: the gateway's
+/// default applies. The instructions ask for far less.
+const stageSetFieldLimits = {
+  'title': StageSetLimits.maxNameLength,
+  'setting': StageSetLimits.maxSettingLength,
+};
 
 /// The instructions (English, like all model instructions; the gateway puts its kid-safe
 /// preamble before them).
