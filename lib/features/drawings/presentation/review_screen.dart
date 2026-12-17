@@ -113,8 +113,13 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
     }
   }
 
+  bool _closing = false;
+
   /// Closes the review, or goes on to the AI's results ([FigureReviewScreen.checkAiResults]).
   Future<void> _close() async {
+    // Save and skip stay enabled while the drawings are read: close once.
+    if (_closing) return;
+    _closing = true;
     if (widget.checkAiResults) {
       final library = ref.read(drawingLibraryProvider);
       final analysed = <Drawing>[];
