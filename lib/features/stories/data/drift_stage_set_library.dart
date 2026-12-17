@@ -9,9 +9,11 @@ import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../domain/stage_set.dart';
+import '../domain/stage_set_analysis.dart';
 import '../domain/stage_set_library.dart';
 import '../domain/stage_set_tags.dart';
 import 'stage_set_codec.dart';
+import 'stage_set_description_codec.dart';
 import 'stories_database.dart';
 
 /// [StageSetLibrary] on a drift database (`stories.sqlite`) plus a file folder (ADR-0004,
@@ -233,6 +235,160 @@ class DriftStageSetLibrary implements StageSetLibrary {
   }
 
   @override
+  Future<StoredStageSetDescription?> description(StageSetId id) async {
+    final row = await (_db.select(_db.stageSetDescriptions)
+          ..where((t) => t.stageSetId.equals(id.value)))
+        .getSingleOrNull();
+    return row == null ? null : _storedOf(row);
+  }
+
+  /// The stored description of [row]; null if this version can't read it.
+  StoredStageSetDescription? _storedOf(StageSetDescriptionRow row) {
+    try {
+      final (:description, :analysis) = decodeStageSetDescription(
+          row.descriptionJson, row.version, row.familyEdited);
+      final applied = row.appliedJson;
+      return StoredStageSetDescription(
+        description: description,
+        analysis: analysis,
+        analysedAt: row.analysedAt,
+        applied: applied == null ? null : decodeApplied(applied),
+      );
+    } on FormatException {
+      return null;
+    } on TypeError {
+      return null;
+    }
+  }
+
+  @override
+  Future<Map<StageSetId, DateTime>> analysedStageSets() async => {
+        for (final row in await (_db.select(_db.stageSetDescriptions)
+              ..where((t) => t.analysedAt.isNotNull()))
+            .get())
+          StageSetId(row.stageSetId): row.analysedAt!,
+      };
+
+  /// Writes [set]'s title and setting (the rest of its row stays) and [description].
+  Future<void> _writeDescribed(StageSet set, StageSetDescription description,
+      {required String source,
+      StageSetAnalysis? analysis,
+      DateTime? analysedAt,
+      AppliedStageSetAnalysis? applied}) async {
+    await (_db.update(_db.stageSets)..where((t) => t.id.equals(set.id.value)))
+        .write(StageSetsCompanion(
+            title: Value(set.title), setting: Value(set.setting)));
+    await _db
+        .into(_db.stageSetDescriptions)
+        .insertOnConflictUpdate(StageSetDescriptionsCompanion(
+          stageSetId: Value(set.id.value),
+          descriptionJson:
+              Value(encodeStageSetDescription(description, analysis)),
+          version: const Value(descriptionFormatVersion),
+          source: Value(source),
+          familyEdited: Value(encodeFamilyEdited(description.familyEdited)),
+          analysedAt: Value(analysedAt),
+          model: Value(analysis?.model),
+          appliedJson: Value(applied == null ? null : encodeApplied(applied)),
+        ));
+  }
+
+  Future<StageSet> _existing(StageSetId id) async =>
+      await stageSet(id) ??
+      (throw ArgumentError('Unknown stage set: ${id.value}'));
+
+  Future<String?> _sourceOf(StageSetId id) async =>
+      (await (_db.select(_db.stageSetDescriptions)
+                ..where((t) => t.stageSetId.equals(id.value)))
+              .getSingleOrNull())
+          ?.source;
+
+  @override
+  Future<({StageSet set, StoredStageSetDescription stored})> applyAnalysis(
+      StageSetId id, StageSetAnalysis analysis,
+      {DateTime? analysedAt}) async {
+    final result = await _db.transaction(() async {
+      final set = await _existing(id);
+      final previous = await description(id);
+      final at = (analysedAt ?? _now()).toUtc();
+      final applied = applyStageSetAnalysis(
+          set, previous?.description, analysis,
+          previousApplied: previous?.applied);
+      await _writeDescribed(applied.set, applied.description,
+          source: await _sourceOf(id) ?? 'ai',
+          analysis: analysis,
+          analysedAt: at,
+          applied: applied.applied);
+      return (
+        set: applied.set,
+        stored: StoredStageSetDescription(
+          description: applied.description,
+          analysis: analysis,
+          analysedAt: at,
+          applied: applied.applied,
+        ),
+      );
+    });
+    _changed();
+    return result;
+  }
+
+  @override
+  Future<StoredStageSetDescription> editDescription(StageSetId id,
+      {String? Function()? summary, List<String>? tags}) async {
+    final stored = await _db.transaction(() async {
+      final set = await _existing(id);
+      final previous = await description(id);
+      final edited = familyEditedDescription(
+          previous?.description ?? StageSetDescription.empty,
+          summary: summary,
+          tags: tags);
+      await _writeDescribed(set, edited,
+          source: await _sourceOf(id) ?? 'family',
+          analysis: previous?.analysis,
+          analysedAt: previous?.analysedAt,
+          applied: previous?.applied);
+      return StoredStageSetDescription(
+        description: edited,
+        analysis: previous?.analysis,
+        analysedAt: previous?.analysedAt,
+        applied: previous?.applied,
+      );
+    });
+    _changed();
+    return stored;
+  }
+
+  @override
+  Future<({StageSet set, StoredStageSetDescription? stored})> undoAnalysis(
+      StageSetId id, StageSetField field) async {
+    final result = await _db.transaction(() async {
+      final set = await _existing(id);
+      final stored = await description(id);
+      if (stored == null) return (set: set, stored: null, changed: false);
+      final undone = undoStageSetField(set, stored, field);
+      if (undone == null) return (set: set, stored: stored, changed: false);
+      await _writeDescribed(undone.set, undone.description,
+          source: await _sourceOf(id) ?? 'ai',
+          analysis: stored.analysis,
+          analysedAt: stored.analysedAt,
+          applied: stored.applied);
+      return (
+        set: undone.set,
+        stored: StoredStageSetDescription(
+          description: undone.description,
+          analysis: stored.analysis,
+          analysedAt: stored.analysedAt,
+          applied: stored.applied,
+        ),
+        changed: true,
+      );
+    });
+    if (result.changed) _changed();
+    return (set: result.set, stored: result.stored);
+  }
+
+  @override
   Future<List<StageSetTagCount>> allTags() async => countStageSetTags([
         for (final row in await _db.select(_db.stageSetTags).get()) [row.tag],
       ]);
@@ -313,6 +469,7 @@ class DriftStageSetLibrary implements StageSetLibrary {
     await _db.transaction(() async {
       await _db.delete(_db.stageSetFlatEntries).go();
       await _db.delete(_db.stageSetTags).go();
+      await _db.delete(_db.stageSetDescriptions).go();
       await _db.delete(_db.stageSets).go();
     });
     final dir = await _rootDir;
