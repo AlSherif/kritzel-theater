@@ -172,6 +172,22 @@ abstract interface class DrawingLibrary {
   Future<StoredAnalysis?> applyAnalysisTo(
       DrawingId drawing, Map<FigureId, int> matches);
 
+  // Parts (plan figure-parts): asked for one figure at a time, only when the family asks.
+
+  /// The figure's parts record, or null if its parts were never asked for (an unknown id, or a
+  /// record this app can't read, reads as none).
+  Future<StoredParts?> partsRecord(FigureId id);
+
+  /// Stores [parts] of figure [id] (asked at [analysedAt], default now) as its parts record,
+  /// replacing an earlier one, and writes them as the parts of its description, as the AI's, in
+  /// one transaction. A run is always asked for, so it replaces the parts the family changed
+  /// too; the record keeps the parts before ([StoredParts.firstBefore]) for the undo. The other
+  /// fields of the description stay. Throws an [ArgumentError] for an unknown id or a
+  /// background plate, and a [StateError] when the stored description was written by a newer
+  /// app version (it is left as it is, like [setFigureDescription]).
+  Future<StoredParts> applyParts(FigureId id, FigureParts parts,
+      {DateTime? analysedAt});
+
   // Everything.
 
   /// Deletes every drawing, figure, legacy backdrop and file of the library.
