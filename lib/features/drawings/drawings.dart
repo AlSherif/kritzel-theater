@@ -29,6 +29,7 @@ export 'library/domain/description_vocabulary.dart'
 export 'library/domain/drawing.dart'
     show BackdropImage, Drawing, DrawingOrigin, Scanned, WithoutActors;
 export 'library/domain/drawing_library.dart' show DrawingLibrary;
+export 'rendering/domain/contact_sheets.dart' show ContactSheets;
 export 'rendering/domain/flat_images.dart' show FlatImageItem, FlatImages;
 export 'library/domain/figure.dart'
     show
@@ -77,7 +78,7 @@ export 'scanning/presentation/scanning_providers.dart'
     show paperScannerProvider, photoSourceProvider;
 export 'review/presentation/review_providers.dart' show segmenterProvider;
 export 'rendering/presentation/rendering_providers.dart'
-    show flatImagesProvider;
+    show contactSheetsProvider, flatImagesProvider;
 export 'review/presentation/drawing_figure_chooser.dart'
     show DrawingFigureChooser;
 export 'library/presentation/drawing_thumbnail.dart' show DrawingThumbnail;

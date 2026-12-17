@@ -48,8 +48,9 @@ final plateTidierProvider = Provider<PlateTidier>((ref) => PlateTidier(
 
 /// "Let the AI describe this stage set" (plan stage-set-drafts): the analysis on `ai_access`'s
 /// gateway. Tests override it with a fake (no request leaves the test).
-final stageSetAnalyzerProvider = Provider<StageSetAnalyzer>(
-    (ref) => OpenRouterStageSetAnalyzer(ref.watch(aiGatewayProvider)));
+final stageSetAnalyzerProvider = Provider<StageSetAnalyzer>((ref) =>
+    OpenRouterStageSetAnalyzer(ref.watch(aiGatewayProvider),
+        sheet: ref.watch(contactSheetsProvider).compose));
 
 /// Prepares what "Let the AI describe this stage set" sends: the painted scenes and the placed
 /// figures' texts ([stageSetAnalysisInput]). Tests may override it.

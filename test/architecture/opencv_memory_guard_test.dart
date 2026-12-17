@@ -46,6 +46,23 @@ void main() {
             'int32sOf, floatsOf, matFromBytes, matFromInt32s)');
   });
 
+  // ADR-0008: all OpenCV access stays in `drawings`' data layers, behind domain ports (review
+  // A4 moved the stage sets' contact sheet there from `stories`).
+  test('only data/ folders of drawings import OpenCV', () {
+    final inDrawingsData = RegExp(r'^lib/features/drawings/(.+/)?data/');
+    final offenders = <String>[];
+    for (final entity in Directory('lib').listSync(recursive: true)) {
+      if (entity is! File || !entity.path.endsWith('.dart')) continue;
+      final path = entity.path.replaceAll(r'\', '/');
+      if (importsOpenCv.hasMatch(entity.readAsStringSync()) &&
+          !inDrawingsData.hasMatch(path)) {
+        offenders.add(path);
+      }
+    }
+    expect(offenders, isEmpty,
+        reason: 'OpenCV belongs in lib/features/drawings/<part>/data/');
+  });
+
   test('the pattern catches the raw reads it is meant for', () {
     for (final line in [
       'return Uint8List.fromList(cv.max(blurred, maskMat).data);',

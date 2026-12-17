@@ -7,7 +7,6 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
-import 'package:kritzel_theater/features/stories/data/ai/contact_sheet.dart';
 import 'package:kritzel_theater/features/stories/data/ai/openrouter_stage_set_analyzer.dart';
 import 'package:kritzel_theater/features/stories/data/ai/stage_set_request.dart';
 import 'package:kritzel_theater/features/stories/domain/stage_set.dart';
@@ -47,13 +46,6 @@ Uint8List _scene(int blue, {int width = 2048, int height = 1152}) {
   return jpeg;
 }
 
-(int, int) _size(Uint8List jpeg) {
-  final mat = cv.imdecode(jpeg, cv.IMREAD_COLOR);
-  final size = (mat.cols, mat.rows);
-  mat.dispose();
-  return size;
-}
-
 StageSetAnalysisInput _input(
         {int scenes = 2, List<SceneFigureText>? figures}) =>
     StageSetAnalysisInput(
@@ -74,36 +66,6 @@ StageSetAnalysisInput _input(
     );
 
 void main() {
-  group('contact sheet', () {
-    test('one, three and six scenes: columns, long side, readable', () {
-      expect([1, 2, 3, 4, 5, 6].map(contactSheetColumns), [1, 2, 2, 2, 3, 3]);
-      for (final (count, width, rows) in [
-        (1, 1536, 1),
-        (3, 1536, 2),
-        (6, 1536, 2)
-      ]) {
-        final sheet =
-            contactSheetSync([for (var i = 0; i < count; i++) _scene(30 * i)]);
-        final (w, h) = _size(sheet);
-        expect(w, lessThanOrEqualTo(width), reason: '$count scenes');
-        expect(w, greaterThan(width - 10));
-        expect(h, lessThan(w));
-        final columns = contactSheetColumns(count);
-        final cell = (contactSheetLongSide - 8 * (columns - 1)) ~/ columns;
-        expect(h, (cell * 9 / 16).round() * rows + 8 * (rows - 1));
-      }
-    });
-
-    test('an unreadable scene is an error', () {
-      expect(
-          () => contactSheetSync([
-                Uint8List.fromList([1, 2, 3])
-              ]),
-          throwsA(anything));
-      expect(() => contactSheetSync(const []), throwsArgumentError);
-    });
-  });
-
   group('request', () {
     test('one image (the sheet), the figures as text without image data',
         () async {
