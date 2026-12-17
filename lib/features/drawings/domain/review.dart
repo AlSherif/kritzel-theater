@@ -241,27 +241,38 @@ typedef ReviewValues = ({
 /// [fields] that still show the AI's value (a field the family changes in the review leaves the
 /// set) and the values [before] the AI's. On save the figure is stored with the values before
 /// in these fields, and the library applies the finding (`applyAnalysisTo`), which records the
-/// change for the review of the AI's results (plan 5).
+/// change for the review of the AI's results (plan 5). The AI's fields the family changed are
+/// [byFamily]: saved as the family's, so the finding never overwrites them (also a name the
+/// family cleared).
 final class ReviewAi {
   ReviewAi(
       {required this.finding,
       required Set<FigureField> fields,
-      required this.before})
-      : fields = Set.unmodifiable(fields);
+      required this.before,
+      Set<FigureField> byFamily = const {}})
+      : fields = Set.unmodifiable(fields),
+        byFamily = Set.unmodifiable(byFamily);
 
   final int finding;
   final Set<FigureField> fields;
   final ReviewValues before;
+  final Set<FigureField> byFamily;
 
-  ReviewAi without(Set<FigureField> changed) => changed.isEmpty
-      ? this
-      : ReviewAi(
-          finding: finding, fields: fields.difference(changed), before: before);
+  ReviewAi without(Set<FigureField> changed) {
+    final taken = fields.intersection(changed);
+    return taken.isEmpty
+        ? this
+        : ReviewAi(
+            finding: finding,
+            fields: fields.difference(taken),
+            before: before,
+            byFamily: {...byFamily, ...taken});
+  }
 }
 
 /// [figures] with the AI's values of the [findings] they match by box (`matchFindings`); only
 /// new figures (not saved, not yet matched) take part, and only the findings in [open] (those
-/// no saved figure was matched to). Masks are at the working size [width] × [height].
+/// no saved figure was matched to) that no figure in [figures] shows yet. Masks are at the working size [width] × [height].
 List<ReviewFigure> withFindings(List<ReviewFigure> figures,
     List<FigureFinding> findings, Iterable<int> open,
     {required int width, required int height}) {
@@ -269,8 +280,14 @@ List<ReviewFigure> withFindings(List<ReviewFigure> figures,
     for (final f in figures)
       if (f.savedId == null && f.ai == null && f.mask.bounds != null) f,
   ];
-  final openFindings =
-      open.where((i) => i >= 0 && i < findings.length).toList();
+  // A finding a figure already shows stays with it.
+  final taken = {
+    for (final f in figures)
+      if (f.ai case final ai?) ai.finding
+  };
+  final openFindings = open
+      .where((i) => i >= 0 && i < findings.length && !taken.contains(i))
+      .toList();
   final matches = matchFindings([
     for (final f in candidates) normalizedBox(f.mask.bounds!, width, height),
   ], [

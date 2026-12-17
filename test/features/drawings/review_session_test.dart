@@ -787,6 +787,34 @@ void main() {
       expect(session.figure(0)!.ai!.finding, 0);
     });
 
+    test('the AI\'s fields the family changes or clears become theirs', () {
+      final session = ReviewSession(withFindings(
+          [person(), ball()], [personFinding], [0],
+          width: w, height: h));
+      session.setName(0, '');
+      expect(session.figure(0)!.ai!.byFamily, {FigureField.name});
+      session.setOrientation(0, FigureOrientation.front);
+      expect(session.figure(0)!.ai!.byFamily,
+          {FigureField.name, FigureField.orientation});
+      // A field the AI didn't set never counts.
+      expect(session.figure(0)!.ai!.without({FigureField.name}).byFamily,
+          {FigureField.name, FigureField.orientation});
+    });
+
+    test('a finding a figure shows isn\'t offered to another', () {
+      final first =
+          withFindings([person()], [personFinding], [0], width: w, height: h);
+      final again = withFindings([
+        ...first,
+        ReviewFigure.suggested(7, rect(w, h, 10, 10, 40, 70))
+      ], [
+        personFinding
+      ], [
+        0
+      ], width: w, height: h);
+      expect(again.firstWhere((f) => f.key == 7).ai, isNull);
+    });
+
     test('finding figures again keeps the AI\'s values of the same figure', () {
       final previous =
           withFindings([person()], [personFinding], [0], width: w, height: h);

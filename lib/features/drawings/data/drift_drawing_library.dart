@@ -561,6 +561,8 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
           createdAt: previous?.createdAt ?? now,
           tags: previous?.tags ?? const [],
           plate: recipe,
+          // The family's name stays theirs (the AI scan never overwrites it).
+          familyEdited: previous?.familyEdited ?? const {},
         );
         // An upsert, not a replace: replacing the row would delete its tags and metadata by
         // cascade.
@@ -886,6 +888,24 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     return row == null ? null : drawingMetadataFromRow(row);
   }
 
+  /// Whether [id]'s stored description can't be read by this version (a newer format).
+  Future<bool> _figureDescriptionUnreadable(FigureId id) async {
+    final row = await (_db.select(_db.figureMetadataEntries)
+          ..where((t) => t.figureId.equals(id.value)))
+        .getSingleOrNull();
+    return row?.descriptionJson != null &&
+        figureMetadataFromRow(row!).description == null;
+  }
+
+  /// Whether [id]'s stored description can't be read by this version (a newer format).
+  Future<bool> _drawingDescriptionUnreadable(DrawingId id) async {
+    final row = await (_db.select(_db.drawingMetadataEntries)
+          ..where((t) => t.drawingId.equals(id.value)))
+        .getSingleOrNull();
+    return row?.descriptionJson != null &&
+        drawingMetadataFromRow(row!).description == null;
+  }
+
   @override
   Future<FigureDescription> setFigureDescription(
       FigureId id, FigureDescription description,
@@ -989,7 +1009,34 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     final row = await (_db.select(_db.drawingAnalyses)
           ..where((t) => t.drawingId.equals(id.value)))
         .getSingleOrNull();
-    return row == null ? null : storedAnalysisFromRow(row);
+    final stored = row == null ? null : storedAnalysisFromRow(row);
+    if (stored == null) return null;
+    // A finding whose figure was deleted since is open again, so a new cut of it can take it
+    // (code review).
+    final ids = {
+      for (final f in await figures(drawing: id, withPlates: true)) f.id
+    };
+    final applied = stored.applied;
+    final gone = [
+      for (final f in applied.figures)
+        if (!ids.contains(f.figure)) f
+    ];
+    if (gone.isEmpty) return stored;
+    return StoredAnalysis(
+      analysis: stored.analysis,
+      analysedAt: stored.analysedAt,
+      applied: AppliedAnalysis(
+        drawing: applied.drawing,
+        figures: [
+          for (final f in applied.figures)
+            if (ids.contains(f.figure)) f
+        ],
+        unmatched: [
+          ...applied.unmatched,
+          for (final f in gone) f.finding,
+        ]..sort(),
+      ),
+    );
   }
 
   @override
@@ -1002,7 +1049,9 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
         throw ArgumentError('Unknown drawing: ${drawing.value}');
       }
       final previous = await this.analysis(drawing);
-      final figures = await this.figures(drawing: drawing, withPlates: true);
+      // Plates aren't matched: their box is the whole drawing, which would take any big
+      // finding away from the figure it means (code review).
+      final figures = await this.figures(drawing: drawing);
       final matches = matchFindings([
         for (final f in figures)
           normalizedBox(f.box, owner.widthPx, owner.heightPx),
@@ -1011,7 +1060,9 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
       ]);
       final before = (await drawingMetadata(drawing))?.description;
       final described = DrawingDescription.of(analysis.drawing);
-      final after = !DrawingDescriptionField.values.any(described.has)
+      // A description this version can't read (a newer format) is left as it is.
+      final after = !DrawingDescriptionField.values.any(described.has) ||
+              await _drawingDescriptionUnreadable(drawing)
           ? before
           : before?.mergedWith(described) ?? described;
       final drawingChange = after == before ? null : Change(before, after);
@@ -1151,7 +1202,9 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     }
     final before = (await figureMetadata(figure.id))?.description;
     final described = FigureDescription.of(finding);
-    final empty = !FigureDescriptionField.values.any(described.has);
+    // A description this version can't read (a newer format) is left as it is.
+    final empty = !FigureDescriptionField.values.any(described.has) ||
+        await _figureDescriptionUnreadable(figure.id);
     final after = empty ? before : before?.mergedWith(described) ?? described;
     final descriptionChange = after == before ? null : Change(before, after);
     if (descriptionChange != null) {
