@@ -1,0 +1,11 @@
+{
+  "description": "Text models of the story spike (plan story-generation-spike, Decision 4; test/eval/story_eval_test.dart), with the reasoning effort each runs at (OpenRouter's reasoning.effort). Chosen from OpenRouter's live model list on 2026-12-17 (structured outputs, text input): the scan's default, small Claude, a cheap model of another family, Google's newest Flash as a middle option, one strong model, and a free one (qualifies only if a provider serves it with data_collection deny). Prices in USD per million tokens (input / output) as listed on 2026-12-17.",
+  "models": [
+    { "id": "meta/muse-ember-1.1", "effort": "low", "why": "the scan's default (vision slot); 0.07 / 0.35" },
+    { "id": "anthropic/claude-haiku-5.5", "effort": "low", "why": "small Claude; 0.10 / 0.50" },
+    { "id": "openai/gpt-6-luna", "effort": "low", "why": "small GPT-6; 0.10 / 0.50" },
+    { "id": "google/gemini-3.8-flash", "effort": "low", "why": "Google's newest Flash; 0.825 / 4.125" },
+    { "id": "anthropic/claude-sonnet-5.5", "effort": "low", "why": "strong: Claude Sonnet 5.5; 2 / 10" },
+    { "id": "z-ai/glm-5.3:free", "effort": "low", "why": "free; the only free text model with structured outputs on 2026-12-17" }
+  ]
+}

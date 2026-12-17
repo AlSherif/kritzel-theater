@@ -8,23 +8,21 @@
 
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_response.dart';
 import 'package:kritzel_theater/features/drawings/review/data/imaging/opencv_figure_cutter.dart';
 import 'package:kritzel_theater/features/drawings/review/data/imaging/opencv_segmenter.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/cut_assist.dart';
-import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/finding_match.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/mask.dart';
-import 'package:kritzel_theater/features/drawings/review/domain/mask_ops.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/review.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/review_ports.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../../../support/real_photos.dart';
+import '../../../support/sync_cutter.dart';
 
 /// The recorded answers measured: the confirmed default first (asserted), then the other
 /// recommended models (reported).
@@ -48,35 +46,6 @@ const _answersDir = 'docs/evaluations/ai-scan';
 /// `KRITZEL_EVAL_DETAILS=1`: also a line per finding and figure, and overlays in
 /// `build/eval/cut-assist/` (the default model's).
 final _details = Platform.environment['KRITZEL_EVAL_DETAILS'] == '1';
-
-/// [OpenCvFigureCutter] on the test's isolate (the same code, without the isolate hop).
-final class _SyncCutter implements FigureCutter {
-  @override
-  Future<ReviewImage> prepare(Uint8List drawing,
-          {int maxLongSide = reviewLongSide}) async =>
-      prepareSync(drawing, maxLongSide: maxLongSide);
-
-  @override
-  Future<Mask> refineEdge(ReviewImage image, Mask mask) async =>
-      refineEdgeSync(image, mask);
-
-  @override
-  Future<List<Mask>> separate(
-          ReviewImage image, Mask figure, List<MaskPoint> seeds,
-          {List<int>? groups}) async =>
-      separateSync(image, figure, seeds, groups: groups);
-
-  @override
-  Future<Mask?> cutInBox(ReviewImage image, NormRect box) async =>
-      cutInBoxSync(image, box);
-
-  @override
-  Future<List<FigureCut?>> cutOut(Uint8List drawing, List<Mask> workMasks) =>
-      throw UnimplementedError();
-
-  @override
-  Future<Mask> readMask(Uint8List png) => throw UnimplementedError();
-}
 
 /// Counts at ideal and acceptable for actors and items.
 final class _Counts {
@@ -134,7 +103,7 @@ void main() {
       'cut assist on the real photos: more actors acceptable than the presort alone, '
       'no photo loses one (default model; other recommended models reported)',
       () async {
-    final cutter = _SyncCutter();
+    final cutter = SyncCutter();
     final lines = <String>[];
     final totals = <String, _Counts>{'presort': _Counts()};
     final perPhoto = <String, Map<String, Map<String, double>>>{};

@@ -1,0 +1,488 @@
+---
+type: Evaluation
+title: "Story generation: flows, models and the format M4 needs"
+description: The story spike of M4 (plan story-generation-spike). A prototype story writer in test/eval sends text-only requests through the real ai_access gateway (data_collection deny) for nine inputs built offline from the six real photos (single stage sets, a three-screen path, the whole library, two photos without a stage set) and 19 German and English family prompts. It compares flow c (one call per story), b (outline, then scenes) and a (scene by scene), plus a change round, on 8 model settings. It maps every answer to today's StoryScript, validates it with one repair round and records what today's format can't hold. Results 184 jobs for 1.18 USD. Also the per-field lengths with proposed limits, the characters and roles proposal, the stories seam check (Decision 10) with a proposed ADR, a developer player that shows the stories on the real stage, and the owner's decisions.
+tags: [evaluation, stories, story_script, ai, openrouter, story-generation, architecture, m4]
+generated: { by: test/eval/story_eval_test.dart, at: 2026-12-17T17:30:00Z }
+---
+
+# Story generation: flows, models and the format M4 needs
+Status: measured 2026-12-17 with plan [story-generation-spike](../plans/m4-story-spike-3-story-generation-spike.md)
+(batch "Story spike", 3/4), on the rest of the owner's test key. **Waiting for the owner's decisions** (see
+[Owner decisions](#owner-decisions)). The rest of M4 gets planned from them.
+
+## Summary
+- **Every paid model writes valid, playable stories.** Flow c (outline and all scenes in one call) gave 18 or 19 of 19
+  valid answers at once per model and 19/19 after one repair round. The free GLM model hit rate limits (3 of 19) and
+  is slow (32 s). One story costs 0.0008–0.029 USD and takes 6–12 s.
+- **Recommended flow: c plus a change round** (the starting point of the plan). Flow b (outline first) and a (scene
+  by scene) were no better on validity or quality and are slower. Flow a runs past the gateway's request limit on the
+  whole library. The change round kept untouched scenes 5 of 6 times. It carried out 29 of 30 request sets, read by
+  hand, and cost about as much as the story.
+- **Recommended default story model: Muse Ember 1.1 at `low`** (the scan's default too). It is the fastest
+  (2.7 s per scene), the second cheapest (0.0011 USD per story) and writes the longest stories (median 2 scenes,
+  53 s). It picked the right figure for the frog's transformation. In 1 of about 55 calls at `low` (and 1 of 5 at
+  `high`) it looped up to the output cap (`finish_reason: length`, recorded and never cut). Fallback: **Claude Haiku 5.5 at `low`** (19/19 valid
+  at once, but mostly one short scene). The owner judges the stories in the player before confirming.
+- **The format needs** (measured on 120 flow c answers): a placement scale (in every story, 81 outside today's
+  0.5–2), 5–6 roles (44), stage effects (sparkle 44, light 16, weather 16), action effects on a figure (19), journeys
+  across a stage set's screens (18), vertical ways (14), transformations within a scene (10) and a role that a
+  different figure plays in a later scene (10). Nobody needed two stage sets in one scene.
+- **Architecture:** keep stage sets in `stories` and give `stories` enforced parts (`stage_sets`, `writing`, `sharing`,
+  the story library) like `drawings` has. That needs no new top-level module and no move of data. A `stage` module
+  stays the next step once another module needs stage sets. Fixes for A6, A9, A10 and A14 are placed in the rest of
+  M4. The proposed ADR is [below](#proposed-adr-adr-0018-parts-of-stories-stage-sets-stay-in-stories).
+
+## Method
+- **Inputs** (`test/eval/story_inputs.dart`, offline). The default scan model's recorded answers for the six real
+  photos (`docs/evaluations/ai-scan/meta-muse-ember-1.1-minimal/`) give each figure a name, role (actor, movable,
+  fixed), "makes sounds", orientation, size class, description and tags. Each photo gives a title and setting. They
+  build nine inputs:
+  - six stage sets, one per photo: actors and movable figures stand where they were drawn, by the `originalPlace`
+    rule; fixed figures stay painted in the plate;
+  - one path: animals → cat → owl, three screens with ways to the right;
+  - the whole library as backgrounds and figures without a stage set ("prompt only");
+  - two photos without a stage set, with a hand-set character link: the big sister on the meadow is the girl in her
+    room.
+
+  The request describes the places (stage set screens or backgrounds) and figures as text. No image is sent.
+- **Prompts:** 19 family-like prompts in German and English, 2–3 per input
+  (`storyPrompts` in `story_inputs.dart`). They cover a plot, a mood, exact lines, a role change (a fixed screen,
+  branch or picture that speaks), a transformation (frog → prince) and a "same being" case. 10 of them carry 1–2
+  change requests for the first and last scene.
+- **Flows** (`test/eval/story_format.dart`, `story_eval.dart`):
+  - **c:** one call returns title, cast, an outline and all scenes;
+  - **b:** an outline call, then one call for all scenes of that outline;
+  - **a:** an outline call, then one call per scene with the scenes so far;
+  - **change:** the story from c plus the change requests per scene. One call returns the whole story, so the
+    stability of the untouched scenes can be measured.
+
+  Follow-up calls send only the places and figures the story uses.
+- **Requests** go through the real `PolicyGateway` and `OpenRouterClient`: consent, key, kid-safe preamble,
+  `provider.data_collection: "deny"`, `require_parameters` and per-field stored limits. They are text only, with a
+  portable JSON schema whose asked limits are lower than the stored ones. A `finish_reason: length` is recorded as a
+  failure (`AiInvalidOutput`), never cut. Output cap: 16,000 tokens.
+- **Mapping to today's format.** The answer is mapped to today's `StoryScript` and validated with `validateScript`.
+  An invalid script gets one repair round with the validator's problems as hints. Whatever today's format can't hold
+  is played the nearest valid way and counted as a **format need**. Examples: a size outside 0.5–2 is clamped; a
+  fifth role speaks through the narrator; `transform` becomes a spin; a stage effect is left out.
+- **Models** (`test/eval/story_models.json`): Muse Ember 1.1, Claude Haiku 5.5, GPT-6 Luna, Gemini 3.8 Flash,
+  Claude Sonnet 5.5 and GLM 5.3 (free), all at reasoning effort `low`. Muse also ran at `high` and Haiku at `medium`
+  on 5 prompts.
+- **Rounds:**
+  1. a probe: one prompt, all models, flow c;
+  2. flow c: all 19 prompts, 6 models;
+  3. flows a and b: 5 prompts (not the library ones), 3 models;
+  4. the change round: the 10 prompts with change requests, 3 models;
+  5. the effort check.
+- **What is committed:**
+  - raw answers with their call logs (`story-generation/raw/<model>/<prompt>-<flow>.json`);
+  - the mapped scripts in the storage format (`story-generation/scripts/…/*.story.json`);
+  - per-job metrics (`story-generation/results.json`).
+
+  Real photo derivatives (cut-outs, plates) stay local in `build/eval/`.
+- **Spend:** 184 recorded jobs cost 1.1413 USD. Together with the probe's 0.0338 USD (its jobs were overwritten by
+  round 2), that is 1.1751 USD, the same as the key's usage (2.8652 → 4.0403 USD). 0.96 USD of the key's credit is
+  left. The key appears in no file (`git grep` for its prefix and for the key itself finds nothing).
+
+## Results
+### Flow c (one call per story)
+| Model | Answered | Valid at once | Valid after repair | Scenes (median) | Length s (median) | USD per story (mean) | USD per scene (median) | Time s (median) | Time per scene s (median) | Failures |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `meta/muse-ember-1.1@low` | 19/19 | 18/19 | 19/19 | 2 | 53 | 0.0011 | 0.0005 | 6.3 | 2.7 | – |
+| `meta/muse-ember-1.1@high` | 4/5 | 3/4 | 4/4 | 3 | 64 | 0.0023 | 0.0007 | 12.7 | 4.7 | output cap ×1 |
+| `anthropic/claude-haiku-5.5@low` | 19/19 | 19/19 | 19/19 | 1 | 28 | 0.0017 | 0.0015 | 10.7 | 9.2 | – |
+| `anthropic/claude-haiku-5.5@medium` | 5/5 | 5/5 | 5/5 | 1 | 31 | 0.0026 | 0.0017 | 17.7 | 10.7 | – |
+| `openai/gpt-6-luna@low` | 19/19 | 18/19 | 19/19 | 1 | 33 | 0.0008 | 0.0005 | 8.9 | 7.1 | – |
+| `google/gemini-3.8-flash@low` | 19/19 | 18/19 | 19/19 | 2 | 39 | 0.0102 | 0.0066 | 12.1 | 7.4 | – |
+| `anthropic/claude-sonnet-5.5@low` | 19/19 | 16/19 | 19/19 | 1 | 36 | 0.0290 | 0.0196 | 8.2 | 7.0 | – |
+| `z-ai/glm-5.3:free@low` | 16/19 | 13/16 | 15/16 | 2 | 60 | 0 | 0 | 32.1 | 15.0 | rate limited ×3 |
+
+### Flows b and a (5 prompts: room-box, animals-party, meadow-storm, path-invite, scan-home)
+| Flow | Model | Valid at once | Valid after repair | Scenes (median) | Length s (median) | USD per story (mean) | Time s (median) | Time per scene s (median) | Failures |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b | `meta/muse-ember-1.1@low` | 3/4 | 4/4 | 3 | 51 | 0.0018 | 9.1 | 3.7 | output cap ×1 (scenes call) |
+| b | `anthropic/claude-haiku-5.5@low` | 5/5 | 5/5 | 2 | 36 | 0.0024 | 16.0 | 7.2 | – |
+| b | `google/gemini-3.8-flash@low` | 5/5 | 5/5 | 2 | 40 | 0.0126 | 17.3 | 8.7 | – |
+| a | `meta/muse-ember-1.1@low` | 5/5 | 5/5 | 2 | 50 | 0.0018 | 8.3 | 4.1 | – |
+| a | `anthropic/claude-haiku-5.5@low` | 5/5 | 5/5 | 2 | 45 | 0.0024 | 14.3 | 7.8 | – |
+| a | `google/gemini-3.8-flash@low` | 5/5 | 5/5 | 1 | 34 | 0.0120 | 11.2 | 9.7 | – |
+
+### Change round (10 prompts with 1–2 change requests each)
+| Model | Valid at once | Untouched scenes kept identical | Requests carried out (read by hand) | USD per round (mean) | Time s (median) |
+| --- | --- | --- | --- | --- | --- |
+| `meta/muse-ember-1.1@low` | 10/10 | 3/4 | 10/10 | 0.0011 | 4.5 |
+| `anthropic/claude-haiku-5.5@low` | 10/10 | 1/1 | 9/10 | 0.0017 | 9.8 |
+| `google/gemini-3.8-flash@low` | 10/10 | 1/1 | 10/10 | 0.0102 | 15.0 |
+
+Most stories have one or two scenes, so most change requests hit every scene. Only 6 scenes were left untouched.
+Muse rewrote one of them (owl-night). Haiku missed the cat-hearts request: it put a "thank you" line right after the
+hearts fly off and kept the sad ending. Seven requests needed something today's format lacks (stretch, a lamp going
+dark, glitter, shake, bow). The models carried them out in narration or with the nearest step.
+
+The change and repair requests of these rounds listed only the places and figures the story already used. A change
+that brings in a new figure ("say goodbye to Quaki") saw that figure's id at most as "standing on it as drawn",
+without its name. The code review found this after the runs, and the runner now also names every other place and
+figure. The rounds were not repeated: the requests were carried out anyway, and all repairs of paid models
+succeeded. The app's change round should send every id and name.
+
+### Problems before the repair round (all flows)
+| Problem | Count |
+| --- | --- |
+| one role does two things together (`withPrevious`) | 5 |
+| the role enters but is already on stage | 4 |
+| x or y outside 0..1 | 3 |
+| the role acts but is not on stage | 2 |
+| the story is longer than 90 s | 2 |
+
+The repair round fixed all of these but one: a GLM answer stayed invalid.
+
+### Format needs (flow c answers, 120 stories)
+| Need | Stories |
+| --- | --- |
+| a starting size (placement scale) | 120 |
+| a size outside 0.5–2 at the start (drawn size × asked size) | 81 |
+| a stage wish (free text) | 65 |
+| more than 4 roles | 44 |
+| a stage effect: sparkle, magic | 44 |
+| a size when entering | 39 |
+| a size outside 0.5–2 when entering | 21 |
+| an action effect on a figure (stretch, bow, shake, jump for joy) | 19 |
+| a journey (the scene opens travelling from the previous screen) | 18 |
+| a stage effect: light (day, night, lamp) | 16 |
+| a stage effect: weather (rain, wind, clouds) | 16 |
+| a way in or out up or down | 14 |
+| a figure change within a scene (transformation) | 10 |
+| a role played by another figure in a later scene | 10 |
+| more than 4 cast members with figure changes | 2 |
+| another stage effect | 2 |
+
+### Field lengths (code points, all answers)
+| Field | Count | Median | p90 | p99 | Max | Asked now | Over the asked limit |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| dialogue line | 1113 | 44 | 61 | 76 | 89 | 120 | 0 |
+| narration line | 408 | 64 | 83 | 103 | 115 | 160 | 0 |
+| outline summary | 303 | 88 | 123 | 169 | 197 | 160 | 6 |
+| role name | 644 | 11 | 19 | 25 | 29 | 30 | 0 |
+| stage wish | 141 | 53 | 83 | 111 | 122 | 160 | 0 |
+| title | 179 | 24 | 33 | 37 | 39 | 40 | 0 |
+
+## Findings per question
+### 1. Scene and stage set
+- **Evidence:** in all 120 flow c answers, a scene took place on exactly one place, a stage set screen or a
+  background. No model asked for two stage sets in one scene, even with the whole library as input. On the
+  three-screen path, every model played one scene per screen, and 20 of 22 later scenes were marked as a journey
+  (travelling from the previous screen). Scenes came back to an earlier place (scan-dream: room → meadow → room;
+  path-lost: back to the start).
+- **Answer:** **one scene = one screen of a stage set**, optionally opening with a journey from the previous screen
+  along the stage set's way (the pan and travel we have). A stage set stays tied to one background per screen; changes
+  of light or weather are effects over that background, not another background (question 2).
+- **For the scan output:** one stage set per image stays the right start (Decision 3 of 2026-12-13). The stories ask
+  for several places only when the family gives them several; a scan of several photos becomes one stage set with
+  one screen per photo, which the path input shows works.
+- **Format:** a scene refers to a stage set screen (`stage set id + screen index`) instead of a copied backdrop; the
+  `.story` export carries a snapshot (plates and figures) so a shared story plays without the library.
+
+### 2. Background behaviour
+- **Evidence:** 65 stories wrote a stage wish; mapped by kind, the wishes and stage effects were about sparkle and
+  magic (44), light (16: night falls, lamp off, sun returns), weather (16: rain, wind, clouds) and other (2).
+  Scrolling came only as journeys between screens (18); nobody asked for a loop inside a scene.
+- **Answer:** the format needs **stage effects over the background** (`sparkle`, `night`/`day`, `rain`, `wind`, maybe
+  `snow`) as steps with a duration, not new backgrounds. Scrolling stays the travel between screens (repeating tile
+  for a number of screens) that exists; multi-tile loops were not asked for and can wait.
+
+### 3. Story inputs
+- **Evidence:** all four input shapes produced valid stories at the same rate. With a single stage set, models used
+  the figures where they stand and their names. On the library input, they picked figures by description (the
+  frog, a princess for the kiss) and chose 1–2 backgrounds. On the photos without a stage set, they used the
+  character link (below). The stage set title and setting fed the opening narration. Role names came from the figure
+  names (median 11 characters).
+- **What mattered:** figure **name**, **role** (who may move or speak; the fixed figures stayed painted unless the
+  prompt made them speak), **description** (picking the right figure in the library), **character links**, and the
+  place's **title and setting**. Size class and orientation had no visible effect on the text. Every story asked for a
+  size anyway, and orientation matters for the player, not for the writer. Tags were not needed when descriptions are
+  present.
+- **Recommendation:** v1 input = the chosen stage set (or several, one per scene), its figures with name, role, makes
+  sounds, description and character links, plus the prompt. The whole library as input is possible but sends about
+  15,000 characters (flow c stays under the gateway's 20,000; flow a doesn't). Let the family pick the places first.
+
+### 4. Generation flow
+- **Evidence:** a, b and c are equally valid (c 19/19 after repair for all paid models; a and b 5/5 for 3 models
+  apart from one Muse output-cap loop in b). Times per story: c 6–12 s, b 9–17 s, a 8–14 s. Flow a's later scenes on
+  the library input exceed the gateway's 20,000-character request limit (21,116). Reading the stories side by side,
+  b and a didn't make the stories more coherent; c's stories already follow an outline that comes in the same
+  answer.
+- **Answer:** **flow c with a change round**, as planned: one call per story, the family reviews all scenes, one call
+  per round of change requests for the whole story. The **outline step is not worth a separate approval** in v1: an
+  outline call costs as much time as the whole story in flow c. The outline still comes with every answer and can be
+  shown as the story's overview in the review.
+
+### 5. Change requests
+- **Evidence:** the change round's table above. 30/30 valid at once. 29/30 request sets carried out, read by hand.
+  Untouched scenes kept identical 5 of 6 times. A change round costs about one story (0.001–0.010 USD) and takes
+  4–15 s.
+- **Answer:** collecting requests per scene and sending them in one call works. **Recommendation:** the app keeps
+  untouched scenes by itself (takes them from the previous version and only replaces the scenes that had requests),
+  so a model that rewrites one can't change what the family approved. Plain-language requests that need effects show
+  that the effect list (question 2, 10) matters for change requests too.
+
+### 6. Manual fine adjustment
+- **Evidence:** placement was mostly sensible: models kept figures near where they were drawn (y around 0.62–0.9 on
+  the floor line). 3 answers put a point outside 0..1, which the repair fixed. Every story asked for a size, but the
+  drawn sizes vary so much that 81 of 120 needed a scale outside today's 0.5–2. Timing: the estimated length had a
+  median of 28–60 s per model; 2 stories went over 90 s before repair. Timing follows the lines (speech), so there is
+  little to nudge.
+- **Answer:** v1 needs **dragging a figure's start place and pinching its size** in the scene review (the stage set
+  editor already does both). **No manual timing**: timing comes from the lines and steps, and change requests cover
+  "faster" or "a pause here". The owner's look at the stories in the player decides this finally.
+
+### 7. Characters, roles and transformations
+- **Evidence:**
+  - Character link: with "the big sister on the meadow is the girl in her room" in the input, one role played the
+    meadow figure in one scene and the room figure in the next in 4 of 6 scan-home and 5 of 6 scan-dream stories
+    (10 stories need "a role played by another figure in a later scene"). Gemini switched the figure within a scene
+    instead. Muse left the room scene empty in flow c but used the link in flow b. GLM cast the room girl only.
+  - Transformation: all 6 models did the frog → prince change in library-frog (10 stories need a transformation
+    within a scene). Sonnet, Gemini and Muse picked the right "prince" figure; Haiku and Luna picked the wrong one
+    (Luna turned the frog into the princess who kisses it).
+  - Cast size: 44 stories wanted 5 or 6 roles; none more than 6. The drawings have up to 6 figures.
+- **Proposal:**
+  - **Figure** (`drawings`): a drawn thing with its cut-out.
+  - **Character** = a link between figures ("these figures are the same being"). It lives in `drawings` as figure
+    metadata, set by hand, and suggested when two figures share a name. The scan's "same as figure X" hint can fill it
+    later.
+  - **Role** (cast member, `story_script`): plays a figure per scene. The scene's start placement says which figure
+    plays the role in this scene. A `transform` step switches the figure within a scene, with an effect (sparkle or
+    spin).
+  - **Stage set figures need no actor or character id.** The role refers to the figure id in each scene, the stage
+    set places figures by id, and they meet by the figure id.
+  - **Cast cap: 6** (from 4).
+
+### 8. Role changes from the prompt
+- **Evidence:** in room-screen ("the screen talks"), owl-branch ("the branch is grumpy") and princess-heart ("the
+  painted heart joins in"), every model cast the fixed figure and gave it 1–4 lines.
+- **Answer:** **yes, generation may give a fixed figure a role** when the prompt asks for it. The prototype then took
+  the figure out of the plate (the actor remover's plate without it) and showed the cut-out, which plays well. The app
+  shows such a change as a choice in the review ("the screen speaks: take it out of the background?"), matching
+  "Roles from the prompt". A figure the story doesn't use stays where it is, painted in the plate.
+- **Observed problem:** a movable figure that the story leaves out **vanishes**, because the plate has it removed and
+  nobody places it. The writer should keep every figure of the stage set on stage unless the story sends it off.
+  This is a rule for the mapping (or the format: "stays as placed").
+
+### 9. Per-field lengths
+- **Evidence:** the field length table. The models stay under the asked limits. Titles and role names press against
+  them (max 39 of 40, 29 of 30), and outline summaries go over (6 of 303 over 160, max 197).
+- **Proposal** (asked limit in the schema, stored limit through `ai_access`' per-field limits, never cut):
+
+  | Field | Asked | Stored |
+  | --- | --- | --- |
+  | story title | 40 | 1,000 (like a stage set title, `StageSetLimits.maxNameLength`) |
+  | role name | 30 | 1,000 (like a figure name) |
+  | outline summary per scene | 200 | 2,000 |
+  | narration line | 160 | 2,000 |
+  | dialogue line | 120 | 2,000 |
+  | stage wish | 160 | 2,000 |
+
+  The script itself has no text limits today. The format change adds the stored limits to `story_script`'s validation
+  and to the storage schema, with a migration that keeps longer lines.
+
+### 10. Format needs and the LLM format
+- **Needed by the generated stories** (format needs table): placement scale with the stage set's range (0.1–3),
+  cast cap 6, stage effects (sparkle, light, weather) as timed steps, action effects on a figure (bow, stretch, shake,
+  jump), vertical ways (enter or exit at the top or bottom), journeys between screens (exists), transformation within
+  a scene, a role's figure per scene, a scene referring to a stage set screen with a snapshot for `.story` export.
+- **Not needed yet:** multi-tile loops inside a scene, two stage sets in one scene. A **speaker-cue style per story**
+  didn't come up: the models wrote names into narration and used the narrator naturally.
+- **Proposed LLM format for the `ScriptAuthor` port:** the prototype's schema (`test/eval/story_format.dart`).
+  - Cast: role, name, figure, voice `deep`/`normal`/`high`.
+  - Outline: per scene a place and a summary.
+  - Scenes: place, transition `curtain`/`fade`/`cut`/`pan`, journey, start (role, figure, x, y, size, looks) and steps.
+  - Steps: `say`, `enter`, `exit`, `move`, `wait`, `bounce`, `wiggle`, `spin`, `turn`, `grow`, `transform` and
+    `effect`, with who, text, x, y, side (`left`/`right`/`top`/`bottom`), seconds, amount and `withPrevious`.
+  - Plus a free-text `stageWish` per scene, so no wish is lost.
+
+  Changes from the measurements:
+  - Replace `withPrevious` (the most common problem) with a `together` group of steps by different roles.
+  - Make `effect` a list of kinds (stage: `sparkle`, `night`, `day`, `rain`, `wind`; figure: `bow`, `stretch`, `shake`,
+    `jump`) plus free text.
+  - Ask for summaries up to 200.
+
+  It stays its own serializer in `stories/data` (ADR-0003).
+
+### 11. Models
+- **Default: `meta/muse-ember-1.1` at `low`.**
+  - Fastest (2.7 s per scene) and cheap (0.0011 USD per story; 1,000 stories ≈ 1.10 USD).
+  - The most scenes and the longest stories (median 53 s).
+  - Right figure choices on the frog, and the same provider policy as the scan default.
+  - Risk: 1 output-cap loop in about 55 calls at `low`. The app should retry once on `AiInvalidOutput` from a
+    length stop.
+- **Fallback: `anthropic/claude-haiku-5.5` at `low`.** The most reliable (19/19 valid at once, no loops) at 0.0017 USD,
+  but short stories (median one scene, 28 s) and one wrong figure on the frog.
+- **Others:**
+  - Sonnet 5.5 writes good stories at 17× Muse's price (0.029 USD).
+  - Gemini 3.8 Flash is solid at 0.010 USD.
+  - GPT-6 Luna is the cheapest (0.0008 USD) but short, and transformed the wrong figure.
+  - GLM 5.3 free is not usable (rate limits, 32 s, one story invalid after repair).
+- **Reasoning effort:** `low` is enough. Muse at `high` doubled the time and had one more output-cap loop; Haiku at
+  `medium` took 65 % longer without better validity.
+
+## Further findings
+- **No text slot in `ai_access`.** Only `AiModelSlot.vision` exists. The eval sent text-only requests on it with the
+  model set per run. The app needs a story slot (`AiModelSlot.story`) with its own model setting and default
+  (additive interface change in `ai_access`).
+- **Request limit:** the gateway's 20,000-character text limit is reached by the whole library in flow a. With flow c
+  and the family picking places, requests stay under it (the whole library, about 15,000 characters, is the
+  largest input). Keep the limit.
+- **Cut-outs and plates without the family's review:** the developer player cuts figures with the cut assist alone.
+  In "girl in her room" the girl's cut misses her face (a split part with an open outline), and the plate keeps her
+  head. The app's family review fixes such cuts. The player shows the raw pipeline, so some figures look rough.
+- **Figures left out vanish** (question 8): a rule for the writer or the format.
+
+## Architecture: the `stories` seam (Decision 10)
+Checked with `isaqb-software-architect` in planning mode. This writes only this section and a proposed ADR. Nothing
+changes until the owner decides.
+
+**Drivers from the spike:**
+- a scene refers to a stage set screen;
+- the writer reads stage sets (screens, ways, placed figures) and figure metadata (names, roles, descriptions,
+  character links);
+- the `.story` export resolves the stage set into a snapshot;
+- a `ScriptAuthor` port with its LLM serializer and an AI slot for text.
+
+**Facts:**
+- `stories` has 11,400 hand-written lines (domain 1,849, data 2,078, presentation 4,487, plus generated code).
+- Stage set code is about 6,200 of them (54 %): domain, editor, tab, drafts, stage set AI, `stage_set*` tables in
+  `stories.sqlite`.
+- The rest of M4 adds the writer, the prompt screen, the review and the story editor, roughly 6,000–8,000 lines.
+- Only `stories` uses stage sets.
+
+**Options:**
+
+| Option | What | For | Against |
+| --- | --- | --- | --- |
+| A. `stage` module | Stage sets (domain, editor, tab, drafts, stage set AI, tables in their own `stage.sqlite`) leave `stories`. `stories → stage`; `stage → story_script, theater, drawings, ai_access` | Clear level 1; `stories` stays about stories | New top-level module and moved data ownership (owner decisions); a table move between database files with a migration; a new module dependency; the M4 format change then touches three modules at once |
+| B. Parts inside `stories` | Enforced parts like `drawings`: `stage_sets`, `writing` (ScriptAuthor, LLM format, prompt and review), `sharing` (`.story` export and import, snapshot), `library` (stories list and storage). One database, tables owned per part | Same boundary protection at lower cost; no move of data; follows the `drawings` precedent (plan drawings-inner-parts); the seam stays ready for A | `stories` stays the busiest module on level 1 (four dependencies) |
+| C. Nothing now | — | No cost | The M4 changes would land in a 54 % stage set module without inner boundaries |
+
+**Recommendation: B, as the first step of the rest of M4, before the format change.** A becomes worthwhile when a
+second module needs stage sets on its own (for example a free-play stage) or when stage sets need their own data
+file. Neither is in sight. **`.story` sharing doesn't get its own module.** It needs stories, stage sets and figure
+snapshots. As a module it would depend on `stories` while `stories`' share button depends on it, which makes a cycle
+or app wiring for one button.
+
+**Placed fixes from the review of the batch "AI scan":**
+
+| Finding | Fix | Size | Where in M4 |
+| --- | --- | --- | --- |
+| A6: `stories` sees the whole `DrawingLibrary` | `drawings` exports a narrow read port `FigureCatalog` (`drawings`, `figures`, `figure`, `spriteBytes`, `figureMetadata`, `drawingMetadata`, `changes`; plus the character links from question 7) in place of `DrawingLibrary`. Writes stay `BackgroundPlates`/`FlatImages`. The writer reads figures only through it | M | First M4 plan (parts of `stories`), since the writer needs the reads |
+| A9: draft rules in `stories/presentation` | `stageSetDrafts(...)` and the size class → start size mapping become pure functions in `stories/stage_sets/domain`; the presentation only navigates | S | First M4 plan, with the move into `stage_sets` |
+| A10: tags as `TagSet` and as `category:word` strings | `stories` stores and compares `TagSet`. `stage_set_description_codec` goes to version 2 and migrates the string form on read | S | The M4 format change plan (it bumps the formats anyway; one migration round) |
+| A14: stage set fields in the scan contract | Record in the glossary and as a note on ADR-0017 that `stageSetTitle` and `setting` are the drawing description's suggestions, copied once into a stage set draft; the stage set owns its title from then on | XS | The M4 format change plan's docs |
+| Spike: no text slot | `AiModelSlot.story` with its own model setting and default (owner's choice of model) | S | The writer plan |
+| Spike: story fields' limits | The stored limits of question 9 in `ai_access`' per-field limits for the story request, the asked limits in the schema | XS | The writer plan |
+| Spike: scene → stage set | `story_script` gets a stage set screen reference next to `DrawingRef`. The theater gets the images through the existing images port. Storage format bump with migration (copied backdrops stay valid) and the `.story` snapshot | M | The M4 format change plan (its own ADR under ADR-0003's rules) |
+
+### Proposed ADR: ADR-0018 Parts of `stories`; stage sets stay in `stories`
+> **Status:** proposed (2026-12-17, story generation spike); to be accepted by the owner.
+>
+> **Context:** `stories` owns stories and, since ADR-0015, stage sets. Stage set code is 54 % of the module, and M4
+> adds story writing (a `ScriptAuthor` port with an LLM format), a prompt screen, a review and an editor. Scenes will
+> refer to stage set screens, the writer reads stage sets and figure metadata, and the `.story` export snapshots a
+> story's stage sets and figures. Only `stories` uses stage sets. The architecture (§11) named two seams: a `stage`
+> module and a `.story` sharing module.
+>
+> **Decision:** `stories` gets enforced inner parts, like `drawings` (ADR-0017, plan drawings-inner-parts):
+> `stage_sets` (stage set model, editor, tab, drafts, stage set AI), `writing` (the `ScriptAuthor` port, the LLM
+> format, the prompt and review screens), `sharing` (`.story` export, import and snapshot) and `library` (the story
+> list and storage). Each part has its own layers and a part barrel. Other parts use it only through that barrel,
+> enforced by `parts.stories` in `architecture-rules.json`. The data stays in `stories.sqlite`, and each table
+> belongs to one part. `stories` reads figures only through a narrow `FigureCatalog` port of `drawings`.
+>
+> **Alternatives:** a `stage` module (rejected for now: new top-level module, moved data, a second database file and a
+> new module dependency without a second user of stage sets; it stays the next step when one appears); a `.story`
+> sharing module (rejected: it would need `stories` while `stories` needs it); no change (rejected: M4's growth would
+> land without inner boundaries).
+>
+> **Consequences:**
+> - Level 1 doesn't change (no new module or dependency).
+> - `docs/modules/stories.md` gets a level-2 view.
+> - The boundary check gains `parts.stories`.
+> - The first M4 plan moves files into the parts without changing behaviour.
+> - Moving `stage_sets` into a module later is a folder move plus a database split, because its barrel already is
+>   the seam.
+
+## How to watch the stories
+The developer player is `tool/story_player_main.dart`. It is a debug-only entry point outside `lib/`: `lib/main.dart`
+doesn't import it, it adds no assets, and it refuses to start in a release build. It lists the generated stories (a
+filter matches model, flow, prompt, title and file) and plays the chosen one on the real stage (`TheaterScreen`),
+with figures and plates cut from the six real photos.
+
+1. **Build the bundle** (local only; real photo derivatives are never committed), from the repository root:
+   `KRITZEL_STORY_BUNDLE=1 flutter test test/eval/story_player_bundle_test.dart`. It writes `build/eval/story-player/`:
+   - `stories/`: the committed scripts;
+   - `figures/`: the cut-outs;
+   - `plates/`: the backgrounds without the cast figures;
+   - `index.json`.
+
+   Last run: 178 stories, 41 figures, 12 plates.
+2. **iPhone or iPad simulator** (reads the Mac's folder):
+   `flutter run -t tool/story_player_main.dart -d <simulator> --dart-define=STORY_PLAYER_DIR=$PWD/build/eval/story-player`.
+   `--dart-define=STORY_PLAYER_PLAY=<part of a file path>` plays one story at once
+   (e.g. `meta-muse-ember-1.1-low/path-invite-c`).
+3. **Android emulator or phone:** install and start once with `flutter run -t tool/story_player_main.dart -d <device>`
+   (it shows "no bundle"). Then copy the bundle into the app's documents folder and restart the app:
+   ```
+   adb push build/eval/story-player /data/local/tmp/
+   adb shell "run-as app.kritzeltheater.kritzel_theater sh -c 'mkdir -p app_flutter && rm -rf app_flutter/story-player && cp -r /data/local/tmp/story-player app_flutter/'"
+   ```
+4. **The owner's iPhone** (connected to the Mac): start once with
+   `flutter run -t tool/story_player_main.dart -d <device id>`. Then copy the bundle into the app's documents and
+   restart the app:
+   ```
+   xcrun devicectl device copy to --device <device id> --domain-type appDataContainer --domain-identifier app.kritzeltheater.kritzelTheater --source build/eval/story-player --destination Documents/story-player
+   ```
+   Not tried on a device yet; the simulator and the emulator ran (screenshots in `build/eval/story-player-shots/`).
+
+The debug player replaces the installed debug app of the same id. Run the app again with `flutter run` afterwards.
+
+**Good stories to start with:**
+- `path-invite` (three screens with journeys, every model);
+- `library-frog` by Sonnet, Gemini or Muse (the transformation);
+- `scan-home` (the same girl in two places);
+- `room-screen` (a fixed screen that speaks);
+- the `-change` versions next to their `-c` originals.
+
+## Owner decisions
+1. **Flow:** c with a change round, the outline shown in the review and not approved separately (recommended)? Or an
+   optional "plan first" step (flow b)?
+2. **Default story model:** Muse Ember 1.1 at `low`, with Claude Haiku 5.5 as the fallback (recommended), after
+   watching a few stories in the player? A story slot of its own in the AI settings (recommended)?
+3. **Scene and stage set:** one scene = one stage set screen, optionally opening with a journey; stage effects instead
+   of changing backgrounds (recommended)?
+4. **Format needs for the M4 format change:**
+   - placement scale (0.1–3);
+   - cast cap 6;
+   - stage effects (sparkle, day and night, rain, wind) and figure effects (bow, stretch, shake, jump);
+   - top and bottom ways;
+   - transformation within a scene and a role's figure per scene;
+   - scene → stage set screen with a `.story` snapshot;
+   - stored text limits.
+
+   Leave out loops inside a scene and the speaker-cue style (recommended)?
+5. **Characters and roles:** a character link between figures in `drawings` (by hand, suggested by the same name), a
+   role's figure per scene, `transform` within a scene, no actor id on stage set figures (recommended)?
+6. **Role changes from the prompt:** generation may give a fixed figure a role, and the review asks before taking it
+   out of the background (recommended)? Figures the story leaves out stay on stage as placed (recommended)?
+7. **Manual adjustment in v1:** drag the start place and pinch the size per scene, no manual timing (recommended)?
+8. **Per-field limits:** the asked and stored limits of question 9?
+9. **Architecture:** B (parts of `stories`; stage sets stay; ADR-0018 as proposed) as the first M4 plan, with A6 and
+   A9 there and A10, A14 in the format change plan (recommended)? Or A, a `stage` module, which moves the stage set
+   data to a new module (your decision as a new top-level module)?
+10. **Order of the rest of M4** (from these answers):
+    1. parts of `stories` with `FigureCatalog`;
+    2. the M4 format change (with A10 and A14);
+    3. the writer (`ScriptAuthor`, story slot, field limits);
+    4. prompt screen, review and change round;
+    5. manual adjustment.
+
+    Does it match your idea?
