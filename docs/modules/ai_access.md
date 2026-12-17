@@ -59,12 +59,13 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   send and "try again"): `ensureAiConsent`, then the cost gate (owner, 2026-12-17, architecture review A7). When the
   parent switched it on in the AI settings ("Ask a parent before paid requests", off by default, daily limit 0.50 USD,
   adjustable) and the slot's model is paid (not `…:free`), today's spend plus the send's upper estimate
-  (`maxCostUsd`; unknown counts as nothing) over the limit shows the parent gate ("Today's AI requests would go over
+  (`maxCostUsd`) over the limit, or an unknown estimate (prices or the picture not to be had), shows the parent gate ("Today's AI requests would go over
   the daily limit of … USD. Allow this request?"); passing it allows this one send. The rule is the domain's
   `CostGate.needsParent`; today's spend comes through the `CostGateStore` port (`CostGatePrefs`: one day and one
   number in `shared_preferences`, `ai_access.spend.day`/`.usd`, plus `ai_access.costGate.on`/`.limitUsd`; a new day
   starts from nothing). The gateway adds each paid request's cost to it: the provider's reported cost, else the
-  upper estimate from the model's prices, also when the answer then fails the output check; a failing store never
+  upper estimate from the model's prices, also when the answer is then refused (cut off at the token cap, unreadable, or
+  over the output check); a failing store never
   costs the answer.
 - `ensureAiConsent(context) → Future<bool>` for a consumer's send button: true at once with the current consent,
   otherwise the parent gate ("Allow sending to OpenRouter?") and the consent dialog; false for a closed gate or

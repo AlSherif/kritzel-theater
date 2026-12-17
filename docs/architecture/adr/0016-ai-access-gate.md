@@ -113,10 +113,10 @@ or dropped (2026-12-15). Now:
 - **Cost gate (owner's decision, A7):** consumers call `ensureAiSend(context, slot:, maxCostUsd:)` before every send:
   the consent, then, when the parent switched on "Ask a parent before paid requests" in the AI settings (off by
   default, daily limit 0.50 USD), the parent gate for a paid send (a model not ending in `:free`) whose upper estimate
-  would take today's spend over the limit; passing it allows that one send. The rule is `CostGate.needsParent` in
+  would take today's spend over the limit, or whose cost can't be estimated; passing it allows that one send. The rule is `CostGate.needsParent` in
   `ai_access/domain`; today's spend is kept behind the `CostGateStore` port as one day and one number
   (`shared_preferences`), and the gateway adds each paid request's reported cost (else its upper estimate) to it, even
-  when the answer then fails the output check. Nothing about the requests is kept; the parent gate stays
+  when the answer is then refused (cut off, unreadable, over the output check). Nothing about the requests is kept; the parent gate stays
   press-and-hold (a code or a maths question is an M5 task).
 - **Shared helpers (A5):** `PortableSchema` builds a consumer's answer schema in the portable subset (ADR-0017
   Decision 3) and `checkPortableSchema`, run by the gateway on every request, refuses anything outside it as a
