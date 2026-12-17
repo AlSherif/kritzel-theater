@@ -327,7 +327,8 @@ class _FigureFieldsState extends State<FigureFields> {
     write().catchError((Object _) {
       if (!mounted || serial != _writes) return;
       setState(() => _figure = previous);
-      _name.show(previous.name);
+      // A failed rename shows the name before (other writes leave the typing alone).
+      if (next.name != previous.name) _name.show(previous.name);
       _failed();
     });
   }
