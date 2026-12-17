@@ -45,7 +45,52 @@ final class AppliedFigure {
 
   /// The name the AI set, if it set one.
   String? get aiName => fields[FigureField.name]?.after as String?;
+
+  /// The value [field] had before the AI set it; null if the AI didn't change it (or it was
+  /// empty: a name).
+  Object? beforeValue(FigureField field) => fields[field]?.before;
+
+  /// Whether the results review offers to put [field] of [current] back to its value before
+  /// the AI (plan ai-results-review, Decision 2): the AI changed it, [current] still holds the
+  /// AI's value and the family hasn't set it since. The AI's value is never offered back
+  /// (analysing again does that).
+  bool canUndo(Figure current, FigureField field) {
+    final change = fields[field];
+    if (change == null ||
+        change.before == change.after ||
+        current.familyEdited.contains(field)) {
+      return false;
+    }
+    return figureFieldValue(current, field) == change.after;
+  }
+
+  /// Whether [field] of the figure's [current] description can be put back to its value before
+  /// the AI, by the same rule as [canUndo].
+  bool canUndoDescription(
+      FigureDescription? current, FigureDescriptionField field) {
+    final after = description?.after;
+    if (after == null ||
+        current == null ||
+        after.sameField(field, description!.before) ||
+        current.editedByFamily.contains(field)) {
+      return false;
+    }
+    return current.sameField(field, after);
+  }
+
+  /// [current] with [field] put back to its value before the AI (to be stored as the family's).
+  FigureDescription undoneDescription(
+          FigureDescription current, FigureDescriptionField field) =>
+      current.withFieldFrom(field, description?.before);
 }
+
+/// The value of [field] on [figure].
+Object? figureFieldValue(Figure figure, FigureField field) => switch (field) {
+      FigureField.name => figure.name,
+      FigureField.defaultRole => figure.defaultRole,
+      FigureField.makesSounds => figure.makesSounds,
+      FigureField.orientation => figure.orientation,
+    };
 
 /// What one apply of an analysis changed: the drawing's description, the figures it matched and
 /// the findings it left unmatched (stored for the cut assist of plan 4, not shown yet).
@@ -65,6 +110,25 @@ final class AppliedAnalysis {
 
   /// Indices in [DrawingAnalysis.figures] no figure was matched to.
   final List<int> unmatched;
+
+  /// Whether [field] of the drawing's [current] description can be put back to its value
+  /// before the AI, by the rule of [AppliedFigure.canUndo].
+  bool canUndoDrawing(
+      DrawingDescription? current, DrawingDescriptionField field) {
+    final after = drawing?.after;
+    if (after == null ||
+        current == null ||
+        after.sameField(field, drawing!.before) ||
+        current.editedByFamily.contains(field)) {
+      return false;
+    }
+    return current.sameField(field, after);
+  }
+
+  /// [current] with [field] put back to its value before the AI (to be stored as the family's).
+  DrawingDescription undoneDrawing(
+          DrawingDescription current, DrawingDescriptionField field) =>
+      current.withFieldFrom(field, drawing?.before);
 
   /// The entry of [figure], or null if the analysis wasn't applied to it.
   AppliedFigure? of(FigureId figure) {
