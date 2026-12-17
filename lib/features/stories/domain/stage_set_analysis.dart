@@ -1,0 +1,344 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:typed_data';
+
+import 'stage_set.dart';
+
+/// "Let the AI describe this stage set" (plan stage-set-drafts, Decision 4; owner, 2026-12-15):
+/// one request with one image (the stage set's scenes as a contact sheet) and its figures'
+/// names and descriptions as text; the answer is a description, tags, and a title and setting
+/// suggestion. A description, not a story prompt. Pure Dart: the adapter in `data/` sends it
+/// through `ai_access`.
+
+/// The analysis's own format version, stored with each result; sent nowhere.
+const stageSetAnalysisVersion = 1;
+
+/// The tag categories of a stage set: the drawing level of the AI scan (ADR-0017), by their
+/// English ids.
+const stageSetTagCategories = [
+  'theme',
+  'setting',
+  'style',
+  'mood',
+  'technique'
+];
+
+/// Asks the AI about a stage set. Implemented in `data/` on the `vision` slot.
+abstract interface class StageSetAnalyzer {
+  /// Throws a [StageSetAnalysisFailure].
+  Future<StageSetAnalysis> analyze(StageSetAnalysisInput input);
+
+  /// What [analyze] would cost; null when unknown. Throws a [StageSetAnalysisFailure] only for
+  /// an image that can't be prepared.
+  Future<StageSetAnalysisCost?> estimate(StageSetAnalysisInput input);
+}
+
+/// One placed figure as text: its [scene] (0 first), [name], stage [role] and description
+/// words ([what], [summary], English [tags] as `category:word`). Never image data.
+final class SceneFigureText {
+  const SceneFigureText({
+    required this.scene,
+    this.name,
+    required this.role,
+    this.what,
+    this.summary,
+    this.tags = const [],
+  });
+
+  final int scene;
+  final String? name;
+  final StageRole role;
+  final String? what;
+  final String? summary;
+  final List<String> tags;
+}
+
+/// What is sent: the painted [scenes] (JPEGs of the whole screens, figures included, at most
+/// [StageSetLimits.maxScreens]; the adapter lays them out as one contact sheet), the [ways]
+/// between them (the direction from scene k to k+1), the placed [figures] as text and the app
+/// [language] for the texts ('de' or 'en').
+final class StageSetAnalysisInput {
+  StageSetAnalysisInput({
+    required List<Uint8List> scenes,
+    List<ScreenDirection> ways = const [],
+    List<SceneFigureText> figures = const [],
+    required this.language,
+  })  : scenes = List.unmodifiable(scenes),
+        ways = List.unmodifiable(ways),
+        figures = List.unmodifiable(figures) {
+    if (scenes.isEmpty || scenes.length > StageSetLimits.maxScreens) {
+      throw ArgumentError('1..${StageSetLimits.maxScreens} scenes, '
+          'got ${scenes.length}');
+    }
+  }
+
+  final List<Uint8List> scenes;
+  final List<ScreenDirection> ways;
+  final List<SceneFigureText> figures;
+  final String language;
+}
+
+/// The cost range of a request, in USD.
+final class StageSetAnalysisCost {
+  const StageSetAnalysisCost({required this.minUsd, required this.maxUsd});
+
+  final double minUsd;
+  final double maxUsd;
+}
+
+/// The AI's answer, kept whole (owner, 2026-12-15: nothing the AI returns is cut or dropped):
+/// texts in [language] ([summary], [title], [setting]; empty answers read as null), [tags] in
+/// English as `category:word`, and whatever could not be mapped in [extras] as written.
+final class StageSetAnalysis {
+  StageSetAnalysis({
+    this.summary,
+    List<String> tags = const [],
+    this.title,
+    this.setting,
+    Map<String, Object?> extras = const {},
+    required this.model,
+    this.costUsd,
+    required this.language,
+    this.formatVersion = stageSetAnalysisVersion,
+  })  : tags = List.unmodifiable(tags),
+        extras = Map.unmodifiable(extras);
+
+  final String? summary;
+  final List<String> tags;
+  final String? title;
+  final String? setting;
+  final Map<String, Object?> extras;
+  final String model;
+  final double? costUsd;
+  final String language;
+  final int formatVersion;
+}
+
+/// Why an analysis failed; one per failure of the AI gateway, plus an image that couldn't be
+/// prepared (nothing was sent).
+enum StageSetAnalysisProblem {
+  notConnected,
+  noConsent,
+  invalidKey,
+  noCredit,
+  rateLimited,
+  offline,
+  providerUnavailable,
+  modelUnsupported,
+  invalidOutput,
+  imageUnusable,
+}
+
+/// A failed analysis; [dailyLimitResetsAt] is set when a free model's daily limit is reached.
+final class StageSetAnalysisFailure implements Exception {
+  const StageSetAnalysisFailure(this.problem, {this.dailyLimitResetsAt});
+
+  final StageSetAnalysisProblem problem;
+  final DateTime? dailyLimitResetsAt;
+
+  @override
+  String toString() => 'StageSetAnalysisFailure(${problem.name})';
+}
+
+/// The fields an analysis fills: the stage set's own [title] and [setting] (only when empty), and
+/// the [summary] and [tags] of its description.
+enum StageSetField { title, setting, summary, tags }
+
+/// A stage set's description (its own table, not the stage set format, Decision 5): the AI's
+/// [summary] and [tags] (English, `category:word`), and the fields the family set itself
+/// ([familyEdited], for all four [StageSetField]s): the AI never overwrites those.
+final class StageSetDescription {
+  StageSetDescription({
+    this.summary,
+    List<String> tags = const [],
+    Set<StageSetField> familyEdited = const {},
+  })  : tags = List.unmodifiable(tags),
+        familyEdited = Set.unmodifiable(familyEdited);
+
+  static final empty = StageSetDescription();
+
+  final String? summary;
+  final List<String> tags;
+  final Set<StageSetField> familyEdited;
+
+  StageSetDescription copyWith({
+    String? Function()? summary,
+    List<String>? tags,
+    Set<StageSetField>? familyEdited,
+  }) =>
+      StageSetDescription(
+        summary: summary == null ? this.summary : summary(),
+        tags: tags ?? this.tags,
+        familyEdited: familyEdited ?? this.familyEdited,
+      );
+}
+
+/// What an analysis changed in one field: the value [before] and the AI's [after] (a `String?`,
+/// or a `List<String>` for tags).
+final class StageSetChange {
+  const StageSetChange(this.before, this.after);
+
+  final Object? before;
+  final Object? after;
+}
+
+/// What an analysis changed, per field (only fields whose value changed).
+final class AppliedStageSetAnalysis {
+  AppliedStageSetAnalysis(Map<StageSetField, StageSetChange> changes)
+      : changes = Map.unmodifiable(changes);
+
+  static final none = AppliedStageSetAnalysis(const {});
+
+  final Map<StageSetField, StageSetChange> changes;
+}
+
+/// A stage set's stored description with its last analysis (null [analysis]: the family wrote
+/// it without one).
+final class StoredStageSetDescription {
+  StoredStageSetDescription({
+    required this.description,
+    this.analysis,
+    this.analysedAt,
+    AppliedStageSetAnalysis? applied,
+  }) : applied = applied ?? AppliedStageSetAnalysis.none;
+
+  final StageSetDescription description;
+  final StageSetAnalysis? analysis;
+  final DateTime? analysedAt;
+  final AppliedStageSetAnalysis applied;
+
+  /// The value of [field] now: the stage set's title or setting, or the description's.
+  static Object? valueOf(
+          StageSetField field, StageSet set, StageSetDescription description) =>
+      switch (field) {
+        StageSetField.title => set.title,
+        StageSetField.setting => set.setting,
+        StageSetField.summary => description.summary,
+        StageSetField.tags => description.tags,
+      };
+
+  /// Whether [field] offers an undo back to the value before the AI: the analysis changed it,
+  /// it still holds the AI's value ([current]) and the family hasn't set it since (the rule of
+  /// ADR-0017's results review).
+  bool canUndo(StageSetField field, Object? current) {
+    final change = applied.changes[field];
+    return change != null &&
+        !description.familyEdited.contains(field) &&
+        sameValue(current, change.after);
+  }
+}
+
+/// Whether [a] and [b] are the same field value (lists by their items).
+bool sameValue(Object? a, Object? b) {
+  if (a is List && b is List) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+  return a == b;
+}
+
+/// The result of applying an analysis: the stage set (title and setting maybe filled), its
+/// description and what changed.
+typedef AppliedStageSet = ({
+  StageSet set,
+  StageSetDescription description,
+  AppliedStageSetAnalysis applied,
+});
+
+/// Applies [analysis] to [set] and its [previous] description (Decision 5): the title and the
+/// setting only where they are empty or still the previous analysis's value ([previousApplied])
+/// and the family hasn't set them (the family's words win); the summary and the tags unless the
+/// family set them. A value the AI left out changes nothing. Records each changed field's value
+/// before and after.
+AppliedStageSet applyStageSetAnalysis(
+  StageSet set,
+  StageSetDescription? previous,
+  StageSetAnalysis analysis, {
+  AppliedStageSetAnalysis? previousApplied,
+}) {
+  final description = previous ?? StageSetDescription.empty;
+  final changes = <StageSetField, StageSetChange>{};
+  bool open(StageSetField field, Object? current) {
+    if (description.familyEdited.contains(field)) return false;
+    // The description is only ever written by the AI or the family (whose fields are marked).
+    if (field == StageSetField.summary) return true;
+    final before = previousApplied?.changes[field];
+    return current == null ||
+        (before != null && sameValue(current, before.after));
+  }
+
+  String? text(StageSetField field, String? current, String? ai) {
+    if (ai == null || !open(field, current) || ai == current) return current;
+    changes[field] = StageSetChange(current, ai);
+    return ai;
+  }
+
+  final title = text(StageSetField.title, set.title, analysis.title);
+  final setting = text(StageSetField.setting, set.setting, analysis.setting);
+  final summary =
+      text(StageSetField.summary, description.summary, analysis.summary);
+  var tags = description.tags;
+  if (analysis.tags.isNotEmpty &&
+      !description.familyEdited.contains(StageSetField.tags) &&
+      !sameValue(tags, analysis.tags)) {
+    changes[StageSetField.tags] = StageSetChange(tags, analysis.tags);
+    tags = analysis.tags;
+  }
+  return (
+    set: set.withChanges(title: title ?? '', setting: setting ?? ''),
+    description: description.copyWith(summary: () => summary, tags: tags),
+    applied: AppliedStageSetAnalysis(changes),
+  );
+}
+
+/// Undoes [field] of [stored] on [set] (only while [StoredStageSetDescription.canUndo]): the
+/// value before the AI, marked as the family's so a later analysis keeps it. Null when there is
+/// nothing to undo.
+({StageSet set, StageSetDescription description})? undoStageSetField(
+    StageSet set, StoredStageSetDescription stored, StageSetField field) {
+  final description = stored.description;
+  if (!stored.canUndo(
+      field, StoredStageSetDescription.valueOf(field, set, description))) {
+    return null;
+  }
+  final before = stored.applied.changes[field]!.before;
+  final marked =
+      description.copyWith(familyEdited: {...description.familyEdited, field});
+  return switch (field) {
+    StageSetField.title => (
+        set: set.withChanges(title: before as String? ?? ''),
+        description: marked
+      ),
+    StageSetField.setting => (
+        set: set.withChanges(setting: before as String? ?? ''),
+        description: marked
+      ),
+    StageSetField.summary => (
+        set: set,
+        description: marked.copyWith(summary: () => before as String?)
+      ),
+    StageSetField.tags => (
+        set: set,
+        description:
+            marked.copyWith(tags: (before as List?)?.cast<String>() ?? const [])
+      ),
+  };
+}
+
+/// [description] with the family's [summary] or [tags] (null: unchanged), marking every field
+/// whose value changes as the family's.
+StageSetDescription familyEditedDescription(StageSetDescription description,
+    {String? Function()? summary, List<String>? tags}) {
+  final marks = {...description.familyEdited};
+  if (summary != null && summary() != description.summary) {
+    marks.add(StageSetField.summary);
+  }
+  if (tags != null && !sameValue(tags, description.tags)) {
+    marks.add(StageSetField.tags);
+  }
+  return description.copyWith(
+      summary: summary, tags: tags, familyEdited: marks);
+}

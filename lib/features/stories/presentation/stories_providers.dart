@@ -3,13 +3,16 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 
+import '../data/ai/openrouter_stage_set_analyzer.dart';
 import '../data/backdrop_import.dart';
 import '../data/drift_stage_set_library.dart';
 import '../data/library_flat_painter.dart';
 import '../data/library_plate_store.dart';
 import '../domain/stage_set_flats.dart';
+import '../domain/stage_set_analysis.dart';
 import '../domain/stage_set_library.dart';
 import '../domain/stage_set_plates.dart';
 
@@ -40,3 +43,8 @@ final stageSetFlatsProvider = Provider<StageSetFlats>((ref) => StageSetFlats(
 final plateTidierProvider = Provider<PlateTidier>((ref) => PlateTidier(
     ref.watch(stageSetLibraryProvider),
     LibraryPlateStore(ref.watch(drawingLibraryProvider))));
+
+/// "Let the AI describe this stage set" (plan stage-set-drafts): the analysis on `ai_access`'s
+/// gateway. Tests override it with a fake (no request leaves the test).
+final stageSetAnalyzerProvider = Provider<StageSetAnalyzer>(
+    (ref) => OpenRouterStageSetAnalyzer(ref.watch(aiGatewayProvider)));
