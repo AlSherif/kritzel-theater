@@ -2,6 +2,7 @@
 
 import 'dart:typed_data';
 
+import 'drawing_analysis.dart';
 import 'figure.dart';
 import 'mask.dart';
 import 'mask_ops.dart';
@@ -56,6 +57,12 @@ abstract interface class FigureCutter {
   /// empty ones; [figure] alone if nothing could be separated.
   Future<List<Mask>> separate(
       ReviewImage image, Mask figure, List<MaskPoint> seeds);
+
+  /// Cut assist (plan ai-cut-assist): a figure the AI scan found inside [box] (0..1 of [image])
+  /// cut out on the device, at [image]'s size: GrabCut from the box grown by
+  /// `CutAssistRules.boxGrowth`, kept to the drawing's ink, holes filled, the largest part. Null
+  /// when nothing figure-like is there (`CutAssistRules`). The mask never comes from the AI.
+  Future<Mask?> cutInBox(ReviewImage image, NormRect box);
 
   /// Each of [workMasks] (the whole drawing at working resolution) scaled up to [drawing]'s
   /// size: box, sprite, mask and the sprite's measured look, in the same order; null for an

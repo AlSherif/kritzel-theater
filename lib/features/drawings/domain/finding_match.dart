@@ -66,3 +66,50 @@ NormRect normalizedBox(PixelBox box, int width, int height) => NormRect(
       ((box.x + box.width) / width).clamp(0.0, 1.0),
       ((box.y + box.height) / height).clamp(0.0, 1.0),
     );
+
+/// The centre of [box].
+NormPoint boxCentre(NormRect box) =>
+    NormPoint((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2);
+
+/// Merges for the cut assist (plan ai-cut-assist): cut figures that hold findings besides (or
+/// instead of) their own. [figures] are the cut figures' boxes, [findings] the findings' boxes (null: no box, never
+/// part of a merge), both in 0..1 of the same drawing; [holds] says whether figure `i` holds a
+/// point (its mask, not just its box). Each finding goes to the smallest figure holding its
+/// centre (by box area). A figure is a merge when at least [minParts] of its findings cover
+/// less than [coverShare] of its box each (a finding covering more is the figure itself). Returns, per merge, the indices of all the
+/// findings it holds (in [findings] order).
+Map<int, List<int>> findMerges(List<NormRect> figures, List<NormRect?> findings,
+    {required bool Function(int figure, NormPoint point) holds,
+    required double coverShare,
+    required int minParts}) {
+  final byFigure = <int, List<int>>{};
+  for (var j = 0; j < findings.length; j++) {
+    final finding = findings[j];
+    if (finding == null) continue;
+    final centre = boxCentre(finding);
+    int? owner;
+    for (var i = 0; i < figures.length; i++) {
+      if (!holds(i, centre)) continue;
+      if (owner == null || figures[i].area < figures[owner].area) owner = i;
+    }
+    if (owner != null) byFigure.putIfAbsent(owner, () => []).add(j);
+  }
+  return {
+    for (final MapEntry(key: i, value: held) in byFigure.entries)
+      if (held
+              .where((j) => _covered(figures[i], findings[j]!) < coverShare)
+              .length >=
+          minParts)
+        i: held,
+  };
+}
+
+/// The share of [figure]'s box that [finding] covers.
+double _covered(NormRect figure, NormRect finding) {
+  final w = (figure.x1 < finding.x1 ? figure.x1 : finding.x1) -
+      (figure.x0 > finding.x0 ? figure.x0 : finding.x0);
+  final h = (figure.y1 < finding.y1 ? figure.y1 : finding.y1) -
+      (figure.y0 > finding.y0 ? figure.y0 : finding.y0);
+  if (w <= 0 || h <= 0) return 0;
+  return w * h / figure.area;
+}

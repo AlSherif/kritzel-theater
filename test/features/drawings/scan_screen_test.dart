@@ -119,6 +119,9 @@ class _NoFigures implements Segmenter, FigureCutter {
 
   @override
   Future<Mask> readMask(Uint8List maskPng) async => throw UnimplementedError();
+
+  @override
+  Future<Mask?> cutInBox(ReviewImage image, NormRect box) async => null;
 }
 
 const _sizes = [

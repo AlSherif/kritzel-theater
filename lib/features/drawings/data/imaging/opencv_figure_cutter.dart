@@ -7,6 +7,8 @@ import 'dart:typed_data';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../../domain/colours.dart';
+import '../../domain/cut_assist.dart';
+import '../../domain/drawing_analysis.dart';
 import '../../domain/figure.dart';
 import '../../domain/mask.dart';
 import '../../domain/mask_ops.dart';
@@ -15,6 +17,7 @@ import '../../domain/review.dart';
 import '../../domain/review_ports.dart';
 import 'opencv_memory.dart';
 import 'opencv_metadata.dart';
+import 'opencv_segmenter.dart' show inkMap;
 import 'outline_relief.dart';
 
 /// "Refine edge": width of the uncertain band on each side of the mask's edge, as a share of
@@ -51,6 +54,10 @@ final class OpenCvFigureCutter implements FigureCutter {
   Future<List<Mask>> separate(
           ReviewImage image, Mask figure, List<MaskPoint> seeds) =>
       Isolate.run(() => separateSync(image, figure, seeds));
+
+  @override
+  Future<Mask?> cutInBox(ReviewImage image, NormRect box) =>
+      Isolate.run(() => cutInBoxSync(image, box));
 
   @override
   Future<List<FigureCut?>> cutOut(Uint8List drawing, List<Mask> workMasks) =>
@@ -400,6 +407,159 @@ Mask refineEdgeSync(ReviewImage image, Mask mask) {
   } finally {
     mats.dispose();
   }
+}
+
+/// Cut assist: GrabCut runs on the grown box plus this share of its long side around it (the
+/// background samples), at least [_minBand] px.
+const _cutInBoxMarginShare = 0.15;
+
+/// Cut assist: kernel of the closing that bridges gaps in the kept ink before the holes are
+/// filled, as a share of the image's long side (the segmenter's closing).
+const _cutInBoxCloseShare = 0.008;
+
+/// [OpenCvFigureCutter.cutInBox] on the calling isolate. GrabCut is initialised with the AI's box
+/// grown by [CutAssistRules.boxGrowth] ([grownBox]) (outside it sure background) on a crop around it; its
+/// foreground is kept to the ink map ([inkMap], dilated by [CutAssistRules.inkDilation]), gaps
+/// are bridged, holes filled, and the largest part is the figure. Null if that part is under
+/// [CutAssistRules.minBoxShare] of the box, runs along [CutAssistRules.maxFullSides] sides of the
+/// grown box, or GrabCut has no background to learn from.
+Mask? cutInBoxSync(ReviewImage image, NormRect box) {
+  final mats = MatScope();
+  try {
+    final picture = mats.track(_decode(image.bytes));
+    final width = picture.cols, height = picture.rows;
+    final grown = grownBox(box).toPixels(width, height);
+    final margin = math.max(_minBand,
+        (math.max(grown.width, grown.height) * _cutInBoxMarginShare).round());
+    final x0 = math.max(0, grown.x - margin),
+        y0 = math.max(0, grown.y - margin);
+    final x1 = math.min(width, grown.x + grown.width + margin);
+    final y1 = math.min(height, grown.y + grown.height + margin);
+    final w = x1 - x0, h = y1 - y0;
+    // GrabCut needs background samples outside the rectangle.
+    if (w == grown.width && h == grown.height) return null;
+    final crop =
+        mats.track(mats.track(picture.region(cv.Rect(x0, y0, w, h))).clone());
+    final gcMask = mats.track(cv.Mat.zeros(h, w, cv.MatType.CV_8UC1));
+    final rect = cv.Rect(grown.x - x0, grown.y - y0, grown.width, grown.height);
+    try {
+      cv.grabCut(crop, gcMask, rect, mats.track(cv.Mat.empty()),
+          mats.track(cv.Mat.empty()), _grabCutIterations,
+          mode: cv.GC_INIT_WITH_RECT);
+    } on cv.CvException {
+      return null;
+    }
+    final labels = bytesOf(gcMask);
+
+    // The ink map of the whole picture (the segmenter's, at the same working size), dilated.
+    final grayMat = mats.track(cv.cvtColor(picture, cv.COLOR_BGR2GRAY));
+    final paperLevel = paperLevelOf(bytesOf(grayMat));
+    final longSide = math.max(width, height);
+    final ink = mats
+        .track(inkMap(picture, grayMat, paperLevel, width * height, longSide));
+    final d = CutAssistRules.inkDilation;
+    final inkNear = bytesOf(mats.track(cv.dilate(
+        mats.track(ink.region(cv.Rect(x0, y0, w, h))),
+        mats.track(cv.getStructuringElement(
+            cv.MORPH_ELLIPSE, (2 * d + 1, 2 * d + 1))))));
+
+    final kept = Uint8List(w * h);
+    for (var i = 0; i < kept.length; i++) {
+      final label = labels[i];
+      if ((label == cv.GC_FGD || label == cv.GC_PR_FGD) && inkNear[i] != 0) {
+        kept[i] = 255;
+      }
+    }
+    final closeSize = math.max(3, (longSide * _cutInBoxCloseShare).round()) | 1;
+    final closed = mats.track(cv.morphologyEx(
+        mats.track(matFromBytes(kept, w, h)),
+        cv.MORPH_CLOSE,
+        mats.track(cv
+            .getStructuringElement(cv.MORPH_ELLIPSE, (closeSize, closeSize)))));
+    // Only inside the grown box (the closing can reach past it).
+    final inBox = bytesOf(closed);
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        final inside = x >= rect.x &&
+            y >= rect.y &&
+            x < rect.x + rect.width &&
+            y < rect.y + rect.height;
+        if (!inside) inBox[y * w + x] = 0;
+      }
+    }
+    // The largest outer contour, filled: holes inside the figure (an unpainted inside) close.
+    final (contours, hierarchy) = cv.findContours(
+        mats.track(matFromBytes(inBox, w, h)),
+        cv.RETR_EXTERNAL,
+        cv.CHAIN_APPROX_NONE);
+    final Uint8List part;
+    try {
+      if (contours.isEmpty) return null;
+      var best = 0;
+      var bestArea = -1.0;
+      for (var i = 0; i < contours.length; i++) {
+        final a = cv.contourArea(contours[i]);
+        if (a > bestArea) {
+          best = i;
+          bestArea = a;
+        }
+      }
+      final filled = mats.track(cv.Mat.zeros(h, w, cv.MatType.CV_8UC1));
+      cv.drawContours(filled, contours, best, cv.Scalar(255), thickness: -1);
+      part = bytesOf(filled);
+    } finally {
+      contours.dispose();
+      hierarchy.dispose();
+    }
+
+    final boxPixels = box.toPixels(width, height);
+    var area = 0;
+    for (final v in part) {
+      if (v != 0) area++;
+    }
+    if (area <
+        boxPixels.width * boxPixels.height * CutAssistRules.minBoxShare) {
+      return null;
+    }
+    if (_fullSides(part, w, rect) >= CutAssistRules.maxFullSides) return null;
+    final result = Mask.empty(width, height);
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        if (part[y * w + x] != 0) {
+          result.pixels[(y0 + y) * width + x0 + x] = 255;
+        }
+      }
+    }
+    return result;
+  } finally {
+    mats.dispose();
+  }
+}
+
+/// How many sides of [rect] (in the [w]-wide [part]) the part covers along at least
+/// [CutAssistRules.fullSideShare] of their length.
+int _fullSides(Uint8List part, int w, cv.Rect rect) {
+  int along(int count, bool Function(int i) set) {
+    var n = 0;
+    for (var i = 0; i < count; i++) {
+      if (set(i)) n++;
+    }
+    return n;
+  }
+
+  final left = rect.x, top = rect.y;
+  final right = rect.x + rect.width - 1, bottom = rect.y + rect.height - 1;
+  final share = CutAssistRules.fullSideShare;
+  return [
+    along(rect.height, (i) => part[(top + i) * w + left] != 0) >=
+        rect.height * share,
+    along(rect.height, (i) => part[(top + i) * w + right] != 0) >=
+        rect.height * share,
+    along(rect.width, (i) => part[top * w + left + i] != 0) >=
+        rect.width * share,
+    along(rect.width, (i) => part[bottom * w + left + i] != 0) >=
+        rect.width * share,
+  ].where((full) => full).length;
 }
 
 /// Paper-coloured pixels (Lab distance to the paper below this) at the edge of a figure are

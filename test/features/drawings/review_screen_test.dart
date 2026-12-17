@@ -133,6 +133,24 @@ class _FakeCutter implements FigureCutter {
 
   @override
   Future<Mask> readMask(Uint8List maskPng) async => _decodeMask(maskPng);
+
+  /// The boxes the cut assist asked for; each is cut as the box itself (or as [cuts] says).
+  final cutBoxes = <NormRect>[];
+  Mask? Function(NormRect box)? cuts;
+
+  @override
+  Future<Mask?> cutInBox(ReviewImage image, NormRect box) async {
+    cutBoxes.add(box);
+    if (cuts case final cut?) return cut(box);
+    final b = box.toPixels(image.width, image.height);
+    final mask = Mask.empty(image.width, image.height);
+    for (var y = b.y; y < b.y + b.height; y++) {
+      for (var x = b.x; x < b.x + b.width; x++) {
+        mask.pixels[y * image.width + x] = 255;
+      }
+    }
+    return mask;
+  }
 }
 
 class _FailingSegmenter implements Segmenter {
