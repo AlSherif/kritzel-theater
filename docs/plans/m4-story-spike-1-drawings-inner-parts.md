@@ -115,3 +115,5 @@ besides git and `gh`. Blocking questions: none.
 
 ## Review
 Revision 1 — the owner chose "enforce inner parts" on 2026-12-17; submitted for approval with the batch.
+
+Approved by the owner on 2026-12-17 (the batch of four; plan 4 in parallel; the paid story requests on the rest of the test key and public downloads for the voice research).

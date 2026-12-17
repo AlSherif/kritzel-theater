@@ -143,7 +143,9 @@ flowchart LR
   AI scan output" or a new dated section), write the accepted ADR(s) if any, update TASKS.md (spike lines ticked, the
   M4 lines adjusted to the decisions, new lines for what the decisions add), `docs/log.md`; the batch pipeline
   (branch `feat/story-generation-spike`, `/code-review` medium, PR, CI green).
-- Stop if: the owner's decisions change this batch's remaining plan 4 (record and ask the coordinator).
+- If plan 4 (parallel) has already merged, this plan is the last of the batch and closes it on `docs/close-story-spike`
+  (CLAUDE.md; the "Batches" line: the batch done, next the architecture review of the batch, then planning the rest
+  of M4); otherwise it closes out onto a short `docs/close-story-generation-spike` branch the same way.
 
 ## Verification
 Dry-run tests in `flutter test`; the real run's totals; the player on the iPhone simulator and an Android emulator;
@@ -158,3 +160,5 @@ toolchain already has. Blocking questions: none.
 
 ## Review
 Revision 1 — budget and the developer player decided by the owner on 2026-12-17; submitted for approval with the batch.
+
+Approved by the owner on 2026-12-17 (the batch of four; plan 4 in parallel; the paid story requests on the rest of the test key and public downloads for the voice research).
