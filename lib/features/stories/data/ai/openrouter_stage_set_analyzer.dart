@@ -5,10 +5,9 @@ import 'dart:typed_data';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
 import '../../domain/stage_set_analysis.dart';
-import 'contact_sheet.dart';
 import 'stage_set_request.dart';
 
-/// Lays the scenes out as one image (tests may replace it).
+/// Lays the scenes out as one image: `drawings`' `ContactSheets.compose` (tests may replace it).
 typedef ContactSheetMaker = Future<Uint8List> Function(List<Uint8List> scenes);
 
 /// The stage set analysis on `ai_access`'s gateway (plan stage-set-drafts, Decision 4), on the
@@ -17,8 +16,8 @@ typedef ContactSheetMaker = Future<Uint8List> Function(List<Uint8List> scenes);
 /// `data_collection: deny`; its failures map one to one to [StageSetAnalysisFailure]s. Only the
 /// contact sheet of the painted scenes and the figures' texts are sent.
 final class OpenRouterStageSetAnalyzer implements StageSetAnalyzer {
-  OpenRouterStageSetAnalyzer(this._gateway, {ContactSheetMaker? sheet})
-      : _sheet = sheet ?? contactSheet;
+  OpenRouterStageSetAnalyzer(this._gateway, {required ContactSheetMaker sheet})
+      : _sheet = sheet;
 
   final AiGateway _gateway;
   final ContactSheetMaker _sheet;

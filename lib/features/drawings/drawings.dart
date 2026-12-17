@@ -6,11 +6,15 @@
 ///
 /// Public entry point of the module: other modules import only this file. The library is the
 /// `DrawingLibrary` port, reached through `drawingLibraryProvider`; its ids are this module's own
-/// (`stories` maps them to `FigureRef`/`DrawingRef` with the same string). See
-/// docs/modules/drawings.md.
+/// (`stories` maps them to `FigureRef`/`DrawingRef` with the same string).
+///
+/// Inside, the module has parts (`library`, `rendering`, `ai_scan`, `review`, `scanning`,
+/// `library_tabs`), each a folder with its own layers and an entry `<part>/<part>.dart` that the
+/// other parts use; `scripts/check_boundaries.py` enforces them. See docs/modules/drawings.md,
+/// "Structure (level 2)".
 library;
 
-export 'domain/backdrop_handover.dart'
+export 'library/domain/backdrop_handover.dart'
     show
         BackdropHandover,
         LegacyBackdrop,
@@ -18,14 +22,16 @@ export 'domain/backdrop_handover.dart'
         LegacyDrawing,
         LegacyFigure,
         LegacyPaper;
-export 'domain/background_plates.dart'
+export 'library/domain/background_plates.dart'
     show AllCutOutsRemoved, BackgroundPlates, ChosenRemoved, PlateRecipe;
-export 'domain/drawing_analysis.dart' show SizeClass, TagCategory, TagSet;
-export 'domain/drawing.dart'
+export 'library/domain/description_vocabulary.dart'
+    show SizeClass, TagCategory, TagSet;
+export 'library/domain/drawing.dart'
     show BackdropImage, Drawing, DrawingOrigin, Scanned, WithoutActors;
-export 'domain/drawing_library.dart' show DrawingLibrary;
-export 'domain/flat_images.dart' show FlatImageItem, FlatImages;
-export 'domain/figure.dart'
+export 'library/domain/drawing_library.dart' show DrawingLibrary;
+export 'rendering/domain/contact_sheets.dart' show ContactSheets;
+export 'rendering/domain/flat_images.dart' show FlatImageItem, FlatImages;
+export 'library/domain/figure.dart'
     show
         DefaultRole,
         Figure,
@@ -34,12 +40,12 @@ export 'domain/figure.dart'
         PixelBox,
         defaultMakesSounds,
         normalizeName;
-export 'domain/figure_orientation.dart'
+export 'library/domain/figure_orientation.dart'
     show DisplayPose, FigureOrientation, FigureView, StageFacing, displayPose;
-export 'domain/ids.dart'
+export 'library/domain/ids.dart'
     show BackdropId, BackdropItemId, DrawingId, FigureId, newRandomId;
-export 'domain/mask.dart' show Candidate, Mask;
-export 'domain/metadata.dart'
+export 'review/domain/mask.dart' show Candidate, Mask;
+export 'library/domain/metadata.dart'
     show
         ColourShare,
         ColourWord,
@@ -47,38 +53,40 @@ export 'domain/metadata.dart'
         FigureMetadata,
         MeasuredDrawing,
         MeasuredLook;
-export 'domain/stage_layout.dart'
+export 'library/domain/stage_layout.dart'
     show SetupFigure, StageFrame, originalPlace, originalPlaces;
-export 'domain/scenery_layout.dart'
+export 'library/domain/scenery_layout.dart'
     show
         GradientLayoutFill,
         LayoutFill,
         LayoutItem,
         LayoutLimits,
         SolidLayoutFill;
-export 'domain/paper_corners.dart'
+export 'scanning/domain/paper_corners.dart'
     show PaperCorners, PaperDetection, PaperPoint;
-export 'domain/scan_ports.dart'
+export 'scanning/domain/scan_ports.dart'
     show PaperScanner, PhotoSource, PickedPhoto, maxPhotosPerSession;
-export 'domain/segmenter.dart' show Segmenter, maxCandidates;
-export 'domain/tags.dart'
+export 'review/domain/segmenter.dart' show Segmenter, maxCandidates;
+export 'library/domain/tags.dart'
     show LibrarySection, TagCount, TagLimits, groupByDrawing, groupByTag;
-export 'presentation/drawings_providers.dart'
+export 'library/presentation/library_providers.dart'
     show
         backdropHandoverProvider,
         backgroundPlatesProvider,
-        drawingLibraryProvider,
-        flatImagesProvider,
-        paperScannerProvider,
-        photoSourceProvider,
-        segmenterProvider;
-export 'presentation/drawing_figure_chooser.dart' show DrawingFigureChooser;
-export 'presentation/drawing_thumbnail.dart' show DrawingThumbnail;
-export 'presentation/figure_fields.dart' show AiTagChips;
-export 'presentation/figure_sprite.dart' show FigureSprite;
-export 'presentation/figures_tab.dart' show FiguresTab;
-export 'presentation/images_tab.dart' show ImagesTab;
-export 'presentation/library_widgets.dart'
+        drawingLibraryProvider;
+export 'scanning/presentation/scanning_providers.dart'
+    show paperScannerProvider, photoSourceProvider;
+export 'review/presentation/review_providers.dart' show segmenterProvider;
+export 'rendering/presentation/rendering_providers.dart'
+    show contactSheetsProvider, flatImagesProvider;
+export 'review/presentation/drawing_figure_chooser.dart'
+    show DrawingFigureChooser;
+export 'library/presentation/drawing_thumbnail.dart' show DrawingThumbnail;
+export 'ai_scan/presentation/figure_fields.dart' show AiTagChips;
+export 'library/presentation/figure_sprite.dart' show FigureSprite;
+export 'library_tabs/presentation/figures_tab.dart' show FiguresTab;
+export 'library_tabs/presentation/images_tab.dart' show ImagesTab;
+export 'library/presentation/library_widgets.dart'
     show
         LibraryFocusNotifier,
         LibraryView,
@@ -100,6 +108,6 @@ export 'presentation/library_widgets.dart'
         scannedDrawings,
         figuresFocusProvider,
         showFiguresOf;
-export 'presentation/role_tiles.dart' show ChoiceTile;
-export 'presentation/tag_editor.dart' show TagEditor;
-export 'presentation/scan_screen.dart' show ScanScreen;
+export 'library/presentation/role_tiles.dart' show ChoiceTile;
+export 'library/presentation/tag_editor.dart' show TagEditor;
+export 'scanning/presentation/scan_screen.dart' show ScanScreen;

@@ -34,7 +34,10 @@ ABIs in a release, x86_64 for the emulator), iOS device and simulator, and the m
 ## Decision
 Option 2. `pubspec.yaml` sets `hooks: user_defines: dartcv4: include_modules: [imgproc, imgcodecs, photo]` (`core`
 is always included; `photo` brings inpaint for backdrops-and-preview). No `opencv_dir` or download path is used. All
-OpenCV access stays in `drawings/data` behind domain ports (`PaperScanner`, later `Segmenter`).
+OpenCV access stays in `drawings/data` behind domain ports (`PaperScanner`, later `Segmenter`). (Since plan
+[drawings-inner-parts](../../plans/m4-story-spike-1-drawings-inner-parts.md), 2026-12-17: in the `data/` folders of
+`drawings`' parts, `lib/features/drawings/<part>/data/imaging/`; the contact sheet of `stories` moved there, and the
+OpenCV memory guard fails on an OpenCV import anywhere else.)
 
 CI caches the hook output (`.dart_tool/hooks_runner`) per platform and dependency set (`pubspec.lock`, `pubspec.yaml`)
 with `actions/cache`, saved right after the first successful build, so only the first run after a dependency change

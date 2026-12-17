@@ -7,7 +7,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../drawings/library_tab_harness.dart';
+import '../drawings/library_tabs/library_tab_harness.dart';
 
 void main() {
   final h = LibraryTabHarness.install();

@@ -4,69 +4,94 @@ title: drawings
 description: Turns a photo of a drawing into named, cut-out figures and keeps them as the family's figure library.
 tags: [module, core, extraction]
 status: draft
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T23:30:00Z }
 ---
 
 # drawings
 **Responsibility:** Turns a photo of a drawing into named, cut-out figures and keeps them as the family's figure library.
 **Owns data:** `drawings.sqlite` (drift, schema v10: drawings, figures with default role, "makes sounds", name, orientation (view and heading), box and plate recipe (background plates, ADR-0015), the family's tags on figures, metadata of figures and drawings, the AI scan's records (`drawing_analyses`) and the parts records (`figure_part_analyses`); the legacy tables `backdrops` and `backdrop_tags` are only read by the handover to `stories` and dropped before the beta) and `<app documents>/drawings/` (cropped drawings, thumbnails, sprite PNGs, masks, background plate JPEGs) ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
-**Public interface:** `lib/features/drawings/drawings.dart`: the `DrawingLibrary` port (drawings, figures and background plates, figure tags (`setFigureTags`, `allTags` with `TagCount`, `TagLimits`), bytes, deletes, a `changes` stream) reached through `drawingLibraryProvider` (Riverpod); the domain types `Drawing` (`DrawingOrigin`: `Scanned`, `WithoutActors`, `BackdropImage` (legacy flat images)), `Figure`, `FigureDraft`, `DefaultRole` (fixed, movable, actor; with `defaultMakesSounds`), `PlateRecipe` (`AllCutOutsRemoved`, `ChosenRemoved`) and `BackgroundPlates` (`backgroundPlatesProvider`), `FigureOrientation` (`FigureView` side/top/front/none plus a heading in degrees, [ADR-0012](../architecture/adr/0012-figure-orientation.md)), `StageFacing` (the look wanted on stage) with the display rule `displayPose` (`DisplayPose`), `PixelBox`, `LayoutFill` (`SolidLayoutFill`, `GradientLayoutFill`), `LayoutItem`, `LayoutLimits`; the ids `DrawingId`, `FigureId`, `BackdropId`, `BackdropItemId` (`stories` maps them to `DrawingRef`/`FigureRef` with the same string, as `drawings` must not import `story_script`); flat images: `FlatImages` with `FlatImageItem` (`flatImagesProvider`); the handover of saved backdrops: `BackdropHandover` with `LegacyBackdrop`, `LegacyBase` (`LegacyPaper`, `LegacyDrawing`), `LegacyFigure` (`backdropHandoverProvider`); the scan flow: `ScanScreen`; the library's tab bodies `FiguresTab` and `ImagesTab` (hosted by the app shell's `LibraryHomeScreen`, which passes `TryOnStage`, `MakeStageSet` (a list of drawings: one stage set, a scene each) and `ShowFromDrawing` callbacks so a tab can open a show, a stage set from an image or another tab at an image without depending on `stories`), the `DrawingFigureChooser` (a drawing with numbered, tappable cut-out outlines and a marked set) and the shared library widgets other modules' tabs use (`LibraryView`, `LibraryViewChooser` (labels only above 1.3 × text, U16), `LibraryViewNotifier`, `LibraryFocusNotifier` with `figuresFocusProvider` and `showFiguresOf`, `libraryGridOf` (cards widen with the text size up to 1.75 ×, usability review U16), `librarySection`, `libraryDrawingHeader`, `libraryLabelHeader`, `libraryEmpty`, `libraryActionTile`, `scannedDrawings`, `askLibraryName`, `TagEditor`, `ChoiceTile`, `LibrarySection` with `groupByDrawing` and `groupByTag`); the ports `PhotoSource`/`PickedPhoto` and `PaperScanner` with `photoSourceProvider` and `paperScannerProvider` (tests override them), `PaperCorners`, `PaperPoint`, `PaperDetection`; segmentation: the `Segmenter` port with `segmenterProvider`, `Candidate`, `Mask` and `maxCandidates`; `originalPlaces` with `SetupFigure`, `originalPlace`, `StageFrame`; widgets `FigureSprite` and `DrawingThumbnail` for other modules' screens. The figure review (`FigureReviewScreen`) is internal: the scan summary and the library open it. The `.story` figure import comes with M5.
+**Public interface:** `lib/features/drawings/drawings.dart`: the `DrawingLibrary` port (drawings, figures and background plates, figure tags (`setFigureTags`, `allTags` with `TagCount`, `TagLimits`), bytes, deletes, a `changes` stream) reached through `drawingLibraryProvider` (Riverpod); the domain types `Drawing` (`DrawingOrigin`: `Scanned`, `WithoutActors`, `BackdropImage` (legacy flat images)), `Figure`, `FigureDraft`, `DefaultRole` (fixed, movable, actor; with `defaultMakesSounds`), `PlateRecipe` (`AllCutOutsRemoved`, `ChosenRemoved`) and `BackgroundPlates` (`backgroundPlatesProvider`), `FigureOrientation` (`FigureView` side/top/front/none plus a heading in degrees, [ADR-0012](../architecture/adr/0012-figure-orientation.md)), `StageFacing` (the look wanted on stage) with the display rule `displayPose` (`DisplayPose`), `PixelBox`, `LayoutFill` (`SolidLayoutFill`, `GradientLayoutFill`), `LayoutItem`, `LayoutLimits`; the ids `DrawingId`, `FigureId`, `BackdropId`, `BackdropItemId` (`stories` maps them to `DrawingRef`/`FigureRef` with the same string, as `drawings` must not import `story_script`); flat images: `FlatImages` with `FlatImageItem` (`flatImagesProvider`); the handover of saved backdrops: `BackdropHandover` with `LegacyBackdrop`, `LegacyBase` (`LegacyPaper`, `LegacyDrawing`), `LegacyFigure` (`backdropHandoverProvider`); the scan flow: `ScanScreen`; the library's tab bodies `FiguresTab` and `ImagesTab` (hosted by the app shell's `LibraryHomeScreen`, which passes `TryOnStage`, `MakeStageSet` (a list of drawings: one stage set, a scene each) and `ShowFromDrawing` callbacks so a tab can open a show, a stage set from an image or another tab at an image without depending on `stories`), the `DrawingFigureChooser` (a drawing with numbered, tappable cut-out outlines and a marked set) and the shared library widgets other modules' tabs use (`LibraryView`, `LibraryViewChooser` (labels only above 1.3 × text, U16), `LibraryViewNotifier`, `LibraryFocusNotifier` with `figuresFocusProvider` and `showFiguresOf`, `libraryGridOf` (cards widen with the text size up to 1.75 ×, usability review U16), `librarySection`, `libraryDrawingHeader`, `libraryLabelHeader`, `libraryEmpty`, `libraryActionTile`, `scannedDrawings`, `askLibraryName`, `TagEditor`, `ChoiceTile`, `LibrarySection` with `groupByDrawing` and `groupByTag`); the ports `PhotoSource`/`PickedPhoto` and `PaperScanner` with `photoSourceProvider` and `paperScannerProvider` (tests override them), `PaperCorners`, `PaperPoint`, `PaperDetection`; segmentation: the `Segmenter` port with `segmenterProvider`, `Candidate`, `Mask` and `maxCandidates`; `originalPlaces` with `SetupFigure`, `originalPlace`, `StageFrame`; widgets `FigureSprite` and `DrawingThumbnail` for other modules' screens; the AI scan's description vocabulary `TagCategory`, `TagSet`, `SizeClass`, the chips `AiTagChips` and the callback `MakeStageSetDrafts` (stage set drafts from the AI's results); the contact sheet of a stage set's scenes for its analysis: the `ContactSheets` port (`contactSheetsProvider`; moved from `stories`, architecture review A4). The figure review (`FigureReviewScreen`) is internal: the scan summary and the library open it. The `.story` figure import comes with M5.
 **Depends on:** `ai_access` (the AI scan and the parts request through `AiGateway`, behind the `DrawingAnalyzer` port, [ADR-0017](../architecture/adr/0017-ai-scan.md)); device camera and photo picker (`image_picker`); OpenCV (`opencv_dart`, built from source, [ADR-0008](../architecture/adr/0008-opencv-from-source.md)).
 **Invariants:** masks always come from on-device CV, never from the LLM; only the cropped paper area is sent for naming, never the raw photo (Q7); the uncropped photo is never stored: it is read once and its temporary file deleted when its crop step ends; the family can edit every name and default role; a scanned drawing is never overwritten, and each figure keeps its box in the drawing's pixels plus its mask, so its original place can always be rebuilt; the default role and "makes sounds" are only the starting values when a figure is placed in a stage set (copied once; the stage set's role is the only one a story uses) and never limit where a figure is used: the story's script decides who acts, and stage sets take any figure ([ADR-0011](../architecture/adr/0011-figures-with-suggested-roles.md), [ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md) as amended 2026-12-11); `drawings` keeps no stage sets: it paints flat images on request and stores none of them.
-**Internal layout:** `domain/` ids, `Drawing`, `Figure` with the name and "makes sounds" rules, `LayoutItem`/`LayoutFill` with their limits (`scenery_layout.dart`), the legacy `SavedBackdrop` model read by the handover (`saved_backdrop.dart`), `BackdropHandover` and its types (`backdrop_handover.dart`), `FlatBase`, the `BackdropRenderer` port and `FlatImages` (`flat_images.dart`), the `DrawingLibrary` port, `PaperCorners` (ordering, convexity, inset fallback, quarter turns, straightened size) the scan ports in `scan_ports.dart`, `Mask` and `Candidate` (`mask.dart`), the `Segmenter` port, the review's mask rules (`mask_ops.dart`), pre-sort, `ReviewSession` with undo/redo (`review.dart`), the `FigureCutter` port (`review_ports.dart`), the `ActorRemover` port (`actor_free.dart`), `PlateRecipe`, `BackgroundPlates` and `platesFirst` (`background_plates.dart`), the tag rules and the library views' grouping (`tags.dart`: `normalizeTags`, `countTags`, `groupByTag`, `groupByDrawing`), `FigureOrientation`, `StageFacing` and the display rule (`figure_orientation.dart`), `originalPlaces` and `originalPlace` (`stage_layout.dart`), the `DrawingAnalyzer` port and the AI scan's types (`drawing_analysis.dart`: `DrawingAnalysis`, `FigureFinding`, `FigureParts`, `TagCategory` with its fixed word lists, `TagSet`, `SizeClass`, `NormRect`, `AnalysisFailure`), the cut assist (`cut_assist.dart`: `assistCut`, `CutAssistRules`, `grownBox`; joins and merges found by `findJoins` and `findMerges` in `finding_match.dart`); `data/` `DrawingsDatabase` (drift tables and migrations, generated `drawings_database.g.dart` and `drawings_database.steps.dart`, committed), `DrawingFiles`, `inspectDrawing` (size and thumbnail: decoded with the engine's codecs, encoded as JPEG by `imaging/opencv_thumbnail.dart` in `Isolate.run`), `row_codec.dart` (rows ↔ domain, reading the legacy backdrop base and item JSON), `DriftDrawingLibrary` (also the `BackdropHandover`), `PickerPhotoSource` (`image_picker`); `data/imaging/` (all OpenCV code): `OpenCvPaper` (paper finding and straightening in `Isolate.run`), `OpenCvSegmenter` and `spriteFor` (segmentation and sprites in `Isolate.run`), `OpenCvFigureCutter` (working image, GrabCut, the cut assist's `cutInBox`, sprites and mask PNGs for the review, in `Isolate.run`), `OpenCvActorRemover` (hole filling: Telea, the exemplar fill of `exemplar_fill.dart` and the fade of `pale_fill.dart`, in `Isolate.run`), `OpenCvBackdropRenderer` (flat images, in `Isolate.run`), the measuring of `opencv_metadata.dart`, the watershed relief of `outline_relief.dart` and `opencv_memory.dart` (see "OpenCV memory"); back in `data/`: `PlateBackfill`, `MetadataBackfill`, `ThumbnailBackfill`; `data/ai/` the AI scan on `ai_access`'s gateway: `scan_request.dart` and `parts_request.dart` (instructions and schemas), `scan_response.dart`, `parts_response.dart` and `answer_reading.dart` (the parsers that keep everything), `OpenRouterDrawingAnalyzer` (with the image preparation of `imaging/opencv_ai_image.dart`); `presentation/` the providers (also `figureCutterProvider`, `actorRemoverProvider`, `backdropRendererProvider`), `ScanScreen` with its `ScanSession` controller (`scan_session.dart`), `CornerEditor`, the library tab bodies `FiguresTab`, `ImagesTab` and their shared pieces `library_widgets.dart` (`LibraryLoader`, `LibraryView` with the per-tab view providers, view chooser, section helpers, `TryOnStage`, `MakeStageSet`, `askLibraryName`), `DrawingFigureChooser` with `MaskShape` (`mask_shape.dart`, shared with the review canvas), `FigureSheet` (on the shared `FigureFields` of `figure_fields.dart`, also used by `AiResultsPager` with `DrawingFields`), `TagEditor`, `DrawingThumbnail`, `FigureSprite`, the review: `FigureReviewScreen`, `ReviewController`, `ReviewCanvas`, `FigurePanel` (name and orientation, with `OrientationChoice`; `figure_panel.dart`), `DefaultRoleTiles` and `ChoiceTile` (`role_tiles.dart`, with the role icons and labels, shared with the figure sheet), `ReviewFigureThumb` (`figure_thumb.dart`).
+**Internal layout:** six parts, each a folder `lib/features/drawings/<part>/` with `domain/`, `data/`, `presentation/` as it needs and an entry `<part>/<part>.dart` ([Structure (level 2)](#structure-level-2) has the files and the allowed dependencies).
+- `library/`: `domain/` ids, `Drawing`, `Figure` with the name and "makes sounds" rules, `LayoutItem`/`LayoutFill` with their limits (`scenery_layout.dart`), the legacy `SavedBackdrop` model read by the handover (`saved_backdrop.dart`), `BackdropHandover` and its types (`backdrop_handover.dart`), the `DrawingLibrary` port, the `ActorRemover` port (`actor_free.dart`), `PlateRecipe`, `BackgroundPlates` and `platesFirst` (`background_plates.dart`), the tag rules and the library views' grouping (`tags.dart`: `normalizeTags`, `countTags`, `groupByTag`, `groupByDrawing`), `FigureOrientation`, `StageFacing` and the display rule (`figure_orientation.dart`), `originalPlaces` and `originalPlace` (`stage_layout.dart`), metadata and descriptions (`metadata.dart`, `colours.dart`), the description vocabulary (`description_vocabulary.dart`: `TagCategory` with its fixed word lists, `TagSet`, `SizeClass`, `NormRect`, `NormPoint`), the scan's results as the library keeps them (`drawing_analysis.dart`: `DrawingAnalysis`, `FigureFinding`, `FigureParts`, `PartFinding`, `AnalysisLimits`), the scan and parts records (`stored_analysis.dart`), matching (`finding_match.dart`, also `findJoins` and `findMerges` for the cut assist) and whose value wins (`apply_rules.dart`: `applyFinding`, `applyDrawingFindings`, `reopenDeletedFindings`, the family's description writes); `data/` `DrawingsDatabase` (drift tables and migrations, generated `drawings_database.g.dart` and `drawings_database.steps.dart`, committed), `DrawingFiles`, `inspectDrawing` (size and thumbnail: decoded with the engine's codecs, encoded as JPEG by `imaging/opencv_thumbnail.dart` in `Isolate.run`), `row_codec.dart` (rows ↔ domain, reading the legacy backdrop base and item JSON), the codecs of metadata, the scan record and the parts record, `DriftDrawingLibrary` (also the `BackdropHandover`), `PlateBackfill`, `MetadataBackfill`, `ThumbnailBackfill`; `data/imaging/` `OpenCvActorRemover` (hole filling: Telea, the exemplar fill of `exemplar_fill.dart` and the fade of `pale_fill.dart`, in `Isolate.run`), the measuring of `opencv_metadata.dart`, the ink map (`ink_map.dart`), the watershed relief of `outline_relief.dart` and `opencv_memory.dart` (see "OpenCV memory"), shared with the other parts' adapters through `library_data.dart`; `presentation/` `drawingLibraryProvider`, `backgroundPlatesProvider`, `actorRemoverProvider`, `backdropHandoverProvider` (`library_providers.dart`), the shared library pieces `library_widgets.dart` (`LibraryLoader`, `LibraryView` with the per-tab view providers, view chooser, section helpers, `TryOnStage`, `MakeStageSet`, `askLibraryName`), `TagEditor`, `DrawingThumbnail`, `FigureSprite`, `DefaultRoleTiles` and `ChoiceTile` (`role_tiles.dart`, with the role icons and labels), `OrientationChoice`.
+- `rendering/`: `domain/` `FlatBase`, the `BackdropRenderer` port and `FlatImages` (`flat_images.dart`), the `ContactSheets` port with `ContactSheetLimits` (`contact_sheets.dart`); `data/imaging/` `OpenCvBackdropRenderer` (flat images) and `OpenCvContactSheets` (a stage set's scenes on one sheet), both in `Isolate.run`; `presentation/` `backdropRendererProvider`, `flatImagesProvider`, `contactSheetsProvider`.
+- `ai_scan/`: `domain/` the `DrawingAnalyzer` port with `AnalysisInput`, `PartsInput`, `AnalysisCost`, `AnalysisFailure` and `canFindParts` (`drawing_analyzer.dart`); `data/ai/` the AI scan on `ai_access`'s gateway: `scan_request.dart` and `parts_request.dart` (instructions and schemas), `scan_response.dart`, `parts_response.dart` and `answer_reading.dart` (the parsers that keep everything), `OpenRouterDrawingAnalyzer` (with the image preparation of `data/imaging/opencv_ai_image.dart`); `presentation/` `drawingAnalyzerProvider`, `AiScanRun`, `ai_scan_widgets.dart` (progress, failures, `checkAiResults`, `aiFoundToCut`), `AiResultsPager`, the shared `FigureFields` and `DrawingFields`, `ai_labels.dart`, `FigurePartsRun`, the parts widgets and overlay.
+- `review/`: `domain/` `Mask` and `Candidate` (`mask.dart`), the `Segmenter` port, the review's mask rules (`mask_ops.dart`), pre-sort, `ReviewSession` with undo/redo and `draftOf` (`review.dart`), the `FigureCutter` port (`review_ports.dart`), the cut assist (`cut_assist.dart`: `assistCut`, `CutAssistRules`, `grownBox`); `data/imaging/` `OpenCvSegmenter` and `spriteFor` (segmentation and sprites in `Isolate.run`), `OpenCvFigureCutter` (working image, GrabCut, the cut assist's `cutInBox`, sprites and mask PNGs, in `Isolate.run`); `presentation/` `segmenterProvider`, `figureCutterProvider`, `FigureReviewScreen`, `ReviewController`, `ReviewCanvas`, `FigurePanel` (name and orientation), `ReviewFigureThumb` (`figure_thumb.dart`), `DrawingFigureChooser` with `MaskShape` (`mask_shape.dart`, shared with the review canvas).
+- `scanning/`: `domain/` `PaperCorners` (ordering, convexity, inset fallback, quarter turns, straightened size) and the scan ports (`scan_ports.dart`); `data/` `PickerPhotoSource` (`image_picker`), `data/imaging/` `OpenCvPaper` (paper finding and straightening in `Isolate.run`); `presentation/` `photoSourceProvider`, `paperScannerProvider`, `ScanScreen` with its `ScanSession` controller (`scan_session.dart`), `CornerEditor`.
+- `library_tabs/`: `presentation/` the tab bodies `FiguresTab` and `ImagesTab`, `FigureSheet` (on `FigureFields`), `FindPartsScreen`, and the image menu's AI flow (`analyze_drawing.dart`: `analyzeDrawingWithAi`, `cutAiFound`).
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).
 
 ## Structure (level 2)
 Refines the `drawings` block of the level-1 view ([architecture §5](../architecture/architecture.md#5-building-block-view)).
-`drawings` has six parts; they share the domain types and the one `DrawingLibrary` port and are folders of thought,
-not modules (no barrel, no boundary check between them). All OpenCV code sits in `data/imaging/`, behind the domain
-ports, and runs in `Isolate.run`.
+`drawings` is one module with one database (`drawings.sqlite`, owned by `library`) and one public entry
+(`drawings.dart`), split into six **parts** (plan [drawings-inner-parts](../plans/m4-story-spike-1-drawings-inner-parts.md),
+2026-12-17). Each part is a folder `lib/features/drawings/<part>/` with its own `domain/` (pure), `data/` (private to the
+part) and `presentation/` as it needs, and an entry `<part>/<part>.dart` (exports with `show`, never `data/`) that the
+other parts use. `library` also has a data entry, `library/library_data.dart`: the OpenCV helpers the other parts'
+adapters share (`opencv_memory`, `outline_relief`, the ink map, the measured look); only `data/` files may import it.
+`drawings.dart` exports from the parts' files directly. Parts without a user (`rendering`, `library_tabs`: only
+`drawings.dart` uses them) get an entry when another part needs them.
+
+`python3 scripts/check_boundaries.py` enforces the parts (config `parts.drawings` in `architecture-rules.json`): a part
+imports another only through its entry and only along the arrows below, no cycles, no file outside a part; it also
+compares this diagram with the code. OpenCV code sits in each part's `data/imaging/`, behind the domain ports, and runs
+in `Isolate.run`.
 
 ```mermaid
+%% arch:level-2 drawings
 flowchart LR
-  subgraph drawings["drawings (level-1 block)"]
-    scan["Scanning<br/>ScanScreen, ScanSession, CornerEditor<br/>PhotoSource: picker_photo_source<br/>PaperScanner: imaging/opencv_paper"]
-    review["Finding and reviewing figures<br/>Segmenter: imaging/opencv_segmenter<br/>FigureReviewScreen, ReviewController, review.dart, mask_ops<br/>FigureCutter: imaging/opencv_figure_cutter, outline_relief"]
-    library["Library and metadata<br/>DrawingLibrary: drift_drawing_library, drawings_database, drawing_files, row_codec<br/>tags, metadata, colours, metadata_codec, imaging/opencv_metadata, imaging/opencv_thumbnail<br/>MetadataBackfill, PlateBackfill, ThumbnailBackfill<br/>FiguresTab, ImagesTab, library_widgets, FigureSheet"]
-    rendering["Image rendering<br/>BackgroundPlates, ActorRemover: imaging/opencv_actor_remover, exemplar_fill, pale_fill<br/>FlatImages, BackdropRenderer: imaging/opencv_backdrop_renderer"]
-    handover["Legacy backdrop handover<br/>(until the M5 drop)<br/>BackdropHandover, saved_backdrop, legacy tables"]
-    aiscan["AI scan (ADR-0017)<br/>AiScanRun, ai_scan_widgets, FigurePartsRun, FindPartsScreen<br/>stored_analysis, finding_match, cut_assist, analysis_codec, parts_record_codec<br/>DrawingAnalyzer: ai/openrouter_drawing_analyzer<br/>ai/scan_request, scan_response, parts_request, parts_response, answer_reading<br/>imaging/opencv_ai_image"]
+  subgraph drawings_["drawings (level-1 block; public entry drawings.dart)"]
+    library_tabs["library_tabs<br/>ImagesTab, FiguresTab, FigureSheet<br/>analyze_drawing (the image menu's AI flow), FindPartsScreen"]
+    scanning["scanning<br/>ScanScreen, ScanSession, CornerEditor<br/>PhotoSource: picker_photo_source<br/>PaperScanner: imaging/opencv_paper"]
+    review["review<br/>Segmenter: imaging/opencv_segmenter<br/>FigureReviewScreen, ReviewController, review.dart, mask_ops, cut_assist<br/>FigureCutter: imaging/opencv_figure_cutter; DrawingFigureChooser"]
+    ai_scan["ai_scan (ADR-0017)<br/>DrawingAnalyzer: ai/openrouter_drawing_analyzer, ai/scan_*, ai/parts_*, answer_reading<br/>imaging/opencv_ai_image<br/>AiScanRun, ai_scan_widgets, AiResultsPager, FigureFields, FigurePartsRun"]
+    rendering["rendering<br/>FlatImages, BackdropRenderer: imaging/opencv_backdrop_renderer<br/>ContactSheets: imaging/opencv_contact_sheet"]
+    library["library<br/>DrawingLibrary: drift_drawing_library, drawings_database, codecs<br/>figure, drawing, tags, metadata, vocabulary, scan and parts records, apply rules<br/>BackgroundPlates, ActorRemover: imaging/opencv_actor_remover, exemplar_fill, pale_fill<br/>BackdropHandover, backfills, OpenCV helpers (library_data.dart)<br/>DrawingThumbnail, FigureSprite, library_widgets, OrientationChoice"]
   end
-  aiscan -- "scan, parts" --> ai[["ai_access"]]
-  scan -- "analyse at the end" --> aiscan
-  library -- "analyse from the image menu" --> aiscan
-  aiscan -- "store the record, apply" --> library
-  review -- "the stored findings" --> library
-  scan -- "store the straightened drawing" --> library
-  scan -- "open the review" --> review
-  review -- "save figures, sprites, masks" --> library
-  review -- "refresh the plate" --> rendering
-  library -- "plate backfill, after a delete" --> rendering
-  rendering -- "drawings, sprites; store plates" --> library
-  handover -- "reads the legacy tables" --> library
-  stories[["stories"]] -- "figures, plates, flat images, handover" --> drawings
+  library_tabs -- "scan new drawings" --> scanning
+  library_tabs -- "edit and cut more" --> review
+  library_tabs -- "analyse, check, parts" --> ai_scan
+  library_tabs -- "list, sheet, delete" --> library
+  scanning -- "open the review" --> review
+  scanning -- "analyse at the end" --> ai_scan
+  scanning -- "store the straightened drawing" --> library
+  review -- "check the AI's results after the review" --> ai_scan
+  review -- "findings, save figures, refresh the plate" --> library
+  ai_scan -- "store the record, apply" --> library
+  rendering -- "figures, sprites, plates" --> library
+  ai_scan -- "scan, parts" --> ai_access[["ai_access"]]
+  stories[["stories"]] -- "through drawings.dart" --> drawings_
 ```
 
-| Part | Main files (`lib/features/drawings/…`) | Does |
-| --- | --- | --- |
-| Scanning | `presentation/scan_screen.dart`, `scan_session.dart`, `corner_editor.dart`; `domain/paper_corners.dart`, `scan_ports.dart`; `data/picker_photo_source.dart`, `data/imaging/opencv_paper.dart` | photo in, paper found and straightened, drawing stored ("Scanning drawings") |
-| Finding and reviewing figures | `domain/segmenter.dart`, `mask.dart`, `mask_ops.dart`, `review.dart`, `review_ports.dart`; `data/imaging/opencv_segmenter.dart`, `opencv_figure_cutter.dart`, `outline_relief.dart`; `presentation/review_*.dart`, `figure_panel.dart` | candidates, the review's edits, cut-outs ("Finding figures", "Reviewing figures") |
-| Library and metadata | `domain/drawing_library.dart`, `drawing.dart`, `figure.dart`, `tags.dart`, `metadata.dart`, `colours.dart`, `figure_orientation.dart`; `data/drift_drawing_library.dart`, `drawings_database.dart`, `drawing_files.dart`, `row_codec.dart`, `metadata_codec.dart`, `metadata_backfill.dart`, `thumbnail_backfill.dart`, `data/imaging/opencv_metadata.dart`, `opencv_thumbnail.dart`; `presentation/figures_tab.dart`, `images_tab.dart`, `library_widgets.dart`, `figure_sheet.dart` | the store, tags, measured metadata, the library tabs ("The library") |
-| Image rendering | `domain/background_plates.dart`, `actor_free.dart`, `flat_images.dart`; `data/plate_backfill.dart`, `data/imaging/opencv_actor_remover.dart`, `exemplar_fill.dart`, `pale_fill.dart`, `opencv_backdrop_renderer.dart` | background plates, hole filling, flat images ("Background plates", "Library tabs, flat images and the handover") |
-| AI scan | `domain/drawing_analysis.dart`, `stored_analysis.dart`, `finding_match.dart`, `cut_assist.dart`; `data/ai/openrouter_drawing_analyzer.dart`, `scan_request.dart`, `scan_response.dart`, `parts_request.dart`, `parts_response.dart`, `answer_reading.dart`, `data/analysis_codec.dart`, `data/parts_record_codec.dart`, `data/imaging/opencv_ai_image.dart`; `presentation/ai_scan_run.dart`, `ai_scan_widgets.dart`, `ai_results_pager.dart`, `figure_fields.dart`, `drawing_fields.dart`, `ai_labels.dart`, `figure_parts_run.dart`, `figure_parts_widgets.dart`, `parts_overlay.dart`, `find_parts_screen.dart`; `drawingAnalyzerProvider` | one request per drawing (boxes, names, roles, orientation, size class, descriptions, English tags), one per figure for its parts (only on the family's request); the scan record, matching and apply, the cut assist, the parts record ("The AI scan", "Finding parts") |
-| Legacy backdrop handover | `domain/backdrop_handover.dart`, `saved_backdrop.dart`; the legacy tables in `drawings_database.dart`, read by `drift_drawing_library.dart` | hands M2.5 saved backdrops to `stories` once; dropped with the tables before the beta (M5) |
+| Part (folder) | Main files (in the part's folder) | Does | Uses |
+| --- | --- | --- | --- |
+| `library` | `domain/drawing_library.dart`, `drawing.dart`, `figure.dart`, `ids.dart`, `tags.dart`, `metadata.dart`, `colours.dart`, `figure_orientation.dart`, `description_vocabulary.dart`, `drawing_analysis.dart` (the scan's results and limits), `stored_analysis.dart`, `finding_match.dart`, `apply_rules.dart`, `background_plates.dart`, `actor_free.dart`, `backdrop_handover.dart`, `saved_backdrop.dart`, `scenery_layout.dart`, `stage_layout.dart`; `data/drift_drawing_library.dart`, `drawings_database.dart`, `drawing_files.dart`, `drawing_images.dart`, `row_codec.dart`, `metadata_codec.dart`, `analysis_codec.dart`, `parts_record_codec.dart`, `metadata_backfill.dart`, `plate_backfill.dart`, `thumbnail_backfill.dart`, `data/imaging/opencv_memory.dart`, `outline_relief.dart`, `ink_map.dart`, `opencv_metadata.dart`, `opencv_thumbnail.dart`, `opencv_actor_remover.dart`, `exemplar_fill.dart`, `pale_fill.dart`; `presentation/library_providers.dart`, `library_widgets.dart`, `drawing_thumbnail.dart`, `figure_sprite.dart`, `role_tiles.dart`, `tag_editor.dart`, `orientation_choice.dart` | the store and its one database, the shared types, tags, measured metadata, the scan and parts records with the rules whose value wins, background plates, the legacy backdrop handover (until the M5 drop), the small widgets every part shows ("The library", "Background plates") | — |
+| `rendering` | `domain/flat_images.dart`, `contact_sheets.dart`; `data/imaging/opencv_backdrop_renderer.dart`, `opencv_contact_sheet.dart`; `presentation/rendering_providers.dart` | flat images and the contact sheet for the stage sets of `stories` ("Library tabs, flat images and the handover") | `library` |
+| `ai_scan` | `domain/drawing_analyzer.dart`; `data/ai/openrouter_drawing_analyzer.dart`, `scan_request.dart`, `scan_response.dart`, `parts_request.dart`, `parts_response.dart`, `answer_reading.dart`, `data/imaging/opencv_ai_image.dart`; `presentation/ai_scan_providers.dart`, `ai_scan_run.dart`, `ai_scan_widgets.dart`, `ai_results_pager.dart`, `figure_fields.dart`, `drawing_fields.dart`, `ai_labels.dart`, `figure_parts_run.dart`, `figure_parts_widgets.dart`, `parts_overlay.dart` | one request per drawing, one per figure for its parts (only on the family's request), the runs, checking the results ("The AI scan", "Finding parts") | `library`, `ai_access` |
+| `review` | `domain/segmenter.dart`, `mask.dart`, `mask_ops.dart`, `review.dart`, `review_ports.dart`, `cut_assist.dart`; `data/imaging/opencv_segmenter.dart`, `opencv_figure_cutter.dart`; `presentation/review_providers.dart`, `review_controller.dart`, `review_screen.dart`, `review_canvas.dart`, `figure_panel.dart`, `figure_thumb.dart`, `mask_shape.dart`, `drawing_figure_chooser.dart` | candidates, the review's edits, the cut assist, cut-outs ("Finding figures", "Reviewing figures") | `library`, `ai_scan` |
+| `scanning` | `domain/paper_corners.dart`, `scan_ports.dart`; `data/picker_photo_source.dart`, `data/imaging/opencv_paper.dart`; `presentation/scanning_providers.dart`, `scan_screen.dart`, `scan_session.dart`, `corner_editor.dart` | photo in, paper found and straightened, drawing stored ("Scanning drawings") | `library`, `ai_scan`, `review` |
+| `library_tabs` | `presentation/images_tab.dart`, `figures_tab.dart`, `figure_sheet.dart`, `find_parts_screen.dart`, `analyze_drawing.dart` | the Images and Figures tabs, the figure sheet and the flows the image menu starts ("Library tabs, flat images and the handover") | `library`, `ai_scan`, `review`, `scanning` |
+
+Why this cut (plan drawings-inner-parts, 2026-12-17): `library` is at the bottom, so every part may use its shared
+types and widgets and it uses none. Background plates live there because the library keeps them up to date (its
+provider runs their backfill at start, the review refreshes them after a save). The scan's results and records are the
+library's (the store applies them in its own transaction); `ai_scan` keeps the request side (review finding A1). The
+tabs are a part of their own on top, because they start every flow (scan, review, AI, parts). A real split of a part
+into a module can follow along these seams; `ai_scan` is the first candidate.
 
 ### OpenCV memory
 A Mat's pixels live in native memory that the Mat's finalizer frees once the Mat is unreachable, at any allocation;
 `Mat.data` is a view of that memory with no reference back to the Mat. A copy taken from the view of a temporary
 (`Uint8List.fromList(cv.max(a, b).data)`) could therefore read freed memory: wrong bytes (the flaky "mask bytes differ")
 or a SIGSEGV in a busy worker isolate (plan [native-crash](../plans/m3-stable-base-ai-access-2-native-crash.md)). The
-rule in `data/imaging/`: every Mat and OpenCV vector a function creates is tracked by a `MatScope` (or `withMats`) and
+rule in every part's `data/imaging/`: every Mat and OpenCV vector a function creates is tracked by a `MatScope` (or `withMats`) and
 freed in a `finally`, newest first; a returned Mat belongs to the caller; every pixel read or write goes through
-`opencv_memory.dart` (`bytesOf`, `int32sOf`, `floatsOf` copy and keep the Mat reachable until the copy is done;
+`library/data/imaging/opencv_memory.dart` (`bytesOf`, `int32sOf`, `floatsOf` copy and keep the Mat reachable until the copy is done;
 `matFromBytes`, `matFromInt32s` create a Mat from Dart bytes). `test/architecture/opencv_memory_guard_test.dart` fails
-when `.data` or `.dataPtr` appears in another file of `data/` that imports OpenCV;
+when `.data` or `.dataPtr` appears in another file of a `data/` folder that imports OpenCV, and when a file outside
+`drawings`' `data/` folders imports OpenCV ([ADR-0008](../architecture/adr/0008-opencv-from-source.md));
 `test/features/drawings/opencv_memory_stress_test.dart` runs scan, review and cut-out paths under allocation pressure
 and in four parallel isolates and expects byte-identical results.
 
@@ -148,7 +173,7 @@ scan (`applyAnalysis`, only the fields the family didn't edit) and by `setFigure
   brightness (mean CIE L*, 0..100) and the size (`areaShare`: opaque area / drawing area; `heightShare`: box height /
   drawing height). A drawing's `MeasuredDrawing` has the colours of its ink, the brightness of the whole sheet, the
   paper colour (`paperArgb`) and `inkShare`.
-- **Rules** (`domain/colours.dart`, `data/imaging/opencv_metadata.dart`): a figure's colours come from its sprite's opaque
+- **Rules** (`library/domain/colours.dart`, `library/data/imaging/opencv_metadata.dart`): a figure's colours come from its sprite's opaque
   pixels (alpha ≥ 128) except those within CIE76 12 of the paper colour; the paper colour is the median of each channel
   over the pixels outside the segmenter's ink map, on a copy of the drawing with a long side of 1024 px; a drawing's
   colours come from its ink pixels. Colours are a deterministic k-means in Lab (k = 3, seeded with the fullest 12-unit
@@ -295,7 +320,7 @@ metadata and the save order are kept (no snapshot table). v8 → v9 (ADR-0017 am
 names `name`, `defaultRole`, `makesSounds`, `orientation`; unknown names ignored), every existing name marked as the
 family's; the empty table `drawing_analyses` is created. v9 → v10 (ADR-0017 amendment, plan
 [figure-parts](../plans/m3-ai-scan-7-figure-parts.md)): the empty table `figure_part_analyses` is created (one row per
-figure: when, model, parts format version, language, the AI's parts and the parts before; `data/parts_record_codec.dart`,
+figure: when, model, parts format version, language, the AI's parts and the parts before; `library/data/parts_record_codec.dart`,
 record version 1). Metadata sections are versioned JSON read by `metadata_codec.dart` (every key written, unknown or missing keys
 rejected; `measured` by `measured_version`, `description` by its `version` key); a section it can't read (newer) reads
 as absent and is not overwritten.
@@ -314,7 +339,7 @@ move would make the quadrilateral non-convex), can reset them, turn the drawing 
 moves one side clockwise) or skip the photo, and saves. The session ends with the drawings saved in it ("Scan more" or
 "Done"). Each saved drawing is a `Drawing` with origin `Scanned`; the library's Images tab shows them newest first.
 
-The session's rules live in `ScanSession` (`presentation/scan_session.dart`, a `ChangeNotifier` like `ReviewController`,
+The session's rules live in `ScanSession` (`scanning/presentation/scan_session.dart`, a `ChangeNotifier` like `ReviewController`,
 plan [scan-session](../plans/m3-ai-scan-1-scan-session.md)); `ScanScreen` renders its state and forwards taps. Phases:
 `pick`, `finding` (reading the photo, finding the paper), `adjust` (the crop step: `moveCorners`, `resetCorners`,
 `rotate`), `saving` (straighten and `addDrawing`), `done` (the session's saved drawings; `more` starts another round).
@@ -374,7 +399,7 @@ Two places send a drawing, both in the foreground and only after the parent's co
 parent gate the first time):
 - **At the end of a scan**, "Let the AI analyze and name the figures" under the send notice
   (`AiSendNotice.estimated`: the number of pictures and their summed estimate). `AiScanRun`
-  (`presentation/ai_scan_run.dart`) sends one request per picture in order; each row shows waiting, running, the
+  (`ai_scan/presentation/ai_scan_run.dart`) sends one request per picture in order; each row shows waiting, running, the
   result ("3 figures found") or the failure's message with "Try again" (and "AI settings" where the way out is there);
   "Stop" ends after the running request, and leaving the screen stops the same way. "Find figures" waits while a
   request runs; skipping the AI keeps the flow as before.
@@ -384,8 +409,8 @@ parent gate the first time):
 
 Every answer is stored and applied the moment it arrives (`DrawingLibrary.applyAnalysis`, one transaction): the
 record in `drawing_analyses` (the whole answer with its extras and figures without a box, what changed, the unmatched
-findings; `data/analysis_codec.dart`, record version 1), the drawing's description, and per matched figure (IoU ≥ 0.3
-of the boxes in 0..1, then mutual centre containment; `domain/finding_match.dart`) the name, default role, "makes
+findings; `library/data/analysis_codec.dart`, record version 1), the drawing's description, and per matched figure (IoU ≥ 0.3
+of the boxes in 0..1, then mutual centre containment; `library/domain/finding_match.dart`) the name, default role, "makes
 sounds", orientation and description, each only where the AI gave a value and the family hasn't set one (a figure's
 `familyEdited`, a description's `editedByFamily`; a name the previous analysis set may be replaced). Plates are not matched (their box is the whole drawing); a finding whose figure was deleted is open again; a stored
 description this version can't read is left as it is. `Drawing.analysedAt` marks an analysed drawing (a small mark on its thumbnail); a figure
@@ -414,7 +439,7 @@ On the six real photos with the default model's answers: actors acceptable witho
 (`applyAnalysisTo`); typed names and picked orientations of new figures are marked as the family's.
 
 **Checking the results** (plan [ai-results-review](../plans/m3-ai-scan-5-ai-results-review.md), ADR-0017's third
-amendment): `AiResultsPager` (`presentation/ai_results_pager.dart`) pages through each picture and its cut-outs (left
+amendment): `AiResultsPager` (`ai_scan/presentation/ai_results_pager.dart`) pages through each picture and its cut-outs (left
 to right); it opens from the analysis result ("Check the results", `aiAnalyzeCheck`), after the review of photos
 analysed at the end of a scan (`FigureReviewScreen.checkAiResults`: the last save goes on to it for the analysed
 pictures) and from an analysed image's menu ("AI results", `drawingAiResults`). The pager and the figure sheet share
@@ -482,7 +507,7 @@ flowchart LR
 5. *Split touching figures:* a component less solid than 0.9 (area / convex hull) with two or more distance-transform
    peaks (above 0.45 × its largest distance, at least 0.15 × its box diagonal apart) is split by a watershed seeded at
    the peaks. Its relief is the blurred outline map (grey below 0.35 × the paper's brightness; weight 0.8) plus the
-   inverted distance (0.2), so each figure floods up to its own outline (`data/imaging/outline_relief.dart`, shared with the
+   inverted distance (0.2), so each figure floods up to its own outline (`library/data/imaging/outline_relief.dart`, shared with the
    review's seed taps). The silhouette then falls into regions bounded
    by outlines, and each region without a peak joins the peak it is bound to most strongly (cheapest path through
    neighbouring regions, cost 1000 / shared outline pixels): a hedgehog's belly stays with its spiky back even where it
@@ -629,7 +654,7 @@ The library is a screen of the app shell (`LibraryHomeScreen` in `lib/app`, "Lib
 tabs Stories, Figures, Stage sets, Images and Sounds; this module provides two of the tab bodies (widgets without a
 Scaffold, each loading its own data through `LibraryLoader` and loading again on every `DrawingLibrary.changes`, kept
 alive while off screen so switching tabs keeps the scroll position, a failed reload keeping what was shown) and the
-shared pieces in `presentation/library_widgets.dart`, which the Stage sets tab of `stories` uses too:
+shared pieces in `library/presentation/library_widgets.dart`, which the Stage sets tab of `stories` uses too:
 **`ImagesTab`** (a big "Scan a drawing" tile that opens `ScanScreen`, then the scanned drawings; a tap offers "Cut more
 from this image", "Edit cut-outs", "Try on stage", "Make a stage set" and "Delete drawing"; "Open as scene" is gone
 with plan default-roles) and **`FiguresTab`** (every figure with its default-role icon and its name (a `TileLabel`: a single word shrinks to fit

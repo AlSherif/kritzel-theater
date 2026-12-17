@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/drawings/domain/figure.dart'
+import 'package:kritzel_theater/features/drawings/library/domain/figure.dart'
     show FigureLimits;
-import 'package:kritzel_theater/features/drawings/domain/tags.dart' as drawings;
+import 'package:kritzel_theater/features/drawings/library/domain/tags.dart'
+    as drawings;
 import 'package:kritzel_theater/features/stories/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/domain/stage_set_tags.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';

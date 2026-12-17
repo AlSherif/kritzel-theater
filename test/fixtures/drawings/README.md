@@ -15,7 +15,7 @@ Generated at test time, so it needs no binary files and its masks are exact:
 - Every case is seeded: the same call renders the same sheet. Sheets are encoded as JPEG (quality 90), like a saved
   drawing; the lossless PNG is kept for the generator's own test.
 - `iou` and `bestIou` compare candidates with the known masks. The quality bar (plan `figure-segmentation`) is
-  checked in `test/features/drawings/opencv_segmenter_test.dart`.
+  checked in `test/features/drawings/review/opencv_segmenter_test.dart`.
 
 ## Real set (`real/`)
 Six photos of real children's drawings with the expected results per photo in `real/README.md`. The tests turn each
