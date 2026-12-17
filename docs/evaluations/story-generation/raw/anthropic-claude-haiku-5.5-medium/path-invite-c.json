@@ -1,0 +1,587 @@
+{
+ "model": "anthropic/claude-haiku-5.5@medium",
+ "prompt": "Hoppel wandert von seinem Gehege zur Katze und dann zur Eule, um alle zu seinem Fest einzuladen.",
+ "input": "path-three-screens",
+ "language": "de",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0031885,
+ "writingMs": 21862,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 56.0,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a starting size (placement scale)": 3,
+  "a size outside 0.5-2 (start)": 2,
+  "a size when entering (placement scale)": 3,
+  "a size outside 0.5-2 (enter)": 2,
+  "a stage wish": 2,
+  "a journey (scrolling background)": 2,
+  "a stage effect (sparkle, magic)": 1
+ },
+ "lengths": {
+  "title": [
+   17
+  ],
+  "outline summary": [
+   95,
+   82,
+   92
+  ],
+  "role name": [
+   6,
+   16,
+   8
+  ],
+  "narration line": [
+   68
+  ],
+  "dialogue line": [
+   43,
+   46,
+   46,
+   55,
+   46,
+   36
+  ],
+  "stage wish": [
+   40,
+   41
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-medium/path-invite-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 5168,
+ "reasoningTokens": 3505,
+ "promptId": "path-invite",
+ "first": {
+  "title": "Hoppels Einladung",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Hoppel, das weiße Kaninchen, hat eine Idee: Er will alle zu seinem Fest einladen und läuft los."
+   },
+   {
+    "scene": 2,
+    "place": "s2",
+    "summary": "Hoppel trifft die kleine Katze. Die Katze sagt gähnend zu und geht mit ihm weiter."
+   },
+   {
+    "scene": 3,
+    "place": "s3",
+    "summary": "Hoppel und die Katze laden die Eule auf dem Ast ein. Die Eule freut sich und kommt zum Fest."
+   }
+  ],
+  "cast": [
+   {
+    "role": "hoppel",
+    "name": "Hoppel",
+    "figure": "animals-in-enclosures/0",
+    "voice": "high"
+   },
+   {
+    "role": "katze",
+    "name": "die kleine Katze",
+    "figure": "cat-by-tree-sideways/0",
+    "voice": "normal"
+   },
+   {
+    "role": "eule",
+    "name": "die Eule",
+    "figure": "painted-owl-on-branch/0",
+    "voice": "deep"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "hoppel",
+      "figure": "animals-in-enclosures/0",
+      "x": 0.31,
+      "y": 0.36,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Hoppel wohnt im Gehege auf der Wiese. Heute hat er eine schöne Idee!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Ich habe heute ein Fest! Ich lade alle ein.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "exit",
+      "who": "hoppel",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "s2",
+    "transition": "pan",
+    "journey": true,
+    "start": [
+     {
+      "role": "katze",
+      "figure": "cat-by-tree-sideways/0",
+      "x": 0.66,
+      "y": 0.63,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "who": "hoppel",
+      "text": "",
+      "x": 0.3,
+      "y": 0.8,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Hallo, kleine Katze! Kommst du zu meinem Fest?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Gähn... ja, ich komme gern mit zu deinem Fest!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "hoppel",
+      "text": "",
+      "x": 0.62,
+      "y": 0.8,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "katze",
+      "text": "",
+      "x": 0.75,
+      "y": 0.75,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     }
+    ],
+    "stageWish": "Die Wiese zieht langsam am Stand vorbei."
+   },
+   {
+    "scene": 3,
+    "place": "s3",
+    "transition": "pan",
+    "journey": true,
+    "start": [
+     {
+      "role": "eule",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "who": "hoppel",
+      "text": "",
+      "x": 0.2,
+      "y": 0.85,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "katze",
+      "text": "",
+      "x": 0.08,
+      "y": 0.92,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Liebe Eule, wach auf! Ich lade dich zu meinem Fest ein!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Huhu! Ein Fest? Oh, wie schön, ich komme gern!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Miau! Dann feiern wir alle zusammen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Herbstlicht fällt auf die bunten Blätter."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 21862,
+   "costUsd": 0.0031885,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 6045,
+   "outputTokens": 5168,
+   "reasoningTokens": 3505,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Hoppels Einladung",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Hoppel, das weiße Kaninchen, hat eine Idee: Er will alle zu seinem Fest einladen und läuft los."
+     },
+     {
+      "scene": 2,
+      "place": "s2",
+      "summary": "Hoppel trifft die kleine Katze. Die Katze sagt gähnend zu und geht mit ihm weiter."
+     },
+     {
+      "scene": 3,
+      "place": "s3",
+      "summary": "Hoppel und die Katze laden die Eule auf dem Ast ein. Die Eule freut sich und kommt zum Fest."
+     }
+    ],
+    "cast": [
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": "high"
+     },
+     {
+      "role": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": "normal"
+     },
+     {
+      "role": "eule",
+      "name": "die Eule",
+      "figure": "painted-owl-on-branch/0",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "animals-in-enclosures/0",
+        "x": 0.31,
+        "y": 0.36,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Hoppel wohnt im Gehege auf der Wiese. Heute hat er eine schöne Idee!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Ich habe heute ein Fest! Ich lade alle ein.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "exit",
+        "who": "hoppel",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "s2",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "cat-by-tree-sideways/0",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "who": "hoppel",
+        "text": "",
+        "x": 0.3,
+        "y": 0.8,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Hallo, kleine Katze! Kommst du zu meinem Fest?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Gähn... ja, ich komme gern mit zu deinem Fest!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "hoppel",
+        "text": "",
+        "x": 0.62,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "katze",
+        "text": "",
+        "x": 0.75,
+        "y": 0.75,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       }
+      ],
+      "stageWish": "Die Wiese zieht langsam am Stand vorbei."
+     },
+     {
+      "scene": 3,
+      "place": "s3",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "eule",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "who": "hoppel",
+        "text": "",
+        "x": 0.2,
+        "y": 0.85,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "katze",
+        "text": "",
+        "x": 0.08,
+        "y": 0.92,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Liebe Eule, wach auf! Ich lade dich zu meinem Fest ein!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Huhu! Ein Fest? Oh, wie schön, ich komme gern!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Miau! Dann feiern wir alle zusammen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Herbstlicht fällt auf die bunten Blätter."
+     }
+    ]
+   }
+  }
+ ]
+}

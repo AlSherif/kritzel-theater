@@ -1,0 +1,495 @@
+{
+ "model": "anthropic/claude-sonnet-5.5@low",
+ "prompt": "Eine Geschichte über den Frosch Quaki, der von der Prinzessin mit Tasche geküsst wird und sich in die große Figur mit Krone verwandelt.",
+ "input": "library-prompt-only",
+ "language": "de",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.033106,
+ "writingMs": 8578,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 38.8,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a starting size (placement scale)": 3,
+  "a size when entering (placement scale)": 1,
+  "a size outside 0.5-2 (enter)": 1,
+  "an action effect on a figure": 1,
+  "a size outside 0.5-2 (start)": 1,
+  "a figure change within a scene (transformation)": 1,
+  "a stage wish": 1
+ },
+ "lengths": {
+  "title": [
+   18
+  ],
+  "outline summary": [
+   108,
+   90
+  ],
+  "role name": [
+   5,
+   21
+  ],
+  "narration line": [
+   106,
+   49
+  ],
+  "dialogue line": [
+   49,
+   62,
+   39,
+   37
+  ],
+  "stage wish": [
+   25
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/anthropic-claude-sonnet-5.5-low/library-frog-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 1397,
+ "reasoningTokens": 0,
+ "promptId": "library-frog",
+ "first": {
+  "title": "Quaki und der Kuss",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b5",
+    "summary": "Quaki der Frosch sitzt traurig im Gehege. Die Prinzessin mit Tasche kommt zu Besuch und gibt ihm einen Kuss."
+   },
+   {
+    "scene": 2,
+    "place": "b4",
+    "summary": "Quaki verwandelt sich in eine große Figur mit Krone. Alle freuen sich und feiern zusammen."
+   }
+  ],
+  "cast": [
+   {
+    "role": "quaki",
+    "name": "Quaki",
+    "figure": "animals-in-enclosures/1",
+    "voice": "high"
+   },
+   {
+    "role": "prinzessin",
+    "name": "Prinzessin mit Tasche",
+    "figure": "pencil-princesses-sideways/1",
+    "voice": "normal"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b5",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "quaki",
+      "figure": "animals-in-enclosures/1",
+      "x": 0.4,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Quaki der Frosch sitzt allein im Gehege auf der Wiese. Die Sonne scheint, aber er wäre gern etwas anderes.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Quak! Ich wäre so gern groß und trüge eine Krone.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "prinzessin",
+      "text": "",
+      "x": 0.7,
+      "y": 0.9,
+      "side": "right",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "prinzessin",
+      "text": "Hallo, lieber Quaki! Du bist so nett. Ich gebe dir einen Kuss.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "prinzessin",
+      "text": "",
+      "x": 0.5,
+      "y": 0.9,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "quaki",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "b4",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "quaki",
+      "figure": "animals-in-enclosures/1",
+      "x": 0.4,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "prinzessin",
+      "figure": "pencil-princesses-sideways/1",
+      "x": 0.7,
+      "y": 0.9,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "transform",
+      "who": "quaki",
+      "text": "pencil-princesses-sideways/0",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "quaki",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 3,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Juhu! Ich bin groß und habe eine Krone!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "prinzessin",
+      "text": "Wie schön! Jetzt feiern wir zusammen.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "spin",
+      "who": "prinzessin",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Und so tanzten die beiden fröhlich bis zum Abend.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Warmes, festliches Licht."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 8578,
+   "costUsd": 0.033106,
+   "answeredBy": "anthropic/claude-sonnet-5.5",
+   "provider": "Anthropic",
+   "finishReason": "stop",
+   "inputTokens": 9568,
+   "outputTokens": 1397,
+   "reasoningTokens": 0,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Quaki und der Kuss",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b5",
+      "summary": "Quaki der Frosch sitzt traurig im Gehege. Die Prinzessin mit Tasche kommt zu Besuch und gibt ihm einen Kuss."
+     },
+     {
+      "scene": 2,
+      "place": "b4",
+      "summary": "Quaki verwandelt sich in eine große Figur mit Krone. Alle freuen sich und feiern zusammen."
+     }
+    ],
+    "cast": [
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": "high"
+     },
+     {
+      "role": "prinzessin",
+      "name": "Prinzessin mit Tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b5",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "quaki",
+        "figure": "animals-in-enclosures/1",
+        "x": 0.4,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Quaki der Frosch sitzt allein im Gehege auf der Wiese. Die Sonne scheint, aber er wäre gern etwas anderes.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Quak! Ich wäre so gern groß und trüge eine Krone.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "prinzessin",
+        "text": "",
+        "x": 0.7,
+        "y": 0.9,
+        "side": "right",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "prinzessin",
+        "text": "Hallo, lieber Quaki! Du bist so nett. Ich gebe dir einen Kuss.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "prinzessin",
+        "text": "",
+        "x": 0.5,
+        "y": 0.9,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "quaki",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "b4",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "quaki",
+        "figure": "animals-in-enclosures/1",
+        "x": 0.4,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "prinzessin",
+        "figure": "pencil-princesses-sideways/1",
+        "x": 0.7,
+        "y": 0.9,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "transform",
+        "who": "quaki",
+        "text": "pencil-princesses-sideways/0",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "quaki",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Juhu! Ich bin groß und habe eine Krone!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "prinzessin",
+        "text": "Wie schön! Jetzt feiern wir zusammen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "spin",
+        "who": "prinzessin",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Und so tanzten die beiden fröhlich bis zum Abend.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Warmes, festliches Licht."
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,540 @@
+{
+ "model": "google/gemini-3.8-flash@low",
+ "prompt": "Die große Schwester kommt von der Wiese nach Hause in ihr Zimmer und erzählt, was sie erlebt hat.",
+ "input": "photos-without-stage-set",
+ "language": "de",
+ "flow": "a",
+ "failure": null,
+ "calls": 2,
+ "costUsd": 0.012693,
+ "writingMs": 11876,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 44.7,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a starting size (placement scale)": 2,
+  "a size when entering (placement scale)": 1,
+  "a figure change within a scene (transformation)": 1
+ },
+ "lengths": {
+  "title": [
+   24
+  ],
+  "role name": [
+   15,
+   8
+  ],
+  "narration line": [
+   63,
+   62
+  ],
+  "dialogue line": [
+   70,
+   66,
+   74,
+   86,
+   47
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/scan-home-a.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 1815,
+ "reasoningTokens": 0,
+ "promptId": "scan-home",
+ "first": {
+  "title": "Von der Wiese nach Hause",
+  "cast": [
+   {
+    "role": "schwester",
+    "name": "Große Schwester",
+    "figure": "family-on-meadow-sideways/0",
+    "voice": "high"
+   },
+   {
+    "role": "freundin",
+    "name": "Freundin",
+    "figure": "family-on-meadow-sideways/1",
+    "voice": "normal"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.35,
+      "y": 0.82,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "freundin",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.65,
+      "y": 0.82,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Auf der sonnigen Wiese spielen die beiden Freundinnen vergnügt.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "schwester",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Schau mal, wie schön die Sonne und die Regenbogenwolke heute leuchten!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "freundin",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "freundin",
+      "text": "Ja, das war herrlich! Aber jetzt wird es langsam Zeit fürs Zimmer.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "turn",
+      "who": "schwester",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Stimmt! Ich laufe schnell nach Hause und mache es mir gemütlich. Bis bald!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "exit",
+      "who": "schwester",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "b2",
+    "transition": "fade",
+    "journey": false,
+    "start": [],
+    "steps": [
+     {
+      "action": "enter",
+      "who": "schwester",
+      "text": "",
+      "x": 0.5,
+      "y": 0.8,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "transform",
+      "who": "schwester",
+      "text": "girl-in-her-room/0",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Da ist die große Schwester wieder in ihrem gemütlichen Zimmer.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "schwester",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Endlich daheim! Auf der Wiese schien die Sonne so warm und wir haben so schön gelacht.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "schwester",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Jetzt ruhe ich mich hier drinnen gemütlich aus!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "scene 1",
+   "latencyMs": 6737,
+   "costUsd": 0.00657,
+   "answeredBy": "google/gemini-3.8-flash",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 3640,
+   "outputTokens": 1024,
+   "reasoningTokens": 0,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Von der Wiese nach Hause",
+    "cast": [
+     {
+      "role": "schwester",
+      "name": "Große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": "high"
+     },
+     {
+      "role": "freundin",
+      "name": "Freundin",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": "normal"
+     }
+    ],
+    "scene": {
+     "scene": 1,
+     "place": "b1",
+     "transition": "curtain",
+     "journey": false,
+     "start": [
+      {
+       "role": "schwester",
+       "figure": "family-on-meadow-sideways/0",
+       "x": 0.35,
+       "y": 0.82,
+       "size": 1,
+       "looks": "right"
+      },
+      {
+       "role": "freundin",
+       "figure": "family-on-meadow-sideways/1",
+       "x": 0.65,
+       "y": 0.82,
+       "size": 1,
+       "looks": "left"
+      }
+     ],
+     "steps": [
+      {
+       "action": "say",
+       "who": "narrator",
+       "text": "Auf der sonnigen Wiese spielen die beiden Freundinnen vergnügt.",
+       "x": 0,
+       "y": 0,
+       "side": "none",
+       "seconds": 0,
+       "amount": 0,
+       "withPrevious": false
+      },
+      {
+       "action": "bounce",
+       "who": "schwester",
+       "text": "",
+       "x": 0,
+       "y": 0,
+       "side": "none",
+       "seconds": 0,
+       "amount": 2,
+       "withPrevious": false
+      },
+      {
+       "action": "say",
+       "who": "schwester",
+       "text": "Schau mal, wie schön die Sonne und die Regenbogenwolke heute leuchten!",
+       "x": 0,
+       "y": 0,
+       "side": "none",
+       "seconds": 0,
+       "amount": 0,
+       "withPrevious": false
+      },
+      {
+       "action": "wiggle",
+       "who": "freundin",
+       "text": "",
+       "x": 0,
+       "y": 0,
+       "side": "none",
+       "seconds": 0,
+       "amount": 0,
+       "withPrevious": false
+      },
+      {
+       "action": "say",
+       "who": "freundin",
+       "text": "Ja, das war herrlich! Aber jetzt wird es langsam Zeit fürs Zimmer.",
+       "x": 0,
+       "y": 0,
+       "side": "none",
+       "seconds": 0,
+       "amount": 0,
+       "withPrevious": false
+      },
+      {
+       "action": "turn",
+       "who": "schwester",
+       "text": "",
+       "x": 0,
+       "y": 0,
+       "side": "none",
+       "seconds": 0,
+       "amount": 0,
+       "withPrevious": false
+      },
+      {
+       "action": "say",
+       "who": "schwester",
+       "text": "Stimmt! Ich laufe schnell nach Hause und mache es mir gemütlich. Bis bald!",
+       "x": 0,
+       "y": 0,
+       "side": "none",
+       "seconds": 0,
+       "amount": 0,
+       "withPrevious": false
+      },
+      {
+       "action": "exit",
+       "who": "schwester",
+       "text": "",
+       "x": 0,
+       "y": 0,
+       "side": "left",
+       "seconds": 2,
+       "amount": 0,
+       "withPrevious": false
+      }
+     ],
+     "stageWish": ""
+    },
+    "isLast": false
+   }
+  },
+  {
+   "kind": "scene 2",
+   "latencyMs": 5139,
+   "costUsd": 0.006123,
+   "answeredBy": "google/gemini-3.8-flash",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 4209,
+   "outputTokens": 791,
+   "reasoningTokens": 0,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Von der Wiese nach Hause",
+    "cast": [
+     {
+      "role": "schwester",
+      "name": "Große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": "high"
+     },
+     {
+      "role": "freundin",
+      "name": "Freundin",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": "normal"
+     }
+    ],
+    "scene": {
+     "scene": 2,
+     "place": "b2",
+     "transition": "fade",
+     "journey": false,
+     "start": [],
+     "steps": [
+      {
+       "action": "enter",
+       "who": "schwester",
+       "text": "",
+       "x": 0.5,
+       "y": 0.8,
+       "side": "left",
+       "seconds": 2,
+       "amount": 0,
+       "withPrevious": false
+      },
+      {
+       "action": "transform",
+       "who": "schwester",
+       "text": "girl-in-her-room/0",
+       "x": 0,
+       "y": 0,
+       "side": "none",
+       "seconds": 0,
+       "amount": 0,
+       "withPrevious": false
+      },
+      {
+       "action": "say",
+       "who": "narrator",
+       "text": "Da ist die große Schwester wieder in ihrem gemütlichen Zimmer.",
+       "x": 0,
+       "y": 0,
+       "side": "none",
+       "seconds": 0,
+       "amount": 0,
+       "withPrevious": false
+      },
+      {
+       "action": "bounce",
+       "who": "schwester",
+       "text": "",
+       "x": 0,
+       "y": 0,
+       "side": "none",
+       "seconds": 0,
+       "amount": 2,
+       "withPrevious": false
+      },
+      {
+       "action": "say",
+       "who": "schwester",
+       "text": "Endlich daheim! Auf der Wiese schien die Sonne so warm und wir haben so schön gelacht.",
+       "x": 0,
+       "y": 0,
+       "side": "none",
+       "seconds": 0,
+       "amount": 0,
+       "withPrevious": false
+      },
+      {
+       "action": "wiggle",
+       "who": "schwester",
+       "text": "",
+       "x": 0,
+       "y": 0,
+       "side": "none",
+       "seconds": 0,
+       "amount": 0,
+       "withPrevious": false
+      },
+      {
+       "action": "say",
+       "who": "schwester",
+       "text": "Jetzt ruhe ich mich hier drinnen gemütlich aus!",
+       "x": 0,
+       "y": 0,
+       "side": "none",
+       "seconds": 0,
+       "amount": 0,
+       "withPrevious": false
+      }
+     ],
+     "stageWish": ""
+    },
+    "isLast": true
+   }
+  }
+ ]
+}

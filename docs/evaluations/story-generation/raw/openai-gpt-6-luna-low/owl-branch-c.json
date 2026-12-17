@@ -1,0 +1,425 @@
+{
+ "model": "openai/gpt-6-luna@low",
+ "prompt": "The branch is grumpy and talks to the owl.",
+ "input": "painted-owl-on-branch",
+ "language": "en",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.000473,
+ "writingMs": 10566,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 32.4,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a starting size (placement scale)": 3,
+  "a size outside 0.5-2 (start)": 1,
+  "a stage effect (other)": 1
+ },
+ "lengths": {
+  "title": [
+   17
+  ],
+  "outline summary": [
+   96
+  ],
+  "role name": [
+   3,
+   6,
+   8
+  ],
+  "narration line": [
+   63,
+   62
+  ],
+  "dialogue line": [
+   54,
+   46,
+   44,
+   40,
+   55
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/openai-gpt-6-luna-low/owl-branch-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 723,
+ "reasoningTokens": 0,
+ "promptId": "owl-branch",
+ "first": {
+  "title": "The Grumpy Branch",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "A grumpy branch grumbles to the sleepy owl, then they find a kinder way to share the autumn day."
+   }
+  ],
+  "cast": [
+   {
+    "role": "owl",
+    "name": "Owl",
+    "figure": "painted-owl-on-branch/0",
+    "voice": "normal"
+   },
+   {
+    "role": "branch",
+    "name": "Branch",
+    "figure": "painted-owl-on-branch/5",
+    "voice": "deep"
+   },
+   {
+    "role": "leaf",
+    "name": "Red Leaf",
+    "figure": "painted-owl-on-branch/1",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "owl",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "branch",
+      "figure": "painted-owl-on-branch/5",
+      "x": 0.49,
+      "y": 0.99,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "leaf",
+      "figure": "painted-owl-on-branch/1",
+      "x": 0.68,
+      "y": 0.31,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "On an autumn branch, a sleepy owl rested beneath bright leaves.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "branch",
+      "text": "Owl, you are leaning on me again! I am feeling grumpy.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "branch",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "owl",
+      "text": "Oh, dear Branch. I did not mean to bother you.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "leaf",
+      "text": "A little breeze might help us all feel cosy.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "breeze",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "leaf",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "branch",
+      "text": "That feels nice. Thank you, little leaf.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "owl",
+      "text": "We can share this branch and enjoy the autumn together.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "The branch felt less grumpy, and the owl settled down to rest.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 10566,
+   "costUsd": 0.000473,
+   "answeredBy": "openai/gpt-6-luna",
+   "provider": "OpenAI",
+   "finishReason": "stop",
+   "inputTokens": 2084,
+   "outputTokens": 723,
+   "reasoningTokens": 0,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Grumpy Branch",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "A grumpy branch grumbles to the sleepy owl, then they find a kinder way to share the autumn day."
+     }
+    ],
+    "cast": [
+     {
+      "role": "owl",
+      "name": "Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": "normal"
+     },
+     {
+      "role": "branch",
+      "name": "Branch",
+      "figure": "painted-owl-on-branch/5",
+      "voice": "deep"
+     },
+     {
+      "role": "leaf",
+      "name": "Red Leaf",
+      "figure": "painted-owl-on-branch/1",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "owl",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "branch",
+        "figure": "painted-owl-on-branch/5",
+        "x": 0.49,
+        "y": 0.99,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "leaf",
+        "figure": "painted-owl-on-branch/1",
+        "x": 0.68,
+        "y": 0.31,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "On an autumn branch, a sleepy owl rested beneath bright leaves.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "branch",
+        "text": "Owl, you are leaning on me again! I am feeling grumpy.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "branch",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Oh, dear Branch. I did not mean to bother you.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "leaf",
+        "text": "A little breeze might help us all feel cosy.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "breeze",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "leaf",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "branch",
+        "text": "That feels nice. Thank you, little leaf.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "We can share this branch and enjoy the autumn together.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "The branch felt less grumpy, and the owl settled down to rest.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

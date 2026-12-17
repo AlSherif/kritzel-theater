@@ -1,0 +1,917 @@
+{
+ "model": "google/gemini-3.8-flash@low",
+ "prompt": "Ein Picknick auf der Wiese, dann zieht ein Gewitter auf, und danach kommt die Sonne wieder.",
+ "input": "family-on-meadow-sideways",
+ "language": "de",
+ "flow": "b",
+ "failure": null,
+ "calls": 2,
+ "costUsd": 0.01558875,
+ "writingMs": 31544,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 54.4,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a starting size (placement scale)": 12,
+  "a stage wish": 3,
+  "a stage effect (weather)": 1,
+  "an action effect on a figure": 1
+ },
+ "lengths": {
+  "title": [
+   33
+  ],
+  "outline summary": [
+   80,
+   84,
+   87
+  ],
+  "role name": [
+   15,
+   8,
+   14,
+   11
+  ],
+  "stage wish": [
+   42,
+   57,
+   65
+  ],
+  "narration line": [
+   84,
+   70,
+   82
+  ],
+  "dialogue line": [
+   57,
+   62,
+   30,
+   52,
+   50,
+   34,
+   58,
+   47,
+   37
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/meadow-storm-b.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3250,
+ "reasoningTokens": 0,
+ "promptId": "meadow-storm",
+ "first": {
+  "title": "Picknick und der bunte Regenbogen",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Die Freunde machen ein fröhliches Picknick auf der Wiese unter der warmen Sonne."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "summary": "Dunkle Wolken ziehen auf und es donnert kurz, aber die Freunde halten fest zusammen."
+   },
+   {
+    "scene": 3,
+    "place": "s1",
+    "summary": "Das Gewitter zieht weiter, die Sonne strahlt wieder und ein bunter Regenbogen leuchtet."
+   }
+  ],
+  "cast": [
+   {
+    "role": "schwester",
+    "name": "Große Schwester",
+    "figure": "family-on-meadow-sideways/0",
+    "voice": "normal"
+   },
+   {
+    "role": "freundin",
+    "name": "Freundin",
+    "figure": "family-on-meadow-sideways/1",
+    "voice": "high"
+   },
+   {
+    "role": "bruder",
+    "name": "Kleiner Bruder",
+    "figure": "family-on-meadow-sideways/2",
+    "voice": "normal"
+   },
+   {
+    "role": "sonne",
+    "name": "Große Sonne",
+    "figure": "family-on-meadow-sideways/5",
+    "voice": "deep"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "sonne",
+      "figure": "family-on-meadow-sideways/5",
+      "x": 0.79,
+      "y": 0.4,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.2,
+      "y": 0.8,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "bruder",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.4,
+      "y": 0.8,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "freundin",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.6,
+      "y": 0.8,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "An einem wunderschönen Tag treffen sich die Freunde zu einem Picknick auf der Wiese.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "schwester",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Was für ein herrlicher Tag! Die Sonne wärmt uns so schön.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bruder",
+      "text": "Mmh, die Picknick-Sachen schmecken herrlich draußen im Grünen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "freundin",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "freundin",
+      "text": "Hier ist es einfach gemütlich!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Heller Sonnenschein über der grünen Wiese."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "transition": "cut",
+    "journey": false,
+    "start": [
+     {
+      "role": "sonne",
+      "figure": "family-on-meadow-sideways/5",
+      "x": 0.79,
+      "y": 0.4,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.2,
+      "y": 0.8,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "bruder",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.4,
+      "y": 0.8,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "freundin",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.6,
+      "y": 0.8,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Doch plötzlich verdunkelt sich der Himmel und dicke Wolken ziehen auf.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "rain starts",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "bruder",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bruder",
+      "text": "Huch, habt ihr das gehört? Da grummelt ein Gewitter!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "schwester",
+      "text": "",
+      "x": 0.35,
+      "y": 0.8,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "freundin",
+      "text": "",
+      "x": 0.45,
+      "y": 0.8,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Keine Angst, wir rücken einfach ganz nah zusammen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "freundin",
+      "text": "Genau, gemeinsam schaffen wir das!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Der Himmel wird dunkler und es fängt leicht an zu regnen."
+   },
+   {
+    "scene": 3,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "sonne",
+      "figure": "family-on-meadow-sideways/5",
+      "x": 0.79,
+      "y": 0.4,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.35,
+      "y": 0.8,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "bruder",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.4,
+      "y": 0.8,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "freundin",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.45,
+      "y": 0.8,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "who": "sonne",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "So schnell wie es kam, zieht das Gewitter auch schon wieder ab. Die Sonne strahlt!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "bruder",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bruder",
+      "text": "Schaut mal nach oben, da ist ein wunderschöner Regenbogen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "freundin",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "freundin",
+      "text": "Die Farben leuchten so bunt über unserer Wiese!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Jetzt picknicken wir fröhlich weiter!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Der Regenbogen erstrahlt in bunten Farben neben der warmen Sonne."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "plan",
+   "latencyMs": 15929,
+   "costUsd": 0.00290025,
+   "answeredBy": "google/gemini-3.8-flash",
+   "provider": "Google AI Studio",
+   "finishReason": "stop",
+   "inputTokens": 1922,
+   "outputTokens": 389,
+   "reasoningTokens": 0,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Picknick und der bunte Regenbogen",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Die Freunde machen ein fröhliches Picknick auf der Wiese unter der warmen Sonne."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "summary": "Dunkle Wolken ziehen auf und es donnert kurz, aber die Freunde halten fest zusammen."
+     },
+     {
+      "scene": 3,
+      "place": "s1",
+      "summary": "Das Gewitter zieht weiter, die Sonne strahlt wieder und ein bunter Regenbogen leuchtet."
+     }
+    ],
+    "cast": [
+     {
+      "role": "schwester",
+      "name": "Große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": "normal"
+     },
+     {
+      "role": "freundin",
+      "name": "Freundin",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": "high"
+     },
+     {
+      "role": "bruder",
+      "name": "Kleiner Bruder",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": "normal"
+     },
+     {
+      "role": "sonne",
+      "name": "Große Sonne",
+      "figure": "family-on-meadow-sideways/5",
+      "voice": "deep"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "scenes",
+   "latencyMs": 15615,
+   "costUsd": 0.0126885,
+   "answeredBy": "google/gemini-3.8-flash",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2613,
+   "outputTokens": 2861,
+   "reasoningTokens": 0,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "sonne",
+        "figure": "family-on-meadow-sideways/5",
+        "x": 0.79,
+        "y": 0.4,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "schwester",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.2,
+        "y": 0.8,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "bruder",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.4,
+        "y": 0.8,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "freundin",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.6,
+        "y": 0.8,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "An einem wunderschönen Tag treffen sich die Freunde zu einem Picknick auf der Wiese.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "schwester",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Was für ein herrlicher Tag! Die Sonne wärmt uns so schön.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bruder",
+        "text": "Mmh, die Picknick-Sachen schmecken herrlich draußen im Grünen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "freundin",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "freundin",
+        "text": "Hier ist es einfach gemütlich!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Heller Sonnenschein über der grünen Wiese."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "sonne",
+        "figure": "family-on-meadow-sideways/5",
+        "x": 0.79,
+        "y": 0.4,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "schwester",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.2,
+        "y": 0.8,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "bruder",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.4,
+        "y": 0.8,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "freundin",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.6,
+        "y": 0.8,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Doch plötzlich verdunkelt sich der Himmel und dicke Wolken ziehen auf.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "rain starts",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "bruder",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bruder",
+        "text": "Huch, habt ihr das gehört? Da grummelt ein Gewitter!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "schwester",
+        "text": "",
+        "x": 0.35,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "freundin",
+        "text": "",
+        "x": 0.45,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Keine Angst, wir rücken einfach ganz nah zusammen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "freundin",
+        "text": "Genau, gemeinsam schaffen wir das!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Der Himmel wird dunkler und es fängt leicht an zu regnen."
+     },
+     {
+      "scene": 3,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "sonne",
+        "figure": "family-on-meadow-sideways/5",
+        "x": 0.79,
+        "y": 0.4,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "schwester",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.35,
+        "y": 0.8,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "bruder",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.4,
+        "y": 0.8,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "freundin",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.45,
+        "y": 0.8,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "sonne",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "So schnell wie es kam, zieht das Gewitter auch schon wieder ab. Die Sonne strahlt!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "bruder",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bruder",
+        "text": "Schaut mal nach oben, da ist ein wunderschöner Regenbogen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "freundin",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "freundin",
+        "text": "Die Farben leuchten so bunt über unserer Wiese!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Jetzt picknicken wir fröhlich weiter!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Der Regenbogen erstrahlt in bunten Farben neben der warmen Sonne."
+     }
+    ]
+   }
+  }
+ ]
+}

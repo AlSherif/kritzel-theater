@@ -1,0 +1,334 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "z-ai-glm-5.3-free-low-scan-dream-c",
+  "title": "The Meadow Dream",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:z-ai/glm-5.3:free@low",
+   "flow:c",
+   "prompt:scan-dream"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "girl",
+      "name": "the Girl",
+      "figure": "girl-in-her-room/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "sister1",
+      "name": "Big Sister with Ponytail",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "sister2",
+      "name": "Sister in Blue",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "dreamgirl",
+      "name": "the Girl in the Meadow",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "enter",
+        "role": "girl",
+        "to": {
+         "x": 0.45,
+         "y": 0.75
+        },
+        "from": "left",
+        "durationMs": 2000
+       },
+       {
+        "type": "scale",
+        "role": "girl",
+        "factor": 0.8285714285714287,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "What a lovely day! But now I am so sleepy.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The little lamp glows warm and cozy.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "girl",
+        "to": {
+         "x": 0.45,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Goodnight, room. Goodnight, little lamp.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 2000
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "sister1",
+        "at": {
+         "x": 0.2,
+         "y": 0.75
+        },
+        "facing": "right"
+       },
+       {
+        "role": "sister2",
+        "at": {
+         "x": 0.35,
+         "y": 0.78
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "sister1",
+          "factor": 1.0571428571428572,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "sister2",
+          "factor": 1.1714285714285715,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "In her dream, the girl runs outside, onto a sunny meadow.",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "dreamgirl",
+        "to": {
+         "x": 0.5,
+         "y": 0.75
+        },
+        "from": "left",
+        "durationMs": 3000
+       },
+       {
+        "type": "scale",
+        "role": "dreamgirl",
+        "factor": 1.3142857142857143,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "dreamgirl"
+        },
+        "text": "Sisters! I dreamed my way here to play with you!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Little Sister in Pink: Hooray! The sun is shining just for us!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister1"
+        },
+        "text": "Look up there, a rainbow cloud!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "dreamgirl",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "They laugh and jump in the warm golden light.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister2"
+        },
+        "text": "Come, let us hold hands and dance around!",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "dreamgirl",
+        "turns": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Then softly, the dream begins to fade away...",
+        "recording": null
+       }
+      ]
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [
+       {
+        "role": "girl",
+        "at": {
+         "x": 0.45,
+         "y": 0.85
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "scale",
+        "role": "girl",
+        "factor": 0.8285714285714287,
+        "durationMs": 400
+       },
+       {
+        "type": "bounce",
+        "role": "girl",
+        "times": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Oh! I am awake. What a wonderful dream!",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "girl",
+        "durationMs": 300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "I played with you all under the rainbow cloud!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "And with a happy smile, the little lamp watches over her. The end.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

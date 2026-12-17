@@ -1,0 +1,271 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-meadow-storm-change",
+  "title": "Picknick unter der Sonne",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:change",
+   "prompt:meadow-storm"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "schwester",
+      "name": "Die große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bruder",
+      "name": "Kind in Blau",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kleine",
+      "name": "Kleines Mädchen",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kleinste",
+      "name": "Kleinstes Mädchen",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways:6"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.18,
+         "y": 0.61
+        },
+        "facing": "right"
+       },
+       {
+        "role": "bruder",
+        "at": {
+         "x": 0.33,
+         "y": 0.54
+        },
+        "facing": "right"
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.59,
+         "y": 0.48
+        },
+        "facing": "right"
+       },
+       {
+        "role": "kleinste",
+        "at": {
+         "x": 0.68,
+         "y": 0.48
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "schwester",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "bruder",
+          "factor": 1.1714285714285715,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "kleine",
+          "factor": 0.7999999999999999,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "kleinste",
+          "factor": 0.6285714285714286,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die fünf Freunde machen ein Picknick auf der sonnigen Wiese.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Ich bin Lena, die große Schwester!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Mädchen mit Pferdeschwanz: Ich heiße Nora. Lecker, hier ist ein Kuchen für alle!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bruder"
+        },
+        "text": "Ich bin Tim, im blauen Oberteil.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Und ich bin Mia, die Kleine!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleinste"
+        },
+        "text": "Ich heiße Pia. Die Sonne scheint so schön!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "kleinste",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Plötzlich zieht ein Gewitter auf. Dunkle Wolken kommen über die Wiese.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Oh, es regnet! Wo ist die Decke?",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "bruder",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Keine Sorge, wir laufen zusammen unter das Dach!",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Dann wird es wieder hell, und die Sonne kommt zurück.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Hurra, die Sonne ist wieder da!",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "kleinste",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleinste"
+        },
+        "text": "Dann geht unser Picknick weiter!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Regenbogen: Ich bin der Regenbogen. Ich wünsche euch ein schönes Picknick!",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

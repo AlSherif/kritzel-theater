@@ -1,0 +1,500 @@
+{
+ "model": "anthropic/claude-sonnet-5.5@low",
+ "prompt": "Make a story about friendship in winter.",
+ "input": "library-prompt-only",
+ "language": "en",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.03206,
+ "writingMs": 7168,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 33.4,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a starting size (placement scale)": 4,
+  "a size outside 0.5-2 (start)": 2,
+  "a stage wish": 1,
+  "a size when entering (placement scale)": 1,
+  "a size outside 0.5-2 (enter)": 1
+ },
+ "lengths": {
+  "title": [
+   19
+  ],
+  "outline summary": [
+   79,
+   78
+  ],
+  "role name": [
+   6,
+   5,
+   6
+  ],
+  "stage wish": [
+   56
+  ],
+  "narration line": [
+   68,
+   67
+  ],
+  "dialogue line": [
+   33,
+   34,
+   55,
+   40
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/anthropic-claude-sonnet-5.5-low/library-winter-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 1302,
+ "reasoningTokens": 0,
+ "promptId": "library-winter",
+ "first": {
+  "title": "Friends in the Cold",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b5",
+    "summary": "Hoppel the rabbit and Quaki the frog feel chilly on a winter day in the meadow."
+   },
+   {
+    "scene": 2,
+    "place": "b5",
+    "summary": "Piepsi the bird shares the little house, and the friends keep each other warm."
+   }
+  ],
+  "cast": [
+   {
+    "role": "hoppel",
+    "name": "Hoppel",
+    "figure": "animals-in-enclosures/0",
+    "voice": "normal"
+   },
+   {
+    "role": "quaki",
+    "name": "Quaki",
+    "figure": "animals-in-enclosures/1",
+    "voice": "high"
+   },
+   {
+    "role": "piepsi",
+    "name": "Piepsi",
+    "figure": "animals-in-enclosures/5",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b5",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "hoppel",
+      "figure": "animals-in-enclosures/0",
+      "x": 0.3,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "quaki",
+      "figure": "animals-in-enclosures/1",
+      "x": 0.5,
+      "y": 0.85,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "It was a cold winter day. Soft snowflakes danced down on the meadow.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "hoppel",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Brrr! My ears are so cold, Quaki.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Mine too! Let us find a cosy spot.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Snowflakes fall softly and the light is pale and wintry."
+   },
+   {
+    "scene": 2,
+    "place": "b5",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "hoppel",
+      "figure": "animals-in-enclosures/0",
+      "x": 0.55,
+      "y": 0.88,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "quaki",
+      "figure": "animals-in-enclosures/1",
+      "x": 0.65,
+      "y": 0.88,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "who": "piepsi",
+      "text": "",
+      "x": 0.85,
+      "y": 0.85,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "piepsi",
+      "text": "Come into our little house! There is room for everyone.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "hoppel",
+      "text": "",
+      "x": 0.75,
+      "y": 0.88,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "quaki",
+      "text": "",
+      "x": 0.8,
+      "y": 0.88,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Now I am warm. Friends make winter cosy!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "hoppel",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "And the three friends were warm and happy together all winter long.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 7168,
+   "costUsd": 0.03206,
+   "answeredBy": "anthropic/claude-sonnet-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 9520,
+   "outputTokens": 1302,
+   "reasoningTokens": 0,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Friends in the Cold",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b5",
+      "summary": "Hoppel the rabbit and Quaki the frog feel chilly on a winter day in the meadow."
+     },
+     {
+      "scene": 2,
+      "place": "b5",
+      "summary": "Piepsi the bird shares the little house, and the friends keep each other warm."
+     }
+    ],
+    "cast": [
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": "normal"
+     },
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": "high"
+     },
+     {
+      "role": "piepsi",
+      "name": "Piepsi",
+      "figure": "animals-in-enclosures/5",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b5",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "animals-in-enclosures/0",
+        "x": 0.3,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "animals-in-enclosures/1",
+        "x": 0.5,
+        "y": 0.85,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "It was a cold winter day. Soft snowflakes danced down on the meadow.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "hoppel",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Brrr! My ears are so cold, Quaki.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Mine too! Let us find a cosy spot.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Snowflakes fall softly and the light is pale and wintry."
+     },
+     {
+      "scene": 2,
+      "place": "b5",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "animals-in-enclosures/0",
+        "x": 0.55,
+        "y": 0.88,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "animals-in-enclosures/1",
+        "x": 0.65,
+        "y": 0.88,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "who": "piepsi",
+        "text": "",
+        "x": 0.85,
+        "y": 0.85,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "Come into our little house! There is room for everyone.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "hoppel",
+        "text": "",
+        "x": 0.75,
+        "y": 0.88,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "quaki",
+        "text": "",
+        "x": 0.8,
+        "y": 0.88,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Now I am warm. Friends make winter cosy!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "hoppel",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "And the three friends were warm and happy together all winter long.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

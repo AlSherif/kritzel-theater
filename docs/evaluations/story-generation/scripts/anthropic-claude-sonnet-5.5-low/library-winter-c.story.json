@@ -1,0 +1,252 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "anthropic-claude-sonnet-5.5-low-library-winter-c",
+  "title": "Friends in the Cold",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-sonnet-5.5@low",
+   "flow:c",
+   "prompt:library-winter"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "piepsi",
+      "name": "Piepsi",
+      "figure": "animals-in-enclosures/5",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.3,
+         "y": 0.85
+        },
+        "facing": "right"
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.5,
+         "y": 0.85
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "hoppel",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "quaki",
+          "factor": 0.5428571428571429,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "It was a cold winter day. Soft snowflakes danced down on the meadow.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "hoppel",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Brrr! My ears are so cold, Quaki.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Mine too! Let us find a cosy spot.",
+        "recording": null
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.55,
+         "y": 0.88
+        },
+        "facing": "right"
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.65,
+         "y": 0.88
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "hoppel",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "quaki",
+          "factor": 0.5428571428571429,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "enter",
+        "role": "piepsi",
+        "to": {
+         "x": 0.85,
+         "y": 0.85
+        },
+        "from": "right",
+        "durationMs": 2000
+       },
+       {
+        "type": "scale",
+        "role": "piepsi",
+        "factor": 0.5,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "piepsi"
+        },
+        "text": "Come into our little house! There is room for everyone.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "hoppel",
+          "to": {
+           "x": 0.75,
+           "y": 0.88
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "quaki",
+          "to": {
+           "x": 0.8,
+           "y": 0.88
+          },
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Now I am warm. Friends make winter cosy!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "hoppel",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "And the three friends were warm and happy together all winter long.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

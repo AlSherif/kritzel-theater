@@ -1,0 +1,453 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "google-gemini-3.8-flash-low-meadow-storm-b",
+  "title": "Picknick und der bunte Regenbogen",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:google/gemini-3.8-flash@low",
+   "flow:b",
+   "prompt:meadow-storm"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "sonne",
+      "name": "Große Sonne",
+      "figure": "family-on-meadow-sideways/5",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "schwester",
+      "name": "Große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bruder",
+      "name": "Kleiner Bruder",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "freundin",
+      "name": "Freundin",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "sonne",
+        "at": {
+         "x": 0.79,
+         "y": 0.4
+        },
+        "facing": "left"
+       },
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.2,
+         "y": 0.8
+        },
+        "facing": "right"
+       },
+       {
+        "role": "bruder",
+        "at": {
+         "x": 0.4,
+         "y": 0.8
+        },
+        "facing": "right"
+       },
+       {
+        "role": "freundin",
+        "at": {
+         "x": 0.6,
+         "y": 0.8
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "sonne",
+          "factor": 1.1428571428571432,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "schwester",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "bruder",
+          "factor": 1.1714285714285715,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "freundin",
+          "factor": 1.0571428571428572,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "An einem wunderschönen Tag treffen sich die Freunde zu einem Picknick auf der Wiese.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "schwester",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Was für ein herrlicher Tag! Die Sonne wärmt uns so schön.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bruder"
+        },
+        "text": "Mmh, die Picknick-Sachen schmecken herrlich draußen im Grünen!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "freundin",
+        "times": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "freundin"
+        },
+        "text": "Hier ist es einfach gemütlich!",
+        "recording": null
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "sonne",
+        "at": {
+         "x": 0.79,
+         "y": 0.4
+        },
+        "facing": "left"
+       },
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.2,
+         "y": 0.8
+        },
+        "facing": "right"
+       },
+       {
+        "role": "bruder",
+        "at": {
+         "x": 0.4,
+         "y": 0.8
+        },
+        "facing": "right"
+       },
+       {
+        "role": "freundin",
+        "at": {
+         "x": 0.6,
+         "y": 0.8
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "sonne",
+          "factor": 1.1428571428571432,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "schwester",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "bruder",
+          "factor": 1.1714285714285715,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "freundin",
+          "factor": 1.0571428571428572,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Doch plötzlich verdunkelt sich der Himmel und dicke Wolken ziehen auf.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "bruder",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bruder"
+        },
+        "text": "Huch, habt ihr das gehört? Da grummelt ein Gewitter!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "schwester",
+          "to": {
+           "x": 0.35,
+           "y": 0.8
+          },
+          "durationMs": 1000
+         },
+         {
+          "type": "move",
+          "role": "freundin",
+          "to": {
+           "x": 0.45,
+           "y": 0.8
+          },
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Keine Angst, wir rücken einfach ganz nah zusammen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "freundin"
+        },
+        "text": "Genau, gemeinsam schaffen wir das!",
+        "recording": null
+       }
+      ]
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "sonne",
+        "at": {
+         "x": 0.79,
+         "y": 0.4
+        },
+        "facing": "left"
+       },
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.35,
+         "y": 0.8
+        },
+        "facing": "right"
+       },
+       {
+        "role": "bruder",
+        "at": {
+         "x": 0.4,
+         "y": 0.8
+        },
+        "facing": "right"
+       },
+       {
+        "role": "freundin",
+        "at": {
+         "x": 0.45,
+         "y": 0.8
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "sonne",
+          "factor": 1.1428571428571432,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "schwester",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "bruder",
+          "factor": 1.1714285714285715,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "freundin",
+          "factor": 1.0571428571428572,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "wiggle",
+        "role": "sonne",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "So schnell wie es kam, zieht das Gewitter auch schon wieder ab. Die Sonne strahlt!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "bruder",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bruder"
+        },
+        "text": "Schaut mal nach oben, da ist ein wunderschöner Regenbogen!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "freundin",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "freundin"
+        },
+        "text": "Die Farben leuchten so bunt über unserer Wiese!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Jetzt picknicken wir fröhlich weiter!",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

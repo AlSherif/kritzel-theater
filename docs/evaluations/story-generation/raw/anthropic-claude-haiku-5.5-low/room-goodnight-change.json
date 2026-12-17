@@ -1,0 +1,349 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "A calm bedtime story: the girl says goodnight to every thing in her room.",
+ "input": "girl-in-her-room",
+ "language": "en",
+ "flow": "change",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0011063,
+ "writingMs": 6228,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 24.8,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a starting size (placement scale)": 1,
+  "an action effect on a figure": 1,
+  "a stage effect (light: day, night)": 1,
+  "a stage wish": 1
+ },
+ "lengths": {
+  "title": [
+   15
+  ],
+  "outline summary": [
+   151
+  ],
+  "role name": [
+   4
+  ],
+  "stage wish": [
+   57
+  ],
+  "narration line": [
+   53,
+   70,
+   57
+  ],
+  "dialogue line": [
+   37,
+   45,
+   46,
+   50
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/room-goodnight-change.story.json",
+ "requested": 1,
+ "unchangedKept": 0,
+ "unchangedChanged": 0,
+ "outputTokens": 1365,
+ "reasoningTokens": 461,
+ "promptId": "room-goodnight",
+ "first": {
+  "title": "Goodnight, Room",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "The girl yawns and stretches, says goodnight to the lamp, windows, wardrobe, chair, box and little lamp, and the room grows calm as the lamp goes dark."
+   }
+  ],
+  "cast": [
+   {
+    "role": "girl",
+    "name": "Girl",
+    "figure": "girl-in-her-room/0",
+    "voice": "normal"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "girl",
+      "figure": "girl-in-her-room/0",
+      "x": 0.52,
+      "y": 0.65,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "It is bedtime. The girl yawns and stretches her arms.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "girl",
+      "text": "stretch",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Then she looks around her room and says goodnight to everything in it.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Goodnight, lamp. Shine softly for me.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Goodnight, windows. Sleep well, red curtains.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Goodnight, big wardrobe, and goodnight, chair.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Goodnight, little box, and goodnight, little lamp.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Everything is calm now. Goodnight, room. Goodnight, girl.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "lamp goes dark",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "The room slowly grows dim and soft as the lamp goes dark."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "change",
+   "latencyMs": 6228,
+   "costUsd": 0.0011063,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 4238,
+   "outputTokens": 1365,
+   "reasoningTokens": 461,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Goodnight, Room",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "The girl yawns and stretches, says goodnight to the lamp, windows, wardrobe, chair, box and little lamp, and the room grows calm as the lamp goes dark."
+     }
+    ],
+    "cast": [
+     {
+      "role": "girl",
+      "name": "Girl",
+      "figure": "girl-in-her-room/0",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "girl",
+        "figure": "girl-in-her-room/0",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "It is bedtime. The girl yawns and stretches her arms.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "girl",
+        "text": "stretch",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Then she looks around her room and says goodnight to everything in it.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Goodnight, lamp. Shine softly for me.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Goodnight, windows. Sleep well, red curtains.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Goodnight, big wardrobe, and goodnight, chair.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Goodnight, little box, and goodnight, little lamp.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Everything is calm now. Goodnight, room. Goodnight, girl.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "lamp goes dark",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "The room slowly grows dim and soft as the lamp goes dark."
+     }
+    ]
+   }
+  }
+ ]
+}

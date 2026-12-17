@@ -1,0 +1,333 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-room-goodnight-change",
+  "title": "Goodnight, Room",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:change",
+   "prompt:room-goodnight"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "girl",
+      "name": "the Girl",
+      "figure": "girl-in-her-room/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "box",
+      "name": "the little Box",
+      "figure": "girl-in-her-room/8",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [
+       {
+        "role": "girl",
+        "at": {
+         "x": 0.52,
+         "y": 0.65
+        },
+        "facing": "left"
+       },
+       {
+        "role": "box",
+        "at": {
+         "x": 0.55,
+         "y": 0.62
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "girl",
+          "factor": 0.8285714285714287,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "box",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "wiggle",
+        "role": "girl",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Oh, I am so sleepy. Yawn... time for bed.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "It is bedtime in the quiet room. The girl looks around her room.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Goodnight, big lamp up above. Thank you for the nice warm light.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Goodnight, windows with the red curtains. Goodnight, moon and stars.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "girl",
+        "to": {
+         "x": 0.62,
+         "y": 0.65
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Goodnight, tall wardrobe. Sleep well, all my clothes inside.",
+        "recording": null
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [
+       {
+        "role": "girl",
+        "at": {
+         "x": 0.62,
+         "y": 0.65
+        },
+        "facing": "left"
+       },
+       {
+        "role": "box",
+        "at": {
+         "x": 0.55,
+         "y": 0.62
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "girl",
+          "factor": 0.8285714285714287,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "box",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "move",
+        "role": "girl",
+        "to": {
+         "x": 0.44,
+         "y": 0.65
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Goodnight, table with the pink cover. Goodnight, hanging clothes.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Goodnight, screen on your tall stand. No more pictures for tonight.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "girl",
+        "to": {
+         "x": 0.34,
+         "y": 0.65
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Goodnight, little lamp. You glow so softly and cosily.",
+        "recording": null
+       }
+      ]
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [
+       {
+        "role": "girl",
+        "at": {
+         "x": 0.34,
+         "y": 0.65
+        },
+        "facing": "right"
+       },
+       {
+        "role": "box",
+        "at": {
+         "x": 0.55,
+         "y": 0.62
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "girl",
+          "factor": 0.8285714285714287,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "box",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "move",
+        "role": "girl",
+        "to": {
+         "x": 0.56,
+         "y": 0.65
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Goodnight, black chair. Goodnight, little box beside me.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "box",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Goodnight, my dear room. Thank you for keeping me safe.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Now everything is quiet. Sleep well, and goodnight.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

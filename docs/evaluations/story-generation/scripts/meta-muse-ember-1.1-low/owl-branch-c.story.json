@@ -1,0 +1,232 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-owl-branch-c",
+  "title": "The Grumpy Branch",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:owl-branch"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "owl",
+      "name": "the Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "branch",
+      "name": "the Branch",
+      "figure": "painted-owl-on-branch/5",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "redleaf",
+      "name": "the Red Leaf",
+      "figure": "painted-owl-on-branch/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "smallleaf",
+      "name": "the Small Leaf",
+      "figure": "painted-owl-on-branch/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch:5"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "left"
+       },
+       {
+        "role": "branch",
+        "at": {
+         "x": 0.49,
+         "y": 0.99
+        },
+        "facing": "right"
+       },
+       {
+        "role": "redleaf",
+        "at": {
+         "x": 0.68,
+         "y": 0.31
+        },
+        "facing": "left"
+       },
+       {
+        "role": "smallleaf",
+        "at": {
+         "x": 0.34,
+         "y": 0.28
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "owl",
+          "factor": 2.0,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "branch",
+          "factor": 0.7142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "redleaf",
+          "factor": 0.8714285714285714,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "smallleaf",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "On a branch with colorful autumn leaves, a big brown owl is sleeping very quietly.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "branch"
+        },
+        "text": "Hmmph! Good morning, Owl. I am quite grumpy today. I creaked all night long!",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Oh, good morning, dear Branch. Did the wind tickle you and make you creak?",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "branch",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "branch"
+        },
+        "text": "Yes! The wind shook, and all my leaves rustled. Rustle, rustle, rustle!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "smallleaf",
+        "durationMs": 1000
+       },
+       {
+        "type": "bounce",
+        "role": "redleaf",
+        "times": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "I am sorry you had a creaky night. I will sit very still, so you can rest now.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "branch"
+        },
+        "text": "Thank you, Owl. That is kind. My grumpiness is going away, little by little.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Then let us rest together under the red and pink leaves, just for a while.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "And so the branch and the owl rest quietly together, with their colorful leaves rustling softly above them.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,628 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Eine Geschichte über den Frosch Quaki, der von der Prinzessin mit Tasche geküsst wird und sich in die große Figur mit Krone verwandelt.",
+ "input": "library-prompt-only",
+ "language": "de",
+ "flow": "change",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.000977988,
+ "writingMs": 4327,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 55.9,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a role played by another figure in a later scene": 1,
+  "a starting size (placement scale)": 3,
+  "a size when entering (placement scale)": 1,
+  "a size outside 0.5-2 (enter)": 1,
+  "an action effect on a figure": 2,
+  "a figure change within a scene (transformation)": 1,
+  "a size outside 0.5-2 (start)": 2
+ },
+ "lengths": {
+  "title": [
+   24
+  ],
+  "outline summary": [
+   105,
+   92
+  ],
+  "role name": [
+   5,
+   21
+  ],
+  "narration line": [
+   80,
+   63,
+   60
+  ],
+  "dialogue line": [
+   60,
+   72,
+   67,
+   47,
+   52,
+   60,
+   58
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/library-frog-change.story.json",
+ "requested": 2,
+ "unchangedKept": 0,
+ "unchangedChanged": 0,
+ "outputTokens": 2428,
+ "reasoningTokens": 857,
+ "promptId": "library-frog",
+ "first": {
+  "cast": [
+   {
+    "figure": "animals-in-enclosures/1",
+    "name": "Quaki",
+    "role": "quaki",
+    "voice": "high"
+   },
+   {
+    "figure": "pencil-princesses-sideways/1",
+    "name": "Prinzessin mit Tasche",
+    "role": "prinzessin",
+    "voice": "normal"
+   }
+  ],
+  "outline": [
+   {
+    "place": "b5",
+    "scene": 1,
+    "summary": "Quaki sitzt allein auf der Wiese und ist traurig. Die Prinzessin kommt, küsst ihn und er verwandelt sich."
+   },
+   {
+    "place": "b1",
+    "scene": 2,
+    "summary": "Auf der sonnigen Wiese freuen sich die Prinzessin und die große Figur mit Glitzern zusammen."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "b5",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/1",
+      "looks": "right",
+      "role": "quaki",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.85
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Auf der Wiese sitzt der kleine Frosch Quaki allein und ist ein bisschen traurig.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hallo! Ich bin Quaki. Ich sitze hier allein und bin traurig.",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "right",
+      "text": "",
+      "who": "prinzessin",
+      "withPrevious": false,
+      "x": 0.62,
+      "y": 0.9
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Guten Tag, kleiner Quaki! Du schaust traurig aus. Geht es dir nicht gut?",
+      "who": "prinzessin",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Guten Tag, Prinzessin! Ich bin allein hier, das macht mich traurig.",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1.5,
+      "side": "none",
+      "text": "",
+      "who": "prinzessin",
+      "withPrevious": false,
+      "x": 0.5,
+      "y": 0.9
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich gebe dir einen lieben Kuss, kleiner Frosch!",
+      "who": "prinzessin",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "transform",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "pencil-princesses-sideways/0",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh! Ich bin groß geworden! Vielen Dank für den Kuss!",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "b1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "pencil-princesses-sideways/0",
+      "looks": "right",
+      "role": "quaki",
+      "size": 1,
+      "x": 0.4,
+      "y": 0.9
+     },
+     {
+      "figure": "pencil-princesses-sideways/1",
+      "looks": "left",
+      "role": "prinzessin",
+      "size": 1,
+      "x": 0.65,
+      "y": 0.9
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Jetzt stehen beide auf der sonnigen Wiese unter dem Regenbogen.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Mit Glitzern hast du dich verwandelt, große Figur mit Krone!",
+      "who": "prinzessin",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Und wir sind gute Freunde! Das ist das Schönste von allem.",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wiggle",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "prinzessin",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wiggle",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Sie lachen und freuen sich zusammen über diesen schönen Tag.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Quaki und die Prinzessin"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "change",
+   "latencyMs": 4327,
+   "costUsd": 0.000977988,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2690,
+   "outputTokens": 2428,
+   "reasoningTokens": 857,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "animals-in-enclosures/1",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "high"
+     },
+     {
+      "figure": "pencil-princesses-sideways/1",
+      "name": "Prinzessin mit Tasche",
+      "role": "prinzessin",
+      "voice": "normal"
+     }
+    ],
+    "outline": [
+     {
+      "place": "b5",
+      "scene": 1,
+      "summary": "Quaki sitzt allein auf der Wiese und ist traurig. Die Prinzessin kommt, küsst ihn und er verwandelt sich."
+     },
+     {
+      "place": "b1",
+      "scene": 2,
+      "summary": "Auf der sonnigen Wiese freuen sich die Prinzessin und die große Figur mit Glitzern zusammen."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "b5",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/1",
+        "looks": "right",
+        "role": "quaki",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.85
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Auf der Wiese sitzt der kleine Frosch Quaki allein und ist ein bisschen traurig.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hallo! Ich bin Quaki. Ich sitze hier allein und bin traurig.",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "right",
+        "text": "",
+        "who": "prinzessin",
+        "withPrevious": false,
+        "x": 0.62,
+        "y": 0.9
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Guten Tag, kleiner Quaki! Du schaust traurig aus. Geht es dir nicht gut?",
+        "who": "prinzessin",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Guten Tag, Prinzessin! Ich bin allein hier, das macht mich traurig.",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1.5,
+        "side": "none",
+        "text": "",
+        "who": "prinzessin",
+        "withPrevious": false,
+        "x": 0.5,
+        "y": 0.9
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich gebe dir einen lieben Kuss, kleiner Frosch!",
+        "who": "prinzessin",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "transform",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "pencil-princesses-sideways/0",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh! Ich bin groß geworden! Vielen Dank für den Kuss!",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "b1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "pencil-princesses-sideways/0",
+        "looks": "right",
+        "role": "quaki",
+        "size": 1,
+        "x": 0.4,
+        "y": 0.9
+       },
+       {
+        "figure": "pencil-princesses-sideways/1",
+        "looks": "left",
+        "role": "prinzessin",
+        "size": 1,
+        "x": 0.65,
+        "y": 0.9
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Jetzt stehen beide auf der sonnigen Wiese unter dem Regenbogen.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Mit Glitzern hast du dich verwandelt, große Figur mit Krone!",
+        "who": "prinzessin",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Und wir sind gute Freunde! Das ist das Schönste von allem.",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "prinzessin",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Sie lachen und freuen sich zusammen über diesen schönen Tag.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Quaki und die Prinzessin"
+   }
+  }
+ ]
+}

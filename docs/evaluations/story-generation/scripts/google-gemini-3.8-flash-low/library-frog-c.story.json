@@ -1,0 +1,261 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "google-gemini-3.8-flash-low-library-frog-c",
+  "title": "Der Zauberkuss für Quaki",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:google/gemini-3.8-flash@low",
+   "flow:c",
+   "prompt:library-frog"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "prinzessin",
+      "name": "Prinzessin",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herz",
+      "name": "Herz",
+      "figure": "pencil-princesses-sideways/6",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.45,
+         "y": 0.8
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "scale",
+        "role": "quaki",
+        "factor": 0.5428571428571429,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Auf einer sonnigen Wiese sitzt der kleine Frosch Quaki.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "quaki",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Quak! Ich wäre so gerne ein großer, stolzer Prinz!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Da macht sich Quaki auf den Weg zum Schloss.",
+        "recording": null
+       },
+       {
+        "type": "exit",
+        "role": "quaki",
+        "toward": "right",
+        "durationMs": 1500
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways"
+      },
+      "onStage": [
+       {
+        "role": "prinzessin",
+        "at": {
+         "x": 0.7,
+         "y": 0.85
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "scale",
+        "role": "prinzessin",
+        "factor": 2.0,
+        "durationMs": 400
+       },
+       {
+        "type": "enter",
+        "role": "quaki",
+        "to": {
+         "x": 0.35,
+         "y": 0.85
+        },
+        "from": "left",
+        "durationMs": 1500
+       },
+       {
+        "type": "scale",
+        "role": "quaki",
+        "factor": 0.5428571428571429,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Hallo Prinzessin! Magst du mir einen kleinen Zauberkuss schenken?",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "prinzessin",
+        "to": {
+         "x": 0.48,
+         "y": 0.85
+        },
+        "durationMs": 1200
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "Aber natürlich, kleiner Frosch! Ein Kuss für dich!",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "herz",
+        "to": {
+         "x": 0.42,
+         "y": 0.65
+        },
+        "from": "left",
+        "durationMs": 1000
+       },
+       {
+        "type": "scale",
+        "role": "herz",
+        "factor": 0.5,
+        "durationMs": 400
+       },
+       {
+        "type": "wiggle",
+        "role": "herz",
+        "durationMs": 1000
+       },
+       {
+        "type": "wiggle",
+        "role": "quaki",
+        "durationMs": 1000
+       },
+       {
+        "type": "spin",
+        "role": "quaki",
+        "turns": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "spin",
+        "role": "quaki",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Hui! Schau mal, wie groß ich geworden bin! Danke, liebe Prinzessin!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "prinzessin",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "Du siehst wunderbar aus!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und glücklich feierten sie den Zaubertag gemeinsam.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

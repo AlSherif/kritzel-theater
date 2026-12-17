@@ -1,0 +1,518 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Die Eule schläft, der Wind weht die Blätter weg, die Eule wacht auf. Dann wird es Nacht.",
+ "input": "painted-owl-on-branch",
+ "language": "de",
+ "flow": "change",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0020789,
+ "writingMs": 12136,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 23.0,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a starting size (placement scale)": 3,
+  "a size outside 0.5-2 (start)": 2,
+  "a stage effect (weather)": 1,
+  "a stage effect (light: day, night)": 1,
+  "a stage wish": 1
+ },
+ "lengths": {
+  "title": [
+   27
+  ],
+  "outline summary": [
+   169
+  ],
+  "role name": [
+   8,
+   14,
+   16
+  ],
+  "stage wish": [
+   45
+  ],
+  "narration line": [
+   49,
+   30,
+   19
+  ],
+  "dialogue line": [
+   25,
+   41,
+   23,
+   25
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/owl-night-change.story.json",
+ "requested": 1,
+ "unchangedKept": 0,
+ "unchangedChanged": 0,
+ "outputTokens": 3217,
+ "reasoningTokens": 1795,
+ "promptId": "owl-night",
+ "first": {
+  "title": "Die Eule und der Herbstwind",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Die Eule schläft und schnarcht auf dem Ast. Der Wind weht die bunten Blätter weg. Die Eule wacht auf, die Blätter kommen zurück und sagen gute Nacht. Dann wird es Nacht."
+   }
+  ],
+  "cast": [
+   {
+    "role": "eule",
+    "name": "die Eule",
+    "figure": "painted-owl-on-branch/0",
+    "voice": "deep"
+   },
+   {
+    "role": "rotblatt",
+    "name": "das rote Blatt",
+    "figure": "painted-owl-on-branch/1",
+    "voice": "high"
+   },
+   {
+    "role": "kleinblatt",
+    "name": "das kleine Blatt",
+    "figure": "painted-owl-on-branch/2",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "eule",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "rotblatt",
+      "figure": "painted-owl-on-branch/1",
+      "x": 0.68,
+      "y": 0.31,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "kleinblatt",
+      "figure": "painted-owl-on-branch/2",
+      "x": 0.34,
+      "y": 0.28,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die Eule schläft auf dem Ast. Ihre Augen sind zu.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Schnarch, schnarch... zzz",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "wind blows",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "rotblatt",
+      "text": "",
+      "x": 0.95,
+      "y": 0.1,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "kleinblatt",
+      "text": "",
+      "x": 0.05,
+      "y": 0.1,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Der Wind weht die Blätter weg.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "eule",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Huhu, ich bin wach! Wer hat mich geweckt?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "rotblatt",
+      "text": "",
+      "x": 0.68,
+      "y": 0.31,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "kleinblatt",
+      "text": "",
+      "x": 0.34,
+      "y": 0.28,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "rotblatt",
+      "text": "Gute Nacht, liebe Eule!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "kleinblatt",
+      "text": "Gute Nacht, schlaf schön!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "night falls",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Dann wird es Nacht.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Der Himmel wird dunkel und Sterne erscheinen."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "change",
+   "latencyMs": 12136,
+   "costUsd": 0.0020789,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 4704,
+   "outputTokens": 3217,
+   "reasoningTokens": 1795,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die Eule und der Herbstwind",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Die Eule schläft und schnarcht auf dem Ast. Der Wind weht die bunten Blätter weg. Die Eule wacht auf, die Blätter kommen zurück und sagen gute Nacht. Dann wird es Nacht."
+     }
+    ],
+    "cast": [
+     {
+      "role": "eule",
+      "name": "die Eule",
+      "figure": "painted-owl-on-branch/0",
+      "voice": "deep"
+     },
+     {
+      "role": "rotblatt",
+      "name": "das rote Blatt",
+      "figure": "painted-owl-on-branch/1",
+      "voice": "high"
+     },
+     {
+      "role": "kleinblatt",
+      "name": "das kleine Blatt",
+      "figure": "painted-owl-on-branch/2",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "eule",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "rotblatt",
+        "figure": "painted-owl-on-branch/1",
+        "x": 0.68,
+        "y": 0.31,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "kleinblatt",
+        "figure": "painted-owl-on-branch/2",
+        "x": 0.34,
+        "y": 0.28,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Eule schläft auf dem Ast. Ihre Augen sind zu.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Schnarch, schnarch... zzz",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "wind blows",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "rotblatt",
+        "text": "",
+        "x": 0.95,
+        "y": 0.1,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "kleinblatt",
+        "text": "",
+        "x": 0.05,
+        "y": 0.1,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Der Wind weht die Blätter weg.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "eule",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Huhu, ich bin wach! Wer hat mich geweckt?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "rotblatt",
+        "text": "",
+        "x": 0.68,
+        "y": 0.31,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "kleinblatt",
+        "text": "",
+        "x": 0.34,
+        "y": 0.28,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "rotblatt",
+        "text": "Gute Nacht, liebe Eule!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "kleinblatt",
+        "text": "Gute Nacht, schlaf schön!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night falls",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Dann wird es Nacht.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Der Himmel wird dunkel und Sterne erscheinen."
+     }
+    ]
+   }
+  }
+ ]
+}

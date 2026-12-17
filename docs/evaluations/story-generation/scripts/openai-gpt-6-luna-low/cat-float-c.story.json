@@ -1,0 +1,218 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "openai-gpt-6-luna-low-cat-float-c",
+  "title": "The Sleepy Cat and the Floating Hearts",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:openai/gpt-6-luna@low",
+   "flow:c",
+   "prompt:cat-float"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "cat",
+      "name": "Little Cat",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "hearttop",
+      "name": "Little Heart",
+      "figure": "cat-by-tree-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "heartleft",
+      "name": "Little Heart",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "heartright",
+      "name": "Little Heart",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "cat",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "right"
+       },
+       {
+        "role": "hearttop",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "right"
+       },
+       {
+        "role": "heartleft",
+        "at": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "facing": "right"
+       },
+       {
+        "role": "heartright",
+        "at": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "cat",
+          "factor": 1.2057142857142857,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "hearttop",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "heartleft",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "heartright",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "A little cat sits beneath three tiny hearts.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "cat"
+        },
+        "text": "Mmm... I feel so sleepy.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The heart above the cat begins to float up.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "hearttop",
+        "to": {
+         "x": 0.62,
+         "y": 0.02
+        },
+        "durationMs": 4000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Next, the heart on the left drifts higher and higher.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "heartleft",
+        "to": {
+         "x": 0.53,
+         "y": 0.02
+        },
+        "durationMs": 4000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The last heart floats up to join the others.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "heartright",
+        "to": {
+         "x": 0.74,
+         "y": 0.02
+        },
+        "durationMs": 4000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "cat"
+        },
+        "text": "Goodnight, little hearts.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

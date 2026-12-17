@@ -1,0 +1,927 @@
+{
+ "model": "z-ai/glm-5.3:free@low",
+ "prompt": "The girl dreams she is outside on the meadow with her family.",
+ "input": "photos-without-stage-set",
+ "language": "en",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0,
+ "writingMs": 41365,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 64.3,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "more than 4 roles": 1,
+  "a way in or out up or down": 1,
+  "a size when entering (placement scale)": 2,
+  "a stage effect (light: day, night)": 2,
+  "a stage wish": 3,
+  "a starting size (placement scale)": 3,
+  "a stage effect (sparkle, magic)": 2
+ },
+ "lengths": {
+  "title": [
+   16
+  ],
+  "outline summary": [
+   89,
+   101,
+   88
+  ],
+  "role name": [
+   8,
+   22,
+   24,
+   14,
+   21,
+   15
+  ],
+  "stage wish": [
+   79,
+   90,
+   75
+  ],
+  "dialogue line": [
+   42,
+   40,
+   48,
+   39,
+   31,
+   41,
+   39,
+   46
+  ],
+  "narration line": [
+   36,
+   57,
+   45,
+   45,
+   66
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/z-ai-glm-5.3-free-low/scan-dream-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2782,
+ "reasoningTokens": 312,
+ "promptId": "scan-dream",
+ "first": {
+  "title": "The Meadow Dream",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b2",
+    "summary": "In her cozy room, the girl says goodnight, yawns, and falls asleep in the soft lamplight."
+   },
+   {
+    "scene": 2,
+    "place": "b1",
+    "summary": "In her dream the girl stands on a sunny meadow with her sisters, under a big sun and a rainbow cloud."
+   },
+   {
+    "scene": 3,
+    "place": "b2",
+    "summary": "The girl wakes up in her room, smiling, and tells the little lamp about her happy dream."
+   }
+  ],
+  "cast": [
+   {
+    "role": "girl",
+    "name": "the Girl",
+    "figure": "girl-in-her-room/0",
+    "voice": "high"
+   },
+   {
+    "role": "dreamgirl",
+    "name": "the Girl in the Meadow",
+    "figure": "family-on-meadow-sideways/0",
+    "voice": "high"
+   },
+   {
+    "role": "sister1",
+    "name": "Big Sister with Ponytail",
+    "figure": "family-on-meadow-sideways/1",
+    "voice": "normal"
+   },
+   {
+    "role": "sister2",
+    "name": "Sister in Blue",
+    "figure": "family-on-meadow-sideways/2",
+    "voice": "deep"
+   },
+   {
+    "role": "little1",
+    "name": "Little Sister in Pink",
+    "figure": "family-on-meadow-sideways/3",
+    "voice": "high"
+   },
+   {
+    "role": "little2",
+    "name": "Littlest Sister",
+    "figure": "family-on-meadow-sideways/4",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b2",
+    "transition": "curtain",
+    "journey": false,
+    "start": [],
+    "steps": [
+     {
+      "action": "enter",
+      "who": "girl",
+      "text": "",
+      "x": 0.45,
+      "y": 0.75,
+      "side": "bottom",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "What a lovely day! But now I am so sleepy.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "The little lamp glows warm and cozy.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "girl",
+      "text": "",
+      "x": 0.45,
+      "y": 0.9,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Goodnight, room. Goodnight, little lamp.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "narrator",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "night falls",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "The little lamp keeps a soft warm glow while the room grows dark for the night."
+   },
+   {
+    "scene": 2,
+    "place": "b1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "sister1",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.2,
+      "y": 0.75,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "sister2",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.35,
+      "y": 0.78,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "little1",
+      "figure": "family-on-meadow-sideways/3",
+      "x": 0.55,
+      "y": 0.78,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "little2",
+      "figure": "family-on-meadow-sideways/4",
+      "x": 0.7,
+      "y": 0.78,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "In her dream, the girl runs outside, onto a sunny meadow.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "dreamgirl",
+      "text": "",
+      "x": 0.5,
+      "y": 0.75,
+      "side": "left",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "dreamgirl",
+      "text": "Sisters! I dreamed my way here to play with you!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "little1",
+      "text": "Hooray! The sun is shining just for us!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "sister1",
+      "text": "Look up there, a rainbow cloud!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "dreamgirl",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 3,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "little2",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "They laugh and jump in the warm golden light.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "sister2",
+      "text": "Come, let us hold hands and dance around!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "spin",
+      "who": "dreamgirl",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 3,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Then softly, the dream begins to fade away...",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "The big sun and the rainbow cloud glow extra bright and sprinkle sparkles over the meadow."
+   },
+   {
+    "scene": 3,
+    "place": "b2",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "girl",
+      "figure": "girl-in-her-room/0",
+      "x": 0.45,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "night falls",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "girl",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Oh! I am awake. What a wonderful dream!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "turn",
+      "who": "girl",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "I played with you all under the rainbow cloud!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "And with a happy smile, the little lamp watches over her. The end.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "The night fades into a gentle morning light coming through the two windows."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 41365,
+   "costUsd": 0.0,
+   "answeredBy": "z-ai/glm-5.3:free",
+   "provider": "Decart",
+   "finishReason": "stop",
+   "inputTokens": 2719,
+   "outputTokens": 2782,
+   "reasoningTokens": 312,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Meadow Dream",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b2",
+      "summary": "In her cozy room, the girl says goodnight, yawns, and falls asleep in the soft lamplight."
+     },
+     {
+      "scene": 2,
+      "place": "b1",
+      "summary": "In her dream the girl stands on a sunny meadow with her sisters, under a big sun and a rainbow cloud."
+     },
+     {
+      "scene": 3,
+      "place": "b2",
+      "summary": "The girl wakes up in her room, smiling, and tells the little lamp about her happy dream."
+     }
+    ],
+    "cast": [
+     {
+      "role": "girl",
+      "name": "the Girl",
+      "figure": "girl-in-her-room/0",
+      "voice": "high"
+     },
+     {
+      "role": "dreamgirl",
+      "name": "the Girl in the Meadow",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": "high"
+     },
+     {
+      "role": "sister1",
+      "name": "Big Sister with Ponytail",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": "normal"
+     },
+     {
+      "role": "sister2",
+      "name": "Sister in Blue",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": "deep"
+     },
+     {
+      "role": "little1",
+      "name": "Little Sister in Pink",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": "high"
+     },
+     {
+      "role": "little2",
+      "name": "Littlest Sister",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b2",
+      "transition": "curtain",
+      "journey": false,
+      "start": [],
+      "steps": [
+       {
+        "action": "enter",
+        "who": "girl",
+        "text": "",
+        "x": 0.45,
+        "y": 0.75,
+        "side": "bottom",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "What a lovely day! But now I am so sleepy.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "The little lamp glows warm and cozy.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "girl",
+        "text": "",
+        "x": 0.45,
+        "y": 0.9,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Goodnight, room. Goodnight, little lamp.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "narrator",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night falls",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "The little lamp keeps a soft warm glow while the room grows dark for the night."
+     },
+     {
+      "scene": 2,
+      "place": "b1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "sister1",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.2,
+        "y": 0.75,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "sister2",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.35,
+        "y": 0.78,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "little1",
+        "figure": "family-on-meadow-sideways/3",
+        "x": 0.55,
+        "y": 0.78,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "little2",
+        "figure": "family-on-meadow-sideways/4",
+        "x": 0.7,
+        "y": 0.78,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "In her dream, the girl runs outside, onto a sunny meadow.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "dreamgirl",
+        "text": "",
+        "x": 0.5,
+        "y": 0.75,
+        "side": "left",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "dreamgirl",
+        "text": "Sisters! I dreamed my way here to play with you!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "little1",
+        "text": "Hooray! The sun is shining just for us!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "sister1",
+        "text": "Look up there, a rainbow cloud!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "dreamgirl",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "little2",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "They laugh and jump in the warm golden light.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "sister2",
+        "text": "Come, let us hold hands and dance around!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "spin",
+        "who": "dreamgirl",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 3,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Then softly, the dream begins to fade away...",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "The big sun and the rainbow cloud glow extra bright and sprinkle sparkles over the meadow."
+     },
+     {
+      "scene": 3,
+      "place": "b2",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "girl",
+        "figure": "girl-in-her-room/0",
+        "x": 0.45,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night falls",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "girl",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Oh! I am awake. What a wonderful dream!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "turn",
+        "who": "girl",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "I played with you all under the rainbow cloud!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "And with a happy smile, the little lamp watches over her. The end.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "The night fades into a gentle morning light coming through the two windows."
+     }
+    ]
+   }
+  }
+ ]
+}

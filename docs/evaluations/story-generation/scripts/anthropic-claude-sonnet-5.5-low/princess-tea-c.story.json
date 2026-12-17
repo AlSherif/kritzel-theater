@@ -1,0 +1,322 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "anthropic-claude-sonnet-5.5-low-princess-tea-c",
+  "title": "The Tiny Royal Tea Party",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-sonnet-5.5@low",
+   "flow:c",
+   "prompt:princess-tea"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "braid",
+      "name": "Braid",
+      "figure": "pencil-princesses-sideways/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "pony",
+      "name": "Pony",
+      "figure": "pencil-princesses-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bag",
+      "name": "Princess Bag",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "tiny",
+      "name": "Tiny",
+      "figure": "pencil-princesses-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways"
+      },
+      "onStage": [
+       {
+        "role": "braid",
+        "at": {
+         "x": 0.35,
+         "y": 0.95
+        },
+        "facing": "right"
+       },
+       {
+        "role": "pony",
+        "at": {
+         "x": 0.22,
+         "y": 0.95
+        },
+        "facing": "right"
+       },
+       {
+        "role": "bag",
+        "at": {
+         "x": 0.58,
+         "y": 0.95
+        },
+        "facing": "left"
+       },
+       {
+        "role": "tiny",
+        "at": {
+         "x": 0.46,
+         "y": 0.95
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "braid",
+          "factor": 1.5714285714285716,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "pony",
+          "factor": 1.342857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "bag",
+          "factor": 2.0,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "tiny",
+          "factor": 0.8571428571428573,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The royal friends are having a tea party. Everyone is chatting happily.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "braid"
+        },
+        "text": "I love my tea with lots of honey!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bag"
+        },
+        "text": "And I brought cookies in my bag!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tiny"
+        },
+        "text": "Excuse me... I have something to say!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "tiny",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "pony"
+        },
+        "text": "Cookies and honey, yummy!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The tiny one is so small that nobody hears. Then a big friend walks in.",
+        "recording": null
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways"
+      },
+      "onStage": [
+       {
+        "role": "braid",
+        "at": {
+         "x": 0.35,
+         "y": 0.95
+        },
+        "facing": "right"
+       },
+       {
+        "role": "pony",
+        "at": {
+         "x": 0.22,
+         "y": 0.95
+        },
+        "facing": "right"
+       },
+       {
+        "role": "bag",
+        "at": {
+         "x": 0.58,
+         "y": 0.95
+        },
+        "facing": "left"
+       },
+       {
+        "role": "tiny",
+        "at": {
+         "x": 0.46,
+         "y": 0.95
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "braid",
+          "factor": 1.5714285714285716,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "pony",
+          "factor": 1.342857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "bag",
+          "factor": 2.0,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "tiny",
+          "factor": 0.8571428571428573,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Big Heart: Shh, friends. Tiny wants to tell us something.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tiny"
+        },
+        "text": "Let us all say one kind thing about each friend!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "braid"
+        },
+        "text": "What a lovely idea, Tiny. We are sorry we did not listen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "pony"
+        },
+        "text": "Tiny, you have the kindest voice!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "tiny",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Now everyone listens to everyone. What a happy tea party!",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

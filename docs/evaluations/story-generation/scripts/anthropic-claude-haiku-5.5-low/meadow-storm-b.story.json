@@ -1,0 +1,400 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-meadow-storm-b",
+  "title": "Picknick unter Sonne und Wolke",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:b",
+   "prompt:meadow-storm"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "schwester",
+      "name": "die große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "freundin",
+      "name": "Mädchen mit Pferdeschwanz",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "freund",
+      "name": "Figur in blauem Oberteil",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kleine",
+      "name": "kleines Mädchen in Rosa",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.18,
+         "y": 0.61
+        },
+        "facing": "right"
+       },
+       {
+        "role": "freundin",
+        "at": {
+         "x": 0.47,
+         "y": 0.5
+        },
+        "facing": "left"
+       },
+       {
+        "role": "freund",
+        "at": {
+         "x": 0.33,
+         "y": 0.54
+        },
+        "facing": "right"
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.59,
+         "y": 0.48
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "schwester",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "freundin",
+          "factor": 1.0571428571428572,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "freund",
+          "factor": 1.1714285714285715,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "kleine",
+          "factor": 0.7999999999999999,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die fünf Freunde machen ein Picknick auf der Wiese. Die große Sonne lacht oben rechts.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Wie schön, wir sind alle zusammen! Lasst uns essen.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "kleine",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Oh, schau mal den Regenbogen über der weißen Wolke!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "freund"
+        },
+        "text": "Ja, er leuchtet ganz hell!",
+        "recording": null
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.18,
+         "y": 0.61
+        },
+        "facing": "right"
+       },
+       {
+        "role": "freundin",
+        "at": {
+         "x": 0.47,
+         "y": 0.5
+        },
+        "facing": "left"
+       },
+       {
+        "role": "freund",
+        "at": {
+         "x": 0.33,
+         "y": 0.54
+        },
+        "facing": "right"
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.59,
+         "y": 0.48
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "schwester",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "freundin",
+          "factor": 1.0571428571428572,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "freund",
+          "factor": 1.1714285714285715,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "kleine",
+          "factor": 0.7999999999999999,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Dunkle Wolken ziehen auf und es fängt an zu regnen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Oh nein, es regnet! Ich habe Angst.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "schwester",
+        "to": {
+         "x": 0.3,
+         "y": 0.61
+        },
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Keine Sorge, wir halten alle zusammen. Du bist nicht allein!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "freundin"
+        },
+        "text": "Komm, wir rücken zusammen unter das Tuch.",
+        "recording": null
+       }
+      ]
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.3,
+         "y": 0.61
+        },
+        "facing": "right"
+       },
+       {
+        "role": "freundin",
+        "at": {
+         "x": 0.47,
+         "y": 0.5
+        },
+        "facing": "left"
+       },
+       {
+        "role": "freund",
+        "at": {
+         "x": 0.33,
+         "y": 0.54
+        },
+        "facing": "right"
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.59,
+         "y": 0.48
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "schwester",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "freundin",
+          "factor": 1.0571428571428572,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "freund",
+          "factor": 1.1714285714285715,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "kleine",
+          "factor": 0.7999999999999999,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Der Regen hört auf und die Sonne scheint wieder. Alle freuen sich über den schönen Tag.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "kleine",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "freund"
+        },
+        "text": "Die Sonne ist wieder da, hurra!",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

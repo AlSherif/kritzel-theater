@@ -1,0 +1,338 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-animals-party-change",
+  "title": "Das große Tierfest im Gehege",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:change",
+   "prompt:animals-party"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "brauni",
+      "name": "Brauni",
+      "figure": "animals-in-enclosures/2",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rotkaeppchen",
+      "name": "Rotkäppchen",
+      "figure": "animals-in-enclosures/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "piepsi",
+      "name": "Piepsi",
+      "figure": "animals-in-enclosures/5",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.31,
+         "y": 0.85
+        },
+        "facing": "right"
+       },
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.57,
+         "y": 0.85
+        },
+        "facing": "left"
+       },
+       {
+        "role": "rotkaeppchen",
+        "at": {
+         "x": 0.71,
+         "y": 0.85
+        },
+        "facing": "left"
+       },
+       {
+        "role": "piepsi",
+        "at": {
+         "x": 0.8,
+         "y": 0.85
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "hoppel",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "brauni",
+          "factor": 0.64,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "rotkaeppchen",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "piepsi",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Heute feiern die Tiere im Gehege ein Fest. Aber einer kommt gar nicht. Wer fehlt denn?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Hurra! Heute feiern wir ein großes Fest! Quaki, kommst du bald?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Ich schaue den Weg entlang. Kommt Quaki bald?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rotkaeppchen"
+        },
+        "text": "Ich singe schon ein Lied für unser Fest!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "piepsi"
+        },
+        "text": "Und ich möchte tanzen. Quaki, komm schnell!",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.31,
+         "y": 0.85
+        },
+        "facing": "right"
+       },
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.57,
+         "y": 0.85
+        },
+        "facing": "left"
+       },
+       {
+        "role": "rotkaeppchen",
+        "at": {
+         "x": 0.71,
+         "y": 0.85
+        },
+        "facing": "left"
+       },
+       {
+        "role": "piepsi",
+        "at": {
+         "x": 0.8,
+         "y": 0.85
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "hoppel",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "brauni",
+          "factor": 0.64,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "rotkaeppchen",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "piepsi",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Quaki: Tschuldigung, ich bin zu spät! Ich habe mich verirrt.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Quaki! Schön, dass du da bist. Komm zu uns!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Zum Glück geht es dir gut. Jetzt geht das Fest los!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rotkaeppchen"
+        },
+        "text": "Ich singe für dich. Tick-tack, los geht es!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "piepsi"
+        },
+        "text": "Hurra! Jetzt tanzen wir alle zusammen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und alle Tiere feiern fröhlich miteinander, bis die Sonne untergeht.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "hoppel",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "bounce",
+        "role": "brauni",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "bounce",
+        "role": "rotkaeppchen",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "bounce",
+        "role": "piepsi",
+        "times": 2,
+        "durationMs": 1000
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

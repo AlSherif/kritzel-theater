@@ -1,0 +1,826 @@
+{
+ "model": "anthropic/claude-haiku-5.5@medium",
+ "prompt": "Ein Picknick auf der Wiese, dann zieht ein Gewitter auf, und danach kommt die Sonne wieder.",
+ "input": "family-on-meadow-sideways",
+ "language": "de",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0026912,
+ "writingMs": 17686,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 30.8,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "more than 4 roles": 1,
+  "a starting size (placement scale)": 12,
+  "a stage wish": 3,
+  "a stage effect (weather)": 2,
+  "a stage effect (light: day, night)": 1
+ },
+ "lengths": {
+  "title": [
+   21
+  ],
+  "outline summary": [
+   88,
+   91,
+   93
+  ],
+  "role name": [
+   15,
+   13,
+   12,
+   11,
+   13
+  ],
+  "stage wish": [
+   47,
+   49,
+   82
+  ],
+  "dialogue line": [
+   34,
+   39,
+   35,
+   40,
+   38,
+   29,
+   24,
+   40,
+   37
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-medium/meadow-storm-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 4561,
+ "reasoningTokens": 2074,
+ "promptId": "meadow-storm",
+ "first": {
+  "title": "Picknick mit Gewitter",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Die fünf Freunde machen auf der sonnigen Wiese ein Picknick mit Brot, Äpfeln und Kuchen."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "summary": "Dunkle Wolken ziehen auf, es donnert und der Regen beginnt. Die Freunde werden etwas bange."
+   },
+   {
+    "scene": 3,
+    "place": "s1",
+    "summary": "Das Gewitter ist vorbei, die Sonne kommt wieder und ein bunter Regenbogen leuchtet am Himmel."
+   }
+  ],
+  "cast": [
+   {
+    "role": "schwester",
+    "name": "Große Schwester",
+    "figure": "family-on-meadow-sideways/0",
+    "voice": "normal"
+   },
+   {
+    "role": "mitte",
+    "name": "Pferdeschwanz",
+    "figure": "family-on-meadow-sideways/1",
+    "voice": "deep"
+   },
+   {
+    "role": "blau",
+    "name": "Blaues Shirt",
+    "figure": "family-on-meadow-sideways/2",
+    "voice": "normal"
+   },
+   {
+    "role": "kleine",
+    "name": "Kleine Rosa",
+    "figure": "family-on-meadow-sideways/3",
+    "voice": "high"
+   },
+   {
+    "role": "kleinste",
+    "name": "Kleinste Rosa",
+    "figure": "family-on-meadow-sideways/4",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.18,
+      "y": 0.61,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "mitte",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.47,
+      "y": 0.5,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "blau",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.33,
+      "y": 0.54,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "kleine",
+      "figure": "family-on-meadow-sideways/3",
+      "x": 0.59,
+      "y": 0.48,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "kleinste",
+      "figure": "family-on-meadow-sideways/4",
+      "x": 0.68,
+      "y": 0.48,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Hurra, ein Picknick auf der Wiese!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "blau",
+      "text": "Wir haben Brot und frische Äpfel dabei.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "kleine",
+      "text": "Und ich habe einen Kuchen für alle!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "kleinste",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "mitte",
+      "text": "Die große Sonne lacht uns an. Wie schön!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Die Sonne scheint hell und warm über der Wiese."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.18,
+      "y": 0.61,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "mitte",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.47,
+      "y": 0.5,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "blau",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.33,
+      "y": 0.54,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "kleine",
+      "figure": "family-on-meadow-sideways/3",
+      "x": 0.59,
+      "y": 0.48,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "kleinste",
+      "figure": "family-on-meadow-sideways/4",
+      "x": 0.68,
+      "y": 0.48,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "clouds gather",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "mitte",
+      "text": "Oh, dunkle Wolken! Ein Gewitter kommt.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "rain starts",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "kleinste",
+      "text": "Bumm! Der Donner ist so laut.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "kleine",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Der Himmel wird grau und dunkel, und Regen fällt."
+   },
+   {
+    "scene": 3,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.18,
+      "y": 0.61,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "mitte",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.47,
+      "y": 0.5,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "blau",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.33,
+      "y": 0.54,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "kleine",
+      "figure": "family-on-meadow-sideways/3",
+      "x": 0.59,
+      "y": 0.48,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "kleinste",
+      "figure": "family-on-meadow-sideways/4",
+      "x": 0.68,
+      "y": 0.48,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sun shines again",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Die Sonne ist wieder da!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "kleinste",
+      "text": "Seht mal, der bunte Regenbogen leuchtet!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "spin",
+      "who": "schwester",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "blau",
+      "text": "Dann essen wir unseren Kuchen weiter!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Die dunklen Wolken sind weg, die Sonne strahlt wieder und der Regenbogen leuchtet."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 17686,
+   "costUsd": 0.0026912,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 4107,
+   "outputTokens": 4561,
+   "reasoningTokens": 2074,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Picknick mit Gewitter",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Die fünf Freunde machen auf der sonnigen Wiese ein Picknick mit Brot, Äpfeln und Kuchen."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "summary": "Dunkle Wolken ziehen auf, es donnert und der Regen beginnt. Die Freunde werden etwas bange."
+     },
+     {
+      "scene": 3,
+      "place": "s1",
+      "summary": "Das Gewitter ist vorbei, die Sonne kommt wieder und ein bunter Regenbogen leuchtet am Himmel."
+     }
+    ],
+    "cast": [
+     {
+      "role": "schwester",
+      "name": "Große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": "normal"
+     },
+     {
+      "role": "mitte",
+      "name": "Pferdeschwanz",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": "deep"
+     },
+     {
+      "role": "blau",
+      "name": "Blaues Shirt",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": "normal"
+     },
+     {
+      "role": "kleine",
+      "name": "Kleine Rosa",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": "high"
+     },
+     {
+      "role": "kleinste",
+      "name": "Kleinste Rosa",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "schwester",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.18,
+        "y": 0.61,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "mitte",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.47,
+        "y": 0.5,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "blau",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.33,
+        "y": 0.54,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "kleine",
+        "figure": "family-on-meadow-sideways/3",
+        "x": 0.59,
+        "y": 0.48,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "kleinste",
+        "figure": "family-on-meadow-sideways/4",
+        "x": 0.68,
+        "y": 0.48,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Hurra, ein Picknick auf der Wiese!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "blau",
+        "text": "Wir haben Brot und frische Äpfel dabei.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "kleine",
+        "text": "Und ich habe einen Kuchen für alle!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "kleinste",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "mitte",
+        "text": "Die große Sonne lacht uns an. Wie schön!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Die Sonne scheint hell und warm über der Wiese."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "schwester",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.18,
+        "y": 0.61,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "mitte",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.47,
+        "y": 0.5,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "blau",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.33,
+        "y": 0.54,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "kleine",
+        "figure": "family-on-meadow-sideways/3",
+        "x": 0.59,
+        "y": 0.48,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "kleinste",
+        "figure": "family-on-meadow-sideways/4",
+        "x": 0.68,
+        "y": 0.48,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds gather",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "mitte",
+        "text": "Oh, dunkle Wolken! Ein Gewitter kommt.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "rain starts",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "kleinste",
+        "text": "Bumm! Der Donner ist so laut.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "kleine",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Der Himmel wird grau und dunkel, und Regen fällt."
+     },
+     {
+      "scene": 3,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "schwester",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.18,
+        "y": 0.61,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "mitte",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.47,
+        "y": 0.5,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "blau",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.33,
+        "y": 0.54,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "kleine",
+        "figure": "family-on-meadow-sideways/3",
+        "x": 0.59,
+        "y": 0.48,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "kleinste",
+        "figure": "family-on-meadow-sideways/4",
+        "x": 0.68,
+        "y": 0.48,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sun shines again",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Die Sonne ist wieder da!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "kleinste",
+        "text": "Seht mal, der bunte Regenbogen leuchtet!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "spin",
+        "who": "schwester",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "blau",
+        "text": "Dann essen wir unseren Kuchen weiter!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Die dunklen Wolken sind weg, die Sonne strahlt wieder und der Regenbogen leuchtet."
+     }
+    ]
+   }
+  }
+ ]
+}

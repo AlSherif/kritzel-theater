@@ -1,0 +1,216 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-meadow-dance-c",
+  "title": "The Sunny Dance",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:meadow-dance"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "sister",
+      "name": "Big Sister",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "ben",
+      "name": "Blue Friend",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "tilly",
+      "name": "Little Sister",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "pip",
+      "name": "Smallest Sister",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "sister",
+        "at": {
+         "x": 0.18,
+         "y": 0.61
+        },
+        "facing": "right"
+       },
+       {
+        "role": "ben",
+        "at": {
+         "x": 0.33,
+         "y": 0.54
+        },
+        "facing": "right"
+       },
+       {
+        "role": "tilly",
+        "at": {
+         "x": 0.59,
+         "y": 0.48
+        },
+        "facing": "left"
+       },
+       {
+        "role": "pip",
+        "at": {
+         "x": 0.68,
+         "y": 0.48
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "sister",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "ben",
+          "factor": 1.1714285714285715,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "tilly",
+          "factor": 0.7999999999999999,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "pip",
+          "factor": 0.6285714285714286,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "On a sunny day, under the big yellow sun and the rainbow cloud, the friends gather on the meadow.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister"
+        },
+        "text": "Come, little ones! Today I will teach you a dance.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tilly"
+        },
+        "text": "A dance? Yes, please!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "sister",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister"
+        },
+        "text": "First, hands up high, like the rainbow!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "pip"
+        },
+        "text": "Look, I can do it too!",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "ben",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister"
+        },
+        "text": "Now turn around, and clap, clap, clap!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "tilly",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The little ones giggle and dance all together in the warm sunshine.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,280 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "anthropic-claude-sonnet-5.5-low-meadow-dance-c",
+  "title": "The Big Sister's Sunny Dance",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-sonnet-5.5@low",
+   "flow:c",
+   "prompt:meadow-dance"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "sister",
+      "name": "Big Sister",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "middle",
+      "name": "Ponytail",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "little",
+      "name": "Little One",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "tiny",
+      "name": "Tiny One",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "sister",
+        "at": {
+         "x": 0.18,
+         "y": 0.8
+        },
+        "facing": "right"
+       },
+       {
+        "role": "middle",
+        "at": {
+         "x": 0.47,
+         "y": 0.8
+        },
+        "facing": "left"
+       },
+       {
+        "role": "little",
+        "at": {
+         "x": 0.6,
+         "y": 0.82
+        },
+        "facing": "left"
+       },
+       {
+        "role": "tiny",
+        "at": {
+         "x": 0.75,
+         "y": 0.84
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "sister",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "middle",
+          "factor": 1.0571428571428572,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "little",
+          "factor": 0.7999999999999999,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "tiny",
+          "factor": 0.6285714285714286,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The sun was shining and the rainbow cloud smiled. The big sister had a surprise.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister"
+        },
+        "text": "Come here, little ones! Today I will teach you a dance!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "sister",
+        "to": {
+         "x": 0.4,
+         "y": 0.85
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "little"
+        },
+        "text": "Yes! I want to dance!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister"
+        },
+        "text": "First, we wiggle like this. Then we jump. Ready?",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "wiggle",
+          "role": "sister",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "little",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "tiny",
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tiny"
+        },
+        "text": "Wiggle, wiggle! This is fun!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "sister",
+          "times": 3,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "middle",
+          "times": 3,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "little",
+          "times": 3,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "tiny",
+          "times": 3,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister"
+        },
+        "text": "Now spin around, just like the sun!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "spin",
+          "role": "sister",
+          "turns": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "spin",
+          "role": "little",
+          "turns": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "spin",
+          "role": "tiny",
+          "turns": 2,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Everyone danced together under the sun. What a happy day!",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

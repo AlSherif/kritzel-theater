@@ -1,0 +1,521 @@
+{
+ "model": "openai/gpt-6-luna@low",
+ "prompt": "Die Eule schläft, der Wind weht die Blätter weg, die Eule wacht auf. Dann wird es Nacht.",
+ "input": "painted-owl-on-branch",
+ "language": "de",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.000721375,
+ "writingMs": 7935,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 25.0,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a starting size (placement scale)": 4,
+  "a size outside 0.5-2 (start)": 3,
+  "a stage effect (weather)": 2,
+  "a stage wish": 2,
+  "a stage effect (light: day, night)": 1
+ },
+ "lengths": {
+  "title": [
+   21
+  ],
+  "outline summary": [
+   77,
+   57
+  ],
+  "role name": [
+   8,
+   14,
+   16
+  ],
+  "stage wish": [
+   51,
+   33
+  ],
+  "narration line": [
+   41,
+   48
+  ],
+  "dialogue line": [
+   35,
+   38
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/openai-gpt-6-luna-low/owl-night-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 1216,
+ "reasoningTokens": 315,
+ "promptId": "owl-night",
+ "first": {
+  "title": "Die Eule und der Wind",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Die Eule schläft. Ein Windstoß weht die Blätter fort, und die Eule wacht auf."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "summary": "Die Eule schaut den Blättern nach. Langsam wird es Nacht."
+   }
+  ],
+  "cast": [
+   {
+    "role": "eule",
+    "name": "die Eule",
+    "figure": "painted-owl-on-branch/0",
+    "voice": "normal"
+   },
+   {
+    "role": "blattrot",
+    "name": "das rote Blatt",
+    "figure": "painted-owl-on-branch/1",
+    "voice": "high"
+   },
+   {
+    "role": "blattklein",
+    "name": "das kleine Blatt",
+    "figure": "painted-owl-on-branch/2",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "eule",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "blattrot",
+      "figure": "painted-owl-on-branch/1",
+      "x": 0.68,
+      "y": 0.31,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "blattklein",
+      "figure": "painted-owl-on-branch/2",
+      "x": 0.34,
+      "y": 0.28,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die Eule schläft friedlich auf ihrem Ast.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "wind starts",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "blattrot",
+      "text": "",
+      "x": 0.95,
+      "y": 0.2,
+      "side": "right",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "blattklein",
+      "text": "",
+      "x": 0.06,
+      "y": 0.18,
+      "side": "left",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "wind stops",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Huch! Wo sind denn die Blätter hin?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "eule",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Zeige einen sanften Wind, der die Blätter fortweht."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "eule",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die Eule schaut sich um. Der Himmel wird dunkel.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Nun ist Nacht. Zeit, weiterzuschlafen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "night falls",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Zeige, wie es langsam Nacht wird."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 7935,
+   "costUsd": 0.000721375,
+   "answeredBy": "openai/gpt-6-luna",
+   "provider": "OpenAI",
+   "finishReason": "stop",
+   "inputTokens": 2099,
+   "outputTokens": 1216,
+   "reasoningTokens": 315,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die Eule und der Wind",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Die Eule schläft. Ein Windstoß weht die Blätter fort, und die Eule wacht auf."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "summary": "Die Eule schaut den Blättern nach. Langsam wird es Nacht."
+     }
+    ],
+    "cast": [
+     {
+      "role": "eule",
+      "name": "die Eule",
+      "figure": "painted-owl-on-branch/0",
+      "voice": "normal"
+     },
+     {
+      "role": "blattrot",
+      "name": "das rote Blatt",
+      "figure": "painted-owl-on-branch/1",
+      "voice": "high"
+     },
+     {
+      "role": "blattklein",
+      "name": "das kleine Blatt",
+      "figure": "painted-owl-on-branch/2",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "eule",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "blattrot",
+        "figure": "painted-owl-on-branch/1",
+        "x": 0.68,
+        "y": 0.31,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "blattklein",
+        "figure": "painted-owl-on-branch/2",
+        "x": 0.34,
+        "y": 0.28,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Eule schläft friedlich auf ihrem Ast.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "wind starts",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "blattrot",
+        "text": "",
+        "x": 0.95,
+        "y": 0.2,
+        "side": "right",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "blattklein",
+        "text": "",
+        "x": 0.06,
+        "y": 0.18,
+        "side": "left",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "wind stops",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Huch! Wo sind denn die Blätter hin?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "eule",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Zeige einen sanften Wind, der die Blätter fortweht."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "eule",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Eule schaut sich um. Der Himmel wird dunkel.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Nun ist Nacht. Zeit, weiterzuschlafen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night falls",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Zeige, wie es langsam Nacht wird."
+     }
+    ]
+   }
+  }
+ ]
+}

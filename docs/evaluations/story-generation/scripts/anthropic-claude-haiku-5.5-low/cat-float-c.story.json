@@ -1,0 +1,190 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-cat-float-c",
+  "title": "The Sleepy Little Cat",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:cat-float"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "kitty",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "heartone",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "hearttwo",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "heartthree",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "kitty",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "right"
+       },
+       {
+        "role": "heartone",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "right"
+       },
+       {
+        "role": "hearttwo",
+        "at": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "facing": "right"
+       },
+       {
+        "role": "heartthree",
+        "at": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "kitty",
+          "factor": 1.2057142857142857,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "heartone",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "hearttwo",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "heartthree",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "A little striped cat sits under a tree. She feels very sleepy.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kitty"
+        },
+        "text": "Mmm... I am so sleepy.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Her little hearts float up into the sky, one by one.",
+        "recording": null
+       },
+       {
+        "type": "exit",
+        "role": "heartone",
+        "toward": "left",
+        "durationMs": 4000
+       },
+       {
+        "type": "exit",
+        "role": "hearttwo",
+        "toward": "left",
+        "durationMs": 4000
+       },
+       {
+        "type": "exit",
+        "role": "heartthree",
+        "toward": "left",
+        "durationMs": 4000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kitty"
+        },
+        "text": "Good night, my little hearts. Now I can sleep.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

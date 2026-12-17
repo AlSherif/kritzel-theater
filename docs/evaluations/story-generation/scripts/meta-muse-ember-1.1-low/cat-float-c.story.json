@@ -1,0 +1,260 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-cat-float-c",
+  "title": "The Sleepy Little Cat",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:cat-float"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "cat",
+      "name": "the little cat",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "hearttop",
+      "name": "the little heart",
+      "figure": "cat-by-tree-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "heartleft",
+      "name": "the little heart",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "heartright",
+      "name": "the little heart",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "cat",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "left"
+       },
+       {
+        "role": "hearttop",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "left"
+       },
+       {
+        "role": "heartleft",
+        "at": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "facing": "left"
+       },
+       {
+        "role": "heartright",
+        "at": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "cat",
+          "factor": 1.2057142857142857,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "hearttop",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "heartleft",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "heartright",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Once there was a little cat sitting on a grey line.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "cat"
+        },
+        "text": "My eyes feel heavy. I am so sleepy.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Above her head, three tiny red hearts float softly and glow.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "heartleft",
+        "durationMs": 1000
+       },
+       {
+        "type": "move",
+        "role": "heartleft",
+        "to": {
+         "x": 0.45,
+         "y": 0.12
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "exit",
+        "role": "heartleft",
+        "toward": "left",
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "One little heart floats up, up into the sky.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "hearttop",
+        "to": {
+         "x": 0.62,
+         "y": 0.08
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "exit",
+        "role": "hearttop",
+        "toward": "left",
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "And another little heart floats up with a tiny glow.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "heartright",
+        "to": {
+         "x": 0.82,
+         "y": 0.12
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "exit",
+        "role": "heartright",
+        "toward": "left",
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "cat"
+        },
+        "text": "Good night, little hearts. Float high for me.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "cat",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "cat"
+        },
+        "text": "Mmm, sleepy dreams are coming now.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "And the little cat rests on her grey line, dreaming sweetly.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}
