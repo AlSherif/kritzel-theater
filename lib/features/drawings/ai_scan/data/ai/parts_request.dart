@@ -40,6 +40,8 @@ AiRequest partsRequest(Uint8List jpeg, String language,
     schemaName: partsSchemaName,
     jsonSchema: partsSchema,
     maxOutputTokens: partsMaxOutputTokens,
+    // No field limits: the parts' labels and descriptions are stored whole, so the gateway's
+    // default applies (architecture review A3).
   );
 }
 

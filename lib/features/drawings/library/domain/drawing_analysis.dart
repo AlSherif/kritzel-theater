@@ -11,10 +11,10 @@ import 'metadata.dart';
 // `drawing_analyzer.dart`.
 
 /// Limits of the scan and the parts request. The `asked…` limits are what the requests ask the
-/// model for (the JSON schemas' `maxLength` and `maxItems`); an answer above them is kept as it is:
-/// nothing is cut or dropped (owner, 2026-12-15). The only limit on an answer is the gateway's
-/// whole-answer check (a string over 500 user-perceived characters fails the whole answer,
-/// owner 2026-12-14).
+/// model for (in their instructions); an answer above them is kept as it is: nothing is cut or
+/// dropped (owner, 2026-12-15). The only limit on an answer is the gateway's whole-answer check:
+/// a string over the limit its store holds ([maxTextLength] for a name, a stage set title or a
+/// setting) fails the whole answer (architecture review A3).
 abstract final class AnalysisLimits {
   /// Figures the scan asks for at most.
   static const askedFigures = 24;
@@ -52,10 +52,11 @@ abstract final class AnalysisLimits {
   /// Length of a part description asked for.
   static const askedPartSummaryLength = 150;
 
-  /// The longest text an analysis can hold, in user-perceived characters: a safe margin above
-  /// the gateway's 500 (which no answer passes). Not enforced here; whatever stores an analysis
-  /// holds texts at least this long: the scan record and the descriptions have no limit, a
-  /// figure's name holds [FigureLimits.maxNameLength] (plan ai-scan).
+  /// The longest name, stage set title or setting an analysis can hold, in Unicode code points:
+  /// whatever stores them holds texts at least this long (a figure's name
+  /// [FigureLimits.maxNameLength], a stage set's title and setting in `stories`), and the scan
+  /// request gives it to the gateway as those fields' limit, so a longer answer fails instead of
+  /// being cut (architecture review A3). The scan record and the descriptions have no limit.
   static const maxTextLength = 1000;
 
   /// A box thinner than this share of the image's side (either side) is no box.

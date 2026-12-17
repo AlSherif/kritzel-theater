@@ -61,6 +61,12 @@ void main() {
       expect(request.schemaName, 'drawing_analysis');
       expect(request.jsonSchema, same(scanSchema));
       expect(request.maxOutputTokens, 12000);
+      // The stored limits go to the gateway (architecture review A3).
+      expect(request.fieldLimits, {
+        'name': FigureLimits.maxNameLength,
+        'stageSetTitle': AnalysisLimits.maxTextLength,
+        'setting': AnalysisLimits.maxTextLength,
+      });
       expect(scanFormatVersion, 2);
     });
 
@@ -435,6 +441,8 @@ void main() {
       expect(request.schemaName, 'figure_parts');
       expect(request.maxOutputTokens, 12000);
       expect(request.jsonSchema, same(partsSchema));
+      expect(request.fieldLimits, isEmpty,
+          reason: 'the parts are stored whole: the default applies');
       expect((request.parts[0] as AiImage).mimeType, 'image/jpeg');
       expect((request.parts[1] as AiText).text,
           'The figure is called "Hoppel". It is: rabbit.');
