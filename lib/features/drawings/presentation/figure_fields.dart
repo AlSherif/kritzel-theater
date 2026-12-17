@@ -232,10 +232,26 @@ class _FigureFieldsState extends State<FigureFields> {
       }
     }, onError: (Object _) {
       if (!mounted || serial != _descriptionWrites) return;
-      setState(() => _description = previous);
-      _what.show(previous?.what);
-      _summary.show(previous?.summary);
+      // Only the written field goes back: text typed meanwhile in another field stays (code
+      // review of PR #86).
+      setState(() => _description = _reverted(field, previous));
+      if (field == FigureDescriptionField.what) _what.show(previous?.what);
+      if (field == FigureDescriptionField.summary) {
+        _summary.show(previous?.summary);
+      }
       _failed();
+    });
+  }
+
+  /// The shown description with [field] (value and family mark) as in [previous].
+  FigureDescription? _reverted(
+      FigureDescriptionField field, FigureDescription? previous) {
+    final current = _description;
+    if (current == null) return previous;
+    return current.withFieldFrom(field, previous).copyWith(editedByFamily: {
+      for (final f in current.editedByFamily)
+        if (f != field) f,
+      if (previous?.editedByFamily.contains(field) ?? false) field,
     });
   }
 
