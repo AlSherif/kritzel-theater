@@ -149,3 +149,7 @@ Revision 2 (2026-12-17) — adds the architecture review's A1, A2, A4 and A12 (o
 proposed").
 
 Revision 1 approved by the owner on 2026-12-17 (the batch of four; plan 4 in parallel; the paid story requests on the rest of the test key and public downloads for the voice research).
+
+## Execution notes (nonbinding)
+- Start 2026-12-17 in the worktree `kritzel-theater-next`, branch `feat/drawings-inner-parts` from `main` 326a5f6 (revision 2 merged); files changed before the first edit: none. Baseline `flutter test`: 1615 passed, 1 skipped.
+- T1 done: `scripts/check_boundaries.py` gets parts (`"parts": {"<module>": {"<part>": [deps]}}`, entry `<part>/<part>.dart`, data entry `<part>/<part>_data.dart` for `data/` only, stray files, entry rules, part cycles, config cycles, `partDiagrams` with marker `%% arch:level-2 <module>`) and `--self-test` (14 cases, new CI step in `checks`). Decisions: a second, optional **data entry** per part, because the parts' OpenCV adapters share helpers (`opencv_memory`, `outline_relief`, the ink map, the measured look) and the main entry must keep data private like a module barrel; the module barrel may export part files directly (its existing "no data export" rule then still sees the layer). The `drawings` config lands with the moves (T2), so every commit stays green: no report-only mode needed.
