@@ -143,6 +143,34 @@ void main() {
       expect(result.language, 'de');
     });
 
+    test(
+        'tags are read as the scan reads them (architecture review A5): a '
+        'single word is a one-word list, an object among the words is kept '
+        'in the extras', () {
+      final result = parseStageSetAnswer({
+        'summary': 'x',
+        'tags': {
+          'mood': 'cheerful',
+          'theme': [
+            'friendship',
+            {'odd': 1}
+          ],
+        },
+        'title': 7,
+      }, model: 'm', language: 'en');
+      expect(result.tags, ['mood:cheerful', 'theme:friendship']);
+      expect(result.title, isNull);
+      expect(result.extras, {
+        'title': 7,
+        'tags': {
+          'theme': [
+            'friendship',
+            {'odd': 1}
+          ],
+        },
+      });
+    });
+
     test('a long figure list stays under the text limit', () {
       final many = [
         for (var i = 0; i < 144; i++)
