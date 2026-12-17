@@ -2,8 +2,8 @@
 
 /// ai_access: connects the parent's OpenRouter account and is the only way off the device for AI
 /// requests (consent, kid-safe preamble, limits, output check, `data_collection: deny`, model per
-/// slot; ADR-0005, ADR-0016). Consumers ask for consent with [ensureAiConsent] and show
-/// [AiSendNotice] at their send button; they build their schemas with [PortableSchema], read
+/// slot, the parent's cost gate; ADR-0005, ADR-0016). Consumers ask for consent and the cost gate
+/// with [ensureAiSend] before every send and show [AiSendNotice] at their send button; they build their schemas with [PortableSchema], read
 /// answers with [AnswerReader] and show failures through [AiProblem] (architecture review A5).
 ///
 /// Public entry point of the module: other modules import only this file, and use the gateway
@@ -38,4 +38,4 @@ export 'presentation/ai_providers.dart'
     show aiConnectionProvider, aiGatewayProvider;
 export 'presentation/ai_send_notice.dart' show AiSendNotice;
 export 'presentation/ai_settings_screen.dart' show AiSettingsScreen;
-export 'presentation/ensure_ai_consent.dart' show ensureAiConsent;
+export 'presentation/ensure_ai_consent.dart' show ensureAiConsent, ensureAiSend;

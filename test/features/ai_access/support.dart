@@ -85,7 +85,8 @@ final class FakeProvider implements AiProvider {
       {this.info,
       this.failure,
       this.list = const [],
-      this.answer = const {'ok': true}});
+      this.answer = const {'ok': true},
+      this.costUsd});
 
   KeyInfo? info;
   Object? failure;
@@ -93,6 +94,9 @@ final class FakeProvider implements AiProvider {
 
   /// The JSON object [complete] answers with.
   Map<String, Object?> answer;
+
+  /// The cost [complete] reports (null: none).
+  double? costUsd;
   final calls = <String>[];
 
   /// The request [complete] got last, as the gateway passed it on.
@@ -109,7 +113,7 @@ final class FakeProvider implements AiProvider {
     return AiResult(
         json: answer,
         model: model,
-        usage: const AiUsage(inputTokens: 1, outputTokens: 1));
+        usage: AiUsage(inputTokens: 1, outputTokens: 1, costUsd: costUsd));
   }
 
   @override
