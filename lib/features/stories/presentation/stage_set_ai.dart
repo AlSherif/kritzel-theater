@@ -108,6 +108,11 @@ Future<DescribedStageSet?> describeStageSetWithAi(
       barrierDismissible: false,
       builder: (context) => _DescribeProgress(
             run: () async {
+              // Nothing is paid for that couldn't be stored (architecture review A8).
+              if (!await stageSets.canStoreDescription(set.id)) {
+                throw StateError(
+                    'The description was written by a newer version');
+              }
               final StageSetAnalysisInput prepared;
               try {
                 prepared = await inputOf();
@@ -284,13 +289,15 @@ class _DescribeProgressState extends State<_DescribeProgress> {
               style: TextStyle(color: theme.colorScheme.error)),
           const SizedBox(height: 4),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            OutlinedButton.icon(
-              key: const ValueKey('stageSetDescribeRetry'),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-              onPressed: _retry,
-              icon: const Icon(Icons.refresh),
-              label: Text(l10n.aiScanRetry),
-            ),
+            // Trying again can't store it either.
+            if (failure.problem != StageSetAnalysisProblem.notStored)
+              OutlinedButton.icon(
+                key: const ValueKey('stageSetDescribeRetry'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                onPressed: _retry,
+                icon: const Icon(Icons.refresh),
+                label: Text(l10n.aiScanRetry),
+              ),
             if (stageSetFailureNeedsSettings(failure))
               TextButton.icon(
                 key: const ValueKey('stageSetDescribeSettings'),

@@ -7,6 +7,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/stories/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/domain/stage_set_analysis.dart';
 import 'package:kritzel_theater/features/stories/presentation/stage_set_ai.dart';
@@ -215,6 +216,31 @@ void main() {
     expect(find.text('On the meadow'), findsOneWidget);
     expect(
         find.byKey(const ValueKey('stageSetAnalysedMark-a')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'over a description of a newer version: nothing is sent, no "try '
+      'again" (architecture review A8)', (tester) async {
+    await h.fill(tester);
+    await saveSet(tester);
+    await tester.runAsync(() => h.storiesDb
+        .into(h.storiesDb.stageSetDescriptions)
+        .insert(StageSetDescriptionsCompanion.insert(
+            stageSetId: 'a',
+            descriptionJson: '{"summary":"newer"}',
+            version: 99,
+            source: 'family')));
+    final analyzer = _FakeStageSetAnalyzer([_answer('en')]);
+    await h.pump(tester, const Size(390, 844), const StageSetsTab(),
+        extra: [...extra(analyzer)].cast());
+    await h.tapKey(tester, 'stageSet-a');
+    await h.tapKey(tester, 'stageSetDescribe');
+    await h.tapKey(tester, 'stageSetDescribeConfirm');
+    expect(find.byKey(const ValueKey('stageSetDescribeError')), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().actionFailed), findsOneWidget);
+    expect(find.byKey(const ValueKey('stageSetDescribeRetry')), findsNothing);
+    expect(analyzer.sent, isEmpty);
     expect(tester.takeException(), isNull);
   });
 

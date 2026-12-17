@@ -85,6 +85,11 @@ abstract interface class StageSetLibrary {
       StageSetId id, StageSetAnalysis analysis,
       {DateTime? analysedAt});
 
+  /// Whether a description of stage set [id] could be stored now: false when its stored
+  /// description was written by a newer app version ([applyAnalysis] would refuse it). Asked
+  /// before a paid send (architecture review A8).
+  Future<bool> canStoreDescription(StageSetId id);
+
   /// The family's edit of the description's [summary] or [tags] (null: unchanged); every field
   /// whose value changes is marked as the family's. Throws an [ArgumentError] for an unknown id,
   /// and a [StateError] for a stored description of a newer app version (left as it is).
