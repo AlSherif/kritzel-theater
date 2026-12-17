@@ -220,7 +220,7 @@ class FiguresTab extends ConsumerWidget {
     }
   }
 
-  /// The figure's sheet: name and tags (no parent gate: organising).
+  /// The figure's sheet: its fields and tags (no parent gate: organising).
   Future<void> _figureSheet(BuildContext context, WidgetRef ref, Figure figure,
       _Contents contents) async {
     final DrawingLibrary library = ref.read(drawingLibraryProvider);
@@ -229,6 +229,8 @@ class FiguresTab extends ConsumerWidget {
     final metadata = library
         .figureMetadata(figure.id)
         .then<FigureMetadata?>((m) => m, onError: (Object _) => null);
+    // The scan record, for the undo back to the values before the AI.
+    final analysis = library.analysis(figure.drawing);
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -257,7 +259,17 @@ class FiguresTab extends ConsumerWidget {
                 // Deleted meanwhile: nothing to change.
               }
             },
+            onOrientation: (orientation) async {
+              try {
+                await library.updateFigure(figure.id, orientation: orientation);
+              } on ArgumentError {
+                // Deleted meanwhile: nothing to change.
+              }
+            },
+            onDescription: (description) =>
+                library.setFigureDescription(figure.id, description),
             metadata: metadata,
+            analysis: analysis,
           ),
         ),
       ),
