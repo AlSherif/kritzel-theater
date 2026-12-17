@@ -10,6 +10,8 @@ import '../../../core/widgets/parent_gate.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_analysis.dart';
 import '../domain/drawing_library.dart';
+import '../domain/figure.dart' show DefaultRole;
+import '../domain/finding_match.dart' show normalizedBox;
 import '../domain/stored_analysis.dart';
 import 'ai_scan_run.dart';
 import 'drawing_thumbnail.dart';
@@ -200,6 +202,25 @@ class AiScanProgress extends ConsumerWidget {
   }
 }
 
+/// How many of the AI's findings on [drawing] "Cut out the figures the AI found" offers to cut
+/// ([StoredAnalysis.findingsToCut]; [record] if just applied, otherwise the stored one). Errors
+/// count as none: the entry is an offer, not a must.
+Future<int> aiFoundToCut(DrawingLibrary library, Drawing drawing,
+    {StoredAnalysis? record}) async {
+  try {
+    final stored = record ?? await library.analysis(drawing.id);
+    if (stored == null) return 0;
+    final saved = await library.figures(drawing: drawing.id);
+    return stored.findingsToCut(background: [
+      for (final f in saved)
+        if (f.defaultRole == DefaultRole.fixed)
+          normalizedBox(f.box, drawing.widthPx, drawing.heightPx)
+    ]).length;
+  } on Object {
+    return 0;
+  }
+}
+
 /// "Let the AI analyze" from an image's menu (plan ai-scan, Decision 7): first the send notice
 /// with the cost (for an image analysed before: when, and that analysing again replaces the AI's
 /// values but keeps the family's), then the parent's consent, then the request with its
@@ -223,7 +244,8 @@ Future<void> analyzeDrawingWithAi(BuildContext context,
     final cut = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
-        builder: (context) => _AnalyzeProgress(run: run));
+        builder: (context) =>
+            _AnalyzeProgress(run: run, drawing: drawing, library: library));
     if (cut == true && context.mounted) await cutAiFound(context, drawing);
   } finally {
     run.dispose();
@@ -293,15 +315,22 @@ class _AnalyzeQuestion extends StatelessWidget {
 /// Runs [run] (one picture) and shows its progress, then its result or failure; closes once
 /// it isn't running.
 class _AnalyzeProgress extends StatefulWidget {
-  const _AnalyzeProgress({required this.run});
+  const _AnalyzeProgress(
+      {required this.run, required this.drawing, required this.library});
 
   final AiScanRun run;
+  final Drawing drawing;
+  final DrawingLibrary library;
 
   @override
   State<_AnalyzeProgress> createState() => _AnalyzeProgressState();
 }
 
 class _AnalyzeProgressState extends State<_AnalyzeProgress> {
+  /// The number of findings to cut for [_toCutOf] (another result after "Try again").
+  Future<int>? _toCut;
+  StoredAnalysis? _toCutOf;
+
   @override
   void initState() {
     super.initState();
@@ -315,9 +344,11 @@ class _AnalyzeProgressState extends State<_AnalyzeProgress> {
       listenable: widget.run,
       builder: (context, _) {
         final running = widget.run.running;
-        final toCut = running
-            ? 0
-            : widget.run.items.single.result?.findingsToCut.length ?? 0;
+        final result = running ? null : widget.run.items.single.result;
+        if (result != null && !identical(result, _toCutOf)) {
+          _toCutOf = result;
+          _toCut = aiFoundToCut(widget.library, widget.drawing, record: result);
+        }
         return PopScope(
           canPop: !running,
           child: AlertDialog(
@@ -326,13 +357,20 @@ class _AnalyzeProgressState extends State<_AnalyzeProgress> {
             content:
                 SingleChildScrollView(child: AiScanProgress(run: widget.run)),
             actions: [
-              if (toCut > 0)
-                TextButton.icon(
-                  key: const ValueKey('aiAnalyzeCutFound'),
-                  style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: () => Navigator.of(context).pop(true),
-                  icon: const Icon(Icons.auto_fix_high),
-                  label: Text(l10n.drawingCutAiFound(toCut)),
+              if (result != null)
+                FutureBuilder<int>(
+                  future: _toCut,
+                  builder: (context, toCut) => switch (toCut.data) {
+                    final count? when count > 0 => TextButton.icon(
+                        key: const ValueKey('aiAnalyzeCutFound'),
+                        style: TextButton.styleFrom(
+                            minimumSize: const Size(0, 48)),
+                        onPressed: () => Navigator.of(context).pop(true),
+                        icon: const Icon(Icons.auto_fix_high),
+                        label: Text(l10n.drawingCutAiFound(count)),
+                      ),
+                    _ => const SizedBox.shrink(),
+                  },
                 ),
               FilledButton(
                 key: const ValueKey('aiAnalyzeClose'),

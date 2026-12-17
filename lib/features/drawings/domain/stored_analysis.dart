@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'drawing_analysis.dart';
+import 'finding_match.dart' show boxCentre;
 import 'figure.dart';
 import 'ids.dart';
 import 'metadata.dart';
@@ -90,12 +91,19 @@ final class StoredAnalysis {
   /// The findings no figure was matched to (indices in [DrawingAnalysis.figures]).
   List<int> get unmatchedFindings => applied.unmatched;
 
-  /// The [unmatchedFindings] with a box: those the cut assist can cut out (plan ai-cut-assist).
-  List<int> get findingsToCut => [
+  /// The [unmatchedFindings] the cut assist can cut out (plan ai-cut-assist): those with a box,
+  /// except a background finding whose centre lies in one of the [background] boxes (the
+  /// drawing's saved background figures, in 0..1): that is the saved figure, and "Cut more"
+  /// leaves it out too (`assistCut`). Background plates are not passed: they are never matched.
+  List<int> findingsToCut({Iterable<NormRect> background = const []}) => [
         for (final i in unmatchedFindings)
-          if (i >= 0 &&
-              i < analysis.figures.length &&
-              analysis.figures[i].box != null)
-            i
+          if (i >= 0 && i < analysis.figures.length)
+            if (analysis.figures[i] case FigureFinding(:final box?, :final role)
+                when role != DefaultRole.fixed ||
+                    !background.any((b) => _holds(b, boxCentre(box))))
+              i
       ];
+
+  static bool _holds(NormRect box, NormPoint p) =>
+      p.x >= box.x0 && p.x <= box.x1 && p.y >= box.y0 && p.y <= box.y1;
 }

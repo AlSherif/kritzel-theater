@@ -207,8 +207,7 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
     final library = ref.read(drawingLibraryProvider);
     final analyzer = ref.read(drawingAnalyzerProvider);
     // The AI's findings no figure shows yet (plan ai-cut-assist).
-    final toCut =
-        (await library.analysis(drawing.id))?.findingsToCut.length ?? 0;
+    final toCut = await aiFoundToCut(library, drawing);
     if (!context.mounted) return;
     final action = await showModalBottomSheet<String>(
       context: context,
