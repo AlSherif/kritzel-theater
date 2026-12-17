@@ -80,24 +80,29 @@ Future<DescribedStageSet?> describeStageSetWithAi(
   // Painted once, for the estimate and the request.
   Future<StageSetAnalysisInput>? input;
   Future<StageSetAnalysisInput> inputOf() => input ??= prepare(set, language);
+  Future<CostEstimate?> estimate() async {
+    try {
+      return switch (await analyzer.estimate(await inputOf())) {
+        final cost? => CostEstimate(minUsd: cost.minUsd, maxUsd: cost.maxUsd),
+        null => null,
+      };
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<double?> maxCostUsd() async => (await estimate())?.maxUsd;
+
   final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => _DescribeQuestion(
-            analysedAt: analysedAt,
-            estimate: () async {
-              try {
-                return switch (await analyzer.estimate(await inputOf())) {
-                  final cost? =>
-                    CostEstimate(minUsd: cost.minUsd, maxUsd: cost.maxUsd),
-                  null => null,
-                };
-              } on Object {
-                return null;
-              }
-            },
-          ));
+      builder: (context) =>
+          _DescribeQuestion(analysedAt: analysedAt, estimate: estimate));
   if (confirmed != true || !context.mounted) return null;
-  if (!await ensureAiConsent(context) || !context.mounted) return null;
+  if (!await ensureAiSend(context,
+          slot: AiModelSlot.vision, maxCostUsd: maxCostUsd) ||
+      !context.mounted) {
+    return null;
+  }
   return showDialog<DescribedStageSet>(
       context: context,
       barrierDismissible: false,
@@ -115,6 +120,7 @@ Future<DescribedStageSet?> describeStageSetWithAi(
               return stageSets.applyAnalysis(set.id, analysis);
             },
             offerCheck: offerCheck,
+            maxCostUsd: maxCostUsd,
           ));
 }
 
@@ -175,11 +181,15 @@ class _DescribeQuestion extends StatelessWidget {
 /// Runs the description and shows its progress, then its result or failure; closes once it
 /// isn't running.
 class _DescribeProgress extends StatefulWidget {
-  const _DescribeProgress({required this.run, required this.offerCheck});
+  const _DescribeProgress(
+      {required this.run, required this.offerCheck, required this.maxCostUsd});
 
   final Future<({StageSet set, StoredStageSetDescription stored})> Function()
       run;
   final bool offerCheck;
+
+  /// The request's upper estimate, for the cost gate before "try again".
+  final Future<double?> Function() maxCostUsd;
 
   @override
   State<_DescribeProgress> createState() => _DescribeProgressState();
@@ -224,7 +234,11 @@ class _DescribeProgressState extends State<_DescribeProgress> {
   }
 
   Future<void> _retry() async {
-    if (!await ensureAiConsent(context) || !mounted) return;
+    if (!await ensureAiSend(context,
+            slot: AiModelSlot.vision, maxCostUsd: widget.maxCostUsd) ||
+        !mounted) {
+      return;
+    }
     await _start();
   }
 
