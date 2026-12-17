@@ -109,25 +109,33 @@ masks stay local (no mask or polygon from the AI), and nothing the AI returns is
    figures (a new photo, "Find figures again", "Cut more") and the drawing has a stored analysis. Only the open
    findings take part: those no saved figure has matched (or whose figure was deleted). Background plates and figures
    the family fixed (copied in, saved) are not touched; a finding whose centre lies on one is left out.
-2. **A merge is split.** A local figure holding open findings' centres (by its mask) is a merge when they cover less
+2. **Pieces are joined first** (owner, 2026-12-17). Fresh figures lying at least 80 % inside one open finding's grown
+   box, two or more, whose box together overlaps the finding's by IoU ≥ 0.5 and by 0.1 more than the best single
+   piece, become one figure with that finding (`findJoins`); a piece that is another finding's better match stays
+   apart. Only their pixels inside the grown box are joined: what lies outside (a neighbour in front) stays a figure of
+   its own. A joined figure carries its finding, so the split below never splits it again, and split parts are never
+   joined.
+3. **A merge is split.** A local figure holding open findings' centres (by its mask) is a merge when they cover less
    than 70 % of its box, from **one** finding (`findMerges`). It is split on the device by the watershed of the
    review's split (`FigureCutter.separate`), seeded at the findings' centres and **kept inside their boxes grown by
    4 %**; what lies outside them (fence, ground, scribble) stays a figure of its own, so no pixel is lost.
-3. **A missing figure is cut in its box.** A finding no figure shows is cut by `FigureCutter.cutInBox`: GrabCut
+4. **A missing figure is cut in its box.** A finding no figure shows is cut by `FigureCutter.cutInBox`: GrabCut
    initialised with the grown box, kept to the drawing's ink (the segmenter's ink map, dilated 2 px), closed, its
    largest part filled. No cut when it is smaller than 15 % of the box or touches all four sides of it (the box was
    mostly paper or background); the finding then stays open. A cut overlapping a figure already there (IoU ≥ 0.8) is
    not added.
-4. **Marked.** A figure from a split or a cut takes its finding (name, role, orientation; `withFindings`) and is
+5. **Marked.** A figure from a join, a split or a cut takes its finding (name, role, orientation; `withFindings`) and is
    marked "found by the AI" (`ReviewFigure.foundByAi`: a badge on the canvas and a hint), so the family checks it.
    Saving applies the findings as before; open findings stay in the record.
-5. **Later.** An image with open findings that have a box offers "Cut out the N figures the AI found" in its menu and
+6. **Later.** An image with open findings that have a box (a background finding on a saved background figure
+   doesn't count) offers "Cut out the N figures the AI found" in its menu and
    in the analysis result: a "Cut more" round (`aiFoundOnly`) proposing only the figures that show one of them.
 
 Measured offline on the six real photos with the default model's recorded answers: actors acceptable without a tap
-2 → 13 of 18, items 8 → 20 of 36 ([evaluation](../../evaluations/ai-scan.md), "Cut assist"). Deviations from the
-plan, each measured: the watershed kept inside the boxes (on the whole figure it pulled fences into the animals),
-a merge from one finding (planned two), the background rule also for merges.
+2 → 15 of 18 (13 without the join), items 8 → 20 of 36 ([evaluation](../../evaluations/ai-scan.md), "Cut assist").
+Deviations from the plan, each measured: the watershed kept inside the boxes (on the whole figure it pulled fences
+into the animals), a merge from one finding (planned two), the background rule also for merges; the join was added
+by the owner's decision of 2026-12-17.
 
 ## Consequences
 - Plans 3–7 build on typed results; the review (plan 5) shows the extras and lets the family correct every field;

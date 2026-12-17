@@ -238,8 +238,8 @@ class ReviewController extends ChangeNotifier {
   }
 
   /// [fresh] figures with the drawing's stored analysis, for the findings no saved figure was
-  /// matched to: the cut assist (plan ai-cut-assist, [assistCut]) splits figures holding
-  /// findings, gives the AI's names and roles to the figures matching a finding (plan ai-scan)
+  /// matched to: the cut assist (plan ai-cut-assist, [assistCut]) joins pieces of one finding,
+  /// splits figures holding findings, gives the AI's names and roles to the figures matching a finding (plan ai-scan)
   /// and cuts the findings no figure shows inside their boxes; [references] are the saved
   /// figures shown besides. The family sees it all before saving. Without an analysis the
   /// figures stay as they are.
