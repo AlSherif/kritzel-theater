@@ -342,4 +342,39 @@ void main() {
     expect(apart.where((f) => f.ai != null), hasLength(1));
     expect(apart, hasLength(2));
   });
+
+  test(
+      'a piece holding another finding\'s centre or a background piece is not '
+      'joined (code review)', () async {
+    // The princess cut into two pieces; the lower one holds a small figure in front of her
+    // (its own finding), so it is not joined but split at both centres.
+    final top = _box(NormRect(0.5, 0.2, 0.7, 0.5));
+    final lower = _box(NormRect(0.5, 0.5, 0.7, 0.9));
+    final findings = [
+      _finding(NormRect(0.5, 0.2, 0.7, 0.9), name: 'Prinzessin'),
+      _finding(NormRect(0.55, 0.75, 0.65, 0.88), name: 'Kind'),
+    ];
+    final cutter = _FakeCutter();
+    final result = await assistCut(
+        [_figure(0, top), _figure(1, lower)], findings, [0, 1],
+        image: _image, cutter: cutter);
+    expect(cutter.separated, hasLength(1), reason: 'the lower piece is split');
+    expect([for (final f in result) f.name].where((n) => n == 'Kind'),
+        hasLength(1));
+    // A bush the presort calls background, inside an actor's box beside the actor's pieces:
+    // not joined into the actor.
+    final bush = _box(NormRect(0.52, 0.8, 0.58, 0.88));
+    final joined = await assistCut([
+      _figure(0, top),
+      _figure(1, _box(NormRect(0.6, 0.5, 0.7, 0.9))),
+      _figure(2, bush, role: DefaultRole.fixed),
+    ], [
+      findings[0]
+    ], [
+      0
+    ], image: _image, cutter: _FakeCutter());
+    final princess = joined.singleWhere((f) => f.name == 'Prinzessin');
+    expect(princess.mask.overlap(bush), 0);
+    expect(joined.singleWhere((f) => f.key == 2).mask.samePixels(bush), isTrue);
+  });
 }

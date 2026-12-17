@@ -68,7 +68,8 @@ NormRect grownBox(NormRect box) {
 /// order:
 /// 0. **pieces joined:** new figures lying inside one finding's grown box that together match it
 ///    clearly better than any one of them ([findJoins] with the `join…` rules of
-///    [CutAssistRules]) become one figure (their masks' union) with that finding, marked
+///    [CutAssistRules]; not a piece holding another finding's centre or a background piece for
+///    a figure finding) become one figure (their masks' union) with that finding, marked
 ///    [ReviewFigure.foundByAi]; it takes no part in the split, so a join is never split again
 ///    and a split part is never joined;
 /// 1. **merges split:** a new figure that is a merge ([findMerges] with
@@ -139,20 +140,36 @@ Future<List<ReviewFigure>> assistCut(
   };
   if (join) {
     final pieces = fresh();
-    final open = [
-      for (final j in withBox)
-        if (openSet.contains(j)) j
-    ];
+    // A piece holding another finding's centre is that finding's too (the split below takes it
+    // apart); a background piece joins only a background finding (code review).
+    bool joinable(int i, int j) {
+      final piece = pieces[i];
+      if (piece.defaultRole == DefaultRole.fixed &&
+          findings[j].role != DefaultRole.fixed) {
+        return false;
+      }
+      for (final (k, other) in findings.indexed) {
+        if (k == j || other.box == null) continue;
+        final centre = boxCentre(other.box!);
+        if (piece.mask.isSet(px(centre.x, width), px(centre.y, height))) {
+          return false;
+        }
+      }
+      return true;
+    }
+
     final joins = findJoins(
       [for (final f in pieces) normalizedBox(f.mask.bounds!, width, height)],
-      [for (final j in open) findings[j].box],
-      inside: (i, j) => _shareInside(pieces[i].mask, grown[open[j]]!),
+      [for (final f in findings) f.box],
+      open: withBox,
+      inside: (i, j) =>
+          joinable(i, j) ? _shareInside(pieces[i].mask, grown[j]!) : 0,
       insideShare: CutAssistRules.joinInsideShare,
       minIou: CutAssistRules.joinMinIou,
       minGain: CutAssistRules.joinMinGain,
     );
     for (final MapEntry(key: j, value: members) in joins.entries) {
-      final index = open[j];
+      final index = j;
       final box = grown[index]!;
       final parts = [for (final m in members) pieces[m]];
       // The pieces inside the finding's grown box become one figure; what lies outside (a

@@ -111,8 +111,8 @@ masks stay local (no mask or polygon from the AI), and nothing the AI returns is
    the family fixed (copied in, saved) are not touched; a finding whose centre lies on one is left out.
 2. **Pieces are joined first** (owner, 2026-12-17). Fresh figures lying at least 80 % inside one open finding's grown
    box, two or more, whose box together overlaps the finding's by IoU ≥ 0.5 and by 0.1 more than the best single
-   piece, become one figure with that finding (`findJoins`); a piece that is another finding's better match stays
-   apart. Only their pixels inside the grown box are joined: what lies outside (a neighbour in front) stays a figure of
+   piece, become one figure with that finding (`findJoins`); a piece that is another finding's better match, holds
+   another finding's centre (the split takes it apart) or is a background piece for a figure finding stays apart. Only their pixels inside the grown box are joined: what lies outside (a neighbour in front) stays a figure of
    its own. A joined figure carries its finding, so the split below never splits it again, and split parts are never
    joined.
 3. **A merge is split.** A local figure holding open findings' centres (by its mask) is a merge when they cover less

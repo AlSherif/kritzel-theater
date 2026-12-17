@@ -115,21 +115,23 @@ double _covered(NormRect figure, NormRect finding) {
 }
 
 /// Joins for the cut assist (owner, 2026-12-17): findings the local search split into several
-/// pieces. [pieces] are the cut figures' boxes, [findings] the findings' boxes (null: no box,
-/// never joined), both in 0..1 of the same drawing; [inside] gives the share of piece `i`'s
-/// pixels inside finding `j`'s grown box. A finding joins the pieces lying at least
+/// pieces. [pieces] are the cut figures' boxes, [findings] all the findings' boxes (null: no
+/// box), both in 0..1 of the same drawing; only the findings in [open] join pieces; [inside]
+/// gives the share of piece `i`'s pixels inside finding `j`'s grown box (0: the piece may not
+/// join it). A finding joins the pieces lying at least
 /// [insideShare] inside its box, if there are two or more, the box around them overlaps the
 /// finding by at least [minIou] and by at least [minGain] more than the best single piece; a
-/// piece that overlaps another finding more than this one (and by [findingMatchIou] or more) is
-/// that finding's and left out. Each piece joins at most one finding, the best overlap first.
+/// piece that overlaps any other finding more than this one (and by [findingMatchIou] or more)
+/// is that finding's and left out. Each piece joins at most one finding, the best overlap first.
 /// Returns, per finding, the indices of the pieces it joins (in [pieces] order).
 Map<int, List<int>> findJoins(List<NormRect> pieces, List<NormRect?> findings,
-    {required double Function(int piece, int finding) inside,
+    {required Iterable<int> open,
+    required double Function(int piece, int finding) inside,
     required double insideShare,
     required double minIou,
     required double minGain}) {
   final options = <(double, int, List<int>)>[];
-  for (var j = 0; j < findings.length; j++) {
+  for (final j in open) {
     final finding = findings[j];
     if (finding == null) continue;
     final members = <int>[];
