@@ -137,15 +137,18 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
   `AiGateway`; it refuses a request without the parent's current consent (versioned, bound to the provider) before
   anything is sent, checks the request limits, opens every system message with a fixed kid-safe preamble, adds
   `provider.data_collection: "deny"` to every OpenRouter request, hands out only answers that pass the structural
-  output check, and keeps the OpenRouter key only in `flutter_secure_storage`. Consumers ask for the consent with
-  `ensureAiConsent` (behind the parent gate) and show `AiSendNotice` (what goes out, the estimated cost) at their send
-  button. The parent connects their own account by OAuth PKCE with a
+  output check (per-field stored limits), and keeps the OpenRouter key only in `flutter_secure_storage`. Consumers call
+  `ensureAiSend` before every send (the consent behind the parent gate, then the opt-in cost gate: a paid send over
+  the parent's daily limit asks for the parent gate; architecture review A7) and show `AiSendNotice` (what goes out,
+  the estimated cost) at their send button; they build schemas with `PortableSchema` (checked by the gateway) and
+  read answers with `AnswerReader` (architecture review A5). The parent connects their own account by OAuth PKCE with a
   localhost callback the app serves for one login, or pastes a key. Which bytes a consumer may send (the straightened
   paper, a cut-out on white, a stage set's contact sheet, text metadata; §1) is the consumer's rule.
 - **Language:** every user-facing string comes from l10n (German + English, `lib/core`); the story language follows the app language.
 - **Phone and tablet:** layouts adapt by width (one column on phones, side by side on tablets); the stage keeps a fixed
   aspect ratio (16:9) with letterboxing ([ADR-0007](adr/0007-theater-stage.md)); touch targets are large enough for kids.
-- **Parent gate:** settings, OpenRouter connection, costs, sharing and deleting sit behind the parent gate from `lib/core`.
+- **Parent gate:** settings, OpenRouter connection, costs (paid AI sends over the opt-in daily limit), sharing and
+  deleting sit behind the parent gate from `lib/core`.
   Now a minimal one (`confirmByParent` in `lib/core/widgets/parent_gate.dart`): a dialog with an adult wording and a
   button held for 2 s with a progress ring; it guards the settings hub (theater and AI settings) and deleting drawings,
   figures and stage sets.

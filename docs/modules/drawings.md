@@ -321,9 +321,12 @@ names `name`, `defaultRole`, `makesSounds`, `orientation`; unknown names ignored
 family's; the empty table `drawing_analyses` is created. v9 → v10 (ADR-0017 amendment, plan
 [figure-parts](../plans/m3-ai-scan-7-figure-parts.md)): the empty table `figure_part_analyses` is created (one row per
 figure: when, model, parts format version, language, the AI's parts and the parts before; `library/data/parts_record_codec.dart`,
-record version 1). Metadata sections are versioned JSON read by `metadata_codec.dart` (every key written, unknown or missing keys
+record version 1). v10 → v11 (plan [scan-follow-ups](../plans/m4-story-spike-2-scan-follow-ups.md)): `figures` gets
+`found_by_ai` (false for every existing figure). Metadata sections are versioned JSON read by `metadata_codec.dart` (every key written, unknown or missing keys
 rejected; `measured` by `measured_version`, `description` by its `version` key); a section it can't read (newer) reads
-as absent and is not overwritten.
+as absent and is not overwritten. The same holds for the scan record and the parts record (architecture review A8): a
+row whose JSON carries a record version above the app's reads as none, and `applyAnalysis` / `applyParts` refuse to
+replace it (`StateError`, shown as "That didn't work", `AnalysisNotStored`); a broken row may be replaced.
 
 Thumbnails made before plan [scan-session](../plans/m3-ai-scan-1-scan-session.md) are `thumbs/<id>.png`;
 `thumbnailBytes` reads the JPEG first, then the old PNG, and deleting a drawing deletes both. `ThumbnailBackfill`
@@ -429,13 +432,20 @@ cover less than 70 % of its box is split at their centres inside their boxes (gr
 `FigureCutter.separate`); the rest stays a figure of its own. A finding no figure shows is cut inside its box
 (`FigureCutter.cutInBox`: GrabCut kept to the ink; none when it is too small or fills the box to all four sides).
 Plates, fixed figures, saved references and findings on them are left alone. Those figures carry `foundByAi`: a
-sparkle badge on the canvas ("Found by the AI") and a hint when selected. An image whose record still has open
+sparkle badge on the canvas ("Found by the AI") and a hint when selected. Saving stores the mark with the figure
+(`Figure.foundByAi`, schema 11; plan [scan-follow-ups](../plans/m4-story-spike-2-scan-follow-ups.md)); it records
+where the cut came from, stays through every edit and shows as the "Found by the AI" badge at the top of the figure's
+fields in the figure sheet and the AI results pager. A merge of two or more figure findings is seeded with each
+finding's own area (`splitSeeds`: the figure's pixels in its box that no other box covers, an inner box keeping its
+pixels against a box that holds it; the centre when none is left), several seeds per part (`FigureCutter.separate`'s
+`groups`); with fewer, the centres. A split part whose box IoU with its finding is under
+`CutAssistRules.minSplitIou` (0.4) is no match: that finding is cut in its box instead. An image whose record still has open
 findings with a box offers "Cut out the N figures the AI found" (its menu, `drawingCutAiFound`, and the analysis
 result, `aiAnalyzeCutFound`; `StoredAnalysis.findingsToCut`): a "Cut more" round (`aiFoundOnly`) proposing only the
 figures that show one (a background finding on a saved background figure is not counted: it is that figure; a
 finding whose cut fails stays open and offered). If a split or a cut fails, the review loads as without the assist.
 On the six real photos with the default model's answers: actors acceptable without a tap
-2 → 15 of 18 ([evaluation](../evaluations/ai-scan.md), "Cut assist", `test/features/drawings/ai_cut_assist_eval_test.dart`). Saving stores the values before the AI in the record and applies the findings to the saved figures
+2 → 15 of 18 (17 of 18 with the own-area seeds, plan scan-follow-ups) ([evaluation](../evaluations/ai-scan.md), "Cut assist", `test/features/drawings/ai_cut_assist_eval_test.dart`). Saving stores the values before the AI in the record and applies the findings to the saved figures
 (`applyAnalysisTo`); typed names and picked orientations of new figures are marked as the family's.
 
 **Checking the results** (plan [ai-results-review](../plans/m3-ai-scan-5-ai-results-review.md), ADR-0017's third
