@@ -4,7 +4,8 @@ import 'dart:async';
 
 import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
 
-/// Shared by the AI scan tests (`ai_scan_test.dart`, `scan_screen_test.dart`): a fake
+/// Shared by the AI scan and parts tests (`ai_scan_test.dart`, `scan_screen_test.dart`,
+/// `figure_parts_test.dart`): a fake
 /// analyzer (no request leaves the test) and the stored consent.
 
 /// The consent as `ai_access` stores it, for the default provider.
@@ -16,11 +17,15 @@ const aiTestConsent = <String, Object>{
 
 /// Answers with [answers] in turn (a [DrawingAnalysis] or an [AnalysisFailure] to throw); a
 /// [gate] holds each answer until it is completed. Counts what was sent.
+/// The parts requests answer with [partsAnswers] in turn (a [FigureParts] or an
+/// [AnalysisFailure]); [partsSent] counts them.
 class FakeAnalyzer implements DrawingAnalyzer {
-  FakeAnalyzer(this.answers);
+  FakeAnalyzer(this.answers, {this.partsAnswers = const []});
 
   final List<Object> answers;
+  final List<Object> partsAnswers;
   final sent = <AnalysisInput>[];
+  final partsSent = <PartsInput>[];
   int estimates = 0;
   Completer<void>? gate;
 
@@ -40,12 +45,40 @@ class FakeAnalyzer implements DrawingAnalyzer {
   }
 
   @override
-  Future<FigureParts> findParts(PartsInput input) => throw UnimplementedError();
+  Future<FigureParts> findParts(PartsInput input) async {
+    partsSent.add(input);
+    final answer = partsAnswers[(partsSent.length - 1) % partsAnswers.length];
+    if (gate case final gate?) await gate.future;
+    if (answer is AnalysisFailure) throw answer;
+    return answer as FigureParts;
+  }
 
   @override
-  Future<AnalysisCost?> estimateParts(PartsInput input) =>
-      throw UnimplementedError();
+  Future<AnalysisCost?> estimateParts(PartsInput input) async {
+    estimates++;
+    return const AnalysisCost(minUsd: 0.001, maxUsd: 0.002);
+  }
 }
+
+/// A parts answer with one part per label: each attached to the body by a joint, except a
+/// label after `>` ("hand>0": attached to part 0, held).
+FigureParts partsAnswer(List<String> labels) => FigureParts(
+      formatVersion: 1,
+      model: 'test/model',
+      language: 'en',
+      parts: [
+        for (final (i, label) in labels.indexed)
+          PartFinding(
+            label: label.split('>').first,
+            summary: 'The ${label.split('>').first}',
+            box: NormRect(0.1 * i, 0.1, 0.1 * i + 0.3, 0.5),
+            attach: NormPoint(0.1 * i + 0.15, 0.45),
+            attachedTo:
+                label.contains('>') ? int.parse(label.split('>').last) : null,
+            link: label.contains('>') ? PartLink.held : PartLink.joint,
+          ),
+      ],
+    );
 
 DrawingAnalysis analysis(List<FigureFinding> figures, {String title = 'Hi'}) =>
     DrawingAnalysis(
