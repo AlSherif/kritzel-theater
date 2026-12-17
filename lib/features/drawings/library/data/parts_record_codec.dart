@@ -5,7 +5,7 @@ import 'dart:convert';
 import '../domain/drawing_analysis.dart';
 import '../domain/ids.dart';
 import '../domain/stored_analysis.dart';
-import 'analysis_codec.dart' show partFromJson, partToJson;
+import 'analysis_codec.dart' show isNewerRecordJson, partFromJson, partToJson;
 import 'drawings_database.dart';
 
 // The JSON of a figure's parts record (`figure_part_analyses`, schema v10; plan figure-parts):
@@ -112,3 +112,10 @@ StoredParts? storedPartsFromRow(FigurePartAnalysisRow row) {
     return null;
   }
 }
+
+/// Whether [row] was written by a newer version of the app (a record version above
+/// [partsRecordVersion] in either JSON): such a record is never overwritten (architecture
+/// review A8). A broken value is not newer: asking for the parts again replaces it.
+bool isNewerPartsRecord(FigurePartAnalysisRow row) =>
+    isNewerRecordJson(row.resultJson, partsRecordVersion) ||
+    isNewerRecordJson(row.beforeJson, partsRecordVersion);

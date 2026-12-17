@@ -347,6 +347,47 @@ void main() {
     expect(drawingRow.descriptionJson, newer);
   });
 
+  test(
+      'a scan record of a newer version is never replaced; a broken one is '
+      '(architecture review A8)', () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final [figure] = await library.saveFigures(drawing.id, [draft(catBox)]);
+    await library.applyAnalysis(
+        drawing.id, analysisOf([FigureFinding(box: cat().box, name: 'Minka')]));
+    const newer = '{"version":99}';
+    for (final column in ['result', 'applied']) {
+      final original = await (db.select(db.drawingAnalyses)
+            ..where((t) => t.drawingId.equals(drawing.id.value)))
+          .getSingle();
+      await (db.update(db.drawingAnalyses)
+            ..where((t) => t.drawingId.equals(drawing.id.value)))
+          .write(column == 'result'
+              ? const DrawingAnalysesCompanion(resultJson: Value(newer))
+              : const DrawingAnalysesCompanion(appliedJson: Value(newer)));
+      await expectLater(
+          library.applyAnalysis(drawing.id,
+              analysisOf([FigureFinding(box: cat().box, name: 'Tiger')])),
+          throwsStateError,
+          reason: 'newer $column');
+      final row = await (db.select(db.drawingAnalyses)
+            ..where((t) => t.drawingId.equals(drawing.id.value)))
+          .getSingle();
+      expect(column == 'result' ? row.resultJson : row.appliedJson, newer);
+      expect((await library.figure(figure.id))!.name, 'Minka',
+          reason: 'nothing of the answer is applied');
+      await db.into(db.drawingAnalyses).insertOnConflictUpdate(original);
+    }
+
+    await (db.update(db.drawingAnalyses)
+          ..where((t) => t.drawingId.equals(drawing.id.value)))
+        .write(const DrawingAnalysesCompanion(resultJson: Value('[')));
+    await library.applyAnalysis(
+        drawing.id, analysisOf([FigureFinding(box: cat().box, name: 'Tiger')]));
+    expect((await library.analysis(drawing.id))!.analysis.figures.single.name,
+        'Tiger',
+        reason: 'a broken record is not newer: analysing again replaces it');
+  });
+
   test('a name the AI left out or left empty changes nothing', () async {
     final drawing = await library.addDrawing(_jpeg());
     final [figure] = await library.saveFigures(drawing.id, [draft(catBox)]);

@@ -154,3 +154,9 @@ final class AnalysisInvalidOutput extends AnalysisFailure {
 final class AnalysisImageUnusable extends AnalysisFailure {
   const AnalysisImageUnusable();
 }
+
+/// The answer came but couldn't be stored: the record or the description it would replace was
+/// written by a newer app version and is left as it is (architecture review A8).
+final class AnalysisNotStored extends AnalysisFailure {
+  const AnalysisNotStored();
+}

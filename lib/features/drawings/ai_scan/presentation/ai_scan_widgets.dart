@@ -35,6 +35,7 @@ String aiScanFailureMessage(
       AnalysisModelUnsupported() => l10n.aiScanErrorModel,
       AnalysisInvalidOutput() => l10n.aiScanErrorAnswer,
       AnalysisImageUnusable() => l10n.aiScanErrorImage,
+      AnalysisNotStored() => l10n.actionFailed,
     };
 
 /// Whether the way out of [failure] is in the AI settings (connect, another key or model).
