@@ -100,3 +100,4 @@ Revision 1 — self-reviewed by the planning session, after the architecture che
 Approved by the owner on 2026-12-15 (the batch of seven, with the evaluation run of up to 2 USD on the owner's key).
 
 ## Execution notes (nonbinding)
+- Start: baseline 0ee9a6c, now on `feat/ai-results-review` from origin/main 3736bbc (plans 1–4 merged as PRs #78, #79, #81, #83; CI PRs #80, #82, #84) with plan 4's three close-out commits. Files changed before the first edit: none. Adapted to plans 3–4: the record's `AppliedFigure.fields` (before/after per figure field) and `description`/`AppliedAnalysis.drawing` (whole descriptions before/after) are the undo source; per-field family marks are `Figure.familyEdited` and `editedByFamily` of the descriptions; the "found by the AI" mark of plan 4 is not saved (its Decision 4), so the pager can't show it for saved figures (deviation, see T3).
