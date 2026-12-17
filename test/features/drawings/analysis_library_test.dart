@@ -300,6 +300,52 @@ void main() {
         reason: 'the fields are applied as usual');
   });
 
+  test(
+      'an edit never replaces a description this version can\'t read '
+      '(the family\'s and the AI\'s writes)', () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final [catFigure] = await library.saveFigures(drawing.id, [draft(catBox)]);
+    const newer = '{"version":99,"what":"Tiger","mood":"brave"}';
+    await db.into(db.figureMetadataEntries).insertOnConflictUpdate(
+        FigureMetadataEntriesCompanion.insert(
+            figureId: catFigure.id.value,
+            descriptionJson: const Value(newer),
+            descriptionSource: const Value('family'),
+            updatedAt: DateTime.utc(2026, 12, 16)));
+    await db.into(db.drawingMetadataEntries).insertOnConflictUpdate(
+        DrawingMetadataEntriesCompanion.insert(
+            drawingId: drawing.id.value,
+            descriptionJson: const Value(newer),
+            descriptionSource: const Value('family'),
+            updatedAt: DateTime.utc(2026, 12, 16)));
+    expect((await library.figureMetadata(catFigure.id))!.description, isNull,
+        reason: 'read as none');
+    for (final byFamily in [true, false]) {
+      await expectLater(
+          library.setFigureDescription(
+              catFigure.id,
+              FigureDescription(
+                  what: 'Katze', source: DescriptionSource.family),
+              byFamily: byFamily),
+          throwsStateError);
+      await expectLater(
+          library.setDrawingDescription(
+              drawing.id,
+              DrawingDescription(
+                  title: 'Garten', source: DescriptionSource.family),
+              byFamily: byFamily),
+          throwsStateError);
+    }
+    final figureRow = await (db.select(db.figureMetadataEntries)
+          ..where((t) => t.figureId.equals(catFigure.id.value)))
+        .getSingle();
+    expect(figureRow.descriptionJson, newer);
+    final drawingRow = await (db.select(db.drawingMetadataEntries)
+          ..where((t) => t.drawingId.equals(drawing.id.value)))
+        .getSingle();
+    expect(drawingRow.descriptionJson, newer);
+  });
+
   test('a name the AI left out or left empty changes nothing', () async {
     final drawing = await library.addDrawing(_jpeg());
     final [figure] = await library.saveFigures(drawing.id, [draft(catBox)]);
