@@ -501,6 +501,34 @@ void main() {
     expect((await library.figure(figure.id))!.familyEdited, {FigureField.name});
   });
 
+  test('the "found by the AI" mark is saved, kept and survives edits',
+      () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final [found, local] = await library.saveFigures(drawing.id, [
+      FigureDraft(
+          spritePng: Uint8List.fromList([1]),
+          maskPng: Uint8List.fromList([1]),
+          box: catBox,
+          defaultRole: DefaultRole.actor,
+          foundByAi: true),
+      draft(treeBox),
+    ]);
+    expect([found.foundByAi, local.foundByAi], [true, false]);
+    expect((await library.figure(found.id))!.foundByAi, isTrue);
+    // Saved again from the review without the mark (an older draft): it stays.
+    final [kept, _] = await library.saveFigures(drawing.id, [
+      draft(catBox, name: 'Minka')._withId(found.id),
+      draft(treeBox)._withId(local.id),
+    ]);
+    expect(kept.foundByAi, isTrue);
+    // The family's edits and the AI's apply keep it.
+    expect((await library.updateFigure(found.id, name: 'Tiger')).foundByAi,
+        isTrue);
+    await library.applyAnalysis(drawing.id, analysisOf([cat()]));
+    expect((await library.figure(found.id))!.foundByAi, isTrue);
+    expect((await library.figure(local.id))!.foundByAi, isFalse);
+  });
+
   test('updateFigure by the AI marks nothing', () async {
     final drawing = await library.addDrawing(_jpeg());
     final [figure] = await library.saveFigures(drawing.id, [draft(catBox)]);
@@ -861,4 +889,20 @@ void main() {
       expect(description.title, 'Unser Bild');
     });
   });
+}
+
+extension on FigureDraft {
+  /// This draft keeping the figure [id].
+  FigureDraft _withId(FigureId id) => FigureDraft(
+        id: id,
+        spritePng: spritePng,
+        maskPng: maskPng,
+        box: box,
+        defaultRole: defaultRole,
+        name: name,
+        makesSounds: makesSounds,
+        orientation: orientation,
+        familyEdited: familyEdited,
+        foundByAi: foundByAi,
+      );
 }

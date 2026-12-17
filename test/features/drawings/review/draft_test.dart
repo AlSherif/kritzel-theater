@@ -86,4 +86,28 @@ void main() {
     expect(draft.id, const FigureId('f1'));
     expect(draft.familyEdited, isEmpty);
   });
+
+  test('the "found by the AI" mark goes with the draft and comes back', () {
+    final found = ReviewFigure(
+        key: 1,
+        mask: Mask.empty(4, 4),
+        defaultRole: DefaultRole.actor,
+        foundByAi: true);
+    expect(draftOf(found, _cut).foundByAi, isTrue);
+    expect(draftOf(found.copyWith(name: 'Lea'), _cut).foundByAi, isTrue,
+        reason: 'the family\'s edits keep it');
+    expect(draftOf(_figure(), _cut).foundByAi, isFalse);
+
+    final saved = Figure(
+        id: const FigureId('f'),
+        drawing: const DrawingId('d'),
+        defaultRole: DefaultRole.actor,
+        box: _cut.box,
+        createdAt: DateTime.utc(2026, 12, 17),
+        foundByAi: true);
+    final reopened = reviewFigureFromSaved(2, saved, Mask.empty(3, 4),
+        drawingWidth: 10, drawingHeight: 10, width: 10, height: 10);
+    expect(reopened.foundByAi, isTrue);
+    expect(saved.withChanges(name: 'Lea', byFamily: true).foundByAi, isTrue);
+  });
 }

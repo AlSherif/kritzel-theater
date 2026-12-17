@@ -58,7 +58,8 @@ abstract interface class DrawingLibrary {
   /// metadata description; its measured look becomes the draft's [FigureDraft.measured] (none:
   /// measured in the background at the next start). The family's marks
   /// ([Figure.familyEdited]) are the draft's [FigureDraft.familyEdited]; a kept figure also keeps
-  /// its own and gets one for every field whose value the draft changes.
+  /// its own and gets one for every field whose value the draft changes. The "found by the AI"
+  /// mark ([Figure.foundByAi]) is the draft's; a kept figure keeps its own.
   Future<List<Figure>> saveFigures(DrawingId drawing, List<FigureDraft> drafts);
 
   /// Appends [drafts] as new figures of [drawing] ("Cut more from this image"), in this order,

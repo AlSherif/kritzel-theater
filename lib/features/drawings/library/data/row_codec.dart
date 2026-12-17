@@ -167,6 +167,7 @@ Figure figureFromRow(FigureRow row, {List<String> tags = const []}) => Figure(
       tags: tags,
       plate: plateFromStored(row.plate, row.plateRemovedJson),
       familyEdited: familyEditedFromStored(row.familyEdited),
+      foundByAi: row.foundByAi,
     );
 
 FiguresCompanion figureToRow(Figure figure) {
@@ -187,6 +188,7 @@ FiguresCompanion figureToRow(Figure figure) {
     plate: Value(plate),
     plateRemovedJson: Value(removed),
     familyEdited: Value(familyEditedToStored(figure.familyEdited)),
+    foundByAi: Value(figure.foundByAi),
   );
 }
 
