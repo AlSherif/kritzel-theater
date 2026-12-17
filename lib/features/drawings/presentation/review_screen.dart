@@ -23,7 +23,10 @@ import 'figure_panel.dart';
 /// changes (back, system back) asks first.
 class FigureReviewScreen extends ConsumerStatefulWidget {
   const FigureReviewScreen(
-      {super.key, required this.drawings, this.mode = ReviewMode.edit});
+      {super.key,
+      required this.drawings,
+      this.mode = ReviewMode.edit,
+      this.aiFoundOnly = false});
 
   /// The drawings to review, in order (at least one).
   final List<Drawing> drawings;
@@ -31,6 +34,9 @@ class FigureReviewScreen extends ConsumerStatefulWidget {
   /// "Edit cut-outs" (replaces the figures) or "Cut more from this image" (adds figures, the
   /// existing ones shown as references; the "Copy in" tool).
   final ReviewMode mode;
+
+  /// With [ReviewMode.more]: only the figures the AI found ([ReviewController.aiFoundOnly]).
+  final bool aiFoundOnly;
 
   @override
   ConsumerState<FigureReviewScreen> createState() => FigureReviewScreenState();
@@ -50,6 +56,7 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
         segmenter: ref.read(segmenterProvider),
         cutter: ref.read(figureCutterProvider),
         mode: widget.mode,
+        aiFoundOnly: widget.aiFoundOnly,
         plates: ref.read(backgroundPlatesProvider),
       )..load();
 

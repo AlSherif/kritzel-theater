@@ -89,4 +89,13 @@ final class StoredAnalysis {
 
   /// The findings no figure was matched to (indices in [DrawingAnalysis.figures]).
   List<int> get unmatchedFindings => applied.unmatched;
+
+  /// The [unmatchedFindings] with a box: those the cut assist can cut out (plan ai-cut-assist).
+  List<int> get findingsToCut => [
+        for (final i in unmatchedFindings)
+          if (i >= 0 &&
+              i < analysis.figures.length &&
+              analysis.figures[i].box != null)
+            i
+      ];
 }
