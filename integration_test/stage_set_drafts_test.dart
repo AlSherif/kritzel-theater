@@ -40,7 +40,8 @@ import '../test/support/synthetic_photo.dart';
 /// `stage-set-drafts-<locale>`). After saving, "Let the AI describe this stage set" (the
 /// contact sheet laid out with the real OpenCV) fills the title the family left empty and the
 /// description; the title's undo takes it back. (b) With "One stage set per photo" two stage
-/// sets are saved at once; the actor added to one again starts at its size class.
+/// sets are saved after the choices, without the editor; the actor added to one again starts at
+/// its size class.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -255,6 +256,13 @@ void main() {
     await scanToTheEnd(tester, library);
     await tapKey(tester, 'aiResultsOnePerPhoto');
     await tapKey(tester, 'aiResultsMakeStageSet');
+    // Each picture's choice as before (the actors taken out), then both are saved at once.
+    for (var image = 0; image < 2; image++) {
+      await waitFor(tester, find.byKey(const ValueKey('fromImagePreview')));
+      await tapKey(tester, 'fromImageNext');
+    }
+    await waitFor(tester, find.byKey(const ValueKey('stageSetDraftsSaved')));
+    expect(find.byType(StageSetEditorScreen), findsNothing);
     final clock = Stopwatch()..start();
     while ((await stageSets.stageSets()).length < 2 &&
         clock.elapsed < const Duration(seconds: 60)) {
