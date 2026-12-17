@@ -12,10 +12,10 @@ Update 2026-12-11: the owner confirmed the ground truth with the actor boxes wid
 them the local pipeline reaches ideal 2/18, acceptable A 3/18 and B 7/18 (numbers below are the 2026-12-10 ones;
 current ones in `test/fixtures/drawings/real/README.md`).
 **Baseline since 2026-12-17 (plan [ai-cut-assist](../plans/m3-ai-scan-4-ai-cut-assist.md)):** with an AI scan, the
-review's proposals alone (no tap) make 13 of 18 actors acceptable (10 ideal) and 20 of 36 items, with the default
+review's proposals alone (no tap) make 15 of 18 actors acceptable (12 ideal) and 20 of 36 items, with the default
 model's recorded answers (`docs/evaluations/ai-scan.md`, "Cut assist"; local presort alone: 2/18 and 8/36). The spike
-must beat that online and, offline (no AI scan), the seed taps above; the princesses (0 of 5 with the assist: local
-pieces of one figure) are its clearest target.
+must beat that online and, offline (no AI scan), the seed taps above; the three actors the assist still misses (the
+two left princesses, one local figure divided badly between them, and the faint child) are its clearest target.
 **Owner's decision (2026-12-10): yes, a spike right after the M2.5 batch and before M3** (option A below, see
 "Decision"). No model was downloaded or run: the facts below come from the candidates' public
 repositories, model cards and licence files, and the size of ONNX Runtime from the
