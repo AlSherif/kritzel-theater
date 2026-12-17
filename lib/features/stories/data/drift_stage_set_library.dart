@@ -269,6 +269,14 @@ class DriftStageSetLibrary implements StageSetLibrary {
           StageSetId(row.stageSetId): row.analysedAt!,
       };
 
+  @override
+  Future<bool> canStoreDescription(StageSetId id) async {
+    final existing = await (_db.select(_db.stageSetDescriptions)
+          ..where((t) => t.stageSetId.equals(id.value)))
+        .getSingleOrNull();
+    return existing == null || existing.version <= descriptionFormatVersion;
+  }
+
   /// Writes [set]'s title and setting (the rest of its row stays) and [description]. A stored
   /// description of a newer version is never replaced (architecture review A8): a
   /// [StateError], and nothing is written.
@@ -277,10 +285,7 @@ class DriftStageSetLibrary implements StageSetLibrary {
       StageSetAnalysis? analysis,
       DateTime? analysedAt,
       AppliedStageSetAnalysis? applied}) async {
-    final existing = await (_db.select(_db.stageSetDescriptions)
-          ..where((t) => t.stageSetId.equals(set.id.value)))
-        .getSingleOrNull();
-    if (existing != null && existing.version > descriptionFormatVersion) {
+    if (!await canStoreDescription(set.id)) {
       throw StateError('The description was written by a newer version');
     }
     await (_db.update(_db.stageSets)..where((t) => t.id.equals(set.id.value)))

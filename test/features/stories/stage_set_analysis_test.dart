@@ -246,6 +246,7 @@ void main() {
       expect(() => library.applyAnalysis(const StageSetId('x'), _analysis()),
           throwsArgumentError);
       await library.save(_set());
+      expect(await library.canStoreDescription(const StageSetId('s1')), isTrue);
       await db.into(db.stageSetDescriptions).insert(
           StageSetDescriptionsCompanion.insert(
               stageSetId: 's1',
@@ -259,12 +260,15 @@ void main() {
         'a description of a newer version is never replaced; a broken one is '
         '(architecture review A8)', () async {
       await library.save(_set());
+      expect(await library.canStoreDescription(const StageSetId('s1')), isTrue);
       await db.into(db.stageSetDescriptions).insert(
           StageSetDescriptionsCompanion.insert(
               stageSetId: 's1',
               descriptionJson: '{"summary":"newer"}',
               version: 99,
               source: 'family'));
+      expect(await library.canStoreDescription(const StageSetId('s1')), isFalse,
+          reason: 'asked before a paid send');
       await expectLater(
           library.applyAnalysis(const StageSetId('s1'), _analysis()),
           throwsStateError);
