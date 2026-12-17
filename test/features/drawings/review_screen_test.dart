@@ -1180,6 +1180,65 @@ void main() {
       });
     }
 
+    for (final (size, label) in _sizes) {
+      for (final locale in const [Locale('en'), Locale('de')]) {
+        testWidgets(
+            '"Cut out the figures the AI found" proposes only those '
+            '(plan ai-cut-assist, $label, ${locale.languageCode})',
+            (tester) async {
+          await saveExisting(tester);
+          await tester.runAsync(() => library.applyAnalysis(
+              drawing.id,
+              DrawingAnalysis(
+                formatVersion: 2,
+                model: 'test/model',
+                language: 'en',
+                drawing: DrawingFindings(),
+                figures: [
+                  FigureFinding(
+                      box: NormRect(0.1, 0.2, 0.4, 0.8), name: 'Lotte'),
+                  FigureFinding(
+                      box: NormRect(0.4, 0.2, 0.75, 0.8), name: 'Rita'),
+                  FigureFinding(
+                      box: NormRect(0, 0.9, 0.05, 0.95), name: 'Mouse'),
+                  FigureFinding(name: 'Cloud'),
+                ],
+              )));
+          final before =
+              (await tester.runAsync(() => library.analysis(drawing.id)))!;
+          expect(before.findingsToCut, [1, 2]);
+          await pump(
+              tester,
+              FigureReviewScreen(
+                  drawings: [drawing],
+                  mode: ReviewMode.more,
+                  aiFoundOnly: true),
+              size: size,
+              locale: locale);
+          final controller = controllerOf(tester);
+          expect(controller.references, hasLength(2));
+          expect({for (final f in controller.session!.figures) f.name},
+              {'Rita', 'Mouse'});
+          expect(
+              controller.session!.figures
+                  .singleWhere((f) => f.name == 'Mouse')
+                  .foundByAi,
+              isTrue);
+          expect(find.text(l10nOf(locale).reviewMoreSave), findsOneWidget);
+          expect(tester.takeException(), isNull);
+
+          await saveReview(tester);
+          final saved = (await tester.runAsync(() => library.figures()))!;
+          expect({for (final f in saved) f.name},
+              {'Lotte', 'Ball', 'Rita', 'Mouse'});
+          final after =
+              (await tester.runAsync(() => library.analysis(drawing.id)))!;
+          expect(after.unmatchedFindings, [3]);
+          expect(after.findingsToCut, isEmpty);
+        });
+      }
+    }
+
     testWidgets(
         'nothing new found: the hint says so and "New figure" is in view '
         '(phone portrait, U10)', (tester) async {

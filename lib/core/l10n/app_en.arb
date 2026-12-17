@@ -755,6 +755,8 @@
   "@aiScanErrorImage": {"description": "AI scan failure: the image couldn't be prepared."},
   "drawingAnalyze": "Let the AI analyze",
   "@drawingAnalyze": {"description": "Image menu: analyse this image with the AI (names, roles, descriptions)."},
+  "drawingCutAiFound": "{count, plural, =1{Cut out the figure the AI found} other{Cut out the {count} figures the AI found}}",
+  "@drawingCutAiFound": {"description": "Image menu and the analysis result: a \"Cut more\" round with only the figures the AI found that aren't cut out yet (plan ai-cut-assist).", "placeholders": {"count": {"type": "int"}}},
   "drawingAnalyzeAgainTitle": "Analyze again?",
   "@drawingAnalyzeAgainTitle": {"description": "Dialog title: the image was analysed before."},
   "drawingAnalyzedOn": "Analyzed on {date}. Analyzing again replaces the AI's values; what you changed yourself stays.",

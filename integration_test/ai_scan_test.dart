@@ -30,8 +30,12 @@ import '../test/support/synthetic_photo.dart';
 /// drawings are scanned and analysed at the end of the scan; the review shows the AI's names
 /// and roles; after saving, the library shows the names and the analysed mark. (b) A drawing
 /// saved without the AI is analysed from its menu: the AI's names fill the unnamed figures, the
-/// family's name stays; analysing again asks first, and cancel sends nothing. Screenshots
-/// `ai-scan-notice-<locale>`, `ai-scan-progress-<locale>` and `ai-scan-review-<locale>`.
+/// family's name stays; analysing again asks first, and cancel sends nothing. (c) The cut
+/// assist (plan ai-cut-assist): the AI sees one figure as two, the review splits it on the
+/// device and marks both "found by the AI"; after one of them is deleted, the image's menu
+/// offers to cut out the figure the AI found, in a "Cut more" round with only that. Screenshots
+/// `ai-scan-notice-<locale>`, `ai-scan-progress-<locale>`, `ai-scan-review-<locale>`,
+/// `ai-cut-assist-review-en` and `ai-cut-assist-more-en`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -80,7 +84,8 @@ void main() {
       }))!;
 
   Future<(DriftDrawingLibrary, _SeeingAnalyzer)> startApp(
-      WidgetTester tester, Locale locale, List<Uint8List> photos) async {
+      WidgetTester tester, Locale locale, List<Uint8List> photos,
+      {bool seesFirstAsTwo = false}) async {
     tester.platformDispatcher.localesTestValue = [locale];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     // The parent's consent, as given before.
@@ -95,7 +100,8 @@ void main() {
         DrawingsDatabase(NativeDatabase.memory()),
         DrawingFiles(() async => root));
     addTearDown(library.close);
-    final analyzer = _SeeingAnalyzer(locale.languageCode);
+    final analyzer =
+        _SeeingAnalyzer(locale.languageCode, seesFirstAsTwo: seesFirstAsTwo);
     await binding.convertFlutterSurfaceToImage();
     await tester.pumpWidget(ProviderScope(
       overrides: [
@@ -224,14 +230,80 @@ void main() {
     await tapKey(tester, 'aiAnalyzeCancel');
     expect(analyzer.sent, 1);
   });
+
+  testWidgets(
+      'the cut assist: a figure the AI sees as two is split and marked; a '
+      'deleted one is offered again from the image menu (en)', (tester) async {
+    const locale = Locale('en');
+    final l10n = lookupAppLocalizations(locale);
+    final (library, analyzer) = await startApp(
+        tester, locale, (await photos(tester)).take(1).toList(),
+        seesFirstAsTwo: true);
+    await scanAll(tester, 1);
+    await tapKey(tester, 'scanAnalyze');
+    for (var i = 0; i < 100 && analyzer.sent < 1; i++) {
+      await settle(tester);
+    }
+    await settle(tester);
+    expect(analyzer.sent, 1);
+
+    // A new photo: the review splits the first figure at the AI's two findings, on the device.
+    await tapKey(tester, 'scanReviewFigures');
+    final figures = controllerOf(tester).session!.figures;
+    final found = [
+      for (final f in figures)
+        if (f.foundByAi) f
+    ];
+    expect(found, isNotEmpty);
+    expect(
+        {for (final f in found) f.name}, everyElement(isIn(['Left', 'Right'])));
+    for (final f in found) {
+      expect(find.byKey(ValueKey('aiBadge-${f.key}')), findsOneWidget);
+    }
+    expect(
+        find.byTooltip(l10n.reviewFoundByAiBadge), findsNWidgets(found.length));
+    await takeScreenshot(tester, 'ai-cut-assist-review-en');
+    await tapKey(tester, 'reviewSave');
+    final drawing = (await library.drawings()).single;
+    final saved = await library.figures(drawing: drawing.id);
+    final halves = [
+      for (final f in saved)
+        if (f.name == 'Left' || f.name == 'Right') f
+    ];
+    expect(halves, isNotEmpty);
+
+    // An existing image: one of the AI's figures is deleted, so its finding is open again and
+    // the menu offers to cut it out.
+    await library.deleteFigure(halves.first.id);
+    expect((await library.analysis(drawing.id))!.findingsToCut, isNotEmpty);
+    await openImages(tester);
+    await tapKey(tester, 'openDrawing-${drawing.id.value}');
+    expect(find.byKey(const ValueKey('drawingCutAiFound')), findsOneWidget);
+    await tapKey(tester, 'drawingCutAiFound');
+    final controller = controllerOf(tester);
+    expect(controller.aiFoundOnly, isTrue);
+    expect(controller.mode, ReviewMode.more);
+    final proposals = controller.session!.figures;
+    expect(proposals, isNotEmpty);
+    expect(proposals.every((f) => f.ai != null), isTrue,
+        reason: 'only the figures the AI found');
+    await takeScreenshot(tester, 'ai-cut-assist-more-en');
+    await tapKey(tester, 'reviewSave');
+    expect(find.byType(FigureReviewScreen), findsNothing);
+    expect((await library.figures(drawing: drawing.id)).map((f) => f.name),
+        contains(halves.first.name));
+  });
 }
 
 /// A fake AI that "sees" what the on-device segmenter finds in the picture it gets and names
-/// each figure ("Figure 1", …; the first an actor that faces left). Nothing leaves the device.
+/// each figure ("Figure 1", …; the first an actor that faces left). With [seesFirstAsTwo] it
+/// sees the first figure as two, its box's left and right halves ("Left", "Right"). Nothing
+/// leaves the device.
 class _SeeingAnalyzer implements DrawingAnalyzer {
-  _SeeingAnalyzer(this.language);
+  _SeeingAnalyzer(this.language, {this.seesFirstAsTwo = false});
 
   final String language;
+  final bool seesFirstAsTwo;
   int sent = 0;
 
   @override
@@ -245,7 +317,23 @@ class _SeeingAnalyzer implements DrawingAnalyzer {
       language: input.language,
       drawing: DrawingFindings(title: language == 'de' ? 'Tiere' : 'Animals'),
       figures: [
-        for (final (i, c) in candidates.indexed)
+        if (seesFirstAsTwo && candidates.isNotEmpty)
+          for (final (half, name) in const [(0, 'Left'), (1, 'Right')])
+            FigureFinding(
+              box: NormRect(
+                  (candidates.first.box.x +
+                          half * candidates.first.box.width / 2) /
+                      input.width,
+                  candidates.first.box.y / input.height,
+                  (candidates.first.box.x +
+                          (half + 1) * candidates.first.box.width / 2) /
+                      input.width,
+                  (candidates.first.box.y + candidates.first.box.height) /
+                      input.height),
+              name: name,
+              role: DefaultRole.actor,
+            ),
+        for (final (i, c) in candidates.indexed.skip(seesFirstAsTwo ? 1 : 0))
           FigureFinding(
             box: NormRect(
                 c.box.x / input.width,

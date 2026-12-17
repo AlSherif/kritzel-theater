@@ -13,6 +13,8 @@ import '../domain/drawing_library.dart';
 import '../domain/stored_analysis.dart';
 import 'ai_scan_run.dart';
 import 'drawing_thumbnail.dart';
+import 'review_controller.dart' show ReviewMode;
+import 'review_screen.dart';
 
 /// The language the AI writes texts in: the app's ('de' or 'en').
 String analysisLanguageOf(BuildContext context) {
@@ -66,6 +68,13 @@ String aiScanSummary(AppLocalizations l10n, StoredAnalysis result) {
       ? named
       : '$named, ${l10n.aiScanMoreFound(applied.unmatched.length)}';
 }
+
+/// "Cut out the figures the AI found" (plan ai-cut-assist): a "Cut more" round on [drawing]
+/// that proposes only the figures for the AI's open findings.
+Future<void> cutAiFound(BuildContext context, Drawing drawing) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => FigureReviewScreen(
+            drawings: [drawing], mode: ReviewMode.more, aiFoundOnly: true)));
 
 /// Opens the AI settings behind the parent gate.
 Future<void> openAiSettings(BuildContext context) async {
@@ -194,7 +203,8 @@ class AiScanProgress extends ConsumerWidget {
 /// "Let the AI analyze" from an image's menu (plan ai-scan, Decision 7): first the send notice
 /// with the cost (for an image analysed before: when, and that analysing again replaces the AI's
 /// values but keeps the family's), then the parent's consent, then the request with its
-/// progress, result or failure in a dialog. Cancel sends nothing.
+/// progress, result or failure in a dialog. Cancel sends nothing. When the AI found figures that
+/// aren't cut out yet, the result offers to cut them out ([cutAiFound], plan ai-cut-assist).
 Future<void> analyzeDrawingWithAi(BuildContext context,
     {required Drawing drawing,
     required DrawingAnalyzer analyzer,
@@ -210,10 +220,11 @@ Future<void> analyzeDrawingWithAi(BuildContext context,
         builder: (context) => _AnalyzeQuestion(drawing: drawing, run: run));
     if (confirmed != true || !context.mounted) return;
     if (!await ensureAiConsent(context) || !context.mounted) return;
-    await showDialog<void>(
+    final cut = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
         builder: (context) => _AnalyzeProgress(run: run));
+    if (cut == true && context.mounted) await cutAiFound(context, drawing);
   } finally {
     run.dispose();
   }
@@ -304,6 +315,9 @@ class _AnalyzeProgressState extends State<_AnalyzeProgress> {
       listenable: widget.run,
       builder: (context, _) {
         final running = widget.run.running;
+        final toCut = running
+            ? 0
+            : widget.run.items.single.result?.findingsToCut.length ?? 0;
         return PopScope(
           canPop: !running,
           child: AlertDialog(
@@ -312,6 +326,14 @@ class _AnalyzeProgressState extends State<_AnalyzeProgress> {
             content:
                 SingleChildScrollView(child: AiScanProgress(run: widget.run)),
             actions: [
+              if (toCut > 0)
+                TextButton.icon(
+                  key: const ValueKey('aiAnalyzeCutFound'),
+                  style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                  onPressed: () => Navigator.of(context).pop(true),
+                  icon: const Icon(Icons.auto_fix_high),
+                  label: Text(l10n.drawingCutAiFound(toCut)),
+                ),
               FilledButton(
                 key: const ValueKey('aiAnalyzeClose'),
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),

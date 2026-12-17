@@ -94,14 +94,21 @@ class ReviewController extends ChangeNotifier {
     required Segmenter segmenter,
     required FigureCutter cutter,
     this.mode = ReviewMode.edit,
+    this.aiFoundOnly = false,
     BackgroundPlates? plates,
-  })  : _library = library,
+  })  : assert(!aiFoundOnly || mode == ReviewMode.more),
+        _library = library,
         _segmenter = segmenter,
         _cutter = cutter,
         _plates = plates;
 
   final Drawing drawing;
   final ReviewMode mode;
+
+  /// "Cut out the figures the AI found" (plan ai-cut-assist): a [ReviewMode.more] round that
+  /// proposes only the figures for the AI's open findings (cut in their box, split off a merge,
+  /// or a new local figure matching one).
+  final bool aiFoundOnly;
   final DrawingLibrary _library;
   final Segmenter _segmenter;
   final FigureCutter _cutter;
@@ -190,11 +197,11 @@ class ReviewController extends ChangeNotifier {
       final figures = <ReviewFigure>[];
       if (mode == ReviewMode.more) {
         final references = await _savedFigures(saved, image);
-        figures.addAll(await _withAnalysis(
+        figures.addAll(_proposals(await _withAnalysis(
             withoutExisting(
                 await _find(bytes, image, references.length), references),
             image,
-            references));
+            references)));
         _references = references;
       } else if (saved.isNotEmpty) {
         var key = 0;
@@ -243,6 +250,14 @@ class ReviewController extends ChangeNotifier {
     return assistCut(fresh, record.analysis.figures, record.unmatchedFindings,
         image: image, cutter: _cutter, others: references);
   }
+
+  /// [figures], or with [aiFoundOnly] only those showing one of the AI's findings.
+  List<ReviewFigure> _proposals(List<ReviewFigure> figures) => aiFoundOnly
+      ? [
+          for (final f in figures)
+            if (f.ai != null) f
+        ]
+      : figures;
 
   /// The [saved] figures at the working size, with keys from 0.
   Future<List<ReviewFigure>> _savedFigures(
@@ -294,10 +309,10 @@ class ReviewController extends ChangeNotifier {
       // New figures that carry over nothing take the AI's open findings too, with the cut
       // assist (plans ai-scan, ai-cut-assist).
       final fresh = await _find(bytes, image, session.takeKey());
-      session.replaceAll(await _withAnalysis(
+      session.replaceAll(_proposals(await _withAnalysis(
           carryOver(withoutExisting(fresh, _references), session.figures),
           image,
-          _references));
+          _references)));
     } on Object {
       // Keep the figures as they were.
     }
