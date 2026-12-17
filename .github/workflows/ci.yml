@@ -77,6 +77,8 @@ jobs:
       # Exit status and results.txt of the platform runner for pass, fail, hangs and shards (fake `flutter`).
       - name: Integration test runner self-test
         run: bash .github/scripts/test_run_integration_tests.sh
+      - name: Cache pruning self-test
+        run: python3 .github/scripts/prune_caches.py --self-test
       - name: Architecture boundaries
         run: python3 scripts/check_boundaries.py
       - name: SPDX headers
