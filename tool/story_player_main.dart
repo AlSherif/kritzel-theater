@@ -132,8 +132,8 @@ class _StoryListState extends State<_StoryList> {
     final words = _filter.toLowerCase().split(' ').where((w) => w.isNotEmpty);
     final entries = [
       for (final e in _entries)
-        if (words
-            .every((w) => '${e.title} ${e.about}'.toLowerCase().contains(w)))
+        if (words.every(
+            (w) => '${e.title} ${e.about} ${e.file}'.toLowerCase().contains(w)))
           e,
     ];
     return Scaffold(
