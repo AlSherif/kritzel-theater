@@ -10,7 +10,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-10T01:30:00Z }
 Status: done 2026-12-10. Owner's decision (2026-12-10): lines as audio clips (ADR-0010 accepted); no GPL exception
 for espeak-ng; no voices derived from lessac. Thorsten sounded better than the premium voices, so the follow-up
 evaluation "Clean German neural voice" (TASKS.md) looks for a clean path (permissive phonemizer, Thorsten trained
-from scratch on its CC0 data, other engines).
+from scratch on its CC0 data, other engines). Follow-up done 2026-12-17: [Clean German neural voice](clean-german-voice.md) (a CC0
+Thorsten voice without lessac exists now; the German phonemizer is the open point).
 
 TASKS.md, Evaluations: "Own neural voice on device (voice quality, stage 2)". Asked for by the owner on 2026-12-09;
 needed before M3 planning and before the M4 ADR on recorded lines, because both decide how the theater plays audio.
