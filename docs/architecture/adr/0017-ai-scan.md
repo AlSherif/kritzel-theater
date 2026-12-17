@@ -13,8 +13,7 @@ Status: **accepted** with the owner's approval of the M3 batch "AI scan" (2026-1
 whose value wins), by plan [ai-cut-assist](../../plans/m3-ai-scan-4-ai-cut-assist.md) (the cut assist) and by plan
 [ai-results-review](../../plans/m3-ai-scan-5-ai-results-review.md) (checking the results, edit and undo) and by plan
 [stage-set-drafts](../../plans/m3-ai-scan-6-stage-set-drafts.md) (stage sets) and by plan
-[figure-parts](../../plans/m3-ai-scan-7-figure-parts.md) (finding parts); see the amendments below. Plans 3–7 of the batch amend it (the scan record and matching, the cut assist, the review of
-the results, stage set drafts, the parts action).
+[figure-parts](../../plans/m3-ai-scan-7-figure-parts.md) (finding parts); see the amendments below.
 
 ## Context
 M3 lets the AI help with a scanned drawing: name and describe the figures, suggest their default role, orientation and
@@ -250,3 +249,9 @@ AI's, leave a description a newer version wrote as it is and fail; a failed writ
   across languages and the answer short; the app translates the fixed lists.
 - **Masks or polygons from the AI:** rejected (2026-12-15): rough boxes seed the local cut (plan 4).
 - **Parts in the main scan:** rejected (2026-12-15/16): a separate request on demand.
+
+## Note: where the code lives (2026-12-17, plan drawings-inner-parts)
+`drawings` now has enforced parts. The request side (the `DrawingAnalyzer` port, its adapter, the runs and the results
+pager) is the part `ai_scan`; the scan's results, the scan and parts records and the rule whose value wins
+(`library/domain/apply_rules.dart`, pure functions the store calls in its transaction; review A2) are the part
+`library`; the cut assist is the part `review`. The decisions above are unchanged.

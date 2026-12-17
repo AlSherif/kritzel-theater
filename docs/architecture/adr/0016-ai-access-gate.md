@@ -75,3 +75,20 @@ code_challenge=…&code_challenge_method=S256`, optional `key_label`, `limit` (U
   entry; iOS needs no ATS exception for the loopback callback the in-app browser opens.
 - If OpenRouter changes its login (e.g. drops localhost callbacks), paste-a-key keeps working and the login is
   revisited (architecture §11).
+
+## Amendment: what the batch "AI scan" added (2026-12-17, plan drawings-inner-parts, architecture review A12)
+Recorded in [ADR-0017](0017-ai-scan.md) Decision 6 and [ai_access](../../modules/ai_access.md) at the time, collected
+here so this ADR describes the gate as it is:
+- **Estimated cost:** `AiGateway.estimate(AiRequest)` returns a `CostEstimate` (input only up to the full output cap),
+  shown by `AiSendNotice` at the consumers' send buttons; null when it can't be estimated (offline, not connected, no
+  consent).
+- **Models as configuration:** `assets/ai_access/models.json` holds per slot the recommended models in order (listed
+  first in the model picker) and, per model, an optional reasoning effort the client sends only for the models named
+  there.
+- **Failures:** `AiRateLimited.dailyLimitResetsAt` tells when the free models' daily limit resets (from the 429 or the
+  key's usage), shown by `dailyLimitMessage` with the way out; an answer cut at the token cap
+  (`finish_reason: "length"`) is `AiInvalidOutput`, never read as an answer; a 404 (no endpoint for the model and the
+  request, or a withdrawn free model) is `AiModelUnsupported`.
+- **Unchanged:** consent before anything is sent, `data_collection: deny`, the kid-safe preamble, the whole-answer
+  output check (a string over 500 characters fails the answer; architecture review A3 proposes per-request caps) and no
+  logging.

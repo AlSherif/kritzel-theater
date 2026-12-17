@@ -24,6 +24,7 @@
       "library_tabs": ["library", "ai_scan", "review", "scanning"]
     }
   },
+  "partDiagrams": { "drawings": "docs/modules/drawings.md" },
   "shared": [{ "path": "lib/core" }],
   "compositionRoots": ["lib/main.dart", "lib/app/app.dart"],
   "diagram": "docs/architecture/architecture.md"
