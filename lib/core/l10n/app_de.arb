@@ -77,6 +77,8 @@
   "reviewHintSeparated": "{count, plural, other{In {count} Figuren getrennt. Prüf jede; verbinde, was zusammengehört.}}",
   "reviewSaved": "{count, plural, =0{Gespeichert.} =1{1 Figur gespeichert.} other{{count} Figuren gespeichert.}}",
   "reviewSplitBadge": "Von der App getrennt",
+  "reviewFoundByAiBadge": "Von der KI gefunden",
+  "reviewHintFoundByAi": "Die KI hat diese Figur gefunden und die App hat sie ausgeschnitten. Prüf den Umriss: verfeinere ihn oder lösch die Figur.",
   "rolesNone": "Wähl eine Figur aus, um sie zu benennen und zu sagen, wie sie gemalt ist.",
   "rolesName": "Name (optional)",
   "rolesFacing": "Schaut nach",

@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../domain/background_plates.dart';
+import '../domain/cut_assist.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
@@ -192,7 +193,8 @@ class ReviewController extends ChangeNotifier {
         figures.addAll(await _withAnalysis(
             withoutExisting(
                 await _find(bytes, image, references.length), references),
-            image));
+            image,
+            references));
         _references = references;
       } else if (saved.isNotEmpty) {
         var key = 0;
@@ -214,8 +216,8 @@ class ReviewController extends ChangeNotifier {
               height: image.height));
         }
       } else {
-        figures
-            .addAll(await _withAnalysis(await _find(bytes, image, 0), image));
+        figures.addAll(
+            await _withAnalysis(await _find(bytes, image, 0), image, const []));
       }
       _drawingBytes = bytes;
       _image = image;
@@ -228,16 +230,18 @@ class ReviewController extends ChangeNotifier {
     _changed();
   }
 
-  /// [fresh] figures with the AI's values of the drawing's stored analysis, for the findings no
-  /// saved figure was matched to (plan ai-scan): the family sees the AI's names and roles before
-  /// saving. Without an analysis they stay as they are.
-  Future<List<ReviewFigure>> _withAnalysis(
-      List<ReviewFigure> fresh, ReviewImage image) async {
+  /// [fresh] figures with the drawing's stored analysis, for the findings no saved figure was
+  /// matched to: the cut assist (plan ai-cut-assist, [assistCut]) splits figures holding
+  /// findings, gives the AI's names and roles to the figures matching a finding (plan ai-scan)
+  /// and cuts the findings no figure shows inside their boxes; [references] are the saved
+  /// figures shown besides. The family sees it all before saving. Without an analysis the
+  /// figures stay as they are.
+  Future<List<ReviewFigure>> _withAnalysis(List<ReviewFigure> fresh,
+      ReviewImage image, List<ReviewFigure> references) async {
     final record = await _library.analysis(drawing.id);
     if (record == null || record.unmatchedFindings.isEmpty) return fresh;
-    return withFindings(
-        fresh, record.analysis.figures, record.unmatchedFindings,
-        width: image.width, height: image.height);
+    return assistCut(fresh, record.analysis.figures, record.unmatchedFindings,
+        image: image, cutter: _cutter, others: references);
   }
 
   /// The [saved] figures at the working size, with keys from 0.
@@ -287,11 +291,13 @@ class ReviewController extends ChangeNotifier {
     try {
       // Keys from the next free one on; replaceAll moves past the last one used. Figures that
       // match one already there keep its library id, default role and name.
-      // New figures that carry over nothing take the AI's open findings too (plan ai-scan).
+      // New figures that carry over nothing take the AI's open findings too, with the cut
+      // assist (plans ai-scan, ai-cut-assist).
       final fresh = await _find(bytes, image, session.takeKey());
       session.replaceAll(await _withAnalysis(
           carryOver(withoutExisting(fresh, _references), session.figures),
-          image));
+          image,
+          _references));
     } on Object {
       // Keep the figures as they were.
     }

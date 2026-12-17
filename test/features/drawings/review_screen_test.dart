@@ -186,6 +186,8 @@ class _SlowCutter extends _FakeCutter {
   }
 }
 
+AppLocalizations l10nOf(Locale locale) => lookupAppLocalizations(locale);
+
 const _sizes = [
   (Size(390, 844), 'phone portrait'),
   (Size(844, 390), 'phone landscape'),
@@ -1294,6 +1296,9 @@ void main() {
       ],
     );
 
+    // Nothing is drawn where the third finding is: the cut assist finds nothing there.
+    setUp(() => cutter.cuts = (_) => null);
+
     for (final (size, label) in _sizes) {
       testWidgets(
           'new figures show the AI\'s names and roles; saving records them '
@@ -1373,5 +1378,78 @@ void main() {
       expect(saved.where((f) => f.familyEdited.contains(FigureField.name)),
           hasLength(1));
     });
+  });
+
+  group('with the cut assist (plan ai-cut-assist)', () {
+    // Two findings on the left figure (work 20–80 × 30–120): a merge, split between them; a
+    // mouse where the local search found nothing (cut in its box, work 0–10 × 135–143).
+    final analysis = DrawingAnalysis(
+      formatVersion: 2,
+      model: 'test/model',
+      language: 'en',
+      drawing: DrawingFindings(),
+      figures: [
+        FigureFinding(
+            box: NormRect(0.1, 0.2, 0.25, 0.8),
+            name: 'Anna',
+            role: DefaultRole.actor),
+        FigureFinding(
+            box: NormRect(0.25, 0.2, 0.4, 0.8),
+            name: 'Ben',
+            role: DefaultRole.actor),
+        FigureFinding(
+            box: NormRect(0, 0.9, 0.05, 0.95),
+            name: 'Mouse',
+            role: DefaultRole.movable),
+      ],
+    );
+
+    for (final (size, label) in _sizes) {
+      for (final locale in const [Locale('en'), Locale('de')]) {
+        testWidgets(
+            'the AI\'s figures are cut, marked and can be removed '
+            '($label, ${locale.languageCode})', (tester) async {
+          await tester
+              .runAsync(() => library.applyAnalysis(drawing.id, analysis));
+          await pump(tester, FigureReviewScreen(drawings: [drawing]),
+              size: size, locale: locale);
+          final controller = controllerOf(tester);
+          final figures = controller.session!.figures;
+          final found = [
+            for (final f in figures)
+              if (f.foundByAi) f.name
+          ]..sort();
+          expect(found, ['Anna', 'Ben', 'Mouse']);
+          expect(cutter.separated, hasLength(1), reason: 'the merge');
+          expect(cutter.cutBoxes, [analysis.figures[2].box]);
+          for (final f in figures.where((f) => f.foundByAi)) {
+            expect(find.byKey(ValueKey('aiBadge-${f.key}')), findsOneWidget);
+          }
+          final badge = l10nOf(locale).reviewFoundByAiBadge;
+          expect(find.byTooltip(badge), findsNWidgets(3));
+
+          // Select the mouse: the hint says the AI found it; delete it.
+          final mouse = figures.firstWhere((f) => f.name == 'Mouse');
+          controller.session!.selectOnly(mouse.key);
+          controller.setTool(ReviewTool.select);
+          await tester.pumpAndSettle();
+          expect(find.text(l10nOf(locale).reviewHintFoundByAi), findsOneWidget);
+          controller.delete();
+          await tester.pumpAndSettle();
+          expect(find.byKey(ValueKey('aiBadge-${mouse.key}')), findsNothing);
+          expect(tester.takeException(), isNull);
+
+          await saveReview(tester);
+          final saved = (await tester.runAsync(() => library.figures()))!;
+          expect([for (final f in saved) f.name ?? ''],
+              containsAll(['Anna', 'Ben']));
+          expect(saved.where((f) => f.name == 'Mouse'), isEmpty);
+          final record =
+              (await tester.runAsync(() => library.analysis(drawing.id)))!;
+          expect(record.unmatchedFindings, [2],
+              reason: 'the removed mouse stays open in the record');
+        });
+      }
+    }
   });
 }

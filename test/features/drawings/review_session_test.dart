@@ -824,4 +824,32 @@ void main() {
       expect(carried.ai!.finding, 0);
     });
   });
+
+  test(
+      '"found by the AI" stays through the family\'s edits and merges, and '
+      'parts erased away are their own', () {
+    final finding = FigureFinding(
+        box: NormRect(0, 0, 0.5, 1), name: 'Anna', role: DefaultRole.actor);
+    final found = ReviewFigure.suggested(0, rect(10, 10, 0, 0, 5, 10))
+        .withFinding(0, finding, foundByAi: true);
+    final other = ReviewFigure.suggested(1, rect(10, 10, 6, 0, 8, 4));
+    expect(found.foundByAi, isTrue);
+    expect(found.name, 'Anna');
+    final session = ReviewSession([found, other]);
+    session.setName(0, 'Anni');
+    expect(session.figure(0)!.foundByAi, isTrue);
+    session.selectOnly(0);
+    session.brush([p(4.5, 5)], 1, add: false);
+    expect(session.figure(0)!.foundByAi, isTrue);
+    expect(session.figures.where((f) => f.key > 1).every((f) => !f.foundByAi),
+        isTrue);
+    session
+      ..selectOnly(0)
+      ..toggle(1);
+    expect(session.merge(), isNull);
+    expect(session.figure(0)!.foundByAi, isTrue,
+        reason: 'the largest keeps its marks');
+    expect(other.withFinding(0, finding).foundByAi, isFalse,
+        reason: 'a matched local figure is not the AI\'s cut');
+  });
 }
