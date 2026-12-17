@@ -12,6 +12,7 @@ import 'package:kritzel_theater/features/drawings/domain/mask.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask_ops.dart';
 import 'package:kritzel_theater/features/drawings/domain/review.dart';
 import 'package:kritzel_theater/features/drawings/domain/review_ports.dart';
+import 'package:kritzel_theater/features/drawings/domain/stored_analysis.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../../support/masks.dart';
@@ -255,5 +256,38 @@ void main() {
     expect(left.mask.bounds!.width, inInclusiveRange(55, 70));
     expect(right.mask.bounds!.x, inInclusiveRange(75, 85));
     expect(CutAssistRules.mergeMinFindings, 1);
+  });
+
+  test(
+      'findingsToCut: open findings with a box, not a background finding on a '
+      'saved background figure (code review)', () {
+    final record = StoredAnalysis(
+      analysis: DrawingAnalysis(
+        formatVersion: 2,
+        model: 'test/model',
+        language: 'en',
+        drawing: DrawingFindings(),
+        figures: [
+          FigureFinding(box: NormRect(0.1, 0.1, 0.3, 0.5), name: 'Anna'),
+          FigureFinding(name: 'Cloud'),
+          FigureFinding(
+              box: NormRect(0, 0.7, 1, 1),
+              name: 'Meadow',
+              role: DefaultRole.fixed),
+          FigureFinding(
+              box: NormRect(0.6, 0.1, 0.9, 0.6),
+              name: 'Tree',
+              role: DefaultRole.fixed),
+          FigureFinding(box: NormRect(0.4, 0.75, 0.5, 0.85), name: 'Ball'),
+        ],
+      ),
+      analysedAt: DateTime.utc(2026, 12, 17),
+      applied: AppliedAnalysis(unmatched: [0, 1, 2, 3, 4]),
+    );
+    expect(record.findingsToCut(), [0, 2, 3, 4]);
+    // The saved meadow holds the meadow's centre and the ball's: only the meadow is left out
+    // (the ball is not background); the tree lies elsewhere.
+    expect(
+        record.findingsToCut(background: [NormRect(0, 0.65, 1, 1)]), [0, 3, 4]);
   });
 }

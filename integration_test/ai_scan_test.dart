@@ -275,7 +275,7 @@ void main() {
     // An existing image: one of the AI's figures is deleted, so its finding is open again and
     // the menu offers to cut it out.
     await library.deleteFigure(halves.first.id);
-    expect((await library.analysis(drawing.id))!.findingsToCut, isNotEmpty);
+    expect((await library.analysis(drawing.id))!.findingsToCut(), isNotEmpty);
     await openImages(tester);
     await tapKey(tester, 'openDrawing-${drawing.id.value}');
     expect(find.byKey(const ValueKey('drawingCutAiFound')), findsOneWidget);

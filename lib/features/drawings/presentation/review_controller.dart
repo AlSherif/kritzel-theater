@@ -247,8 +247,18 @@ class ReviewController extends ChangeNotifier {
       ReviewImage image, List<ReviewFigure> references) async {
     final record = await _library.analysis(drawing.id);
     if (record == null || record.unmatchedFindings.isEmpty) return fresh;
-    return assistCut(fresh, record.analysis.figures, record.unmatchedFindings,
-        image: image, cutter: _cutter, others: references);
+    try {
+      return await assistCut(
+          fresh, record.analysis.figures, record.unmatchedFindings,
+          image: image, cutter: _cutter, others: references);
+    } on Object {
+      // The assist only adds to the review: if a split or a cut fails, the figures found on
+      // the device take the AI's names as before (no details logged: they could describe the
+      // drawing).
+      return withFindings(
+          fresh, record.analysis.figures, record.unmatchedFindings,
+          width: image.width, height: image.height);
+    }
   }
 
   /// [figures], or with [aiFoundOnly] only those showing one of the AI's findings.

@@ -1206,7 +1206,7 @@ void main() {
               )));
           final before =
               (await tester.runAsync(() => library.analysis(drawing.id)))!;
-          expect(before.findingsToCut, [1, 2]);
+          expect(before.findingsToCut(), [1, 2]);
           await pump(
               tester,
               FigureReviewScreen(
@@ -1234,7 +1234,7 @@ void main() {
           final after =
               (await tester.runAsync(() => library.analysis(drawing.id)))!;
           expect(after.unmatchedFindings, [3]);
-          expect(after.findingsToCut, isEmpty);
+          expect(after.findingsToCut(), isEmpty);
         });
       }
     }
@@ -1510,5 +1510,20 @@ void main() {
         });
       }
     }
+
+    testWidgets(
+        'a failing cut leaves the review as without the assist '
+        '(phone portrait, code review)', (tester) async {
+      await tester.runAsync(() => library.applyAnalysis(drawing.id, analysis));
+      cutter.cuts = (_) => throw StateError('OpenCV failed');
+      await pump(tester, FigureReviewScreen(drawings: [drawing]));
+      final controller = controllerOf(tester);
+      expect(controller.phase, ReviewPhase.editing);
+      final figures = controller.session!.figures;
+      expect(figures.where((f) => f.foundByAi), isEmpty);
+      // The figures found on the device still take the AI's names they match.
+      expect(figures.where((f) => f.ai != null), isNotEmpty);
+      expect(find.byKey(const ValueKey('reviewLoadFailed')), findsNothing);
+    });
   });
 }
