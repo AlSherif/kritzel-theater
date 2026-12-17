@@ -241,6 +241,35 @@ final class FigureDescription {
         if (!_sameParts(other.parts, parts)) FigureDescriptionField.parts,
       };
 
+  /// Whether [field] holds the same value here and in [other] (null: a description with every
+  /// field empty).
+  bool sameField(FigureDescriptionField field, FigureDescription? other) =>
+      !changedFields(other ?? FigureDescription(source: source))
+          .contains(field);
+
+  /// This description with the value of [field] taken from [other] (null: empty); the other
+  /// fields, the family's marks and the source stay.
+  FigureDescription withFieldFrom(
+      FigureDescriptionField field, FigureDescription? other) {
+    T pick<T>(FigureDescriptionField f, T mine, T? theirs, T empty) =>
+        f == field ? (theirs ?? empty) : mine;
+    return FigureDescription(
+      what: field == FigureDescriptionField.what ? other?.what : what,
+      summary:
+          field == FigureDescriptionField.summary ? other?.summary : summary,
+      sizeClass: field == FigureDescriptionField.sizeClass
+          ? other?.sizeClass
+          : sizeClass,
+      tags: pick(FigureDescriptionField.tags, tags, other?.tags, TagSet.empty),
+      colours: pick(FigureDescriptionField.colours, colours, other?.colours,
+          const <ColourWord>[]),
+      parts: pick(FigureDescriptionField.parts, parts, other?.parts,
+          const <PartFinding>[]),
+      source: source,
+      editedByFamily: editedByFamily,
+    );
+  }
+
   /// This description with [editedByFamily] and [source] replaced.
   FigureDescription copyWith(
           {Set<FigureDescriptionField>? editedByFamily,
@@ -349,6 +378,32 @@ final class DrawingDescription {
           DrawingDescriptionField.stageSetTitle,
         if (other.setting != setting) DrawingDescriptionField.setting,
       };
+
+  /// Whether [field] holds the same value here and in [other] (null: a description with every
+  /// field empty).
+  bool sameField(DrawingDescriptionField field, DrawingDescription? other) =>
+      !changedFields(other ?? DrawingDescription(source: source))
+          .contains(field);
+
+  /// This description with the value of [field] taken from [other] (null: empty); the other
+  /// fields, the family's marks and the source stay.
+  DrawingDescription withFieldFrom(
+          DrawingDescriptionField field, DrawingDescription? other) =>
+      DrawingDescription(
+        title: field == DrawingDescriptionField.title ? other?.title : title,
+        summary:
+            field == DrawingDescriptionField.summary ? other?.summary : summary,
+        tags: field == DrawingDescriptionField.tags
+            ? (other?.tags ?? TagSet.empty)
+            : tags,
+        stageSetTitle: field == DrawingDescriptionField.stageSetTitle
+            ? other?.stageSetTitle
+            : stageSetTitle,
+        setting:
+            field == DrawingDescriptionField.setting ? other?.setting : setting,
+        source: source,
+        editedByFamily: editedByFamily,
+      );
 
   /// This description with [editedByFamily] and [source] replaced.
   DrawingDescription copyWith(

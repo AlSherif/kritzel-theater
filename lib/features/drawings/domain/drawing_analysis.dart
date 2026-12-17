@@ -342,6 +342,23 @@ final class TagSet {
           for (final word in list) id.isEmpty ? word : '$id:$word',
       ];
 
+  /// This set without [word] of [category], or of the unknown category [extraId] (`''`: a
+  /// word without a category) when [category] is null.
+  TagSet without(String word, {TagCategory? category, String extraId = ''}) =>
+      TagSet({
+        for (final MapEntry(:key, :value) in words.entries)
+          key: [
+            for (final w in value)
+              if (category != key || w != word) w
+          ],
+      }, extra: {
+        for (final MapEntry(:key, :value) in extra.entries)
+          key: [
+            for (final w in value)
+              if (category != null || key != extraId || w != word) w
+          ],
+      });
+
   static List<String> _tidied(Iterable<String> words) {
     final seen = <String>{};
     final kept = <String>[];

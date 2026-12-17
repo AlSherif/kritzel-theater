@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../domain/figure.dart';
 import '../domain/figure_orientation.dart';
-import '../domain/review.dart';
 import 'figure_thumb.dart';
 import 'library_widgets.dart' show typedNameLimit;
 import 'review_canvas.dart';
@@ -119,8 +118,9 @@ class _FigurePanelState extends State<FigurePanel> {
                 style: theme.textTheme.bodySmall),
           const SizedBox(height: 4),
           OrientationChoice(
-            controller: controller,
-            figure: figure,
+            orientation: figure.orientation,
+            thumb: ReviewFigureThumb(
+                controller: controller, figure: figure, size: 56),
             onChanged: (orientation) =>
                 controller.setOrientation(key, orientation),
           ),
@@ -132,16 +132,20 @@ class _FigurePanelState extends State<FigurePanel> {
 
 /// "How is it drawn?": four view tiles (side, from above, from the front, no direction); a side
 /// view adds the left/right toggle, a view from above eight arrows around the figure's thumbnail.
+/// Shared by the review's panel and the figure fields of the library and the AI results.
 class OrientationChoice extends StatelessWidget {
   const OrientationChoice({
     super.key,
-    required this.controller,
-    required this.figure,
+    required this.orientation,
+    required this.thumb,
     required this.onChanged,
   });
 
-  final ReviewController controller;
-  final ReviewFigure figure;
+  /// The selected orientation.
+  final FigureOrientation orientation;
+
+  /// The figure's thumbnail (about 56 px) in the middle of the arrows.
+  final Widget thumb;
   final ValueChanged<FigureOrientation> onChanged;
 
   /// The headings the arrows offer (45° steps), counter-clockwise from right.
@@ -167,7 +171,6 @@ class OrientationChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final orientation = figure.orientation;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -280,10 +283,7 @@ class OrientationChoice extends StatelessWidget {
               width: cell,
               height: cell,
               child: Center(
-                child: heading == null
-                    ? ReviewFigureThumb(
-                        controller: controller, figure: figure, size: 56)
-                    : arrow(heading),
+                child: heading == null ? thumb : arrow(heading),
               ),
             ),
         ]),
