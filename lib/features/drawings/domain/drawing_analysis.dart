@@ -80,6 +80,49 @@ abstract final class AnalysisLimits {
 
   /// A box thinner than this share of the image's side (either side) is no box.
   static const minBoxSide = 0.01;
+
+  /// The shortest long side, in pixels of the stored drawing, of a figure whose parts are asked
+  /// for: below it the evaluation saw invented parts (a crown on a tiny bird), so the app says
+  /// so instead of sending (plan figure-parts; docs/evaluations/ai-scan.md, "Parts").
+  static const minPartsLongSide = 200;
+}
+
+/// Whether the parts of [figure] may be asked for: a cut-out (not a background plate) whose box
+/// is at least [AnalysisLimits.minPartsLongSide] on its long side.
+bool canFindParts(Figure figure) =>
+    !figure.isPlate &&
+    math.max(figure.box.width, figure.box.height) >=
+        AnalysisLimits.minPartsLongSide;
+
+/// [parts] without the part at [index] (the family removes it): a part attached to it is
+/// attached to what it was attached to, the other links follow the new places; everything else
+/// of every part stays.
+List<PartFinding> withoutPart(List<PartFinding> parts, int index) {
+  RangeError.checkValidIndex(index, parts, 'index');
+  final parentOfRemoved = parts[index].attachedTo;
+  int? relinked(int? to) {
+    if (to == null) return null;
+    if (to == index) {
+      return parentOfRemoved == null || parentOfRemoved == index
+          ? null
+          : relinked(parentOfRemoved);
+    }
+    return to > index ? to - 1 : to;
+  }
+
+  return [
+    for (final (i, part) in parts.indexed)
+      if (i != index)
+        PartFinding(
+          label: part.label,
+          summary: part.summary,
+          box: part.box,
+          attach: part.attach,
+          attachedTo: relinked(part.attachedTo),
+          link: part.link,
+          extras: part.extras,
+        ),
+  ];
 }
 
 /// A box in 0..1 of the analysed image: left [x0], top [y0], right [x1], bottom [y1] (the

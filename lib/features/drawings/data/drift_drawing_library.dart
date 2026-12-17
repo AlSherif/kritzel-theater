@@ -27,6 +27,7 @@ import 'drawing_images.dart';
 import 'drawings_database.dart';
 import 'analysis_codec.dart';
 import 'metadata_codec.dart';
+import 'parts_record_codec.dart';
 import 'imaging/opencv_metadata.dart';
 import 'row_codec.dart';
 
@@ -914,6 +915,11 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
       if (await figure(id) == null) {
         throw ArgumentError('Unknown figure: ${id.value}');
       }
+      // A description this version can't read (a newer format) is never replaced: the write
+      // would lose every field it couldn't read (code review of PR #86).
+      if (await _figureDescriptionUnreadable(id)) {
+        throw StateError('The description was written by a newer version');
+      }
       final previous = (await figureMetadata(id))?.description;
       final next = byFamily
           ? description.copyWith(
@@ -942,6 +948,10 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     final stored = await _db.transaction(() async {
       if (await drawing(id) == null) {
         throw ArgumentError('Unknown drawing: ${id.value}');
+      }
+      // As for a figure: a description this version can't read is never replaced.
+      if (await _drawingDescriptionUnreadable(id)) {
+        throw StateError('The description was written by a newer version');
       }
       final previous = (await drawingMetadata(id))?.description;
       final next = byFamily
@@ -1065,7 +1075,11 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
               await _drawingDescriptionUnreadable(drawing)
           ? before
           : before?.mergedWith(described) ?? described;
-      final drawingChange = after == before ? null : Change(before, after);
+      // While a field still holds the previous analysis's value, its "before" stays the value
+      // from before the AI first changed it.
+      final first = previous?.applied.firstBeforeDrawing(before) ?? before;
+      final drawingChange =
+          after == before && first == before ? null : Change(first, after);
       if (drawingChange != null) {
         await _writeDrawingDescription(drawing, after!);
       }
@@ -1074,7 +1088,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
         final finding = matches[i];
         if (finding == null) continue;
         applied.add(await _applyFinding(figure, analysis.figures[finding],
-            finding, previous?.applied.of(figure.id)?.aiName));
+            finding, previous?.applied.of(figure.id)));
       }
       final used = matches.values.toSet();
       final stored = StoredAnalysis(
@@ -1142,11 +1156,13 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   }
 
   /// Applies [finding] (index [index]) to [figure] inside the running transaction: the fields
-  /// the family didn't set (a name also when it is still [previousAiName], the name the
-  /// previous analysis set) and the description's fields the family didn't change. Returns
-  /// what changed.
+  /// the family didn't set (a name also when it is still the name the [previous] analysis set)
+  /// and the description's fields the family didn't change. Returns what changed; a field that
+  /// still holds the [previous] analysis's value keeps the value from before that analysis as
+  /// its "before" ([AppliedFigure.firstBefore]).
   Future<AppliedFigure> _applyFinding(Figure figure, FigureFinding finding,
-      int index, String? previousAiName) async {
+      int index, AppliedFigure? previous) async {
+    final previousAiName = previous?.aiName;
     final edited = figure.familyEdited;
     final aiName = normalizeName(finding.name);
     final nameIsAis = previousAiName != null && figure.name == previousAiName;
@@ -1183,19 +1199,18 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
       updated = updated.withFamilyEdited(
           {...updated.familyEdited}..remove(FigureField.name));
     }
+    final changed = figure.changedFields(updated);
     final fields = <FigureField, Change<Object?>>{
-      for (final field in figure.changedFields(updated))
-        field: switch (field) {
-          FigureField.name => Change(figure.name, updated.name),
-          FigureField.defaultRole =>
-            Change(figure.defaultRole, updated.defaultRole),
-          FigureField.makesSounds =>
-            Change(figure.makesSounds, updated.makesSounds),
-          FigureField.orientation =>
-            Change(figure.orientation, updated.orientation),
-        },
+      for (final field in FigureField.values)
+        if (changed.contains(field) ||
+            (previous?.canUndo(figure, field) ?? false))
+          field: Change(
+              previous == null
+                  ? figureFieldValue(figure, field)
+                  : previous.firstBefore(figure, field),
+              figureFieldValue(updated, field)),
     };
-    if (fields.isNotEmpty) {
+    if (changed.isNotEmpty) {
       await (_db.update(_db.figures)
             ..where((t) => t.id.equals(figure.id.value)))
           .write(figureToRow(updated));
@@ -1206,8 +1221,10 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     final empty = !FigureDescriptionField.values.any(described.has) ||
         await _figureDescriptionUnreadable(figure.id);
     final after = empty ? before : before?.mergedWith(described) ?? described;
-    final descriptionChange = after == before ? null : Change(before, after);
-    if (descriptionChange != null) {
+    final first = previous?.firstBeforeDescription(before) ?? before;
+    final descriptionChange =
+        after == before && first == before ? null : Change(first, after);
+    if (after != before) {
       await _writeFigureDescription(figure.id, after!);
     }
     return AppliedFigure(
@@ -1215,6 +1232,57 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
         finding: index,
         fields: fields,
         description: descriptionChange);
+  }
+
+  // Parts (plan figure-parts).
+
+  @override
+  Future<StoredParts?> partsRecord(FigureId id) async {
+    final row = await (_db.select(_db.figurePartAnalyses)
+          ..where((t) => t.figureId.equals(id.value)))
+        .getSingleOrNull();
+    return row == null ? null : storedPartsFromRow(row);
+  }
+
+  @override
+  Future<StoredParts> applyParts(FigureId id, FigureParts parts,
+      {DateTime? analysedAt}) async {
+    final stored = await _db.transaction(() async {
+      final figure = await this.figure(id);
+      if (figure == null) throw ArgumentError('Unknown figure: ${id.value}');
+      if (figure.isPlate) {
+        throw ArgumentError('A background plate has no parts: ${id.value}');
+      }
+      if (await _figureDescriptionUnreadable(id)) {
+        throw StateError('The description was written by a newer version');
+      }
+      final current = (await figureMetadata(id))?.description;
+      final previous = await partsRecord(id);
+      final stored = StoredParts(
+        result: parts,
+        analysedAt: (analysedAt ?? _clock()).toUtc(),
+        before: previous?.firstBefore(current) ?? current?.parts ?? const [],
+      );
+      // Asked for, so it replaces the parts the family changed too (their mark goes).
+      final base = current ?? FigureDescription(source: DescriptionSource.ai);
+      await _writeFigureDescription(
+          id,
+          base
+              .withFieldFrom(
+                  FigureDescriptionField.parts,
+                  FigureDescription(
+                      parts: parts.parts, source: DescriptionSource.ai))
+              .copyWith(editedByFamily: {
+            for (final f in base.editedByFamily)
+              if (f != FigureDescriptionField.parts) f,
+          }));
+      await _db
+          .into(_db.figurePartAnalyses)
+          .insertOnConflictUpdate(storedPartsToRow(id, stored));
+      return stored;
+    });
+    _changed();
+    return stored;
   }
 
   /// For the background measuring ([MetadataBackfill]): per drawing (oldest first; never a
@@ -1336,6 +1404,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   Future<void> deleteAll() async {
     await _db.transaction(() async {
       await _db.delete(_db.drawingAnalyses).go();
+      await _db.delete(_db.figurePartAnalyses).go();
       await _db.delete(_db.figureMetadataEntries).go();
       await _db.delete(_db.drawingMetadataEntries).go();
       await _db.delete(_db.backdropTags).go();

@@ -252,7 +252,9 @@ typedef AppliedStageSet = ({
 /// setting only where they are empty or still the previous analysis's value ([previousApplied])
 /// and the family hasn't set them (the family's words win); the summary and the tags unless the
 /// family set them. A value the AI left out changes nothing. Records each changed field's value
-/// before and after.
+/// before and after; a field that still holds the previous analysis's value keeps that record's
+/// value before (also when the AI answers the same again), so its undo goes back to the value
+/// from before the AI first changed it.
 AppliedStageSet applyStageSetAnalysis(
   StageSet set,
   StageSetDescription? previous,
@@ -270,9 +272,22 @@ AppliedStageSet applyStageSetAnalysis(
         (before != null && sameValue(current, before.after));
   }
 
+  // A field still holding the previous analysis's value stays the AI's: its change is carried
+  // over, so the undo keeps going back to the value from before the AI first changed it.
+  StageSetChange? carried(StageSetField field, Object? current) {
+    final before = previousApplied?.changes[field];
+    return before != null && sameValue(current, before.after) ? before : null;
+  }
+
   String? text(StageSetField field, String? current, String? ai) {
-    if (ai == null || !open(field, current) || ai == current) return current;
-    changes[field] = StageSetChange(current, ai);
+    if (!open(field, current)) return current;
+    final kept = carried(field, current);
+    if (ai == null || ai == current) {
+      if (kept != null) changes[field] = kept;
+      return current;
+    }
+    final first = kept == null ? current : kept.before as String?;
+    if (first != ai) changes[field] = StageSetChange(first, ai);
     return ai;
   }
 
@@ -281,11 +296,17 @@ AppliedStageSet applyStageSetAnalysis(
   final summary =
       text(StageSetField.summary, description.summary, analysis.summary);
   var tags = description.tags;
-  if (analysis.tags.isNotEmpty &&
-      !description.familyEdited.contains(StageSetField.tags) &&
-      !sameValue(tags, analysis.tags)) {
-    changes[StageSetField.tags] = StageSetChange(tags, analysis.tags);
-    tags = analysis.tags;
+  if (!description.familyEdited.contains(StageSetField.tags)) {
+    final kept = carried(StageSetField.tags, tags);
+    if (analysis.tags.isEmpty || sameValue(tags, analysis.tags)) {
+      if (kept != null) changes[StageSetField.tags] = kept;
+    } else {
+      final first = kept == null ? tags : kept.before;
+      if (!sameValue(first, analysis.tags)) {
+        changes[StageSetField.tags] = StageSetChange(first, analysis.tags);
+      }
+      tags = analysis.tags;
+    }
   }
   return (
     set: set.withChanges(title: title ?? '', setting: setting ?? ''),

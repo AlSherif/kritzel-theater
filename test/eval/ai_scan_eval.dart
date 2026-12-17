@@ -18,7 +18,13 @@ import 'package:kritzel_theater/features/drawings/data/ai/parts_response.dart';
 import 'package:kritzel_theater/features/drawings/data/ai/scan_request.dart';
 import 'package:kritzel_theater/features/drawings/data/ai/scan_response.dart';
 import 'package:kritzel_theater/features/drawings/data/imaging/opencv_ai_image.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_figure_cutter.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_segmenter.dart';
+import 'package:kritzel_theater/features/drawings/domain/cut_assist.dart';
 import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/domain/mask_ops.dart';
+import 'package:kritzel_theater/features/drawings/domain/review.dart';
+import 'package:kritzel_theater/features/drawings/domain/review_ports.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
@@ -40,6 +46,7 @@ final class EvalConfig {
     this.budgetUsd = 2.0,
     this.language = 'de',
     this.withParts = true,
+    this.partsOnCutouts = false,
     this.minValidForParts = 4,
     required this.reportPath,
     required this.rawDir,
@@ -53,6 +60,11 @@ final class EvalConfig {
   final double budgetUsd;
   final String language;
   final bool withParts;
+
+  /// Parts only (no scans), on each expected actor's cut-out figure on white as the app sends
+  /// it (plan figure-parts: `PartsInput` from the stored sprite, laid on white and scaled by
+  /// the analyzer), instead of the box cut from the sheet.
+  final bool partsOnCutouts;
 
   /// Valid scan answers a model needs before it gets the parts requests.
   final int minValidForParts;
@@ -275,6 +287,12 @@ final class Call {
   DrawingAnalysis? scan;
   FigureParts? parts;
 
+  /// For a parts request on a cut-out ([EvalConfig.partsOnCutouts]): the image sent, its
+  /// figure's long side in pixels of the straightened sheet and how it was cut.
+  Uint8List? sent;
+  int? longSide;
+  String? cutFrom;
+
   bool get valid => failure == null && (scan != null || parts != null);
   double? costUsd;
 }
@@ -452,6 +470,11 @@ Future<List<ModelRun>> runEvaluation(EvalConfig config,
     if (Directory(dir).existsSync()) Directory(dir).deleteSync(recursive: true);
   }
   final photos = [for (final p in config.photos) PreparedPhoto(p)];
+  final cutouts = {
+    if (config.partsOnCutouts)
+      for (final p in photos)
+        p.truth.name: await actorCutouts(p, config.language, say: say),
+  };
   var spent = 0.0;
   bool overBudget() => spent >= config.budgetUsd;
 
@@ -536,6 +559,33 @@ Future<List<ModelRun>> runEvaluation(EvalConfig config,
         say('${run.model}: not offered');
         return;
       }
+      if (config.partsOnCutouts) {
+        for (final photo in photos) {
+          for (final cutout in cutouts[photo.truth.name]!) {
+            final parts = await call(
+                run,
+                client,
+                gateway,
+                partsRequest(cutout.sent, config.language,
+                    name: cutout.name, what: cutout.what),
+                photo: photo.truth.name,
+                actor: cutout.actor,
+                parse: (call, json) => call.parts = parseParts(json,
+                    model: call.record.answeredBy ?? run.model,
+                    costUsd: call.record.costUsd,
+                    language: config.language));
+            parts
+              ..sent = cutout.sent
+              ..longSide = cutout.longSide
+              ..cutFrom = cutout.cutFrom;
+            run.parts.add(parts);
+            say('${run.model} · ${photo.truth.name} #${cutout.actor} '
+                '(${cutout.longSide} px) parts: '
+                '${parts.failure ?? '${parts.parts!.parts.length}'}');
+          }
+        }
+        return;
+      }
       for (final (i, photo) in photos.indexed) {
         final scan = await call(
             run, client, gateway, scanRequest(photo.sent, config.language),
@@ -601,7 +651,11 @@ Future<List<ModelRun>> runEvaluation(EvalConfig config,
 
   writeRaw(config, runs);
   writeOverlays(config, photos, runs);
-  writeReport(config, photos, runs, spent);
+  if (config.partsOnCutouts) {
+    writeCutoutReport(config, runs, spent);
+  } else {
+    writeReport(config, photos, runs, spent);
+  }
   return runs;
 }
 
@@ -707,7 +761,7 @@ const _encoder = JsonEncoder.withIndent('  ');
 /// (`<photo>-parts.json`, one entry per actor). Text only.
 void writeRaw(EvalConfig config, List<ModelRun> runs) {
   for (final run in runs) {
-    if (run.scans.isEmpty) continue;
+    if (run.scans.isEmpty && run.parts.isEmpty) continue;
     final dir = Directory('${config.rawDir}/${modelSlug(run.model)}')
       ..createSync(recursive: true);
     for (final scan in run.scans) {
@@ -729,7 +783,12 @@ void writeRaw(EvalConfig config, List<ModelRun> runs) {
             'photo': photo,
             'actors': [
               for (final call in calls)
-                {'actor': call.actor, ..._callJson(call)}
+                {
+                  'actor': call.actor,
+                  if (call.longSide != null) 'longSidePx': call.longSide,
+                  if (call.cutFrom != null) 'cutFrom': call.cutFrom,
+                  ..._callJson(call)
+                }
             ],
           })}\n');
     }
@@ -829,7 +888,7 @@ void writeOverlays(
       final result = call.parts;
       final photo = byName[call.photo];
       if (result == null || photo == null || call.actor == null) continue;
-      final crop =
+      final crop = call.sent ??
           actorCrop(photo.straightened, photo.truth.actors[call.actor!].box);
       final image = cv.imdecode(crop, cv.IMREAD_COLOR);
       try {
@@ -1216,4 +1275,238 @@ void writeReport(EvalConfig config, List<PreparedPhoto> photos,
   File(config.reportPath)
     ..createSync(recursive: true)
     ..writeAsStringSync(out.toString().replaceAll(RegExp(r'\n{3,}'), '\n\n'));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Parts on the cut-out figures (plan figure-parts: the owner's condition "re-measure on the
+// cut-out on white").
+
+/// The recorded scan whose findings the cut assist uses and whose name and "what" go along
+/// with each figure, as the app would have them after a scan with the default model.
+const cutoutScanDir = 'docs/evaluations/ai-scan/meta-muse-ember-1.1-minimal';
+
+/// One expected actor as the app would send it: [sent] is the stored sprite laid on white and
+/// scaled exactly as `OpenRouterDrawingAnalyzer` prepares a `PartsInput`; [longSide] the
+/// figure's long side in pixels of the straightened sheet; [cutFrom] how the figure was cut.
+typedef Cutout = ({
+  int actor,
+  Uint8List sent,
+  int longSide,
+  String cutFrom,
+  String? name,
+  String? what,
+});
+
+/// [OpenCvFigureCutter] on this isolate (the same code, without the isolate hop).
+final class _SyncCutter implements FigureCutter {
+  @override
+  Future<ReviewImage> prepare(Uint8List drawing,
+          {int maxLongSide = reviewLongSide}) async =>
+      prepareSync(drawing, maxLongSide: maxLongSide);
+
+  @override
+  Future<Mask> refineEdge(ReviewImage image, Mask mask) async =>
+      refineEdgeSync(image, mask);
+
+  @override
+  Future<List<Mask>> separate(
+          ReviewImage image, Mask figure, List<MaskPoint> seeds) async =>
+      separateSync(image, figure, seeds);
+
+  @override
+  Future<Mask?> cutInBox(ReviewImage image, NormRect box) async =>
+      cutInBoxSync(image, box);
+
+  @override
+  Future<List<FigureCut?>> cutOut(
+          Uint8List drawing, List<Mask> workMasks) async =>
+      cutOutSync(drawing, workMasks);
+
+  @override
+  Future<Mask> readMask(Uint8List png) async => readMaskSync(png);
+}
+
+DrawingAnalysis? _recordedScan(String photo) {
+  final file = File('$cutoutScanDir/$photo.json');
+  if (!file.existsSync()) return null;
+  final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+  final raw = json['raw'];
+  if (raw is! Map<String, dynamic>) return null;
+  return parseScan(raw,
+      model: (json['answeredBy'] ?? json['model']) as String, language: 'de');
+}
+
+/// The expected actors of [photo] cut out the way the app cuts them: the local segmentation
+/// with the cut assist on the default model's recorded scan; per actor the figure holding its
+/// seed and no other actor's, best box IoU first (at least 0.5), else a cut in the actor's
+/// expected box (`cutInBox`, the cut assist's own cut). The sprite is cut at full size
+/// (`cutOut`) and prepared as the analyzer prepares a `PartsInput`.
+Future<List<Cutout>> actorCutouts(PreparedPhoto photo, String language,
+    {required void Function(String line) say}) async {
+  final drawing = photo.straightened;
+  final decoded = cv.imdecode(drawing, cv.IMREAD_COLOR);
+  final (w, h) = (decoded.cols, decoded.rows);
+  decoded.dispose();
+  final image = prepareSync(drawing);
+  final local = figuresFromCandidates(segmentSync(drawing),
+      drawingWidth: w,
+      drawingHeight: h,
+      width: image.width,
+      height: image.height);
+  final recorded = _recordedScan(photo.truth.name);
+  final figures = recorded == null
+      ? local
+      : await assistCut(local, recorded.figures,
+          List.generate(recorded.figures.length, (i) => i),
+          image: image, cutter: _SyncCutter());
+  final actors = photo.truth.actors;
+  final cutouts = <Cutout>[];
+  for (final (n, actor) in actors.indexed) {
+    Mask? best;
+    var bestIou = 0.0;
+    for (final f in figures) {
+      final mask = f.mask;
+      final bounds = mask.bounds;
+      if (bounds == null ||
+          !holdsSeed(mask, 0, 0, actor.seed, mask.width, mask.height) ||
+          actors.any((o) =>
+              o != actor &&
+              holdsSeed(mask, 0, 0, o.seed, mask.width, mask.height))) {
+        continue;
+      }
+      final iou =
+          boxIou(normalized(bounds, mask.width, mask.height), actor.box);
+      if (iou > bestIou) (best, bestIou) = (mask, iou);
+    }
+    String cutFrom;
+    Mask? mask;
+    if (best != null && bestIou >= 0.5) {
+      mask = best;
+      cutFrom = 'app cut, IoU ${bestIou.toStringAsFixed(2)}';
+    } else {
+      mask = cutInBoxSync(image,
+          NormRect(actor.box.x0, actor.box.y0, actor.box.x1, actor.box.y1));
+      cutFrom = 'cut in the expected box';
+    }
+    if (mask == null) {
+      say('${photo.truth.name} #$n: no cut');
+      continue;
+    }
+    final cut = cutOutSync(drawing, [mask]).single;
+    if (cut == null) {
+      say('${photo.truth.name} #$n: empty cut');
+      continue;
+    }
+    String? name, what;
+    var findingIou = 0.0;
+    for (final finding in recorded?.figures ?? const <FigureFinding>[]) {
+      if (finding.box == null) continue;
+      final iou = boxIou(toNormBox(finding.box!), actor.box);
+      if (iou >= 0.3 && iou > findingIou) {
+        (findingIou, name, what) = (iou, finding.name, finding.what);
+      }
+    }
+    cutouts.add((
+      actor: n,
+      sent: aiImageSync(cut.spritePng,
+          maxLongSide: partsMaxLongSide, onWhite: true),
+      longSide: math.max(cut.box.width, cut.box.height),
+      cutFrom: cutFrom,
+      name: name,
+      what: what ?? actor.name,
+    ));
+    say('${photo.truth.name} #$n: ${cut.box.width} × ${cut.box.height} '
+        '($cutFrom)');
+  }
+  return cutouts;
+}
+
+/// The report of a parts-only run on the cut-outs ([EvalConfig.partsOnCutouts]).
+void writeCutoutReport(EvalConfig config, List<ModelRun> runs, double spent) {
+  final out = StringBuffer()
+    ..writeln('# Parts on the cut-out figures (plan figure-parts)')
+    ..writeln()
+    ..writeln(
+        'Each expected actor of the ${config.photos.length} photos cut out as the app '
+        'cuts it (local segmentation plus the cut assist on `$cutoutScanDir`, else a cut in '
+        'the expected box), its sprite laid on white and scaled to a long side of at most '
+        '$partsMaxLongSide px exactly as the app prepares a `PartsInput`, with the recorded '
+        'scan\'s name and "what"; language `${config.language}`; parts format '
+        '$partsFormatVersion; through the app\'s gateway and client (`data_collection: deny`). '
+        'Spent: **${_usd(spent)}**.')
+    ..writeln()
+    ..writeln(
+        '| Model | Valid | Parts per figure | Without box | Attach points outside | '
+        'Broken links | Time mean | Time max | Cost | Failures |')
+    ..writeln('|---|---|---|---|---|---|---|---|---|---|');
+  for (final run in runs) {
+    final valid = run.parts.where((c) => c.valid).toList();
+    final defects = valid.map(partsDefects).toList();
+    final times = [for (final c in run.parts) c.latencyMs];
+    out.writeln('| `${run.model}` | ${valid.length}/${run.parts.length} | '
+        '${_mean(valid.map((c) => c.parts!.parts.length)).toStringAsFixed(1)} | '
+        '${defects.fold(0, (a, d) => a + d.withoutBox)} | '
+        '${defects.fold(0, (a, d) => a + d.attachOutside)} | '
+        '${defects.fold(0, (a, d) => a + d.brokenLinks)} | '
+        '${(_mean(times) / 1000).toStringAsFixed(1)} s | '
+        '${((times.isEmpty ? 0 : times.reduce(math.max)) / 1000).toStringAsFixed(1)} s | '
+        '${_usd(run.parts.fold(0.0, (a, c) => a + (c.costUsd ?? 0)))} | '
+        '${_failureText(_failures(run.parts))} |');
+  }
+  out
+    ..writeln()
+    ..writeln(
+        '### By size (long side of the cut-out on the straightened sheet)')
+    ..writeln()
+    ..writeln(
+        '| Model | Figures < 200 px: valid, parts per figure | ≥ 200 px: valid, parts per figure |')
+    ..writeln('|---|---|---|');
+  for (final run in runs) {
+    String cell(bool small) {
+      final calls = [
+        for (final c in run.parts)
+          if (((c.longSide ?? 0) < AnalysisLimits.minPartsLongSide) == small) c
+      ];
+      final valid = calls.where((c) => c.valid);
+      return '${valid.length}/${calls.length}, '
+          '${_mean(valid.map((c) => c.parts!.parts.length)).toStringAsFixed(1)}';
+    }
+
+    out.writeln('| `${run.model}` | ${cell(true)} | ${cell(false)} |');
+  }
+  out
+    ..writeln()
+    ..writeln('### Parts per actor')
+    ..writeln()
+    ..writeln('Label (link → what it is attached to); overlays (local) in '
+        '`${config.overlayDir}/<model>/<photo>-<n>.png`.')
+    ..writeln();
+  final first = runs.isEmpty ? <Call>[] : runs.first.parts;
+  for (final c in first) {
+    out
+      ..writeln('**${c.photo} #${c.actor}** (${c.longSide} px, ${c.cutFrom})')
+      ..writeln()
+      ..writeln('| Model | Parts |')
+      ..writeln('|---|---|');
+    for (final run in runs) {
+      final call = run.parts
+          .where((x) => x.photo == c.photo && x.actor == c.actor)
+          .firstOrNull;
+      final text = switch (call) {
+        null => '–',
+        Call(:final parts?) => parts.parts.isEmpty
+            ? '(none)'
+            : parts.parts
+                .map((p) => '${p.label ?? '?'} (${p.link?.name ?? '?'} → '
+                    '${p.attachedTo == null ? 'body' : parts.parts[p.attachedTo!].label ?? '#${p.attachedTo}'})')
+                .join('; '),
+        Call(:final failure) => 'failed: $failure',
+      };
+      out.writeln('| `${run.model}` | ${_cell(text)} |');
+    }
+    out.writeln();
+  }
+  File(config.reportPath)
+    ..parent.createSync(recursive: true)
+    ..writeAsStringSync(out.toString());
 }

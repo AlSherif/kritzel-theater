@@ -165,6 +165,25 @@ class DrawingAnalyses extends Table {
   Set<Column> get primaryKey => {drawingId};
 }
 
+/// The parts record of a figure (schema v10, plan figure-parts): one row per figure, replaced
+/// when its parts are asked for again. `result_json` is the parsed answer (extras included),
+/// `before_json` the figure's parts before it (for the undo); both read by
+/// `parts_record_codec.dart`. Text only: no image data, no prompt.
+@DataClassName('FigurePartAnalysisRow')
+class FigurePartAnalyses extends Table {
+  TextColumn get figureId =>
+      text().references(Figures, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get analysedAt => dateTime()();
+  TextColumn get model => text()();
+  IntColumn get formatVersion => integer()();
+  TextColumn get language => text()();
+  TextColumn get resultJson => text()();
+  TextColumn get beforeJson => text()();
+
+  @override
+  Set<Column> get primaryKey => {figureId};
+}
+
 /// `drawings.sqlite`, owned by the drawings module (ADR-0004).
 @DriftDatabase(tables: [
   Drawings,
@@ -175,6 +194,7 @@ class DrawingAnalyses extends Table {
   FigureMetadataEntries,
   DrawingMetadataEntries,
   DrawingAnalyses,
+  FigurePartAnalyses,
 ])
 class DrawingsDatabase extends _$DrawingsDatabase {
   DrawingsDatabase(super.executor);
@@ -182,7 +202,7 @@ class DrawingsDatabase extends _$DrawingsDatabase {
   /// Raise it with a new step in [migration], then run `dart run drift_dev make-migrations`
   /// (schema dump in `drift_schemas/drawings/`, helpers for the migration test).
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -287,6 +307,9 @@ class DrawingsDatabase extends _$DrawingsDatabase {
       await m.database.customStatement(
           "UPDATE figures SET family_edited = 'name' WHERE name IS NOT NULL");
       await m.createTable(schema.drawingAnalyses);
+    },
+    from9To10: (m, schema) async {
+      await m.createTable(schema.figurePartAnalyses);
     },
   );
 }

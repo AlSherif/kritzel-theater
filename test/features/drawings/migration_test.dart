@@ -27,6 +27,7 @@ import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
 import 'generated/schema_v8.dart' as v8;
 import 'generated/schema_v9.dart' as v9;
+import 'generated/schema_v10.dart' as v10;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -976,6 +977,97 @@ void main() {
       expect(ball2.name, 'Ball');
       expect((await library.drawing(const DrawingId('d1')))!.analysedAt,
           isNotNull);
+    });
+  });
+
+  group('v9 → v10 (plan figure-parts: the parts record)', () {
+    const created = '2026-12-17T09:00:00.000Z';
+    const drawing = v9.DrawingsData(
+      id: 'd1',
+      widthPx: 400,
+      heightPx: 300,
+      origin: 'scanned',
+      createdAt: created,
+    );
+    const figure = v9.FiguresData(
+      id: 'fox',
+      drawingId: 'd1',
+      defaultRole: 'actor',
+      name: 'Fox',
+      makesSounds: 1,
+      view: 'side',
+      headingDeg: 0,
+      boxX: 0,
+      boxY: 0,
+      boxW: 300,
+      boxH: 240,
+      createdAt: created,
+      familyEdited: 'name',
+    );
+    const metadata = v9.FigureMetadataData(
+      figureId: 'fox',
+      descriptionJson: '{"version":2,"what":"Fuchs","summary":null,'
+          '"sizeClass":null,"tags":{},"colours":[],"parts":[],'
+          '"editedByFamily":[]}',
+      descriptionSource: 'ai',
+      updatedAt: created,
+    );
+
+    test('adds an empty parts record table; everything else stays', () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 9,
+        newVersion: 10,
+        createOld: v9.DatabaseAtV9.new,
+        createNew: v10.DatabaseAtV10.new,
+        openTestedDatabase: DrawingsDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.drawings, [drawing]);
+          batch.insertAll(oldDb.figures, [figure]);
+          batch.insertAll(oldDb.figureMetadata, [metadata]);
+        },
+        validateItems: (newDb) async {
+          expect(await newDb.select(newDb.figures).get(), hasLength(1));
+          expect(
+              (await newDb.select(newDb.figureMetadata).getSingle())
+                  .descriptionJson,
+              metadata.descriptionJson);
+          expect(await newDb.select(newDb.figurePartAnalyses).get(), isEmpty);
+        },
+      );
+    });
+
+    test('the upgraded library stores parts and keeps the description',
+        () async {
+      final schema = await verifier.schemaAt(9);
+      final old = v9.DatabaseAtV9(schema.newConnection());
+      await old.batch((batch) {
+        batch.insertAll(old.drawings, [drawing]);
+        batch.insertAll(old.figures, [figure]);
+        batch.insertAll(old.figureMetadata, [metadata]);
+      });
+      await old.close();
+
+      final temp = await Directory.systemTemp.createTemp('drawings_migration');
+      addTearDown(() => temp.delete(recursive: true));
+      final library = DriftDrawingLibrary(
+        DrawingsDatabase(schema.newConnection()),
+        DrawingFiles(() async => Directory('${temp.path}/drawings')),
+      );
+      addTearDown(library.close);
+
+      const fox = FigureId('fox');
+      expect(await library.partsRecord(fox), isNull);
+      await library.applyParts(
+          fox,
+          FigureParts(
+              formatVersion: 1,
+              model: 'm',
+              language: 'de',
+              parts: [PartFinding(label: 'Schwanz', link: PartLink.joint)]));
+      final description = (await library.figureMetadata(fox))!.description!;
+      expect(description.what, 'Fuchs');
+      expect([for (final p in description.parts) p.label], ['Schwanz']);
+      expect((await library.partsRecord(fox))!.before, isEmpty);
     });
   });
 }

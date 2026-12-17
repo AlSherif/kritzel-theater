@@ -1,0 +1,156 @@
+{
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "photo": "painted-owl-on-branch",
+  "actors": [
+    {
+      "actor": 0,
+      "longSidePx": 1089,
+      "cutFrom": "app cut, IoU 0.76",
+      "latencyMs": 5704,
+      "costUsd": 0.0007276,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1931,
+      "outputTokens": 1069,
+      "reasoningTokens": 649,
+      "failure": null,
+      "error": null,
+      "provider": "Anthropic",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Großer, brauner, gemalter Flügel auf der linken Seite, mit hellen Stellen.",
+            "box": [
+              0.0,
+              0.1,
+              0.33,
+              0.7
+            ],
+            "attach": [
+              0.3,
+              0.45
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Großer, brauner, gemalter Flügel auf der rechten Seite, mit hellen Stellen.",
+            "box": [
+              0.72,
+              0.03,
+              1.0,
+              0.7
+            ],
+            "attach": [
+              0.75,
+              0.3
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Krallen unten",
+            "summary": "Kleine, dunkle, verzweigte Striche unten in der Mitte, wie Füße oder Zweige.",
+            "box": [
+              0.36,
+              0.7,
+              0.44,
+              0.87
+            ],
+            "attach": [
+              0.41,
+              0.72
+            ],
+            "attachedTo": -1,
+            "link": "unknown"
+          },
+          {
+            "label": "roter Fleck unten rechts",
+            "summary": "Rötlich gemalte Form unten rechts mit einem dunklen Strich darüber.",
+            "box": [
+              0.63,
+              0.62,
+              0.92,
+              0.95
+            ],
+            "attach": [],
+            "attachedTo": -1,
+            "link": "unknown"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0007276,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linker Flügel",
+            "summary": "Großer, brauner, gemalter Flügel auf der linken Seite, mit hellen Stellen.",
+            "box": [
+              0.0,
+              0.1,
+              0.33,
+              0.7
+            ],
+            "attach": [
+              0.3,
+              0.45
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Flügel",
+            "summary": "Großer, brauner, gemalter Flügel auf der rechten Seite, mit hellen Stellen.",
+            "box": [
+              0.72,
+              0.03,
+              1.0,
+              0.7
+            ],
+            "attach": [
+              0.75,
+              0.3
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Krallen unten",
+            "summary": "Kleine, dunkle, verzweigte Striche unten in der Mitte, wie Füße oder Zweige.",
+            "box": [
+              0.36,
+              0.7,
+              0.44,
+              0.87
+            ],
+            "attach": [
+              0.41,
+              0.72
+            ],
+            "attachedTo": null,
+            "link": null
+          },
+          {
+            "label": "roter Fleck unten rechts",
+            "summary": "Rötlich gemalte Form unten rechts mit einem dunklen Strich darüber.",
+            "box": [
+              0.63,
+              0.62,
+              0.92,
+              0.95
+            ],
+            "attach": null,
+            "attachedTo": null,
+            "link": null
+          }
+        ]
+      }
+    }
+  ]
+}
