@@ -15,6 +15,7 @@ import '../domain/stage_set.dart';
 import '../domain/stage_set_library.dart';
 import '../domain/stage_set_plates.dart';
 import '../domain/stage_set_show.dart';
+import '../domain/start_size.dart';
 import 'add_scene_dialog.dart';
 import 'background_figures.dart';
 import 'stage_set_canvas.dart';
@@ -68,6 +69,31 @@ enum PaperPreset {
             },
             makesSounds: figure.makesSounds,
           );
+
+/// The scale [figure] starts at when placed from the figure chooser (plan stage-set-drafts,
+/// Decision 3): from its size class ([startScale]); 1 without one or when its description can't
+/// be read.
+Future<double> startScaleOf(DrawingLibrary library, Figure figure,
+    {required bool live}) async {
+  if (figure.plate != null) return 1;
+  SizeClass? size;
+  try {
+    size = (await library.figureMetadata(figure.id))?.description?.sizeClass;
+  } on Object {
+    size = null;
+  }
+  return startScale(
+      switch (size) {
+        SizeClass.tiny => StartSize.tiny,
+        SizeClass.small => StartSize.small,
+        SizeClass.medium => StartSize.medium,
+        SizeClass.large => StartSize.large,
+        SizeClass.huge => StartSize.huge,
+        null => null,
+      },
+      baseHeightShare: StageFrame.figureHeightShare,
+      live: live);
+}
 
 /// The stage set editor (ADR-0015): a row of up to six screens on a path ([StageSetPath]: add
 /// a screen to the left or right, move it earlier or later, delete it; each way in may pass a
@@ -281,15 +307,23 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   void _setFigures(List<PlacedFigure> figures) =>
       setState(() => _screen = _screen.withChanges(figures: figures));
 
-  void _add(Figure figure) {
+  /// Places [figure] in the middle of the current screen, with its starting role and a start
+  /// size from its size class ([startScaleOf]).
+  Future<void> _add(Figure figure) async {
     if (_screen.figures.length >= StageSetLimits.maxFigures) return;
     final (:role, :makesSounds) = startingRole(figure);
+    final scale = await startScaleOf(_library, figure,
+        live: role != StageRole.fixed || makesSounds);
+    if (!mounted || _screen.figures.length >= StageSetLimits.maxFigures) {
+      return;
+    }
     _setFigures([
       ..._screen.figures,
       PlacedFigure.placed(
         figure: FigureRef(figure.id.value),
         x: 0.5,
         y: 0.8,
+        scale: scale,
         facing: figure.orientation.drawnLook == StageFacing.left
             ? Facing.left
             : Facing.right,
