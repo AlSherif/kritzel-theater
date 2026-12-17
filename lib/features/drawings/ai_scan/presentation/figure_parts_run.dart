@@ -169,6 +169,10 @@ class FigurePartsRun extends ChangeNotifier {
     _changed();
     PartsItem item;
     try {
+      // Nothing is paid for that couldn't be stored (architecture review A8).
+      if (!await _library.canStoreParts(figure.id)) {
+        throw StateError('The parts were written by a newer version');
+      }
       final parts = await _analyzer.findParts(await _input(index));
       // Stored even when the family left meanwhile: the answer is paid for.
       final result = await _library.applyParts(figure.id, parts);

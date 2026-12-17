@@ -166,6 +166,11 @@ abstract interface class DrawingLibrary {
       DrawingId drawing, DrawingAnalysis analysis,
       {DateTime? analysedAt});
 
+  /// Whether an analysis of [drawing] could be stored now: false when its scan record was
+  /// written by a newer app version ([applyAnalysis] would refuse it). Asked before a paid send,
+  /// so nothing is paid for that can't be kept (architecture review A8).
+  Future<bool> canStoreAnalysis(DrawingId drawing);
+
   /// Applies the stored record of [drawing] to the figures of [matches] (figure → finding
   /// index), as [applyAnalysis] does: for figures saved after the analysis (the review of new
   /// photos matches them before the family sees them). A figure the record already lists, a
@@ -189,6 +194,11 @@ abstract interface class DrawingLibrary {
   /// written by a newer app version (both are left as they are, like [setFigureDescription]).
   Future<StoredParts> applyParts(FigureId id, FigureParts parts,
       {DateTime? analysedAt});
+
+  /// Whether parts of figure [id] could be stored now: false when its description or its parts
+  /// record was written by a newer app version ([applyParts] would refuse them). Asked before
+  /// a paid send.
+  Future<bool> canStoreParts(FigureId id);
 
   // Everything.
 
