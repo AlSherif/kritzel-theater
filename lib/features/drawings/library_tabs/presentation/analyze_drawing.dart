@@ -30,7 +30,12 @@ Future<void> analyzeDrawingWithAi(BuildContext context,
         context: context,
         builder: (context) => _AnalyzeQuestion(drawing: drawing, run: run));
     if (confirmed != true || !context.mounted) return;
-    if (!await ensureAiConsent(context) || !context.mounted) return;
+    if (!await ensureAiSend(context,
+            slot: AiModelSlot.vision,
+            maxCostUsd: () async => (await run.estimate())?.maxUsd) ||
+        !context.mounted) {
+      return;
+    }
     final next = await showDialog<_AfterAnalysis>(
         context: context,
         barrierDismissible: false,

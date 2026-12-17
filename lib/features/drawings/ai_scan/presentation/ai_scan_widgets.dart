@@ -83,10 +83,14 @@ Future<void> openAiSettings(BuildContext context) async {
       .push(MaterialPageRoute<void>(builder: (_) => const AiSettingsScreen()));
 }
 
-/// Asks for consent (behind the parent gate, once) and then sends picture [index] of [run]
-/// again.
+/// Asks for consent (behind the parent gate, once) and the cost gate ([ensureAiSend]), then
+/// sends picture [index] of [run] again.
 Future<void> retryAiScan(BuildContext context, AiScanRun run, int index) async {
-  if (!await ensureAiConsent(context)) return;
+  if (!await ensureAiSend(context,
+      slot: AiModelSlot.vision,
+      maxCostUsd: () async => (await run.estimate(only: index))?.maxUsd)) {
+    return;
+  }
   await run.retry(index);
 }
 
