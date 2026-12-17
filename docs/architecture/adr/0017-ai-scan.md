@@ -2,7 +2,7 @@
 type: Decision
 title: "ADR-0017: The AI scan: one request per drawing, a portable strict schema, a parser that keeps everything, English tags"
 description: Accepted - drawings asks the vision slot once per straightened drawing through its DrawingAnalyzer port (per figure a rough box in 0..1, name, default role, makes sounds, view and heading, size class, what, colours, description and tags; per drawing title, description, tags, stage set title and setting) and once per cut-out figure for its parts; the JSON schema uses only the subset every candidate provider accepts and asks for limits in the instructions; the parser cuts and drops nothing and keeps what it can't map; tags are stored in English, six categories with fixed word lists; the default model and its reasoning effort are configuration chosen by the evaluation.
-tags: [adr, ai, drawings, openrouter, vision, schema, tags, scan-record, cut-assist, accepted]
+tags: [adr, ai, drawings, openrouter, vision, schema, tags, scan-record, cut-assist, results-review, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T12:00:00Z }
 ---
 
@@ -10,7 +10,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T12:00:00Z }
 Status: **accepted** with the owner's approval of the M3 batch "AI scan" (2026-12-15); written by plan
 [ai-scan-contract](../../plans/m3-ai-scan-2-ai-scan-contract.md) with the owner's decisions of 2026-12-15 and
 2026-12-16 recorded there; amended by plan [ai-scan](../../plans/m3-ai-scan-3-ai-scan.md) (the scan record, matching,
-whose value wins) and by plan [ai-cut-assist](../../plans/m3-ai-scan-4-ai-cut-assist.md) (the cut assist); see the
+whose value wins), by plan [ai-cut-assist](../../plans/m3-ai-scan-4-ai-cut-assist.md) (the cut assist) and by plan
+[ai-results-review](../../plans/m3-ai-scan-5-ai-results-review.md) (checking the results, edit and undo); see the
 amendments below. Plans 3–7 of the batch amend it (the scan record and matching, the cut assist, the review of
 the results, stage set drafts, the parts action).
 
@@ -136,6 +137,33 @@ Measured offline on the six real photos with the default model's recorded answer
 Deviations from the plan, each measured: the watershed kept inside the boxes (on the whole figure it pulled fences
 into the animals), a merge from one finding (planned two), the background rule also for merges; the join was added
 by the owner's decision of 2026-12-17.
+
+## Amendment: checking the results, edit and undo (plan ai-results-review, 2026-12-17)
+Plan [ai-results-review](../../plans/m3-ai-scan-5-ai-results-review.md) follows the owner's "apply directly, review
+afterwards" (2026-12-15):
+1. **Where.** "Check the AI's results" (`AiResultsPager`) opens after an analysis from the image menu ("Check the
+   results" in the result), after the review of photos analysed at the end of a scan (the last save goes on to it for
+   the analysed ones), and from an analysed image's menu ("AI results"). One page per picture, then one per figure of it
+   (its cut-outs from left to right); swipe or big "Back"/"Next", page dots, "Done" on every page. Writes happen at
+   once; there is no save button.
+2. **Shared fields.** The pager and the library's figure sheet show the same fields with the same widgets
+   (`FigureFields`, `DrawingFields`; one `FieldRow` per field, so a later field such as a figure's parts is one more
+   row): figure name, default role with "makes sounds", orientation, size class, what it is, description, the AI's tags
+   by category, measured colours (read-only); picture title, description, tags, stage set title, setting. The family's
+   own tags stay a separate block in the sheet.
+3. **Undo rule** (domain, `stored_analysis.dart`): a field shows a small undo while the record lists a change of it
+   (value before ≠ the AI's), it still holds the AI's value and the family hasn't set it since
+   (`AppliedFigure.canUndo`, `canUndoDescription`, `AppliedAnalysis.canUndoDrawing`). The undo writes the value before
+   as the family's (`byFamily`), so a later analysis keeps it; an edit is the family's too and shows no undo; the AI's
+   value is not offered back (analysing again does that). Role and "makes sounds" share one row and one undo.
+4. **Tags.** Fixed-list words are shown in the app's language (one ARB string per id, `ai_labels.dart`); open words
+   (kind, theme, setting) and words outside a list as stored, in English for now. The family removes an AI tag with the
+   chip's ✕ (the undo puts the AI's tags back); adding words is done with the family's own tags.
+5. **Typing limits.** Texts take at most the lengths the scan asks for (what 40, descriptions 300, titles 60, setting
+   150; names 40 as before); a field showing a longer AI value allows that length, so nothing is cut.
+
+No storage format changed. Not shown: the review's "found by the AI" mark on saved figures (plan ai-cut-assist keeps
+it in the review only, so the pager can't know it).
 
 ## Consequences
 - Plans 3–7 build on typed results; the review (plan 5) shows the extras and lets the family correct every field;

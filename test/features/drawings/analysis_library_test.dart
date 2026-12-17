@@ -572,4 +572,174 @@ void main() {
     expect(read.figures.single.extras['role'], 'villain');
     expect(read.costUsd, isNull);
   });
+
+  group('undo to the value before the AI (plan ai-results-review)', () {
+    test(
+        'offers undo while the AI\'s value is kept, not after the family\'s edit',
+        () async {
+      final drawing = await library.addDrawing(_jpeg());
+      final [catFigure] = await library.saveFigures(drawing.id, [
+        draft(catBox, name: 'Tiger', familyEdited: {FigureField.name})
+      ]);
+      final stored =
+          await library.applyAnalysis(drawing.id, analysisOf([cat()]));
+      final applied = stored.applied.of(catFigure.id)!;
+      var figure = (await library.figure(catFigure.id))!;
+
+      // The family's name: the AI didn't change it, nothing to undo.
+      expect(applied.canUndo(figure, FigureField.name), isFalse);
+      // The AI's role, sounds and orientation: undo back to the values before.
+      for (final field in [
+        FigureField.defaultRole,
+        FigureField.makesSounds,
+        FigureField.orientation
+      ]) {
+        expect(applied.canUndo(figure, field), isTrue, reason: '$field');
+      }
+      expect(applied.beforeValue(FigureField.defaultRole), DefaultRole.movable);
+      expect(applied.beforeValue(FigureField.orientation),
+          FigureOrientation.sideRight);
+
+      // The family picks another view: that is their decision, no undo.
+      figure = await library.updateFigure(catFigure.id,
+          orientation: FigureOrientation.front);
+      expect(applied.canUndo(figure, FigureField.orientation), isFalse);
+      // Even when they pick the AI's value again.
+      figure = await library.updateFigure(catFigure.id,
+          orientation: FigureOrientation.sideLeft);
+      expect(applied.canUndo(figure, FigureField.orientation), isFalse);
+
+      // Undo the role: the value before, as the family's.
+      figure = await library.updateFigure(catFigure.id,
+          defaultRole:
+              applied.beforeValue(FigureField.defaultRole)! as DefaultRole,
+          makesSounds: figure.makesSounds);
+      expect(figure.defaultRole, DefaultRole.movable);
+      expect(figure.familyEdited, contains(FigureField.defaultRole));
+      expect(applied.canUndo(figure, FigureField.defaultRole), isFalse);
+      expect(applied.canUndo(figure, FigureField.makesSounds), isTrue,
+          reason: 'sounds still the AI\'s');
+    });
+
+    test('an undone field stays when the image is analysed again', () async {
+      final drawing = await library.addDrawing(_jpeg());
+      final [catFigure] =
+          await library.saveFigures(drawing.id, [draft(catBox)]);
+      var stored = await library.applyAnalysis(drawing.id, analysisOf([cat()]));
+      var applied = stored.applied.of(catFigure.id)!;
+      var figure = (await library.figure(catFigure.id))!;
+      expect(applied.canUndo(figure, FigureField.name), isTrue);
+      expect(applied.beforeValue(FigureField.name), isNull);
+      // Undo the name (empty before): cleared, the family's.
+      figure = await library.updateFigure(catFigure.id, name: '');
+      expect(figure.name, isNull);
+      expect(applied.canUndo(figure, FigureField.name), isFalse);
+      // Undo "what" in the description.
+      var description =
+          (await library.figureMetadata(catFigure.id))!.description!;
+      expect(
+          applied.canUndoDescription(description, FigureDescriptionField.what),
+          isTrue);
+      expect(applied.canUndoDescription(null, FigureDescriptionField.what),
+          isFalse);
+      description = await library.setFigureDescription(catFigure.id,
+          applied.undoneDescription(description, FigureDescriptionField.what));
+      expect(description.what, isNull);
+      expect(description.summary, 'Eine Katze mit Streifen.');
+      expect(description.editedByFamily, {FigureDescriptionField.what});
+      expect(
+          applied.canUndoDescription(description, FigureDescriptionField.what),
+          isFalse);
+      expect(
+          applied.canUndoDescription(
+              description, FigureDescriptionField.summary),
+          isTrue);
+
+      // Analysing again keeps what the family undid; the new record offers no undo there.
+      stored = await library.applyAnalysis(
+          drawing.id, analysisOf([cat(name: 'Mieze')]));
+      figure = (await library.figure(catFigure.id))!;
+      description = (await library.figureMetadata(catFigure.id))!.description!;
+      expect(figure.name, isNull);
+      expect(description.what, isNull);
+      applied = stored.applied.of(catFigure.id)!;
+      expect(applied.canUndo(figure, FigureField.name), isFalse);
+      expect(
+          applied.canUndoDescription(description, FigureDescriptionField.what),
+          isFalse);
+    });
+
+    test('a field the AI left as it was offers no undo', () async {
+      final drawing = await library.addDrawing(_jpeg());
+      final [treeFigure] = await library.saveFigures(drawing.id, [
+        draft(treeBox,
+            role: DefaultRole.fixed, orientation: FigureOrientation.none)
+      ]);
+      final stored =
+          await library.applyAnalysis(drawing.id, analysisOf([tree()]));
+      final applied = stored.applied.of(treeFigure.id)!;
+      final figure = (await library.figure(treeFigure.id))!;
+      expect(applied.canUndo(figure, FigureField.defaultRole), isFalse);
+      expect(applied.canUndo(figure, FigureField.orientation), isFalse);
+      expect(applied.canUndo(figure, FigureField.name), isTrue);
+      final description =
+          (await library.figureMetadata(treeFigure.id))!.description!;
+      expect(
+          applied.canUndoDescription(
+              description, FigureDescriptionField.sizeClass),
+          isFalse,
+          reason: 'the AI gave no size class');
+    });
+
+    test('the drawing\'s fields: undo, tags included', () async {
+      final drawing = await library.addDrawing(_jpeg());
+      await library.setDrawingDescription(
+          drawing.id,
+          DrawingDescription(
+              title: 'Unser Bild', source: DescriptionSource.family));
+      final stored = await library.applyAnalysis(
+          drawing.id,
+          analysisOf(const [],
+              drawing: DrawingFindings(
+                  title: 'Im Garten',
+                  summary: 'Ein Garten.',
+                  tags: TagSet({
+                    TagCategory.theme: ['garden'],
+                    TagCategory.technique: ['pencil'],
+                  }))));
+      final applied = stored.applied;
+      var description =
+          (await library.drawingMetadata(drawing.id))!.description!;
+      expect(description.title, 'Unser Bild', reason: 'the family\'s');
+      expect(applied.canUndoDrawing(description, DrawingDescriptionField.title),
+          isFalse);
+      expect(
+          applied.canUndoDrawing(description, DrawingDescriptionField.summary),
+          isTrue);
+      expect(applied.canUndoDrawing(description, DrawingDescriptionField.tags),
+          isTrue);
+      expect(
+          applied.canUndoDrawing(description, DrawingDescriptionField.setting),
+          isFalse);
+
+      // The family removes one tag: their edit, no undo.
+      final edited = await library.setDrawingDescription(
+          drawing.id,
+          description.withFieldFrom(
+              DrawingDescriptionField.tags,
+              DrawingDescription(
+                  tags: TagSet({
+                    TagCategory.theme: ['garden']
+                  }),
+                  source: DescriptionSource.family)));
+      expect(applied.canUndoDrawing(edited, DrawingDescriptionField.tags),
+          isFalse);
+
+      description = await library.setDrawingDescription(drawing.id,
+          applied.undoneDrawing(edited, DrawingDescriptionField.summary));
+      expect(description.summary, isNull);
+      expect(description.tags.prefixed, ['theme:garden']);
+      expect(description.title, 'Unser Bild');
+    });
+  });
 }

@@ -1,0 +1,355 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n/app_localizations.dart';
+import '../domain/drawing.dart';
+import '../domain/drawing_library.dart';
+import '../domain/figure.dart';
+import '../domain/metadata.dart';
+import '../domain/stored_analysis.dart';
+import 'drawing_fields.dart';
+import 'drawing_thumbnail.dart';
+import 'drawings_providers.dart';
+import 'figure_fields.dart';
+import 'figure_sprite.dart';
+
+/// "Check the AI's results" (plan ai-results-review, Decision 3): one page per picture, then one
+/// per figure of it (its cut-outs from left to right), for each of [drawings] in turn. Each page
+/// shows the image (on tablets and in landscape on the left, the fields on the right) and the
+/// shared fields ([DrawingFields], [FigureFields]): every value the AI set can be edited in
+/// place and has a small undo back to the value before the AI. Writes happen at once, there is
+/// no save button; big "Back" and "Next" buttons, a page dot row, swiping, and "Done" on every
+/// page.
+class AiResultsPager extends ConsumerStatefulWidget {
+  const AiResultsPager({super.key, required this.drawings});
+
+  /// The pictures to check, in order.
+  final List<Drawing> drawings;
+
+  @override
+  ConsumerState<AiResultsPager> createState() => _AiResultsPagerState();
+}
+
+/// One page: a picture or one of its figures.
+sealed class _Page {
+  const _Page();
+}
+
+final class _DrawingPage extends _Page {
+  const _DrawingPage(this.drawing, this.number, this.description, this.record);
+
+  final Drawing drawing;
+
+  /// Its place among the pictures, 1 first; 0 when there is only one.
+  final int number;
+  final DrawingDescription? description;
+  final StoredAnalysis? record;
+}
+
+final class _FigurePage extends _Page {
+  const _FigurePage(
+      this.figure, this.number, this.count, this.metadata, this.applied);
+
+  final Figure figure;
+
+  /// Its place among its picture's figures, 1 first, of [count].
+  final int number;
+  final int count;
+  final FigureMetadata? metadata;
+  final AppliedFigure? applied;
+}
+
+/// The pages of [drawings]: each picture, then its cut-outs (no background plates) from left
+/// to right. A picture deleted meanwhile is left out.
+Future<List<_Page>> _loadPages(
+    DrawingLibrary library, List<Drawing> drawings) async {
+  final pages = <_Page>[];
+  for (final (i, given) in drawings.indexed) {
+    final drawing = await library.drawing(given.id);
+    if (drawing == null) continue;
+    final record = await library.analysis(drawing.id);
+    final metadata = await library.drawingMetadata(drawing.id);
+    pages.add(_DrawingPage(drawing, drawings.length > 1 ? i + 1 : 0,
+        metadata?.description, record));
+    final figures = [...await library.figures(drawing: drawing.id)]..sort(
+        (a, b) => a.box.x != b.box.x
+            ? a.box.x.compareTo(b.box.x)
+            : a.box.y.compareTo(b.box.y));
+    for (final (j, figure) in figures.indexed) {
+      pages.add(_FigurePage(
+          figure,
+          j + 1,
+          figures.length,
+          await library.figureMetadata(figure.id),
+          record?.applied.of(figure.id)));
+    }
+  }
+  return pages;
+}
+
+class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
+  late final DrawingLibrary _library = ref.read(drawingLibraryProvider);
+
+  /// The pages once loaded (null while loading or after a failed load, [_failed]).
+  List<_Page>? _pages;
+  var _failed = false;
+  final _controller = PageController();
+  var _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPages(_library, widget.drawings).then((pages) {
+      if (mounted) setState(() => _pages = pages);
+    }, onError: (Object _) {
+      if (mounted) setState(() => _failed = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _go(int index) => _controller.animateToPage(index,
+      duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.aiResultsTitle),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: FilledButton.icon(
+              key: const ValueKey('aiResultsDone'),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.check),
+              label: Text(l10n.scanDone),
+            ),
+          ),
+        ],
+      ),
+      body: SafeArea(child: _body(l10n)),
+      // In the Scaffold's bottom bar, so a note (e.g. "3 figures saved") shows above it.
+      bottomNavigationBar: switch (_pages) {
+        final pages? when pages.isNotEmpty =>
+          SafeArea(child: _bar(l10n, pages.length)),
+        _ => null,
+      },
+    );
+  }
+
+  Widget _body(AppLocalizations l10n) {
+    final pages = _pages;
+    if (pages == null) {
+      return _failed
+          ? _nothing(l10n)
+          : const Center(child: CircularProgressIndicator());
+    }
+    if (pages.isEmpty) return _nothing(l10n);
+    return PageView.builder(
+      key: const ValueKey('aiResultsPages'),
+      controller: _controller,
+      itemCount: pages.length,
+      onPageChanged: (index) => setState(() => _index = index),
+      itemBuilder: (context, index) => _KeepAlive(
+        key: ValueKey('aiResultsPage-$index'),
+        child: _page(context, l10n, pages[index]),
+      ),
+    );
+  }
+
+  Widget _nothing(AppLocalizations l10n) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(l10n.aiResultsNothing,
+              key: const ValueKey('aiResultsNothing'),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium),
+        ),
+      );
+
+  /// Back, the page dots, Next.
+  Widget _bar(AppLocalizations l10n, int count) {
+    final colors = Theme.of(context).colorScheme;
+    final index = _index.clamp(0, count - 1);
+    const style = ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size(56, 56)),
+        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)));
+    return Material(
+      elevation: 3,
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Row(children: [
+          OutlinedButton.icon(
+            key: const ValueKey('aiResultsPrevious'),
+            style: style,
+            onPressed: index > 0 ? () => _go(index - 1) : null,
+            icon: const Icon(Icons.arrow_back),
+            label: Text(l10n.aiResultsPrevious),
+          ),
+          Expanded(
+            child: Semantics(
+              label: l10n.aiResultsPage(index + 1, count),
+              child: ExcludeSemantics(
+                child: count <= 12
+                    ? Wrap(
+                        key: const ValueKey('aiResultsDots'),
+                        alignment: WrapAlignment.center,
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (var i = 0; i < count; i++)
+                            Container(
+                              width: i == index ? 14 : 10,
+                              height: i == index ? 14 : 10,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: i == index
+                                    ? colors.primary
+                                    : colors.outlineVariant,
+                              ),
+                            ),
+                        ],
+                      )
+                    : Text('${index + 1} / $count',
+                        key: const ValueKey('aiResultsDots'),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleMedium),
+              ),
+            ),
+          ),
+          FilledButton.icon(
+            key: const ValueKey('aiResultsNext'),
+            style: style,
+            onPressed: index + 1 < count ? () => _go(index + 1) : null,
+            icon: const Icon(Icons.arrow_forward),
+            label: Text(l10n.aiResultsNext),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _page(BuildContext context, AppLocalizations l10n, _Page page) {
+    final (heading, image, fields) = switch (page) {
+      _DrawingPage(
+        :final drawing,
+        :final number,
+        :final description,
+        :final record
+      ) =>
+        (
+          number == 0 ? l10n.aiResultsPicture : l10n.aiScanPicture(number),
+          DrawingThumbnail(drawing: drawing),
+          DrawingFields(
+            description: description,
+            applied: record?.applied,
+            onDescription: (description) =>
+                _library.setDrawingDescription(drawing.id, description),
+          ),
+        ),
+      _FigurePage(
+        :final figure,
+        :final number,
+        :final count,
+        :final metadata,
+        :final applied
+      ) =>
+        (
+          l10n.aiResultsFigure(number, count),
+          FigureSprite(figure: figure.id),
+          FigureFields(
+            figure: figure,
+            description: metadata?.description,
+            applied: applied,
+            colours: metadata?.measured?.colours ?? const [],
+            onRename: (name) =>
+                _ignoreGone(() => _library.updateFigure(figure.id, name: name)),
+            onDefaultRole: (role, makesSounds) => _ignoreGone(() =>
+                _library.updateFigure(figure.id,
+                    defaultRole: role, makesSounds: makesSounds)),
+            onOrientation: (orientation) => _ignoreGone(() =>
+                _library.updateFigure(figure.id, orientation: orientation)),
+            onDescription: (description) =>
+                _library.setFigureDescription(figure.id, description),
+          ),
+        ),
+    };
+    final title = Text(heading,
+        key: const ValueKey('aiResultsHeading'),
+        style: Theme.of(context).textTheme.titleLarge);
+    return LayoutBuilder(builder: (context, constraints) {
+      final wide = constraints.maxWidth > constraints.maxHeight ||
+          constraints.maxWidth >= 720;
+      if (wide) {
+        return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(
+            flex: 2,
+            child: Padding(padding: const EdgeInsets.all(16), child: image),
+          ),
+          Expanded(
+            flex: 3,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(8, 16, 16, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [title, fields],
+              ),
+            ),
+          ),
+        ]);
+      }
+      return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(height: 200, child: image),
+            const SizedBox(height: 12),
+            title,
+            fields,
+          ],
+        ),
+      );
+    });
+  }
+
+  /// A figure deleted meanwhile has nothing to change.
+  static Future<void> _ignoreGone(Future<Object?> Function() write) async {
+    try {
+      await write();
+    } on ArgumentError {
+      // Deleted meanwhile.
+    }
+  }
+}
+
+/// Keeps a page's state (its fields and what was typed) while it is swiped away.
+class _KeepAlive extends StatefulWidget {
+  const _KeepAlive({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAlive> createState() => _KeepAliveState();
+}
+
+class _KeepAliveState extends State<_KeepAlive>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
+  }
+}

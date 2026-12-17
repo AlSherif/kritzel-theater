@@ -8,6 +8,7 @@ import '../../../core/widgets/roomy_title.dart';
 import '../../../core/widgets/tile_label.dart';
 import '../../../core/widgets/leave_dialog.dart';
 import '../domain/drawing.dart';
+import 'ai_results_pager.dart';
 import 'drawings_providers.dart';
 import 'review_canvas.dart';
 import 'review_controller.dart';
@@ -26,7 +27,8 @@ class FigureReviewScreen extends ConsumerStatefulWidget {
       {super.key,
       required this.drawings,
       this.mode = ReviewMode.edit,
-      this.aiFoundOnly = false});
+      this.aiFoundOnly = false,
+      this.checkAiResults = false});
 
   /// The drawings to review, in order (at least one).
   final List<Drawing> drawings;
@@ -37,6 +39,10 @@ class FigureReviewScreen extends ConsumerStatefulWidget {
 
   /// With [ReviewMode.more]: only the figures the AI found ([ReviewController.aiFoundOnly]).
   final bool aiFoundOnly;
+
+  /// After the last save, go on to "Check the AI's results" for the drawings the AI analysed
+  /// (the review of new photos after an AI scan, plan ai-results-review); else close.
+  final bool checkAiResults;
 
   @override
   ConsumerState<FigureReviewScreen> createState() => FigureReviewScreenState();
@@ -98,8 +104,31 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
       });
       old.dispose();
     } else {
-      Navigator.of(context).pop();
+      _close();
     }
+  }
+
+  /// Closes the review, or goes on to the AI's results ([FigureReviewScreen.checkAiResults]).
+  Future<void> _close() async {
+    if (widget.checkAiResults) {
+      final library = ref.read(drawingLibraryProvider);
+      final analysed = <Drawing>[];
+      for (final drawing in widget.drawings) {
+        try {
+          final current = await library.drawing(drawing.id);
+          if (current?.analysedAt != null) analysed.add(current!);
+        } on Object {
+          // Unreadable: nothing to check there.
+        }
+      }
+      if (!mounted) return;
+      if (analysed.isNotEmpty) {
+        await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+            builder: (_) => AiResultsPager(drawings: analysed)));
+        return;
+      }
+    }
+    if (mounted) Navigator.of(context).pop();
   }
 
   /// Back with unsaved changes: save and leave, discard and leave, or stay.
@@ -115,7 +144,7 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
         final controller = _controller;
         if (await controller.save() && mounted && controller == _controller) {
           _showSaved(controller);
-          Navigator.of(context).pop();
+          await _close();
         }
       case LeaveChoice.discard:
         Navigator.of(context).pop();

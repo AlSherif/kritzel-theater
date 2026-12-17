@@ -2,23 +2,22 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/l10n/app_localizations.dart';
 import '../domain/figure.dart';
+import '../domain/figure_orientation.dart';
 import '../domain/metadata.dart';
+import '../domain/stored_analysis.dart';
 import '../domain/tags.dart';
+import 'figure_fields.dart';
 import 'figure_sprite.dart';
-import 'library_widgets.dart' show typedNameLimit;
-import 'role_tiles.dart';
 import 'tag_editor.dart';
 
-/// A figure's sheet in the library: its sprite, name, default role with "makes sounds" (the
-/// starting values when it is placed in a stage set, ADR-0015 as amended; not for background
-/// plates), the family's tags and up to three measured main colours with their words
-/// (ADR-0014). The name is written when it is submitted or the sheet closes, the default role,
-/// "makes sounds" and tags at every change. Choosing actor switches "makes sounds" on, fixed or
-/// movable off ([defaultMakesSounds]), as in the stage set editor. A name the AI scan gave says
-/// so until the family changes it; what the family sets here is theirs from then on (the AI
-/// never overwrites it).
+/// A figure's sheet in the library: its sprite, its fields ([FigureFields], shared with the AI
+/// results: name, default role with "makes sounds" — the starting values when it is placed in a
+/// stage set, ADR-0015 as amended; not for background plates —, orientation, size class, what
+/// it is, description, the AI's tags, measured colours, each with the undo back to the value
+/// before the AI while the drawing's scan record has one), then the family's own tags. Writes
+/// happen at once; what the family sets here is theirs from then on (the AI never overwrites
+/// it).
 class FigureSheet extends StatefulWidget {
   const FigureSheet({
     super.key,
@@ -27,7 +26,10 @@ class FigureSheet extends StatefulWidget {
     required this.onRename,
     required this.onTags,
     required this.onDefaultRole,
+    this.onOrientation,
+    this.onDescription,
     this.metadata,
+    this.analysis,
   });
 
   final Figure figure;
@@ -44,63 +46,40 @@ class FigureSheet extends StatefulWidget {
   /// Writes a new default role and "makes sounds".
   final Future<void> Function(DefaultRole role, bool makesSounds) onDefaultRole;
 
-  /// The figure's metadata; its measured colours are shown once it completes.
+  /// Writes a new orientation (null: no orientation row).
+  final Future<void> Function(FigureOrientation orientation)? onOrientation;
+
+  /// Writes a new description and returns it as stored (null: no description rows).
+  final Future<FigureDescription> Function(FigureDescription description)?
+      onDescription;
+
+  /// The figure's metadata: its description (with its rows) and measured colours are shown once
+  /// it completes; a failed read shows neither.
   final Future<FigureMetadata?>? metadata;
+
+  /// Its drawing's scan record, for the undo (a failed read: no undo).
+  final Future<StoredAnalysis?>? analysis;
 
   @override
   State<FigureSheet> createState() => _FigureSheetState();
 }
 
 class _FigureSheetState extends State<FigureSheet> {
-  late final _name = TextEditingController(text: widget.figure.name ?? '');
-  late String _savedName = widget.figure.name ?? '';
-  late DefaultRole _role = widget.figure.defaultRole;
-  late bool _makesSounds = widget.figure.makesSounds;
-  // Counts role writes, so only the newest failed write is undone.
-  var _roleWrites = 0;
-
-  void _setRole(DefaultRole role, {bool? makesSounds}) {
-    if (role == _role && (makesSounds ?? _makesSounds) == _makesSounds) {
-      return;
-    }
-    final sounds = makesSounds ??
-        (role == _role ? _makesSounds : defaultMakesSounds(role));
-    final (previousRole, previousSounds) = (_role, _makesSounds);
-    final write = ++_roleWrites;
-    setState(() {
-      _role = role;
-      _makesSounds = sounds;
-    });
-    widget.onDefaultRole(role, sounds).catchError((Object _) {
-      // A failed write shows the stored values again (unless a newer choice followed).
-      if (!mounted || write != _roleWrites) return;
-      setState(() {
-        _role = previousRole;
-        _makesSounds = previousSounds;
-      });
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
-    });
-  }
-
-  void _saveName() {
-    final name = _name.text.trim();
-    if (name == _savedName.trim()) return;
-    _savedName = name;
-    widget.onRename(name);
-  }
-
-  @override
-  void dispose() {
-    // Closing the sheet keeps a typed name.
-    _saveName();
-    _name.dispose();
-    super.dispose();
-  }
+  // Read once, not at every rebuild of the sheet (the keyboard resizes it). A failed metadata
+  // read means no swatches and no description rows (an edit must not replace a description
+  // it couldn't read, code review); a failed record read means no undo.
+  late final Future<
+          ({FigureMetadata? metadata, bool read, StoredAnalysis? analysis})>
+      _loaded = (
+    (widget.metadata ?? Future<FigureMetadata?>.value())
+        .then<(FigureMetadata?, bool)>((m) => (m, true),
+            onError: (Object _) => (null, false)),
+    (widget.analysis ?? Future<StoredAnalysis?>.value())
+        .then<StoredAnalysis?>((a) => a, onError: (Object _) => null),
+  ).wait.then((r) => (metadata: r.$1.$1, read: r.$1.$2, analysis: r.$2));
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final figure = widget.figure;
     return SingleChildScrollView(
       key: const ValueKey('figureSheet'),
@@ -110,77 +89,27 @@ class _FigureSheetState extends State<FigureSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(height: 160, child: FigureSprite(figure: figure.id)),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Tooltip(
-                message: figure.isPlate
-                    ? l10n.figureBackgroundBadge
-                    : roleLabel(l10n, _role),
-                child: Icon(figure.isPlate ? Icons.wallpaper : roleIcon(_role),
-                    key: const ValueKey('figureSheetRole'), size: 32),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  key: const ValueKey('figureName'),
-                  controller: _name,
-                  maxLength: typedNameLimit(widget.figure.name),
-                  textInputAction: TextInputAction.done,
-                  decoration: InputDecoration(
-                    labelText: l10n.figureNameLabel,
-                    hintText: figure.isPlate
-                        ? l10n.figureBackgroundBadge
-                        : roleLabel(l10n, _role),
-                  ),
-                  onSubmitted: (_) => _saveName(),
-                  onTapOutside: (_) {
-                    _saveName();
-                    FocusManager.instance.primaryFocus?.unfocus();
-                  },
-                ),
-              ),
-            ],
-          ),
-          // The AI scan's name, until the family types their own (plan ai-scan).
-          if (figure.namedByAi)
-            ValueListenableBuilder<TextEditingValue>(
-              valueListenable: _name,
-              builder: (context, value, _) => value.text.trim() == figure.name
-                  ? Padding(
-                      padding: const EdgeInsets.only(left: 44),
-                      child: Text(l10n.figureNamedByAi,
-                          key: const ValueKey('figureNamedByAi'),
-                          style: Theme.of(context).textTheme.bodySmall),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-          if (!figure.isPlate) ...[
-            const SizedBox(height: 4),
-            Text(l10n.figureDefaultRoleHint,
-                key: const ValueKey('figureDefaultRoleHint'),
-                style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 8),
-            DefaultRoleTiles(role: _role, onChanged: _setRole),
-            SwitchListTile(
-              key: const ValueKey('figureMakesSounds'),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              minTileHeight: 56,
-              title: Text(l10n.stageSetMakesSounds),
-              secondary: const Icon(Icons.record_voice_over),
-              value: _makesSounds,
-              onChanged: (on) => _setRole(_role, makesSounds: on),
-            ),
-          ],
-          FutureBuilder<FigureMetadata?>(
-            future: widget.metadata,
-            builder: (context, snapshot) => switch (snapshot.data?.measured) {
-              MeasuredLook(:final colours) when colours.isNotEmpty =>
-                ColourSwatches(colours: colours),
-              _ => const SizedBox.shrink(),
+          const SizedBox(height: 4),
+          FutureBuilder(
+            future: _loaded,
+            builder: (context, snapshot) {
+              final loaded = snapshot.data;
+              final (metadata, analysis) = (loaded?.metadata, loaded?.analysis);
+              return FigureFields(
+                figure: figure,
+                description: metadata?.description,
+                applied: analysis?.applied.of(figure.id),
+                colours: metadata?.measured?.colours ?? const [],
+                onRename: widget.onRename,
+                onDefaultRole: widget.onDefaultRole,
+                onOrientation: widget.onOrientation,
+                // Only once the stored description is known (an edit writes the whole of it).
+                onDescription:
+                    loaded?.read ?? false ? widget.onDescription : null,
+              );
             },
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 16),
           TagEditor(
             tags: figure.tags,
             suggestions: widget.suggestions,
@@ -191,67 +120,3 @@ class _FigureSheetState extends State<FigureSheet> {
     );
   }
 }
-
-/// Up to three colour swatches, each with its localized colour word.
-class ColourSwatches extends StatelessWidget {
-  const ColourSwatches({super.key, required this.colours});
-
-  final List<ColourShare> colours;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      key: const ValueKey('figureColours'),
-      padding: const EdgeInsets.only(top: 8),
-      child: Semantics(
-        label: l10n.figureColours,
-        child: Wrap(
-          spacing: 16,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(l10n.figureColours, style: textTheme.titleSmall),
-            for (final (i, colour) in colours.take(maxMainColours).indexed)
-              Row(
-                key: ValueKey('figureColour-$i'),
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: Color(colour.argb),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                          color: Theme.of(context).colorScheme.outline),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(colourWordLabel(l10n, colour.word),
-                      style: textTheme.bodyLarge),
-                ],
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The localized colour word.
-String colourWordLabel(AppLocalizations l10n, ColourWord word) =>
-    switch (word) {
-      ColourWord.red => l10n.colourRed,
-      ColourWord.orange => l10n.colourOrange,
-      ColourWord.yellow => l10n.colourYellow,
-      ColourWord.green => l10n.colourGreen,
-      ColourWord.blue => l10n.colourBlue,
-      ColourWord.purple => l10n.colourPurple,
-      ColourWord.pink => l10n.colourPink,
-      ColourWord.brown => l10n.colourBrown,
-      ColourWord.black => l10n.colourBlack,
-      ColourWord.grey => l10n.colourGrey,
-      ColourWord.white => l10n.colourWhite,
-    };
