@@ -212,12 +212,17 @@ void main() {
       }
     });
 
-    test('an answer over 64 KB is invalid', () {
+    test('an answer over 256 KiB is invalid; 100 KiB passes', () {
       final big = {
-        'items': [for (var i = 0; i < 200; i++) 'z' * 400],
+        'items': [for (var i = 0; i < 700; i++) 'z' * 400],
       };
       expect(utf8.encode(jsonEncode(big)).length, greaterThan(maxOutputBytes));
       expect(() => checkOutput(big), throwsA(isA<AiInvalidOutput>()));
+      final long = {
+        'items': [for (var i = 0; i < 256; i++) 'z' * 400],
+      };
+      expect(utf8.encode(jsonEncode(long)).length, greaterThan(100 * 1024));
+      expect(checkOutput(long), long);
     });
 
     test('control characters go, newlines stay, also in nested values', () {
@@ -237,39 +242,59 @@ void main() {
       ]);
     });
 
-    test('a string over 500 characters fails the whole answer, nothing is cut',
-        () {
-      expect(cleanOutputString('a' * maxOutputStringLength),
-          'a' * maxOutputStringLength);
-      expect(() => cleanOutputString('a' * (maxOutputStringLength + 1)),
-          throwsA(isA<AiInvalidOutput>()));
+    test(
+        'a string over its field\'s stored limit fails the whole answer, '
+        'nothing is cut (architecture review A3)', () {
+      const limits = {'name': 1000};
+      final ok = {
+        'figures': [
+          {'name': 'n' * 900},
+        ],
+      };
+      expect(checkOutput(ok, fieldLimits: limits), ok);
+      expect(checkOutput({'name': 'n' * 1000}, fieldLimits: limits),
+          {'name': 'n' * 1000});
       expect(
           () => checkOutput({
                 'figures': [
-                  {'name': 'Owl', 'description': 'o' * 501},
+                  {'name': 'n' * 1001},
                 ],
+              }, fieldLimits: limits),
+          throwsA(isA<AiInvalidOutput>()));
+      // A field without a limit of its own may hold the default.
+      expect(
+          checkOutput({'summary': 's' * defaultFieldLimit},
+              fieldLimits: limits),
+          {'summary': 's' * defaultFieldLimit});
+      expect(
+          () => checkOutput({'summary': 's' * (defaultFieldLimit + 1)},
+              fieldLimits: limits),
+          throwsA(isA<AiInvalidOutput>()));
+      // A list's strings count for the list's field.
+      expect(
+          () => checkOutput({
+                'tags': {
+                  'kind': ['k' * 31],
+                },
+              }, fieldLimits: {
+                'kind': 30
               }),
           throwsA(isA<AiInvalidOutput>()));
       // Control characters are removed before counting.
-      expect(cleanOutputString('${'a' * maxOutputStringLength}\u0007\u0007'),
-          'a' * maxOutputStringLength);
+      expect(cleanOutputString('${'a' * 10}\u0007\u0007', limit: 10), 'a' * 10);
     });
 
     test(
-        'characters are counted as seen: emoji sequences and accents count once',
-        () {
-      // A family emoji: four people joined by zero-width joiners, 11 UTF-16 code units, one
-      // character on screen.
+        'texts are counted in code points, as the stores cut them: an accent '
+        'or a joined emoji counts per code point', () {
+      // A family emoji: four people joined by zero-width joiners, 7 code points.
       const family = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F466}';
-      final exactly = '${'a' * (maxOutputStringLength - 1)}$family';
-      expect(exactly.length, greaterThan(maxOutputStringLength));
-      expect(cleanOutputString(exactly), exactly);
-      expect(() => cleanOutputString('$exactly$family'),
+      expect(cleanOutputString(family, limit: 7), family);
+      expect(() => cleanOutputString(family, limit: 6),
           throwsA(isA<AiInvalidOutput>()));
       const eAcute = 'e\u0301';
-      expect(cleanOutputString(eAcute * maxOutputStringLength),
-          eAcute * maxOutputStringLength);
-      expect(() => cleanOutputString(eAcute * (maxOutputStringLength + 1)),
+      expect(cleanOutputString(eAcute * 5, limit: 10), eAcute * 5);
+      expect(() => cleanOutputString(eAcute * 5, limit: 9),
           throwsA(isA<AiInvalidOutput>()));
     });
 
@@ -295,8 +320,18 @@ void main() {
       final result = await gatewayWith(store).complete(visionRequest());
       expect(result.json['title'], 'The owl');
 
+      // A long text within the default passes whole (it used to fail over 500).
       answer = jsonEncode({'title': 'The owl ${'o' * 600}'});
+      expect((await gatewayWith(store).complete(visionRequest())).json['title'],
+          'The owl ${'o' * 600}');
+      answer = jsonEncode({'title': 'o' * (defaultFieldLimit + 1)});
       await expectLater(gatewayWith(store).complete(visionRequest()),
+          throwsA(isA<AiInvalidOutput>()));
+      // The request's own limit for a field applies.
+      answer = jsonEncode({'title': 'o' * 61});
+      await expectLater(
+          gatewayWith(store)
+              .complete(visionRequest(fieldLimits: {'title': 60})),
           throwsA(isA<AiInvalidOutput>()));
 
       answer = jsonEncode({'big': 'b' * (maxOutputBytes + 1)});
@@ -322,6 +357,7 @@ void main() {
     expect(passed.schemaName, request.schemaName);
     expect(passed.jsonSchema, same(request.jsonSchema));
     expect(passed.maxOutputTokens, 321);
+    expect(passed.fieldLimits, same(request.fieldLimits));
     expect(passed.slot, AiModelSlot.vision);
   });
 }

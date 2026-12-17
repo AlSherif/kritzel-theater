@@ -11,8 +11,9 @@ import '../../domain/stage_set_analysis.dart';
 
 /// The stage set analysis's request and answer (plan stage-set-drafts, Decision 4): one contact
 /// sheet of the scenes and the figures as text in; a description, tags, a title and a setting
-/// out. The schema keeps to the subset every provider accepts (ADR-0017): no length or count
-/// limits (asked for in the instructions), no null, closed objects, every field required.
+/// out. The schema keeps to the subset every provider accepts (ADR-0017, checked by the gateway):
+/// no length or count limits (asked for in the instructions), no null, closed objects, every
+/// field required.
 
 /// The schema's name for the provider.
 const stageSetSchemaName = 'stage_set_analysis';
@@ -51,7 +52,16 @@ AiRequest stageSetRequest(StageSetAnalysisInput input, Uint8List sheet) =>
       schemaName: stageSetSchemaName,
       jsonSchema: stageSetSchema,
       maxOutputTokens: stageSetMaxOutputTokens,
+      fieldLimits: stageSetFieldLimits,
     );
+
+/// The longest texts stored per answer field (architecture review A3): the stage set's title
+/// and setting. The description's summary and tag words have no stored limit: the gateway's
+/// default applies. The instructions ask for far less.
+const stageSetFieldLimits = {
+  'title': StageSetLimits.maxNameLength,
+  'setting': StageSetLimits.maxSettingLength,
+};
 
 /// The instructions (English, like all model instructions; the gateway puts its kid-safe
 /// preamble before them).
@@ -115,90 +125,39 @@ String _roleText(StageRole role) => switch (role) {
       StageRole.fixed => 'scenery',
     };
 
-const Map<String, Object?> _text = {'type': 'string'};
-
-/// The strict JSON schema of the answer (ADR-0017's portable subset).
-final Map<String, Object?> stageSetSchema = _object({
-  'summary': _text,
-  'tags': _object({
+/// The strict JSON schema of the answer (ADR-0017's portable subset, built with `ai_access`'s
+/// [PortableSchema]; the tags as the scan's).
+final Map<String, Object?> stageSetSchema = PortableSchema.object({
+  'summary': PortableSchema.text,
+  'tags': PortableSchema.object({
     for (final category in _categories)
-      category.name: {
-        'type': 'array',
-        'items': switch (category.fixedWords) {
-          final words? => {'type': 'string', 'enum': words},
-          null => _text,
-        },
-      },
+      category.name: PortableSchema.list(switch (category.fixedWords) {
+        final words? => PortableSchema.choice(words),
+        null => PortableSchema.text,
+      }),
   }),
-  'title': _text,
-  'setting': _text,
+  'title': PortableSchema.text,
+  'setting': PortableSchema.text,
 });
 
-Map<String, Object?> _object(Map<String, Map<String, Object?>> properties) => {
-      'type': 'object',
-      'properties': properties,
-      'required': properties.keys.toList(),
-      'additionalProperties': false,
-    };
-
-/// The analysis in [json] (the gateway's parsed answer), kept whole (owner, 2026-12-15): texts
-/// trimmed (empty → null), tag words of a fixed list written loosely mapped to their ids, words
-/// outside the lists kept as written, tags of an unknown category kept under its id; whatever
-/// can't be mapped (a value of the wrong type, a field the format doesn't have) in the extras
-/// as written.
+/// The analysis in [json] (the gateway's parsed answer), kept whole (owner, 2026-12-15), read
+/// with `ai_access`'s [AnswerReader] as the scan reads its answers (architecture review A5):
+/// texts trimmed (empty → null); tags by [TagSet.fromAnswer] (a word of a fixed list written
+/// loosely mapped to its id, words outside the lists kept as written, tags of an unknown category
+/// kept under its id, a single word read as a one-word list); whatever can't be mapped (a value
+/// of the wrong type, an object or a list among the words, a field the format doesn't have) in
+/// the extras as written.
 StageSetAnalysis parseStageSetAnswer(Map<String, Object?> json,
     {required String model, double? costUsd, required String language}) {
-  final extras = <String, Object?>{};
-  String? text(String key) {
-    final value = json[key];
-    if (value == null) return null;
-    if (value is! String) {
-      extras[key] = value;
-      return null;
-    }
-    final trimmed = value.trim();
-    return trimmed.isEmpty ? null : trimmed;
-  }
-
-  final words = <TagCategory, List<String>>{};
-  final other = <String, List<String>>{};
-  switch (json['tags']) {
-    case final Map<String, Object?> tags:
-      final odd = <String, Object?>{};
-      for (final MapEntry(:key, :value) in tags.entries) {
-        if (value is! List) {
-          odd[key] = value;
-          continue;
-        }
-        final list = [
-          for (final v in value)
-            if (v != null) '$v'
-        ];
-        switch (TagCategory.byId(key)) {
-          case final category?:
-            (words[category] ??= [])
-                .addAll([for (final w in list) category.fixedWordOf(w) ?? w]);
-          case null:
-            (other[key] ??= []).addAll(list);
-        }
-      }
-      if (odd.isNotEmpty) extras['tags'] = odd;
-    case null:
-      break;
-    case final value:
-      extras['tags'] = value;
-  }
-  for (final MapEntry(:key, :value) in json.entries) {
-    if (!const {'summary', 'tags', 'title', 'setting'}.contains(key)) {
-      extras[key] = value;
-    }
-  }
+  final read = AnswerReader(json);
+  final summary = read.text('summary');
+  final tags = TagSet.fromAnswer(read.wordLists('tags'));
   return StageSetAnalysis(
-    summary: text('summary'),
-    tags: TagSet(words, extra: other).prefixed,
-    title: text('title'),
-    setting: text('setting'),
-    extras: extras,
+    summary: summary,
+    tags: tags.prefixed,
+    title: read.text('title'),
+    setting: read.text('setting'),
+    extras: read.extras,
     model: model,
     costUsd: costUsd,
     language: language,

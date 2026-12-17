@@ -248,6 +248,25 @@ final class TagSet {
     return TagSet(words, extra: extra);
   }
 
+  /// The tags of an AI answer's word [lists] (category id → words): known categories in
+  /// [words], others in [extra]; a word of a fixed list, written loosely, becomes its id, any
+  /// other word stays as written (never dropped, owner 2026-12-16). Shared by every AI answer
+  /// with tags (architecture review A5).
+  factory TagSet.fromAnswer(Map<String, Iterable<String>> lists) {
+    final words = <TagCategory, Iterable<String>>{};
+    final extra = <String, Iterable<String>>{};
+    for (final MapEntry(key: id, value: list) in lists.entries) {
+      if (TagCategory.byId(id) case final category?) {
+        words[category] = [
+          for (final word in list) category.fixedWordOf(word) ?? word,
+        ];
+      } else {
+        extra[id] = list;
+      }
+    }
+    return TagSet(words, extra: extra);
+  }
+
   final Map<TagCategory, List<String>> words;
 
   /// Words of categories the app doesn't know, by the category's id.

@@ -136,7 +136,7 @@ vision LLM → generate a short story script from a prompt or the user's own lin
   plugin changes, otherwise the affected test files) and reports the results in its pull request; updates of Dart-only
   packages (e.g. `drift`, `material_ui`) are left to the nightly run (owner, 2026-12-14). A change is done only when its pull request's checks pass in
   CI; a check that can't run is reported as pending, never as passed.
-- Big, playful touch targets (parent and kid use it together). Parent gate only on settings, OpenRouter, costs, sharing, deleting.
+- Big, playful touch targets (parent and kid use it together). Parent gate only on settings, OpenRouter, costs (opt-in daily limit), sharing, deleting.
 - UI in **German + English** from day one (i18n, no hard-coded user-facing strings). Code, comments and docs in English.
 
 ## Documentation
@@ -205,7 +205,7 @@ Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulat
 ## Project specifics
 <!-- arch:project-specifics: maintained by isaqb-software-architect. Keep each entry to one line. -->
 - **Architecture:** designed and accepted 2026-12-07 (ADR-0001 to ADR-0005): [docs/architecture/architecture.md](docs/architecture/architecture.md). Modular monolith: one Flutter app, no backend.
-- **Stack:** Flutter 3.50 (Dart 3.14) with `material_ui` + Flame, Riverpod, drift, opencv_dart, flutter_tts, `http` + `flutter_secure_storage` + `url_launcher` + `characters` (`ai_access`); planned: on-device speech-to-text (M4 prompt screen), go_router (when deep links or many routes need it); Android + iOS, phones and tablets.
+- **Stack:** Flutter 3.50 (Dart 3.14) with `material_ui` + Flame, Riverpod, drift, opencv_dart, flutter_tts, `http` + `flutter_secure_storage` + `url_launcher` (`ai_access`); planned: on-device speech-to-text (M4 prompt screen), go_router (when deep links or many routes need it); Android + iOS, phones and tablets.
 - **Modules:** `lib/features/<module>/`, public entry `lib/features/<module>/<module>.dart` (barrel, exports with `show`): `ai_access`, `drawings`, `stories`, `story_script`, `theater`.
 - **Allowed module dependencies:** `drawings → ai_access`; `theater → story_script`; `stories → story_script, drawings, theater, ai_access`; nothing else, no cycles.
 - **Parts inside a module:** `drawings` has enforced parts (`library`, `rendering`, `ai_scan`, `review`, `scanning`, `library_tabs`): folders `lib/features/drawings/<part>/` with their own layers, used by the other parts only through `<part>/<part>.dart` (and, from `data/`, `library/library_data.dart`) along `parts.drawings` in `architecture-rules.json`; see `docs/modules/drawings.md`, "Structure (level 2)".

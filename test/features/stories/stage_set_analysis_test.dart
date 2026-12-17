@@ -5,7 +5,7 @@
 
 import 'dart:io';
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/data/drift_stage_set_library.dart';
@@ -246,6 +246,7 @@ void main() {
       expect(() => library.applyAnalysis(const StageSetId('x'), _analysis()),
           throwsArgumentError);
       await library.save(_set());
+      expect(await library.canStoreDescription(const StageSetId('s1')), isTrue);
       await db.into(db.stageSetDescriptions).insert(
           StageSetDescriptionsCompanion.insert(
               stageSetId: 's1',
@@ -253,6 +254,46 @@ void main() {
               version: 99,
               source: 'ai'));
       expect(await library.description(const StageSetId('s1')), isNull);
+    });
+
+    test(
+        'a description of a newer version is never replaced; a broken one is '
+        '(architecture review A8)', () async {
+      await library.save(_set());
+      expect(await library.canStoreDescription(const StageSetId('s1')), isTrue);
+      await db.into(db.stageSetDescriptions).insert(
+          StageSetDescriptionsCompanion.insert(
+              stageSetId: 's1',
+              descriptionJson: '{"summary":"newer"}',
+              version: 99,
+              source: 'family'));
+      expect(await library.canStoreDescription(const StageSetId('s1')), isFalse,
+          reason: 'asked before a paid send');
+      await expectLater(
+          library.applyAnalysis(const StageSetId('s1'), _analysis()),
+          throwsStateError);
+      await expectLater(
+          library.editDescription(const StageSetId('s1'),
+              summary: () => 'mine'),
+          throwsStateError);
+      final row = await db.select(db.stageSetDescriptions).getSingle();
+      expect((row.version, row.descriptionJson, row.source),
+          (99, '{"summary":"newer"}', 'family'));
+      expect(
+          (await library.stageSet(const StageSetId('s1')))!.title, _set().title,
+          reason: 'nothing of the answer is applied');
+
+      await (db.update(db.stageSetDescriptions)).write(
+          const StageSetDescriptionsCompanion(
+              version: Value(descriptionFormatVersion),
+              descriptionJson: Value('[')));
+      await library.applyAnalysis(const StageSetId('s1'), _analysis());
+      expect(
+          (await library.description(const StageSetId('s1')))!
+              .description
+              .summary,
+          'A meadow with friends.',
+          reason: 'a broken row is not newer: analysing again replaces it');
     });
   });
 }

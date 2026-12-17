@@ -22,7 +22,8 @@ limits, the kid-safe preamble and the structural output check too (plan
 
 **Owns data:** the OpenRouter key (`flutter_secure_storage`, one entry); the parent's model per slot
 (`shared_preferences`, `ai_access.model.<slot>`); the consent (`shared_preferences`, `ai_access.consent.version`,
-`.givenAt`, `.provider`). Defaults per slot in
+`.givenAt`, `.provider`); the cost gate and today's spend (`shared_preferences`, `ai_access.costGate.on`,
+`.limitUsd`, `ai_access.spend.day`, `.usd`: numbers only). Defaults per slot in
 `assets/ai_access/models.json`, which may also set a reasoning effort per slot and model
 (`"reasoning": {"vision": {"<model>": "low"}}`, one of OpenRouter's `max` … `none`); the client sends it as
 `reasoning: {effort: …}` only for the models named there (a model without reasoning support has no endpoint for such a
@@ -31,8 +32,8 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
 
 **Public interface:** `lib/features/ai_access/ai_access.dart` (exports with `show`):
 - `AiGateway`: `complete(AiRequest) → Future<AiResult>` and `estimate(AiRequest) → Future<CostEstimate?>`.
-- `AiRequest` (`slot`, `instructions`, `parts`, `schemaName`, `jsonSchema`, `maxOutputTokens`), `AiPart` (`AiText`,
-  `AiImage` with bytes and MIME type), `AiModelSlot` (`vision`; `text` joins in M4).
+- `AiRequest` (`slot`, `instructions`, `parts`, `schemaName`, `jsonSchema`, `maxOutputTokens`, `fieldLimits`),
+  `AiPart` (`AiText`, `AiImage` with bytes and MIME type), `AiModelSlot` (`vision`; `text` joins in M4).
 - `AiResult` (`json`, `model`, `usage`), `AiUsage` (`inputTokens`, `outputTokens`, `costUsd` when reported),
   `CostEstimate` (`minUsd` … `maxUsd`: the parts' input plus 0 … `maxOutputTokens` output).
 - `AiFailure` (sealed): `AiNotConnected`, `AiNoConsent`, `AiInvalidKey`, `AiNoCredit`, `AiRateLimited`, `AiOffline`,
@@ -45,7 +46,7 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   message with its reset time in local time ("today at …" or the day) and the way out (a paid model in the AI
   settings, or 10 USD of credits for 1,000 free requests a day); a short-term limit keeps "try again in a moment".
 - `AiSettingsScreen` (connect by login or pasted key, then the consent; connection with label, limit and usage; the
-  consent given on a date or not, give or withdraw it; model per slot with prices; disconnect; opened from the app's
+  consent given on a date or not, give or withdraw it; the cost gate's switch, daily limit and today's spend; model per slot with prices; disconnect; opened from the app's
   settings hub behind the parent gate). The model picker lists the slot's recommended models first, in the order of
   `"recommended"` in `assets/ai_access/models.json` (marked "Recommended", the default "Default"), then the other
   fitting models cheapest first; beside each its price for a typical picture (sized like the AI scan: about 1,500
@@ -54,6 +55,18 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   2026-12-16, from the AI scan evaluation); recommended in this order: `meta/muse-ember-1.1:free` (shown only while
   OpenRouter's live list offers it; withdrawn on 2026-12-16), `meta/muse-ember-1.1`, `anthropic/claude-haiku-5.5` at
   `medium`. A recommended model missing from the live list is left out.
+- `ensureAiSend(context, slot:, maxCostUsd:) → Future<bool>`, called by every consumer before every send (first
+  send and "try again"): `ensureAiConsent`, then the cost gate (owner, 2026-12-17, architecture review A7). When the
+  parent switched it on in the AI settings ("Ask a parent before paid requests", off by default, daily limit 0.50 USD,
+  adjustable) and the slot's model is paid (not `…:free`), today's spend plus the send's upper estimate
+  (`maxCostUsd`) over the limit, or an unknown estimate (prices or the picture not to be had), shows the parent gate ("Today's AI requests would go over
+  the daily limit of … USD. Allow this request?"); passing it allows this one send. The rule is the domain's
+  `CostGate.needsParent`; today's spend comes through the `CostGateStore` port (`CostGatePrefs`: one day and one
+  number in `shared_preferences`, `ai_access.spend.day`/`.usd`, plus `ai_access.costGate.on`/`.limitUsd`; a new day
+  starts from nothing). The gateway adds each paid request's cost to it: the provider's reported cost, else the
+  upper estimate from the model's prices, also when the answer is then refused (cut off at the token cap, unreadable, or
+  over the output check); a failing store never
+  costs the answer.
 - `ensureAiConsent(context) → Future<bool>` for a consumer's send button: true at once with the current consent,
   otherwise the parent gate ("Allow sending to OpenRouter?") and the consent dialog; false for a closed gate or
   "Not now" (nothing stored).
@@ -64,6 +77,22 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
 - `AiSendNotice.estimated(pictures:, estimate:, estimateKey:)` (plan [ai-scan](../plans/m3-ai-scan-3-ai-scan.md)): the
   same notice for a consumer that sends several requests or builds them behind its own port: it names the number of
   pictures and shows the consumer's summed estimate, fetched again when the consent or `estimateKey` changes.
+- Shared helpers for consumers (plan [scan-follow-ups](../plans/m4-story-spike-2-scan-follow-ups.md), architecture
+  review A5), technical and without business meaning:
+  - `PortableSchema` builds an answer's schema in the portable subset (`text`, `number`, `integer`, `boolean`,
+    `numbers`, `choice(values, orUnknown:)`, `list`, `object`: closed, every field required) with placeholders instead
+    of null (`PortableSchema.unknown`, `""`, an empty list); `checkPortableSchema` refuses anything else (`maxLength`,
+    `minItems`, number limits, `anyOf`, type lists, `null` in an enum, open objects, optional fields) with an
+    `ArgumentError`. The gateway runs it on every request (`complete` and `estimate`), before anything is sent.
+  - `AnswerReader` reads one answer object (`text`, `choice`, `choices`, `flag`, `integer`, `numbers`, `wordLists`)
+    and keeps in `extras` what it can't map and every field nobody read: nothing is cut or dropped. Word lists (tags)
+    read numbers and booleans as text and a single word as a one-word list, and keep objects and lists among the
+    words as written. `numbersOf` checks a list of numbers. `drawings`' `FieldReader` adds boxes, points and
+    `TagSet`s on top; `stories` uses it as it is.
+  - `AiProblem` (one value per `AiFailure`, `AiProblem.of`) for consumers whose domain failure types can't name
+    `AiFailure`; `aiProblemMessage(l10n, problem, language, dailyLimitResetsAt:)` and
+    `aiProblemNeedsSettings(problem, dailyLimitResetsAt:)` give every consumer the same message and way out.
+  - `aiTextLanguageOf(context)`: the language a model writes in, the app's (`de` or `en`, else `en`).
 - Providers `aiGatewayProvider`, `aiConnectionProvider` (tests override them).
 
 **Depends on:** no module; OpenRouter over HTTPS (`https://openrouter.ai/api/v1`).
@@ -76,18 +105,21 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   consumer bug: at most 4 images of at most 2 MB each, at most 20,000 characters of instructions and text parts) →
   the kid-safe preamble before the consumer's instructions in the system message
   (`domain/kid_safe_prompt.dart`) → the slot's model → the provider → the output check (`AiInvalidOutput`: one JSON
-  object of at most 64 KB; every string value loses its control characters except the newline; a string still longer
-  than 500 user-perceived characters, counted as grapheme clusters with `package:characters`, fails the whole answer:
-  nothing is cut, since a cut story line would be read aloud broken off, owner 2026-12-15). `estimate` counts the
-  preamble too.
+  object of at most 256 KiB; every string value loses its control characters except the newline; a string still
+  longer than its field's stored limit fails the whole answer: nothing is cut, since a cut story line would be read
+  aloud broken off, owner 2026-12-15). The limits come with the request (`AiRequest.fieldLimits`: answer field → the
+  longest text the consumer stores, in Unicode code points, the unit the stores cut by; a list's strings count for
+  the list's field); a field without one may hold `defaultFieldLimit`, 4,000 (architecture review A3, ADR-0016's last
+  amendment). `estimate` counts the preamble too.
 - The kid-safe preamble (owner, 2026-12-15): describe only what is drawn; friendly, simple words; gentle and suitable
   for young children (a little fairy-tale suspense is fine; nothing gory, cruel or truly frightening, no mockery); no
   personal data; never identify real people. A parent-gated audience choice is an M4 task.
 - Limits in a consumer's JSON Schema: the gateway passes the consumer's schema unchanged. A schema keeps to the subset
   every candidate provider accepts (the AI scan's first run, 2026-12-15: Anthropic answers 400 to `maxLength`,
   `minLength`, number limits and array limits beyond `minItems` 0/1 and allows few union types; Gemini drops length
-  limits): so a consumer says its limits (at most 500 characters per string) in its instructions, not in the schema;
-  an answer over 500 comes back as `AiInvalidOutput`, and the consumer retries or shows the error.
+  limits): so a consumer says the limits it asks for in its instructions, not in the schema, and gives the gateway the
+  higher limits it stores (`fieldLimits`); only an answer over those comes back as `AiInvalidOutput`, and the
+  consumer retries or shows the error.
 - An answer cut off at the token cap (`finish_reason: "length"`) is `AiInvalidOutput`, even when what came is valid
   JSON; reasoning models need a cap with room for their thinking.
 - Every OpenRouter chat request sets `provider: {data_collection: "deny", require_parameters: true}` and
@@ -117,11 +149,12 @@ it routes to; providers that store data or train on it are excluded by `data_col
 someone in the family starts it, never in the background), the cost (the parent's own account, up to the key's
 limit) and how to withdraw it. Withdrawing keeps the key; disconnecting keeps the consent.
 
-**Internal layout:** `domain/` request, result, failure and estimate types, the consent, the kid-safe preamble, the
-request limits, the output check, the gateway policy (`PolicyGateway`) and the ports for key store, consent, model
-settings and provider; `data/` the hand-written `OpenRouterClient` (`http`; chat completions, `GET /key`,
+**Internal layout:** `domain/` request, result, failure, problem and estimate types, the consent, the kid-safe
+preamble, the request limits, the portable schema, the answer reader, the output check, the gateway policy
+(`PolicyGateway`) and the ports for key store, consent, model settings and provider; `data/` the hand-written `OpenRouterClient` (`http`; chat completions, `GET /key`,
 `GET /models`, `POST /auth/keys`), `PkceLogin`, `SecureKeyStore`, `ModelSettings`, `ConsentStore`; `presentation/` the
-settings screen, the model picker, the consent dialog, `ensureAiConsent`, `AiSendNotice` and the providers. Contract tests run the client against recorded responses in
+settings screen, the model picker, the consent dialog, `ensureAiConsent`, `AiSendNotice`, the problem messages and the
+providers. Contract tests run the client against recorded responses in
 `test/fixtures/openrouter/` (written from OpenRouter's API reference, no keys or prompts).
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).

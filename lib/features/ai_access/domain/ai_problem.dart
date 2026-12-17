@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'ai_failure.dart';
+
+/// What went wrong with an AI request, as one value a consumer's own failure type can carry
+/// across its domain (architecture review A5): the consumers keep their failure types (their
+/// domain code imports no other module) and map them to and from this one, so the message and
+/// the way out (`aiProblemMessage`, `aiProblemNeedsSettings`) are decided in one place.
+enum AiProblem {
+  notConnected,
+  noConsent,
+  invalidKey,
+  noCredit,
+  rateLimited,
+  offline,
+  providerUnavailable,
+  modelUnsupported,
+  invalidOutput;
+
+  /// The problem of [failure].
+  static AiProblem of(AiFailure failure) => switch (failure) {
+        AiNotConnected() => notConnected,
+        AiNoConsent() => noConsent,
+        AiInvalidKey() => invalidKey,
+        AiNoCredit() => noCredit,
+        AiRateLimited() => rateLimited,
+        AiOffline() => offline,
+        AiProviderUnavailable() => providerUnavailable,
+        AiModelUnsupported() => modelUnsupported,
+        AiInvalidOutput() => invalidOutput,
+      };
+}

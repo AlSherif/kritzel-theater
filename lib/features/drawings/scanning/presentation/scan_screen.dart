@@ -69,14 +69,18 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       drawings: _session.saved,
       analyzer: ref.read(drawingAnalyzerProvider),
       library: ref.read(drawingLibraryProvider),
-      language: analysisLanguageOf(context),
+      language: aiTextLanguageOf(context),
     )..addListener(_changed);
     return run..include(_session.saved);
   }
 
   Future<void> _analyze() async {
     final run = _runOf(context);
-    if (!await ensureAiConsent(context)) return;
+    if (!await ensureAiSend(context,
+        slot: AiModelSlot.vision,
+        maxCostUsd: () async => (await run.estimate())?.maxUsd)) {
+      return;
+    }
     await run.start();
   }
 

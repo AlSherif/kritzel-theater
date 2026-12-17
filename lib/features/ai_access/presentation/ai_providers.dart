@@ -3,6 +3,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/consent_store.dart';
+import '../data/cost_gate_prefs.dart';
 import '../data/in_app_browser.dart';
 import '../data/model_settings.dart';
 import '../data/open_router_client.dart';
@@ -11,6 +12,7 @@ import '../data/secure_key_store.dart';
 import '../domain/ai_connection.dart';
 import '../domain/ai_ports.dart';
 import '../domain/consent.dart';
+import '../domain/cost_gate.dart';
 import '../domain/policy_gateway.dart';
 
 /// The OpenRouter client (tests override it with one on a fake HTTP client), with the reasoning
@@ -36,13 +38,43 @@ final consentStoreProvider = Provider<ConsentStore>((ref) => ConsentStore(
 final inAppBrowserProvider =
     Provider<InAppBrowser>((ref) => const InAppBrowser());
 
+/// The cost gate's setting and today's spend (tests override it).
+final costGateStoreProvider = Provider<CostGateStore>((ref) => CostGatePrefs());
+
 /// The one gateway for AI requests (ADR-0016); consumers use it in their `data/` adapters.
 final aiGatewayProvider = Provider<AiGateway>((ref) => PolicyGateway(
       consent: ref.watch(consentStoreProvider),
       keys: ref.watch(keyStoreProvider),
       models: ref.watch(modelSettingsProvider),
       provider: ref.watch(openRouterClientProvider),
+      costs: ref.watch(costGateStoreProvider),
     ));
+
+/// The cost gate as the AI settings show it, with the actions that change it.
+class AiCostGateNotifier extends AsyncNotifier<CostGate> {
+  CostGateStore get _store => ref.read(costGateStoreProvider);
+
+  @override
+  Future<CostGate> build() => ref.watch(costGateStoreProvider).gate();
+
+  /// Switches the gate on or off.
+  Future<void> setEnabled(bool enabled) =>
+      _save((state.value ?? const CostGate()).copyWith(enabled: enabled));
+
+  /// Sets the daily limit (above 0 USD).
+  Future<void> setLimit(double usd) =>
+      _save((state.value ?? const CostGate()).copyWith(dailyLimitUsd: usd));
+
+  Future<void> _save(CostGate gate) async {
+    await future.catchError((Object _) => const CostGate());
+    await _store.saveGate(gate);
+    state = AsyncData(gate);
+  }
+}
+
+/// The cost gate (off by default).
+final aiCostGateProvider =
+    AsyncNotifierProvider<AiCostGateNotifier, CostGate>(AiCostGateNotifier.new);
 
 /// Connecting, checking and disconnecting the key.
 final aiConnectionServiceProvider = Provider<AiConnectionService>((ref) =>

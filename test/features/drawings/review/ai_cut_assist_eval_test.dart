@@ -62,8 +62,9 @@ final class _SyncCutter implements FigureCutter {
 
   @override
   Future<List<Mask>> separate(
-          ReviewImage image, Mask figure, List<MaskPoint> seeds) async =>
-      separateSync(image, figure, seeds);
+          ReviewImage image, Mask figure, List<MaskPoint> seeds,
+          {List<int>? groups}) async =>
+      separateSync(image, figure, seeds, groups: groups);
 
   @override
   Future<Mask?> cutInBox(ReviewImage image, NormRect box) async =>
@@ -263,7 +264,7 @@ void main() {
           'merge cover ${CutAssistRules.mergeCoverShare}, merge from '
           '${CutAssistRules.mergeMinFindings} finding(s), join inside '
           '${CutAssistRules.joinInsideShare}, IoU ${CutAssistRules.joinMinIou}, gain '
-          '${CutAssistRules.joinMinGain}',
+          '${CutAssistRules.joinMinGain}, split part IoU ${CutAssistRules.minSplitIou}',
       '',
       ...table,
       '',
@@ -283,6 +284,12 @@ void main() {
     expect(assisted.actorsAcceptable,
         greaterThan(totals['presort']!.actorsAcceptable),
         reason: 'the assist must raise the acceptable actors');
+    // Measured with the own-area seeds (plan scan-follow-ups, 2026-12-17): a change to the
+    // assist must not fall below them.
+    expect(assisted.actorsAcceptable, greaterThanOrEqualTo(17),
+        reason: 'measured 17 of 18 acceptable actors');
+    expect(assisted.itemsAcceptable, greaterThanOrEqualTo(20),
+        reason: 'measured 20 of 36 acceptable items');
     // The join makes no photo worse (owner, 2026-12-17: the stop condition per photo).
     for (final MapEntry(key: photo, value: runs) in counts.entries) {
       final without = runs['${_answers.first.dir} no join']!,

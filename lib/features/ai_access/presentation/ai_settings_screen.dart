@@ -16,6 +16,7 @@ import '../domain/ai_request.dart';
 import 'ai_limit_message.dart';
 import 'ai_providers.dart';
 import 'consent_dialog.dart';
+import 'ensure_ai_consent.dart' show usdAmount;
 
 /// The OpenRouter models offered for any slot (tests override it).
 final aiModelsProvider = FutureProvider.autoDispose<List<AiModelInfo>>(
@@ -42,8 +43,8 @@ final aiSlotModelProvider = FutureProvider.autoDispose
 
 /// The grown-ups' AI settings ("AI (OpenRouter)", behind the parent gate of the settings hub;
 /// ADR-0016): connect by signing in on OpenRouter or by pasting a key (the consent follows right
-/// after), see the key's label, limit and usage, give or withdraw the consent, choose the model
-/// per slot with its price, disconnect.
+/// after), see the key's label, limit and usage, give or withdraw the consent, switch the cost
+/// gate on with its daily limit, choose the model per slot with its price, disconnect.
 class AiSettingsScreen extends ConsumerWidget {
   const AiSettingsScreen({super.key});
 
@@ -76,6 +77,8 @@ class AiSettingsScreen extends ConsumerWidget {
                   },
                   const SizedBox(height: 16),
                   const _ConsentCard(),
+                  const SizedBox(height: 16),
+                  const _CostGateCard(),
                   if (connection.value is AiConnected) ...[
                     const SizedBox(height: 32),
                     Text(l10n.aiModels,
@@ -278,6 +281,122 @@ class _ConsentCard extends ConsumerWidget {
                         label: Text(l10n.aiConsentWithdrawButton),
                       ),
               ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What today's paid requests cost so far (for the cost gate's card).
+final aiSpentTodayProvider = FutureProvider.autoDispose<double>(
+    (ref) => ref.watch(costGateStoreProvider).spentToday());
+
+/// The cost gate (owner, 2026-12-17): "Ask a parent before paid requests", off by default; when
+/// on, the daily limit in USD and what today's paid requests cost so far.
+class _CostGateCard extends ConsumerStatefulWidget {
+  const _CostGateCard();
+
+  @override
+  ConsumerState<_CostGateCard> createState() => _CostGateCardState();
+}
+
+class _CostGateCardState extends ConsumerState<_CostGateCard> {
+  final _limit = TextEditingController();
+  bool _invalid = false;
+  double? _shown;
+
+  @override
+  void dispose() {
+    _limit.dispose();
+    super.dispose();
+  }
+
+  /// [text] as an amount in USD (a comma or a point before the cents); null unless above 0.
+  static double? _amountOf(String text) {
+    final value = double.tryParse(text.trim().replaceAll(',', '.'));
+    return value != null && value.isFinite && value > 0 ? value : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final language = Localizations.localeOf(context).toLanguageTag();
+    final gate = ref.watch(aiCostGateProvider).value;
+    if (gate != null && gate.dailyLimitUsd != _shown) {
+      // The stored limit, unless the field already says it (no jump while typing).
+      if (_amountOf(_limit.text) != gate.dailyLimitUsd) {
+        _limit.text = usdAmount(gate.dailyLimitUsd, language);
+      }
+      _shown = gate.dailyLimitUsd;
+    }
+    final spent = ref.watch(aiSpentTodayProvider).value;
+    return Card(
+      key: const ValueKey('aiCostGate'),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [
+              const Icon(Icons.savings_outlined, size: 36),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: Text(l10n.aiCostGateHeading,
+                      style: textTheme.headlineSmall)),
+            ]),
+            const SizedBox(height: 8),
+            if (gate == null)
+              const LinearProgressIndicator()
+            else ...[
+              SwitchListTile(
+                key: const ValueKey('aiCostGateSwitch'),
+                contentPadding: EdgeInsets.zero,
+                value: gate.enabled,
+                onChanged: (on) =>
+                    ref.read(aiCostGateProvider.notifier).setEnabled(on),
+                title: Text(l10n.aiCostGateSwitch),
+                subtitle: Text(l10n.aiCostGateHint),
+              ),
+              if (gate.enabled) ...[
+                const SizedBox(height: 12),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 280),
+                    child: TextField(
+                      key: const ValueKey('aiCostGateLimit'),
+                      controller: _limit,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      decoration: InputDecoration(
+                        labelText: l10n.aiCostGateLimit,
+                        errorText:
+                            _invalid ? l10n.aiCostGateLimitInvalid : null,
+                        errorMaxLines: 3,
+                        border: const OutlineInputBorder(),
+                      ),
+                      onChanged: (text) {
+                        final amount = _amountOf(text);
+                        setState(() => _invalid = amount == null);
+                        if (amount != null) {
+                          _shown = amount;
+                          ref
+                              .read(aiCostGateProvider.notifier)
+                              .setLimit(amount);
+                        }
+                      },
+                    ),
+                  ),
+                ),
+                if (spent != null) ...[
+                  const SizedBox(height: 12),
+                  Text(l10n.aiCostGateSpentToday(usdAmount(spent, language)),
+                      key: const ValueKey('aiCostGateSpent')),
+                ],
+              ],
             ],
           ],
         ),

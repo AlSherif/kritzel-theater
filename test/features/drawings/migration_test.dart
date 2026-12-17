@@ -29,6 +29,7 @@ import 'generated/schema_v7.dart' as v7;
 import 'generated/schema_v8.dart' as v8;
 import 'generated/schema_v9.dart' as v9;
 import 'generated/schema_v10.dart' as v10;
+import 'generated/schema_v11.dart' as v11;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -1069,6 +1070,109 @@ void main() {
       expect(description.what, 'Fuchs');
       expect([for (final p in description.parts) p.label], ['Schwanz']);
       expect((await library.partsRecord(fox))!.before, isEmpty);
+    });
+  });
+
+  group('v10 → v11 (plan scan-follow-ups: the "found by the AI" mark)', () {
+    const created = '2026-12-17T09:00:00.000Z';
+    const drawing = v10.DrawingsData(
+      id: 'd1',
+      widthPx: 400,
+      heightPx: 300,
+      origin: 'scanned',
+      createdAt: created,
+    );
+    const figures = [
+      v10.FiguresData(
+        id: 'fox',
+        drawingId: 'd1',
+        defaultRole: 'actor',
+        name: 'Fox',
+        makesSounds: 1,
+        view: 'side',
+        headingDeg: 0,
+        boxX: 0,
+        boxY: 0,
+        boxW: 300,
+        boxH: 240,
+        createdAt: created,
+        familyEdited: 'name',
+      ),
+      v10.FiguresData(
+        id: 'tree',
+        drawingId: 'd1',
+        defaultRole: 'fixed',
+        makesSounds: 0,
+        view: 'none',
+        boxX: 300,
+        boxY: 0,
+        boxW: 100,
+        boxH: 300,
+        createdAt: created,
+        familyEdited: '',
+      ),
+    ];
+
+    test('keeps every figure, unmarked', () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 10,
+        newVersion: 11,
+        createOld: v10.DatabaseAtV10.new,
+        createNew: v11.DatabaseAtV11.new,
+        openTestedDatabase: DrawingsDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.drawings, [drawing]);
+          batch.insertAll(oldDb.figures, figures);
+        },
+        validateItems: (newDb) async {
+          final rows = await newDb.select(newDb.figures).get();
+          expect([for (final r in rows) r.id], ['fox', 'tree']);
+          expect([for (final r in rows) r.foundByAi], [0, 0]);
+          expect(rows.first.name, 'Fox');
+          expect(rows.first.familyEdited, 'name');
+        },
+      );
+    });
+
+    test('the upgraded library reads them unmarked and keeps a saved mark',
+        () async {
+      final schema = await verifier.schemaAt(10);
+      final old = v10.DatabaseAtV10(schema.newConnection());
+      await old.batch((batch) {
+        batch.insertAll(old.drawings, [drawing]);
+        batch.insertAll(old.figures, figures);
+      });
+      await old.close();
+
+      final temp = await Directory.systemTemp.createTemp('drawings_migration');
+      addTearDown(() => temp.delete(recursive: true));
+      final library = DriftDrawingLibrary(
+        DrawingsDatabase(schema.newConnection()),
+        DrawingFiles(() async => Directory('${temp.path}/drawings')),
+      );
+      addTearDown(library.close);
+
+      const id = DrawingId('d1');
+      final upgraded = await library.figures(drawing: id);
+      expect([for (final f in upgraded) f.foundByAi], [false, false]);
+      expect(upgraded.first.name, 'Fox');
+
+      final png = base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg==');
+      final added = await library.addFigures(id, [
+        FigureDraft(
+            spritePng: png,
+            maskPng: png,
+            box: PixelBox(x: 10, y: 10, width: 50, height: 50),
+            defaultRole: DefaultRole.actor,
+            foundByAi: true),
+      ]);
+      expect(added.single.foundByAi, isTrue);
+      final renamed =
+          await library.updateFigure(added.single.id, name: 'Princess');
+      expect(renamed.foundByAi, isTrue, reason: 'an edit keeps the mark');
+      expect([for (final f in await library.figures(drawing: id)) f.foundByAi],
+          [false, false, true]);
     });
   });
 }

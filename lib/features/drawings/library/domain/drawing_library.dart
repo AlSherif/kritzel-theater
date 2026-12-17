@@ -58,7 +58,8 @@ abstract interface class DrawingLibrary {
   /// metadata description; its measured look becomes the draft's [FigureDraft.measured] (none:
   /// measured in the background at the next start). The family's marks
   /// ([Figure.familyEdited]) are the draft's [FigureDraft.familyEdited]; a kept figure also keeps
-  /// its own and gets one for every field whose value the draft changes.
+  /// its own and gets one for every field whose value the draft changes. The "found by the AI"
+  /// mark ([Figure.foundByAi]) is the draft's; a kept figure keeps its own.
   Future<List<Figure>> saveFigures(DrawingId drawing, List<FigureDraft> drafts);
 
   /// Appends [drafts] as new figures of [drawing] ("Cut more from this image"), in this order,
@@ -159,10 +160,16 @@ abstract interface class DrawingLibrary {
   /// field the family set itself is never overwritten (a name also when it is still the name
   /// the previous analysis set); a value the AI left out changes nothing. The record keeps,
   /// per changed field, the value before and the AI's, and the findings left unmatched. Throws
-  /// an [ArgumentError] for an unknown drawing.
+  /// an [ArgumentError] for an unknown drawing, and a [StateError] when its scan record was
+  /// written by a newer app version (it is left as it is; architecture review A8).
   Future<StoredAnalysis> applyAnalysis(
       DrawingId drawing, DrawingAnalysis analysis,
       {DateTime? analysedAt});
+
+  /// Whether an analysis of [drawing] could be stored now: false when its scan record was
+  /// written by a newer app version ([applyAnalysis] would refuse it). Asked before a paid send,
+  /// so nothing is paid for that can't be kept (architecture review A8).
+  Future<bool> canStoreAnalysis(DrawingId drawing);
 
   /// Applies the stored record of [drawing] to the figures of [matches] (figure → finding
   /// index), as [applyAnalysis] does: for figures saved after the analysis (the review of new
@@ -183,10 +190,15 @@ abstract interface class DrawingLibrary {
   /// one transaction. A run is always asked for, so it replaces the parts the family changed
   /// too; the record keeps the parts before ([StoredParts.firstBefore]) for the undo. The other
   /// fields of the description stay. Throws an [ArgumentError] for an unknown id or a
-  /// background plate, and a [StateError] when the stored description was written by a newer
-  /// app version (it is left as it is, like [setFigureDescription]).
+  /// background plate, and a [StateError] when the stored description or the parts record was
+  /// written by a newer app version (both are left as they are, like [setFigureDescription]).
   Future<StoredParts> applyParts(FigureId id, FigureParts parts,
       {DateTime? analysedAt});
+
+  /// Whether parts of figure [id] could be stored now: false when its description or its parts
+  /// record was written by a newer app version ([applyParts] would refuse them). Asked before
+  /// a paid send.
+  Future<bool> canStoreParts(FigureId id);
 
   // Everything.
 

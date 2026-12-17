@@ -160,7 +160,8 @@ final class ReviewFigure {
 
   /// Whether the cut assist made it from the AI scan's box (cut inside a finding's box, or split
   /// off a figure holding several findings; plan ai-cut-assist). The review marks it "found by
-  /// the AI"; the mark stays through the family's edits and is not saved.
+  /// the AI"; the mark stays through the family's edits and is saved with the figure
+  /// ([Figure.foundByAi], plan scan-follow-ups).
   final bool foundByAi;
 
   /// Whether [field] still shows the AI's value.
@@ -898,6 +899,7 @@ ReviewFigure reviewFigureFromSaved(
       makesSounds: figure.makesSounds,
       name: figure.name ?? '',
       orientation: figure.orientation,
+      foundByAi: figure.foundByAi,
     );
 
 /// The draft of [figure] cut as [cut]: the review's values, but the values before the AI's in
@@ -925,6 +927,7 @@ FigureDraft draftOf(ReviewFigure figure, FigureCut cut) {
         ? ai!.before.orientation
         : figure.orientation,
     measured: cut.look,
+    foundByAi: figure.foundByAi,
     familyEdited: {
       // A field the AI set and the family changed (also a cleared name) is theirs.
       ...?ai?.byFamily,

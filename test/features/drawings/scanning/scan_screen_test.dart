@@ -117,7 +117,8 @@ class _NoFigures implements Segmenter, FigureCutter {
 
   @override
   Future<List<Mask>> separate(
-          ReviewImage image, Mask figure, List<MaskPoint> seeds) async =>
+          ReviewImage image, Mask figure, List<MaskPoint> seeds,
+          {List<int>? groups}) async =>
       [figure];
 
   @override

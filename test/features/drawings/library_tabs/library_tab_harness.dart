@@ -115,6 +115,9 @@ class LibraryTabHarness {
   late Directory _root;
   late DriftDrawingLibrary library;
   late DriftStageSetLibrary stageSets;
+
+  /// [stageSets]' database, for rows only another version writes.
+  late StoriesDatabase storiesDb;
   late FakeRenderer renderer;
   late FakeRemover remover;
   late FakeCutter cutter;
@@ -141,8 +144,9 @@ class LibraryTabHarness {
         clock: () =>
             DateTime.utc(2026, 12, 10).add(Duration(minutes: harness._tick++)),
       );
+      harness.storiesDb = StoriesDatabase(NativeDatabase.memory());
       harness.stageSets = DriftStageSetLibrary(
-        StoriesDatabase(NativeDatabase.memory()),
+        harness.storiesDb,
         () async => Directory('${harness._root.path}/stories'),
         clock: () =>
             DateTime.utc(2026, 12, 10).add(Duration(minutes: harness._tick++)),

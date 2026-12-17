@@ -9,6 +9,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
 import '../domain/sprite_turn.dart';
@@ -246,12 +247,39 @@ class TheaterGame extends FlameGame implements StagePort {
   void _updateSpeakerHead() {
     final role = caption.value?.role;
     final figure = role == null ? null : _onStage[role];
-    if (figure == null || !figure.isMounted) {
-      speakerHead.value = null;
-    } else {
-      final head = figure.headPoint;
-      speakerHead.value = Offset(head.x, head.y);
+    final head = figure == null || !figure.isMounted ? null : figure.headPoint;
+    _setSpeakerHead(head == null ? null : Offset(head.x, head.y));
+  }
+
+  /// Whether a write of [speakerHead] waits for the end of the frame ([_setSpeakerHead]).
+  bool _headDeferred = false;
+  Offset? _deferredHead;
+
+  /// Writes [speakerHead], but never during the build phase: Flame's `GameWidget` runs
+  /// `update(0)` inside its `LayoutBuilder` whenever it is rebuilt or resized (a screen's
+  /// `setState`, the system bars going away). Notifying the caption overlay then would rebuild
+  /// a widget outside that builder during build ("setState() or markNeedsBuild() called during
+  /// build", the speaker-cue flake). Such a write happens right after the frame instead; the
+  /// latest value wins.
+  void _setSpeakerHead(Offset? head) {
+    // Without a widget (a game driven by tests) there is no build phase.
+    if (!isAttached ||
+        SchedulerBinding.instance.schedulerPhase !=
+            SchedulerPhase.persistentCallbacks) {
+      _headDeferred = false;
+      speakerHead.value = head;
+      return;
     }
+    _deferredHead = head;
+    if (_headDeferred) return;
+    _headDeferred = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      // A tick may have written a newer value meanwhile (it cleared the flag), and a removed
+      // stage's notifier may be disposed already.
+      if (!_headDeferred || _removed) return;
+      _headDeferred = false;
+      speakerHead.value = _deferredHead;
+    });
   }
 
   /// Stores a decoded [sprite] through [store], unless the stage was removed meanwhile: then its

@@ -5,8 +5,8 @@ import '../../domain/drawing_analyzer.dart';
 import 'answer_reading.dart';
 import 'scan_request.dart';
 
-/// Reads a scan answer ([json], already checked by the gateway: an object with strings of at most
-/// 500 characters) into a [DrawingAnalysis]. Nothing is cut or dropped (owner, 2026-12-15): texts
+/// Reads a scan answer ([json], already checked by the gateway: an object whose strings fit
+/// their stores, [scanFieldLimits]) into a [DrawingAnalysis]. Nothing is cut or dropped (owner, 2026-12-15): texts
 /// are only trimmed; every figure is kept, also beyond the 24 asked for; a box is clamped to 0..1
 /// and its corners swapped when inverted, and a figure whose box is unusable is kept without a
 /// box; whatever can't be mapped (an unknown word for a choice, a value of the wrong type, a field

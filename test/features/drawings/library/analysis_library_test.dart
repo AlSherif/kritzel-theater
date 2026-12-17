@@ -347,6 +347,50 @@ void main() {
     expect(drawingRow.descriptionJson, newer);
   });
 
+  test(
+      'a scan record of a newer version is never replaced; a broken one is '
+      '(architecture review A8)', () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final [figure] = await library.saveFigures(drawing.id, [draft(catBox)]);
+    await library.applyAnalysis(
+        drawing.id, analysisOf([FigureFinding(box: cat().box, name: 'Minka')]));
+    const newer = '{"version":99}';
+    for (final column in ['result', 'applied']) {
+      final original = await (db.select(db.drawingAnalyses)
+            ..where((t) => t.drawingId.equals(drawing.id.value)))
+          .getSingle();
+      await (db.update(db.drawingAnalyses)
+            ..where((t) => t.drawingId.equals(drawing.id.value)))
+          .write(column == 'result'
+              ? const DrawingAnalysesCompanion(resultJson: Value(newer))
+              : const DrawingAnalysesCompanion(appliedJson: Value(newer)));
+      await expectLater(
+          library.applyAnalysis(drawing.id,
+              analysisOf([FigureFinding(box: cat().box, name: 'Tiger')])),
+          throwsStateError,
+          reason: 'newer $column');
+      expect(await library.canStoreAnalysis(drawing.id), isFalse,
+          reason: 'asked before a paid send');
+      final row = await (db.select(db.drawingAnalyses)
+            ..where((t) => t.drawingId.equals(drawing.id.value)))
+          .getSingle();
+      expect(column == 'result' ? row.resultJson : row.appliedJson, newer);
+      expect((await library.figure(figure.id))!.name, 'Minka',
+          reason: 'nothing of the answer is applied');
+      await db.into(db.drawingAnalyses).insertOnConflictUpdate(original);
+    }
+
+    await (db.update(db.drawingAnalyses)
+          ..where((t) => t.drawingId.equals(drawing.id.value)))
+        .write(const DrawingAnalysesCompanion(resultJson: Value('[')));
+    expect(await library.canStoreAnalysis(drawing.id), isTrue);
+    await library.applyAnalysis(
+        drawing.id, analysisOf([FigureFinding(box: cat().box, name: 'Tiger')]));
+    expect((await library.analysis(drawing.id))!.analysis.figures.single.name,
+        'Tiger',
+        reason: 'a broken record is not newer: analysing again replaces it');
+  });
+
   test('a name the AI left out or left empty changes nothing', () async {
     final drawing = await library.addDrawing(_jpeg());
     final [figure] = await library.saveFigures(drawing.id, [draft(catBox)]);
@@ -499,6 +543,34 @@ void main() {
     ]);
     expect(saved.familyEdited, {FigureField.name});
     expect((await library.figure(figure.id))!.familyEdited, {FigureField.name});
+  });
+
+  test('the "found by the AI" mark is saved, kept and survives edits',
+      () async {
+    final drawing = await library.addDrawing(_jpeg());
+    final [found, local] = await library.saveFigures(drawing.id, [
+      FigureDraft(
+          spritePng: Uint8List.fromList([1]),
+          maskPng: Uint8List.fromList([1]),
+          box: catBox,
+          defaultRole: DefaultRole.actor,
+          foundByAi: true),
+      draft(treeBox),
+    ]);
+    expect([found.foundByAi, local.foundByAi], [true, false]);
+    expect((await library.figure(found.id))!.foundByAi, isTrue);
+    // Saved again from the review without the mark (an older draft): it stays.
+    final [kept, _] = await library.saveFigures(drawing.id, [
+      draft(catBox, name: 'Minka')._withId(found.id),
+      draft(treeBox)._withId(local.id),
+    ]);
+    expect(kept.foundByAi, isTrue);
+    // The family's edits and the AI's apply keep it.
+    expect((await library.updateFigure(found.id, name: 'Tiger')).foundByAi,
+        isTrue);
+    await library.applyAnalysis(drawing.id, analysisOf([cat()]));
+    expect((await library.figure(found.id))!.foundByAi, isTrue);
+    expect((await library.figure(local.id))!.foundByAi, isFalse);
   });
 
   test('updateFigure by the AI marks nothing', () async {
@@ -861,4 +933,20 @@ void main() {
       expect(description.title, 'Unser Bild');
     });
   });
+}
+
+extension on FigureDraft {
+  /// This draft keeping the figure [id].
+  FigureDraft _withId(FigureId id) => FigureDraft(
+        id: id,
+        spritePng: spritePng,
+        maskPng: maskPng,
+        box: box,
+        defaultRole: defaultRole,
+        name: name,
+        makesSounds: makesSounds,
+        orientation: orientation,
+        familyEdited: familyEdited,
+        foundByAi: foundByAi,
+      );
 }

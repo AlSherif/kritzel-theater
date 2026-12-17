@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/core/widgets/parent_gate.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/ai_request.dart';
 import 'ai_providers.dart';
 import 'consent_dialog.dart';
 
@@ -26,3 +28,41 @@ Future<bool> ensureAiConsent(BuildContext context) async {
   if (!context.mounted) return false;
   return askForAiConsent(context);
 }
+
+/// For a consumer's send button, before every send ("Analyze", "try again", …): the consent
+/// ([ensureAiConsent]), then the cost gate (owner, 2026-12-17; architecture review A7). When the
+/// parent switched it on in the AI settings and the slot's model is paid, today's spend plus
+/// [maxCostUsd] (the send's upper estimate) over the daily limit, or an unknown estimate (null),
+/// asks for the parent gate; passing it allows this one send. Returns false when nothing
+/// may be sent.
+Future<bool> ensureAiSend(BuildContext context,
+    {required AiModelSlot slot,
+    required Future<double?> Function() maxCostUsd}) async {
+  if (!await ensureAiConsent(context) || !context.mounted) return false;
+  final container = ProviderScope.containerOf(context, listen: false);
+  final costs = container.read(costGateStoreProvider);
+  final gate = await costs.gate();
+  if (!gate.enabled) return true;
+  final model = await container.read(modelSettingsProvider).modelFor(slot);
+  double? estimate;
+  try {
+    estimate = await maxCostUsd();
+  } on Object {
+    estimate = null;
+  }
+  final spent = await costs.spentToday();
+  if (!gate.needsParent(
+      model: model, spentTodayUsd: spent, estimateUsd: estimate)) {
+    return true;
+  }
+  if (!context.mounted) return false;
+  final l10n = AppLocalizations.of(context);
+  final language = Localizations.localeOf(context).toLanguageTag();
+  return confirmByParent(context,
+      action: l10n.aiCostGateAction(usdAmount(gate.dailyLimitUsd, language)));
+}
+
+/// [usd] with two decimals in [language]'s format ("0.50", "0,50").
+String usdAmount(double usd, String language) =>
+    NumberFormat.decimalPatternDigits(locale: language, decimalDigits: 2)
+        .format(usd);
