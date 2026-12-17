@@ -14,6 +14,7 @@ import 'drawing_thumbnail.dart';
 import 'drawings_providers.dart';
 import 'figure_fields.dart';
 import 'figure_sprite.dart';
+import 'library_widgets.dart' show MakeStageSetDrafts;
 
 /// "Check the AI's results" (plan ai-results-review, Decision 3): one page per picture, then one
 /// per figure of it (its cut-outs from left to right), for each of [drawings] in turn. Each page
@@ -22,11 +23,19 @@ import 'figure_sprite.dart';
 /// place and has a small undo back to the value before the AI. Writes happen at once, there is
 /// no save button; big "Back" and "Next" buttons, a page dot row, swiping, and "Done" on every
 /// page.
+///
+/// With [onMakeStageSet] a last page offers "Make a stage set from these" (plan
+/// stage-set-drafts): one stage set with a scene per picture, or with the switch one per
+/// picture; it closes the pager and starts the stories module's flow.
 class AiResultsPager extends ConsumerStatefulWidget {
-  const AiResultsPager({super.key, required this.drawings});
+  const AiResultsPager(
+      {super.key, required this.drawings, this.onMakeStageSet});
 
   /// The pictures to check, in order.
   final List<Drawing> drawings;
+
+  /// Makes stage set drafts from the pictures (wired by the app); null: no last page.
+  final MakeStageSetDrafts? onMakeStageSet;
 
   @override
   ConsumerState<AiResultsPager> createState() => _AiResultsPagerState();
@@ -59,6 +68,14 @@ final class _FigurePage extends _Page {
   final int count;
   final FigureMetadata? metadata;
   final AppliedFigure? applied;
+}
+
+/// The last page: "Make a stage set from these" (with [onMakeStageSet]).
+final class _EndPage extends _Page {
+  const _EndPage(this.drawings);
+
+  /// The pictures shown, in order.
+  final List<Drawing> drawings;
 }
 
 /// The pages of [drawings]: each picture, then its cut-outs (no background plates) from left
@@ -97,11 +114,19 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
   var _failed = false;
   final _controller = PageController();
   var _index = 0;
+  var _onePerPhoto = false;
 
   @override
   void initState() {
     super.initState();
     _loadPages(_library, widget.drawings).then((pages) {
+      final shown = [
+        for (final page in pages)
+          if (page is _DrawingPage) page.drawing
+      ];
+      if (widget.onMakeStageSet != null && shown.isNotEmpty) {
+        pages.add(_EndPage(shown));
+      }
       if (mounted) setState(() => _pages = pages);
     }, onError: (Object _) {
       if (mounted) setState(() => _failed = true);
@@ -238,7 +263,68 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
     );
   }
 
+  /// "Make a stage set from these": closes the pager, then starts the flow on the navigator
+  /// (it outlives this page).
+  void _makeStageSet(List<Drawing> drawings) {
+    final navigator = Navigator.of(context);
+    final make = widget.onMakeStageSet!;
+    final onePerPhoto = drawings.length > 1 && _onePerPhoto;
+    navigator.pop();
+    make(navigator.context, [for (final d in drawings) d.id],
+        onePerPhoto: onePerPhoto);
+  }
+
+  Widget _endPage(AppLocalizations l10n, List<Drawing> drawings) {
+    final theme = Theme.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Column(
+            key: const ValueKey('aiResultsEnd'),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Icon(Icons.landscape, size: 72, color: theme.colorScheme.primary),
+              const SizedBox(height: 12),
+              Text(l10n.aiResultsEndTitle,
+                  key: const ValueKey('aiResultsHeading'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge),
+              const SizedBox(height: 8),
+              Text(l10n.aiResultsEndText(drawings.length),
+                  textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              if (drawings.length > 1)
+                SwitchListTile(
+                  key: const ValueKey('aiResultsOnePerPhoto'),
+                  minTileHeight: 56,
+                  title: Text(l10n.aiResultsOnePerPhoto),
+                  value: _onePerPhoto,
+                  onChanged: (on) => setState(() => _onePerPhoto = on),
+                ),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                key: const ValueKey('aiResultsMakeStageSet'),
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 64)),
+                onPressed: () => _makeStageSet(drawings),
+                icon: const Icon(Icons.landscape),
+                label: Text(
+                    drawings.length > 1 && _onePerPhoto
+                        ? l10n.aiResultsMakeStageSets(drawings.length)
+                        : l10n.aiResultsMakeStageSet,
+                    textAlign: TextAlign.center),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _page(BuildContext context, AppLocalizations l10n, _Page page) {
+    if (page is _EndPage) return _endPage(l10n, page.drawings);
     final (heading, image, fields) = switch (page) {
       _DrawingPage(
         :final drawing,
@@ -282,6 +368,7 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
                 _library.setFigureDescription(figure.id, description),
           ),
         ),
+      _EndPage() => throw StateError('the end page is built above'),
     };
     final title = Text(heading,
         key: const ValueKey('aiResultsHeading'),

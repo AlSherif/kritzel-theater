@@ -9,6 +9,7 @@ import '../../../core/widgets/tile_label.dart';
 import '../../../core/widgets/leave_dialog.dart';
 import '../domain/drawing.dart';
 import 'ai_results_pager.dart';
+import 'library_widgets.dart' show MakeStageSetDrafts;
 import 'drawings_providers.dart';
 import 'review_canvas.dart';
 import 'review_controller.dart';
@@ -28,7 +29,8 @@ class FigureReviewScreen extends ConsumerStatefulWidget {
       required this.drawings,
       this.mode = ReviewMode.edit,
       this.aiFoundOnly = false,
-      this.checkAiResults = false});
+      this.checkAiResults = false,
+      this.onMakeStageSet});
 
   /// The drawings to review, in order (at least one).
   final List<Drawing> drawings;
@@ -43,6 +45,9 @@ class FigureReviewScreen extends ConsumerStatefulWidget {
   /// After the last save, go on to "Check the AI's results" for the drawings the AI analysed
   /// (the review of new photos after an AI scan, plan ai-results-review); else close.
   final bool checkAiResults;
+
+  /// Passed on to the AI's results ([AiResultsPager.onMakeStageSet]).
+  final MakeStageSetDrafts? onMakeStageSet;
 
   @override
   ConsumerState<FigureReviewScreen> createState() => FigureReviewScreenState();
@@ -124,7 +129,8 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
       if (!mounted) return;
       if (analysed.isNotEmpty) {
         await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-            builder: (_) => AiResultsPager(drawings: analysed)));
+            builder: (_) => AiResultsPager(
+                drawings: analysed, onMakeStageSet: widget.onMakeStageSet)));
         return;
       }
     }

@@ -506,5 +506,12 @@
   "tagWordFingerPaint": "Fingerfarbe",
   "tagWordInk": "Tinte",
   "tagWordBallpointPen": "Kugelschreiber",
-  "tagWordChalk": "Kreide"
+  "tagWordChalk": "Kreide",
+  "fromImageAiChose": "Die KI hat die Figuren herausgenommen, die sich bewegen oder mitspielen. Ändere es, wie du magst.",
+  "stageSetDraftsSaved": "{count, plural, =1{Eine Kulisse gespeichert. Du findest sie unter Kulissen.} other{{count} Kulissen gespeichert. Du findest sie unter Kulissen.}}",
+  "aiResultsEndTitle": "Alles angeschaut",
+  "aiResultsEndText": "{count, plural, =1{Jetzt eine Kulisse aus diesem Bild machen? Seine Figuren, die sich bewegen oder mitspielen, stehen da, wo sie gemalt sind.} other{Jetzt eine Kulisse aus diesen {count} Bildern machen? Ihre Figuren, die sich bewegen oder mitspielen, stehen da, wo sie gemalt sind.}}",
+  "aiResultsOnePerPhoto": "Eine Kulisse pro Bild",
+  "aiResultsMakeStageSet": "Kulisse daraus machen",
+  "aiResultsMakeStageSets": "{count} Kulissen machen"
 }

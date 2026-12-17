@@ -83,6 +83,7 @@ export 'presentation/library_widgets.dart'
         LibraryViewChooser,
         LibraryViewNotifier,
         MakeStageSet,
+        MakeStageSetDrafts,
         ShowFromDrawing,
         TryOnStage,
         askLibraryName,

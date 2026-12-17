@@ -1016,5 +1016,19 @@
   "tagWordBallpointPen": "ballpoint pen",
   "@tagWordBallpointPen": {"description": "Fixed AI tag word ballpoint_pen (stored in English, shown localized; owner 2026-12-16)."},
   "tagWordChalk": "chalk",
-  "@tagWordChalk": {"description": "Fixed AI tag word chalk (stored in English, shown localized; owner 2026-12-16)."}
+  "@tagWordChalk": {"description": "Fixed AI tag word chalk (stored in English, shown localized; owner 2026-12-16)."},
+  "fromImageAiChose": "The AI took out the figures that move or act. Change it as you like.",
+  "@fromImageAiChose": {"description": "Stage set from an image, a draft from the AI scan: the movable figures and actors are taken out at first."},
+  "stageSetDraftsSaved": "{count, plural, =1{One stage set saved. You find it under Stage sets.} other{{count} stage sets saved. You find them under Stage sets.}}",
+  "@stageSetDraftsSaved": {"description": "Note after one stage set per picture was saved from the AI scan's drafts.", "placeholders": {"count": {"type": "int"}}},
+  "aiResultsEndTitle": "All checked",
+  "@aiResultsEndTitle": {"description": "Last page of the AI results: heading."},
+  "aiResultsEndText": "{count, plural, =1{Make a stage set from this picture now? Its figures that move or act stand where they were drawn.} other{Make a stage set from these {count} pictures now? Their figures that move or act stand where they were drawn.}}",
+  "@aiResultsEndText": {"description": "Last page of the AI results: what making a stage set does.", "placeholders": {"count": {"type": "int"}}},
+  "aiResultsOnePerPhoto": "One stage set per picture",
+  "@aiResultsOnePerPhoto": {"description": "Last page of the AI results: switch for one stage set per picture instead of one with a scene per picture."},
+  "aiResultsMakeStageSet": "Make a stage set from these",
+  "@aiResultsMakeStageSet": {"description": "Last page of the AI results: makes one stage set (a scene per picture)."},
+  "aiResultsMakeStageSets": "Make {count} stage sets",
+  "@aiResultsMakeStageSets": {"description": "Last page of the AI results with the switch on: one stage set per picture.", "placeholders": {"count": {"type": "int"}}}
 }

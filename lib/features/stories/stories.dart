@@ -18,7 +18,8 @@ export 'presentation/preview_backdrops.dart'
     show ImageShow, PaperShow, ShowChoice, StageSetShow;
 export 'presentation/stage_set_from_image_screen.dart'
     show StageSetFromImageScreen;
-export 'presentation/stage_set_from_images.dart' show makeStageSetFromImages;
+export 'presentation/stage_set_from_images.dart'
+    show makeStageSetDrafts, makeStageSetFromImages;
 export 'presentation/stage_sets_tab.dart'
     show StageSetsTab, TryStageSet, showStageSetsOf, stageSetsFocusProvider;
 export 'presentation/stories_tab.dart' show StoriesTab;
