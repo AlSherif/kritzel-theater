@@ -326,7 +326,8 @@ record version 1). v10 → v11 (plan [scan-follow-ups](../plans/m4-story-spike-2
 rejected; `measured` by `measured_version`, `description` by its `version` key); a section it can't read (newer) reads
 as absent and is not overwritten. The same holds for the scan record and the parts record (architecture review A8): a
 row whose JSON carries a record version above the app's reads as none, and `applyAnalysis` / `applyParts` refuse to
-replace it (`StateError`, shown as "That didn't work", `AnalysisNotStored`); a broken row may be replaced.
+replace it (`StateError`); the scan and parts runs ask `canStoreAnalysis` / `canStoreParts` before they send, so
+nothing is paid for that can't be kept, and show "That didn't work" without "try again" (`AnalysisNotStored`); a broken row may be replaced.
 
 Thumbnails made before plan [scan-session](../plans/m3-ai-scan-1-scan-session.md) are `thumbs/<id>.png`;
 `thumbnailBytes` reads the JPEG first, then the old PNG, and deleting a drawing deletes both. `ThumbnailBackfill`
