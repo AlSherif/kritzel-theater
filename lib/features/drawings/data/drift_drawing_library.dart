@@ -914,6 +914,11 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
       if (await figure(id) == null) {
         throw ArgumentError('Unknown figure: ${id.value}');
       }
+      // A description this version can't read (a newer format) is never replaced: the write
+      // would lose every field it couldn't read (code review of PR #86).
+      if (await _figureDescriptionUnreadable(id)) {
+        throw StateError('The description was written by a newer version');
+      }
       final previous = (await figureMetadata(id))?.description;
       final next = byFamily
           ? description.copyWith(
@@ -942,6 +947,10 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     final stored = await _db.transaction(() async {
       if (await drawing(id) == null) {
         throw ArgumentError('Unknown drawing: ${id.value}');
+      }
+      // As for a figure: a description this version can't read is never replaced.
+      if (await _drawingDescriptionUnreadable(id)) {
+        throw StateError('The description was written by a newer version');
       }
       final previous = (await drawingMetadata(id))?.description;
       final next = byFamily

@@ -134,7 +134,9 @@ abstract interface class DrawingLibrary {
   /// Stores the figure's [description]. [byFamily] (the family's edit) marks every field whose
   /// value changes as the family's ([FigureDescription.editedByFamily]); otherwise (the AI)
   /// only the fields the family hasn't changed are written ([FigureDescription.mergedWith]).
-  /// Throws an [ArgumentError] for an unknown id.
+  /// Throws an [ArgumentError] for an unknown id, and a [StateError] when the stored
+  /// description was written by a newer app version ([figureMetadata] reads it as none): it is
+  /// left as it is, since writing would replace the fields this version can't read.
   Future<FigureDescription> setFigureDescription(
       FigureId id, FigureDescription description,
       {bool byFamily = true});
