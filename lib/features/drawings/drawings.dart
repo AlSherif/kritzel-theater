@@ -74,6 +74,7 @@ export 'presentation/drawings_providers.dart'
         segmenterProvider;
 export 'presentation/drawing_figure_chooser.dart' show DrawingFigureChooser;
 export 'presentation/drawing_thumbnail.dart' show DrawingThumbnail;
+export 'presentation/figure_fields.dart' show AiTagChips;
 export 'presentation/figure_sprite.dart' show FigureSprite;
 export 'presentation/figures_tab.dart' show FiguresTab;
 export 'presentation/images_tab.dart' show ImagesTab;

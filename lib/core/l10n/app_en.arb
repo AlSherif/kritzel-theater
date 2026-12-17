@@ -1030,5 +1030,21 @@
   "aiResultsMakeStageSet": "Make a stage set from these",
   "@aiResultsMakeStageSet": {"description": "Last page of the AI results: makes one stage set (a scene per picture)."},
   "aiResultsMakeStageSets": "Make {count} stage sets",
-  "@aiResultsMakeStageSets": {"description": "Last page of the AI results with the switch on: one stage set per picture.", "placeholders": {"count": {"type": "int"}}}
+  "@aiResultsMakeStageSets": {"description": "Last page of the AI results with the switch on: one stage set per picture.", "placeholders": {"count": {"type": "int"}}},
+  "stageSetDescribe": "Let the AI describe this stage set",
+  "@stageSetDescribe": {"description": "Stage set menu and editor: send the stage set scenes to the AI for a description, tags, a title and a setting."},
+  "stageSetDescribeAgainTitle": "Describe again?",
+  "@stageSetDescribeAgainTitle": {"description": "Dialog title: the stage set was described by the AI before."},
+  "stageSetDescribeAgain": "Describe again",
+  "@stageSetDescribeAgain": {"description": "Dialog button: sends the stage set again (costs again)."},
+  "stageSetDescribedOn": "Described on {date}. Describing again replaces the AI's values; what you changed yourself stays.",
+  "@stageSetDescribedOn": {"description": "Dialog text: when the stage set was described; the cost notice follows.", "placeholders": {"date": {"type": "String"}}},
+  "stageSetDescribed": "Described by the AI",
+  "@stageSetDescribed": {"description": "Mark on a stage set card: the AI described it."},
+  "stageSetDescribeDone": "The AI described the stage set.",
+  "@stageSetDescribeDone": {"description": "Dialog text after a successful stage set description."},
+  "stageSetDescribeErrorImage": "The scenes couldn't be prepared for sending. Nothing was sent.",
+  "@stageSetDescribeErrorImage": {"description": "Error: painting or laying out the scenes failed before sending."},
+  "stageSetDescribeSaveFirst": "Save your changes first, then the AI can describe the stage set.",
+  "@stageSetDescribeSaveFirst": {"description": "Stage set editor: the AI action waits for unsaved changes to be saved."}
 }

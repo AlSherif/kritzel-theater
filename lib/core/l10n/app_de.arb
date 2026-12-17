@@ -513,5 +513,13 @@
   "aiResultsEndText": "{count, plural, =1{Jetzt eine Kulisse aus diesem Bild machen? Seine Figuren, die sich bewegen oder mitspielen, stehen da, wo sie gemalt sind.} other{Jetzt eine Kulisse aus diesen {count} Bildern machen? Ihre Figuren, die sich bewegen oder mitspielen, stehen da, wo sie gemalt sind.}}",
   "aiResultsOnePerPhoto": "Eine Kulisse pro Bild",
   "aiResultsMakeStageSet": "Kulisse daraus machen",
-  "aiResultsMakeStageSets": "{count} Kulissen machen"
+  "aiResultsMakeStageSets": "{count} Kulissen machen",
+  "stageSetDescribe": "Kulisse von der KI beschreiben lassen",
+  "stageSetDescribeAgainTitle": "Nochmal beschreiben?",
+  "stageSetDescribeAgain": "Nochmal beschreiben",
+  "stageSetDescribedOn": "Beschrieben am {date}. Nochmal beschreiben ersetzt die Werte der KI; was ihr selbst geändert habt, bleibt.",
+  "stageSetDescribed": "Von der KI beschrieben",
+  "stageSetDescribeDone": "Die KI hat die Kulisse beschrieben.",
+  "stageSetDescribeErrorImage": "Die Bilder der Kulisse konnten nicht zum Senden vorbereitet werden. Es wurde nichts gesendet.",
+  "stageSetDescribeSaveFirst": "Speichert erst eure Änderungen, dann kann die KI die Kulisse beschreiben."
 }

@@ -7,10 +7,12 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 
 import '../data/ai/openrouter_stage_set_analyzer.dart';
+import '../data/ai/stage_set_input.dart';
 import '../data/backdrop_import.dart';
 import '../data/drift_stage_set_library.dart';
 import '../data/library_flat_painter.dart';
 import '../data/library_plate_store.dart';
+import '../domain/stage_set.dart';
 import '../domain/stage_set_flats.dart';
 import '../domain/stage_set_analysis.dart';
 import '../domain/stage_set_library.dart';
@@ -48,3 +50,12 @@ final plateTidierProvider = Provider<PlateTidier>((ref) => PlateTidier(
 /// gateway. Tests override it with a fake (no request leaves the test).
 final stageSetAnalyzerProvider = Provider<StageSetAnalyzer>(
     (ref) => OpenRouterStageSetAnalyzer(ref.watch(aiGatewayProvider)));
+
+/// Prepares what "Let the AI describe this stage set" sends: the painted scenes and the placed
+/// figures' texts ([stageSetAnalysisInput]). Tests may override it.
+final stageSetAnalysisInputProvider = Provider<
+        Future<StageSetAnalysisInput> Function(StageSet set, String language)>(
+    (ref) => (set, language) => stageSetAnalysisInput(set,
+        painter: LibraryFlatPainter(ref.read(flatImagesProvider)),
+        library: ref.read(drawingLibraryProvider),
+        language: language));

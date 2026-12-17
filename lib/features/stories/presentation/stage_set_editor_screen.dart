@@ -8,16 +8,19 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/widgets/field_row.dart';
 import '../../../core/widgets/roomy_title.dart';
 import '../../../core/widgets/leave_dialog.dart';
 import '../data/stage_set_codec.dart';
 import '../domain/stage_set.dart';
+import '../domain/stage_set_analysis.dart';
 import '../domain/stage_set_library.dart';
 import '../domain/stage_set_plates.dart';
 import '../domain/stage_set_show.dart';
 import '../domain/start_size.dart';
 import 'add_scene_dialog.dart';
 import 'background_figures.dart';
+import 'stage_set_ai.dart';
 import 'stage_set_canvas.dart';
 import 'stage_set_from_image_screen.dart';
 import 'stage_set_path.dart';
@@ -191,9 +194,17 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
 
   /// The draft as first shown, to tell whether leaving loses changes.
   late final String _initialScreens = encodeScreens(_screens);
-  late final String _initialTitle = _title.text;
-  late final String _initialSetting = _setting.text;
+  late String _initialTitle = _title.text;
+  late String _initialSetting = _setting.text;
   bool _textChanged = false;
+
+  /// The stored stage set's description and the AI's last analysis (plan stage-set-drafts);
+  /// null for a new stage set, a copy, or one without any.
+  StoredStageSetDescription? _stored;
+
+  /// The description's text field.
+  late final FieldText _summary = FieldText(null);
+  bool _describing = false;
 
   /// Leaving now would lose something: a draft from an image (its parts were chosen already),
   /// or any change to the title, the setting or the screens.
@@ -206,7 +217,10 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   void _onText() {
     final changed =
         _title.text != _initialTitle || _setting.text != _initialSetting;
-    if (changed != _textChanged) setState(() => _textChanged = changed);
+    // With a description, every change rebuilds: the title's and setting's undo follow the text.
+    if (changed != _textChanged || _stored != null) {
+      setState(() => _textChanged = changed);
+    }
   }
 
   @override
@@ -252,8 +266,22 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
       figures: await _library.figures(withPlates: true),
       tags: await _library.allTags(),
     );
+    final stored = _editing ? await _readDescription() : null;
     if (!mounted) return;
-    setState(() => _data = data);
+    _summary.show(stored?.description.summary);
+    setState(() {
+      _data = data;
+      _stored = stored;
+    });
+  }
+
+  /// The stored description; a failed read shows none.
+  Future<StoredStageSetDescription?> _readDescription() async {
+    try {
+      return await _stageSets.description(_source!.id);
+    } on Object {
+      return null;
+    }
   }
 
   @override
@@ -264,6 +292,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     }
     _title.dispose();
     _setting.dispose();
+    _summary.dispose();
     _panelScroll.dispose();
     super.dispose();
   }
@@ -871,25 +900,165 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
             ]),
             const SizedBox(height: 12),
           ],
-          TextField(
-            key: const ValueKey('stageSetTitle'),
-            controller: _title,
-            maxLength: typedStageTextLimit(
-                StageSetLimits.maxTypedNameLength, _initialTitle),
-            decoration: InputDecoration(labelText: l10n.stageSetTitle),
+          FieldRow(
+            id: 'stageSetTitle',
+            label: l10n.stageSetTitle,
+            onUndo: _undoFor(StageSetField.title, _title.text),
+            child: TextField(
+              key: const ValueKey('stageSetTitle'),
+              controller: _title,
+              maxLength: typedStageTextLimit(
+                  StageSetLimits.maxTypedNameLength, _initialTitle),
+              decoration: InputDecoration(hintText: l10n.aiFieldEmpty),
+            ),
           ),
-          TextField(
-            key: const ValueKey('stageSetSetting'),
-            controller: _setting,
-            maxLength: typedStageTextLimit(
-                StageSetLimits.maxTypedSettingLength, _initialSetting),
-            minLines: 1,
-            maxLines: 4,
-            decoration: InputDecoration(labelText: l10n.stageSetSetting),
+          FieldRow(
+            id: 'stageSetSetting',
+            label: l10n.stageSetSetting,
+            onUndo: _undoFor(StageSetField.setting, _setting.text),
+            child: TextField(
+              key: const ValueKey('stageSetSetting'),
+              controller: _setting,
+              maxLength: typedStageTextLimit(
+                  StageSetLimits.maxTypedSettingLength, _initialSetting),
+              minLines: 1,
+              maxLines: 4,
+              decoration: InputDecoration(hintText: l10n.aiFieldEmpty),
+            ),
           ),
+          if (_editing) ..._describeRows(context),
         ],
       ),
     );
+  }
+
+  /// The undo of [field] while it still holds the AI's value ([typed]: the editor's text for
+  /// the title and the setting); null otherwise.
+  VoidCallback? _undoFor(StageSetField field, Object? typed) {
+    final stored = _stored;
+    if (stored == null || _describing) return null;
+    final current = switch (typed) {
+      final String text => text.trim().isEmpty ? null : text.trim(),
+      final other => other,
+    };
+    return stored.canUndo(field, current) ? () => _undo(field) : null;
+  }
+
+  /// Undoes [field] back to its value before the AI, written at once as the family's.
+  Future<void> _undo(StageSetField field) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    try {
+      final (:set, :stored) = await _stageSets.undoAnalysis(_source!.id, field);
+      if (!mounted) return;
+      _stored = stored;
+      _showStored(set, field);
+      _summary.show(stored?.description.summary);
+      setState(() {});
+    } on Object {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+    }
+  }
+
+  /// Shows the stored [set]'s title or setting ([only]: just that one; null: both) as saved.
+  void _showStored(StageSet set, [StageSetField? only]) {
+    if (only == null || only == StageSetField.title) {
+      _initialTitle = set.title ?? '';
+      _title.text = _initialTitle;
+    }
+    if (only == null || only == StageSetField.setting) {
+      _initialSetting = set.setting ?? '';
+      _setting.text = _initialSetting;
+    }
+    _onText();
+  }
+
+  /// The family's edit of the description, written at once.
+  Future<void> _saveSummary() async {
+    final change = _summary.takeChange();
+    if (change == null) return;
+    await _editDescription(summary: () => change.isEmpty ? null : change);
+  }
+
+  Future<void> _editDescription(
+      {String? Function()? summary, List<String>? tags}) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    final before = _stored;
+    try {
+      final stored = await _stageSets.editDescription(_source!.id,
+          summary: summary, tags: tags);
+      if (mounted) setState(() => _stored = stored);
+    } on Object {
+      if (!mounted) return;
+      _summary.show(before?.description.summary);
+      setState(() {});
+      messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+    }
+  }
+
+  /// "Let the AI describe this stage set" from the editor: only for the stored stage set
+  /// without unsaved changes (what is sent is what is stored); afterwards the editor shows the
+  /// stored title, setting and description.
+  Future<void> _describe() async {
+    final current = await _stageSets.stageSet(_source!.id);
+    if (current == null || !mounted) return;
+    setState(() => _describing = true);
+    try {
+      final described = await describeStageSetWithAi(context, ref, current,
+          offerCheck: false);
+      if (described == null || !mounted) return;
+      _stored = described.stored;
+      _showStored(described.set);
+      _summary.show(described.stored.description.summary);
+      setState(() {});
+    } finally {
+      if (mounted) setState(() => _describing = false);
+    }
+  }
+
+  /// The AI's rows of a stored stage set: the description and the AI's tags (each with an undo
+  /// while it is the AI's), and "Let the AI describe this stage set".
+  List<Widget> _describeRows(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final description = _stored?.description;
+    return [
+      FieldRow(
+        id: 'stageSetSummary',
+        label: l10n.descriptionLabel,
+        onUndo: _undoFor(StageSetField.summary, description?.summary),
+        child: FieldTextInput(
+          inputKey: const ValueKey('stageSetSummary'),
+          text: _summary,
+          limit: StageSetLimits.maxTypedSettingLength,
+          multiline: true,
+          onSave: _saveSummary,
+        ),
+      ),
+      FieldRow(
+        id: 'stageSetAiTags',
+        label: l10n.aiTagsLabel,
+        onUndo: _undoFor(StageSetField.tags, description?.tags ?? const []),
+        child: AiTagChips(
+          tags: TagSet.fromPrefixed(description?.tags ?? const []),
+          onChanged: (tags) => _editDescription(tags: tags.prefixed),
+        ),
+      ),
+      const SizedBox(height: 12),
+      OutlinedButton.icon(
+        key: const ValueKey('stageSetDescribeAi'),
+        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+        onPressed: _changed || _describing || _saving ? null : _describe,
+        icon: const Icon(Icons.auto_awesome),
+        label: Text(l10n.stageSetDescribe),
+      ),
+      if (_changed)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(l10n.stageSetDescribeSaveFirst,
+              key: const ValueKey('stageSetDescribeSaveFirst')),
+        ),
+    ];
   }
 
   Widget _note(String text, String key) => Padding(
