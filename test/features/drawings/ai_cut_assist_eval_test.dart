@@ -78,6 +78,12 @@ final class _SyncCutter implements FigureCutter {
 
 /// Counts at ideal and acceptable for actors and items.
 final class _Counts {
+  _Counts();
+
+  _Counts.of(Map<String, double> actors, Map<String, double> items) {
+    add(actors, items);
+  }
+
   int actorsIdeal = 0,
       actorsAcceptable = 0,
       itemsIdeal = 0,
@@ -130,6 +136,8 @@ void main() {
     final lines = <String>[];
     final totals = <String, _Counts>{'presort': _Counts()};
     final perPhoto = <String, Map<String, Map<String, double>>>{};
+    // Per photo and run ('presort', '<dir>', '<dir> no join'): the counts.
+    final counts = <String, Map<String, _Counts>>{};
     for (final truth in truths) {
       final drawing = truth.straightened();
       final size = cv.imdecode(drawing, cv.IMREAD_COLOR);
@@ -148,11 +156,25 @@ void main() {
         ..add(before, beforeItems)
         ..figures += local.length;
       perPhoto[truth.name] = {'presort': before};
+      counts[truth.name] = {'presort': _Counts.of(before, beforeItems)};
       lines.add('${truth.name} presort: '
           '${before.map((k, v) => MapEntry(k, v.toStringAsFixed(2)))}');
       for (final a in _answers) {
         final analysis = _recorded(a.dir, truth.name);
         if (analysis == null) continue;
+        final unjoined = await assistCut(local, analysis.figures,
+            List.generate(analysis.figures.length, (i) => i),
+            image: image, cutter: cutter, join: false);
+        final noJoin = acceptableScores(truth, masks(unjoined));
+        final noJoinItems =
+            acceptableScores(truth, masks(unjoined), items: true);
+        (totals['${a.dir} no join'] ??= _Counts())
+          ..add(noJoin, noJoinItems)
+          ..figures += unjoined.length
+          ..foundByAi += unjoined.where((f) => f.foundByAi).length;
+        counts[truth.name]!['${a.dir} no join'] =
+            _Counts.of(noJoin, noJoinItems);
+        perPhoto[truth.name]!['${a.dir} no join'] = noJoin;
         final watch = Stopwatch()..start();
         final assisted = await assistCut(local, analysis.figures,
             List.generate(analysis.figures.length, (i) => i),
@@ -170,6 +192,7 @@ void main() {
           ..figures += assisted.length
           ..foundByAi += assisted.where((f) => f.foundByAi).length;
         perPhoto[truth.name]![a.dir] = after;
+        counts[truth.name]![a.dir] = _Counts.of(after, afterItems);
         lines.add('${truth.name} ${a.dir} (${assisted.length} figures, '
             '${assisted.where((f) => f.foundByAi).length} found by the AI, $ms ms): '
             '${after.map((k, v) => MapEntry(k, v.toStringAsFixed(2)))}');
@@ -189,9 +212,34 @@ void main() {
           'Items ideal | Items acceptable | Figures proposed | Found by the AI |',
       '| --- | --- | --- | --- | --- | --- | --- |',
       row('Local presort alone', totals['presort']!),
-      for (final a in _answers)
+      for (final a in _answers) ...[
+        if (totals['${a.dir} no join'] case final c?)
+          row('Cut assist without the join, ${a.label}', c),
         if (totals[a.dir] case final c?)
-          row('With the cut assist, ${a.label}', c),
+          row('Cut assist with the join, ${a.label}', c),
+      ],
+    ];
+    // Per model and photo: presort → assist without the join → with the join.
+    final perModel = [
+      for (final a in _answers) ...[
+        '',
+        '${a.label}, per photo (presort → without the join → with the join):',
+        '',
+        '| Photo | Actors acceptable | Actors ideal | Items acceptable | Items ideal |',
+        '| --- | --- | --- | --- | --- |',
+        for (final MapEntry(key: photo, value: runs) in counts.entries)
+          if ((runs['presort'], runs['${a.dir} no join'], runs[a.dir])
+              case (final p?, final n?, final j?))
+            '| $photo | ${[
+              for (final f in <int Function(_Counts)>[
+                (c) => c.actorsAcceptable,
+                (c) => c.actorsIdeal,
+                (c) => c.itemsAcceptable,
+                (c) => c.itemsIdeal,
+              ])
+                '${f(p)} → ${f(n)} → ${f(j)}'
+            ].join(' | ')} |',
+      ],
     ];
     final perPhotoTable = [
       '| Photo | Presort alone | ${[
@@ -212,13 +260,16 @@ void main() {
           '${CutAssistRules.inkDilation} px, min share ${CutAssistRules.minBoxShare}, '
           '${CutAssistRules.maxFullSides} full sides at ${CutAssistRules.fullSideShare}, '
           'merge cover ${CutAssistRules.mergeCoverShare}, merge from '
-          '${CutAssistRules.mergeMinFindings} finding(s)',
+          '${CutAssistRules.mergeMinFindings} finding(s), join inside '
+          '${CutAssistRules.joinInsideShare}, IoU ${CutAssistRules.joinMinIou}, gain '
+          '${CutAssistRules.joinMinGain}',
       '',
       ...table,
       '',
-      'Acceptable actors per photo:',
+      'Acceptable actors per photo (with the join):',
       '',
       ...perPhotoTable,
+      ...perModel,
       if (missing.isNotEmpty) ...['', 'Missing answers: ${missing.join(', ')}'],
     ].join('\n');
     File('build/eval/cut-assist.md')
@@ -231,6 +282,17 @@ void main() {
     expect(assisted.actorsAcceptable,
         greaterThan(totals['presort']!.actorsAcceptable),
         reason: 'the assist must raise the acceptable actors');
+    // The join makes no photo worse (owner, 2026-12-17: the stop condition per photo).
+    for (final MapEntry(key: photo, value: runs) in counts.entries) {
+      final without = runs['${_answers.first.dir} no join']!,
+          joined = runs[_answers.first.dir]!;
+      expect(joined.actorsAcceptable,
+          greaterThanOrEqualTo(without.actorsAcceptable),
+          reason: '$photo: the join loses an acceptable actor');
+      expect(
+          joined.itemsAcceptable, greaterThanOrEqualTo(without.itemsAcceptable),
+          reason: '$photo: the join loses an acceptable item');
+    }
     for (final MapEntry(key: photo, value: runs) in perPhoto.entries) {
       final before = runs['presort']!, after = runs[_answers.first.dir]!;
       for (final actor in before.keys) {

@@ -290,4 +290,56 @@ void main() {
     expect(
         record.findingsToCut(background: [NormRect(0, 0.65, 1, 1)]), [0, 3, 4]);
   });
+
+  test(
+      'pieces of one figure are joined inside its box; what lies outside stays; '
+      'saved figures and a join are not touched again (owner, 2026-12-17)',
+      () async {
+    // A princess cut into a head-and-body piece and a skirt piece whose left end reaches into a
+    // neighbour's box (outside the princess's box); a saved figure inside the box too.
+    final top = _box(NormRect(0.5, 0.2, 0.7, 0.5));
+    final skirt = _box(NormRect(0.45, 0.5, 0.7, 0.9));
+    final saved = _box(NormRect(0.55, 0.3, 0.6, 0.35));
+    final findings = [
+      _finding(NormRect(0.5, 0.2, 0.7, 0.9), name: 'Prinzessin'),
+    ];
+    final cutter = _FakeCutter();
+    final result = await assistCut(
+        [
+          _figure(0, top.subtract(saved)),
+          _figure(1, skirt),
+          _figure(2, saved, id: FigureId('saved')),
+        ],
+        findings,
+        [0],
+        image: _image,
+        cutter: cutter);
+    final princess = result.singleWhere((f) => f.name == 'Prinzessin');
+    expect(princess.foundByAi, isTrue);
+    expect(princess.ai!.finding, 0);
+    final b = princess.mask.bounds!;
+    // The box grown by 4 %: 0.492..0.708 of 100 px.
+    expect(b.x, inInclusiveRange(48, 50));
+    expect(b.x + b.width, inInclusiveRange(70, 71));
+    expect(b.y, 20);
+    expect(b.y + b.height, 90);
+    // The skirt's left end stays a figure of its own; the saved figure stays as it was.
+    final rest = result.singleWhere((f) => f.key == 1);
+    expect(rest.ai, isNull);
+    expect(rest.mask.bounds!.x, 45);
+    expect(
+        rest.mask.bounds!.x + rest.mask.bounds!.width, lessThanOrEqualTo(50));
+    expect(
+        result.singleWhere((f) => f.key == 2).mask.samePixels(saved), isTrue);
+    expect(result, hasLength(3));
+    // The join is no merge to split, and nothing is cut in the box.
+    expect(cutter.separated, isEmpty);
+    expect(cutter.cutBoxes, isEmpty);
+    // Without the join the two pieces stay apart.
+    final apart = await assistCut(
+        [_figure(0, top), _figure(1, skirt)], findings, [0],
+        image: _image, cutter: _FakeCutter(), join: false);
+    expect(apart.where((f) => f.ai != null), hasLength(1));
+    expect(apart, hasLength(2));
+  });
 }
