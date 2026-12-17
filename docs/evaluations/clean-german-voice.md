@@ -8,14 +8,25 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T16:00:00Z }
 
 # Clean German neural voice
 Status: measured 2026-12-17 with plan [clean-german-voice](../plans/m4-story-spike-4-clean-german-voice.md);
-**the owner decided the German default the same day** (see "Owner's answers"); the English default is open until the
-owner has listened to the English options. Background: the
+**the owner chose both default voices the same day** (see "Owner's answers"): German rhasspy Thorsten medium (rdh base)
+with apptor-g2p-de, English Piper `en_US-hifi_tts_92` with CMUdict + northlight. Background: the
 [neural-voice evaluation](neural-voice.md) (2026-12-10) found the runtime fine (`sherpa_onnx`, Apache-2.0) and two
 blockers: no permissive German phonemizer, and voices fine-tuned from the research-only "lessac" voice. Owner then:
 no GPL exception for espeak-ng, no voices derived from lessac, Thorsten sounded better than the premium voices, lines
 as audio clips ([ADR-0010](../architecture/adr/0010-lines-as-audio-clips.md)).
 
 ## Owner's answers (2026-12-17)
+- **Final choice, after listening to all samples** (replaces the first German choice below): "german:
+  de-thorsten_rhasspy_rdh-apptor_g2p.wav. english: en-piper_hifi_tts_92-cmudict_northlight.wav. Ship them and make
+  them the defaults." **German default: rhasspy's `de_DE-thorsten-medium`** (retrained on 2026-11-09 from the clean rdh
+  base) **with apptor-g2p-de** (grey zone accepted); Piper-Thorsten-CC0 is not used. **English default: Piper
+  `en_US-hifi_tts_92` medium with CMUdict + northlight** (decision 5); CC BY 4.0 data, so the credit (Hi-Fi TTS,
+  NVIDIA; Cori Samuel) goes on the app's licences/about page.
+- **When (decision 7, now the owner's):** "build them first in the rest of M4 with recorded lines": the own voice and
+  recorded lines come together, both through ADR-0010's clip port.
+- **Distribution (decision 6, revised):** "Can we offer them as downloads in the app, without hosting a server
+  ourselves?": the owner's wish; see "Distribution as in-app downloads".
+- First answer, the same day (superseded where the final choice differs):
 - **German default: Piper-Thorsten-CC0 with apptor-g2p-de** (sample `de-thorsten_cc0-apptor_g2p.wav`: "it's pretty
   good, let's ship it as German default"). Decision 1: yes; decision 2: option 3. The owner heard the explanation of
   the grey zone (apptor-g2p-de is Apache-2.0 as claimed by its publisher and was learned from espeak-ng's readings;
@@ -23,8 +34,8 @@ as audio clips ([ADR-0010](../architecture/adr/0010-lines-as-audio-clips.md)).
 - **English: LJSpeech is "not very good"**; maybe another good platform-independent English default later; a quick
   check of other English options followed the same day (section "English options"). Decision 5 open until the owner
   has listened to those samples.
-- Decisions 4 (no CC BY-SA data in the app), 6 (bundle) and 7 (the own-voice increment after M4's story flow, as a
-  clip source per ADR-0010): **recommendation taken, the owner may revise.**
+- Decision 4 (no CC BY-SA data in the app): **recommendation taken, the owner may revise.** Decisions 6 and 7: first
+  taken as recommended, then revised by the owner (above).
 - Correction found during the English check: rhasspy's `de_DE-thorsten-medium` was **retrained on 2026-11-09 from
   the "rdh" base** (a Flemish CC0 voice trained from scratch), so it is no longer lessac-derived. The sample first
   named `de-thorsten_lessac-espeak-OLD.wav` was rendered from that current file: it is renamed
@@ -205,7 +216,7 @@ Samples, each five lines (`/Users/patric.sherif/private/development/kritzel-thea
 `en-pocket_tts_int8_bria-plain_text.wav`; the LJSpeech ones for comparison: `en-ljspeech-*.wav`. Phonemes sent:
 `results/en_samples.json`.
 
-**Recommendation for English: Piper `en_US-hifi_tts_92` medium** (or `en_GB-cori` if the owner prefers a British
+**Recommendation for English (chosen by the owner): Piper `en_US-hifi_tts_92` medium** (or `en_GB-cori` if the owner prefers a British
 reader; the same reader and licence, but a British voice wants British phonemes: CMUdict is American, so Cori would
 need a British lexicon or a US/GB mapping). Same engine, size and speed as the German default, clean licences
 (CC BY 4.0 with attribution), and the clean phonemizer path is already measured. Kokoro and Kitten may sound more
@@ -299,9 +310,33 @@ on the rented machine; the weights it produces are not covered by it (Thorsten-V
   unknown.
 - **5. Stay on system voices** (today's state, ADR-0010 ready for a neural voice later).
 
+## Distribution as in-app downloads (owner's wish, 2026-12-17)
+The owner wants the voices offered as downloads in the app, without a server of our own. Short assessment (current
+docs checked 2026-12-17), to settle in the increment's plan:
+- **Google Play: Play Asset Delivery, on-demand asset packs.** Google hosts the packs in the app bundle; the app asks
+  the Play Store to fetch a pack (each pack well under Play's per-pack limit; 63 MB per voice). The download goes from
+  Google Play like an app update; the app itself opens no connection. Needs Google's Play asset-delivery library
+  (closed source under the Play Core SDK terms, not on the licence allowlist): **only in a Play flavor**, owner
+  decision on that library; a small platform channel (no maintained Flutter plugin checked yet).
+- **App Store: Apple-hosted asset packs (Background Assets, managed).** Apple hosts the packs (200 GB included in the
+  developer membership) and the system downloads and updates them; **iOS 26 or later** (the app targets iOS 15 today,
+  so older devices would need the bundled voice or the system voices). On-Demand Resources is legacy (Apple said at
+  WWDC25 it will be deprecated) and is not recommended.
+- **Third-party host (GitHub Releases or Hugging Face):** works on every platform, F-Droid included, but the app would
+  contact a server outside `ai_access` (the request reveals the device's IP address to that host): this changes the
+  hard rule "only `ai_access` sends data off the device" and needs the owner's decision; plus integrity checks
+  (SHA-256 pinned in the app).
+- **F-Droid build:** no store packs. Options: bundle the voices in the F-Droid build (larger download, simplest), a
+  GitHub release download (the hard-rule question above), or system voices only.
+
+**Recommendation:** store-hosted asset packs on Google Play and the App Store (they keep the "only `ai_access`
+contacts servers" rule closest: the store or the system downloads, like an app update), the voices bundled in the
+F-Droid build, and system voices on iOS before 26 until the download arrives. To decide in the plan: the Play
+library's licence (Play flavor only), the iOS 26 floor, and whether a small German+English bundle in every build is
+simpler (about 160 MB for both voices with their phonemizers, see "Bundling vs download").
+
 ## Owner decisions needed
-Answers of 2026-12-17 are in "Owner's answers"; open: 5 (English, after listening to the English options) and the
-choice between the two clean Thorsten voices for the default (both with apptor-g2p-de).
+All answered on 2026-12-17 (see "Owner's answers"); the distribution options are settled in the increment's plan.
 
 1. After listening: is **Piper-Thorsten-CC0** good enough as the German voice (compared with the old lessac voice
    and the iPhone premium voice)? yes / no.
