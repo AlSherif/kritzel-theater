@@ -300,6 +300,14 @@ default (on iOS usually a "compact" voice). Decisions (2026-12-08):
   owner approves the estimate before anything is booked), bundling versus download on demand (a download changes a
   hard rule), and a wider search for other open TTS engines and models with permissive code, weight and dataset
   licences (including Thorsten-Voice's own models). Until then the system voices stay.
+- **Voice decision (owner, 2026-12-17):** after the evaluation "Clean German neural voice"
+  ([evaluation](docs/evaluations/clean-german-voice.md)) and listening to its samples: the **German default voice is
+  Piper-Thorsten-CC0 with the apptor-g2p-de phonemizer** ("pretty good, let's ship it as German default"). The owner
+  accepts the grey zone of apptor-g2p-de (Apache-2.0 as its publisher states, learned from espeak-ng's readings; no
+  espeak-ng code or data ships). No training. Taken as recommended, the owner may revise: no CC BY-SA data in the app,
+  the voice bundled with the app, built after M4's story flow as a clip source (ADR-0010). English: LJSpeech is "not
+  very good"; maybe another good platform-independent English default later; a quick check of other English voices
+  followed the same day, the English default is open until the owner has listened to it.
 
 ### Owner feedback after the M2 batch (2026-12-09): **PLANNED, see TASKS.md**
 Tested on an iPhone and the Android emulator: premium voices, choosing figures and backdrops and playing work well;
