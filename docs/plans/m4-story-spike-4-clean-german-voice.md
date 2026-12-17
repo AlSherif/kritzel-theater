@@ -1,0 +1,99 @@
+---
+type: Plan
+title: "M4 · Story spike · 4/4 · Clean German neural voice (research)"
+description: "Follow-up of the neural-voice evaluation, needed before the M4 audio ADR: find and test a permissively licensed phonemizer for German and English (kids' invented names included), look for clean German and English voices and other open TTS engines with permissive code, weight and dataset licences, estimate the cost and effort of training Piper Thorsten from scratch on its CC0 data (estimate only, nothing booked), and weigh bundling against download on demand. Ends with a stop for the owner's decisions."
+tags: [plan, theater, voice, tts, piper, phonemizer, licence, research, m4]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T20:00:00Z }
+contract_version: 3
+plan_id: clean-german-voice
+milestone: M4
+batch: "Story spike"
+revision: 1
+mode: detailed
+baseline: 9e7fde4
+---
+# M4 · Story spike · 4/4 · Clean German neural voice (research)
+
+Ticket: none. TASKS.md, M4: "**First in M4**, before the audio ADR: Clean German neural voice (owner, 2026-12-10)".
+Background: [neural-voice evaluation](../evaluations/neural-voice.md) (2026-12-10: runtime `sherpa_onnx` fine; blocked
+by the missing permissive German phonemizer and by voices fine-tuned from the research-only "lessac" voice; owner: no
+GPL exception for espeak-ng, no voices derived from lessac, Thorsten sounded better than the premium voices; lines as
+audio clips, ADR-0010). Batch plan 4 of 4, run in parallel with plans 1–3 (owner, 2026-12-17). Mode **detailed**: licence questions decide the outcome, and the
+training estimate touches money (estimate only).
+
+## Outcome and scope
+- **Outcome:** `docs/evaluations/clean-german-voice.md` (type Evaluation) answers, with evidence and listening samples
+  (local, not committed): which phonemizer (if any) is permissive and good enough for German and English including
+  invented names; which clean voices or engines exist now; what training Thorsten from scratch would cost and take;
+  bundling vs download; a recommendation and the owner's decisions to make. The batch closes after the owner's answers.
+- **Questions:**
+  1. **Phonemizer:** candidates such as gruut (check its licence and its German lexicon's provenance), a small G2P model
+     trained on a freely licensed lexicon (e.g. Wiktionary-derived data: check the licence chain; CC BY-SA would need
+     attribution and share-alike for the data), DeepPhonemizer, OpenPhonemizer and others found; measured on the
+     neural-voice evaluation's five lines plus a list of 30 invented kids' names and words (unknown words must never be
+     dropped: a fallback spelling-to-sound path is required). Output format must match what the voice expects
+     (espeak-style IPA for Piper voices: measure the mismatch).
+  2. **Voices and engines:** clean German and English voices (Thorsten-Voice's own models, MLS-based, others), other
+     open engines (e.g. Kokoro, Matcha-TTS, VITS/MMS, Coqui models, sherpa-onnx's other model families), each with the
+     code, weight and dataset licence chain checked; F-Droid fit (prebuilt native libraries, model downloads).
+  3. **Training Thorsten from scratch:** data size, hours of GPU time from published runs, cost on 2–3 rental options
+     (hourly GPU, serverless), effort and risk; **estimate only, nothing booked or rented** (costs money: the owner
+     approves an estimate first).
+  4. **Bundling vs download on demand:** app size per voice and language; a download is network access outside
+     `ai_access` and changes a hard rule (owner decision); F-Droid and App Store consequences.
+- **Non-goals:** no app code, no new dependency in `pubspec.yaml`, no voice in the app; no paid service; nothing
+  derived from lessac or built with espeak-ng shipped (espeak-ng may be used locally only to produce reference
+  phonemes for comparison, as before).
+
+## Repository and architecture
+- Earlier spike tooling: local branch `spike/piper` (never pushed; `spike/piper/bench.py`, `tts_bench.c`); the
+  evaluation's sections "Method", "Licences", "Size", "F-Droid", "Integration shape". ADR-0009 (on-device voices only),
+  ADR-0010 (lines as audio clips). Licence allowlist: CLAUDE.md "Hard rules" and `scripts/check_licenses.sh`.
+
+No diagram: research plan without code changes in the app.
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| Where the experiments run | Python venv and downloads under `build/voice-spike/` in the worktree (gitignored), or the local branch `spike/piper`; nothing installed globally; scripts that matter are summarised in the evaluation, not committed as app code | Keeps the repo clean; the earlier spike did the same | repo |
+| Downloads | Public model and package downloads (PyPI, Hugging Face, GitHub releases) are allowed for local measuring; each with its licence recorded before use | Needed to listen and measure; no account, no cost | — |
+| Samples | Audio samples stay local (`build/voice-spike/samples/`); the owner listens on the Mac; the evaluation lists the files | Generated speech of invented lines is fine to keep, but binary churn in git is not needed | earlier evaluation |
+| Licence rule | A candidate passes only if code, weights and training data are all within the allowlist (MIT, BSD, Apache-2.0, Zlib, ISC, MPL-2.0; CC0 / CC BY for data with attribution recorded); anything else is reported with what it would need (owner decision) | Hard rules | CLAUDE.md |
+| End | **Stop for the owner** with the recommendation and the decisions (phonemizer choice, a voice path, training estimate go/no-go, bundling vs download); answers recorded in the evaluation, FIRST_DRAFT.md and TASKS.md (the audio ADR line updated) | Training and downloads touch money and hard rules | TASKS.md |
+
+## Tasks
+### T1 — Phonemizer candidates
+- Licence check first, then the measurement of Question 1 with the earlier five lines and the names list.
+- Check: a table per candidate (licence chain, unknown-word handling, German and English quality notes, speed).
+
+### T2 — Voices and engines
+- Question 2; listening samples for the top candidates in German and English, with one invented name per line.
+
+### T3 — Training estimate and distribution
+- Questions 3 and 4; costs with their sources and dates.
+
+### T4 — Report, stop, close
+- `docs/evaluations/clean-german-voice.md`, linked from `docs/evaluations/index.md` and from the neural-voice
+  evaluation; stop for the owner; record the answers; TASKS.md and `docs/log.md`.
+- Delivery (owner, 2026-12-17: this plan runs **in parallel** with plans 1–3, in its own worktree
+  `../kritzel-theater-voice` from `origin/main`, branch `feat/clean-german-voice`): docs-only PR; `/code-review` medium
+  is skipped if the diff has no code, record it. It shares `TASKS.md`, `docs/log.md` and `docs/evaluations/index.md`
+  with the other plans: rebase on `origin/main` right before pushing and again before the merge if main moved. After
+  its merge it adds its `Done` line on a short `docs/close-clean-german-voice` branch (docs-only PR, merged once green),
+  unless it is the last of the batch to merge: then it closes the batch on `docs/close-story-spike` as CLAUDE.md
+  describes, with the "Batches" line updated (the batch done; next: the architecture review of the batch, then
+  planning the rest of M4).
+
+## Verification
+The OKF validator; the licence table complete for every candidate named; CI green (docs only). Owner acceptance:
+listening to the samples and the decisions at the stop.
+
+## Authority
+Repository edits (docs) and local experiments under `build/voice-spike/` as listed; **agreed extension:** public
+downloads of packages and models for local measuring, no account, no payment. VCS writes as the batch pipeline
+describes. Blocking questions: none.
+
+## Review
+Revision 1 — submitted for approval with the batch.
+
+Approved by the owner on 2026-12-17 (the batch of four; plan 4 in parallel; the paid story requests on the rest of the test key and public downloads for the voice research).

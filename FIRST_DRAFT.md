@@ -758,6 +758,18 @@ After the evaluation ([ai-scan](docs/evaluations/ai-scan.md)):
   and go with english"; translating them is a low-priority research line). Names, descriptions, titles and the
   setting text stay in the app's language; the family's own tags stay as typed.
 
+### M4 start: the story spike (owner, 2026-12-17): **PLANNED, M4 batch "Story spike"**
+Answers while planning the first M4 batch (`docs/plans/m4-story-spike-*`):
+- **The spike comes first and is the gate:** the rest of M4 is planned from its answers.
+- **Budget:** the spike's story requests use the rest of the test key (about 2.13 USD); if that looks too little, the
+  spike asks the owner for a new key.
+- **Watching the results:** the generated stories play on the real stage through a developer-only player (outside the
+  shipped app), so the owner judges them as a show, not as text.
+- **`drawings` stays one module** with enforced inner parts (scanning, review, library, rendering, AI scan, handover);
+  no data moves; a real split can follow those seams later.
+- The open items of the batch "AI scan" (the "found by the AI" mark, the flaky speaker-cue test, better split seeds)
+  and the clean German voice research join the same batch.
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key
