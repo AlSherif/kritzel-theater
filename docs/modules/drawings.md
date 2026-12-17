@@ -468,9 +468,13 @@ chip highlights its part, its ✕ removes it (children move to its parent; a fam
 shows while the parts are still the AI's answer and differ from before, and writes the parts before as the family's.
 Parts are suggestions for M6 (animating a part, cutting it out and attaching it again); nothing uses them yet.
 
-Failure messages (`aiScanFailureMessage`): not connected, no consent, key refused, no credit, too many requests (the
-free models' daily limit with its reset time, `dailyLimitMessage`), offline, provider unavailable, the model can't be
-used (any more; choose another in the AI settings), unreadable answer (try again), picture couldn't be prepared.
+Failure messages (`aiScanFailureMessage`): the AI's problems through `ai_access`' `aiProblemMessage` (not connected,
+no consent, key refused, no credit, too many requests (the free models' daily limit with its reset time), offline,
+provider unavailable, the model can't be used (any more; choose another in the AI settings), unreadable answer (try
+again)); the scan's own: picture couldn't be prepared, and "That didn't work" when the answer can't be stored because
+the record or description it would replace was written by a newer app version (`AnalysisNotStored`, left as it is;
+architecture review A8). The schemas are built with `ai_access`' `PortableSchema` and read with `FieldReader`, an
+`AnswerReader` with boxes, points and tags (`TagSet.fromAnswer`, shared with `stories`).
 Nothing about images, prompts or answers is logged.
 
 ## Finding figures (segmentation)

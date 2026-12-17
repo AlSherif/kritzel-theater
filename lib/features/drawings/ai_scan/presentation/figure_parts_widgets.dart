@@ -7,11 +7,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../library/library.dart';
 import '../domain/drawing_analyzer.dart';
 import 'ai_scan_widgets.dart'
-    show
-        aiScanFailureMessage,
-        aiScanFailureNeedsSettings,
-        analysisLanguageOf,
-        openAiSettings;
+    show aiScanFailureMessage, aiScanFailureNeedsSettings, openAiSettings;
 import 'figure_parts_run.dart';
 
 /// A part's label, or "Part n" when the AI gave none.
@@ -84,7 +80,7 @@ Future<Map<FigureId, StoredParts>> findPartsWithAi(BuildContext context,
       figures: chosen,
       analyzer: analyzer,
       library: library,
-      language: analysisLanguageOf(context));
+      language: aiTextLanguageOf(context));
   try {
     final confirmed = await showDialog<bool>(
         context: context,

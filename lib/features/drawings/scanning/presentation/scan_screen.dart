@@ -69,7 +69,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       drawings: _session.saved,
       analyzer: ref.read(drawingAnalyzerProvider),
       library: ref.read(drawingLibraryProvider),
-      language: analysisLanguageOf(context),
+      language: aiTextLanguageOf(context),
     )..addListener(_changed);
     return run..include(_session.saved);
   }

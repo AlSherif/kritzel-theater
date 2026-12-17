@@ -86,39 +86,25 @@ Write every name, what, title, summary and setting in $name, with its own letter
 
 /// A text field: no length limit in the schema (Anthropic rejects `maxLength`, Gemini ignores
 /// it); the limit asked for is in the instructions, and "" means unknown.
-const Map<String, Object?> _text = {'type': 'string'};
+const Map<String, Object?> _text = PortableSchema.text;
 
 /// A choice of [values] or [unknownChoice] (no null: providers differ on null in `enum`).
-Map<String, Object?> _choice(Iterable<String> values) => {
-      'type': 'string',
-      'enum': [...values, unknownChoice],
-    };
+Map<String, Object?> _choice(Iterable<String> values) =>
+    PortableSchema.choice(values, orUnknown: true);
 
 /// A box or a point: a list of numbers (no `minItems`/`maxItems`: Anthropic accepts only
 /// `minItems` 0 or 1; the count is asked for in the instructions and checked by the parser).
-const Map<String, Object?> numberList = {
-  'type': 'array',
-  'items': {'type': 'number'},
-};
+const Map<String, Object?> numberList = PortableSchema.numbers;
 
 /// The tags of [categories]: a fixed list's words as an enum, open words as text.
-Map<String, Object?> _tags(List<TagCategory> categories) => _object({
+Map<String, Object?> tagsSchema(List<TagCategory> categories) =>
+    PortableSchema.object({
       for (final category in categories)
-        category.name: {
-          'type': 'array',
-          'items': switch (category.fixedWords) {
-            final words? => {'type': 'string', 'enum': words},
-            null => _text,
-          },
-        },
+        category.name: PortableSchema.list(switch (category.fixedWords) {
+          final words? => PortableSchema.choice(words),
+          null => _text,
+        }),
     });
-
-Map<String, Object?> _object(Map<String, Map<String, Object?>> properties) => {
-      'type': 'object',
-      'properties': properties,
-      'required': properties.keys.toList(),
-      'additionalProperties': false,
-    };
 
 /// The figure views the scan offers, as the answer names them.
 const scanViews = ['side_left', 'side_right', 'front', 'top', 'none'];
@@ -127,33 +113,25 @@ const scanViews = ['side_left', 'side_right', 'front', 'top', 'none'];
 /// (ADR-0017; OpenRouter passes it on as it is): every object closed and every field required,
 /// no union types, no null, no length or count limits (they are in the instructions; the parser
 /// keeps whatever comes, owner 2026-12-15).
-final Map<String, Object?> scanSchema = _object({
-  'figures': {
-    'type': 'array',
-    'items': _object({
-      'what': _text,
-      'box': numberList,
-      'name': _text,
-      'role': _choice(DefaultRole.values.map((r) => r.name)),
-      'makesSounds': const {'type': 'boolean'},
-      'view': _choice(scanViews),
-      'heading': const {'type': 'integer'},
-      'sizeClass': _choice(SizeClass.values.map((s) => s.name)),
-      'colours': {
-        'type': 'array',
-        'items': {
-          'type': 'string',
-          'enum': [for (final colour in ColourWord.values) colour.name],
-        },
-      },
-      'summary': _text,
-      'tags': _tags(TagCategory.figureCategories),
-    }),
-  },
-  'drawing': _object({
+final Map<String, Object?> scanSchema = PortableSchema.object({
+  'figures': PortableSchema.list(PortableSchema.object({
+    'what': _text,
+    'box': numberList,
+    'name': _text,
+    'role': _choice(DefaultRole.values.map((r) => r.name)),
+    'makesSounds': PortableSchema.boolean,
+    'view': _choice(scanViews),
+    'heading': PortableSchema.integer,
+    'sizeClass': _choice(SizeClass.values.map((s) => s.name)),
+    'colours': PortableSchema.list(PortableSchema.choice(
+        [for (final colour in ColourWord.values) colour.name])),
+    'summary': _text,
+    'tags': tagsSchema(TagCategory.figureCategories),
+  })),
+  'drawing': PortableSchema.object({
     'title': _text,
     'summary': _text,
-    'tags': _tags(TagCategory.drawingCategories),
+    'tags': tagsSchema(TagCategory.drawingCategories),
     'stageSetTitle': _text,
     'setting': _text,
   }),

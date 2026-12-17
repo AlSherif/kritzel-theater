@@ -24,7 +24,7 @@ Future<void> analyzeDrawingWithAi(BuildContext context,
       drawings: [drawing],
       analyzer: analyzer,
       library: library,
-      language: analysisLanguageOf(context));
+      language: aiTextLanguageOf(context));
   try {
     final confirmed = await showDialog<bool>(
         context: context,
