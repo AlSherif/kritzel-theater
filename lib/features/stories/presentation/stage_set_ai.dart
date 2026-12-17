@@ -12,44 +12,46 @@ import '../domain/stage_set_analysis.dart';
 import '../domain/stage_set_library.dart';
 import 'stories_providers.dart';
 
-/// The friendly message for a failed stage set description (as the AI scan's, plan ai-scan
-/// Decision 8): the free models' daily limit says when it resets. [language] is the app's locale
-/// tag.
+/// The [AiProblem] behind [problem]; null for the stage set's own problems (architecture review
+/// A5: the message and the way out of an AI problem are `ai_access`'s, the same for every
+/// consumer).
+AiProblem? _aiProblemOf(StageSetAnalysisProblem problem) => switch (problem) {
+      StageSetAnalysisProblem.notConnected => AiProblem.notConnected,
+      StageSetAnalysisProblem.noConsent => AiProblem.noConsent,
+      StageSetAnalysisProblem.invalidKey => AiProblem.invalidKey,
+      StageSetAnalysisProblem.noCredit => AiProblem.noCredit,
+      StageSetAnalysisProblem.rateLimited => AiProblem.rateLimited,
+      StageSetAnalysisProblem.offline => AiProblem.offline,
+      StageSetAnalysisProblem.providerUnavailable =>
+        AiProblem.providerUnavailable,
+      StageSetAnalysisProblem.modelUnsupported => AiProblem.modelUnsupported,
+      StageSetAnalysisProblem.invalidOutput => AiProblem.invalidOutput,
+      StageSetAnalysisProblem.imageUnusable ||
+      StageSetAnalysisProblem.notStored =>
+        null,
+    };
+
+/// The friendly message for a failed stage set description: an AI problem's from
+/// [aiProblemMessage] (as the AI scan's; the free models' daily limit says when it resets), the
+/// stage set's own for a contact sheet it couldn't make or an answer it couldn't store.
+/// [language] is the app's locale tag.
 String stageSetFailureMessage(AppLocalizations l10n,
         StageSetAnalysisFailure failure, String language) =>
-    switch (failure.problem) {
-      StageSetAnalysisProblem.notConnected => l10n.aiScanErrorNotConnected,
-      StageSetAnalysisProblem.noConsent => l10n.aiScanErrorNoConsent,
-      StageSetAnalysisProblem.invalidKey => l10n.aiErrorInvalidKey,
-      StageSetAnalysisProblem.noCredit => l10n.aiErrorNoCredit,
-      StageSetAnalysisProblem.rateLimited => switch (
-            failure.dailyLimitResetsAt) {
-          final resets? => dailyLimitMessage(l10n, resets, language),
-          null => l10n.aiErrorRateLimited,
-        },
-      StageSetAnalysisProblem.offline => l10n.aiErrorOffline,
-      StageSetAnalysisProblem.providerUnavailable => l10n.aiErrorProvider,
-      StageSetAnalysisProblem.modelUnsupported => l10n.aiScanErrorModel,
-      StageSetAnalysisProblem.invalidOutput => l10n.aiScanErrorAnswer,
-      StageSetAnalysisProblem.imageUnusable => l10n.stageSetDescribeErrorImage,
-      StageSetAnalysisProblem.notStored => l10n.actionFailed,
+    switch (_aiProblemOf(failure.problem)) {
+      final problem? => aiProblemMessage(l10n, problem, language,
+          dailyLimitResetsAt: failure.dailyLimitResetsAt),
+      null => failure.problem == StageSetAnalysisProblem.notStored
+          ? l10n.actionFailed
+          : l10n.stageSetDescribeErrorImage,
     };
 
-/// Whether the way out of [failure] is in the AI settings (connect, another key or model).
+/// Whether the way out of [failure] is in the AI settings ([aiProblemNeedsSettings]).
 bool stageSetFailureNeedsSettings(StageSetAnalysisFailure failure) =>
-    switch (failure.problem) {
-      StageSetAnalysisProblem.notConnected ||
-      StageSetAnalysisProblem.invalidKey ||
-      StageSetAnalysisProblem.noCredit ||
-      StageSetAnalysisProblem.modelUnsupported =>
-        true,
-      StageSetAnalysisProblem.rateLimited => failure.dailyLimitResetsAt != null,
-      _ => false,
+    switch (_aiProblemOf(failure.problem)) {
+      final problem? => aiProblemNeedsSettings(problem,
+          dailyLimitResetsAt: failure.dailyLimitResetsAt),
+      null => false,
     };
-
-/// The language the AI writes texts in: the app's ('de' or 'en').
-String _languageOf(BuildContext context) =>
-    Localizations.localeOf(context).languageCode == 'de' ? 'de' : 'en';
 
 /// What a finished description gives back: the stage set and its description as stored now,
 /// and whether the family chose to check the results.
@@ -72,7 +74,7 @@ Future<DescribedStageSet?> describeStageSetWithAi(
   final stageSets = ref.read(stageSetLibraryProvider);
   final analyzer = ref.read(stageSetAnalyzerProvider);
   final prepare = ref.read(stageSetAnalysisInputProvider);
-  final language = _languageOf(context);
+  final language = aiTextLanguageOf(context);
   final analysedAt = (await stageSets.analysedStageSets())[set.id];
   if (!context.mounted) return null;
   // Painted once, for the estimate and the request.
