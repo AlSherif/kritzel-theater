@@ -111,3 +111,5 @@ Approved by the owner on 2026-12-15 (the batch of seven, with the evaluation run
 - Push intent: `git push -u origin feat/ai-results-review`, then the PR against `main`.
 - Pushed `01ec32e` (`feat/ai-results-review`); PR #85 https://github.com/AlSherif/kritzel-theater/pull/85 against `main`. Runs on the head: CI 49969162937, Platform 49969162945, CLA 49969163270 (completed). Waiting for CI; this note stays local until the next push.
 - Merge intent: PR #85 with a merge commit (CI green on `01ec32e`: checks, android-build, six android shards, platform, cla).
+- Merged: PR #85 as `d1ee571` (merge commit), 2026-12-17.
+- Done: plan ai-results-review delivered and merged (PR #85, `d1ee571`); notes moved onto `feat/stage-set-drafts`. Not to be resumed.
