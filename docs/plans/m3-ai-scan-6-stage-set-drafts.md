@@ -153,3 +153,5 @@ Approved by the owner on 2026-12-15 (the batch of seven, with the evaluation run
 - iPhone 18 Pro simulator rerun with `typeInto`: `stage_set_drafts_test`, `stage_preview_test`, `stage_sets_from_image_test` pass; simulator and emulator shut down. Gates on the new state: format, analyze, SPDX, boundaries, OKF validator (lib and test unchanged since the full `flutter test`). Intent: push (including the notes commits) and refresh the PR body.
 - Pushed head b5b6286 (the notes commits included); PR #86 body refreshed. Runs: CI 49987276724, Platform 49987276656 (in progress at hand-back), CLA 49987274293 (completed).
 - Intent: merge PR #86 with a merge commit at head b5b6286 (CI green).
+- Merge result: PR #86 merged as 0ec9db5 (merge commit, head b5b6286, CI green).
+- Done: merged as PR #86 (0ec9db5) on 2026-12-17; close-out on `feat/figure-parts`; pending: the owner's device checks (drafts from a real scan, one real stage set description). Not to be resumed.
