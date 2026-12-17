@@ -209,6 +209,10 @@ void main() {
       await takeScreenshot(tester, 'ai-results-${locale.languageCode}');
       // Swipe on and rename the next figure.
       if (first.length > 1) {
+        // From the heading (a text field would take the drag), scrolled back into view.
+        await tester.ensureVisible(
+            find.byKey(const ValueKey('aiResultsHeading')).first);
+        await tester.pumpAndSettle();
         await tester.flingFrom(
             tester.getCenter(visible('aiResultsHeading')),
             Offset(
