@@ -5,14 +5,14 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
-import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/stories/presentation/stage_set_from_images.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../drawings/library_tab_harness.dart';
+import '../drawings/library_tabs/library_tab_harness.dart';
 
 void main() {
   final h = LibraryTabHarness.install();

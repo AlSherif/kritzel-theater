@@ -11,7 +11,7 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:kritzel_theater/features/stories/domain/stage_set.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../features/drawings/library_tab_harness.dart';
+import '../features/drawings/library_tabs/library_tab_harness.dart';
 
 const _order = ['stories', 'figures', 'stageSets', 'images', 'sounds'];
 

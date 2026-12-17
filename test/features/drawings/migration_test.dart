@@ -10,12 +10,12 @@ import 'dart:io';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
-import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
-import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
-import 'package:kritzel_theater/features/drawings/domain/description_vocabulary.dart';
-import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
-import 'package:kritzel_theater/features/drawings/domain/figure.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/figure.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 
 import 'generated/schema.dart';

@@ -5,11 +5,11 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/drawings/data/metadata_codec.dart';
-import 'package:kritzel_theater/features/drawings/data/imaging/opencv_figure_cutter.dart';
-import 'package:kritzel_theater/features/drawings/data/imaging/opencv_metadata.dart';
-import 'package:kritzel_theater/features/drawings/data/imaging/opencv_segmenter.dart';
-import 'package:kritzel_theater/features/drawings/domain/mask.dart';
+import 'package:kritzel_theater/features/drawings/library/data/metadata_codec.dart';
+import 'package:kritzel_theater/features/drawings/review/data/imaging/opencv_figure_cutter.dart';
+import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_metadata.dart';
+import 'package:kritzel_theater/features/drawings/review/data/imaging/opencv_segmenter.dart';
+import 'package:kritzel_theater/features/drawings/review/domain/mask.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../../fixtures/drawings/synthetic.dart';

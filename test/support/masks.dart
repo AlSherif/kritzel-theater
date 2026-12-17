@@ -2,8 +2,8 @@
 
 import 'dart:typed_data';
 
-import 'package:kritzel_theater/features/drawings/domain/mask.dart';
-import 'package:kritzel_theater/features/drawings/domain/mask_ops.dart';
+import 'package:kritzel_theater/features/drawings/review/domain/mask.dart';
+import 'package:kritzel_theater/features/drawings/review/domain/mask_ops.dart';
 
 /// A mask from rows of '#' (set) and '.' (unset).
 Mask grid(List<String> rows) {
