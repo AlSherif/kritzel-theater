@@ -1,16 +1,16 @@
 ---
 type: Plan
 title: "M4 · Story spike · 1/4 · drawings gets enforced inner parts"
-description: "The drawings module (about 21,600 hand-written lines after the AI scan) keeps one module, one database and one barrel, but its six parts (scanning, finding and reviewing figures, library and metadata, image rendering, AI scan, legacy handover) become folders with their own entry file, and the boundary check enforces which part may use which. No behaviour change, no data moves; a later split can follow these seams."
+description: "The drawings module (about 21,500 hand-written lines after the AI scan) keeps one module, one database and one barrel, but its six parts (scanning, finding and reviewing figures, library and metadata, image rendering, AI scan, legacy handover) become folders with their own entry file, and the boundary check enforces which part may use which. Revision 2 adds the architecture review's fixes that are refactors: the library ↔ AI scan cycle (A1), the apply rules moved into the domain (A2), the stage set overview picture's OpenCV code moved from stories into drawings' rendering (A4) and the docs drift (A12). No behaviour change, no data moves."
 tags: [plan, drawings, architecture, boundaries, refactor, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T20:00:00Z }
 contract_version: 3
 plan_id: drawings-inner-parts
 milestone: M4
 batch: "Story spike"
-revision: 1
+revision: 2
 mode: detailed
-baseline: 9e7fde4
+baseline: 2f1355f
 ---
 # M4 · Story spike · 1/4 · drawings gets enforced inner parts
 
@@ -19,6 +19,11 @@ at M4 planning, check whether it should split". Owner's decision (2026-12-17, M4
 (one module, one database; the parts get folders and an entry each, enforced by the boundary check; no data moves; a
 real split can follow later along those seams). Batch plan 1 of 4. Mode **detailed**: touches import paths across the
 whole module and the boundary checker; no runtime behaviour may change.
+
+Revision 2 (owner, 2026-12-17: "plan fixes for all findings as proposed"): the findings A1, A2, A4 and A12 of the
+[architecture review of the batch "AI scan"](../evaluations/architecture-review-ai-scan.md) join this plan (T2a–T2c,
+T3); they are refactors without behaviour change, which is this plan's nature. A1 must be fixed here, or the part map
+has a cycle.
 
 ## Outcome and scope
 - **Outcome:** `lib/features/drawings/` is organised by its parts from the module page's "Structure (level 2)":
@@ -32,7 +37,7 @@ whole module and the boundary checker; no runtime behaviour may change.
   is compared by the checker if it can be (see Decision 3).
 - **Non-goals:** no new top-level module, no moved data ownership (`drawings.sqlite` and its files stay one store owned
   by the library part), no renamed public types, no behaviour change, no change to `stories` or other modules beyond
-  import paths of the barrel (which do not change).
+  the contact sheet move (Decision 9).
 
 ## Repository and architecture
 - Today: `lib/features/drawings/{domain,data,presentation}/` with 87 files; `data/imaging/` holds all OpenCV code;
@@ -73,8 +78,11 @@ flowchart LR
 | 2. Allowed part dependencies | Start from the arrows in the diagram above (and the module page's level-2 view); the executor adjusts them to what the code actually needs, with no cycles, and records every arrow it adds or drops. A cycle it can't remove by moving a file to its owning part is a stop | Enforces what the module page already claims | repo |
 | 3. Checker | Extend `scripts/check_boundaries.py` with sub-parts inside one module, configured in `architecture-rules.json` (e.g. `"parts": {"drawings": {"library": [], "review": ["library", "rendering", "ai_scan"], …}}`), entry file `<part>/<part>.dart`; files directly in `lib/features/drawings/` other than the barrel are an error. Add self-test cases (allowed import, import past an entry, disallowed part, cycle). If the checker can compare a module page's level-2 diagram the way it does level 1 at small cost, do it (marker `%% arch:level-2 drawings`); otherwise record why not | The existing `nested` mode needs every top-level block to be a group; a small extension is clearer than restructuring all modules | repo |
 | 4. Layers inside a part | Each part keeps `domain/` (pure), `data/` (private to the part), `presentation/`; `data/imaging/` files move to the part that owns them (paper → scanning, segmenter and cutter → review, actor remover and fills → rendering, AI image → ai_scan, metadata and thumbnail → library); the OpenCV memory helpers (`opencv_memory.dart`) go to the part most of them use or stay shared under `library` — executor decides, keeps `test/architecture/opencv_memory_guard_test.dart` working with the new paths | Domain purity and the data-is-private rule apply per part as they did per module | repo |
-| 5. Barrel | `drawings.dart` keeps exactly its current exported names (diff of the `show` lists must be empty apart from paths) | No change for `stories` or `lib/app` | repo |
+| 5. Barrel | `drawings.dart` keeps exactly its current exported names (diff of the `show` lists must be empty apart from paths), plus the contact sheet function of Decision 9 | No change for `stories` or `lib/app` | repo |
 | 6. Tests | Test files move to mirror the new folders (`test/features/drawings/<part>/…`) only where that is a plain move; import paths change, nothing else | Keeps the diff reviewable | repo |
+| 7. A1: break the library ↔ AI scan cycle | Move into `library`: the shared tag and size types (`TagSet`, `TagCategory`, `SizeClass`, `NormRect` and what `metadata.dart` needs from `drawing_analysis.dart`), the scan record and its apply rules (`stored_analysis.dart` and the record codecs that `metadata_codec` needs), `PartFinding` as stored in `FigureDescription`, and the shared field widgets (`figure_fields.dart`, `drawing_fields.dart`, `ai_labels.dart` if the library tabs use them). `ai_scan` keeps the `DrawingAnalyzer` port, the request and response code, the runs, matching and the cut assist, and depends on `library`, never the reverse. The executor follows the review's evidence (file:line in the report) and records the final split | Review A1: the parts must form a DAG | review |
+| 8. A2: apply rules in the domain | The "whose value wins" rule (AI value vs the family's, `familyEdited`, the scan record's before values) leaves `drift_drawing_library.dart` (about lines 1163–1235 at 2f1355f) and `ReviewController._draft` and becomes pure domain functions in `library/domain` (the way `stories/domain/stage_set_analysis.dart` does it); the store and the controller call them. Existing tests stay green unchanged; new unit tests on the pure functions | Review A2; rules belong in the domain (CLAUDE.md) | review |
+| 9. A4: OpenCV only in drawings | `stories/data/ai/contact_sheet.dart`'s image work moves into `drawings`' `rendering` part behind a pure-input function exported from the `drawings` barrel (e.g. `composeContactSheet(List<ContactSheetTile>) → Future<Uint8List>`, executor names it), using the OpenCV memory rules; `stories` keeps only what it sends. The OpenCV memory guard test then covers it; the guard also fails if any file outside `drawings/**/data/` imports `opencv_dart` | Review A4, ADR-0008 | review |
 
 ## Tasks
 ### T1 — Checker support for parts
@@ -93,12 +101,33 @@ flowchart LR
   with the same count as on main; boundary check 0 violations with the parts enforced.
 - Stop if: a cycle between parts remains after moving files to their owners (report the files and the proposal).
 
+### T2a — A1: shared types and the scan record into `library`
+- Behavior: Decision 7, done as part of or right before T2's moves; no behaviour change.
+- Check: as T2; boundary check with the parts enforced shows no cycle.
+
+### T2b — A2: apply rules into the domain
+- Behavior: Decision 8. Paths: `library/domain/…` (new pure functions and tests), `drift_drawing_library.dart`,
+  `review_controller.dart`.
+- Check: `flutter test` unchanged count plus the new unit tests; the AI results and review widget tests green.
+
+### T2c — A4: the contact sheet's OpenCV code into `drawings`
+- Behavior: Decision 9. Paths: `stories/data/ai/contact_sheet.dart`, the new `drawings` rendering function and its
+  export, `test/architecture/opencv_memory_guard_test.dart` (wider scope), the stage set analysis tests.
+- Check: the stage set analysis tests produce byte-identical request images before and after (compare in a test or
+  record a hash); boundary check 0.
+
 ### T3 — Docs
 - Behavior: `docs/modules/drawings.md` "Structure (level 2)": the parts are now enforced folders (paths, entry files,
   allowed dependencies; the diagram and table updated); `docs/architecture/architecture.md` §5 row for `drawings` and
   §11 (the "drawings grows" note: what was done, when a real split would be due); `CLAUDE.md` "Project specifics":
   one line that `drawings` has enforced parts (`lib/features/drawings/<part>/<part>.dart`); TASKS.md: the M3 line
   ticked with a link to this plan; `docs/log.md`.
+- **A12 (docs drift, from the review):** architecture.md §9 lists ADR-0017; `FigureNamer` replaced by what exists
+  (`DrawingAnalyzer`) in §4 and ADR-0005 (an amendment note); the §1 privacy goal names what goes out now (the cropped
+  paper, a cut-out figure on white, a stage set overview picture, and text metadata), each still only after consent
+  with `data_collection: deny`; the §5 `drawings` row, §11 risks and §12 glossary brought up to date; ADR-0016 amended
+  for what the batch "AI scan" added (estimated cost, daily limit message); CLAUDE.md "Allowed module dependencies"
+  writes `ai_access` instead of `ai`. Fix whatever else the review lists under A12.
 - Check: OKF validator conformant; boundary check 0.
 
 ### T4 — Delivery
@@ -116,4 +145,7 @@ besides git and `gh`. Blocking questions: none.
 ## Review
 Revision 1 — the owner chose "enforce inner parts" on 2026-12-17; submitted for approval with the batch.
 
-Approved by the owner on 2026-12-17 (the batch of four; plan 4 in parallel; the paid story requests on the rest of the test key and public downloads for the voice research).
+Revision 2 (2026-12-17) — adds the architecture review's A1, A2, A4 and A12 (owner: "plan fixes for all findings as
+proposed").
+
+Revision 1 approved by the owner on 2026-12-17 (the batch of four; plan 4 in parallel; the paid story requests on the rest of the test key and public downloads for the voice research).

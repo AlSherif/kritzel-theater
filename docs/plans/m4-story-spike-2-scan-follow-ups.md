@@ -1,24 +1,29 @@
 ---
 type: Plan
-title: "M4 · Story spike · 2/4 · Follow-ups from the AI scan"
-description: "Three open items from the batch 'AI scan': figures the cut assist made keep a stored 'found by the AI' mark that the figure sheet and the AI results pager show; the flaky speaker-cue test (setState during build in the caption overlay) is fixed at its cause; and better split seeds for figures the local search merged badly are measured on the pencil princesses, kept only if no photo gets worse."
-tags: [plan, drawings, theater, ai, cut-assist, flaky-test, evaluation, m4]
+title: "M4 · Story spike · 2/4 · Follow-ups from the AI scan and its review"
+description: "Three open items from the batch 'AI scan': figures the cut assist made keep a stored 'found by the AI' mark that the figure sheet and the AI results pager show; the flaky speaker-cue test (setState during build in the caption overlay) is fixed at its cause; and better split seeds for figures the local search merged badly are measured on the pencil princesses, kept only if no photo gets worse. Revision 2 adds the architecture review's A8 (no overwriting of records a newer app version wrote), A3 (the gateway never drops an answer for a long text: per-field limits), A5 (shared AI helpers in ai_access) and the owner's cost gate for paid requests (A7: off by default, a daily limit)."
+tags: [plan, drawings, theater, ai_access, ai, cut-assist, flaky-test, evaluation, parent-gate, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T20:00:00Z }
 contract_version: 3
 plan_id: scan-follow-ups
 milestone: M4
 batch: "Story spike"
-revision: 1
+revision: 2
 mode: detailed
-baseline: 9e7fde4
+baseline: 2f1355f
 ---
-# M4 · Story spike · 2/4 · Follow-ups from the AI scan
+# M4 · Story spike · 2/4 · Follow-ups from the AI scan and its review
 
 Ticket: none. Three open TASKS.md lines under M3 (owner, 2026-12-17: "include the open items"): the missing "found by
 the AI" mark (found by plan ai-results-review), the flaky `speaker_cues_test` (found by ci-hardening), and the cut
 assist for one local figure the split divides badly (found by ai-cut-assist). Batch plan 2 of 4; builds on plan 1's
 folder layout of `drawings` (use the part folders it created). Mode **detailed**: a drift schema bump and a change to
 what the review proposes.
+
+Revision 2 (owner, 2026-12-17): the [architecture review of the batch "AI scan"](../evaluations/architecture-review-ai-scan.md)
+adds A8, A3 and A5 ("plan fixes for all findings as proposed"), and the owner decided A7: "the parent gate only as a
+default off setting. You can switch it on and set a daily limit that triggers it." A3 and A5 come before the story
+spike (plan 3), whose prototype writer uses the shared helpers and the per-field limits.
 
 ## Outcome and scope
 1. **"Found by the AI" mark, stored.** A figure saved from the review with `ReviewFigure.foundByAi` keeps that mark;
@@ -38,8 +43,36 @@ what the review proposes.
    default model's acceptable actors and **no photo loses** an acceptable actor or item for any of the three answer
    sets (the test already asserts this for the join); otherwise record the numbers and leave the TASKS.md line open
    with them.
-- **Non-goals:** no new AI request; no change to the scan's request or the stored analysis format; tap-to-segment stays
-  in the offline batch.
+4. **No overwriting of newer records (A8).** Plan figure-parts guarded figure and drawing descriptions written by a
+   newer app version; do the same for the scan record (`drawing_analyses`), the parts record (`figure_part_analyses`)
+   and the stage set description (`stage_set_descriptions`, `stories`): a write over a row whose format version is
+   newer than the app understands is refused (`StateError` → the existing "That didn't work" message), never applied.
+5. **Never drop an answer for a long text (A3; the owner's never-cut rule).** Today `output_check.dart` rejects a whole
+   paid answer when one string exceeds `maxOutputStringLength` (500) or the answer exceeds `maxOutputBytes` (64 KiB),
+   so the 1,000-character stored limits can never be reached. New rule: the request carries its own per-field limits
+   (the **stored** limits, e.g. from its JSON schema's fields or an explicit map), which are higher than what the
+   schema **asks** the model for; the gateway rejects only a string over its field's stored limit (or a default stored
+   limit of at least 4,000 characters for unnamed fields) and an answer over a raised byte cap (e.g. 256 KiB); nothing
+   is cut. The scan, parts and stage set requests pass their stored limits. Unit tests for each case; the
+   `PolicyGateway` contract tests updated.
+6. **Shared AI helpers (A5).** The failure mapping (`AiFailure` → the consumers' error types and messages), the
+   portable JSON schema builder (with a central check that a schema uses only the portable subset: no
+   `maxLength`/`maxItems`/nullable types, placeholders instead) and the answer reading (strings, numbers, tag lists:
+   one rule for objects inside tag lists — keep them, as `drawings` does) move into `ai_access` as small helpers
+   exported from its barrel; `drawings` and `stories` use them and their copies go. Behaviour stays as `drawings` has
+   it where the copies differ (record the differences found).
+7. **Cost gate (A7, owner's decision).** In the AI settings (behind the parent gate): a switch "Ask a parent before
+   paid requests" / "Vor kostenpflichtigen Anfragen Eltern fragen", **off by default**; when on, a daily limit in USD
+   (default 0.50, adjustable). Before a paid send (any model not ending in `:free`), if today's spend plus the send's
+   estimated cost exceeds the limit, the parent gate shows (the existing `lib/core/widgets/parent_gate.dart`); passing
+   it allows this one action. Today's spend is the sum of the costs the provider reported (`AiUsage.costUsd`, else the
+   estimate) of today's requests, kept on the device as a number per day only (no prompts, no images, no model names
+   logged; the hard rule "no logging" stays). Free models never trigger it. The check lives in `ai_access` (domain
+   rule + a port for the day's total), called where the send notice is shown today, so every consumer gets it.
+- **Non-goals:** no new AI request; no change to what the requests ask the model (prompts, schemas' fields) or to the
+  stored analysis format; tap-to-segment stays
+  in the offline batch. The parent gate stays the press-and-hold gate (turning it into a code or a maths question is a
+  later task, TASKS.md M5).
 
 ## Repository and architecture
 - Mark: `ReviewFigure.foundByAi` (`drawings` review domain), set by the cut assist (`cut_assist.dart`); the review's
@@ -65,6 +98,13 @@ flowchart LR
 | Flake fix | At the cause, no test retry; if the cause turns out to be in a test helper, fix the helper | A retry would hide a real build-phase bug on slow devices | CLAUDE.md |
 | Seeds | Measured offline only; rule as in Outcome 3 | Same stop condition as plan ai-cut-assist | owner (ai-cut-assist) |
 
+- AI access: `ai_access/domain/output_check.dart` (`maxOutputBytes`, `maxOutputStringLength`),
+  `policy_gateway.dart`, `ai_request.dart`, `ai_result.dart` (`AiUsage.costUsd`, `AiCostEstimate`),
+  `presentation/ai_send_notice.dart`, `ai_settings_screen.dart`, `data/model_settings.dart` and `consent_store.dart`
+  (where settings live today); the consumers' copies: `drawings` `ai/answer_reading.dart`, `scan_request.dart`,
+  `parts_request.dart`, the failure mapping in the runs; `stories/data/ai/stage_set_request.dart` and its analyzer.
+  The review report has the file:line evidence for A3, A5 and A8.
+
 ## Tasks
 ### T1 — Store and show the mark
 - Paths: the drawings library and database files (schema 11, steps, generated code), `Figure`, the review save, the
@@ -85,14 +125,40 @@ flowchart LR
   ticked or narrowed with the numbers.
 - Check: `flutter test test/features/drawings/ai_cut_assist_eval_test.dart` (no network).
 
-### T4 — Docs and delivery
+### T4 — A8: refuse writes over newer records
+- Behavior: Outcome 4. Paths: the drawings library (scan and parts records), `stories` stage set library and its
+  description codec; tests with a row carrying a newer format version for each.
+- Check: the affected unit and widget tests.
+
+### T5 — A3: per-field limits, nothing dropped
+- Behavior: Outcome 5; ADR-0016 (or ADR-0005) amended with the new output rule; `docs/modules/ai_access.md`.
+- Check: unit tests (a 900-character name in a field with a 1,000 limit passes; 1,001 is rejected; an unnamed field
+  uses the default; a 100 KiB answer passes); the scan and stage set request tests show their limits.
+
+### T6 — A5: shared helpers
+- Behavior: Outcome 6; the copies removed; `docs/modules/ai_access.md` lists the helpers.
+- Check: `flutter test` (the scan, parts and stage set request/response tests unchanged in outcome), boundary check 0;
+  `flutter test test/eval/ai_scan_eval_dry_run_test.dart` still passes.
+
+### T7 — A7: cost gate
+- Behavior: Outcome 7; ARB strings de/en; FIRST_DRAFT.md ("AI access") records the owner's decision; CLAUDE.md
+  "Targets" sentence on the parent gate says "costs (opt-in daily limit)".
+- Paths: `ai_access` domain (the rule), data (the day's total), presentation (setting, the check before the send
+  notice), consumers only if the send path needs a call.
+- Check: unit tests of the rule (off; on and under; on and over; free model; day change); widget tests of the setting
+  and the gate before a send (phone/tablet, portrait/landscape, de/en); `integration_test/ai_scan_test.dart` (or the
+  AI settings test) extended: switch on with a tiny limit, a send asks for the gate.
+
+### T8 — Docs and delivery
 - `docs/modules/drawings.md` (the mark, the seeds if kept), `docs/modules/theater.md` if the overlay's rule is worth a
-  line, TASKS.md (three M3 lines), `docs/log.md`; batch pipeline (branch `feat/scan-follow-ups`, `/code-review`
+  line, `docs/modules/ai_access.md`, `docs/modules/stories.md` (A8), TASKS.md (three M3 lines; a new M5 line: "Parent
+  gate as a code or a maths question instead of press-and-hold (owner, 2026-12-17)"), `docs/log.md`; batch pipeline (branch `feat/scan-follow-ups`, `/code-review`
   medium, PR, CI green; local iOS: the affected integration files on the iPhone and iPad simulators).
 
 ## Verification
 All gates; the migration test; the three evaluations unchanged or better; CI green. Owner acceptance: the badge on a
-device after a scan with the AI (joins the batch "AI scan" device checks).
+device after a scan with the AI (joins the batch "AI scan" device checks); the cost gate switched on with a small
+limit on a phone.
 
 ## Authority
 Repository edits and local checks as listed, local Android emulator and iOS simulators; VCS writes as the batch
@@ -101,4 +167,6 @@ pipeline describes. No AI requests, no key. Blocking questions: none.
 ## Review
 Revision 1 — submitted for approval with the batch.
 
-Approved by the owner on 2026-12-17 (the batch of four; plan 4 in parallel; the paid story requests on the rest of the test key and public downloads for the voice research).
+Revision 2 (2026-12-17) — adds the architecture review's A8, A3 and A5 and the owner's cost gate (A7).
+
+Revision 1 approved by the owner on 2026-12-17 (the batch of four; plan 4 in parallel; the paid story requests on the rest of the test key and public downloads for the voice research).
