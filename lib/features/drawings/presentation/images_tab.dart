@@ -10,6 +10,7 @@ import '../domain/ids.dart';
 import 'ai_scan_widgets.dart';
 import 'drawing_thumbnail.dart';
 import 'drawings_providers.dart';
+import 'find_parts_screen.dart';
 import 'library_widgets.dart';
 import 'review_controller.dart' show ReviewMode;
 import 'review_screen.dart';
@@ -239,6 +240,8 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
               if (drawing.analysedAt != null)
                 libraryActionTile(context, 'drawingAiResults', Icons.fact_check,
                     l10n.drawingAiResults),
+              libraryActionTile(context, 'drawingFindParts', Icons.extension,
+                  l10n.drawingFindParts),
               if (toCut > 0)
                 libraryActionTile(context, 'drawingCutAiFound',
                     Icons.auto_fix_high, l10n.drawingCutAiFound(toCut)),
@@ -270,6 +273,9 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
             builder: (_) => FigureReviewScreen(drawings: [drawing])));
       case 'drawingCutAiFound':
         await cutAiFound(context, drawing);
+      case 'drawingFindParts':
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => FindPartsScreen(drawing: drawing)));
       case 'drawingAiResults':
         await checkAiResults(context, [drawing],
             onMakeStageSet: widget.onMakeStageSetDrafts);
