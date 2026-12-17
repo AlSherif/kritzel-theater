@@ -52,9 +52,12 @@ abstract interface class FigureCutter {
   /// watershed restricted to the figure, on the outline relief; a single seed separates the
   /// tapped part from the rest of the figure (seeded automatically far from the tap). Every
   /// pixel of [figure] ends in exactly one part; parts are returned largest first, without
-  /// empty ones; [figure] alone if nothing could be separated.
+  /// empty ones; [figure] alone if nothing could be separated. With [groups] (one entry per
+  /// seed, numbered from 0), the seeds of a group seed one part together (the cut assist seeds a
+  /// finding's own area, plan scan-follow-ups).
   Future<List<Mask>> separate(
-      ReviewImage image, Mask figure, List<MaskPoint> seeds);
+      ReviewImage image, Mask figure, List<MaskPoint> seeds,
+      {List<int>? groups});
 
   /// Cut assist (plan ai-cut-assist): a figure the AI scan found inside [box] (0..1 of [image])
   /// cut out on the device, at [image]'s size: GrabCut from the box grown by

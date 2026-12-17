@@ -46,8 +46,9 @@ final class OpenCvFigureCutter implements FigureCutter {
 
   @override
   Future<List<Mask>> separate(
-          ReviewImage image, Mask figure, List<MaskPoint> seeds) =>
-      Isolate.run(() => separateSync(image, figure, seeds));
+          ReviewImage image, Mask figure, List<MaskPoint> seeds,
+          {List<int>? groups}) =>
+      Isolate.run(() => separateSync(image, figure, seeds, groups: groups));
 
   @override
   Future<Mask?> cutInBox(ReviewImage image, NormRect box) =>
@@ -185,7 +186,16 @@ bool _markRest(Int32List markers, Uint8List mask, Uint8List relief, int w,
 /// [OpenCvFigureCutter.separate] on the calling isolate. Markers: a small disc per seed (inside
 /// the figure) and the outside of the figure; relief: the segmenter's outline relief. Pixels
 /// the watershed leaves on its lines go to the nearest part.
-List<Mask> separateSync(ReviewImage image, Mask figure, List<MaskPoint> seeds) {
+List<Mask> separateSync(ReviewImage image, Mask figure, List<MaskPoint> seeds,
+    {List<int>? groups}) {
+  assert(groups == null || groups.length == seeds.length);
+  // Seed i seeds part group(i); without groups, every seed is a part of its own.
+  int group(int i) => groups == null ? i : groups[i];
+  final partCount = seeds.isEmpty
+      ? 0
+      : groups == null
+          ? seeds.length
+          : groups.reduce(math.max) + 1;
   final mats = MatScope();
   try {
     final picture = mats.track(_decode(image.bytes));
@@ -236,7 +246,7 @@ List<Mask> separateSync(ReviewImage image, Mask figure, List<MaskPoint> seeds) {
     for (var i = 0; i < seeds.length; i++) {
       final x = (seeds[i].x - x0).floor(), y = (seeds[i].y - y0).floor();
       if (x < 0 || y < 0 || x >= w || y >= h || mask[y * w + x] == 0) continue;
-      if (markers[y * w + x] < 2) markers[y * w + x] = i + 2;
+      if (markers[y * w + x] < 2) markers[y * w + x] = group(i) + 2;
     }
     for (var i = 0; i < seeds.length; i++) {
       final sx = seeds[i].x - x0, sy = seeds[i].y - y0;
@@ -247,7 +257,7 @@ List<Mask> separateSync(ReviewImage image, Mask figure, List<MaskPoint> seeds) {
             continue;
           }
           if (mask[y * w + x] == 0 || markers[y * w + x] >= 2) continue;
-          markers[y * w + x] = i + 2;
+          markers[y * w + x] = group(i) + 2;
         }
       }
     }
@@ -259,9 +269,10 @@ List<Mask> separateSync(ReviewImage image, Mask figure, List<MaskPoint> seeds) {
     // One seed alone: the rest of the figure is seeded automatically at its distance peaks far
     // from the tap (where the automatic split would put its markers), so the tapped part comes
     // off the scribble or neighbour it is stuck to.
-    final rest = seeds.length + 2;
+    final rest = partCount + 2;
     if (placed.length == 1) {
-      final tap = seeds[placed.single - 2];
+      final tap =
+          seeds[List.generate(seeds.length, group).indexOf(placed.single - 2)];
       if (!_markRest(markers, mask, relief, w, h, (tap.x - x0).floor(),
           (tap.y - y0).floor(), rest)) {
         return [figure];
@@ -304,7 +315,7 @@ List<Mask> separateSync(ReviewImage image, Mask figure, List<MaskPoint> seeds) {
       }
     }
     final parts = [
-      for (var i = 0; i <= seeds.length; i++)
+      for (var i = 0; i <= partCount; i++)
         Mask.empty(figure.width, figure.height)
     ];
     for (var y = 0; y < h; y++) {

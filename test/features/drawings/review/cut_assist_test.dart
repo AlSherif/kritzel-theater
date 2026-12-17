@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -39,10 +40,16 @@ final class _FakeCutter implements FigureCutter {
 
   @override
   Future<List<Mask>> separate(
-      ReviewImage image, Mask figure, List<MaskPoint> seeds) async {
+      ReviewImage image, Mask figure, List<MaskPoint> seeds,
+      {List<int>? groups}) async {
     separated.add(seeds);
+    // A seed seeds its group's part (without groups, its own).
+    int group(int i) => groups == null ? i : groups[i];
     final parts = [
-      for (final _ in seeds) Mask.empty(figure.width, figure.height)
+      for (var g = 0;
+          g < (groups == null ? seeds.length : groups.reduce(math.max) + 1);
+          g++)
+        Mask.empty(figure.width, figure.height)
     ];
     for (var y = 0; y < figure.height; y++) {
       for (var x = 0; x < figure.width; x++) {
@@ -56,7 +63,7 @@ final class _FakeCutter implements FigureCutter {
             bestD = d;
           }
         }
-        parts[best].pixels[y * figure.width + x] = 255;
+        parts[group(best)].pixels[y * figure.width + x] = 255;
       }
     }
     return [
@@ -377,5 +384,96 @@ void main() {
     final princess = joined.singleWhere((f) => f.name == 'Prinzessin');
     expect(princess.mask.overlap(bush), 0);
     expect(joined.singleWhere((f) => f.key == 2).mask.samePixels(bush), isTrue);
+  });
+
+  group('split seeds (plan scan-follow-ups)', () {
+    test(
+        'two figures: each finding\'s own area, nothing where the boxes overlap',
+        () {
+      final figure = _box(NormRect(0.1, 0.1, 0.6, 0.6));
+      final boxes = [
+        NormRect(0.1, 0.1, 0.4, 0.6),
+        NormRect(0.3, 0.1, 0.6, 0.6)
+      ];
+      final (seeds, groups) = splitSeeds(boxes, figure, [false, false]);
+      expect(groups, isNotNull);
+      expect(groups!.toSet(), {0, 1});
+      final px = [for (final b in boxes) b.toPixels(_size, _size)];
+      for (final (i, s) in seeds.indexed) {
+        final other = px[1 - groups[i]];
+        expect(s.x >= other.x && s.x < other.x + other.width, isFalse,
+            reason: 'no seed in the other box');
+        expect(figure.isSet(s.x.floor(), s.y.floor()), isTrue);
+      }
+    });
+
+    test('a box inside another keeps its pixels; no own pixels: the centre',
+        () {
+      final figure = _box(NormRect(0.1, 0.1, 0.9, 0.9));
+      final boxes = [
+        NormRect(0.1, 0.1, 0.9, 0.9), // holds the next one
+        NormRect(0.4, 0.4, 0.6, 0.6),
+      ];
+      final (seeds, groups) = splitSeeds(boxes, figure, [false, false]);
+      final inner = [
+        for (final (i, s) in seeds.indexed)
+          if (groups![i] == 1) s
+      ];
+      expect(inner.length, greaterThan(1), reason: 'its whole box');
+      expect(inner.every((s) => s.x >= 40 && s.x < 60 && s.y >= 40 && s.y < 60),
+          isTrue);
+      expect(
+          [
+            for (final (i, s) in seeds.indexed)
+              if (groups![i] == 0) s
+          ].every((s) => !(s.x >= 40 && s.x < 60 && s.y >= 40 && s.y < 60)),
+          isTrue);
+
+      // A box whose pixels all lie in neighbours' boxes (none holding it): its centre.
+      final covered = [
+        NormRect(0.2, 0.2, 0.5, 0.5),
+        NormRect(0.1, 0.2, 0.4, 0.5),
+        NormRect(0.3, 0.2, 0.6, 0.5),
+      ];
+      final (more, moreGroups) =
+          splitSeeds(covered, figure, [false, false, false]);
+      expect([
+        for (final (i, s) in more.indexed)
+          if (moreGroups![i] == 0) s
+      ], [
+        (x: 35.0, y: 35.0)
+      ]);
+    });
+
+    test('fewer than two figure findings: the centres', () {
+      final figure = _box(NormRect(0.1, 0.1, 0.9, 0.9));
+      final (seeds, groups) = splitSeeds(
+          [NormRect(0.1, 0.1, 0.5, 0.9), NormRect(0.0, 0.7, 1.0, 1.0)],
+          figure,
+          [false, true]);
+      expect(groups, isNull);
+      expect(seeds, [(x: 30.0, y: 50.0), (x: 50.0, y: 85.0)]);
+    });
+
+    test('a split part covering only a sliver of its finding: cut in the box',
+        () async {
+      // Anna's whole box and only a thin line through Bella's.
+      final merged = _box(NormRect(0.1, 0.1, 0.3, 0.6))
+          .union(_box(NormRect(0.3, 0.34, 0.6, 0.36)));
+      final findings = [
+        _finding(NormRect(0.1, 0.1, 0.3, 0.6), name: 'Anna'),
+        _finding(NormRect(0.3, 0.1, 0.6, 0.6), name: 'Bella'),
+      ];
+      final cutter = _FakeCutter();
+      final result = await assistCut([_figure(0, merged)], findings, [0, 1],
+          image: _image, cutter: cutter);
+      expect(cutter.separated, hasLength(1));
+      final bella = result.singleWhere((f) => f.ai?.finding == 1);
+      expect(bella.foundByAi, isTrue);
+      expect(cutter.cutBoxes, [findings[1].box], reason: 'cut in its box');
+      expect(bella.mask.bounds!.width, greaterThan(20),
+          reason: 'not the sliver');
+      expect(result.where((f) => f.ai?.finding == 0).single.name, 'Anna');
+    });
   });
 }

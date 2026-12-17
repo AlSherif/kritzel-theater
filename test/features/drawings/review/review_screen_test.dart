@@ -2,6 +2,7 @@
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -117,7 +118,26 @@ class _FakeCutter implements FigureCutter {
 
   @override
   Future<List<Mask>> separate(
-      ReviewImage image, Mask figure, List<MaskPoint> seeds) async {
+      ReviewImage image, Mask figure, List<MaskPoint> seeds,
+      {List<int>? groups}) async {
+    // One seed per part: a group's seeds by their mean.
+    if (groups != null) {
+      seeds = [
+        for (var g = 0; g <= groups.reduce(math.max); g++)
+          (
+            x: [
+                  for (final (i, s) in seeds.indexed)
+                    if (groups[i] == g) s.x
+                ].reduce((a, b) => a + b) /
+                groups.where((x) => x == g).length,
+            y: [
+                  for (final (i, s) in seeds.indexed)
+                    if (groups[i] == g) s.y
+                ].reduce((a, b) => a + b) /
+                groups.where((x) => x == g).length,
+          ),
+      ];
+    }
     separated.add(seeds);
     // Splits the figure at the middle between the first two seeds' x (one seed: at the seed).
     final cut =
