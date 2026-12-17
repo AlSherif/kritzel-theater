@@ -102,8 +102,19 @@ class _DrawingFieldsState extends State<DrawingFields> {
       if (mounted && serial == _writes) setState(() => _description = stored);
     }, onError: (Object _) {
       if (!mounted || serial != _writes) return;
-      setState(() => _description = previous);
-      _showTexts(previous);
+      // Only the written field goes back: text typed meanwhile in another field stays (code
+      // review of PR #86).
+      setState(() {
+        final current = _description;
+        _description = current == null
+            ? previous
+            : current.withFieldFrom(field, previous).copyWith(editedByFamily: {
+                for (final f in current.editedByFamily)
+                  if (f != field) f,
+                if (previous?.editedByFamily.contains(field) ?? false) field,
+              });
+      });
+      _texts[field]?.show(_textOf(previous, field));
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
     });

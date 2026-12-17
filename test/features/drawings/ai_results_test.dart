@@ -13,6 +13,7 @@ import 'package:kritzel_theater/features/drawings/domain/figure.dart'
 import 'package:kritzel_theater/features/drawings/domain/metadata.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/presentation/ai_results_pager.dart';
+import 'package:kritzel_theater/features/drawings/presentation/drawing_fields.dart';
 import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
 import 'package:kritzel_theater/features/drawings/presentation/figure_sheet.dart';
 import 'package:material_ui/material_ui.dart';
@@ -215,6 +216,48 @@ void main() {
       expect(writes.single.sizeClass, SizeClass.small);
     });
 
+    testWidgets(
+        'a failed write puts back only its own field; text typed in another '
+        'stays (code review of PR #86)', (tester) async {
+      await h.fill(tester);
+      final write = Completer<FigureDescription>();
+      await h.pump(
+          tester,
+          const Size(390, 844),
+          SingleChildScrollView(
+            child: FigureSheet(
+              figure: h.figures['Mia']!,
+              suggestions: const [],
+              onRename: (_) async {},
+              onTags: (tags) async => tags,
+              onDefaultRole: (_, __) async {},
+              onDescription: (_) => write.future,
+              metadata: Future.value(FigureMetadata(
+                  description: FigureDescription(
+                      what: 'girl',
+                      summary: 'A girl.',
+                      source: DescriptionSource.ai))),
+            ),
+          ));
+      await h.settle(tester);
+      await h.tapKey(tester, 'sizeClass-small');
+      await tester.enterText(
+          find.byKey(const ValueKey('figureSummary')), 'A girl in red, typ');
+      await tester.pump();
+      write.completeError(StateError('disk full'));
+      await h.settle(tester);
+      String text(String key) =>
+          tester.widget<TextField>(find.byKey(ValueKey(key))).controller!.text;
+      expect(text('figureSummary'), 'A girl in red, typ');
+      expect(text('figureWhat'), 'girl');
+      expect(
+          tester
+              .widget<ChoiceChip>(find.byKey(const ValueKey('sizeClass-small')))
+              .selected,
+          isFalse,
+          reason: 'the failed size goes back');
+    });
+
     testWidgets('a failed read offers no description rows', (tester) async {
       await h.fill(tester);
       final writes = <FigureDescription>[];
@@ -228,6 +271,39 @@ void main() {
       expect(find.byKey(const ValueKey('field-role')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+  });
+
+  testWidgets(
+      'a picture\'s failed write puts back only its own field (code review of '
+      'PR #86)', (tester) async {
+    await h.fill(tester);
+    final write = Completer<DrawingDescription>();
+    await h.pump(
+        tester,
+        const Size(390, 844),
+        SingleChildScrollView(
+          child: DrawingFields(
+            description: DrawingDescription(
+                title: 'In the room',
+                tags: TagSet({
+                  TagCategory.theme: ['family']
+                }),
+                source: DescriptionSource.ai),
+            onDescription: (_) => write.future,
+          ),
+        ));
+    await h.tapKey(tester, 'aiTagRemove-theme-family');
+    await tester.enterText(
+        find.byKey(const ValueKey('drawingField-setting')), 'A bright ro');
+    await tester.pump();
+    write.completeError(StateError('disk full'));
+    await h.settle(tester);
+    String text(String key) =>
+        tester.widget<TextField>(find.byKey(ValueKey(key))).controller!.text;
+    expect(text('drawingField-setting'), 'A bright ro');
+    expect(text('drawingField-title'), 'In the room');
+    expect(find.byKey(const ValueKey('aiTag-theme-family')), findsOneWidget,
+        reason: 'the failed removal goes back');
   });
 
   group('the pager', () {
