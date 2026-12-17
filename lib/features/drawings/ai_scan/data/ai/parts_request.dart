@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
 import '../../../library/library.dart';
-import 'answer_reading.dart';
 import 'scan_request.dart';
 
 /// The parts request (ADR-0017): one figure, cut out and laid on white, in; its parts that could
@@ -40,6 +39,8 @@ AiRequest partsRequest(Uint8List jpeg, String language,
     schemaName: partsSchemaName,
     jsonSchema: partsSchema,
     maxOutputTokens: partsMaxOutputTokens,
+    // No field limits: the parts' labels and descriptions are stored whole, so the gateway's
+    // default applies (architecture review A3).
   );
 }
 
@@ -77,29 +78,14 @@ Write every label and summary in $name. Describe only what is drawn.''';
 /// The strict JSON schema of the answer, in the portable subset of [scanSchema]: no union types,
 /// no null, no length or count limits (asked for in the instructions); `attachedTo` -1 is the
 /// body, an empty `attach` is unknown.
-final Map<String, Object?> partsSchema = {
-  'type': 'object',
-  'properties': {
-    'parts': {
-      'type': 'array',
-      'items': {
-        'type': 'object',
-        'properties': {
-          'label': const {'type': 'string'},
-          'summary': const {'type': 'string'},
-          'box': numberList,
-          'attach': numberList,
-          'attachedTo': const {'type': 'integer'},
-          'link': {
-            'type': 'string',
-            'enum': [...PartLink.values.map((l) => l.name), unknownChoice],
-          },
-        },
-        'required': ['label', 'summary', 'box', 'attach', 'attachedTo', 'link'],
-        'additionalProperties': false,
-      },
-    },
-  },
-  'required': ['parts'],
-  'additionalProperties': false,
-};
+final Map<String, Object?> partsSchema = PortableSchema.object({
+  'parts': PortableSchema.list(PortableSchema.object({
+    'label': PortableSchema.text,
+    'summary': PortableSchema.text,
+    'box': numberList,
+    'attach': numberList,
+    'attachedTo': PortableSchema.integer,
+    'link': PortableSchema.choice(PartLink.values.map((l) => l.name),
+        orUnknown: true),
+  })),
+});

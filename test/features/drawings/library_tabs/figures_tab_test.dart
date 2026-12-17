@@ -463,4 +463,52 @@ void main() {
       });
     }
   }
+
+  for (final (size, label) in librarySizes) {
+    for (final (locale, badge) in [
+      ('en', 'Found by the AI'),
+      ('de', 'Von der KI gefunden'),
+    ]) {
+      testWidgets(
+          'the figure sheet shows "found by the AI" for a cut-assist figure '
+          '($label, $locale)', (tester) async {
+        await h.fill(tester);
+        final [princess] =
+            (await tester.runAsync(() => h.library.addFigures(h.room.id, [
+                  FigureDraft(
+                    spritePng: libraryTestPng,
+                    maskPng: libraryTestPng,
+                    box: PixelBox(x: 200, y: 10, width: 40, height: 100),
+                    defaultRole: DefaultRole.actor,
+                    name: 'Princess',
+                    foundByAi: true,
+                  ),
+                ])))!;
+        await h.pump(tester, size, const FiguresTab(), locale: locale);
+
+        await h.tapKey(tester, 'figure-${princess.id.value}');
+        await h.settle(tester);
+        expect(
+            find.descendant(
+                of: find.byKey(const ValueKey('figureFoundByAi')),
+                matching: find.text(badge)),
+            findsOneWidget);
+        // A family edit keeps it.
+        await tester.enterText(find.byKey(const ValueKey('figureName')), 'Lea');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await h.settle(tester);
+        expect(find.byKey(const ValueKey('figureFoundByAi')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await h.closeSheet(tester);
+
+        // A figure the family cut: no badge.
+        await h.tapKey(tester, 'figure-${h.figures['Mia']!.id.value}');
+        await h.settle(tester);
+        expect(find.byKey(const ValueKey('figureSheet')), findsOneWidget);
+        expect(find.byKey(const ValueKey('figureFoundByAi')), findsNothing);
+        expect(find.text(badge), findsNothing);
+        await h.closeSheet(tester);
+      });
+    }
+  }
 }

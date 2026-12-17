@@ -182,6 +182,8 @@ void main() {
             descriptionJson: const Value(newer),
             descriptionSource: const Value('ai'),
             updatedAt: DateTime.utc(2026, 12, 17)));
+    expect(await library.canStoreParts(cat.id), isFalse,
+        reason: 'a newer description: asked before a paid send');
     await expectLater(library.applyParts(cat.id, partsOf([part('Schwanz')])),
         throwsStateError);
     expect(await library.partsRecord(cat.id), isNull);
@@ -202,6 +204,34 @@ void main() {
     expect(await library.partsRecord(cat.id), isNull);
     await library.deleteFigure(cat.id);
     expect(await db.select(db.figurePartAnalyses).get(), isEmpty);
+  });
+
+  test(
+      'a parts record of a newer version is never replaced; a broken one is '
+      '(architecture review A8)', () async {
+    await library.applyParts(cat.id, partsOf([part('Schwanz')]));
+    const newer = '{"version":99,"parts":[]}';
+    await (db.update(db.figurePartAnalyses)
+          ..where((t) => t.figureId.equals(cat.id.value)))
+        .write(const FigurePartAnalysesCompanion(resultJson: Value(newer)));
+    final before = (await description())!;
+    expect(await library.canStoreParts(cat.id), isFalse);
+    await expectLater(
+        library.applyParts(cat.id, partsOf([part('Ohr')])), throwsStateError);
+    final row = await (db.select(db.figurePartAnalyses)
+          ..where((t) => t.figureId.equals(cat.id.value)))
+        .getSingle();
+    expect(row.resultJson, newer, reason: 'the record is left as it is');
+    expect(labels(await description()), labels(before),
+        reason: 'nothing of the answer is applied');
+
+    await (db.update(db.figurePartAnalyses)
+          ..where((t) => t.figureId.equals(cat.id.value)))
+        .write(const FigurePartAnalysesCompanion(resultJson: Value('{')));
+    expect(await library.canStoreParts(cat.id), isTrue);
+    await library.applyParts(cat.id, partsOf([part('Ohr')]));
+    expect(labels(await description()), ['Ohr'],
+        reason: 'a broken record is not newer: asking again replaces it');
   });
 
   test('the record JSON keeps everything', () {

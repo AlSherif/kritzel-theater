@@ -34,7 +34,8 @@ class Drawings extends Table {
 /// `plate_removed_json`, a JSON list of figure ids, painted out) for a background plate (schema
 /// v7, ADR-0015; its sprite is a JPEG, it has no mask). `family_edited` lists the fields the
 /// family set itself, comma-separated (`name`, `defaultRole`, `makesSounds`, `orientation`;
-/// schema v9, plan ai-scan): the AI scan never overwrites them.
+/// schema v9, plan ai-scan): the AI scan never overwrites them. `found_by_ai` marks a figure the
+/// review's cut assist cut from the AI scan's box (schema v11, plan scan-follow-ups).
 @DataClassName('FigureRow')
 class Figures extends Table {
   TextColumn get id => text()();
@@ -53,6 +54,7 @@ class Figures extends Table {
   TextColumn get plate => text().nullable()();
   TextColumn get plateRemovedJson => text().nullable()();
   TextColumn get familyEdited => text().withDefault(const Constant(''))();
+  BoolColumn get foundByAi => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -202,7 +204,7 @@ class DrawingsDatabase extends _$DrawingsDatabase {
   /// Raise it with a new step in [migration], then run `dart run drift_dev make-migrations`
   /// (schema dump in `drift_schemas/drawings/`, helpers for the migration test).
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -308,8 +310,14 @@ class DrawingsDatabase extends _$DrawingsDatabase {
           "UPDATE figures SET family_edited = 'name' WHERE name IS NOT NULL");
       await m.createTable(schema.drawingAnalyses);
     },
+    // v10 (plan figure-parts): the parts record per figure.
     from9To10: (m, schema) async {
       await m.createTable(schema.figurePartAnalyses);
+    },
+    // v11 (plan scan-follow-ups): the "found by the AI" mark. Existing figures stay unmarked:
+    // which cut came from the AI's box can't be reconstructed.
+    from10To11: (m, schema) async {
+      await m.addColumn(schema.figures, schema.figures.foundByAi);
     },
   );
 }

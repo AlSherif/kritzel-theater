@@ -448,6 +448,16 @@ class $FiguresTable extends Figures with TableInfo<$FiguresTable, FigureRow> {
       type: DriftSqlType.string,
       requiredDuringInsert: false,
       defaultValue: const Constant(''));
+  static const VerificationMeta _foundByAiMeta =
+      const VerificationMeta('foundByAi');
+  @override
+  late final GeneratedColumn<bool> foundByAi = GeneratedColumn<bool>(
+      'found_by_ai', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("found_by_ai" IN (0, 1))'),
+      defaultValue: const Constant(false));
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -464,7 +474,8 @@ class $FiguresTable extends Figures with TableInfo<$FiguresTable, FigureRow> {
         createdAt,
         plate,
         plateRemovedJson,
-        familyEdited
+        familyEdited,
+        foundByAi
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -565,6 +576,12 @@ class $FiguresTable extends Figures with TableInfo<$FiguresTable, FigureRow> {
           familyEdited.isAcceptableOrUnknown(
               data['family_edited']!, _familyEditedMeta));
     }
+    if (data.containsKey('found_by_ai')) {
+      context.handle(
+          _foundByAiMeta,
+          foundByAi.isAcceptableOrUnknown(
+              data['found_by_ai']!, _foundByAiMeta));
+    }
     return context;
   }
 
@@ -604,6 +621,8 @@ class $FiguresTable extends Figures with TableInfo<$FiguresTable, FigureRow> {
           DriftSqlType.string, data['${effectivePrefix}plate_removed_json']),
       familyEdited: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}family_edited'])!,
+      foundByAi: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}found_by_ai'])!,
     );
   }
 
@@ -629,6 +648,7 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
   final String? plate;
   final String? plateRemovedJson;
   final String familyEdited;
+  final bool foundByAi;
   const FigureRow(
       {required this.id,
       required this.drawingId,
@@ -644,7 +664,8 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
       required this.createdAt,
       this.plate,
       this.plateRemovedJson,
-      required this.familyEdited});
+      required this.familyEdited,
+      required this.foundByAi});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -671,6 +692,7 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
       map['plate_removed_json'] = Variable<String>(plateRemovedJson);
     }
     map['family_edited'] = Variable<String>(familyEdited);
+    map['found_by_ai'] = Variable<bool>(foundByAi);
     return map;
   }
 
@@ -696,6 +718,7 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
           ? const Value.absent()
           : Value(plateRemovedJson),
       familyEdited: Value(familyEdited),
+      foundByAi: Value(foundByAi),
     );
   }
 
@@ -718,6 +741,7 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
       plate: serializer.fromJson<String?>(json['plate']),
       plateRemovedJson: serializer.fromJson<String?>(json['plateRemovedJson']),
       familyEdited: serializer.fromJson<String>(json['familyEdited']),
+      foundByAi: serializer.fromJson<bool>(json['foundByAi']),
     );
   }
   @override
@@ -739,6 +763,7 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
       'plate': serializer.toJson<String?>(plate),
       'plateRemovedJson': serializer.toJson<String?>(plateRemovedJson),
       'familyEdited': serializer.toJson<String>(familyEdited),
+      'foundByAi': serializer.toJson<bool>(foundByAi),
     };
   }
 
@@ -757,7 +782,8 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
           DateTime? createdAt,
           Value<String?> plate = const Value.absent(),
           Value<String?> plateRemovedJson = const Value.absent(),
-          String? familyEdited}) =>
+          String? familyEdited,
+          bool? foundByAi}) =>
       FigureRow(
         id: id ?? this.id,
         drawingId: drawingId ?? this.drawingId,
@@ -776,6 +802,7 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
             ? plateRemovedJson.value
             : this.plateRemovedJson,
         familyEdited: familyEdited ?? this.familyEdited,
+        foundByAi: foundByAi ?? this.foundByAi,
       );
   FigureRow copyWithCompanion(FiguresCompanion data) {
     return FigureRow(
@@ -801,6 +828,7 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
       familyEdited: data.familyEdited.present
           ? data.familyEdited.value
           : this.familyEdited,
+      foundByAi: data.foundByAi.present ? data.foundByAi.value : this.foundByAi,
     );
   }
 
@@ -821,7 +849,8 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
           ..write('createdAt: $createdAt, ')
           ..write('plate: $plate, ')
           ..write('plateRemovedJson: $plateRemovedJson, ')
-          ..write('familyEdited: $familyEdited')
+          ..write('familyEdited: $familyEdited, ')
+          ..write('foundByAi: $foundByAi')
           ..write(')'))
         .toString();
   }
@@ -842,7 +871,8 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
       createdAt,
       plate,
       plateRemovedJson,
-      familyEdited);
+      familyEdited,
+      foundByAi);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -861,7 +891,8 @@ class FigureRow extends DataClass implements Insertable<FigureRow> {
           other.createdAt == this.createdAt &&
           other.plate == this.plate &&
           other.plateRemovedJson == this.plateRemovedJson &&
-          other.familyEdited == this.familyEdited);
+          other.familyEdited == this.familyEdited &&
+          other.foundByAi == this.foundByAi);
 }
 
 class FiguresCompanion extends UpdateCompanion<FigureRow> {
@@ -880,6 +911,7 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
   final Value<String?> plate;
   final Value<String?> plateRemovedJson;
   final Value<String> familyEdited;
+  final Value<bool> foundByAi;
   final Value<int> rowid;
   const FiguresCompanion({
     this.id = const Value.absent(),
@@ -897,6 +929,7 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
     this.plate = const Value.absent(),
     this.plateRemovedJson = const Value.absent(),
     this.familyEdited = const Value.absent(),
+    this.foundByAi = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   FiguresCompanion.insert({
@@ -915,6 +948,7 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
     this.plate = const Value.absent(),
     this.plateRemovedJson = const Value.absent(),
     this.familyEdited = const Value.absent(),
+    this.foundByAi = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         drawingId = Value(drawingId),
@@ -942,6 +976,7 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
     Expression<String>? plate,
     Expression<String>? plateRemovedJson,
     Expression<String>? familyEdited,
+    Expression<bool>? foundByAi,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -960,6 +995,7 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
       if (plate != null) 'plate': plate,
       if (plateRemovedJson != null) 'plate_removed_json': plateRemovedJson,
       if (familyEdited != null) 'family_edited': familyEdited,
+      if (foundByAi != null) 'found_by_ai': foundByAi,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -980,6 +1016,7 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
       Value<String?>? plate,
       Value<String?>? plateRemovedJson,
       Value<String>? familyEdited,
+      Value<bool>? foundByAi,
       Value<int>? rowid}) {
     return FiguresCompanion(
       id: id ?? this.id,
@@ -997,6 +1034,7 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
       plate: plate ?? this.plate,
       plateRemovedJson: plateRemovedJson ?? this.plateRemovedJson,
       familyEdited: familyEdited ?? this.familyEdited,
+      foundByAi: foundByAi ?? this.foundByAi,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1049,6 +1087,9 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
     if (familyEdited.present) {
       map['family_edited'] = Variable<String>(familyEdited.value);
     }
+    if (foundByAi.present) {
+      map['found_by_ai'] = Variable<bool>(foundByAi.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1073,6 +1114,7 @@ class FiguresCompanion extends UpdateCompanion<FigureRow> {
           ..write('plate: $plate, ')
           ..write('plateRemovedJson: $plateRemovedJson, ')
           ..write('familyEdited: $familyEdited, ')
+          ..write('foundByAi: $foundByAi, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4307,6 +4349,7 @@ typedef $$FiguresTableCreateCompanionBuilder = FiguresCompanion Function({
   Value<String?> plate,
   Value<String?> plateRemovedJson,
   Value<String> familyEdited,
+  Value<bool> foundByAi,
   Value<int> rowid,
 });
 typedef $$FiguresTableUpdateCompanionBuilder = FiguresCompanion Function({
@@ -4325,6 +4368,7 @@ typedef $$FiguresTableUpdateCompanionBuilder = FiguresCompanion Function({
   Value<String?> plate,
   Value<String?> plateRemovedJson,
   Value<String> familyEdited,
+  Value<bool> foundByAi,
   Value<int> rowid,
 });
 
@@ -4447,6 +4491,9 @@ class $$FiguresTableFilterComposer
 
   ColumnFilters<String> get familyEdited => $composableBuilder(
       column: $table.familyEdited, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get foundByAi => $composableBuilder(
+      column: $table.foundByAi, builder: (column) => ColumnFilters(column));
 
   $$DrawingsTableFilterComposer get drawingId {
     final $$DrawingsTableFilterComposer composer = $composerBuilder(
@@ -4587,6 +4634,9 @@ class $$FiguresTableOrderingComposer
       column: $table.familyEdited,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<bool> get foundByAi => $composableBuilder(
+      column: $table.foundByAi, builder: (column) => ColumnOrderings(column));
+
   $$DrawingsTableOrderingComposer get drawingId {
     final $$DrawingsTableOrderingComposer composer = $composerBuilder(
         composer: this,
@@ -4658,6 +4708,9 @@ class $$FiguresTableAnnotationComposer
 
   GeneratedColumn<String> get familyEdited => $composableBuilder(
       column: $table.familyEdited, builder: (column) => column);
+
+  GeneratedColumn<bool> get foundByAi =>
+      $composableBuilder(column: $table.foundByAi, builder: (column) => column);
 
   $$DrawingsTableAnnotationComposer get drawingId {
     final $$DrawingsTableAnnotationComposer composer = $composerBuilder(
@@ -4788,6 +4841,7 @@ class $$FiguresTableTableManager extends RootTableManager<
             Value<String?> plate = const Value.absent(),
             Value<String?> plateRemovedJson = const Value.absent(),
             Value<String> familyEdited = const Value.absent(),
+            Value<bool> foundByAi = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               FiguresCompanion(
@@ -4806,6 +4860,7 @@ class $$FiguresTableTableManager extends RootTableManager<
             plate: plate,
             plateRemovedJson: plateRemovedJson,
             familyEdited: familyEdited,
+            foundByAi: foundByAi,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -4824,6 +4879,7 @@ class $$FiguresTableTableManager extends RootTableManager<
             Value<String?> plate = const Value.absent(),
             Value<String?> plateRemovedJson = const Value.absent(),
             Value<String> familyEdited = const Value.absent(),
+            Value<bool> foundByAi = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               FiguresCompanion.insert(
@@ -4842,6 +4898,7 @@ class $$FiguresTableTableManager extends RootTableManager<
             plate: plate,
             plateRemovedJson: plateRemovedJson,
             familyEdited: familyEdited,
+            foundByAi: foundByAi,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

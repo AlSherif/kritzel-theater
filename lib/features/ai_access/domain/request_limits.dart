@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'ai_request.dart';
+import 'portable_schema.dart';
 
 /// At most this many images per request (a scan sends one cropped photo).
 const maxImagesPerRequest = 4;
@@ -14,8 +15,10 @@ const maxImageBytes = 2 * 1024 * 1024;
 const maxTextCharacters = 20000;
 
 /// Throws an [ArgumentError] when [request] is beyond the limits, before anything is sent: the
-/// limits stop accidental raw-photo or bulk sends (a consumer bug, not a user error).
+/// limits stop accidental raw-photo or bulk sends, and its schema must keep to the portable subset
+/// ([checkPortableSchema]); both are consumer bugs, not user errors.
 void checkRequestLimits(AiRequest request) {
+  checkPortableSchema(request.jsonSchema);
   var images = 0;
   var characters = request.instructions.length;
   for (final part in request.parts) {

@@ -165,7 +165,9 @@ asks for reduced motion (`MediaQuery.disableAnimationsOf`), wiggle, breathe and 
 
 Captions (`CaptionStyle`, app setting `theater.caption`, default `band`): *band* as above; *bubble* is a paper
 `SpeechBubble` (same font rules, at most three lines, at most 45 % of the stage wide) above the speaker's head with its
-tail on the head point (`TheaterGame.speakerHead`: the top centre of the figure's current bounds, updated every frame),
+tail on the head point (`TheaterGame.speakerHead`: the top centre of the figure's current bounds, updated every frame;
+a change that comes while widgets build, as when Flame's `GameWidget` runs `update(0)` in its layout, is written after
+the frame, so the bubble is never notified during a build),
 clamped sideways inside the stage box and below the head when there is no room above; no name. A line that doesn't fit into the bubble's three lines uses the band. The narrator, an
 off-stage speaker and a speaker that just left use the band. `TheaterScreen` reads both settings once when it opens
 (`StagePreferences`, reads never fail); the constructor's `cueStyle` / `captionStyle` override them.

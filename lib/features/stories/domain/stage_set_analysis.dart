@@ -127,6 +127,10 @@ enum StageSetAnalysisProblem {
   modelUnsupported,
   invalidOutput,
   imageUnusable,
+
+  /// The answer came but couldn't be stored: the description it would replace was written by
+  /// a newer app version and is left as it is (architecture review A8).
+  notStored,
 }
 
 /// A failed analysis; [dailyLimitResetsAt] is set when a free model's daily limit is reached.

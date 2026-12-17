@@ -11,42 +11,44 @@ import '../domain/drawing_analyzer.dart';
 import 'ai_results_pager.dart';
 import 'ai_scan_run.dart';
 
-/// The language the AI writes texts in: the app's ('de' or 'en').
-String analysisLanguageOf(BuildContext context) {
-  final code = Localizations.localeOf(context).languageCode;
-  return analysisLanguages.contains(code) ? code : 'en';
-}
+/// The [AiProblem] behind [failure]; null for the scan's own failures (architecture review A5:
+/// the message and the way out of an AI problem are `ai_access`'s, the same for every consumer).
+AiProblem? _problemOf(AnalysisFailure failure) => switch (failure) {
+      AnalysisNotConnected() => AiProblem.notConnected,
+      AnalysisNoConsent() => AiProblem.noConsent,
+      AnalysisInvalidKey() => AiProblem.invalidKey,
+      AnalysisNoCredit() => AiProblem.noCredit,
+      AnalysisRateLimited() => AiProblem.rateLimited,
+      AnalysisOffline() => AiProblem.offline,
+      AnalysisProviderUnavailable() => AiProblem.providerUnavailable,
+      AnalysisModelUnsupported() => AiProblem.modelUnsupported,
+      AnalysisInvalidOutput() => AiProblem.invalidOutput,
+      AnalysisImageUnusable() || AnalysisNotStored() => null,
+    };
 
-/// The friendly message for a failed AI scan of one picture (plan ai-scan, Decision 8); the
-/// free models' daily limit says when it resets and the way out ([dailyLimitMessage]).
+DateTime? _resetsAt(AnalysisFailure failure) =>
+    failure is AnalysisRateLimited ? failure.dailyLimitResetsAt : null;
+
+/// The friendly message for a failed AI scan of one picture (plan ai-scan, Decision 8): an AI
+/// problem's from [aiProblemMessage] (the free models' daily limit says when it resets and the
+/// way out), the scan's own for an image it couldn't prepare or an answer it couldn't store.
 /// [language] is the app's locale tag.
 String aiScanFailureMessage(
         AppLocalizations l10n, AnalysisFailure failure, String language) =>
-    switch (failure) {
-      AnalysisNotConnected() => l10n.aiScanErrorNotConnected,
-      AnalysisNoConsent() => l10n.aiScanErrorNoConsent,
-      AnalysisInvalidKey() => l10n.aiErrorInvalidKey,
-      AnalysisNoCredit() => l10n.aiErrorNoCredit,
-      AnalysisRateLimited(:final dailyLimitResetsAt?) =>
-        dailyLimitMessage(l10n, dailyLimitResetsAt, language),
-      AnalysisRateLimited() => l10n.aiErrorRateLimited,
-      AnalysisOffline() => l10n.aiErrorOffline,
-      AnalysisProviderUnavailable() => l10n.aiErrorProvider,
-      AnalysisModelUnsupported() => l10n.aiScanErrorModel,
-      AnalysisInvalidOutput() => l10n.aiScanErrorAnswer,
-      AnalysisImageUnusable() => l10n.aiScanErrorImage,
+    switch (_problemOf(failure)) {
+      final problem? => aiProblemMessage(l10n, problem, language,
+          dailyLimitResetsAt: _resetsAt(failure)),
+      null => failure is AnalysisNotStored
+          ? l10n.actionFailed
+          : l10n.aiScanErrorImage,
     };
 
-/// Whether the way out of [failure] is in the AI settings (connect, another key or model).
-bool aiScanFailureNeedsSettings(AnalysisFailure failure) => switch (failure) {
-      AnalysisNotConnected() ||
-      AnalysisInvalidKey() ||
-      AnalysisNoCredit() ||
-      AnalysisModelUnsupported() =>
-        true,
-      AnalysisRateLimited(:final dailyLimitResetsAt) =>
-        dailyLimitResetsAt != null,
-      _ => false,
+/// Whether the way out of [failure] is in the AI settings ([aiProblemNeedsSettings]).
+bool aiScanFailureNeedsSettings(AnalysisFailure failure) =>
+    switch (_problemOf(failure)) {
+      final problem? =>
+        aiProblemNeedsSettings(problem, dailyLimitResetsAt: _resetsAt(failure)),
+      null => false,
     };
 
 /// What a finished scan did, in a few words: when it matched no cut-out figure (a picture
@@ -81,10 +83,14 @@ Future<void> openAiSettings(BuildContext context) async {
       .push(MaterialPageRoute<void>(builder: (_) => const AiSettingsScreen()));
 }
 
-/// Asks for consent (behind the parent gate, once) and then sends picture [index] of [run]
-/// again.
+/// Asks for consent (behind the parent gate, once) and the cost gate ([ensureAiSend]), then
+/// sends picture [index] of [run] again.
 Future<void> retryAiScan(BuildContext context, AiScanRun run, int index) async {
-  if (!await ensureAiConsent(context)) return;
+  if (!await ensureAiSend(context,
+      slot: AiModelSlot.vision,
+      maxCostUsd: () async => (await run.estimate(only: index))?.maxUsd)) {
+    return;
+  }
   await run.retry(index);
 }
 
@@ -173,14 +179,18 @@ class AiScanProgress extends ConsumerWidget {
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
             const SizedBox(height: 4),
             Wrap(spacing: 8, runSpacing: 8, children: [
-              OutlinedButton.icon(
-                key: ValueKey('aiScanRetry-$index'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                onPressed:
-                    run.running ? null : () => retryAiScan(context, run, index),
-                icon: const Icon(Icons.refresh),
-                label: Text(l10n.aiScanRetry),
-              ),
+              // Trying again can't store it either.
+              if (failure is! AnalysisNotStored)
+                OutlinedButton.icon(
+                  key: ValueKey('aiScanRetry-$index'),
+                  style:
+                      OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                  onPressed: run.running
+                      ? null
+                      : () => retryAiScan(context, run, index),
+                  icon: const Icon(Icons.refresh),
+                  label: Text(l10n.aiScanRetry),
+                ),
               if (aiScanFailureNeedsSettings(failure))
                 TextButton.icon(
                   key: ValueKey('aiScanSettings-$index'),

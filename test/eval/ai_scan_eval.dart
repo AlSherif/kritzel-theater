@@ -1312,8 +1312,9 @@ final class _SyncCutter implements FigureCutter {
 
   @override
   Future<List<Mask>> separate(
-          ReviewImage image, Mask figure, List<MaskPoint> seeds) async =>
-      separateSync(image, figure, seeds);
+          ReviewImage image, Mask figure, List<MaskPoint> seeds,
+          {List<int>? groups}) async =>
+      separateSync(image, figure, seeds, groups: groups);
 
   @override
   Future<Mask?> cutInBox(ReviewImage image, NormRect box) async =>

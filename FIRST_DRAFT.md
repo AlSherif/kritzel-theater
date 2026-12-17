@@ -717,6 +717,12 @@ the existing flows more accessible, clearer and better connected.
   documented localhost return address (ADR-0016, plan connect-openrouter).
 - **Cost:** the app suggests a **5 USD limit** on the key it creates (the parent can change it); costs are estimated
   from the model's prices before a send and read from the response afterwards.
+- **Cost gate (owner, 2026-12-17, architecture review A7):** after the one-time consent, paid requests need no parent
+  by default. In the AI settings (behind the parent gate) the parent can switch on "Ask a parent before paid
+  requests" with a daily limit (default 0.50 USD): a paid send whose estimate would take today's spend over the limit
+  shows the parent gate first, and passing it allows that one send. Free models (`:free`) never ask. Today's spend is
+  kept on the device as one number for the day (the provider's reported costs, else the estimate); nothing about the
+  requests is kept. Built in plan scan-follow-ups; the gate as a code or a maths question is an M5 task.
 - **Order:** "The story model receives all metadata" moves to M4 (it needs the `ScriptAuthor` port); the
   tap-to-segment spike is a single plan after the batch "AI scan".
 

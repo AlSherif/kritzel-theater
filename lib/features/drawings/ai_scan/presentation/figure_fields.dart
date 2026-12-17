@@ -481,6 +481,28 @@ class _FigureFieldsState extends State<FigureFields> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        // The cut assist cut it from the AI scan's box (plan scan-follow-ups): the review's
+        // sparkle, stored with the figure; nothing to change here.
+        if (figure.foundByAi)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              key: const ValueKey('figureFoundByAi'),
+              children: [
+                CircleAvatar(
+                  radius: 14,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  child: Icon(Icons.auto_awesome,
+                      size: 16, color: Theme.of(context).colorScheme.onPrimary),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(l10n.reviewFoundByAiBadge,
+                      style: Theme.of(context).textTheme.titleSmall),
+                ),
+              ],
+            ),
+          ),
         FieldRow(
           id: 'name',
           label: l10n.figureNameLabel,

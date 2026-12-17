@@ -363,6 +363,8 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
                   box: drafts[i].box,
                   createdAt: existing[ids[i]]?.createdAt ?? now,
                   tags: existing[ids[i]]?.tags ?? const [],
+                  foundByAi: drafts[i].foundByAi ||
+                      (existing[ids[i]]?.foundByAi ?? false),
                 ),
                 drafts[i].familyEdited,
                 existing[ids[i]]),
@@ -481,6 +483,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
               box: drafts[i].box,
               createdAt: now,
               familyEdited: drafts[i].familyEdited,
+              foundByAi: drafts[i].foundByAi,
             ),
         ];
         await _db.batch((batch) {
@@ -1008,6 +1011,38 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
         {for (final f in await figures(drawing: id, withPlates: true)) f.id});
   }
 
+  /// Whether [drawing]'s scan record was written by a newer version.
+  Future<bool> _newerAnalysis(DrawingId drawing) async {
+    final row = await (_db.select(_db.drawingAnalyses)
+          ..where((t) => t.drawingId.equals(drawing.value)))
+        .getSingleOrNull();
+    return row != null && isNewerAnalysisRecord(row);
+  }
+
+  /// Throws a [StateError] if [drawing]'s scan record was written by a newer version: it is
+  /// never replaced (architecture review A8; as the descriptions, plan figure-parts).
+  Future<void> _refuseNewerAnalysis(DrawingId drawing) async {
+    if (await _newerAnalysis(drawing)) {
+      throw StateError('The scan record was written by a newer version');
+    }
+  }
+
+  @override
+  Future<bool> canStoreAnalysis(DrawingId drawing) async =>
+      !await _newerAnalysis(drawing);
+
+  /// Whether figure [id]'s parts record was written by a newer version.
+  Future<bool> _newerParts(FigureId id) async {
+    final row = await (_db.select(_db.figurePartAnalyses)
+          ..where((t) => t.figureId.equals(id.value)))
+        .getSingleOrNull();
+    return row != null && isNewerPartsRecord(row);
+  }
+
+  @override
+  Future<bool> canStoreParts(FigureId id) async =>
+      !await _figureDescriptionUnreadable(id) && !await _newerParts(id);
+
   @override
   Future<StoredAnalysis> applyAnalysis(
       DrawingId drawing, DrawingAnalysis analysis,
@@ -1017,6 +1052,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
       if (owner == null) {
         throw ArgumentError('Unknown drawing: ${drawing.value}');
       }
+      await _refuseNewerAnalysis(drawing);
       final previous = await this.analysis(drawing);
       // Plates aren't matched: their box is the whole drawing, which would take any big
       // finding away from the figure it means (code review).
@@ -1150,6 +1186,10 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
       }
       if (await _figureDescriptionUnreadable(id)) {
         throw StateError('The description was written by a newer version');
+      }
+      // A parts record of a newer version is never replaced (architecture review A8).
+      if (await _newerParts(id)) {
+        throw StateError('The parts record was written by a newer version');
       }
       final current = (await figureMetadata(id))?.description;
       final previous = await partsRecord(id);

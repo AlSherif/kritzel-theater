@@ -97,10 +97,14 @@ class AiScanRun extends ChangeNotifier {
 
   /// What sending every picture not yet done would cost; null if it can't be estimated now
   /// (offline, not connected, no consent).
-  Future<AnalysisCost?> estimate() async {
+  ///
+  /// With [only], what sending that one again would cost (for "try again").
+  Future<AnalysisCost?> estimate({int? only}) async {
     var min = 0.0, max = 0.0;
     for (var i = 0; i < _items.length; i++) {
-      if (_items[i].status == AiScanStatus.done) continue;
+      final skip =
+          only != null ? i != only : _items[i].status == AiScanStatus.done;
+      if (skip) continue;
       final AnalysisCost? cost;
       try {
         cost = await _analyzer.estimate(await _input(i));
@@ -171,12 +175,20 @@ class AiScanRun extends ChangeNotifier {
     _changed();
     AiScanItem item;
     try {
+      // Nothing is paid for that couldn't be stored (architecture review A8).
+      if (!await _library.canStoreAnalysis(drawing.id)) {
+        throw StateError('The scan record was written by a newer version');
+      }
       final analysis = await _analyzer.analyze(await _input(index));
       // Stored even when the family left meanwhile: the answer is paid for.
       final result = await _library.applyAnalysis(drawing.id, analysis);
       item = AiScanItem(drawing, status: AiScanStatus.done, result: result);
     } on AnalysisFailure catch (failure) {
       item = AiScanItem(drawing, status: AiScanStatus.failed, failure: failure);
+    } on StateError {
+      // The record or description it would replace is a newer version's: left as it is.
+      item = AiScanItem(drawing,
+          status: AiScanStatus.failed, failure: const AnalysisNotStored());
     } on Object {
       // No details are logged: they could describe the family's drawing. The drawing was
       // deleted meanwhile, or its file can't be read.

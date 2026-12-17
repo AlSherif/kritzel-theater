@@ -16,7 +16,8 @@ String fixture(String name) =>
 AiRequest visionRequest(
         {int maxOutputTokens = 500,
         String instructions = 'Name the figures.',
-        List<AiPart>? parts}) =>
+        List<AiPart>? parts,
+        Map<String, int> fieldLimits = const {}}) =>
     AiRequest(
       slot: AiModelSlot.vision,
       instructions: instructions,
@@ -35,6 +36,7 @@ AiRequest visionRequest(
         'additionalProperties': false,
       },
       maxOutputTokens: maxOutputTokens,
+      fieldLimits: fieldLimits,
     );
 
 /// A key store in memory.
@@ -83,7 +85,8 @@ final class FakeProvider implements AiProvider {
       {this.info,
       this.failure,
       this.list = const [],
-      this.answer = const {'ok': true}});
+      this.answer = const {'ok': true},
+      this.costUsd});
 
   KeyInfo? info;
   Object? failure;
@@ -91,6 +94,12 @@ final class FakeProvider implements AiProvider {
 
   /// The JSON object [complete] answers with.
   Map<String, Object?> answer;
+
+  /// The cost [complete] reports (null: none).
+  double? costUsd;
+
+  /// What [complete] alone throws (an answer the client rejects after it was paid for).
+  Object? completeFailure;
   final calls = <String>[];
 
   /// The request [complete] got last, as the gateway passed it on.
@@ -104,10 +113,11 @@ final class FakeProvider implements AiProvider {
     calls.add('complete $model');
     lastRequest = request;
     if (failure case final failure?) throw failure;
+    if (completeFailure case final failure?) throw failure;
     return AiResult(
         json: answer,
         model: model,
-        usage: const AiUsage(inputTokens: 1, outputTokens: 1));
+        usage: AiUsage(inputTokens: 1, outputTokens: 1, costUsd: costUsd));
   }
 
   @override
