@@ -363,6 +363,8 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
                   box: drafts[i].box,
                   createdAt: existing[ids[i]]?.createdAt ?? now,
                   tags: existing[ids[i]]?.tags ?? const [],
+                  foundByAi: drafts[i].foundByAi ||
+                      (existing[ids[i]]?.foundByAi ?? false),
                 ),
                 drafts[i].familyEdited,
                 existing[ids[i]]),
@@ -481,6 +483,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
               box: drafts[i].box,
               createdAt: now,
               familyEdited: drafts[i].familyEdited,
+              foundByAi: drafts[i].foundByAi,
             ),
         ];
         await _db.batch((batch) {

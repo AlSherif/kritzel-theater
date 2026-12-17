@@ -441,6 +441,43 @@ void main() {
       }
     }
 
+    for (final (size, label) in librarySizes) {
+      for (final locale in ['en', 'de']) {
+        testWidgets(
+            'a figure the cut assist made shows "found by the AI" ($label, '
+            '$locale)', (tester) async {
+          await h.fill(tester);
+          await analyse(tester);
+          await tester.runAsync(() => h.library.addFigures(h.room.id, [
+                FigureDraft(
+                  spritePng: libraryTestPng,
+                  maskPng: libraryTestPng,
+                  box: PixelBox(x: 200, y: 10, width: 40, height: 100),
+                  defaultRole: DefaultRole.actor,
+                  name: 'Princess',
+                  foundByAi: true,
+                ),
+              ]));
+          final l10n = lookupAppLocalizations(Locale(locale));
+          await h.pump(tester, size, AiResultsPager(drawings: [h.room]),
+              locale: locale);
+          // Its label (the row's centre may fall between the sparkle and the text).
+          final badge = find.descendant(
+              of: find.byKey(const ValueKey('figureFoundByAi')),
+              matching: find.text(l10n.reviewFoundByAiBadge));
+          await next(tester);
+          expect(headingOf(tester), l10n.aiResultsFigure(1, 4));
+          expect(badge.hitTestable(), findsNothing, reason: 'Mia');
+          for (var i = 0; i < 3; i++) {
+            await next(tester);
+          }
+          expect(headingOf(tester), l10n.aiResultsFigure(4, 4));
+          expect(badge.hitTestable(), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+
     testWidgets('one picture: no switch; without the wiring no last page',
         (tester) async {
       await h.fill(tester);

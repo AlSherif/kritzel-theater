@@ -109,6 +109,7 @@ final class Figure {
     Iterable<String> tags = const [],
     this.plate,
     Set<FigureField> familyEdited = const {},
+    this.foundByAi = false,
   })  : name = normalizeName(name),
         makesSounds = makesSounds ?? defaultMakesSounds(defaultRole),
         tags = normalizeTags(tags),
@@ -146,6 +147,11 @@ final class Figure {
   /// The fields the family set itself (in the review, the figure sheet); the AI scan leaves
   /// them as they are.
   final Set<FigureField> familyEdited;
+
+  /// Whether the review's cut assist cut it from the AI scan's box (plan scan-follow-ups): it
+  /// records where the cut came from, not who named it, so it stays through every edit and the
+  /// family can't set it.
+  final bool foundByAi;
 
   /// Whether the AI scan named it: it has a name the family didn't set.
   bool get namedByAi =>
@@ -185,6 +191,7 @@ final class Figure {
       tags: tags ?? this.tags,
       plate: plate,
       familyEdited: familyEdited,
+      foundByAi: foundByAi,
     );
     if (!byFamily) return changed;
     return changed
@@ -212,6 +219,7 @@ final class Figure {
         tags: tags,
         plate: plate,
         familyEdited: fields,
+        foundByAi: foundByAi,
       );
 }
 
@@ -228,6 +236,7 @@ final class FigureDraft {
     this.orientation = FigureOrientation.sideRight,
     this.measured,
     this.familyEdited = const {},
+    this.foundByAi = false,
   });
 
   /// The id of an existing figure of the same drawing to keep, or null for a new figure.
@@ -255,4 +264,8 @@ final class FigureDraft {
   /// The fields the family set itself in the review (a typed name, a picked orientation). A
   /// kept figure also keeps its marks and gets one for every field whose value changes.
   final Set<FigureField> familyEdited;
+
+  /// Whether the cut assist made it from the AI scan's box ([Figure.foundByAi]). A kept figure
+  /// keeps its mark either way.
+  final bool foundByAi;
 }

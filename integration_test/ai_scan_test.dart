@@ -355,7 +355,24 @@ void main() {
         find.byTooltip(l10n.reviewFoundByAiBadge), findsNWidgets(found.length));
     await takeScreenshot(tester, 'ai-cut-assist-review-en');
     await tapKey(tester, 'reviewSave');
-    // An analysed photo: the review goes on to the AI's results.
+    // An analysed photo: the review goes on to the AI's results, where the cut assist's
+    // figures keep their mark (stored with the figure, plan scan-follow-ups).
+    final badge = find
+        .descendant(
+            of: find.byKey(const ValueKey('figureFoundByAi')),
+            matching: find.text(l10n.reviewFoundByAiBadge))
+        .hitTestable();
+    var pagesWithBadge = 0;
+    for (var i = 0; i < 30; i++) {
+      if (badge.evaluate().isNotEmpty) pagesWithBadge++;
+      final next = find.byKey(const ValueKey('aiResultsNext'));
+      if (next.evaluate().isEmpty ||
+          tester.widget<FilledButton>(next).onPressed == null) {
+        break;
+      }
+      await tapKey(tester, 'aiResultsNext');
+    }
+    expect(pagesWithBadge, found.length);
     await tapKey(tester, 'aiResultsDone');
     final drawing = (await library.drawings()).single;
     final saved = await library.figures(drawing: drawing.id);
@@ -364,6 +381,8 @@ void main() {
         if (f.name == 'Left' || f.name == 'Right') f
     ];
     expect(halves, isNotEmpty);
+    expect(halves.every((f) => f.foundByAi), isTrue);
+    expect(saved.where((f) => f.foundByAi), hasLength(found.length));
 
     // An existing image: one of the AI's figures is deleted, so its finding is open again and
     // the menu offers to cut it out.
