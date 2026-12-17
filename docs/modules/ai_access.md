@@ -64,6 +64,22 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
 - `AiSendNotice.estimated(pictures:, estimate:, estimateKey:)` (plan [ai-scan](../plans/m3-ai-scan-3-ai-scan.md)): the
   same notice for a consumer that sends several requests or builds them behind its own port: it names the number of
   pictures and shows the consumer's summed estimate, fetched again when the consent or `estimateKey` changes.
+- Shared helpers for consumers (plan [scan-follow-ups](../plans/m4-story-spike-2-scan-follow-ups.md), architecture
+  review A5), technical and without business meaning:
+  - `PortableSchema` builds an answer's schema in the portable subset (`text`, `number`, `integer`, `boolean`,
+    `numbers`, `choice(values, orUnknown:)`, `list`, `object`: closed, every field required) with placeholders instead
+    of null (`PortableSchema.unknown`, `""`, an empty list); `checkPortableSchema` refuses anything else (`maxLength`,
+    `minItems`, number limits, `anyOf`, type lists, `null` in an enum, open objects, optional fields) with an
+    `ArgumentError`. The gateway runs it on every request (`complete` and `estimate`), before anything is sent.
+  - `AnswerReader` reads one answer object (`text`, `choice`, `choices`, `flag`, `integer`, `numbers`, `wordLists`)
+    and keeps in `extras` what it can't map and every field nobody read: nothing is cut or dropped. Word lists (tags)
+    read numbers and booleans as text and a single word as a one-word list, and keep objects and lists among the
+    words as written. `numbersOf` checks a list of numbers. `drawings`' `FieldReader` adds boxes, points and
+    `TagSet`s on top; `stories` uses it as it is.
+  - `AiProblem` (one value per `AiFailure`, `AiProblem.of`) for consumers whose domain failure types can't name
+    `AiFailure`; `aiProblemMessage(l10n, problem, language, dailyLimitResetsAt:)` and
+    `aiProblemNeedsSettings(problem, dailyLimitResetsAt:)` give every consumer the same message and way out.
+  - `aiTextLanguageOf(context)`: the language a model writes in, the app's (`de` or `en`, else `en`).
 - Providers `aiGatewayProvider`, `aiConnectionProvider` (tests override them).
 
 **Depends on:** no module; OpenRouter over HTTPS (`https://openrouter.ai/api/v1`).
@@ -120,11 +136,12 @@ it routes to; providers that store data or train on it are excluded by `data_col
 someone in the family starts it, never in the background), the cost (the parent's own account, up to the key's
 limit) and how to withdraw it. Withdrawing keeps the key; disconnecting keeps the consent.
 
-**Internal layout:** `domain/` request, result, failure and estimate types, the consent, the kid-safe preamble, the
-request limits, the output check, the gateway policy (`PolicyGateway`) and the ports for key store, consent, model
-settings and provider; `data/` the hand-written `OpenRouterClient` (`http`; chat completions, `GET /key`,
+**Internal layout:** `domain/` request, result, failure, problem and estimate types, the consent, the kid-safe
+preamble, the request limits, the portable schema, the answer reader, the output check, the gateway policy
+(`PolicyGateway`) and the ports for key store, consent, model settings and provider; `data/` the hand-written `OpenRouterClient` (`http`; chat completions, `GET /key`,
 `GET /models`, `POST /auth/keys`), `PkceLogin`, `SecureKeyStore`, `ModelSettings`, `ConsentStore`; `presentation/` the
-settings screen, the model picker, the consent dialog, `ensureAiConsent`, `AiSendNotice` and the providers. Contract tests run the client against recorded responses in
+settings screen, the model picker, the consent dialog, `ensureAiConsent`, `AiSendNotice`, the problem messages and the
+providers. Contract tests run the client against recorded responses in
 `test/fixtures/openrouter/` (written from OpenRouter's API reference, no keys or prompts).
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).
