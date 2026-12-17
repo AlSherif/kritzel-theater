@@ -27,6 +27,7 @@ import 'package:material_ui/material_ui.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
 import 'fixtures/real_photos.dart';
+import 'support/typing.dart';
 
 /// The whole M2 loop on a real device with the real OpenCV, in English: the owner's real
 /// photo `girl-in-her-room.jpg` and a synthetic sheet (fox, owl, tree) are scanned; in the
@@ -104,23 +105,6 @@ void main() {
 
   String fieldText(WidgetTester tester, String key) =>
       tester.widget<TextField>(find.byKey(ValueKey(key))).controller!.text;
-
-  /// Types [text] into the text field [key] and waits, bounded by real time, until the field
-  /// holds it, typing again if it does not: on the slow iOS tablet simulator a text typed right
-  /// after another field's could be lost (nightly run 48996794941, issue #54).
-  Future<void> enterField(WidgetTester tester, String key, String text,
-      {Duration limit = const Duration(seconds: 20)}) async {
-    final finder = find.byKey(ValueKey(key));
-    final clock = Stopwatch()..start();
-    do {
-      await tester.ensureVisible(finder);
-      await tester.pumpAndSettle();
-      await tester.enterText(finder, text);
-      await tester.pumpAndSettle();
-      if (fieldText(tester, key) == text) return;
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    } while (clock.elapsed < limit);
-  }
 
   ReviewController controllerOf(WidgetTester tester) => tester
       .state<FigureReviewScreenState>(find.byType(FigureReviewScreen))
@@ -312,9 +296,12 @@ void main() {
             .selected,
         isTrue);
     await tapKey(tester, 'stageSetMakesSounds');
-    await enterField(tester, 'stageSetFigureName', 'Old tree');
-    await enterField(tester, 'stageSetTitle', 'Garden');
-    await enterField(tester, 'stageSetSetting', 'Behind the house');
+    await typeInto(
+        tester, find.byKey(const ValueKey('stageSetFigureName')), 'Old tree');
+    await typeInto(
+        tester, find.byKey(const ValueKey('stageSetTitle')), 'Garden');
+    await typeInto(tester, find.byKey(const ValueKey('stageSetSetting')),
+        'Behind the house');
     for (final (key, text) in [
       ('stageSetFigureName', 'Old tree'),
       ('stageSetTitle', 'Garden'),

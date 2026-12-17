@@ -30,6 +30,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
+import 'support/typing.dart';
 
 /// Stage set drafts from the AI scan (plan stage-set-drafts) on a real device with the real
 /// OpenCV and fake AIs (no key, no request leaves the device): the scan's fake "sees" what the
@@ -201,8 +202,7 @@ void main() {
       await takeScreenshot(tester, 'stage-set-drafts-$lang');
 
       // The family leaves the title for the AI to give, and saves.
-      await tester.enterText(find.byKey(const ValueKey('stageSetTitle')), '');
-      await tester.pumpAndSettle();
+      await typeInto(tester, find.byKey(const ValueKey('stageSetTitle')), '');
       await tapKey(tester, 'stageSetSave');
       final clock = Stopwatch()..start();
       while (shows(find.byType(StageSetEditorScreen)) &&
