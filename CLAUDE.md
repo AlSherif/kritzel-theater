@@ -59,11 +59,12 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Batches:** current: the M4 batch "Story spike" (approved by the owner 2026-12-17; revision 1 of each plan:
+- **Batches:** current: the M4 batch "Story spike" (approved by the owner 2026-12-17; plans 1–3 at revision 2 after the architecture
+  review of the batch "AI scan", plan 4 at revision 1:
   drawings-inner-parts → scan-follow-ups → story-generation-spike, `docs/plans/m4-story-spike-*`; plan 4
   clean-german-voice runs in parallel in its own worktree `../kritzel-theater-voice`, owner 2026-12-17: research only,
-  no code; whichever of plans 3 and 4 merges last closes the batch). Before plan 1, the architecture review of the
-  batch "AI scan" (its findings may join this batch). Next: the rest of M4, planned from the spike's decisions and the
+  no code; whichever of plans 3 and 4 merges last closes the batch). The architecture review of the batch "AI scan"
+  (`docs/evaluations/architecture-review-ai-scan.md`) is done; its findings are in plans 1–3 and TASKS.md. Next: the rest of M4, planned from the spike's decisions and the
   review after this batch, then the offline batch (own endpoint, on-device classifier, tap-to-segment spike). The M3 batch "AI scan" (approved by the owner 2026-12-15; plans 1, 4, 5 and 7 at
   revision 1, plans 2, 3 and 6 at revision 2: scan-session → ai-scan-contract → ai-scan → ai-cut-assist →
   ai-results-review → stage-set-drafts → figure-parts, `docs/plans/m3-ai-scan-*`; figure-parts after the owner's go at

@@ -769,6 +769,11 @@ Answers while planning the first M4 batch (`docs/plans/m4-story-spike-*`):
   no data moves; a real split can follow those seams later.
 - The open items of the batch "AI scan" (the "found by the AI" mark, the flaky speaker-cue test, better split seeds)
   and the clean German voice research join the same batch.
+- **Architecture review after every batch** (`isaqb-software-architect`); its findings go into the next batch. The
+  review of the batch "AI scan" found 14 issues; all are planned (plans 1–3 of "Story spike", TASKS.md).
+- **Cost gate for paid AI requests (finding A7):** a setting in the AI settings, **off by default**: when switched on,
+  the parent sets a daily limit, and a paid request that would go over it asks for the parent gate first. Free models
+  never ask. The parent gate itself probably becomes a code or a maths question later (M5).
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
