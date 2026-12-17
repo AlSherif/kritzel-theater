@@ -135,4 +135,85 @@ void main() {
           });
     });
   });
+
+  group('findJoins (cut assist, owner 2026-12-17)', () {
+    double inside(
+        List<NormRect> pieces, List<NormRect?> findings, int i, int j) {
+      // The share of the piece's box inside the finding's box (the test's stand-in for pixels).
+      final p = pieces[i], f = findings[j]!;
+      final w = (p.x1 < f.x1 ? p.x1 : f.x1) - (p.x0 > f.x0 ? p.x0 : f.x0);
+      final h = (p.y1 < f.y1 ? p.y1 : f.y1) - (p.y0 > f.y0 ? p.y0 : f.y0);
+      return w <= 0 || h <= 0 ? 0 : w * h / p.area;
+    }
+
+    Map<int, List<int>> joins(List<NormRect> pieces, List<NormRect?> findings,
+            {double minGain = 0.1}) =>
+        findJoins(pieces, findings,
+            inside: (i, j) => inside(pieces, findings, i, j),
+            insideShare: 0.8,
+            minIou: 0.5,
+            minGain: minGain);
+
+    test('a figure cut into a top and a bottom piece is joined', () {
+      final pieces = [
+        NormRect(0.5, 0.2, 0.7, 0.5), // head and body
+        NormRect(0.5, 0.5, 0.7, 0.9), // legs
+        NormRect(0.1, 0.1, 0.3, 0.9), // someone else
+      ];
+      final findings = [NormRect(0.49, 0.19, 0.71, 0.91), null];
+      expect(joins(pieces, findings), {
+        0: [0, 1]
+      });
+    });
+
+    test('one piece, a small gain or pieces mostly outside: nothing joined',
+        () {
+      // One piece inside: that is a match, not a join.
+      expect(
+          joins([NormRect(0.5, 0.2, 0.7, 0.9), NormRect(0.1, 0.1, 0.2, 0.2)],
+              [NormRect(0.5, 0.2, 0.7, 0.9)]),
+          isEmpty);
+      // A big piece and a crumb: the join gains too little over the big piece.
+      expect(
+          joins([NormRect(0.5, 0.2, 0.7, 0.88), NormRect(0.6, 0.88, 0.62, 0.9)],
+              [NormRect(0.5, 0.2, 0.7, 0.9)]),
+          isEmpty);
+      // The second piece lies mostly outside the box.
+      expect(
+          joins([NormRect(0.5, 0.2, 0.7, 0.5), NormRect(0.5, 0.5, 0.9, 0.9)],
+              [NormRect(0.5, 0.2, 0.7, 0.9)]),
+          isEmpty);
+    });
+
+    test('a piece that is another finding\'s best match is left to it', () {
+      final pieces = [
+        NormRect(0.5, 0.2, 0.7, 0.5),
+        NormRect(0.5, 0.5, 0.7, 0.9),
+        NormRect(0.55, 0.6, 0.65, 0.8), // the small figure in front
+      ];
+      final findings = [
+        NormRect(0.5, 0.2, 0.7, 0.9),
+        NormRect(0.55, 0.6, 0.65, 0.8),
+      ];
+      expect(joins(pieces, findings), {
+        0: [0, 1]
+      });
+    });
+
+    test('each piece joins one finding, the best overlap first', () {
+      final pieces = [
+        NormRect(0.1, 0.1, 0.3, 0.5),
+        NormRect(0.1, 0.5, 0.3, 0.9),
+        NormRect(0.1, 0.9, 0.3, 1.0),
+      ];
+      // Two findings around the same pieces: the tighter one takes them.
+      final findings = [
+        NormRect(0.08, 0.08, 0.32, 1.0),
+        NormRect(0.1, 0.1, 0.3, 0.9),
+      ];
+      final result = joins(pieces, findings);
+      expect(result.keys, [1]);
+      expect(result[1], [0, 1]);
+    });
+  });
 }

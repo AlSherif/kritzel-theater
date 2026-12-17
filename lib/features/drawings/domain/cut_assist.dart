@@ -41,6 +41,18 @@ abstract final class CutAssistRules {
   /// finding it holds is that finding merged with background (the cat with its ground, the girl
   /// with the furniture); measured 13 instead of 10 of 18 actors acceptable.
   static const mergeMinFindings = 1;
+
+  /// A cut figure lying at least this share inside a finding's grown box is a piece of it...
+  static const joinInsideShare = 0.8;
+
+  /// ...and two or more pieces are joined when the box around them overlaps the finding's box
+  /// by at least this IoU...
+  static const joinMinIou = 0.5;
+
+  /// ...and by at least this much more than the best single piece (owner, 2026-12-17: figures
+  /// the local search split into several pieces). Measured: inside 0.6–0.9, IoU 0.4–0.65 and
+  /// gain 0.05–0.1 all give the same result; gain 0.2 loses a princess.
+  static const joinMinGain = 0.1;
 }
 
 /// [box] grown by [CutAssistRules.boxGrowth] on each side, inside 0..1.
@@ -54,6 +66,11 @@ NormRect grownBox(NormRect box) {
 /// search's, at [image]'s size) with the AI scan's [findings], of which only those in [open]
 /// take part (no saved figure was matched to them, none of [figures] shows them yet). In this
 /// order:
+/// 0. **pieces joined:** new figures lying inside one finding's grown box that together match it
+///    clearly better than any one of them ([findJoins] with the `join…` rules of
+///    [CutAssistRules]) become one figure (their masks' union) with that finding, marked
+///    [ReviewFigure.foundByAi]; it takes no part in the split, so a join is never split again
+///    and a split part is never joined;
 /// 1. **merges split:** a new figure that is a merge ([findMerges] with
 ///    [CutAssistRules.mergeMinFindings]; a background finding whose centre lies on a background
 ///    element, a `fixed` figure among the figures and [others], doesn't count) is split with [FigureCutter.separate] at the centres of
@@ -68,7 +85,7 @@ NormRect grownBox(NormRect box) {
 ///    already there (overlap ≥
 ///    [existingFigureOverlap]) is left out.
 ///
-/// [others] are figures shown besides (the saved ones in "Cut more"); keys of new figures follow
+/// [join] false leaves step 0 out (for measuring it). [others] are figures shown besides (the saved ones in "Cut more"); keys of new figures follow
 /// the largest key of [figures] and [others]. Nothing the AI returned is dropped: a finding that
 /// ends without a figure stays open in the library's record.
 Future<List<ReviewFigure>> assistCut(
@@ -78,6 +95,7 @@ Future<List<ReviewFigure>> assistCut(
   required ReviewImage image,
   required FigureCutter cutter,
   List<ReviewFigure> others = const [],
+  bool join = true,
 }) async {
   final width = image.width, height = image.height;
   var nextKey =
@@ -93,12 +111,11 @@ Future<List<ReviewFigure>> assistCut(
   int px(double v, int size) => (v * size).floor().clamp(0, size - 1);
   bool keptPart(Mask m) => m.area >= m.width * m.height * minKeptPartShare;
 
-  // 1. Merges split.
   var result = [...figures];
-  final candidates = [
-    for (final f in result)
-      if (f.savedId == null && f.ai == null && f.mask.bounds != null) f,
-  ];
+  List<ReviewFigure> fresh() => [
+        for (final f in result)
+          if (f.savedId == null && f.ai == null && f.mask.bounds != null) f,
+      ];
   // A background finding on a background element is that element (or part of it): it
   // neither splits it nor is cut again.
   bool onBackground(int index, Iterable<ReviewFigure> among) {
@@ -114,6 +131,66 @@ Future<List<ReviewFigure>> assistCut(
     for (final i in openSet.toList()..sort())
       if (findings[i].box != null && !onBackground(i, [...result, ...others])) i
   ];
+
+  // 0. Pieces joined.
+  final grown = {
+    for (final j in withBox)
+      j: grownBox(findings[j].box!).toPixels(width, height)
+  };
+  if (join) {
+    final pieces = fresh();
+    final open = [
+      for (final j in withBox)
+        if (openSet.contains(j)) j
+    ];
+    final joins = findJoins(
+      [for (final f in pieces) normalizedBox(f.mask.bounds!, width, height)],
+      [for (final j in open) findings[j].box],
+      inside: (i, j) => _shareInside(pieces[i].mask, grown[open[j]]!),
+      insideShare: CutAssistRules.joinInsideShare,
+      minIou: CutAssistRules.joinMinIou,
+      minGain: CutAssistRules.joinMinGain,
+    );
+    for (final MapEntry(key: j, value: members) in joins.entries) {
+      final index = open[j];
+      final box = grown[index]!;
+      final parts = [for (final m in members) pieces[m]];
+      // The pieces inside the finding's grown box become one figure; what lies outside (a
+      // neighbour's arm, a scribble) stays a figure of its own if it is big enough, otherwise it
+      // goes with the join, so no pixel is lost.
+      final union = Mask.empty(width, height);
+      final rests = <ReviewFigure>[];
+      for (final part in parts) {
+        final rest = part.mask.subtract(_boxMask(box, width, height));
+        final inBox = part.mask.subtract(rest);
+        if (keptPart(rest)) {
+          rests.add(ReviewFigure.suggested(part.key, rest, fromSplit: true));
+          _addTo(union, inBox);
+        } else {
+          _addTo(union, part.mask);
+        }
+      }
+      final keys = [for (final part in parts) part.key];
+      final joinKey = keys.firstWhere((k) => rests.every((f) => f.key != k),
+          orElse: () => nextKey++);
+      final made = [
+        ReviewFigure.suggested(joinKey, union)
+            .withFinding(index, findings[index], foundByAi: true),
+        ...rests,
+      ];
+      final first = result.indexWhere((f) => keys.contains(f.key));
+      result = [
+        ...result.take(first),
+        ...made,
+        ...result.skip(first).where((f) => !keys.contains(f.key)),
+      ];
+      openSet.remove(index);
+    }
+  }
+  withBox.removeWhere((i) => !openSet.contains(i));
+
+  // 1. Merges split.
+  final candidates = fresh();
   final merges = findMerges(
     [for (final f in candidates) normalizedBox(f.mask.bounds!, width, height)],
     [for (final i in withBox) findings[i].box],
@@ -190,6 +267,36 @@ Future<List<ReviewFigure>> assistCut(
         .withFinding(index, finding, foundByAi: true));
   }
   return result;
+}
+
+/// A [width] × [height] mask set inside [box].
+Mask _boxMask(PixelBox box, int width, int height) {
+  final mask = Mask.empty(width, height);
+  for (var y = box.y; y < box.y + box.height && y < height; y++) {
+    final x1 = box.x + box.width < width ? box.x + box.width : width;
+    mask.pixels.fillRange(y * width + box.x, y * width + x1, 255);
+  }
+  return mask;
+}
+
+/// Sets [part]'s pixels in [into].
+void _addTo(Mask into, Mask part) {
+  for (var p = 0; p < into.pixels.length; p++) {
+    if (part.pixels[p] != 0) into.pixels[p] = 255;
+  }
+}
+
+/// The share of [mask]'s pixels inside [box].
+double _shareInside(Mask mask, PixelBox box) {
+  final area = mask.area;
+  if (area == 0) return 0;
+  var inside = 0;
+  for (var y = box.y; y < box.y + box.height && y < mask.height; y++) {
+    for (var x = box.x; x < box.x + box.width && x < mask.width; x++) {
+      if (mask.pixels[y * mask.width + x] != 0) inside++;
+    }
+  }
+  return inside / area;
 }
 
 bool _sameFigure(Mask a, Mask b) {
