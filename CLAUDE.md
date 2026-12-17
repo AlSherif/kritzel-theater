@@ -61,9 +61,10 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     `- Done: … Not to be resumed.`
 - **Batches:** current: the M4 batch "Story spike" (approved by the owner 2026-12-17; plans 1–3 at revision 2 after the architecture
   review of the batch "AI scan", plan 4 at revision 1:
-  drawings-inner-parts → scan-follow-ups → story-generation-spike, `docs/plans/m4-story-spike-*`; plan 4
-  clean-german-voice runs in parallel in its own worktree `../kritzel-theater-voice`, owner 2026-12-17: research only,
-  no code; whichever of plans 3 and 4 merges last closes the batch). The architecture review of the batch "AI scan"
+  drawings-inner-parts → scan-follow-ups → story-generation-spike → personal-voice (added by the owner 2026-12-17, revision
+  1), `docs/plans/m4-story-spike-*`; plan 4 clean-german-voice runs in parallel in its own worktree
+  `../kritzel-theater-voice`, owner 2026-12-17: research only, no code; whichever of plans 4 and 5 merges last closes
+  the batch). The architecture review of the batch "AI scan"
   (`docs/evaluations/architecture-review-ai-scan.md`) is done; its findings are in plans 1–3 and TASKS.md. Next: the rest of M4, planned from the spike's decisions and the
   review after this batch, then the offline batch (own endpoint, on-device classifier, tap-to-segment spike). The M3 batch "AI scan" (approved by the owner 2026-12-15; plans 1, 4, 5 and 7 at
   revision 1, plans 2, 3 and 6 at revision 2: scan-session → ai-scan-contract → ai-scan → ai-cut-assist →
