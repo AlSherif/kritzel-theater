@@ -91,9 +91,22 @@ Future<List<_Page>> _loadPages(
 
 class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
   late final DrawingLibrary _library = ref.read(drawingLibraryProvider);
-  late final Future<List<_Page>> _pages = _loadPages(_library, widget.drawings);
+
+  /// The pages once loaded (null while loading or after a failed load, [_failed]).
+  List<_Page>? _pages;
+  var _failed = false;
   final _controller = PageController();
   var _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPages(_library, widget.drawings).then((pages) {
+      if (mounted) setState(() => _pages = pages);
+    }, onError: (Object _) {
+      if (mounted) setState(() => _failed = true);
+    });
+  }
 
   @override
   void dispose() {
@@ -123,34 +136,32 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
           ),
         ],
       ),
-      body: SafeArea(
-        child: FutureBuilder<List<_Page>>(
-          future: _pages,
-          builder: (context, snapshot) {
-            final pages = snapshot.data;
-            if (pages == null) {
-              return snapshot.hasError
-                  ? _nothing(l10n)
-                  : const Center(child: CircularProgressIndicator());
-            }
-            if (pages.isEmpty) return _nothing(l10n);
-            return Column(children: [
-              Expanded(
-                child: PageView.builder(
-                  key: const ValueKey('aiResultsPages'),
-                  controller: _controller,
-                  itemCount: pages.length,
-                  onPageChanged: (index) => setState(() => _index = index),
-                  itemBuilder: (context, index) => _KeepAlive(
-                    key: ValueKey('aiResultsPage-$index'),
-                    child: _page(context, l10n, pages[index]),
-                  ),
-                ),
-              ),
-              _bar(l10n, pages.length),
-            ]);
-          },
-        ),
+      body: SafeArea(child: _body(l10n)),
+      // In the Scaffold's bottom bar, so a note (e.g. "3 figures saved") shows above it.
+      bottomNavigationBar: switch (_pages) {
+        final pages? when pages.isNotEmpty =>
+          SafeArea(child: _bar(l10n, pages.length)),
+        _ => null,
+      },
+    );
+  }
+
+  Widget _body(AppLocalizations l10n) {
+    final pages = _pages;
+    if (pages == null) {
+      return _failed
+          ? _nothing(l10n)
+          : const Center(child: CircularProgressIndicator());
+    }
+    if (pages.isEmpty) return _nothing(l10n);
+    return PageView.builder(
+      key: const ValueKey('aiResultsPages'),
+      controller: _controller,
+      itemCount: pages.length,
+      onPageChanged: (index) => setState(() => _index = index),
+      itemBuilder: (context, index) => _KeepAlive(
+        key: ValueKey('aiResultsPage-$index'),
+        child: _page(context, l10n, pages[index]),
       ),
     );
   }

@@ -349,6 +349,8 @@ void main() {
         find.byTooltip(l10n.reviewFoundByAiBadge), findsNWidgets(found.length));
     await takeScreenshot(tester, 'ai-cut-assist-review-en');
     await tapKey(tester, 'reviewSave');
+    // An analysed photo: the review goes on to the AI's results.
+    await tapKey(tester, 'aiResultsDone');
     final drawing = (await library.drawings()).single;
     final saved = await library.figures(drawing: drawing.id);
     final halves = [

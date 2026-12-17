@@ -1460,6 +1460,10 @@ void main() {
       await saveReview(tester);
       expect(find.byKey(const ValueKey('aiResultsPages')), findsOneWidget);
       expect(find.byKey(const ValueKey('fieldUndo-title')), findsOneWidget);
+      // The note on what was saved doesn't cover "Next".
+      expect(find.byKey(const ValueKey('reviewSaved')), findsOneWidget);
+      expect(find.byKey(const ValueKey('aiResultsNext')).hitTestable(),
+          findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('aiResultsDone')));
       await settle(tester);
       expect(find.text('open'), findsOneWidget, reason: 'back where it began');
