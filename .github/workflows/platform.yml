@@ -236,7 +236,14 @@ jobs:
       - name: Warm the Android build
         id: warm
         timeout-minutes: 45
-        run: flutter build apk --debug --target-platform android-x64
+        # One more try after a failed build: a Maven Central download that fails even after Gradle's own retries
+        # (android/gradle.properties) shouldn't fail the job; a real build error fails twice.
+        run: |
+          flutter build apk --debug --target-platform android-x64 || {
+            echo "::warning::Android build failed; retrying once in 30 s"
+            sleep 30
+            flutter build apk --debug --target-platform android-x64
+          }
       - name: Save the native build cache
         if: steps.native-cache.outputs.cache-hit != 'true' && steps.warm.outcome == 'success'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -397,7 +404,13 @@ jobs:
           restore-keys: native-android-all-
       - name: Build the debug APK
         id: build
-        run: flutter build apk --debug
+        # One more try after a failed build, as in android-test.
+        run: |
+          flutter build apk --debug || {
+            echo "::warning::Android build failed; retrying once in 30 s"
+            sleep 30
+            flutter build apk --debug
+          }
       - name: Save the native build cache
         if: steps.native-cache.outputs.cache-hit != 'true' && steps.build.outcome == 'success'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
