@@ -127,6 +127,32 @@ the photos' items):
   join pass for the clipped rests changes nothing.
 - The free variant of the same model and Haiku land close (13 and 14 of 18): the assist doesn't depend on one model.
 
+#### Better split seeds (plan scan-follow-ups, 2026-12-17)
+The split of a local figure holding several findings was seeded at the findings' box centres. Measured by the same
+evaluation (now asserting at least 17 of 18 acceptable actors and 20 of 36 acceptable items for the default), with the
+join, acceptable actors and items per answer set (default · free · Haiku):
+
+| Seeds | Actors acceptable | Actors ideal | Items acceptable | Items ideal | Losses against the centres (acceptable) |
+| --- | --- | --- | --- | --- | --- |
+| Box centres (before) | 15 · 13 · 14 | 12 · 12 · 11 | 20 · 19 · 16 | 18 · 16 · 15 | – |
+| Upper third of each box (tried in ai-cut-assist) | 13 · 15 · 13 | 12 · 12 · 12 | 17 · 18 · 16 | 14 · 16 · 14 | family 3 people, princess and animal items, a Haiku princess |
+| A vertical band of seeds (20–80 % of the box height) | 16 · 16 · 13 | 14 · 15 · 12 | 20 · 17 · 15 | 16 · 13 · 13 | the bunny, an owl item, princess items, a Haiku princess |
+| Each finding's own area (its box's figure pixels no other box covers) | 16 · 16 · 14 | 14 · 14 · 13 | 19 · 17 · 15 | 18 · 16 · 14 | the bunny, owl items (all three) |
+| Own area, only the central half of each box | 15 · 16 · 13 | 11 · 14 · 11 | 17 · 19 · 15 | 16 · 16 · 13 | the bunny, family and owl items, a Haiku princess |
+| Own area or centres, whichever agrees better with the AI's boxes | 16 · 16 · 14 | 14 · 14 · 13 | 20 · 18 · 15 | 19 · 17 · 14 | the bunny, owl items |
+| Own area + the sliver rule at 0.2 (below) | 17 · 16 · 14 | 15 · 14 · 13 | 19 · 17 · 16 | 18 · 16 · 15 | owl items (the bottom-left heart 0.77 → 0.19) |
+| **Kept: own area for a merge of two or more figure findings (else the centres), an inner box keeps its pixels, the sliver rule at 0.4** | **17 · 16 · 14** | **14 · 14 · 12** | **20 · 19 · 17** | **19 · 17 · 16** | **none** |
+
+Per photo with the kept seeds, the changes against the centres: the pencil princesses 2 → 4 acceptable actors for the
+default and the free variant (the two left girls 0.34 and 0.02 → 0.89 and 0.95; Haiku's ideal 3 → 4), the family 4 →
+5 for the free variant, Haiku's animals one more item; the default's family one more ideal item and the free variant's
+animals one ideal actor less (both still acceptable). The bunny (0.73) needed the sliver rule: the own area left it
+only a sliver of the merged figure, the rest of the bunny lies in another local figure, and cut in its box it is whole
+again. The sliver rule's threshold is flat from 0.2 to 0.6 (0.1 loses the bunny; 0.4–0.6 one more item with Haiku's
+answers): kept 0.4. A merge with one figure finding keeps the centres, because own areas cost the owl's bottom-left
+heart (its box lies inside the branch's and partly in the owl's). **What stays:** the faint child on the princess photo
+(0.30, found only as its legs), the one actor of 18 still not acceptable with the default's answers.
+
 ### Owner's decision and the confirmation run (2026-12-16)
 The owner chose, after this report: default `meta/muse-ember-1.1:free` at `minimal`, then `meta/muse-ember` (paid)
 at `minimal`, then `anthropic/claude-haiku-5.5` at `medium`. After the free variant was withdrawn the same day (below)

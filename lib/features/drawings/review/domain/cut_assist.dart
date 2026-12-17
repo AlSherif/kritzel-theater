@@ -51,6 +51,11 @@ abstract final class CutAssistRules {
   /// the local search split into several pieces). Measured: inside 0.6–0.9, IoU 0.4–0.65 and
   /// gain 0.05–0.1 all give the same result; gain 0.2 loses a princess.
   static const joinMinGain = 0.1;
+
+  /// A split part is its finding only from this box IoU with the finding's box; a smaller part
+  /// is a sliver, and the finding is cut in its box (plan scan-follow-ups; 0.2–0.6 give the
+  /// same actors, 0.1 loses the bunny, 0.4–0.6 one more item with Haiku's answers).
+  static const minSplitIou = 0.4;
 }
 
 /// [box] grown by [CutAssistRules.boxGrowth] on each side, inside 0..1.
@@ -72,9 +77,11 @@ NormRect grownBox(NormRect box) {
 ///    and a split part is never joined;
 /// 1. **merges split:** a new figure that is a merge ([findMerges] with
 ///    [CutAssistRules.mergeMinFindings]; a background finding whose centre lies on a background
-///    element, a `fixed` figure among the figures and [others], doesn't count) is split with [FigureCutter.separate] at the centres of
-///    the findings it holds, inside their grown boxes ([grownBox]); the parts are matched to
-///    those findings one to one ([matchFindings]) and marked [ReviewFigure.foundByAi]; the rest
+///    element, a `fixed` figure among the figures and [others], doesn't count) is split with
+///    [FigureCutter.separate], seeded by [splitSeeds] (each finding's own area, or its centre),
+///    inside the findings' grown boxes ([grownBox]); the parts are matched to those findings one
+///    to one ([matchFindings], at least [CutAssistRules.minSplitIou], else the finding is cut in
+///    its box in step 3) and marked [ReviewFigure.foundByAi]; the rest
 ///    of the figure (outside the boxes: a fence, the ground) and parts without a finding stay as
 ///    figures, so no pixel is lost;
 /// 2. **matching:** the rest of the new figures take the findings they match ([withFindings]);
@@ -205,6 +212,8 @@ Future<List<ReviewFigure>> assistCut(
   withBox.removeWhere((i) => !openSet.contains(i));
 
   // 1. Merges split.
+  // Findings a split part covered only as a sliver: cut in their box, never matched (step 2).
+  final cutInBoxOnly = <int>{};
   final candidates = fresh();
   final merges = findMerges(
     [for (final f in candidates) normalizedBox(f.mask.bounds!, width, height)],
@@ -225,17 +234,22 @@ Future<List<ReviewFigure>> assistCut(
     }
     final inBoxes = figure.mask.subtract(figure.mask.subtract(boxes));
     if (inBoxes.isEmpty) continue;
-    final parts = await cutter.separate(image, inBoxes, [
-      for (final index in held)
-        (
-          x: boxCentre(findings[index].box!).x * width,
-          y: boxCentre(findings[index].box!).y * height,
-        ),
-    ]);
-    final matches = matchFindings(
-      [for (final part in parts) normalizedBox(part.bounds!, width, height)],
-      [for (final index in held) findings[index].box],
-    );
+    final heldBoxes = [for (final index in held) findings[index].box!];
+    final (seeds, groups) = splitSeeds(heldBoxes, inBoxes,
+        [for (final index in held) findings[index].role == DefaultRole.fixed]);
+    final parts = await cutter.separate(image, inBoxes, seeds, groups: groups);
+    final partBoxes = [
+      for (final part in parts) normalizedBox(part.bounds!, width, height)
+    ];
+    final matches = matchFindings(partBoxes, heldBoxes);
+    // A part that covers little of its finding's box is a sliver of it (the rest of that figure
+    // lies in another local figure): the finding is cut in its box instead (step 3).
+    for (final MapEntry(key: i, value: m) in [...matches.entries]) {
+      if (partBoxes[i].iou(heldBoxes[m]) < CutAssistRules.minSplitIou) {
+        matches.remove(i);
+        cutInBoxOnly.add(held[m]);
+      }
+    }
     if (matches.isEmpty) continue;
     final made = <ReviewFigure>[];
     final rest = figure.mask.subtract(inBoxes);
@@ -261,8 +275,8 @@ Future<List<ReviewFigure>> assistCut(
   }
 
   // 2. Matching (plan ai-scan).
-  result =
-      withFindings(result, findings, openSet, width: width, height: height);
+  result = withFindings(result, findings, openSet.difference(cutInBoxOnly),
+      width: width, height: height);
   for (final f in result) {
     if (f.ai case final ai?) openSet.remove(ai.finding);
   }
@@ -318,3 +332,54 @@ bool _sameFigure(Mask a, Mask b) {
   final both = a.overlap(b);
   return both > 0 && both / (a.area + b.area - both) >= existingFigureOverlap;
 }
+
+/// The seeds that split [figure] (a merge) at [boxes], the findings it holds ([background]: which
+/// of them are background elements), and the part of each seed (plan scan-follow-ups, measured
+/// on the six real photos). A merge of two or more figure findings is seeded with each finding's
+/// own area: the figure's pixels (every third in each direction) inside its box that no other
+/// box covers, except a box holding the whole of it (the inner finding keeps its pixels). Its
+/// centre seeds a finding without such pixels, and every finding of a merge with fewer figure
+/// findings (a figure with a background element or items around it keeps the centre seeds:
+/// own areas there cost an item).
+(List<MaskPoint>, List<int>?) splitSeeds(
+    List<NormRect> boxes, Mask figure, List<bool> background) {
+  final width = figure.width, height = figure.height;
+  MaskPoint centre(NormRect b) =>
+      (x: boxCentre(b).x * width, y: boxCentre(b).y * height);
+  if (background.where((b) => !b).length < 2) {
+    return ([for (final b in boxes) centre(b)], null);
+  }
+  final px = [for (final b in boxes) b.toPixels(width, height)];
+  bool inBox(PixelBox b, int x, int y) =>
+      x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height;
+  bool holds(PixelBox outer, PixelBox inner) =>
+      outer.x <= inner.x &&
+      outer.y <= inner.y &&
+      outer.x + outer.width >= inner.x + inner.width &&
+      outer.y + outer.height >= inner.y + inner.height;
+
+  final seeds = <MaskPoint>[], groups = <int>[];
+  for (final (j, b) in px.indexed) {
+    final others = [
+      for (final (k, o) in px.indexed)
+        if (k != j && !holds(o, b)) o
+    ];
+    var any = false;
+    for (var y = b.y; y < b.y + b.height; y += _ownAreaStep) {
+      for (var x = b.x; x < b.x + b.width; x += _ownAreaStep) {
+        if (!figure.isSet(x, y) || others.any((o) => inBox(o, x, y))) continue;
+        seeds.add((x: x + 0.5, y: y + 0.5));
+        groups.add(j);
+        any = true;
+      }
+    }
+    if (!any) {
+      seeds.add(centre(boxes[j]));
+      groups.add(j);
+    }
+  }
+  return (seeds, groups);
+}
+
+/// The own area's seeds lie this many working pixels apart (each seeds a small disc).
+const _ownAreaStep = 3;
