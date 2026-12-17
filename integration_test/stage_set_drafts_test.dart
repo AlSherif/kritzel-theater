@@ -19,8 +19,9 @@ import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysi
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_scan_providers.dart';
+import 'package:kritzel_theater/features/drawings/rendering/data/imaging/opencv_contact_sheet.dart';
+import 'package:kritzel_theater/features/drawings/rendering/domain/contact_sheets.dart';
 import 'package:kritzel_theater/features/drawings/review/presentation/review_screen.dart';
-import 'package:kritzel_theater/features/stories/data/ai/contact_sheet.dart';
 import 'package:kritzel_theater/features/stories/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/domain/stage_set_analysis.dart';
@@ -236,8 +237,10 @@ void main() {
       // One contact sheet: two scenes side by side, as wide as allowed.
       expect(describer.sheets, hasLength(1));
       final (width, height) = describer.sheets.single;
-      expect(width,
-          inInclusiveRange(contactSheetLongSide - 8, contactSheetLongSide));
+      expect(
+          width,
+          inInclusiveRange(
+              ContactSheetLimits.longSide - 8, ContactSheetLimits.longSide));
       expect(height, lessThan(width / 2));
       await tapKey(tester, 'stageSetDescribeCheck');
       await waitFor(tester, find.byType(StageSetEditorScreen));
@@ -369,7 +372,7 @@ class _SheetAnalyzer implements StageSetAnalyzer {
 
   @override
   Future<StageSetAnalysis> analyze(StageSetAnalysisInput input) async {
-    final sheet = await contactSheet(input.scenes);
+    final sheet = await const OpenCvContactSheets().compose(input.scenes);
     final mat = cv.imdecode(sheet, cv.IMREAD_COLOR);
     sheets.add((mat.cols, mat.rows));
     mat.dispose();
