@@ -3,7 +3,7 @@
 # repository's cache budget (10 GB) is otherwise filled by them, which evicts the caches main needs (native OpenCV
 # builds, Flutter SDK, AVD snapshots).
 # It also prunes main's outdated caches after each Platform run on main and every morning: within each cache family
-# (the key without its trailing content hash) only the most recently used entry stays. Older dependency states of the
+# (the key without its trailing content hash) only the newest entry stays. Older dependency states of the
 # native OpenCV builds took about 4 GB, pushed the total over the budget, and GitHub then evicted caches the jobs
 # still need, such as the Gradle downloads (owner, 2026-12-17: fewer Maven Central downloads).
 name: Cache cleanup
@@ -51,7 +51,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh cache list --ref refs/heads/main --limit 100 --json id,key,lastAccessedAt > caches.json
+          gh cache list --ref refs/heads/main --limit 100 --json id,key,createdAt > caches.json
           ids="$(python3 .github/scripts/prune_caches.py < caches.json)"
           for id in $ids; do
             gh cache delete "$id" || echo "::warning::could not delete cache $id"
