@@ -1,0 +1,405 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:kritzel_theater/app/app.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/drawings/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/data/imaging/opencv_segmenter.dart';
+import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
+import 'package:kritzel_theater/features/drawings/presentation/review_screen.dart';
+import 'package:kritzel_theater/features/stories/data/ai/contact_sheet.dart';
+import 'package:kritzel_theater/features/stories/data/drift_stage_set_library.dart';
+import 'package:kritzel_theater/features/stories/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/domain/stage_set_analysis.dart';
+import 'package:kritzel_theater/features/stories/presentation/stage_set_editor_screen.dart';
+import 'package:kritzel_theater/features/stories/presentation/stories_providers.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:opencv_dart/opencv_dart.dart' as cv;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../test/fixtures/drawings/synthetic.dart';
+import '../test/support/synthetic_photo.dart';
+
+/// Stage set drafts from the AI scan (plan stage-set-drafts) on a real device with the real
+/// OpenCV and fake AIs (no key, no request leaves the device): the scan's fake "sees" what the
+/// segmenter finds, makes the first figure of each drawing an actor of size class "large" and
+/// proposes a stage set title. (a) Two photos are scanned and analysed; at the end of "Check
+/// the AI's results" one stage set is made from both: the chooser shows the actors taken out,
+/// the editor two scenes with them at their places and the AI's title (screenshot
+/// `stage-set-drafts-<locale>`). After saving, "Let the AI describe this stage set" (the
+/// contact sheet laid out with the real OpenCV) fills the title the family left empty and the
+/// description; the title's undo takes it back. (b) With "One stage set per photo" two stage
+/// sets are saved at once; the actor added to one again starts at its size class.
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  bool shows(Finder finder) => finder.evaluate().isNotEmpty;
+
+  Future<void> takeScreenshot(WidgetTester tester, String name) async {
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot(name);
+  }
+
+  /// Waits for the background work (OpenCV in an isolate, database, files) to finish.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 600; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+      if (i >= 3 &&
+          !shows(find.byType(CircularProgressIndicator, skipOffstage: false))) {
+        break;
+      }
+    }
+    await tester.pumpAndSettle();
+  }
+
+  /// Pumps until [finder] shows; fails when it hasn't after [limit] of real time.
+  Future<void> waitFor(WidgetTester tester, Finder finder,
+      {Duration limit = const Duration(seconds: 30)}) async {
+    final clock = Stopwatch()..start();
+    while (!shows(finder) && clock.elapsed < limit) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+    }
+    if (!shows(finder)) fail('$finder did not show within $limit');
+  }
+
+  Future<void> tapKey(WidgetTester tester, String key) async {
+    // The library tabs and the pager's pages stay alive offscreen: the first match on screen.
+    await waitFor(tester, find.byKey(ValueKey(key)));
+    await tester.ensureVisible(find.byKey(ValueKey(key)).first);
+    await tester.pumpAndSettle();
+    final onScreen = find.byKey(ValueKey(key)).hitTestable();
+    await tester.tap(
+        shows(onScreen) ? onScreen.first : find.byKey(ValueKey(key)).first);
+    await settle(tester);
+  }
+
+  String fieldText(WidgetTester tester, String key) =>
+      tester.widget<TextField>(find.byKey(ValueKey(key))).controller!.text;
+
+  /// The two demo drawings as photos (rendered once).
+  Future<List<Uint8List>> photos() async {
+    final sheets = await separateSheets(width: 1000, height: 714);
+    return [
+      for (final sheet in sheets.take(2))
+        (await syntheticPhoto(sheet: sheet.png)).jpeg,
+    ];
+  }
+
+  Future<(DriftDrawingLibrary, DriftStageSetLibrary, _SheetAnalyzer)> startApp(
+      WidgetTester tester, Locale locale) async {
+    tester.platformDispatcher.localesTestValue = [locale];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    // The parent's consent, as given before.
+    SharedPreferences.setMockInitialValues({
+      'ai_access.consent.version': 1,
+      'ai_access.consent.givenAt': '2026-12-15T09:00:00.000Z',
+      'ai_access.consent.provider': 'https://openrouter.ai/api/v1',
+    });
+    final root = await Directory.systemTemp.createTemp('stage_set_drafts');
+    addTearDown(() => root.delete(recursive: true));
+    final library = DriftDrawingLibrary(
+        DrawingsDatabase(NativeDatabase.memory()),
+        DrawingFiles(() async => root));
+    addTearDown(library.close);
+    final stageSets = DriftStageSetLibrary(
+        StoriesDatabase(NativeDatabase.memory()),
+        () async => Directory('${root.path}/stories'));
+    addTearDown(stageSets.close);
+    final describer = _SheetAnalyzer(locale.languageCode);
+    final shots = await photos();
+    await binding.convertFlutterSurfaceToImage();
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        drawingLibraryProvider.overrideWithValue(library),
+        stageSetLibraryProvider.overrideWithValue(stageSets),
+        photoSourceProvider
+            .overrideWithValue(_Source([for (final p in shots) _Photo(p)])),
+        drawingAnalyzerProvider
+            .overrideWithValue(_SeeingAnalyzer(locale.languageCode)),
+        stageSetAnalyzerProvider.overrideWithValue(describer),
+      ],
+      child: const KritzelTheaterApp(),
+    ));
+    await tester.pumpAndSettle();
+    return (library, stageSets, describer);
+  }
+
+  /// Scans both photos, lets the AI analyse them, saves the reviews and pages through "Check
+  /// the AI's results" to its end.
+  Future<void> scanToTheEnd(
+      WidgetTester tester, DriftDrawingLibrary library) async {
+    await tapKey(tester, 'scanDrawing');
+    await tapKey(tester, 'scanPickPhotos');
+    await tapKey(tester, 'scanSave');
+    await tapKey(tester, 'scanSave');
+    await tapKey(tester, 'scanAnalyze');
+    final clock = Stopwatch()..start();
+    while ((await library.drawings()).any((d) => d.analysedAt == null) &&
+        clock.elapsed < const Duration(seconds: 60)) {
+      await settle(tester);
+    }
+    await tapKey(tester, 'scanReviewFigures');
+    while (shows(find.byType(FigureReviewScreen))) {
+      await tapKey(tester, 'reviewSave');
+    }
+    await waitFor(tester, find.byKey(const ValueKey('aiResultsNext')));
+    while (tester
+            .widget<FilledButton>(find.byKey(const ValueKey('aiResultsNext')))
+            .onPressed !=
+        null) {
+      await tapKey(tester, 'aiResultsNext');
+    }
+    await waitFor(tester, find.byKey(const ValueKey('aiResultsEnd')));
+  }
+
+  /// The actors the AI found, by drawing (the first figure of each).
+  Future<Map<DrawingId, Figure>> actors(DriftDrawingLibrary library) async => {
+        for (final f in await library.figures())
+          if (f.defaultRole == DefaultRole.actor) f.drawing: f,
+      };
+
+  for (final locale in const [Locale('en'), Locale('de')]) {
+    testWidgets(
+        'two analysed photos make one stage set; the AI describes it '
+        '(${locale.languageCode})', (tester) async {
+      final lang = locale.languageCode;
+      final l10n = lookupAppLocalizations(locale);
+      final (library, stageSets, describer) = await startApp(tester, locale);
+      await scanToTheEnd(tester, library);
+      final found = await actors(library);
+      expect(found, hasLength(2), reason: 'an actor on each drawing');
+
+      // One stage set (the switch is off): the chooser has the actors taken out already.
+      expect(
+          find.byKey(const ValueKey('aiResultsOnePerPhoto')), findsOneWidget);
+      expect(find.text(l10n.aiResultsMakeStageSet), findsOneWidget);
+      await tapKey(tester, 'aiResultsMakeStageSet');
+      for (var image = 0; image < 2; image++) {
+        await waitFor(tester, find.byKey(const ValueKey('fromImagePreview')));
+        expect(find.byKey(const ValueKey('fromImageAiChose')), findsOneWidget);
+        await tapKey(tester, 'fromImageNext');
+      }
+      await waitFor(tester, find.byType(StageSetEditorScreen));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('stageSetScreen-1')), findsOneWidget);
+      expect(fieldText(tester, 'stageSetTitle'), _stageSetTitle[lang]);
+      await takeScreenshot(tester, 'stage-set-drafts-$lang');
+
+      // The family leaves the title for the AI to give, and saves.
+      await tester.enterText(find.byKey(const ValueKey('stageSetTitle')), '');
+      await tester.pumpAndSettle();
+      await tapKey(tester, 'stageSetSave');
+      final clock = Stopwatch()..start();
+      while (shows(find.byType(StageSetEditorScreen)) &&
+          clock.elapsed < const Duration(seconds: 30)) {
+        await settle(tester);
+      }
+      final set = (await stageSets.stageSets()).single;
+      expect(set.screens, hasLength(2));
+      for (final (i, screen) in set.screens.indexed) {
+        final placed = {for (final f in screen.figures) f.figure.id};
+        expect(placed, contains(found.values.elementAt(i).id.value),
+            reason: 'scene ${i + 1} has its actor at its place');
+      }
+
+      // Let the AI describe it: from the library's Stage sets tab.
+      while (!shows(find.byKey(const ValueKey('library')))) {
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+      }
+      await tapKey(tester, 'library');
+      await tapKey(tester, 'libraryTab-stageSets');
+      await tapKey(tester, 'stageSet-${set.id.value}');
+      await tapKey(tester, 'stageSetDescribe');
+      expect(find.byKey(const ValueKey('stageSetDescribeQuestion')),
+          findsOneWidget);
+      await tapKey(tester, 'stageSetDescribeConfirm');
+      await waitFor(
+          tester, find.byKey(const ValueKey('stageSetDescribeSummary')));
+      // One contact sheet: two scenes side by side, as wide as allowed.
+      expect(describer.sheets, hasLength(1));
+      final (width, height) = describer.sheets.single;
+      expect(width,
+          inInclusiveRange(contactSheetLongSide - 8, contactSheetLongSide));
+      expect(height, lessThan(width / 2));
+      await tapKey(tester, 'stageSetDescribeCheck');
+      await waitFor(tester, find.byType(StageSetEditorScreen));
+      expect(fieldText(tester, 'stageSetTitle'), _aiTitle[lang]);
+      expect(fieldText(tester, 'stageSetSummary'), _summary[lang]);
+      await tapKey(tester, 'fieldUndo-stageSetTitle');
+      expect(fieldText(tester, 'stageSetTitle'), isEmpty);
+      expect((await stageSets.stageSet(set.id))!.title, isNull);
+      expect((await stageSets.description(set.id))!.description.summary,
+          _summary[lang]);
+    });
+  }
+
+  testWidgets(
+      'one stage set per photo; an actor added again starts at its size (en)',
+      (tester) async {
+    final (library, stageSets, _) = await startApp(tester, const Locale('en'));
+    await scanToTheEnd(tester, library);
+    await tapKey(tester, 'aiResultsOnePerPhoto');
+    await tapKey(tester, 'aiResultsMakeStageSet');
+    final clock = Stopwatch()..start();
+    while ((await stageSets.stageSets()).length < 2 &&
+        clock.elapsed < const Duration(seconds: 60)) {
+      await settle(tester);
+    }
+    final sets = await stageSets.stageSets();
+    expect(sets, hasLength(2));
+    expect(sets.every((s) => s.screens.length == 1), isTrue);
+    expect([for (final s in sets) s.title], everyElement(_stageSetTitle['en']));
+
+    // Open one in the editor and add its actor (size class "large") again.
+    final found = await actors(library);
+    final set = sets.first;
+    final actor = found.values.firstWhere((a) =>
+        set.screens.single.figures.any((f) => f.figure.id == a.id.value));
+    while (!shows(find.byKey(const ValueKey('library')))) {
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+    await tapKey(tester, 'library');
+    await tapKey(tester, 'libraryTab-stageSets');
+    await tapKey(tester, 'stageSet-${set.id.value}');
+    await tapKey(tester, 'stageSetEdit');
+    await tapKey(tester, 'stageSetAdd-${actor.id.value}');
+    await tapKey(tester, 'stageSetSave');
+    final saving = Stopwatch()..start();
+    while (shows(find.byType(StageSetEditorScreen)) &&
+        saving.elapsed < const Duration(seconds: 30)) {
+      await settle(tester);
+    }
+    final placed = (await stageSets.stageSet(set.id))!
+        .screens
+        .single
+        .figures
+        .where((f) => f.figure.id == actor.id.value)
+        .toList();
+    expect(placed, hasLength(2));
+    expect(placed.last.scale, closeTo(0.55 / 0.35, 1e-9),
+        reason: 'large, live: 0.55 of the stage height');
+  });
+}
+
+const _stageSetTitle = {'en': 'At the zoo', 'de': 'Im Zoo'};
+const _aiTitle = {'en': 'Animal friends', 'de': 'Tierfreunde'};
+const _summary = {
+  'en': 'Animals meet on a sunny day.',
+  'de': 'Tiere treffen sich an einem sonnigen Tag.',
+};
+
+/// Sees what the segmenter finds: the first figure an actor of size class "large", the
+/// others unnamed scenery; proposes a stage set title.
+class _SeeingAnalyzer implements DrawingAnalyzer {
+  _SeeingAnalyzer(this.language);
+
+  final String language;
+
+  @override
+  Future<DrawingAnalysis> analyze(AnalysisInput input) async {
+    final candidates = await const OpenCvSegmenter().segment(input.jpeg);
+    return DrawingAnalysis(
+      formatVersion: 2,
+      model: 'test/seeing',
+      language: input.language,
+      drawing: DrawingFindings(
+          title: language == 'de' ? 'Tiere' : 'Animals',
+          stageSetTitle: _stageSetTitle[language]),
+      figures: [
+        for (final (i, c) in candidates.indexed)
+          FigureFinding(
+            box: NormRect(
+                c.box.x / input.width,
+                c.box.y / input.height,
+                (c.box.x + c.box.width) / input.width,
+                (c.box.y + c.box.height) / input.height),
+            name: '${language == 'de' ? 'Figur' : 'Figure'} ${i + 1}',
+            role: i == 0 ? DefaultRole.actor : DefaultRole.fixed,
+            sizeClass: i == 0 ? SizeClass.large : null,
+          ),
+      ],
+    );
+  }
+
+  @override
+  Future<AnalysisCost?> estimate(AnalysisInput input) async =>
+      const AnalysisCost(minUsd: 0.001, maxUsd: 0.003);
+
+  @override
+  Future<FigureParts> findParts(PartsInput input) => throw UnimplementedError();
+
+  @override
+  Future<AnalysisCost?> estimateParts(PartsInput input) =>
+      throw UnimplementedError();
+}
+
+/// Describes a stage set after laying its painted scenes out as the real request would (the
+/// contact sheet, with the real OpenCV); records the sheets' sizes.
+class _SheetAnalyzer implements StageSetAnalyzer {
+  _SheetAnalyzer(this.language);
+
+  final String language;
+  final sheets = <(int, int)>[];
+
+  @override
+  Future<StageSetAnalysis> analyze(StageSetAnalysisInput input) async {
+    final sheet = await contactSheet(input.scenes);
+    final mat = cv.imdecode(sheet, cv.IMREAD_COLOR);
+    sheets.add((mat.cols, mat.rows));
+    mat.dispose();
+    return StageSetAnalysis(
+      summary: _summary[language],
+      tags: const ['mood:cheerful', 'theme:animals'],
+      title: _aiTitle[language],
+      setting: null,
+      model: 'test/describing',
+      language: input.language,
+    );
+  }
+
+  @override
+  Future<StageSetAnalysisCost?> estimate(StageSetAnalysisInput input) async =>
+      const StageSetAnalysisCost(minUsd: 0.001, maxUsd: 0.002);
+}
+
+class _Photo implements PickedPhoto {
+  _Photo(this.bytes);
+
+  final Uint8List bytes;
+
+  @override
+  Future<Uint8List> readBytes() async => bytes;
+
+  @override
+  Future<void> discard() async {}
+}
+
+class _Source implements PhotoSource {
+  _Source(this.photos);
+
+  final List<_Photo> photos;
+
+  @override
+  Future<PickedPhoto?> takePhoto() async => photos.first;
+
+  @override
+  Future<List<PickedPhoto>> pickPhotos(
+          {int limit = maxPhotosPerSession}) async =>
+      photos;
+}
