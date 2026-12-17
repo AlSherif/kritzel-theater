@@ -428,6 +428,8 @@ class _HintLine extends StatelessWidget {
         l10n.reviewHintNoNewFigures,
       null when session != null && session.figures.isEmpty =>
         l10n.reviewHintNoFigures,
+      null when selected != null && selected.foundByAi =>
+        l10n.reviewHintFoundByAi,
       null when selected != null && selected.fromSplit =>
         l10n.reviewHintCheckSplit,
       null => switch (controller.tool) {
