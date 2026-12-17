@@ -18,6 +18,7 @@ import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dar
 import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
+import 'package:kritzel_theater/features/drawings/presentation/find_parts_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -130,7 +131,9 @@ void main() {
           find.byKey(ValueKey('findPartsHas-${owl.id.value}')), findsOneWidget);
 
       // The fox's sheet shows its parts on the sprite.
-      await tester.pageBack();
+      expect(find.byKey(const ValueKey('findPartsProgress')), findsNothing);
+      // Back to the library (the back button's tooltip is localized, so no pageBack).
+      Navigator.of(tester.element(find.byType(FindPartsScreen))).pop();
       await settle(tester);
       await tapKey(tester, 'libraryTab-figures');
       await tapKey(tester, 'figure-${fox.id.value}');
