@@ -96,6 +96,13 @@ longer shows role tiles or asks "Check the roles". Plan
 table). This is not option 2: the default is copied once at placement, and the placed figure's `StageRole` stays the
 only role a story uses; changing a figure's default later changes no stage set.
 
+## Note: drafts from the AI scan and start sizes (plan stage-set-drafts, 2026-12-17)
+The default role now also chooses what a stage set from an analysed image takes out: figures that aren't `fixed` are
+taken out of the plate and placed where drawn with their default roles (the family changes the choice in the same
+chooser). A figure placed from the editor's chooser starts at a height from its size class (ADR-0017, amendment
+"stage sets"); like the default role, the start size is copied once at placement and later changes of the figure
+change no stage set.
+
 ## Consequences
 - `stories` grows: stage sets next to stories. §11 of the architecture document names the seam: a `stage_sets` module
   if it outgrows `stories`.
