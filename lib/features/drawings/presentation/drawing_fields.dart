@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/field_row.dart';
-import '../domain/drawing_analysis.dart' show AnalysisLimits, TagSet;
+import '../domain/description_vocabulary.dart' show TagSet;
+import '../domain/drawing_analysis.dart' show AnalysisLimits;
 import '../domain/metadata.dart';
 import '../domain/stored_analysis.dart';
 import 'figure_fields.dart';

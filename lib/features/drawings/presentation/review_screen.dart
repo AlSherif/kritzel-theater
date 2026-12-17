@@ -11,6 +11,7 @@ import '../domain/drawing.dart';
 import 'ai_results_pager.dart';
 import 'library_widgets.dart' show MakeStageSetDrafts;
 import 'drawings_providers.dart';
+import 'review_providers.dart';
 import 'review_canvas.dart';
 import 'review_controller.dart';
 import 'figure_panel.dart';

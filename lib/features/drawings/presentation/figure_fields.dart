@@ -4,20 +4,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/field_row.dart';
-import '../domain/drawing_analysis.dart'
-    show
-        AnalysisLimits,
-        SizeClass,
-        TagCategory,
-        TagSet,
-        canFindParts,
-        withoutPart;
+import '../domain/description_vocabulary.dart'
+    show SizeClass, TagCategory, TagSet;
+import '../domain/drawing_analysis.dart' show AnalysisLimits, withoutPart;
+import '../domain/drawing_analyzer.dart' show canFindParts;
 import '../domain/figure.dart';
 import '../domain/figure_orientation.dart';
 import '../domain/metadata.dart';
 import '../domain/stored_analysis.dart';
 import 'ai_labels.dart';
-import 'figure_panel.dart' show OrientationChoice;
+import 'orientation_choice.dart';
 import 'figure_parts_widgets.dart' show partLabel, partTooltip;
 import 'figure_sprite.dart';
 import 'library_widgets.dart' show typedNameLimit;

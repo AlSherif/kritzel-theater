@@ -20,7 +20,7 @@ export 'domain/backdrop_handover.dart'
         LegacyPaper;
 export 'domain/background_plates.dart'
     show AllCutOutsRemoved, BackgroundPlates, ChosenRemoved, PlateRecipe;
-export 'domain/drawing_analysis.dart' show SizeClass, TagCategory, TagSet;
+export 'domain/description_vocabulary.dart' show SizeClass, TagCategory, TagSet;
 export 'domain/drawing.dart'
     show BackdropImage, Drawing, DrawingOrigin, Scanned, WithoutActors;
 export 'domain/drawing_library.dart' show DrawingLibrary;
@@ -67,11 +67,11 @@ export 'presentation/drawings_providers.dart'
     show
         backdropHandoverProvider,
         backgroundPlatesProvider,
-        drawingLibraryProvider,
-        flatImagesProvider,
-        paperScannerProvider,
-        photoSourceProvider,
-        segmenterProvider;
+        drawingLibraryProvider;
+export 'presentation/scanning_providers.dart'
+    show paperScannerProvider, photoSourceProvider;
+export 'presentation/review_providers.dart' show segmenterProvider;
+export 'presentation/rendering_providers.dart' show flatImagesProvider;
 export 'presentation/drawing_figure_chooser.dart' show DrawingFigureChooser;
 export 'presentation/drawing_thumbnail.dart' show DrawingThumbnail;
 export 'presentation/figure_fields.dart' show AiTagChips;

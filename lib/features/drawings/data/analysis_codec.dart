@@ -2,6 +2,7 @@
 
 import 'dart:convert';
 
+import '../domain/description_vocabulary.dart';
 import '../domain/drawing_analysis.dart';
 import '../domain/figure.dart';
 import '../domain/figure_orientation.dart';

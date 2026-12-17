@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'drawing_analysis.dart';
+import 'description_vocabulary.dart';
 import 'figure.dart';
 
 /// Two boxes count as the same figure from this overlap (intersection over union) on.

@@ -2,7 +2,7 @@
 
 import 'dart:convert';
 
-import '../domain/drawing_analysis.dart';
+import '../domain/description_vocabulary.dart';
 import '../domain/metadata.dart';
 import 'analysis_codec.dart';
 import 'drawings_database.dart';

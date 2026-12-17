@@ -3,7 +3,7 @@
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
-import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/presentation/ai_labels.dart';
 
 void main() {

@@ -5,7 +5,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../domain/drawing.dart';
-import '../domain/drawing_analysis.dart';
+import '../domain/drawing_analyzer.dart';
 import '../domain/drawing_library.dart';
 import '../domain/stored_analysis.dart';
 

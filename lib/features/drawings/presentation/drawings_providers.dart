@@ -3,29 +3,17 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
-import '../data/ai/openrouter_drawing_analyzer.dart';
 import '../data/drift_drawing_library.dart';
 import '../data/metadata_backfill.dart';
 import '../data/plate_backfill.dart';
 import '../data/thumbnail_backfill.dart';
 import '../data/imaging/opencv_actor_remover.dart';
-import '../data/imaging/opencv_backdrop_renderer.dart';
-import '../data/imaging/opencv_figure_cutter.dart';
-import '../data/imaging/opencv_paper.dart';
-import '../data/imaging/opencv_segmenter.dart';
-import '../data/picker_photo_source.dart';
 import '../domain/actor_free.dart';
 import '../domain/backdrop_handover.dart';
 import '../domain/background_plates.dart';
-import '../domain/drawing_analysis.dart';
 import '../domain/drawing_library.dart';
 import '../domain/ids.dart';
-import '../domain/flat_images.dart';
-import '../domain/review_ports.dart';
-import '../domain/scan_ports.dart';
-import '../domain/segmenter.dart';
 
 /// The family's drawing library on this device. Tests override it (e.g. with a library on an
 /// in-memory database and a temporary folder).
@@ -57,27 +45,6 @@ final drawingLibraryProvider = Provider<DrawingLibrary>((ref) {
   return library;
 });
 
-/// Where the scan flow gets its photos: the system camera and photo picker. Tests override it
-/// with a fake source.
-final photoSourceProvider = Provider<PhotoSource>((ref) => PickerPhotoSource());
-
-/// Finds and straightens the paper in a photo (OpenCV, off the UI isolate).
-final paperScannerProvider =
-    Provider<PaperScanner>((ref) => const OpenCvPaper());
-
-/// The AI scan of a drawing and the parts of a figure, through `ai_access`'s gateway (ADR-0017;
-/// used from plan 3 on). Tests override it with a fake.
-final drawingAnalyzerProvider = Provider<DrawingAnalyzer>(
-    (ref) => OpenRouterDrawingAnalyzer(ref.watch(aiGatewayProvider)));
-
-/// Finds the figure candidates in a saved drawing (OpenCV on the device, off the UI isolate).
-final segmenterProvider = Provider<Segmenter>((ref) => const OpenCvSegmenter());
-
-/// The review's image work: working image, "refine edge" (GrabCut), sprites and masks for the
-/// library (OpenCV on the device, off the UI isolate). Tests override it with a fake.
-final figureCutterProvider =
-    Provider<FigureCutter>((ref) => const OpenCvFigureCutter());
-
 /// Paints figures out of a drawing for background plates (tests override it with a fake).
 final actorRemoverProvider =
     Provider<ActorRemover>((ref) => const OpenCvActorRemover());
@@ -86,14 +53,6 @@ final actorRemoverProvider =
 final backgroundPlatesProvider = Provider<BackgroundPlates>((ref) =>
     BackgroundPlates(
         ref.watch(drawingLibraryProvider), ref.watch(actorRemoverProvider)));
-
-/// Paints flattened backdrop images (tests override it with a fake).
-final backdropRendererProvider =
-    Provider<BackdropRenderer>((ref) => const OpenCvBackdropRenderer());
-
-/// Flat images from library figures, for the stage sets of `stories` (ADR-0015).
-final flatImagesProvider = Provider<FlatImages>((ref) => FlatImages(
-    ref.watch(drawingLibraryProvider), ref.watch(backdropRendererProvider)));
 
 /// The handover of the M2.5 saved backdrops to `stories` (ADR-0015): the library itself, or none
 /// when a test's library has no legacy tables.

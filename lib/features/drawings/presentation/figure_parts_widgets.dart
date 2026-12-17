@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../domain/drawing_analysis.dart';
+import '../domain/drawing_analyzer.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
 import '../domain/ids.dart';

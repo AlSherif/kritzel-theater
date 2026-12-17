@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/data/imaging/opencv_figure_cutter.dart';
 import 'package:kritzel_theater/features/drawings/domain/cut_assist.dart';
+import 'package:kritzel_theater/features/drawings/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/domain/figure.dart';
 import 'package:kritzel_theater/features/drawings/domain/ids.dart';

@@ -5,8 +5,8 @@
 /// (organising). No app rule acts on metadata. It holds no image data.
 library;
 
-import 'drawing_analysis.dart'
-    show DrawingFindings, FigureFinding, PartFinding, SizeClass, TagSet;
+import 'description_vocabulary.dart' show SizeClass, TagSet;
+import 'drawing_analysis.dart' show DrawingFindings, FigureFinding, PartFinding;
 
 /// The version of the measuring rules ([MeasuredLook], [MeasuredDrawing]). Raise it when the
 /// rules change: stored measurements of an older version are measured again in the background.

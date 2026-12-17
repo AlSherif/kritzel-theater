@@ -21,7 +21,9 @@ import 'package:kritzel_theater/features/drawings/data/imaging/opencv_ai_image.d
 import 'package:kritzel_theater/features/drawings/data/imaging/opencv_figure_cutter.dart';
 import 'package:kritzel_theater/features/drawings/data/imaging/opencv_segmenter.dart';
 import 'package:kritzel_theater/features/drawings/domain/cut_assist.dart';
+import 'package:kritzel_theater/features/drawings/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/domain/drawing_analyzer.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask_ops.dart';
 import 'package:kritzel_theater/features/drawings/domain/review.dart';
 import 'package:kritzel_theater/features/drawings/domain/review_ports.dart';

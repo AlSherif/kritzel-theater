@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import '../../domain/drawing_analysis.dart';
+import '../../domain/drawing_analyzer.dart';
 import 'answer_reading.dart';
 import 'parts_request.dart';
 

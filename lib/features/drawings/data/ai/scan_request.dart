@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
+import '../../domain/description_vocabulary.dart';
 import '../../domain/drawing_analysis.dart';
 import '../../domain/figure.dart';
 import '../../domain/metadata.dart';

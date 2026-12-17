@@ -8,7 +8,7 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../../domain/colours.dart';
 import '../../domain/cut_assist.dart';
-import '../../domain/drawing_analysis.dart';
+import '../../domain/description_vocabulary.dart';
 import '../../domain/figure.dart';
 import '../../domain/mask.dart';
 import '../../domain/mask_ops.dart';
@@ -17,7 +17,7 @@ import '../../domain/review.dart';
 import '../../domain/review_ports.dart';
 import 'opencv_memory.dart';
 import 'opencv_metadata.dart';
-import 'opencv_segmenter.dart' show inkMap;
+import 'ink_map.dart';
 import 'outline_relief.dart';
 
 /// "Refine edge": width of the uncertain band on each side of the mask's edge, as a share of

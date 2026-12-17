@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import '../../domain/description_vocabulary.dart';
 import '../../domain/drawing_analysis.dart';
+import '../../domain/drawing_analyzer.dart';
 import '../../domain/figure.dart';
 import '../../domain/figure_orientation.dart';
 import '../../domain/metadata.dart';

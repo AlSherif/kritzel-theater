@@ -2,7 +2,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/drawing_analysis.dart' show NormRect, PartFinding;
+import '../domain/description_vocabulary.dart' show NormRect;
+import '../domain/drawing_analysis.dart' show PartFinding;
 import '../domain/figure.dart';
 import 'figure_sprite.dart';
 

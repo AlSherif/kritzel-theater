@@ -9,6 +9,8 @@ import 'ai_scan_run.dart';
 import 'ai_scan_widgets.dart';
 import 'corner_editor.dart';
 import 'drawings_providers.dart';
+import 'scanning_providers.dart';
+import 'ai_scan_providers.dart';
 import 'drawing_thumbnail.dart';
 import 'library_widgets.dart' show MakeStageSetDrafts;
 import 'review_screen.dart';

@@ -2,7 +2,9 @@
 
 import 'dart:async';
 
+import 'package:kritzel_theater/features/drawings/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/domain/drawing_analyzer.dart';
 
 /// Shared by the AI scan and parts tests (`ai_scan_test.dart`, `scan_screen_test.dart`,
 /// `figure_parts_test.dart`): a fake

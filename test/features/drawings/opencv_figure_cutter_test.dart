@@ -9,7 +9,7 @@ import 'package:kritzel_theater/features/drawings/data/imaging/opencv_memory.dar
 import 'package:kritzel_theater/features/drawings/data/imaging/opencv_paper.dart';
 import 'package:kritzel_theater/features/drawings/data/imaging/opencv_segmenter.dart';
 import 'package:kritzel_theater/features/drawings/domain/cut_assist.dart';
-import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/domain/figure.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask.dart';
 import 'package:kritzel_theater/features/drawings/domain/mask_ops.dart';

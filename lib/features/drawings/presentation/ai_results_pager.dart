@@ -12,6 +12,7 @@ import '../domain/stored_analysis.dart';
 import 'drawing_fields.dart';
 import 'drawing_thumbnail.dart';
 import 'drawings_providers.dart';
+import 'ai_scan_providers.dart';
 import 'figure_fields.dart';
 import 'figure_parts_widgets.dart' show findPartsWithAi;
 import 'figure_sprite.dart';
