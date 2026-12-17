@@ -401,7 +401,9 @@ Plates, fixed figures, saved references and findings on them are left alone. Tho
 sparkle badge on the canvas ("Found by the AI") and a hint when selected. An image whose record still has open
 findings with a box offers "Cut out the N figures the AI found" (its menu, `drawingCutAiFound`, and the analysis
 result, `aiAnalyzeCutFound`; `StoredAnalysis.findingsToCut`): a "Cut more" round (`aiFoundOnly`) proposing only the
-figures that show one. On the six real photos with the default model's answers: actors acceptable without a tap
+figures that show one (a background finding on a saved background figure is not counted: it is that figure; a
+finding whose cut fails stays open and offered). If a split or a cut fails, the review loads as without the assist.
+On the six real photos with the default model's answers: actors acceptable without a tap
 2 → 13 of 18 ([evaluation](../evaluations/ai-scan.md), "Cut assist", `test/features/drawings/ai_cut_assist_eval_test.dart`). Saving stores the values before the AI in the record and applies the findings to the saved figures
 (`applyAnalysisTo`); typed names and picked orientations of new figures are marked as the family's.
 
