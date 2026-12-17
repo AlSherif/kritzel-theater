@@ -274,6 +274,13 @@ void main() {
           isNotEmpty);
     }
     expect(
+        stageSetFailureMessage(
+            en,
+            const StageSetAnalysisFailure(StageSetAnalysisProblem.notStored),
+            'en'),
+        en.actionFailed,
+        reason: 'a description of a newer version is left as it is (A8)');
+    expect(
         stageSetFailureNeedsSettings(
             const StageSetAnalysisFailure(StageSetAnalysisProblem.offline)),
         isFalse);
