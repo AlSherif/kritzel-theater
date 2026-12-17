@@ -16,7 +16,9 @@ import 'tag_editor.dart';
 /// plates), the family's tags and up to three measured main colours with their words
 /// (ADR-0014). The name is written when it is submitted or the sheet closes, the default role,
 /// "makes sounds" and tags at every change. Choosing actor switches "makes sounds" on, fixed or
-/// movable off ([defaultMakesSounds]), as in the stage set editor.
+/// movable off ([defaultMakesSounds]), as in the stage set editor. A name the AI scan gave says
+/// so until the family changes it; what the family sets here is theirs from then on (the AI
+/// never overwrites it).
 class FigureSheet extends StatefulWidget {
   const FigureSheet({
     super.key,
@@ -140,6 +142,19 @@ class _FigureSheetState extends State<FigureSheet> {
               ),
             ],
           ),
+          // The AI scan's name, until the family types their own (plan ai-scan).
+          if (figure.namedByAi)
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _name,
+              builder: (context, value, _) => value.text.trim() == figure.name
+                  ? Padding(
+                      padding: const EdgeInsets.only(left: 44),
+                      child: Text(l10n.figureNamedByAi,
+                          key: const ValueKey('figureNamedByAi'),
+                          style: Theme.of(context).textTheme.bodySmall),
+                    )
+                  : const SizedBox.shrink(),
+            ),
           if (!figure.isPlate) ...[
             const SizedBox(height: 4),
             Text(l10n.figureDefaultRoleHint,
