@@ -11,18 +11,24 @@ import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/ai_access/data/consent_store.dart';
+import 'package:kritzel_theater/features/ai_access/data/cost_gate_prefs.dart';
 import 'package:kritzel_theater/features/ai_access/data/model_settings.dart';
 import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
 import 'package:kritzel_theater/features/ai_access/data/secure_key_store.dart';
+import 'package:kritzel_theater/features/ai_access/domain/cost_gate.dart';
 import 'package:kritzel_theater/features/ai_access/presentation/ai_providers.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/typing.dart';
 
 /// The AI settings on a real device (iOS simulator, Android emulator) with the real secure
 /// storage, the real preferences and a fake OpenRouter (no network): start screen → settings
 /// (parent gate) → AI → paste a key → the consent → agree → connected (label, limit, usage) and
 /// consent given → choose a model → withdraw the consent → disconnect. Then the send notice in a
-/// test harness (no consumer yet). Screenshots `ai-settings-<state>-<locale>` (disconnected,
-/// connected, models), `ai-consent-<locale>` and `ai-send-notice-<locale>`.
+/// test harness (no consumer yet). The cost gate: switched on with a tiny daily limit, a paid
+/// send asks for the parent gate. Screenshots `ai-settings-<state>-<locale>` (disconnected,
+/// connected, models), `ai-consent-<locale>`, `ai-send-notice-<locale>`, `ai-cost-gate-<locale>`
+/// and `ai-cost-gate-send-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -186,6 +192,100 @@ void main() {
       expect(await keys.read(), isNull);
       // Only the key check and the model list were asked; nothing else left the app.
       expect(requests.toSet(), {'GET /api/v1/key', 'GET /api/v1/models'});
+    });
+
+    testWidgets(
+        'the cost gate: switched on with a tiny limit, a paid send asks a '
+        'parent in ${locale.languageCode}', (tester) async {
+      tester.platformDispatcher.localesTestValue = [locale];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      final l10n = lookupAppLocalizations(locale);
+      final language = locale.languageCode;
+      final keys = SecureKeyStore();
+      final consent = ConsentStore(provider: openRouterBaseUrl.toString());
+      final costs = CostGatePrefs();
+      await keys.write('sk-or-v1-integration');
+      await consent.give();
+      await costs.saveGate(const CostGate());
+      addTearDown(keys.delete);
+      addTearDown(consent.withdraw);
+      addTearDown(() => costs.saveGate(const CostGate()));
+      requests.clear();
+
+      await binding.convertFlutterSurfaceToImage();
+      final client = OpenRouterClient(http: openRouter);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [openRouterClientProvider.overrideWithValue(client)],
+        child: const KritzelTheaterApp(),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('settings')));
+      await tester.pumpAndSettle();
+      final hold = await tester.startGesture(
+          tester.getCenter(find.byKey(const ValueKey('parentGateHold'))));
+      for (var i = 0; i < 22; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await hold.up();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('settingsAi')));
+      await tester.pumpAndSettle();
+
+      // Off by default; switched on, the daily limit shows (0.50 USD).
+      final toggle = find.byKey(const ValueKey('aiCostGateSwitch'));
+      await waitFor(tester, toggle, 'the cost gate switch');
+      await tester.ensureVisible(toggle);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+      await tester.tap(toggle);
+      final limit = find.byKey(const ValueKey('aiCostGateLimit'));
+      await waitFor(tester, limit, 'the daily limit field');
+      final tiny = language == 'de' ? '0,01' : '0.01';
+      await typeInto(tester, limit, tiny);
+      for (var i = 0;
+          i < 100 && (await costs.gate()).dailyLimitUsd != 0.01;
+          i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(await costs.gate(),
+          const CostGate(enabled: true, dailyLimitUsd: 0.01));
+      await tester.ensureVisible(limit);
+      await tester.pumpAndSettle();
+      await binding.takeScreenshot('ai-cost-gate-$language');
+
+      // A paid send (the bundled default model) that would cost 2 cents: the parent gate.
+      final result = <bool>[];
+      await tester.pumpWidget(ProviderScope(
+        overrides: [openRouterClientProvider.overrideWithValue(client)],
+        child: MaterialApp(
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: FilledButton(
+                  key: const ValueKey('send'),
+                  onPressed: () async => result.add(await ensureAiSend(context,
+                      slot: AiModelSlot.vision, maxCostUsd: () async => 0.02)),
+                  child: const Text('Send'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('send')));
+      await waitFor(tester, find.byKey(const ValueKey('parentGate')),
+          'the parent gate before a paid send over the limit');
+      expect(find.text(l10n.aiCostGateAction(tiny)), findsOneWidget);
+      await binding.takeScreenshot('ai-cost-gate-send-$language');
+      await tester.tap(find.byKey(const ValueKey('parentGateCancel')));
+      await tester.pumpAndSettle();
+      expect(result, [false]);
+      // Nothing was sent.
+      expect(requests.where((r) => r.startsWith('POST')), isEmpty);
     });
 
     testWidgets(
