@@ -13,7 +13,6 @@ import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
 import '../domain/ids.dart';
-import '../domain/metadata.dart';
 import '../domain/tags.dart';
 import 'drawings_providers.dart';
 import 'figure_sheet.dart';
@@ -220,15 +219,15 @@ class FiguresTab extends ConsumerWidget {
     }
   }
 
-  /// The figure's sheet: name and tags (no parent gate: organising).
+  /// The figure's sheet: its fields and tags (no parent gate: organising).
   Future<void> _figureSheet(BuildContext context, WidgetRef ref, Figure figure,
       _Contents contents) async {
     final DrawingLibrary library = ref.read(drawingLibraryProvider);
-    // Read once, not at every rebuild of the sheet (the keyboard resizes it).
-    // A failed read only means no swatches.
-    final metadata = library
-        .figureMetadata(figure.id)
-        .then<FigureMetadata?>((m) => m, onError: (Object _) => null);
+    // Read once, not at every rebuild of the sheet (the keyboard resizes it); the sheet handles a
+    // failed read.
+    final metadata = library.figureMetadata(figure.id);
+    // The scan record, for the undo back to the values before the AI.
+    final analysis = library.analysis(figure.drawing);
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -257,7 +256,17 @@ class FiguresTab extends ConsumerWidget {
                 // Deleted meanwhile: nothing to change.
               }
             },
+            onOrientation: (orientation) async {
+              try {
+                await library.updateFigure(figure.id, orientation: orientation);
+              } on ArgumentError {
+                // Deleted meanwhile: nothing to change.
+              }
+            },
+            onDescription: (description) =>
+                library.setFigureDescription(figure.id, description),
             metadata: metadata,
+            analysis: analysis,
           ),
         ),
       ),

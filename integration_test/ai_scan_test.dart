@@ -15,6 +15,8 @@ import 'package:kritzel_theater/features/drawings/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/data/imaging/opencv_segmenter.dart';
 import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/domain/figure.dart'
+    show FigureField;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
 import 'package:kritzel_theater/features/drawings/presentation/review_controller.dart';
@@ -30,12 +32,15 @@ import '../test/support/synthetic_photo.dart';
 /// drawings are scanned and analysed at the end of the scan; the review shows the AI's names
 /// and roles; after saving, the library shows the names and the analysed mark. (b) A drawing
 /// saved without the AI is analysed from its menu: the AI's names fill the unnamed figures, the
-/// family's name stays; analysing again asks first, and cancel sends nothing. (c) The cut
+/// family's name stays; analysing again asks first, and cancel sends nothing. In (a) the
+/// review then goes on to "Check the AI's results" (plan ai-results-review): the family undoes
+/// the AI's name (and role or view) of the first figure, swipes on, renames the next and pages
+/// to the end; the library keeps it. (c) The cut
 /// assist (plan ai-cut-assist): the AI sees one figure as two, the review splits it on the
 /// device and marks both "found by the AI"; after one of them is deleted, the image's menu
 /// offers to cut out the figure the AI found, in a "Cut more" round with only that. Screenshots
 /// `ai-scan-notice-<locale>`, `ai-scan-progress-<locale>`, `ai-scan-review-<locale>`,
-/// `ai-cut-assist-review-en` and `ai-cut-assist-more-en`.
+/// `ai-results-<locale>`, `ai-cut-assist-review-en` and `ai-cut-assist-more-en`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -66,6 +71,16 @@ void main() {
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
+    await settle(tester);
+  }
+
+  /// The widget with [key] on the shown page (the pager keeps the others alive off screen).
+  Finder visible(String key) => find.byKey(ValueKey(key)).hitTestable();
+
+  Future<void> tapVisible(WidgetTester tester, String key) async {
+    await tester.ensureVisible(find.byKey(ValueKey(key)).first);
+    await tester.pumpAndSettle();
+    await tester.tap(visible(key));
     await settle(tester);
   }
 
@@ -162,7 +177,7 @@ void main() {
       expect(figures.any((f) => f.ai != null), isTrue);
       await takeScreenshot(tester, 'ai-scan-review-${locale.languageCode}');
 
-      // Saving keeps the names; the next drawing follows, then the review closes.
+      // Saving keeps the names; the next drawing follows, then the AI's results open.
       while (find.byType(FigureReviewScreen).evaluate().isNotEmpty) {
         await tapKey(tester, 'reviewSave');
       }
@@ -173,6 +188,77 @@ void main() {
       expect(saved, isNotEmpty);
       expect(saved.every((f) => f.namedByAi), isTrue,
           reason: 'named by the AI, not by the family');
+
+      // Check the AI's results (plan ai-results-review): the first picture, then its figures.
+      expect(find.text(l10n.aiResultsTitle), findsOneWidget);
+      expect(find.text(l10n.aiScanPicture(1)), findsOneWidget);
+      expect(visible('fieldUndo-title'), findsOneWidget);
+      final first = (await library.figures(drawing: drawings.last.id))
+        ..sort((a, b) => a.box.x.compareTo(b.box.x));
+      final firstRecord = (await library.analysis(drawings.last.id))!;
+      await tapVisible(tester, 'aiResultsNext');
+      expect(find.text(l10n.aiResultsFigure(1, first.length)), findsOneWidget);
+      // Undo the AI's name: the figure has none again, as the family's choice; and the role or
+      // view the AI changed goes back as well.
+      await tapVisible(tester, 'fieldUndo-name');
+      for (final field in ['role', 'orientation']) {
+        if (visible('fieldUndo-$field').evaluate().isNotEmpty) {
+          await tapVisible(tester, 'fieldUndo-$field');
+        }
+      }
+      await takeScreenshot(tester, 'ai-results-${locale.languageCode}');
+      // Swipe on and rename the next figure.
+      if (first.length > 1) {
+        // From the heading (a text field would take the drag), scrolled back into view.
+        await tester.ensureVisible(
+            find.byKey(const ValueKey('aiResultsHeading')).first);
+        await tester.pumpAndSettle();
+        await tester.flingFrom(
+            tester.getCenter(visible('aiResultsHeading')),
+            Offset(
+                -tester.view.physicalSize.width /
+                    tester.view.devicePixelRatio /
+                    2,
+                0),
+            1000);
+        await settle(tester);
+        expect(
+            find.text(l10n.aiResultsFigure(2, first.length)), findsOneWidget);
+        await tester.enterText(visible('figureName'), 'Lotta');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await settle(tester);
+      }
+      // Through every page to the end, then done.
+      while (tester
+              .widget<FilledButton>(find.byKey(const ValueKey('aiResultsNext')))
+              .onPressed !=
+          null) {
+        await tapVisible(tester, 'aiResultsNext');
+      }
+      await tapKey(tester, 'aiResultsDone');
+      expect(find.byKey(const ValueKey('aiResultsPages')), findsNothing);
+      final checked = {
+        for (final f in await library.figures(drawing: drawings.last.id))
+          f.id: f
+      };
+      final undone = checked[first.first.id]!;
+      final applied = firstRecord.applied.of(undone.id)!;
+      expect(undone.name, isNull);
+      expect(undone.familyEdited, contains(FigureField.name));
+      for (final field in [FigureField.defaultRole, FigureField.orientation]) {
+        if (applied.fields[field] case final change?) {
+          expect(
+              field == FigureField.defaultRole
+                  ? undone.defaultRole
+                  : undone.orientation,
+              change.before,
+              reason: '$field back to the value before the AI');
+        }
+      }
+      if (first.length > 1) {
+        expect(checked[first[1].id]!.name, 'Lotta');
+        expect(checked[first[1].id]!.namedByAi, isFalse);
+      }
 
       await openImages(tester);
       for (final drawing in drawings) {
@@ -214,7 +300,10 @@ void main() {
     expect(analyzer.sent, 1);
     expect(find.textContaining(l10n.aiScanNamed(unnamed.length - 1)),
         findsOneWidget);
-    await tapKey(tester, 'aiAnalyzeClose');
+    // Right after the analysis: check the results, the same pager.
+    await tapKey(tester, 'aiAnalyzeCheck');
+    expect(find.text(l10n.aiResultsTitle), findsOneWidget);
+    await tapKey(tester, 'aiResultsDone');
 
     final named = await library.figures(drawing: drawing.id);
     expect(named.singleWhere((f) => f.id == family.id).name, 'Lotta');
@@ -264,6 +353,8 @@ void main() {
         find.byTooltip(l10n.reviewFoundByAiBadge), findsNWidgets(found.length));
     await takeScreenshot(tester, 'ai-cut-assist-review-en');
     await tapKey(tester, 'reviewSave');
+    // An analysed photo: the review goes on to the AI's results.
+    await tapKey(tester, 'aiResultsDone');
     final drawing = (await library.drawings()).single;
     final saved = await library.figures(drawing: drawing.id);
     final halves = [

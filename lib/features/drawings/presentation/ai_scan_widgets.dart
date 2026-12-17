@@ -13,6 +13,7 @@ import '../domain/drawing_library.dart';
 import '../domain/figure.dart' show DefaultRole;
 import '../domain/finding_match.dart' show normalizedBox;
 import '../domain/stored_analysis.dart';
+import 'ai_results_pager.dart';
 import 'ai_scan_run.dart';
 import 'drawing_thumbnail.dart';
 import 'review_controller.dart' show ReviewMode;
@@ -77,6 +78,12 @@ Future<void> cutAiFound(BuildContext context, Drawing drawing) =>
     Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => FigureReviewScreen(
             drawings: [drawing], mode: ReviewMode.more, aiFoundOnly: true)));
+
+/// "Check the AI's results" (plan ai-results-review): the pager through [drawings] and their
+/// figures.
+Future<void> checkAiResults(BuildContext context, List<Drawing> drawings) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => AiResultsPager(drawings: drawings)));
 
 /// Opens the AI settings behind the parent gate.
 Future<void> openAiSettings(BuildContext context) async {
@@ -224,8 +231,9 @@ Future<int> aiFoundToCut(DrawingLibrary library, Drawing drawing,
 /// "Let the AI analyze" from an image's menu (plan ai-scan, Decision 7): first the send notice
 /// with the cost (for an image analysed before: when, and that analysing again replaces the AI's
 /// values but keeps the family's), then the parent's consent, then the request with its
-/// progress, result or failure in a dialog. Cancel sends nothing. When the AI found figures that
-/// aren't cut out yet, the result offers to cut them out ([cutAiFound], plan ai-cut-assist).
+/// progress, result or failure in a dialog. Cancel sends nothing. The result offers to check the
+/// AI's results ([checkAiResults], plan ai-results-review) and, when the AI found figures that
+/// aren't cut out yet, to cut them out ([cutAiFound], plan ai-cut-assist).
 Future<void> analyzeDrawingWithAi(BuildContext context,
     {required Drawing drawing,
     required DrawingAnalyzer analyzer,
@@ -241,16 +249,27 @@ Future<void> analyzeDrawingWithAi(BuildContext context,
         builder: (context) => _AnalyzeQuestion(drawing: drawing, run: run));
     if (confirmed != true || !context.mounted) return;
     if (!await ensureAiConsent(context) || !context.mounted) return;
-    final cut = await showDialog<bool>(
+    final next = await showDialog<_AfterAnalysis>(
         context: context,
         barrierDismissible: false,
         builder: (context) =>
             _AnalyzeProgress(run: run, drawing: drawing, library: library));
-    if (cut == true && context.mounted) await cutAiFound(context, drawing);
+    if (!context.mounted) return;
+    switch (next) {
+      case _AfterAnalysis.cut:
+        await cutAiFound(context, drawing);
+      case _AfterAnalysis.check:
+        await checkAiResults(context, [drawing]);
+      case null:
+        break;
+    }
   } finally {
     run.dispose();
   }
 }
+
+/// What the family chose after an analysis.
+enum _AfterAnalysis { cut, check }
 
 class _AnalyzeQuestion extends StatelessWidget {
   const _AnalyzeQuestion({required this.drawing, required this.run});
@@ -365,16 +384,26 @@ class _AnalyzeProgressState extends State<_AnalyzeProgress> {
                         key: const ValueKey('aiAnalyzeCutFound'),
                         style: TextButton.styleFrom(
                             minimumSize: const Size(0, 48)),
-                        onPressed: () => Navigator.of(context).pop(true),
+                        onPressed: () =>
+                            Navigator.of(context).pop(_AfterAnalysis.cut),
                         icon: const Icon(Icons.auto_fix_high),
                         label: Text(l10n.drawingCutAiFound(count)),
                       ),
                     _ => const SizedBox.shrink(),
                   },
                 ),
-              FilledButton(
+              if (result != null)
+                FilledButton.icon(
+                  key: const ValueKey('aiAnalyzeCheck'),
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                  onPressed: () =>
+                      Navigator.of(context).pop(_AfterAnalysis.check),
+                  icon: const Icon(Icons.fact_check),
+                  label: Text(l10n.aiAnalyzeCheckResults),
+                ),
+              TextButton(
                 key: const ValueKey('aiAnalyzeClose'),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
                 onPressed: running ? null : () => Navigator.of(context).pop(),
                 child: Text(l10n.scanDone),
               ),

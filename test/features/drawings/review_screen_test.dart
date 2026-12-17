@@ -1439,6 +1439,45 @@ void main() {
     });
   });
 
+  group('after an AI scan (plan ai-results-review)', () {
+    final analysis = DrawingAnalysis(
+      formatVersion: 2,
+      model: 'test/model',
+      language: 'en',
+      drawing: DrawingFindings(title: 'Granny and the ball'),
+      figures: [
+        FigureFinding(box: NormRect(0.1, 0.2, 0.4, 0.8), name: 'Granny'),
+      ],
+    );
+    setUp(() => cutter.cuts = (_) => null);
+
+    testWidgets(
+        'the last save of an analysed picture goes on to the AI\'s results',
+        (tester) async {
+      await tester.runAsync(() => library.applyAnalysis(drawing.id, analysis));
+      await pump(tester,
+          FigureReviewScreen(drawings: [drawing], checkAiResults: true));
+      await saveReview(tester);
+      expect(find.byKey(const ValueKey('aiResultsPages')), findsOneWidget);
+      expect(find.byKey(const ValueKey('fieldUndo-title')), findsOneWidget);
+      // The note on what was saved doesn't cover "Next".
+      expect(find.byKey(const ValueKey('reviewSaved')), findsOneWidget);
+      expect(find.byKey(const ValueKey('aiResultsNext')).hitTestable(),
+          findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('aiResultsDone')));
+      await settle(tester);
+      expect(find.text('open'), findsOneWidget, reason: 'back where it began');
+    });
+
+    testWidgets('a picture without an analysis just closes', (tester) async {
+      await pump(tester,
+          FigureReviewScreen(drawings: [drawing], checkAiResults: true));
+      await saveReview(tester);
+      expect(find.byKey(const ValueKey('aiResultsPages')), findsNothing);
+      expect(find.text('open'), findsOneWidget);
+    });
+  });
+
   group('with the cut assist (plan ai-cut-assist)', () {
     // Two findings on the left figure (work 20–80 × 30–120): a merge, split between them; a
     // mouse where the local search found nothing (cut in its box, work 0–10 × 135–143).
