@@ -1,0 +1,467 @@
+{
+ "model": "anthropic/claude-sonnet-5.5@low",
+ "prompt": "A calm bedtime story: the girl says goodnight to every thing in her room.",
+ "input": "girl-in-her-room",
+ "language": "en",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.021416,
+ "writingMs": 7428,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 36.2,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a starting size (placement scale)": 2,
+  "a stage effect (light: day, night)": 1,
+  "a stage effect (sparkle, magic)": 1,
+  "a stage wish": 1
+ },
+ "lengths": {
+  "title": [
+   22
+  ],
+  "outline summary": [
+   148
+  ],
+  "role name": [
+   4,
+   6
+  ],
+  "stage wish": [
+   69
+  ],
+  "narration line": [
+   60,
+   88
+  ],
+  "dialogue line": [
+   45,
+   41,
+   36,
+   42,
+   42,
+   50
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/anthropic-claude-sonnet-5.5-low/room-goodnight-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 1230,
+ "reasoningTokens": 0,
+ "promptId": "room-goodnight",
+ "first": {
+  "title": "Goodnight, Little Room",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "A girl says goodnight to the lamp, the screen, the table and the wardrobe in her room. Then the little lamp glows softly and she is ready for sleep."
+   }
+  ],
+  "cast": [
+   {
+    "role": "girl",
+    "name": "Girl",
+    "figure": "girl-in-her-room/0",
+    "voice": "high"
+   },
+   {
+    "role": "screen",
+    "name": "Screen",
+    "figure": "girl-in-her-room/6",
+    "voice": "deep"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "girl",
+      "figure": "girl-in-her-room/0",
+      "x": 0.52,
+      "y": 0.78,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "screen",
+      "figure": "girl-in-her-room/6",
+      "x": 0.45,
+      "y": 0.7,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "The sun has gone down. It is time to sleep in the cosy room.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "night falls",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Goodnight, big lamp. Thank you for the light.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Goodnight, windows with the red curtains.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "girl",
+      "text": "",
+      "x": 0.38,
+      "y": 0.8,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Goodnight, table. Goodnight, screen.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "screen",
+      "text": "Goodnight, sleepy girl. Have sweet dreams.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "girl",
+      "text": "",
+      "x": 0.62,
+      "y": 0.8,
+      "side": "none",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Goodnight, chair. Goodnight, big wardrobe.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "girl",
+      "text": "",
+      "x": 0.34,
+      "y": 0.8,
+      "side": "none",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Goodnight, little lamp. Please glow softly for me.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "The little lamp glows warm and gentle. The girl smiles, and the whole room falls asleep.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "The room gets dim and dark, with only the little lamp glowing softly."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 7428,
+   "costUsd": 0.021416,
+   "answeredBy": "anthropic/claude-sonnet-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 4558,
+   "outputTokens": 1230,
+   "reasoningTokens": 0,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Goodnight, Little Room",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "A girl says goodnight to the lamp, the screen, the table and the wardrobe in her room. Then the little lamp glows softly and she is ready for sleep."
+     }
+    ],
+    "cast": [
+     {
+      "role": "girl",
+      "name": "Girl",
+      "figure": "girl-in-her-room/0",
+      "voice": "high"
+     },
+     {
+      "role": "screen",
+      "name": "Screen",
+      "figure": "girl-in-her-room/6",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "girl",
+        "figure": "girl-in-her-room/0",
+        "x": 0.52,
+        "y": 0.78,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "screen",
+        "figure": "girl-in-her-room/6",
+        "x": 0.45,
+        "y": 0.7,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "The sun has gone down. It is time to sleep in the cosy room.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night falls",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Goodnight, big lamp. Thank you for the light.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Goodnight, windows with the red curtains.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "girl",
+        "text": "",
+        "x": 0.38,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Goodnight, table. Goodnight, screen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "screen",
+        "text": "Goodnight, sleepy girl. Have sweet dreams.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "girl",
+        "text": "",
+        "x": 0.62,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Goodnight, chair. Goodnight, big wardrobe.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "girl",
+        "text": "",
+        "x": 0.34,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Goodnight, little lamp. Please glow softly for me.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "The little lamp glows warm and gentle. The girl smiles, and the whole room falls asleep.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "The room gets dim and dark, with only the little lamp glowing softly."
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,323 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "z-ai-glm-5.3-free-low-princess-heart-c",
+  "title": "Die Suche nach dem großen Herz",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:z-ai/glm-5.3:free@low",
+   "flow:c",
+   "prompt:princess-heart"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "prinzessin",
+      "name": "die Prinzessin mit Tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "maedchenpferd",
+      "name": "das Mädchen mit Pferdeschwanz",
+      "figure": "pencil-princesses-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kleine",
+      "name": "die ganz kleine Figur",
+      "figure": "pencil-princesses-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "gesicht",
+      "name": "das gerahmte Gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "prinzessin",
+        "at": {
+         "x": 0.56,
+         "y": 0.95
+        },
+        "facing": "right"
+       },
+       {
+        "role": "maedchenpferd",
+        "at": {
+         "x": 0.25,
+         "y": 0.95
+        },
+        "facing": "right"
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.46,
+         "y": 0.95
+        },
+        "facing": "right"
+       },
+       {
+        "role": "gesicht",
+        "at": {
+         "x": 0.25,
+         "y": 0.29
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "prinzessin",
+          "factor": 2.0,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "maedchenpferd",
+          "factor": 1.342857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "kleine",
+          "factor": 0.8571428571428573,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "gesicht",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Auf dem Papier stehen vier Prinzessinnen beieinander. Doch etwas fehlt heute.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "Oh! Wo ist denn unser großes Herz hin?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "das Mädchen mit Zopf: Das Herz war doch eben noch da!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gesicht"
+        },
+        "text": "Hallo ihr! Ich schaue von oben immer alles. Ich helfe euch suchen.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "kleine",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Juhu, danke, gerahmtes Gesicht!",
+        "recording": null
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "prinzessin",
+        "at": {
+         "x": 0.56,
+         "y": 0.95
+        },
+        "facing": "right"
+       },
+       {
+        "role": "maedchenpferd",
+        "at": {
+         "x": 0.25,
+         "y": 0.95
+        },
+        "facing": "right"
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.46,
+         "y": 0.95
+        },
+        "facing": "right"
+       },
+       {
+        "role": "gesicht",
+        "at": {
+         "x": 0.25,
+         "y": 0.29
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "prinzessin",
+          "factor": 2.0,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "maedchenpferd",
+          "factor": 1.342857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "kleine",
+          "factor": 0.8571428571428573,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "gesicht",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gesicht"
+        },
+        "text": "Erster Tipp: Hüpft einmal hoch und schaut nach links oben!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "maedchenpferd",
+        "times": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchenpferd"
+        },
+        "text": "Ich sehe nur die kleine Pflanze im Topf.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gesicht"
+        },
+        "text": "Zweiter Tipp: Das Herz versteckt sich gern neben Bildern. Schaut noch mal genau hin!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "Da ist es! Das große Herz war die ganze Zeit bei dir!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Hurra, das Herz ist wieder da!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Prinzessinnen tanzen mit dem Herzen. Ende.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

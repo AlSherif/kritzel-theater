@@ -1,0 +1,117 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "openai-gpt-6-luna-low-room-goodnight-c",
+  "title": "Goodnight, Room",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:openai/gpt-6-luna@low",
+   "flow:c",
+   "prompt:room-goodnight"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "girl",
+      "name": "Girl",
+      "figure": "girl-in-her-room/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [
+       {
+        "role": "girl",
+        "at": {
+         "x": 0.52,
+         "y": 0.65
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "scale",
+        "role": "girl",
+        "factor": 0.8285714285714287,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Goodnight, ceiling lamp. Goodnight, left window and right window.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Goodnight, tall wardrobe. Goodnight, black chair.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Goodnight, screen. Goodnight, table and clothes rack.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Goodnight, little lamp. Goodnight, little box beside me.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Goodnight, room. I hope you have the sweetest dreams.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 3000
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

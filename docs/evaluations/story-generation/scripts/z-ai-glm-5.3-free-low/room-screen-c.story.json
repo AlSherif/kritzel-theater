@@ -1,0 +1,180 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "z-ai-glm-5.3-free-low-room-screen-c",
+  "title": "Der wache Bildschirm erzählt einen Witz",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:z-ai/glm-5.3:free@low",
+   "flow:c",
+   "prompt:room-screen"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "maedchen",
+      "name": "das Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bildschirm",
+      "name": "der Bildschirm",
+      "figure": "girl-in-her-room/6",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room:6"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.52,
+         "y": 0.65
+        },
+        "facing": "right"
+       },
+       {
+        "role": "bildschirm",
+        "at": {
+         "x": 0.45,
+         "y": 0.63
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "maedchen",
+          "factor": 0.8285714285714287,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "bildschirm",
+          "factor": 0.5285714285714285,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Es ist still im Zimmer. Da flackert plötzlich der Bildschirm auf.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "bildschirm",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Guten Morgen! Ich bin wach! Und ich kenne heute einen richtig lustigen Witz!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "maedchen",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Oh, der Bildschirm spricht! Ja, erzähl mal, bitte!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "bildschirm",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Was sagt eine Lampe zur anderen Lampe? ... Du gehst mir nicht mehr aus dem Kopf!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "maedchen",
+        "durationMs": 1000
+       },
+       {
+        "type": "bounce",
+        "role": "maedchen",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Hihihi! Das ist ja lustig! Lampen im Kopf!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Juhu! Lachen macht die beste Elektrizität!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und im hellen Zimmer lachen die beiden noch ein bisschen weiter.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

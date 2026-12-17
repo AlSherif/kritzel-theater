@@ -1,0 +1,673 @@
+{
+ "model": "google/gemini-3.8-flash@low",
+ "prompt": "The girl dreams she is outside on the meadow with her family.",
+ "input": "photos-without-stage-set",
+ "language": "en",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.01111725,
+ "writingMs": 14708,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 47.7,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a role played by another figure in a later scene": 1,
+  "a starting size (placement scale)": 4
+ },
+ "lengths": {
+  "title": [
+   21
+  ],
+  "outline summary": [
+   71,
+   79
+  ],
+  "role name": [
+   4,
+   6,
+   7
+  ],
+  "narration line": [
+   67,
+   69,
+   70
+  ],
+  "dialogue line": [
+   61,
+   34,
+   52,
+   40,
+   26,
+   32
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/scan-dream-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2219,
+ "reasoningTokens": 0,
+ "promptId": "scan-dream",
+ "first": {
+  "title": "A Dream of the Meadow",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b2",
+    "summary": "The girl in her room wishes she could be playing outside under the sun."
+   },
+   {
+    "scene": 2,
+    "place": "b1",
+    "summary": "In her dream, she meets her family on the sunny meadow and they dance together."
+   }
+  ],
+  "cast": [
+   {
+    "role": "girl",
+    "name": "Girl",
+    "figure": "girl-in-her-room/0",
+    "voice": "high"
+   },
+   {
+    "role": "sister",
+    "name": "Sister",
+    "figure": "family-on-meadow-sideways/1",
+    "voice": "normal"
+   },
+   {
+    "role": "brother",
+    "name": "Brother",
+    "figure": "family-on-meadow-sideways/2",
+    "voice": "deep"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b2",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "girl",
+      "figure": "girl-in-her-room/0",
+      "x": 0.5,
+      "y": 0.8,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Inside her cozy room, the girl looked around and made a sweet wish.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "girl",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "I wish I could run outside in the green meadow with everyone!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "turn",
+      "who": "girl",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Time to close my eyes and dream...",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "stage",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "b1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "girl",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.2,
+      "y": 0.82,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "sister",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.5,
+      "y": 0.82,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "brother",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.75,
+      "y": 0.82,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Suddenly, she was outside under the bright sun and the rainbow cloud!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "girl",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Look! The sun is warm and the sky is full of colors!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "sister",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "sister",
+      "text": "Come play with us! The grass is so soft!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "brother",
+      "text": "",
+      "x": 0.65,
+      "y": 0.82,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "brother",
+      "text": "Let us all dance together!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "girl",
+      "text": "",
+      "x": 0.35,
+      "y": 0.82,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "spin",
+      "who": "girl",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": false
+     },
+     {
+      "action": "spin",
+      "who": "sister",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": true
+     },
+     {
+      "action": "bounce",
+      "who": "brother",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "This is the happiest dream ever!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "And hand in hand under the rainbow, they enjoyed the lovely sunny day.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 14708,
+   "costUsd": 0.01111725,
+   "answeredBy": "google/gemini-3.8-flash",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 3728,
+   "outputTokens": 2219,
+   "reasoningTokens": 0,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "A Dream of the Meadow",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b2",
+      "summary": "The girl in her room wishes she could be playing outside under the sun."
+     },
+     {
+      "scene": 2,
+      "place": "b1",
+      "summary": "In her dream, she meets her family on the sunny meadow and they dance together."
+     }
+    ],
+    "cast": [
+     {
+      "role": "girl",
+      "name": "Girl",
+      "figure": "girl-in-her-room/0",
+      "voice": "high"
+     },
+     {
+      "role": "sister",
+      "name": "Sister",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": "normal"
+     },
+     {
+      "role": "brother",
+      "name": "Brother",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b2",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "girl",
+        "figure": "girl-in-her-room/0",
+        "x": 0.5,
+        "y": 0.8,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Inside her cozy room, the girl looked around and made a sweet wish.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "girl",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "I wish I could run outside in the green meadow with everyone!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "turn",
+        "who": "girl",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Time to close my eyes and dream...",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "stage",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "b1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "girl",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.2,
+        "y": 0.82,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "sister",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.5,
+        "y": 0.82,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "brother",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.75,
+        "y": 0.82,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Suddenly, she was outside under the bright sun and the rainbow cloud!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "girl",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Look! The sun is warm and the sky is full of colors!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "sister",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "sister",
+        "text": "Come play with us! The grass is so soft!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "brother",
+        "text": "",
+        "x": 0.65,
+        "y": 0.82,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "brother",
+        "text": "Let us all dance together!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "girl",
+        "text": "",
+        "x": 0.35,
+        "y": 0.82,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "spin",
+        "who": "girl",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": false
+       },
+       {
+        "action": "spin",
+        "who": "sister",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": true
+       },
+       {
+        "action": "bounce",
+        "who": "brother",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "This is the happiest dream ever!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "And hand in hand under the rainbow, they enjoyed the lovely sunny day.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

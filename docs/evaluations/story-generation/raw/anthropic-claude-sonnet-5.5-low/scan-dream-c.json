@@ -1,0 +1,527 @@
+{
+ "model": "anthropic/claude-sonnet-5.5@low",
+ "prompt": "The girl dreams she is outside on the meadow with her family.",
+ "input": "photos-without-stage-set",
+ "language": "en",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.024304,
+ "writingMs": 7376,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 38.2,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a role played by another figure in a later scene": 1,
+  "more than 4 cast members (with figure changes)": 1,
+  "a starting size (placement scale)": 1,
+  "a stage effect (light: day, night)": 1,
+  "an action effect on a figure": 1,
+  "a stage wish": 1,
+  "a size when entering (placement scale)": 3
+ },
+ "lengths": {
+  "title": [
+   23
+  ],
+  "outline summary": [
+   88,
+   99
+  ],
+  "role name": [
+   4,
+   13,
+   11,
+   10
+  ],
+  "stage wish": [
+   38
+  ],
+  "narration line": [
+   65,
+   56,
+   68
+  ],
+  "dialogue line": [
+   61,
+   36,
+   31
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/anthropic-claude-sonnet-5.5-low/scan-dream-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 1343,
+ "reasoningTokens": 0,
+ "promptId": "scan-dream",
+ "first": {
+  "title": "The Girl's Meadow Dream",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b2",
+    "summary": "The girl is in her room. She feels sleepy and wishes for a sunny meadow with her family."
+   },
+   {
+    "scene": 2,
+    "place": "b1",
+    "summary": "In her dream the girl is on the sunny meadow. Her family comes to play and they all smile together."
+   }
+  ],
+  "cast": [
+   {
+    "role": "girl",
+    "name": "Girl",
+    "figure": "girl-in-her-room/0",
+    "voice": "high"
+   },
+   {
+    "role": "small",
+    "name": "Little Sister",
+    "figure": "family-on-meadow-sideways/3",
+    "voice": "high"
+   },
+   {
+    "role": "tiny",
+    "name": "Tiny Sister",
+    "figure": "family-on-meadow-sideways/4",
+    "voice": "high"
+   },
+   {
+    "role": "blue",
+    "name": "Blue Shirt",
+    "figure": "family-on-meadow-sideways/2",
+    "voice": "normal"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b2",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "girl",
+      "figure": "girl-in-her-room/0",
+      "x": 0.5,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "One evening, the girl was in her cosy room. She felt very sleepy.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "I wish I could play outside on a sunny meadow with my family.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "night falls",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "girl",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "The room gets a little dim and dreamy."
+   },
+   {
+    "scene": 2,
+    "place": "b1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "girl",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.4,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "In her dream, the sun was shining on a big green meadow.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "small",
+      "text": "",
+      "x": 0.6,
+      "y": 0.85,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "tiny",
+      "text": "",
+      "x": 0.75,
+      "y": 0.85,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "blue",
+      "text": "",
+      "x": 0.2,
+      "y": 0.85,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "blue",
+      "text": "Hello! We have been waiting for you!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "My dream came true! Let's play!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "small",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 3,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "tiny",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 3,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "They laughed and played under the rainbow cloud. What a happy dream!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 7376,
+   "costUsd": 0.024304,
+   "answeredBy": "anthropic/claude-sonnet-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 5437,
+   "outputTokens": 1343,
+   "reasoningTokens": 0,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Girl's Meadow Dream",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b2",
+      "summary": "The girl is in her room. She feels sleepy and wishes for a sunny meadow with her family."
+     },
+     {
+      "scene": 2,
+      "place": "b1",
+      "summary": "In her dream the girl is on the sunny meadow. Her family comes to play and they all smile together."
+     }
+    ],
+    "cast": [
+     {
+      "role": "girl",
+      "name": "Girl",
+      "figure": "girl-in-her-room/0",
+      "voice": "high"
+     },
+     {
+      "role": "small",
+      "name": "Little Sister",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": "high"
+     },
+     {
+      "role": "tiny",
+      "name": "Tiny Sister",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": "high"
+     },
+     {
+      "role": "blue",
+      "name": "Blue Shirt",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b2",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "girl",
+        "figure": "girl-in-her-room/0",
+        "x": 0.5,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "One evening, the girl was in her cosy room. She felt very sleepy.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "I wish I could play outside on a sunny meadow with my family.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night falls",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "girl",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "The room gets a little dim and dreamy."
+     },
+     {
+      "scene": 2,
+      "place": "b1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "girl",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.4,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "In her dream, the sun was shining on a big green meadow.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "small",
+        "text": "",
+        "x": 0.6,
+        "y": 0.85,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "tiny",
+        "text": "",
+        "x": 0.75,
+        "y": 0.85,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "blue",
+        "text": "",
+        "x": 0.2,
+        "y": 0.85,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "blue",
+        "text": "Hello! We have been waiting for you!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "My dream came true! Let's play!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "small",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "tiny",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "They laughed and played under the rainbow cloud. What a happy dream!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

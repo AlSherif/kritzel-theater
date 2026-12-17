@@ -1,0 +1,353 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-princess-heart-c",
+  "title": "Die Prinzessinnen suchen das Herz",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:princess-heart"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "tasche",
+      "name": "Prinzessin mit Tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "zopf",
+      "name": "Mädchen mit Zopf",
+      "figure": "pencil-princesses-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "klein",
+      "name": "ganz kleine Figur",
+      "figure": "pencil-princesses-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herz",
+      "name": "großes Herz",
+      "figure": "pencil-princesses-sideways/6",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "tasche",
+        "at": {
+         "x": 0.56,
+         "y": 1.0
+        },
+        "facing": "left"
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.35,
+         "y": 0.99
+        },
+        "facing": "right"
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.46,
+         "y": 0.99
+        },
+        "facing": "left"
+       },
+       {
+        "role": "herz",
+        "at": {
+         "x": 0.34,
+         "y": 0.23
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "tasche",
+          "factor": 2.0,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "zopf",
+          "factor": 1.5714285714285716,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "klein",
+          "factor": 0.8571428571428573,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "herz",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Auf dem Papier stehen die Prinzessinnen zusammen. Sie suchen das große Herz.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tasche"
+        },
+        "text": "Wo ist nur das große Herz? Wir haben es doch gemalt gesehen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "Vielleicht ist es ganz in der Nähe. Schaut euch gut um!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "gerahmtes Gesicht: Hallo! Schaut einmal nach oben, zur kleinen Pflanze im Topf!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Mädchen mit Pferdeschwanz: Nach oben? Da ist die Pflanze mit den Blüten!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Und daneben? Ich sehe etwas Rotes. Ist das das Herz?",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "klein",
+        "durationMs": 300
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "tasche",
+        "at": {
+         "x": 0.56,
+         "y": 1.0
+        },
+        "facing": "left"
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.35,
+         "y": 0.99
+        },
+        "facing": "left"
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.46,
+         "y": 0.99
+        },
+        "facing": "left"
+       },
+       {
+        "role": "herz",
+        "at": {
+         "x": 0.34,
+         "y": 0.23
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "tasche",
+          "factor": 2.0,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "zopf",
+          "factor": 1.5714285714285716,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "klein",
+          "factor": 0.8571428571428573,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "herz",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Mädchen gehen ein Stück nach vorn und schauen zur Pflanze hinauf.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "zopf",
+          "to": {
+           "x": 0.38,
+           "y": 0.85
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "klein",
+          "to": {
+           "x": 0.48,
+           "y": 0.85
+          },
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "gerahmtes Gesicht: Ja, das ist es! Das große Herz ist gleich neben dem Rahmen.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "herz",
+        "durationMs": 1000
+       },
+       {
+        "type": "wiggle",
+        "role": "herz",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "herz"
+        },
+        "text": "Ich bin hier und freue mich, dass ihr mich gefunden habt!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tasche"
+        },
+        "text": "Hurra! Wir haben das Herz gefunden!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "zopf",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Das Herz ist so schön groß. Lasst uns hier zusammen bleiben!",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

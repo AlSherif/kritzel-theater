@@ -1,0 +1,698 @@
+{
+ "model": "openai/gpt-6-luna@low",
+ "prompt": "The big sister teaches the little ones a dance.",
+ "input": "family-on-meadow-sideways",
+ "language": "en",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.00069725,
+ "writingMs": 10611,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 18.2,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "more than 4 roles": 1,
+  "a starting size (placement scale)": 4
+ },
+ "lengths": {
+  "title": [
+   16
+  ],
+  "outline summary": [
+   81
+  ],
+  "role name": [
+   10,
+   15,
+   17,
+   10,
+   12
+  ],
+  "dialogue line": [
+   53,
+   38,
+   12,
+   37,
+   29
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/openai-gpt-6-luna-low/meadow-dance-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 1152,
+ "reasoningTokens": 0,
+ "promptId": "meadow-dance",
+ "first": {
+  "title": "The Meadow Dance",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "The big sister teaches the little ones a happy dance beneath the rainbow and sun."
+   }
+  ],
+  "cast": [
+   {
+    "role": "sister",
+    "name": "Big Sister",
+    "figure": "family-on-meadow-sideways/0",
+    "voice": "normal"
+   },
+   {
+    "role": "middle",
+    "name": "Ponytail Friend",
+    "figure": "family-on-meadow-sideways/1",
+    "voice": "normal"
+   },
+   {
+    "role": "blue",
+    "name": "Blue Shirt Friend",
+    "figure": "family-on-meadow-sideways/2",
+    "voice": "normal"
+   },
+   {
+    "role": "little",
+    "name": "Little One",
+    "figure": "family-on-meadow-sideways/3",
+    "voice": "high"
+   },
+   {
+    "role": "smallest",
+    "name": "Smallest One",
+    "figure": "family-on-meadow-sideways/4",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "sister",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.18,
+      "y": 0.61,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "middle",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.47,
+      "y": 0.5,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "blue",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.33,
+      "y": 0.54,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "little",
+      "figure": "family-on-meadow-sideways/3",
+      "x": 0.59,
+      "y": 0.48,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "smallest",
+      "figure": "family-on-meadow-sideways/4",
+      "x": 0.68,
+      "y": 0.48,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "sister",
+      "text": "Let’s learn a dance together! First, clap your hands.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "sister",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "middle",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": true
+     },
+     {
+      "action": "bounce",
+      "who": "blue",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": true
+     },
+     {
+      "action": "bounce",
+      "who": "little",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": true
+     },
+     {
+      "action": "bounce",
+      "who": "smallest",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "sister",
+      "text": "Now sway this way, then sway that way!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "sister",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "middle",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "wiggle",
+      "who": "blue",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "wiggle",
+      "who": "little",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "wiggle",
+      "who": "smallest",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "little",
+      "text": "I can do it!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "sister",
+      "text": "Wonderful! Let’s finish with a twirl.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "spin",
+      "who": "sister",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": false
+     },
+     {
+      "action": "spin",
+      "who": "middle",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": true
+     },
+     {
+      "action": "spin",
+      "who": "blue",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": true
+     },
+     {
+      "action": "spin",
+      "who": "little",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": true
+     },
+     {
+      "action": "spin",
+      "who": "smallest",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "sister",
+      "text": "Our meadow dance is complete!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 10611,
+   "costUsd": 0.00069725,
+   "answeredBy": "openai/gpt-6-luna",
+   "provider": "OpenAI",
+   "finishReason": "stop",
+   "inputTokens": 2162,
+   "outputTokens": 1152,
+   "reasoningTokens": 0,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Meadow Dance",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "The big sister teaches the little ones a happy dance beneath the rainbow and sun."
+     }
+    ],
+    "cast": [
+     {
+      "role": "sister",
+      "name": "Big Sister",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": "normal"
+     },
+     {
+      "role": "middle",
+      "name": "Ponytail Friend",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": "normal"
+     },
+     {
+      "role": "blue",
+      "name": "Blue Shirt Friend",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": "normal"
+     },
+     {
+      "role": "little",
+      "name": "Little One",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": "high"
+     },
+     {
+      "role": "smallest",
+      "name": "Smallest One",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "sister",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.18,
+        "y": 0.61,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "middle",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.47,
+        "y": 0.5,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "blue",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.33,
+        "y": 0.54,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "little",
+        "figure": "family-on-meadow-sideways/3",
+        "x": 0.59,
+        "y": 0.48,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "smallest",
+        "figure": "family-on-meadow-sideways/4",
+        "x": 0.68,
+        "y": 0.48,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "sister",
+        "text": "Let’s learn a dance together! First, clap your hands.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "sister",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "middle",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": true
+       },
+       {
+        "action": "bounce",
+        "who": "blue",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": true
+       },
+       {
+        "action": "bounce",
+        "who": "little",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": true
+       },
+       {
+        "action": "bounce",
+        "who": "smallest",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "sister",
+        "text": "Now sway this way, then sway that way!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "sister",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "middle",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "wiggle",
+        "who": "blue",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "wiggle",
+        "who": "little",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "wiggle",
+        "who": "smallest",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "little",
+        "text": "I can do it!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "sister",
+        "text": "Wonderful! Let’s finish with a twirl.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "spin",
+        "who": "sister",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": false
+       },
+       {
+        "action": "spin",
+        "who": "middle",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": true
+       },
+       {
+        "action": "spin",
+        "who": "blue",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": true
+       },
+       {
+        "action": "spin",
+        "who": "little",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": true
+       },
+       {
+        "action": "spin",
+        "who": "smallest",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "sister",
+        "text": "Our meadow dance is complete!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

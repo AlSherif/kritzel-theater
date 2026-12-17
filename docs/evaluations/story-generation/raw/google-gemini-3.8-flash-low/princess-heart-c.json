@@ -1,0 +1,661 @@
+{
+ "model": "google/gemini-3.8-flash@low",
+ "prompt": "Die Prinzessinnen suchen das große Herz. Das gerahmte Gesicht an der Wand gibt ihnen Tipps.",
+ "input": "pencil-princesses-sideways",
+ "language": "de",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0106245,
+ "writingMs": 14606,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 39.2,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "more than 4 roles": 1,
+  "a starting size (placement scale)": 4,
+  "a size outside 0.5-2 (start)": 3
+ },
+ "lengths": {
+  "title": [
+   16
+  ],
+  "outline summary": [
+   72
+  ],
+  "role name": [
+   21,
+   16,
+   25,
+   17,
+   11
+  ],
+  "narration line": [
+   68
+  ],
+  "dialogue line": [
+   45,
+   37,
+   32,
+   25,
+   57,
+   28,
+   33,
+   47
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/google-gemini-3.8-flash-low/princess-heart-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2233,
+ "reasoningTokens": 0,
+ "promptId": "princess-heart",
+ "first": {
+  "title": "Wo ist das Herz?",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Die Prinzessinnen suchen das Herz, und das Bild an der Wand hilft ihnen."
+   }
+  ],
+  "cast": [
+   {
+    "role": "tasche",
+    "name": "Prinzessin mit Tasche",
+    "figure": "pencil-princesses-sideways/1",
+    "voice": "normal"
+   },
+   {
+    "role": "zopf",
+    "name": "Mädchen mit Zopf",
+    "figure": "pencil-princesses-sideways/2",
+    "voice": "high"
+   },
+   {
+    "role": "pferdeschwanz",
+    "name": "Mädchen mit Pferdeschwanz",
+    "figure": "pencil-princesses-sideways/3",
+    "voice": "high"
+   },
+   {
+    "role": "bild",
+    "name": "Gerahmtes Gesicht",
+    "figure": "pencil-princesses-sideways/5",
+    "voice": "deep"
+   },
+   {
+    "role": "herz",
+    "name": "Großes Herz",
+    "figure": "pencil-princesses-sideways/6",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "bild",
+      "figure": "pencil-princesses-sideways/5",
+      "x": 0.25,
+      "y": 0.29,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "herz",
+      "figure": "pencil-princesses-sideways/6",
+      "x": 0.34,
+      "y": 0.23,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "pferdeschwanz",
+      "figure": "pencil-princesses-sideways/3",
+      "x": 0.25,
+      "y": 0.98,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "zopf",
+      "figure": "pencil-princesses-sideways/2",
+      "x": 0.35,
+      "y": 0.99,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "x": 0.56,
+      "y": 1,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Auf dem bunten Papier suchen die Prinzessinnen nach dem großen Herz.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "tasche",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "tasche",
+      "text": "Wo hat sich unser schönes Herz nur versteckt?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "turn",
+      "who": "zopf",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "zopf",
+      "text": "Hier unten am Boden ist es gar nicht!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "bild",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bild",
+      "text": "Psst! Schaut doch mal nach oben!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "pferdeschwanz",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "pferdeschwanz",
+      "text": "Nach oben? Wie hoch denn?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bild",
+      "text": "Ganz nah bei mir an der Wand! Gleich neben meinem Rahmen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "herz",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 3,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "herz",
+      "text": "Huhu! Hier oben schwebe ich!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "turn",
+      "who": "zopf",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "zopf",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "zopf",
+      "text": "Da ist es ja! Danke, liebes Bild!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "herz",
+      "text": "",
+      "x": 0.45,
+      "y": 0.8,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "tasche",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "tasche",
+      "text": "Jetzt haben wir unser Herz wieder lieb bei uns!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 14606,
+   "costUsd": 0.0106245,
+   "answeredBy": "google/gemini-3.8-flash",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 3001,
+   "outputTokens": 2233,
+   "reasoningTokens": 0,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Wo ist das Herz?",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Die Prinzessinnen suchen das Herz, und das Bild an der Wand hilft ihnen."
+     }
+    ],
+    "cast": [
+     {
+      "role": "tasche",
+      "name": "Prinzessin mit Tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": "normal"
+     },
+     {
+      "role": "zopf",
+      "name": "Mädchen mit Zopf",
+      "figure": "pencil-princesses-sideways/2",
+      "voice": "high"
+     },
+     {
+      "role": "pferdeschwanz",
+      "name": "Mädchen mit Pferdeschwanz",
+      "figure": "pencil-princesses-sideways/3",
+      "voice": "high"
+     },
+     {
+      "role": "bild",
+      "name": "Gerahmtes Gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "voice": "deep"
+     },
+     {
+      "role": "herz",
+      "name": "Großes Herz",
+      "figure": "pencil-princesses-sideways/6",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "bild",
+        "figure": "pencil-princesses-sideways/5",
+        "x": 0.25,
+        "y": 0.29,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "herz",
+        "figure": "pencil-princesses-sideways/6",
+        "x": 0.34,
+        "y": 0.23,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "pferdeschwanz",
+        "figure": "pencil-princesses-sideways/3",
+        "x": 0.25,
+        "y": 0.98,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "zopf",
+        "figure": "pencil-princesses-sideways/2",
+        "x": 0.35,
+        "y": 0.99,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "tasche",
+        "figure": "pencil-princesses-sideways/1",
+        "x": 0.56,
+        "y": 1,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Auf dem bunten Papier suchen die Prinzessinnen nach dem großen Herz.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "tasche",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "tasche",
+        "text": "Wo hat sich unser schönes Herz nur versteckt?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "turn",
+        "who": "zopf",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "zopf",
+        "text": "Hier unten am Boden ist es gar nicht!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "bild",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bild",
+        "text": "Psst! Schaut doch mal nach oben!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "pferdeschwanz",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "pferdeschwanz",
+        "text": "Nach oben? Wie hoch denn?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bild",
+        "text": "Ganz nah bei mir an der Wand! Gleich neben meinem Rahmen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "herz",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "herz",
+        "text": "Huhu! Hier oben schwebe ich!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "turn",
+        "who": "zopf",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "zopf",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "zopf",
+        "text": "Da ist es ja! Danke, liebes Bild!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "herz",
+        "text": "",
+        "x": 0.45,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "tasche",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "tasche",
+        "text": "Jetzt haben wir unser Herz wieder lieb bei uns!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

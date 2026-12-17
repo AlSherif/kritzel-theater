@@ -1,0 +1,213 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "anthropic-claude-sonnet-5.5-low-scan-home-c",
+  "title": "Die große Schwester kommt heim",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-sonnet-5.5@low",
+   "flow:c",
+   "prompt:scan-home"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "schwester",
+      "name": "Die große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "schwester_2",
+      "name": "Die große Schwester",
+      "figure": "girl-in-her-room/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bildschirm",
+      "name": "Der Bildschirm",
+      "figure": "girl-in-her-room/6",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.3,
+         "y": 0.85
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "scale",
+        "role": "schwester",
+        "factor": 1.3142857142857143,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Sonne scheint. Die große Schwester spielt auf der Wiese.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "schwester",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Schau, ein bunter Regenbogen! Wie schön!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "schwester",
+        "to": {
+         "x": 0.8,
+         "y": 0.85
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Jetzt gehe ich nach Hause.",
+        "recording": null
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room:6"
+      },
+      "onStage": [
+       {
+        "role": "schwester_2",
+        "at": {
+         "x": 0.5,
+         "y": 0.85
+        },
+        "facing": "left"
+       },
+       {
+        "role": "bildschirm",
+        "at": {
+         "x": 0.45,
+         "y": 0.75
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "schwester_2",
+          "factor": 0.8285714285714287,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "bildschirm",
+          "factor": 0.5285714285714285,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Hallo! Du bist wieder da. Was hast du erlebt?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester_2"
+        },
+        "text": "Ich war auf der Wiese. Die Sonne hat gelacht und ich habe einen Regenbogen gesehen!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "schwester_2",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Das klingt wunderbar!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die große Schwester lächelt. Zu Hause ist es am schönsten.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,221 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "google-gemini-3.8-flash-low-meadow-storm-c",
+  "title": "Picknick und Regenbogen",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:google/gemini-3.8-flash@low",
+   "flow:c",
+   "prompt:meadow-storm"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "schwester",
+      "name": "Große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "ben",
+      "name": "Ben",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "mia",
+      "name": "Mia",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.25,
+         "y": 0.75
+        },
+        "facing": "right"
+       },
+       {
+        "role": "ben",
+        "at": {
+         "x": 0.45,
+         "y": 0.75
+        },
+        "facing": "right"
+       },
+       {
+        "role": "mia",
+        "at": {
+         "x": 0.65,
+         "y": 0.75
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "schwester",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "ben",
+          "factor": 1.1714285714285715,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "mia",
+          "factor": 1.0571428571428572,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "An einem wunderschönen Tag treffen sich die Freunde zu einem Picknick auf der Wiese.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "schwester",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Herrlich! Lasst uns unsere Decke ausbreiten und leckere Äpfel essen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ben"
+        },
+        "text": "Mmh, lecker! Das schmeckt so gut.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "mia",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "mia"
+        },
+        "text": "Oje, schaut mal zum Himmel! Da kommen dicke Regentropfen!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "ben",
+        "to": {
+         "x": 0.35,
+         "y": 0.75
+        },
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ben"
+        },
+        "text": "Schnell, rückt alle ganz nah zusammen!",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Doch das Gewitter zieht schnell vorbei, und die warme Sonne strahlt wieder.",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "schwester",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Juchhu! Seht nur den wunderschönen bunten Regenbogen!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "mia",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "mia"
+        },
+        "text": "Jetzt ist unser Picknick noch viel schöner!",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

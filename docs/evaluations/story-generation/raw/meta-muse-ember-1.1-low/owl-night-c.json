@@ -1,0 +1,963 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Die Eule schläft, der Wind weht die Blätter weg, die Eule wacht auf. Dann wird es Nacht.",
+ "input": "painted-owl-on-branch",
+ "language": "de",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001273572,
+ "writingMs": 8479,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 58.9,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "more than 4 roles": 1,
+  "a starting size (placement scale)": 9,
+  "a size outside 0.5-2 (start)": 7,
+  "a stage effect (weather)": 1,
+  "a stage wish": 2,
+  "a stage effect (light: day, night)": 1
+ },
+ "lengths": {
+  "title": [
+   30
+  ],
+  "outline summary": [
+   74,
+   61,
+   56
+  ],
+  "role name": [
+   8,
+   14,
+   16,
+   13,
+   14
+  ],
+  "narration line": [
+   80,
+   58,
+   69,
+   68,
+   52,
+   71
+  ],
+  "dialogue line": [
+   59,
+   65,
+   62,
+   58
+  ],
+  "stage wish": [
+   37,
+   37
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-low/owl-night-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3470,
+ "reasoningTokens": 959,
+ "promptId": "owl-night",
+ "first": {
+  "title": "Die Eule und die Herbstblätter",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Die Eule schläft friedlich auf dem Ast zwischen den bunten Herbstblättern."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "summary": "Ein sanfter Wind kommt und weht die Blätter von dem Ast fort."
+   },
+   {
+    "scene": 3,
+    "place": "s1",
+    "summary": "Die Eule wacht auf, es wird Nacht und sie träumt weiter."
+   }
+  ],
+  "cast": [
+   {
+    "role": "eule",
+    "name": "die Eule",
+    "figure": "painted-owl-on-branch/0",
+    "voice": "normal"
+   },
+   {
+    "role": "rotesblatt",
+    "name": "das rote Blatt",
+    "figure": "painted-owl-on-branch/1",
+    "voice": "normal"
+   },
+   {
+    "role": "kleinblatt",
+    "name": "das kleine Blatt",
+    "figure": "painted-owl-on-branch/2",
+    "voice": "normal"
+   },
+   {
+    "role": "herzblatt",
+    "name": "das Herzblatt",
+    "figure": "painted-owl-on-branch/3",
+    "voice": "normal"
+   },
+   {
+    "role": "rosablatt",
+    "name": "das rosa Blatt",
+    "figure": "painted-owl-on-branch/4",
+    "voice": "normal"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "eule",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "rotesblatt",
+      "figure": "painted-owl-on-branch/1",
+      "x": 0.68,
+      "y": 0.31,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "kleinblatt",
+      "figure": "painted-owl-on-branch/2",
+      "x": 0.34,
+      "y": 0.28,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "herzblatt",
+      "figure": "painted-owl-on-branch/3",
+      "x": 0.35,
+      "y": 0.89,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "rosablatt",
+      "figure": "painted-owl-on-branch/4",
+      "x": 0.63,
+      "y": 0.94,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die große Eule schläft friedlich auf dem Ast zwischen den bunten Herbstblättern.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Ich träume von warmen Blättern und einem ruhigen Herbsttag.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "rotesblatt",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "kleinblatt",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Das rote Blatt oben rechts schaukelt sanft im warmen Wind.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "eule",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "eule",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "rotesblatt",
+      "figure": "painted-owl-on-branch/1",
+      "x": 0.68,
+      "y": 0.31,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "kleinblatt",
+      "figure": "painted-owl-on-branch/2",
+      "x": 0.34,
+      "y": 0.28,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "herzblatt",
+      "figure": "painted-owl-on-branch/3",
+      "x": 0.35,
+      "y": 0.89,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "rosablatt",
+      "figure": "painted-owl-on-branch/4",
+      "x": 0.63,
+      "y": 0.94,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Puh, ein sanfter Wind kommt und pustet durch die Blätter auf dem Ast.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "wind gusts",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "rotesblatt",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "herzblatt",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Hmm, der Wind weht. Ich schlafe noch ein kleines bisschen weiter.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "exit",
+      "who": "rotesblatt",
+      "text": "",
+      "x": 1,
+      "y": 0.3,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "exit",
+      "who": "kleinblatt",
+      "text": "",
+      "x": 1,
+      "y": 0.25,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "exit",
+      "who": "herzblatt",
+      "text": "",
+      "x": 1,
+      "y": 0.6,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "exit",
+      "who": "rosablatt",
+      "text": "",
+      "x": 1,
+      "y": 0.7,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die Blätter wirbeln fort und die Eule sitzt ganz allein auf dem Ast.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Ein sanfter Wind pustet über den Ast."
+   },
+   {
+    "scene": 3,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "eule",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Leise wird es Nacht, und die Eule wacht langsam auf.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "night falls",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "turn",
+      "who": "eule",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Guten Abend! Oh, schon dunkel. Wo sind denn meine Blätter hin?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "eule",
+      "text": "",
+      "x": 0.4,
+      "y": 0.86,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die Eule schaut sich um und lächelt. Morgen kommen neue Blätter vorbei.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Gute Nacht, kleiner Ast. Ich träume weiter bis zum Morgen.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "eule",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Es wird dunkel und Sterne erscheinen."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 8479,
+   "costUsd": 0.001273572,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 2200,
+   "outputTokens": 3470,
+   "reasoningTokens": 959,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die Eule und die Herbstblätter",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Die Eule schläft friedlich auf dem Ast zwischen den bunten Herbstblättern."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "summary": "Ein sanfter Wind kommt und weht die Blätter von dem Ast fort."
+     },
+     {
+      "scene": 3,
+      "place": "s1",
+      "summary": "Die Eule wacht auf, es wird Nacht und sie träumt weiter."
+     }
+    ],
+    "cast": [
+     {
+      "role": "eule",
+      "name": "die Eule",
+      "figure": "painted-owl-on-branch/0",
+      "voice": "normal"
+     },
+     {
+      "role": "rotesblatt",
+      "name": "das rote Blatt",
+      "figure": "painted-owl-on-branch/1",
+      "voice": "normal"
+     },
+     {
+      "role": "kleinblatt",
+      "name": "das kleine Blatt",
+      "figure": "painted-owl-on-branch/2",
+      "voice": "normal"
+     },
+     {
+      "role": "herzblatt",
+      "name": "das Herzblatt",
+      "figure": "painted-owl-on-branch/3",
+      "voice": "normal"
+     },
+     {
+      "role": "rosablatt",
+      "name": "das rosa Blatt",
+      "figure": "painted-owl-on-branch/4",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "eule",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "rotesblatt",
+        "figure": "painted-owl-on-branch/1",
+        "x": 0.68,
+        "y": 0.31,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "kleinblatt",
+        "figure": "painted-owl-on-branch/2",
+        "x": 0.34,
+        "y": 0.28,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "herzblatt",
+        "figure": "painted-owl-on-branch/3",
+        "x": 0.35,
+        "y": 0.89,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "rosablatt",
+        "figure": "painted-owl-on-branch/4",
+        "x": 0.63,
+        "y": 0.94,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die große Eule schläft friedlich auf dem Ast zwischen den bunten Herbstblättern.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Ich träume von warmen Blättern und einem ruhigen Herbsttag.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "rotesblatt",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "kleinblatt",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Das rote Blatt oben rechts schaukelt sanft im warmen Wind.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "eule",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "eule",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "rotesblatt",
+        "figure": "painted-owl-on-branch/1",
+        "x": 0.68,
+        "y": 0.31,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "kleinblatt",
+        "figure": "painted-owl-on-branch/2",
+        "x": 0.34,
+        "y": 0.28,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "herzblatt",
+        "figure": "painted-owl-on-branch/3",
+        "x": 0.35,
+        "y": 0.89,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "rosablatt",
+        "figure": "painted-owl-on-branch/4",
+        "x": 0.63,
+        "y": 0.94,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Puh, ein sanfter Wind kommt und pustet durch die Blätter auf dem Ast.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "wind gusts",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "rotesblatt",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "herzblatt",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Hmm, der Wind weht. Ich schlafe noch ein kleines bisschen weiter.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "exit",
+        "who": "rotesblatt",
+        "text": "",
+        "x": 1,
+        "y": 0.3,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "exit",
+        "who": "kleinblatt",
+        "text": "",
+        "x": 1,
+        "y": 0.25,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "exit",
+        "who": "herzblatt",
+        "text": "",
+        "x": 1,
+        "y": 0.6,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "exit",
+        "who": "rosablatt",
+        "text": "",
+        "x": 1,
+        "y": 0.7,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Blätter wirbeln fort und die Eule sitzt ganz allein auf dem Ast.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Ein sanfter Wind pustet über den Ast."
+     },
+     {
+      "scene": 3,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "eule",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Leise wird es Nacht, und die Eule wacht langsam auf.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night falls",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "turn",
+        "who": "eule",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Guten Abend! Oh, schon dunkel. Wo sind denn meine Blätter hin?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "eule",
+        "text": "",
+        "x": 0.4,
+        "y": 0.86,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Eule schaut sich um und lächelt. Morgen kommen neue Blätter vorbei.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Gute Nacht, kleiner Ast. Ich träume weiter bis zum Morgen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "eule",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Es wird dunkel und Sterne erscheinen."
+     }
+    ]
+   }
+  }
+ ]
+}

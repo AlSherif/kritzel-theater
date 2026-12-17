@@ -1,0 +1,508 @@
+{
+ "model": "openai/gpt-6-luna@low",
+ "prompt": "A royal tea party where the tiny one wants to be heard.",
+ "input": "pencil-princesses-sideways",
+ "language": "en",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.000657,
+ "writingMs": 12364,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 38.4,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "more than 4 roles": 1,
+  "a starting size (placement scale)": 4,
+  "a size outside 0.5-2 (start)": 2
+ },
+ "lengths": {
+  "title": [
+   24
+  ],
+  "outline summary": [
+   77
+  ],
+  "role name": [
+   9,
+   19,
+   17,
+   20,
+   10
+  ],
+  "narration line": [
+   68,
+   68
+  ],
+  "dialogue line": [
+   46,
+   38,
+   19,
+   34,
+   45,
+   26,
+   44,
+   42
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/openai-gpt-6-luna-low/princess-tea-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 1029,
+ "reasoningTokens": 112,
+ "promptId": "princess-tea",
+ "first": {
+  "title": "The Tiny Royal Tea Party",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "At a royal tea party, the tiniest guest finds a way to share her bright idea."
+   }
+  ],
+  "cast": [
+   {
+    "role": "heart",
+    "name": "Big Heart",
+    "figure": "pencil-princesses-sideways/0",
+    "voice": "normal"
+   },
+   {
+    "role": "bag",
+    "name": "Princess with a Bag",
+    "figure": "pencil-princesses-sideways/1",
+    "voice": "high"
+   },
+   {
+    "role": "braid",
+    "name": "Girl with a Braid",
+    "figure": "pencil-princesses-sideways/2",
+    "voice": "normal"
+   },
+   {
+    "role": "pony",
+    "name": "Girl with a Ponytail",
+    "figure": "pencil-princesses-sideways/3",
+    "voice": "high"
+   },
+   {
+    "role": "tiny",
+    "name": "Tiny Crown",
+    "figure": "pencil-princesses-sideways/4",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "heart",
+      "figure": "pencil-princesses-sideways/0",
+      "x": 0.72,
+      "y": 0.96,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "bag",
+      "figure": "pencil-princesses-sideways/1",
+      "x": 0.56,
+      "y": 1,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "braid",
+      "figure": "pencil-princesses-sideways/2",
+      "x": 0.35,
+      "y": 0.99,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "pony",
+      "figure": "pencil-princesses-sideways/3",
+      "x": 0.25,
+      "y": 0.98,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "tiny",
+      "figure": "pencil-princesses-sideways/4",
+      "x": 0.46,
+      "y": 0.99,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "The royal friends gathered for tea. Tiny Crown had an idea to share.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bag",
+      "text": "Welcome, everyone! Let us begin our tea party.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "braid",
+      "text": "I brought a happy story for the party!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "tiny",
+      "text": "I have an idea too!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "heart",
+      "text": "Oh! I didn't hear you, Tiny Crown.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "tiny",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "tiny",
+      "text": "May I have a turn? Let's take turns speaking!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "pony",
+      "text": "Yes! We are listening now.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "tiny",
+      "text": "Let's each share one kind wish with our tea.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bag",
+      "text": "What a lovely idea. Tiny Crown, you start!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "At last, every friend had a turn, and the tea party felt just right.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 12364,
+   "costUsd": 0.000657,
+   "answeredBy": "openai/gpt-6-luna",
+   "provider": "OpenAI",
+   "finishReason": "stop",
+   "inputTokens": 2332,
+   "outputTokens": 1029,
+   "reasoningTokens": 112,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Tiny Royal Tea Party",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "At a royal tea party, the tiniest guest finds a way to share her bright idea."
+     }
+    ],
+    "cast": [
+     {
+      "role": "heart",
+      "name": "Big Heart",
+      "figure": "pencil-princesses-sideways/0",
+      "voice": "normal"
+     },
+     {
+      "role": "bag",
+      "name": "Princess with a Bag",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": "high"
+     },
+     {
+      "role": "braid",
+      "name": "Girl with a Braid",
+      "figure": "pencil-princesses-sideways/2",
+      "voice": "normal"
+     },
+     {
+      "role": "pony",
+      "name": "Girl with a Ponytail",
+      "figure": "pencil-princesses-sideways/3",
+      "voice": "high"
+     },
+     {
+      "role": "tiny",
+      "name": "Tiny Crown",
+      "figure": "pencil-princesses-sideways/4",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "heart",
+        "figure": "pencil-princesses-sideways/0",
+        "x": 0.72,
+        "y": 0.96,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "bag",
+        "figure": "pencil-princesses-sideways/1",
+        "x": 0.56,
+        "y": 1,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "braid",
+        "figure": "pencil-princesses-sideways/2",
+        "x": 0.35,
+        "y": 0.99,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "pony",
+        "figure": "pencil-princesses-sideways/3",
+        "x": 0.25,
+        "y": 0.98,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "tiny",
+        "figure": "pencil-princesses-sideways/4",
+        "x": 0.46,
+        "y": 0.99,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "The royal friends gathered for tea. Tiny Crown had an idea to share.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bag",
+        "text": "Welcome, everyone! Let us begin our tea party.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "braid",
+        "text": "I brought a happy story for the party!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "tiny",
+        "text": "I have an idea too!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "heart",
+        "text": "Oh! I didn't hear you, Tiny Crown.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "tiny",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "tiny",
+        "text": "May I have a turn? Let's take turns speaking!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "pony",
+        "text": "Yes! We are listening now.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "tiny",
+        "text": "Let's each share one kind wish with our tea.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bag",
+        "text": "What a lovely idea. Tiny Crown, you start!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "At last, every friend had a turn, and the tea party felt just right.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

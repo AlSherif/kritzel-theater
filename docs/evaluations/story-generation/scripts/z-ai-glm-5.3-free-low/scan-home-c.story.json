@@ -1,0 +1,260 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "z-ai-glm-5.3-free-low-scan-home-c",
+  "title": "Die große Schwester erzählt",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:z-ai/glm-5.3:free@low",
+   "flow:c",
+   "prompt:scan-home"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "schwester",
+      "name": "die große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kleineschwester",
+      "name": "die kleine Schwester",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "schwester_2",
+      "name": "die große Schwester",
+      "figure": "girl-in-her-room/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.5,
+         "y": 0.8
+        },
+        "facing": "left"
+       },
+       {
+        "role": "kleineschwester",
+        "at": {
+         "x": 0.65,
+         "y": 0.8
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "schwester",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "kleineschwester",
+          "factor": 0.7999999999999999,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Auf der Wiese scheint die große Sonne. Die große Schwester will nach Hause gehen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Ich gehe jetzt nach Hause. Bis später, kleine Schwester!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleineschwester"
+        },
+        "text": "Erzähl mir später alles, was du erlebt hast!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "exit",
+          "role": "schwester",
+          "toward": "right",
+          "durationMs": 3000
+         },
+         {
+          "type": "exit",
+          "role": "kleineschwester",
+          "toward": "left",
+          "durationMs": 3000
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [
+       {
+        "role": "schwester_2",
+        "at": {
+         "x": 0.45,
+         "y": 0.8
+        },
+        "facing": "right"
+       },
+       {
+        "role": "kleineschwester",
+        "at": {
+         "x": 0.6,
+         "y": 0.82
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "schwester_2",
+          "factor": 0.8285714285714287,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "kleineschwester",
+          "factor": 0.7999999999999999,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Zu Hause im Zimmer wartet die kleine Schwester schon voller Neugier.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleineschwester"
+        },
+        "text": "Und? Was hast du auf der Wiese erlebt?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester_2"
+        },
+        "text": "Die Sonne hat golden gestrahlt, so groß und hell!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester_2"
+        },
+        "text": "Und oben schwebte eine Wolke mit einem Regenbogen!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "kleineschwester",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleineschwester"
+        },
+        "text": "Ein Regenbogen! Das ist ja wunderschön!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester_2"
+        },
+        "text": "Morgen gehen wir zusammen hin, versprochen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die kleine Lampe leuchtet gemütlich, und die beiden freuen sich auf morgen. Ende.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

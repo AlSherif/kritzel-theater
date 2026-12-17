@@ -1,0 +1,420 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-meadow-dance-c",
+  "title": "The Big Sister's Sunny Dance",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:meadow-dance"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "sister",
+      "name": "Big Sister",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "mila",
+      "name": "Mila",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "ben",
+      "name": "Ben",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "lotta",
+      "name": "Lotta",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "sister",
+        "at": {
+         "x": 0.18,
+         "y": 0.61
+        },
+        "facing": "right"
+       },
+       {
+        "role": "mila",
+        "at": {
+         "x": 0.47,
+         "y": 0.5
+        },
+        "facing": "left"
+       },
+       {
+        "role": "ben",
+        "at": {
+         "x": 0.33,
+         "y": 0.54
+        },
+        "facing": "right"
+       },
+       {
+        "role": "lotta",
+        "at": {
+         "x": 0.59,
+         "y": 0.48
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "sister",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "mila",
+          "factor": 1.0571428571428572,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "ben",
+          "factor": 1.1714285714285715,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "lotta",
+          "factor": 0.7999999999999999,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "On a sunny meadow, five friends stand together under the sun and rainbow cloud.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister"
+        },
+        "text": "Hello! I will teach you a happy little dance.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "mila"
+        },
+        "text": "Oh, yes! We want to learn too!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister"
+        },
+        "text": "First, bounce two times. One, two!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "sister",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ben"
+        },
+        "text": "Bounce, bounce! Like this?",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "ben",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister"
+        },
+        "text": "Wonderful! Now we turn around, one time.",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "sister",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "lotta"
+        },
+        "text": "Round and round! That is fun!",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "lotta",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Tiny: I can do a tiny turn too!",
+        "recording": null
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "sister",
+        "at": {
+         "x": 0.18,
+         "y": 0.61
+        },
+        "facing": "right"
+       },
+       {
+        "role": "mila",
+        "at": {
+         "x": 0.47,
+         "y": 0.5
+        },
+        "facing": "left"
+       },
+       {
+        "role": "ben",
+        "at": {
+         "x": 0.33,
+         "y": 0.54
+        },
+        "facing": "right"
+       },
+       {
+        "role": "lotta",
+        "at": {
+         "x": 0.59,
+         "y": 0.48
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "sister",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "mila",
+          "factor": 1.0571428571428572,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "ben",
+          "factor": 1.1714285714285715,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "lotta",
+          "factor": 0.7999999999999999,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Now all five friends dance together in the sunshine.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister"
+        },
+        "text": "Ready? We bounce, turn, and wiggle!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "sister",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "mila",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "ben",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "lotta",
+          "times": 2,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "spin",
+          "role": "mila",
+          "turns": 1,
+          "durationMs": 1000
+         },
+         {
+          "type": "spin",
+          "role": "ben",
+          "turns": 1,
+          "durationMs": 1000
+         },
+         {
+          "type": "spin",
+          "role": "lotta",
+          "turns": 1,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "wiggle",
+          "role": "sister",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "mila",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "ben",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "lotta",
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister"
+        },
+        "text": "You did it! What a happy sunny dance!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "mila"
+        },
+        "text": "Thank you, Big Sister!",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

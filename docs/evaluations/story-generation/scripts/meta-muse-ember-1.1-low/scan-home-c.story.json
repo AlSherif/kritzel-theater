@@ -1,0 +1,240 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-scan-home-c",
+  "title": "Von der Wiese ins Zimmer",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:scan-home"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "schwester",
+      "name": "die große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kleine",
+      "name": "die kleine Schwester",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.32,
+         "y": 0.88
+        },
+        "facing": "left"
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.62,
+         "y": 0.88
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "schwester",
+          "factor": 1.3142857142857143,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "kleine",
+          "factor": 0.7999999999999999,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "An einem sonnigen Tag stehen zwei Schwestern auf einer bunten Wiese.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Schau, die große Sonne lacht über uns!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "kleine",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Und dort oben ist die Wolke mit dem Regenbogen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Wir haben den ganzen Tag zusammen gespielt.",
+        "recording": null
+       },
+       {
+        "type": "exit",
+        "role": "kleine",
+        "toward": "right",
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Jetzt gehe ich nach Hause und erzähle alles.",
+        "recording": null
+       },
+       {
+        "type": "exit",
+        "role": "schwester",
+        "toward": "left",
+        "durationMs": 2000
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "enter",
+        "role": "schwester",
+        "to": {
+         "x": 0.5,
+         "y": 0.88
+        },
+        "from": "left",
+        "durationMs": 2000
+       },
+       {
+        "type": "scale",
+        "role": "schwester",
+        "factor": 1.3142857142857143,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Da bin ich wieder in meinem Zimmer!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Auf der Wiese schien die Sonne und alles war hell.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "schwester",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Über einer Wolke sah ich einen bunten Regenbogen.",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "schwester",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Es war ein schöner Tag mit meiner kleinen Schwester.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und jetzt ruhe ich mich hier zu Hause aus. Ende.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

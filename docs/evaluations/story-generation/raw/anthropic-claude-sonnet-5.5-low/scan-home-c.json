@@ -1,0 +1,444 @@
+{
+ "model": "anthropic/claude-sonnet-5.5@low",
+ "prompt": "Die große Schwester kommt von der Wiese nach Hause in ihr Zimmer und erzählt, was sie erlebt hat.",
+ "input": "photos-without-stage-set",
+ "language": "de",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.023028,
+ "writingMs": 7087,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 32.0,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a role played by another figure in a later scene": 1,
+  "a starting size (placement scale)": 3
+ },
+ "lengths": {
+  "title": [
+   30
+  ],
+  "outline summary": [
+   85,
+   66
+  ],
+  "role name": [
+   19,
+   14
+  ],
+  "narration line": [
+   60,
+   58
+  ],
+  "dialogue line": [
+   40,
+   26,
+   45,
+   83,
+   21
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/anthropic-claude-sonnet-5.5-low/scan-home-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 1210,
+ "reasoningTokens": 0,
+ "promptId": "scan-home",
+ "first": {
+  "title": "Die große Schwester kommt heim",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b1",
+    "summary": "Die große Schwester spielt auf der sonnigen Wiese und freut sich über den Regenbogen."
+   },
+   {
+    "scene": 2,
+    "place": "b2",
+    "summary": "Zu Hause im Zimmer erzählt sie dem Bildschirm, was sie erlebt hat."
+   }
+  ],
+  "cast": [
+   {
+    "role": "schwester",
+    "name": "Die große Schwester",
+    "figure": "family-on-meadow-sideways/0",
+    "voice": "normal"
+   },
+   {
+    "role": "bildschirm",
+    "name": "Der Bildschirm",
+    "figure": "girl-in-her-room/6",
+    "voice": "deep"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.3,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die Sonne scheint. Die große Schwester spielt auf der Wiese.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "schwester",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Schau, ein bunter Regenbogen! Wie schön!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "schwester",
+      "text": "",
+      "x": 0.8,
+      "y": 0.85,
+      "side": "none",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Jetzt gehe ich nach Hause.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "b2",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "schwester",
+      "figure": "girl-in-her-room/0",
+      "x": 0.5,
+      "y": 0.85,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "bildschirm",
+      "figure": "girl-in-her-room/6",
+      "x": 0.45,
+      "y": 0.75,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "bildschirm",
+      "text": "Hallo! Du bist wieder da. Was hast du erlebt?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Ich war auf der Wiese. Die Sonne hat gelacht und ich habe einen Regenbogen gesehen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "schwester",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 3,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bildschirm",
+      "text": "Das klingt wunderbar!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die große Schwester lächelt. Zu Hause ist es am schönsten.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 7087,
+   "costUsd": 0.023028,
+   "answeredBy": "anthropic/claude-sonnet-5.5",
+   "provider": "Anthropic",
+   "finishReason": "stop",
+   "inputTokens": 5464,
+   "outputTokens": 1210,
+   "reasoningTokens": 0,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die große Schwester kommt heim",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b1",
+      "summary": "Die große Schwester spielt auf der sonnigen Wiese und freut sich über den Regenbogen."
+     },
+     {
+      "scene": 2,
+      "place": "b2",
+      "summary": "Zu Hause im Zimmer erzählt sie dem Bildschirm, was sie erlebt hat."
+     }
+    ],
+    "cast": [
+     {
+      "role": "schwester",
+      "name": "Die große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": "normal"
+     },
+     {
+      "role": "bildschirm",
+      "name": "Der Bildschirm",
+      "figure": "girl-in-her-room/6",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "schwester",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.3,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Sonne scheint. Die große Schwester spielt auf der Wiese.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "schwester",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Schau, ein bunter Regenbogen! Wie schön!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "schwester",
+        "text": "",
+        "x": 0.8,
+        "y": 0.85,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Jetzt gehe ich nach Hause.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "b2",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "schwester",
+        "figure": "girl-in-her-room/0",
+        "x": 0.5,
+        "y": 0.85,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "bildschirm",
+        "figure": "girl-in-her-room/6",
+        "x": 0.45,
+        "y": 0.75,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Hallo! Du bist wieder da. Was hast du erlebt?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Ich war auf der Wiese. Die Sonne hat gelacht und ich habe einen Regenbogen gesehen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "schwester",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Das klingt wunderbar!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die große Schwester lächelt. Zu Hause ist es am schönsten.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

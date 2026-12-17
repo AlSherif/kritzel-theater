@@ -1,0 +1,175 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "anthropic-claude-sonnet-5.5-low-owl-night-c",
+  "title": "Die Eule und der Herbstwind",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-sonnet-5.5@low",
+   "flow:c",
+   "prompt:owl-night"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "eule",
+      "name": "Eule",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rot",
+      "name": "Rotes Blatt",
+      "figure": "painted-owl-on-branch/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "klein",
+      "name": "Kleines Blatt",
+      "figure": "painted-owl-on-branch/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "eule",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "left"
+       },
+       {
+        "role": "rot",
+        "at": {
+         "x": 0.68,
+         "y": 0.31
+        },
+        "facing": "left"
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.34,
+         "y": 0.28
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "eule",
+          "factor": 2.0,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "rot",
+          "factor": 0.8714285714285714,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "klein",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Eule schläft ganz ruhig auf ihrem Ast zwischen den bunten Blättern.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rot"
+        },
+        "text": "Huii, der Wind pustet! Ich fliege davon!",
+        "recording": null
+       },
+       {
+        "type": "exit",
+        "role": "rot",
+        "toward": "right",
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Tschüss, liebe Eule! Ich fliege auch!",
+        "recording": null
+       },
+       {
+        "type": "exit",
+        "role": "klein",
+        "toward": "left",
+        "durationMs": 2000
+       },
+       {
+        "type": "wiggle",
+        "role": "eule",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Hu-hu? Wer pustet da? Jetzt bin ich wach.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Da wird es Nacht. Die Eule schaut in die Sterne und freut sich: Jetzt ist ihre Zeit.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

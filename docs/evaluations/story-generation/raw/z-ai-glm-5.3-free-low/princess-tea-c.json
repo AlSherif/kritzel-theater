@@ -1,0 +1,803 @@
+{
+ "model": "z-ai/glm-5.3:free@low",
+ "prompt": "A royal tea party where the tiny one wants to be heard.",
+ "input": "pencil-princesses-sideways",
+ "language": "en",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0,
+ "writingMs": 40230,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 78.5,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "more than 4 roles": 1,
+  "a starting size (placement scale)": 6,
+  "a size outside 0.5-2 (start)": 2,
+  "a size when entering (placement scale)": 1,
+  "a size outside 0.5-2 (enter)": 1,
+  "a stage effect (sparkle, magic)": 1,
+  "a stage wish": 1
+ },
+ "lengths": {
+  "title": [
+   22
+  ],
+  "outline summary": [
+   113,
+   105
+  ],
+  "role name": [
+   4,
+   13,
+   6,
+   9,
+   12
+  ],
+  "narration line": [
+   79,
+   79,
+   64
+  ],
+  "dialogue line": [
+   61,
+   50,
+   30,
+   52,
+   43,
+   66,
+   57,
+   55,
+   47,
+   55
+  ],
+  "stage wish": [
+   63
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/z-ai-glm-5.3-free-low/princess-tea-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2493,
+ "reasoningTokens": 286,
+ "promptId": "princess-tea",
+ "first": {
+  "title": "The Tiny One Speaks Up",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "The royal family gathers for a tea party and chats happily, but tiny Kiki's small voice gets lost in the chatter."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "summary": "A big friendly heart lifts tiny Kiki up high so everyone can hear her — and she says something wonderful."
+   }
+  ],
+  "cast": [
+   {
+    "role": "kiki",
+    "name": "Kiki",
+    "figure": "pencil-princesses-sideways/4",
+    "voice": "high"
+   },
+   {
+    "role": "star",
+    "name": "Star Princess",
+    "figure": "pencil-princesses-sideways/1",
+    "voice": "normal"
+   },
+   {
+    "role": "braidy",
+    "name": "Braidy",
+    "figure": "pencil-princesses-sideways/2",
+    "voice": "normal"
+   },
+   {
+    "role": "heart",
+    "name": "Big Heart",
+    "figure": "pencil-princesses-sideways/6",
+    "voice": "deep"
+   },
+   {
+    "role": "planty",
+    "name": "Little Plant",
+    "figure": "pencil-princesses-sideways/7",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "star",
+      "figure": "pencil-princesses-sideways/1",
+      "x": 0.56,
+      "y": 0.95,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "braidy",
+      "figure": "pencil-princesses-sideways/2",
+      "x": 0.35,
+      "y": 0.95,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "kiki",
+      "figure": "pencil-princesses-sideways/4",
+      "x": 0.46,
+      "y": 0.95,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Welcome to the paper kingdom! Today the royal family is having a big tea party.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "star",
+      "text": "Oh, what a lovely tea party! My dress has golden stars today.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "braidy",
+      "text": "I brought honey cakes! And my braid is extra long!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "kiki",
+      "text": "Um... may I say something too?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "star",
+      "text": "Braidy, your crown is so shiny! And mine is so tiny!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "kiki",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "kiki",
+      "text": "Hello? Can anyone hear me? I am very small!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Poor little Kiki. Her voice was as small as she was, and nobody could hear her.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "star",
+      "figure": "pencil-princesses-sideways/1",
+      "x": 0.56,
+      "y": 0.95,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "braidy",
+      "figure": "pencil-princesses-sideways/2",
+      "x": 0.35,
+      "y": 0.95,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "kiki",
+      "figure": "pencil-princesses-sideways/4",
+      "x": 0.46,
+      "y": 0.95,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "planty",
+      "figure": "pencil-princesses-sideways/7",
+      "x": 0.42,
+      "y": 0.17,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "who": "heart",
+      "text": "",
+      "x": 0.46,
+      "y": 0.8,
+      "side": "left",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "heart",
+      "text": "Ho ho! I saw a small friend with a big wish. Climb on my shoulder!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "kiki",
+      "text": "",
+      "x": 0.46,
+      "y": 0.55,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "grow",
+      "who": "heart",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1.5,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "kiki",
+      "text": "",
+      "x": 0.46,
+      "y": 0.4,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "kiki",
+      "text": "NOW can you hear me? Good! I want to say: I love you all!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "star",
+      "text": "We hear you, Kiki! And we love you too, small and loud!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "braidy",
+      "text": "Hooray for Kiki! Let us all drink tea together!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "kiki",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 3,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "planty",
+      "text": "Even I heard it up here! What a happy day on the paper!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "And so the smallest voice of all was heard by everyone. The end!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "A warm golden sparkle of light over the whole stage at the end."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 40230,
+   "costUsd": 0.0,
+   "answeredBy": "z-ai/glm-5.3:free",
+   "provider": "Decart",
+   "finishReason": "stop",
+   "inputTokens": 2025,
+   "outputTokens": 2493,
+   "reasoningTokens": 286,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Tiny One Speaks Up",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "The royal family gathers for a tea party and chats happily, but tiny Kiki's small voice gets lost in the chatter."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "summary": "A big friendly heart lifts tiny Kiki up high so everyone can hear her — and she says something wonderful."
+     }
+    ],
+    "cast": [
+     {
+      "role": "kiki",
+      "name": "Kiki",
+      "figure": "pencil-princesses-sideways/4",
+      "voice": "high"
+     },
+     {
+      "role": "star",
+      "name": "Star Princess",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": "normal"
+     },
+     {
+      "role": "braidy",
+      "name": "Braidy",
+      "figure": "pencil-princesses-sideways/2",
+      "voice": "normal"
+     },
+     {
+      "role": "heart",
+      "name": "Big Heart",
+      "figure": "pencil-princesses-sideways/6",
+      "voice": "deep"
+     },
+     {
+      "role": "planty",
+      "name": "Little Plant",
+      "figure": "pencil-princesses-sideways/7",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "star",
+        "figure": "pencil-princesses-sideways/1",
+        "x": 0.56,
+        "y": 0.95,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "braidy",
+        "figure": "pencil-princesses-sideways/2",
+        "x": 0.35,
+        "y": 0.95,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "kiki",
+        "figure": "pencil-princesses-sideways/4",
+        "x": 0.46,
+        "y": 0.95,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Welcome to the paper kingdom! Today the royal family is having a big tea party.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "star",
+        "text": "Oh, what a lovely tea party! My dress has golden stars today.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "braidy",
+        "text": "I brought honey cakes! And my braid is extra long!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "kiki",
+        "text": "Um... may I say something too?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "star",
+        "text": "Braidy, your crown is so shiny! And mine is so tiny!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "kiki",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "kiki",
+        "text": "Hello? Can anyone hear me? I am very small!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Poor little Kiki. Her voice was as small as she was, and nobody could hear her.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "star",
+        "figure": "pencil-princesses-sideways/1",
+        "x": 0.56,
+        "y": 0.95,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "braidy",
+        "figure": "pencil-princesses-sideways/2",
+        "x": 0.35,
+        "y": 0.95,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "kiki",
+        "figure": "pencil-princesses-sideways/4",
+        "x": 0.46,
+        "y": 0.95,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "planty",
+        "figure": "pencil-princesses-sideways/7",
+        "x": 0.42,
+        "y": 0.17,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "who": "heart",
+        "text": "",
+        "x": 0.46,
+        "y": 0.8,
+        "side": "left",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "heart",
+        "text": "Ho ho! I saw a small friend with a big wish. Climb on my shoulder!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "kiki",
+        "text": "",
+        "x": 0.46,
+        "y": 0.55,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "grow",
+        "who": "heart",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1.5,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "kiki",
+        "text": "",
+        "x": 0.46,
+        "y": 0.4,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "kiki",
+        "text": "NOW can you hear me? Good! I want to say: I love you all!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "star",
+        "text": "We hear you, Kiki! And we love you too, small and loud!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "braidy",
+        "text": "Hooray for Kiki! Let us all drink tea together!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "kiki",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "planty",
+        "text": "Even I heard it up here! What a happy day on the paper!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "And so the smallest voice of all was heard by everyone. The end!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "A warm golden sparkle of light over the whole stage at the end."
+     }
+    ]
+   }
+  }
+ ]
+}

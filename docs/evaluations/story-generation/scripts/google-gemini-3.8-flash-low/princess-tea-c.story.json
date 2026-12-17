@@ -1,0 +1,255 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "google-gemini-3.8-flash-low-princess-tea-c",
+  "title": "The Little Princess's Big Idea",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:google/gemini-3.8-flash@low",
+   "flow:c",
+   "prompt:princess-tea"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "tall",
+      "name": "King Heart",
+      "figure": "pencil-princesses-sideways/0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "queen",
+      "name": "Queen Bag",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "tiny",
+      "name": "Little Tiny",
+      "figure": "pencil-princesses-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "braid",
+      "name": "Princess Braid",
+      "figure": "pencil-princesses-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways"
+      },
+      "onStage": [
+       {
+        "role": "tall",
+        "at": {
+         "x": 0.72,
+         "y": 0.96
+        },
+        "facing": "left"
+       },
+       {
+        "role": "queen",
+        "at": {
+         "x": 0.56,
+         "y": 1.0
+        },
+        "facing": "left"
+       },
+       {
+        "role": "tiny",
+        "at": {
+         "x": 0.46,
+         "y": 0.99
+        },
+        "facing": "right"
+       },
+       {
+        "role": "braid",
+        "at": {
+         "x": 0.35,
+         "y": 0.99
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "tall",
+          "factor": 2.0,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "queen",
+          "factor": 2.0,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "tiny",
+          "factor": 0.8571428571428573,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "braid",
+          "factor": 1.5714285714285716,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "It was time for the royal tea party, but everyone was talking at once!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "tall",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tall"
+        },
+        "text": "We need the finest golden cups!",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "queen",
+        "durationMs": 300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "queen"
+        },
+        "text": "And sweet berry tea from my special bag!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "braid",
+        "times": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "braid"
+        },
+        "text": "Do not forget crunchy biscuits!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "tiny",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tiny"
+        },
+        "text": "Excuse me! Listen to me!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Princess Ponytail: Did you hear a little whisper?",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "tiny",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tiny"
+        },
+        "text": "I have the best idea of all! Heart cookies for everyone!",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "queen",
+        "durationMs": 300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tall"
+        },
+        "text": "Heart cookies! What a wonderful idea!",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "tiny",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "And so, the tiny princess sat right in the middle of their happy tea party.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

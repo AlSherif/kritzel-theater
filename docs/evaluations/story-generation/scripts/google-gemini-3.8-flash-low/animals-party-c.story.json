@@ -1,0 +1,355 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "google-gemini-3.8-flash-low-animals-party-c",
+  "title": "Das Fest im Gehege",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:google/gemini-3.8-flash@low",
+   "flow:c",
+   "prompt:animals-party"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "brauni",
+      "name": "Brauni",
+      "figure": "animals-in-enclosures/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rot",
+      "name": "Rotkäppchen",
+      "figure": "animals-in-enclosures/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "piepsi",
+      "name": "Piepsi",
+      "figure": "animals-in-enclosures/5",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.25,
+         "y": 0.75
+        },
+        "facing": "right"
+       },
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.45,
+         "y": 0.75
+        },
+        "facing": "left"
+       },
+       {
+        "role": "rot",
+        "at": {
+         "x": 0.7,
+         "y": 0.75
+        },
+        "facing": "left"
+       },
+       {
+        "role": "piepsi",
+        "at": {
+         "x": 0.85,
+         "y": 0.75
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "hoppel",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "brauni",
+          "factor": 0.64,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "rot",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "piepsi",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Heute wollen alle Freunde im Gehege ein schönes Fest feiern.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "hoppel",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Hurra, unser Fest beginnt! Aber wo bleibt denn Quaki?",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "brauni",
+        "durationMs": 300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Ich schaue mich schon um. Ich kann ihn nirgends sehen!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "rot",
+        "times": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rot"
+        },
+        "text": "Piep! Vielleicht schläft er noch?",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "piepsi",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "piepsi"
+        },
+        "text": "Hoffentlich hat er unser Fest nicht vergessen!",
+        "recording": null
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.25,
+         "y": 0.75
+        },
+        "facing": "right"
+       },
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.45,
+         "y": 0.75
+        },
+        "facing": "left"
+       },
+       {
+        "role": "rot",
+        "at": {
+         "x": 0.7,
+         "y": 0.75
+        },
+        "facing": "left"
+       },
+       {
+        "role": "piepsi",
+        "at": {
+         "x": 0.85,
+         "y": 0.75
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "hoppel",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "brauni",
+          "factor": 0.64,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "rot",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "piepsi",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Quaki: Quak! Da bin ich! Entschuldigung, ich habe getrödelt!",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "hoppel",
+        "durationMs": 300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Schön, dass du da bist, Quaki!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "brauni",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Jetzt sind wir vollzählig!",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "rot",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rot"
+        },
+        "text": "Lasst uns singen und tanzen!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "piepsi",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "piepsi"
+        },
+        "text": "Ja, das Fest kann losgehen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und so feiern die fröhlichen Freunde bis zum Abend zusammen.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

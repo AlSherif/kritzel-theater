@@ -1,0 +1,275 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-library-frog-c",
+  "title": "Quaki und die Prinzessin",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:library-frog"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "prinzessin",
+      "name": "Prinzessin mit Tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki_2",
+      "name": "Quaki",
+      "figure": "pencil-princesses-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.35,
+         "y": 0.85
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "scale",
+        "role": "quaki",
+        "factor": 0.5428571428571429,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Auf der Wiese sitzt der kleine Frosch Quaki und schaut in die Sonne.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Hallo! Ich bin Quaki und warte auf ein kleines Abenteuer.",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "prinzessin",
+        "to": {
+         "x": 0.62,
+         "y": 0.9
+        },
+        "from": "right",
+        "durationMs": 2000
+       },
+       {
+        "type": "scale",
+        "role": "prinzessin",
+        "factor": 2.0,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "Guten Tag, kleiner Quaki! Du schaust so freundlich aus.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Guten Tag, Prinzessin! Schön, dass du da bist.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "prinzessin",
+        "to": {
+         "x": 0.5,
+         "y": 0.9
+        },
+        "durationMs": 1500
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "Ich gebe dir einen lieben Kuss, kleiner Frosch!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "quaki",
+        "durationMs": 1000
+       },
+       {
+        "type": "spin",
+        "role": "quaki",
+        "turns": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Oh! Ich bin groß geworden! Vielen Dank für den Kuss!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "quaki",
+        "times": 2,
+        "durationMs": 1000
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "quaki_2",
+        "at": {
+         "x": 0.4,
+         "y": 0.9
+        },
+        "facing": "right"
+       },
+       {
+        "role": "prinzessin",
+        "at": {
+         "x": 0.65,
+         "y": 0.9
+        },
+        "facing": "left"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "quaki_2",
+          "factor": 2.0,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "prinzessin",
+          "factor": 2.0,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Jetzt stehen beide auf der sonnigen Wiese unter dem Regenbogen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "Du siehst wunderbar aus, große Figur mit Krone!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "say",
+          "speaker": {
+           "type": "role",
+           "role": "quaki_2"
+          },
+          "text": "Und wir sind gute Freunde! Das ist das Schönste von allem.",
+          "recording": null
+         },
+         {
+          "type": "wiggle",
+          "role": "prinzessin",
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "wiggle",
+        "role": "quaki_2",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Sie lachen und freuen sich zusammen über diesen schönen Tag.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

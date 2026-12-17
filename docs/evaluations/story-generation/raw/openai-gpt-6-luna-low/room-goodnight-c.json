@@ -1,0 +1,299 @@
+{
+ "model": "openai/gpt-6-luna@low",
+ "prompt": "A calm bedtime story: the girl says goodnight to every thing in her room.",
+ "input": "girl-in-her-room",
+ "language": "en",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.000710675,
+ "writingMs": 8128,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 23.0,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a starting size (placement scale)": 1,
+  "a stage wish": 1
+ },
+ "lengths": {
+  "title": [
+   15
+  ],
+  "outline summary": [
+   84
+  ],
+  "role name": [
+   4
+  ],
+  "stage wish": [
+   35
+  ],
+  "dialogue line": [
+   65,
+   49,
+   53,
+   56,
+   53
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/openai-gpt-6-luna-low/room-goodnight-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 805,
+ "reasoningTokens": 343,
+ "promptId": "room-goodnight",
+ "first": {
+  "title": "Goodnight, Room",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "The girl says goodnight to every thing in her room, then settles into a quiet pause."
+   }
+  ],
+  "cast": [
+   {
+    "role": "girl",
+    "name": "Girl",
+    "figure": "girl-in-her-room/0",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "girl",
+      "figure": "girl-in-her-room/0",
+      "x": 0.52,
+      "y": 0.65,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Goodnight, ceiling lamp. Goodnight, left window and right window.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Goodnight, tall wardrobe. Goodnight, black chair.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Goodnight, screen. Goodnight, table and clothes rack.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Goodnight, little lamp. Goodnight, little box beside me.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "girl",
+      "text": "Goodnight, room. I hope you have the sweetest dreams.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "The room grows softly dim and cosy."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 8128,
+   "costUsd": 0.000710675,
+   "answeredBy": "openai/gpt-6-luna",
+   "provider": "OpenAI",
+   "finishReason": "stop",
+   "inputTokens": 2466,
+   "outputTokens": 805,
+   "reasoningTokens": 343,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Goodnight, Room",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "The girl says goodnight to every thing in her room, then settles into a quiet pause."
+     }
+    ],
+    "cast": [
+     {
+      "role": "girl",
+      "name": "Girl",
+      "figure": "girl-in-her-room/0",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "girl",
+        "figure": "girl-in-her-room/0",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Goodnight, ceiling lamp. Goodnight, left window and right window.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Goodnight, tall wardrobe. Goodnight, black chair.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Goodnight, screen. Goodnight, table and clothes rack.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Goodnight, little lamp. Goodnight, little box beside me.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "girl",
+        "text": "Goodnight, room. I hope you have the sweetest dreams.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "The room grows softly dim and cosy."
+     }
+    ]
+   }
+  }
+ ]
+}

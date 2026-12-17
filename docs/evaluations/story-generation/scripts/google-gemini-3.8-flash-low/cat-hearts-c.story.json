@@ -1,0 +1,361 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 1,
+ "story": {
+  "id": "google-gemini-3.8-flash-low-cat-hearts-c",
+  "title": "Wo sind die kleinen Herzen?",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:google/gemini-3.8-flash@low",
+   "flow:c",
+   "prompt:cat-hearts"
+  ],
+  "content": {
+   "type": "scripted",
+   "script": {
+    "cast": [
+     {
+      "id": "katze",
+      "name": "Kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzoben",
+      "name": "Oberes Herz",
+      "figure": "cat-by-tree-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzlinks",
+      "name": "Linkes Herz",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzrechts",
+      "name": "Rechtes Herz",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "right"
+       },
+       {
+        "role": "herzoben",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "right"
+       },
+       {
+        "role": "herzlinks",
+        "at": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "facing": "right"
+       },
+       {
+        "role": "herzrechts",
+        "at": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "katze",
+          "factor": 1.2057142857142857,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "herzoben",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "herzlinks",
+          "factor": 0.5,
+          "durationMs": 400
+         },
+         {
+          "type": "scale",
+          "role": "herzrechts",
+          "factor": 0.5,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die kleine Katze sitzt gemütlich da. Doch plötzlich weht ein leiser Wind.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "exit",
+          "role": "herzoben",
+          "toward": "left",
+          "durationMs": 2000
+         },
+         {
+          "type": "exit",
+          "role": "herzlinks",
+          "toward": "left",
+          "durationMs": 2000
+         },
+         {
+          "type": "exit",
+          "role": "herzrechts",
+          "toward": "right",
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "wiggle",
+        "role": "katze",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Miau? Wo sind denn meine bunten Herzchen hin?",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "katze",
+        "durationMs": 300
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.35,
+         "y": 0.63
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Hier drüben sehe ich keins. Wo habt ihr euch versteckt?",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "katze",
+        "durationMs": 300
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Kommt bitte wieder zu mir zurück!",
+        "recording": null
+       }
+      ]
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "right"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "scale",
+        "role": "katze",
+        "factor": 1.2057142857142857,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Hör mal! Da oben raschelt doch etwas ganz leise.",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "herzoben",
+        "to": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "from": "right",
+        "durationMs": 1500
+       },
+       {
+        "type": "scale",
+        "role": "herzoben",
+        "factor": 0.5,
+        "durationMs": 400
+       },
+       {
+        "type": "enter",
+        "role": "herzlinks",
+        "to": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "from": "left",
+        "durationMs": 1500
+       },
+       {
+        "type": "scale",
+        "role": "herzlinks",
+        "factor": 0.5,
+        "durationMs": 400
+       },
+       {
+        "type": "enter",
+        "role": "herzrechts",
+        "to": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "from": "right",
+        "durationMs": 1500
+       },
+       {
+        "type": "scale",
+        "role": "herzrechts",
+        "factor": 0.5,
+        "durationMs": 400
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "herzoben",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "herzlinks",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "herzrechts",
+          "times": 2,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "bounce",
+        "role": "katze",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Schnurr! Da seid ihr ja wieder! Ich habe euch so lieb!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Jetzt ist die kleine Katze wieder glücklich und schnurrt zufrieden vor sich hin.",
+        "recording": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

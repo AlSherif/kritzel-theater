@@ -1,0 +1,535 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "The girl dreams she is outside on the meadow with her family.",
+ "input": "photos-without-stage-set",
+ "language": "en",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0023242,
+ "writingMs": 16040,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 34.8,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a role played by another figure in a later scene": 1,
+  "a starting size (placement scale)": 4,
+  "a stage effect (sparkle, magic)": 1,
+  "a size when entering (placement scale)": 1,
+  "a stage wish": 1
+ },
+ "lengths": {
+  "title": [
+   22
+  ],
+  "outline summary": [
+   87,
+   94,
+   64
+  ],
+  "role name": [
+   11,
+   13,
+   10
+  ],
+  "narration line": [
+   60,
+   60,
+   44
+  ],
+  "dialogue line": [
+   37,
+   37,
+   35,
+   27,
+   20
+  ],
+  "stage wish": [
+   33
+  ]
+ },
+ "script": "docs/evaluations/story-generation/scripts/anthropic-claude-haiku-5.5-low/scan-dream-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3561,
+ "reasoningTokens": 2172,
+ "promptId": "scan-dream",
+ "first": {
+  "title": "The Girl's Sunny Dream",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b2",
+    "summary": "A girl sits in her room, looks at the window and makes a wish to be outside in the sun."
+   },
+   {
+    "scene": 2,
+    "place": "b1",
+    "summary": "In her dream she is on a green meadow with her family under the big sun and the rainbow cloud."
+   },
+   {
+    "scene": 3,
+    "place": "b2",
+    "summary": "The girl wakes up in her room and smiles about her lovely dream."
+   }
+  ],
+  "cast": [
+   {
+    "role": "maedchen",
+    "name": "das Mädchen",
+    "figure": "girl-in-her-room/0",
+    "voice": "normal"
+   },
+   {
+    "role": "schwester",
+    "name": "die Schwester",
+    "figure": "family-on-meadow-sideways/1",
+    "voice": "high"
+   },
+   {
+    "role": "bruder",
+    "name": "der Bruder",
+    "figure": "family-on-meadow-sideways/2",
+    "voice": "deep"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b2",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "maedchen",
+      "figure": "girl-in-her-room/0",
+      "x": 0.5,
+      "y": 0.9,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "A girl sits in her room. She looks at the window and dreams.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "I wish I could be outside in the sun!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "b1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "maedchen",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.3,
+      "y": 0.9,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "schwester",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.6,
+      "y": 0.9,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "In her dream, the girl is on a green meadow with her family.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Look, the big sun is shining up high!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "bruder",
+      "text": "",
+      "x": 0.15,
+      "y": 0.9,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bruder",
+      "text": "Let's play under the rainbow cloud!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "schwester",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Yes, come and play with us!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "a bright sunny sky with a rainbow"
+   },
+   {
+    "scene": 3,
+    "place": "b2",
+    "transition": "cut",
+    "journey": false,
+    "start": [
+     {
+      "role": "maedchen",
+      "figure": "girl-in-her-room/0",
+      "x": 0.5,
+      "y": 0.9,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Then the girl wakes up in her room, smiling.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "What a lovely dream!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 16040,
+   "costUsd": 0.0023242,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 5437,
+   "outputTokens": 3561,
+   "reasoningTokens": 2172,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Girl's Sunny Dream",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b2",
+      "summary": "A girl sits in her room, looks at the window and makes a wish to be outside in the sun."
+     },
+     {
+      "scene": 2,
+      "place": "b1",
+      "summary": "In her dream she is on a green meadow with her family under the big sun and the rainbow cloud."
+     },
+     {
+      "scene": 3,
+      "place": "b2",
+      "summary": "The girl wakes up in her room and smiles about her lovely dream."
+     }
+    ],
+    "cast": [
+     {
+      "role": "maedchen",
+      "name": "das Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": "normal"
+     },
+     {
+      "role": "schwester",
+      "name": "die Schwester",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": "high"
+     },
+     {
+      "role": "bruder",
+      "name": "der Bruder",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b2",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "girl-in-her-room/0",
+        "x": 0.5,
+        "y": 0.9,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "A girl sits in her room. She looks at the window and dreams.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "I wish I could be outside in the sun!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "b1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.3,
+        "y": 0.9,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "schwester",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.6,
+        "y": 0.9,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "In her dream, the girl is on a green meadow with her family.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Look, the big sun is shining up high!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "bruder",
+        "text": "",
+        "x": 0.15,
+        "y": 0.9,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bruder",
+        "text": "Let's play under the rainbow cloud!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "schwester",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Yes, come and play with us!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "a bright sunny sky with a rainbow"
+     },
+     {
+      "scene": 3,
+      "place": "b2",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "girl-in-her-room/0",
+        "x": 0.5,
+        "y": 0.9,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Then the girl wakes up in her room, smiling.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "What a lovely dream!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}
