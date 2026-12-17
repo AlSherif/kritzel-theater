@@ -11,6 +11,6 @@ export 'presentation/ai_results_pager.dart' show AiResultsPager;
 export 'presentation/ai_scan_providers.dart' show drawingAnalyzerProvider;
 export 'presentation/ai_scan_run.dart' show AiScanRun;
 export 'presentation/ai_scan_widgets.dart'
-    show aiFoundToCut, AiScanProgress, analysisLanguageOf, checkAiResults;
+    show aiFoundToCut, AiScanProgress, checkAiResults;
 export 'presentation/figure_fields.dart' show FigureFields;
 export 'presentation/figure_parts_widgets.dart' show findPartsWithAi;
