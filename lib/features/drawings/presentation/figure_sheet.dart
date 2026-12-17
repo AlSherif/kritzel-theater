@@ -53,7 +53,8 @@ class FigureSheet extends StatefulWidget {
   final Future<FigureDescription> Function(FigureDescription description)?
       onDescription;
 
-  /// The figure's metadata: its description and measured colours are shown once it completes.
+  /// The figure's metadata: its description (with its rows) and measured colours are shown once
+  /// it completes; a failed read shows neither.
   final Future<FigureMetadata?>? metadata;
 
   /// Its drawing's scan record, for the undo (a failed read: no undo).
@@ -64,12 +65,18 @@ class FigureSheet extends StatefulWidget {
 }
 
 class _FigureSheetState extends State<FigureSheet> {
-  // Read once, not at every rebuild of the sheet (the keyboard resizes it).
-  late final Future<(FigureMetadata?, StoredAnalysis?)> _loaded = (
-    widget.metadata ?? Future<FigureMetadata?>.value(),
+  // Read once, not at every rebuild of the sheet (the keyboard resizes it). A failed metadata
+  // read means no swatches and no description rows (an edit must not replace a description
+  // it couldn't read, code review); a failed record read means no undo.
+  late final Future<
+          ({FigureMetadata? metadata, bool read, StoredAnalysis? analysis})>
+      _loaded = (
+    (widget.metadata ?? Future<FigureMetadata?>.value())
+        .then<(FigureMetadata?, bool)>((m) => (m, true),
+            onError: (Object _) => (null, false)),
     (widget.analysis ?? Future<StoredAnalysis?>.value())
         .then<StoredAnalysis?>((a) => a, onError: (Object _) => null),
-  ).wait;
+  ).wait.then((r) => (metadata: r.$1.$1, read: r.$1.$2, analysis: r.$2));
 
   @override
   Widget build(BuildContext context) {
@@ -83,10 +90,11 @@ class _FigureSheetState extends State<FigureSheet> {
         children: [
           SizedBox(height: 160, child: FigureSprite(figure: figure.id)),
           const SizedBox(height: 4),
-          FutureBuilder<(FigureMetadata?, StoredAnalysis?)>(
+          FutureBuilder(
             future: _loaded,
             builder: (context, snapshot) {
-              final (metadata, analysis) = snapshot.data ?? (null, null);
+              final loaded = snapshot.data;
+              final (metadata, analysis) = (loaded?.metadata, loaded?.analysis);
               return FigureFields(
                 figure: figure,
                 description: metadata?.description,
@@ -95,7 +103,9 @@ class _FigureSheetState extends State<FigureSheet> {
                 onRename: widget.onRename,
                 onDefaultRole: widget.onDefaultRole,
                 onOrientation: widget.onOrientation,
-                onDescription: widget.onDescription,
+                // Only once the stored description is known (an edit writes the whole of it).
+                onDescription:
+                    loaded?.read ?? false ? widget.onDescription : null,
               );
             },
           ),

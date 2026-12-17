@@ -3,6 +3,8 @@
 // The AI's results (plan ai-results-review): the shared figure and picture fields with their
 // undo back to the values before the AI, in the library's figure sheet and in the pager.
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
@@ -12,6 +14,7 @@ import 'package:kritzel_theater/features/drawings/domain/metadata.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/presentation/ai_results_pager.dart';
 import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
+import 'package:kritzel_theater/features/drawings/presentation/figure_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -167,6 +170,63 @@ void main() {
       expect(find.text('Keine Tags'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await h.closeSheet(tester);
+    });
+  });
+
+  group('the figure sheet before its description is read (code review)', () {
+    Widget sheet(
+            Future<FigureMetadata?> metadata, List<FigureDescription> writes) =>
+        SingleChildScrollView(
+          child: FigureSheet(
+            figure: h.figures['Mia']!,
+            suggestions: const [],
+            onRename: (_) async {},
+            onTags: (tags) async => tags,
+            onDefaultRole: (_, __) async {},
+            onDescription: (d) async {
+              writes.add(d);
+              return d;
+            },
+            metadata: metadata,
+          ),
+        );
+
+    testWidgets('no description rows until it is read; then they show it',
+        (tester) async {
+      await h.fill(tester);
+      final metadata = Completer<FigureMetadata?>();
+      final writes = <FigureDescription>[];
+      await h.pump(
+          tester, const Size(390, 844), sheet(metadata.future, writes));
+      expect(find.byKey(const ValueKey('field-what')), findsNothing);
+      expect(find.byKey(const ValueKey('field-name')), findsOneWidget);
+      metadata.complete(FigureMetadata(
+          description:
+              FigureDescription(what: 'girl', source: DescriptionSource.ai)));
+      await h.settle(tester);
+      expect(
+          tester
+              .widget<TextField>(find.byKey(const ValueKey('figureWhat')))
+              .controller!
+              .text,
+          'girl');
+      await h.tapKey(tester, 'sizeClass-small');
+      expect(writes.single.what, 'girl', reason: 'the rest of it kept');
+      expect(writes.single.sizeClass, SizeClass.small);
+    });
+
+    testWidgets('a failed read offers no description rows', (tester) async {
+      await h.fill(tester);
+      final writes = <FigureDescription>[];
+      final metadata = Completer<FigureMetadata?>();
+      await h.pump(
+          tester, const Size(390, 844), sheet(metadata.future, writes));
+      metadata.completeError(StateError('database closed'));
+      await h.settle(tester);
+      expect(find.byKey(const ValueKey('field-what')), findsNothing);
+      expect(find.byKey(const ValueKey('field-sizeClass')), findsNothing);
+      expect(find.byKey(const ValueKey('field-role')), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 
