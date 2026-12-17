@@ -82,6 +82,29 @@ final class AppliedFigure {
   FigureDescription undoneDescription(
           FigureDescription current, FigureDescriptionField field) =>
       current.withFieldFrom(field, description?.before);
+
+  /// The value "before" a new analysis records for [field] of [current]: while [current] still
+  /// holds this analysis's value ([canUndo]), the value from before this analysis, so an undo
+  /// after analysing again goes back to the value from before the AI first changed it, not to
+  /// an earlier AI value (code review of PR #86); otherwise [current]'s value.
+  Object? firstBefore(Figure current, FigureField field) =>
+      canUndo(current, field)
+          ? fields[field]!.before
+          : figureFieldValue(current, field);
+
+  /// [current] with every field that still holds this analysis's value
+  /// ([canUndoDescription]) put back to its value before it: the "before" a new analysis
+  /// records, by the rule of [firstBefore].
+  FigureDescription? firstBeforeDescription(FigureDescription? current) {
+    if (current == null) return null;
+    var first = current;
+    for (final field in FigureDescriptionField.values) {
+      if (canUndoDescription(current, field)) {
+        first = first.withFieldFrom(field, description!.before);
+      }
+    }
+    return first;
+  }
 }
 
 /// The value of [field] on [figure].
@@ -129,6 +152,19 @@ final class AppliedAnalysis {
   DrawingDescription undoneDrawing(
           DrawingDescription current, DrawingDescriptionField field) =>
       current.withFieldFrom(field, drawing?.before);
+
+  /// The drawing's "before" a new analysis records, by the rule of
+  /// [AppliedFigure.firstBeforeDescription].
+  DrawingDescription? firstBeforeDrawing(DrawingDescription? current) {
+    if (current == null) return null;
+    var first = current;
+    for (final field in DrawingDescriptionField.values) {
+      if (canUndoDrawing(current, field)) {
+        first = first.withFieldFrom(field, drawing!.before);
+      }
+    }
+    return first;
+  }
 
   /// The entry of [figure], or null if the analysis wasn't applied to it.
   AppliedFigure? of(FigureId figure) {
