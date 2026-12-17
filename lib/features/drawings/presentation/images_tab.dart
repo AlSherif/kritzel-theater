@@ -206,6 +206,9 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
     // Read before waiting: the tab may be gone once the sheet closes.
     final library = ref.read(drawingLibraryProvider);
     final analyzer = ref.read(drawingAnalyzerProvider);
+    // The AI's findings no figure shows yet (plan ai-cut-assist).
+    final toCut = await aiFoundToCut(library, drawing);
+    if (!context.mounted) return;
     final action = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -226,6 +229,9 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
                   l10n.drawingReview),
               libraryActionTile(context, 'drawingAnalyze', Icons.auto_awesome,
                   l10n.drawingAnalyze),
+              if (toCut > 0)
+                libraryActionTile(context, 'drawingCutAiFound',
+                    Icons.auto_fix_high, l10n.drawingCutAiFound(toCut)),
               if (onTryOnStage != null)
                 libraryActionTile(context, 'drawingTryOnStage', Icons.theaters,
                     l10n.tryOnStage),
@@ -252,6 +258,8 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
       case 'drawingReview':
         await Navigator.of(context).push(MaterialPageRoute<void>(
             builder: (_) => FigureReviewScreen(drawings: [drawing])));
+      case 'drawingCutAiFound':
+        await cutAiFound(context, drawing);
       case 'drawingAnalyze':
         // The latest record: the drawing in the grid may be older than its analysis.
         final current = await library.drawing(drawing.id);
