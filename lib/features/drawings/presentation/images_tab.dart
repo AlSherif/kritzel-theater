@@ -18,7 +18,7 @@ import 'scan_screen.dart';
 /// The library's Images tab (a body without a Scaffold; the app shell hosts it): a big "Scan a
 /// drawing" tile, then the scanned drawings (an analysed one carries the AI's mark). Tapping a
 /// drawing opens its actions: what was made of it, cut more, edit the cut-outs, let the AI
-/// analyze it, try it on stage, make a stage set from it, and delete it behind the parent
+/// analyze it (and, once analysed, check the AI's results), try it on stage, make a stage set from it, and delete it behind the parent
 /// gate. "Several images → one stage set" switches to a selection mode: taps
 /// pick up to [maxImagesPerStageSet] images, numbered in tap order (the scenes' order), and a
 /// bottom bar makes the stage set from them (plan add-scene-dialog).
@@ -229,6 +229,9 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
                   l10n.drawingReview),
               libraryActionTile(context, 'drawingAnalyze', Icons.auto_awesome,
                   l10n.drawingAnalyze),
+              if (drawing.analysedAt != null)
+                libraryActionTile(context, 'drawingAiResults', Icons.fact_check,
+                    l10n.drawingAiResults),
               if (toCut > 0)
                 libraryActionTile(context, 'drawingCutAiFound',
                     Icons.auto_fix_high, l10n.drawingCutAiFound(toCut)),
@@ -260,6 +263,8 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
             builder: (_) => FigureReviewScreen(drawings: [drawing])));
       case 'drawingCutAiFound':
         await cutAiFound(context, drawing);
+      case 'drawingAiResults':
+        await checkAiResults(context, [drawing]);
       case 'drawingAnalyze':
         // The latest record: the drawing in the grid may be older than its analysis.
         final current = await library.drawing(drawing.id);

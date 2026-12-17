@@ -6,10 +6,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/domain/drawing_analysis.dart';
-import 'package:kritzel_theater/features/drawings/domain/figure.dart' show FigureField;
+import 'package:kritzel_theater/features/drawings/domain/figure.dart'
+    show FigureField;
 import 'package:kritzel_theater/features/drawings/domain/metadata.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/presentation/ai_results_pager.dart';
+import 'package:kritzel_theater/features/drawings/presentation/drawings_providers.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_analyzer.dart';
 import 'library_tab_harness.dart';
@@ -163,6 +167,130 @@ void main() {
       expect(find.text('Keine Tags'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await h.closeSheet(tester);
+    });
+  });
+
+  group('the pager', () {
+    String headingOf(WidgetTester tester) => tester
+        .widgetList<Text>(find.byKey(const ValueKey('aiResultsHeading')))
+        .map((t) => t.data!)
+        .firstWhere(
+            (text) => find.text(text).hitTestable().evaluate().isNotEmpty);
+
+    Future<void> next(WidgetTester tester) => h.tapKey(tester, 'aiResultsNext');
+
+    for (final (size, label) in librarySizes) {
+      for (final locale in ['en', 'de']) {
+        testWidgets(
+            'from the image menu: the picture, then each figure; edit, undo, '
+            'swipe, done ($label, $locale)', (tester) async {
+          await h.fill(tester);
+          await analyse(tester);
+          final l10n = lookupAppLocalizations(Locale(locale));
+          await h.pump(tester, size, const ImagesTab(), locale: locale);
+          await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+          expect(find.text(l10n.drawingAiResults), findsOneWidget);
+          await h.tapKey(tester, 'drawingAiResults');
+          expect(find.text(l10n.aiResultsTitle), findsOneWidget);
+
+          // Page 1: the picture, its title from the AI with an undo.
+          expect(headingOf(tester), l10n.aiResultsPicture);
+          expect(find.byKey(const ValueKey('drawingFields')), findsOneWidget);
+          expect(undo('title'), findsOneWidget);
+          await h.tapKey(tester, 'fieldUndo-title');
+          expect(undo('title'), findsNothing);
+          final sheet = (await tester
+                  .runAsync(() => h.library.drawingMetadata(h.room.id)))!
+              .description!;
+          expect(sheet.title, isNull);
+          expect(find.byKey(const ValueKey('aiResultsPrevious')).hitTestable(),
+              findsOneWidget);
+
+          // Page 2: Mia (left), the AI's name; the family renames her.
+          await next(tester);
+          expect(headingOf(tester), l10n.aiResultsFigure(1, 3));
+          expect(undo('name'), findsOneWidget);
+          await tester.enterText(
+              find.byKey(const ValueKey('figureName')).hitTestable(), 'Mimi');
+          await tester.testTextInput.receiveAction(TextInputAction.done);
+          await h.settle(tester);
+          expect(undo('name').hitTestable(), findsNothing);
+          expect((await stored(tester, h.figures['Mia']!)).name, 'Mimi');
+
+          // Swipe on: the tree, which the AI didn't match: no undo.
+          // (From the heading: a text field would take the drag.)
+          await tester.flingFrom(
+              tester.getCenter(
+                  find.byKey(const ValueKey('aiResultsHeading')).hitTestable()),
+              Offset(-size.width / 2, 0),
+              1000);
+          await h.settle(tester);
+          expect(headingOf(tester), l10n.aiResultsFigure(2, 3));
+          expect(undo('name').hitTestable(), findsNothing);
+          await next(tester);
+          expect(headingOf(tester), l10n.aiResultsFigure(3, 3));
+          expect(
+              tester
+                  .widget<FilledButton>(
+                      find.byKey(const ValueKey('aiResultsNext')))
+                  .onPressed,
+              isNull,
+              reason: 'the last page');
+          // Back keeps what was typed.
+          await h.tapKey(tester, 'aiResultsPrevious');
+          await h.tapKey(tester, 'aiResultsPrevious');
+          expect(headingOf(tester), l10n.aiResultsFigure(1, 3));
+          expect(
+              tester
+                  .widgetList<TextField>(
+                      find.byKey(const ValueKey('figureName')).hitTestable())
+                  .single
+                  .controller!
+                  .text,
+              'Mimi');
+          expect(tester.takeException(), isNull);
+          await h.tapKey(tester, 'aiResultsDone');
+          expect(find.byKey(const ValueKey('aiResultsPages')), findsNothing);
+          expect(find.byKey(const ValueKey('libraryImages')), findsOneWidget);
+        });
+      }
+    }
+
+    testWidgets('at text scale 1.3 (phone portrait and tablet landscape, de)',
+        (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await h.fill(tester);
+      await analyse(tester);
+      for (final size in [const Size(390, 844), const Size(1366, 1024)]) {
+        // A fresh pager for each size.
+        await tester.pumpWidget(const SizedBox());
+        await h.pump(tester, size, AiResultsPager(drawings: [h.room]),
+            locale: 'de');
+        expect(find.text('Das Bild'), findsOneWidget);
+        await next(tester);
+        expect(undo('name'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    testWidgets('right after an analysis: "Check the results"', (tester) async {
+      await h.fill(tester);
+      SharedPreferences.setMockInitialValues(aiTestConsent);
+      final analyzer = FakeAnalyzer([
+        analysis([mia()], title: 'Room')
+      ]);
+      await h.pump(tester, const Size(390, 844), const ImagesTab(),
+          extra: [drawingAnalyzerProvider.overrideWithValue(analyzer)]);
+      // Not analysed yet: no "AI results" in its menu.
+      await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+      expect(find.byKey(const ValueKey('drawingAiResults')), findsNothing);
+      await h.tapKey(tester, 'drawingAnalyze');
+      await h.tapKey(tester, 'aiAnalyzeConfirm');
+      await h.tapKey(tester, 'aiAnalyzeCheck');
+      expect(find.byKey(const ValueKey('aiResultsPages')), findsOneWidget);
+      expect(undo('title'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }

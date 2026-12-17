@@ -355,10 +355,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     // While the AI runs, its answers aren't there for the review yet.
                     onPressed: analysing
                         ? null
-                        : () => Navigator.of(context).pushReplacement(
-                            MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    FigureReviewScreen(drawings: saved))),
+                        : () => Navigator.of(context)
+                            .pushReplacement(MaterialPageRoute<void>(
+                                builder: (_) => FigureReviewScreen(
+                                    drawings: saved,
+                                    // Analysed pictures go on to the AI's results.
+                                    checkAiResults: run?.started ?? false))),
                     icon: const Icon(Icons.auto_fix_high),
                     label: Text(l10n.scanReviewFigures),
                     style: _buttonStyle,
