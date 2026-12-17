@@ -112,6 +112,30 @@ void main() {
     }
   }
 
+  for (final onePerPhoto in [false, true]) {
+    testWidgets(
+        'eight pictures: one stage set takes the first six and says so; one '
+        'per picture takes all eight (onePerPhoto: $onePerPhoto)',
+        (tester) async {
+      await h.fill(tester);
+      await analyse(tester, sheet: true);
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      await start(
+          tester,
+          librarySizes.first.$1,
+          [
+            for (var i = 0; i < 4; i++) ...[h.room.id, h.sheet.id]
+          ],
+          locale: 'en',
+          onePerPhoto: onePerPhoto);
+      final max = StageSetLimits.maxScreens;
+      expect(find.text(l10n.fromImageProgress(1, onePerPhoto ? 8 : max)),
+          findsOneWidget);
+      expect(find.text(l10n.fromImagesCapped(max)),
+          onePerPhoto ? findsNothing : findsOneWidget);
+    });
+  }
+
   for (final locale in ['en', 'de']) {
     testWidgets(
         'one stage set per picture: saved at once with their titles '

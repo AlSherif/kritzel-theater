@@ -245,6 +245,7 @@
   "figureDefaultRoleHint": "Startrolle, wenn sie in eine Kulisse kommt",
   "reviewFigureHeading": "Name und Aussehen",
   "reviewFigureOpen": "Name und Aussehen",
+  "fromImagesCapped": "Eine Kulisse hat höchstens {max} Szenen, darum nimmt sie die ersten {max} Bilder.",
   "fromImageProgress": "Bild {index} von {count}",
   "addSceneBackground": "Hintergrund",
   "addSceneSame": "Gleicher Hintergrund",
