@@ -47,6 +47,11 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     there and deletes its own local branch with `-D` after checking that only its plan file differed. The next session
     starts on that branch. The last plan of a batch does this on a `docs/close-<batch>` branch, pushed, opened as a docs-only PR and merged
     once green, without waiting for the owner (owner, 2026-12-15);
+- **Architecture review after each batch (owner, 2026-12-17):** once a batch's close-out is merged, a review with
+  `isaqb-software-architect` checks what the batch changed (structure, boundaries, data ownership, interfaces, docs vs
+  code, module sizes) and reports its findings to the owner, each with severity and a proposed fix. It writes nothing
+  but the report (`docs/evaluations/architecture-review-<batch-slug>.md`, a docs-only PR merged once green); findings
+  the owner accepts go into `TASKS.md` and into the next batch's planning.
   - lists in the PR: what was delivered, every decision and answered question, deviations from the plan, the checks run,
     and pending manual acceptance (e.g. real phone/tablet runs).
   - **stays resumable:** after every finished task it appends a line to the plan's `## Execution notes (nonbinding)`

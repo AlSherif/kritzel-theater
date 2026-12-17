@@ -78,7 +78,8 @@ No diagram: research plan without code changes in the app.
 - Delivery: the batch pipeline (branch `feat/clean-german-voice`; docs-only PR; `/code-review` medium is skipped if the
   diff has no code, record it). As the last plan of the batch, the close-out goes on `docs/close-story-spike` as
   CLAUDE.md describes, with the CLAUDE.md "Batches" line updated (the batch done; next: planning the rest of M4 from
-  the spike's decisions).
+  the spike's decisions). After the close-out is merged, the architecture review of the batch follows (CLAUDE.md
+  "Architecture review after each batch"); its findings go to the owner and into planning the rest of M4.
 
 ## Verification
 The OKF validator; the licence table complete for every candidate named; CI green (docs only). Owner acceptance:
