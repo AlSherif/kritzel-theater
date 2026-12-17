@@ -2,7 +2,7 @@
 type: Decision
 title: "ADR-0017: The AI scan: one request per drawing, a portable strict schema, a parser that keeps everything, English tags"
 description: Accepted - drawings asks the vision slot once per straightened drawing through its DrawingAnalyzer port (per figure a rough box in 0..1, name, default role, makes sounds, view and heading, size class, what, colours, description and tags; per drawing title, description, tags, stage set title and setting) and once per cut-out figure for its parts; the JSON schema uses only the subset every candidate provider accepts and asks for limits in the instructions; the parser cuts and drops nothing and keeps what it can't map; tags are stored in English, six categories with fixed word lists; the default model and its reasoning effort are configuration chosen by the evaluation.
-tags: [adr, ai, drawings, stories, openrouter, vision, schema, tags, scan-record, cut-assist, results-review, stage-sets, accepted]
+tags: [adr, ai, drawings, stories, openrouter, vision, schema, tags, scan-record, cut-assist, results-review, stage-sets, parts, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T18:00:00Z }
 ---
 
@@ -12,7 +12,8 @@ Status: **accepted** with the owner's approval of the M3 batch "AI scan" (2026-1
 2026-12-16 recorded there; amended by plan [ai-scan](../../plans/m3-ai-scan-3-ai-scan.md) (the scan record, matching,
 whose value wins), by plan [ai-cut-assist](../../plans/m3-ai-scan-4-ai-cut-assist.md) (the cut assist) and by plan
 [ai-results-review](../../plans/m3-ai-scan-5-ai-results-review.md) (checking the results, edit and undo) and by plan
-[stage-set-drafts](../../plans/m3-ai-scan-6-stage-set-drafts.md) (stage sets); see the amendments below. Plans 3–7 of the batch amend it (the scan record and matching, the cut assist, the review of
+[stage-set-drafts](../../plans/m3-ai-scan-6-stage-set-drafts.md) (stage sets) and by plan
+[figure-parts](../../plans/m3-ai-scan-7-figure-parts.md) (finding parts); see the amendments below. Plans 3–7 of the batch amend it (the scan record and matching, the cut assist, the review of
 the results, stage set drafts, the parts action).
 
 ## Context
@@ -197,6 +198,35 @@ smaller request owned by `stories`:
 5. **Limits.** Stage set titles and placed figure names may be up to 1,000 characters when they come from the AI
    (stored limit; nothing is cut), the setting up to 1,000; typing stays at 40 and 500 unless the value shown is
    longer.
+
+## Amendment: finding parts (plan figure-parts, 2026-12-17)
+Plan [figure-parts](../../plans/m3-ai-scan-7-figure-parts.md) turns the parts request into an action, after the
+owner's go (2026-12-16: "only by explicit request per figure or set of figures", the parts are suggestions, nothing
+under about 200 px is sent, re-measured on the cut-out on white):
+1. **Where.** The figure fields (figure sheet, the AI results' figure pages) get a parts row: "Find parts (AI)", or
+   "Find again" in the row's menu; an image's menu gets "Find parts of figures", which opens the existing
+   `DrawingFigureChooser` with the actors big enough chosen at first. Never after a scan, never in the background.
+2. **What goes out.** One request per figure: the stored sprite, laid on white and scaled to 768 px by the analyzer
+   (`PartsInput` built from `spriteBytes`), with its name and "what"; nothing else of the drawing. A figure under
+   `AnalysisLimits.minPartsLongSide` (200 px on its long side in the straightened drawing) or a plate is not sent; the
+   row says it is too small. Send notice with the estimate, consent, progress rows, "Try again", "Stop" and the
+   failure messages are the scan's.
+3. **Record and apply** (`drawings.sqlite` schema 10, additive): `figure_part_analyses`, one row per figure (when,
+   model, parts format version, language, the AI's parts with their extras, the parts before). `applyParts` stores the
+   record and replaces the description's `parts` as the AI's in one transaction (other description fields kept). The
+   run is always asked for, so it replaces parts the family edited; the question says how many chosen figures already
+   have parts.
+4. **Undo and edits.** The parts list is one field under the rule of the third amendment: undo shows while the parts
+   are still the AI's answer and differ from before, and writes the parts before as the family's. Removing a part (✕
+   on its chip; its children move to its parent) is a family edit. A second run keeps as "before" the parts from
+   before the AI while they still are the previous run's answer, the same rule the description fields now follow
+   after a second analysis (fix in this plan: an undo never lands on an earlier AI value).
+5. **Display.** Chips with the labels (tooltip: summary, link and what it hangs on) above the sprite with each part's
+   box, attach point and a line to its parent (`PartsOverlay`); a chip tap highlights its part. The overlay has its own
+   sprite in the row, because the sheet's and the pager's sprites above belong to other widgets.
+
+Also fixed in this plan (found by the review of plan ai-results-review): the family's description writes, like the
+AI's, leave a description a newer version wrote as it is and fail; a failed write puts back only its own field.
 
 ## Consequences
 - Plans 3–7 build on typed results; the review (plan 5) shows the extras and lets the family correct every field;

@@ -1,0 +1,188 @@
+{
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "photo": "girl-in-her-room",
+  "actors": [
+    {
+      "actor": 0,
+      "longSidePx": 437,
+      "cutFrom": "app cut, IoU 0.85",
+      "latencyMs": 7753,
+      "costUsd": 0.0009087,
+      "answeredBy": "anthropic/claude-haiku-5.5",
+      "finishReason": "stop",
+      "inputTokens": 1432,
+      "outputTokens": 1531,
+      "reasoningTokens": 1073,
+      "failure": null,
+      "error": null,
+      "provider": "Azure",
+      "providerError": null,
+      "raw": {
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Graue Hose, langes Bein mit rotem Schuh am Ende.",
+            "box": [
+              0.22,
+              0.6,
+              0.42,
+              0.97
+            ],
+            "attach": [
+              0.33,
+              0.62
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Graue Hose, langes Bein mit rotem Schuh am Ende.",
+            "box": [
+              0.38,
+              0.6,
+              0.62,
+              0.97
+            ],
+            "attach": [
+              0.5,
+              0.62
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Grauer Arm mit Hand, der nach unten zeigt.",
+            "box": [
+              0.28,
+              0.5,
+              0.45,
+              0.66
+            ],
+            "attach": [
+              0.4,
+              0.52
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm auf der rechten Seite mit einer Hand.",
+            "box": [
+              0.74,
+              0.52,
+              0.9,
+              0.68
+            ],
+            "attach": [
+              0.8,
+              0.53
+            ],
+            "attachedTo": -1,
+            "link": "joint"
+          },
+          {
+            "label": "Ding in der Hand",
+            "summary": "Kleiner Gegenstand mit braunen und orangen Streifen.",
+            "box": [
+              0.75,
+              0.56,
+              0.99,
+              0.66
+            ],
+            "attach": [],
+            "attachedTo": 3,
+            "link": "held"
+          }
+        ]
+      },
+      "parsed": {
+        "formatVersion": 1,
+        "model": "anthropic/claude-haiku-5.5",
+        "costUsd": 0.0009087,
+        "language": "de",
+        "parts": [
+          {
+            "label": "linkes Bein",
+            "summary": "Graue Hose, langes Bein mit rotem Schuh am Ende.",
+            "box": [
+              0.22,
+              0.6,
+              0.42,
+              0.97
+            ],
+            "attach": [
+              0.33,
+              0.62
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechtes Bein",
+            "summary": "Graue Hose, langes Bein mit rotem Schuh am Ende.",
+            "box": [
+              0.38,
+              0.6,
+              0.62,
+              0.97
+            ],
+            "attach": [
+              0.5,
+              0.62
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "linker Arm",
+            "summary": "Grauer Arm mit Hand, der nach unten zeigt.",
+            "box": [
+              0.28,
+              0.5,
+              0.45,
+              0.66
+            ],
+            "attach": [
+              0.4,
+              0.52
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "rechter Arm",
+            "summary": "Arm auf der rechten Seite mit einer Hand.",
+            "box": [
+              0.74,
+              0.52,
+              0.9,
+              0.68
+            ],
+            "attach": [
+              0.8,
+              0.53
+            ],
+            "attachedTo": null,
+            "link": "joint"
+          },
+          {
+            "label": "Ding in der Hand",
+            "summary": "Kleiner Gegenstand mit braunen und orangen Streifen.",
+            "box": [
+              0.75,
+              0.56,
+              0.99,
+              0.66
+            ],
+            "attach": null,
+            "attachedTo": 3,
+            "link": "held"
+          }
+        ]
+      }
+    }
+  ]
+}
