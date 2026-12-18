@@ -58,7 +58,8 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
 - `ensureAiSend(context, slot:, maxCostUsd:) → Future<bool>`, called by every consumer before every send (first
   send and "try again"): `ensureAiConsent`, then the cost gate (owner, 2026-12-17, architecture review A7). When the
   parent switched it on in the AI settings ("Ask a parent before paid requests", off by default, daily limit 0.50 USD,
-  adjustable) and the slot's model is paid (not `…:free`), today's spend plus the send's upper estimate
+  adjustable, at least 0.01 USD: `CostGate.minLimitUsd`, the field refuses less and a stored smaller limit reads as one
+  cent, `CostGate.limitOf`; plan [exploration-fixes](../plans/m4-single-exploration-fixes.md), U19) and the slot's model is paid (not `…:free`), today's spend plus the send's upper estimate
   (`maxCostUsd`) over the limit, or an unknown estimate (prices or the picture not to be had), shows the parent gate ("Today's AI requests would go over
   the daily limit of … USD. Allow this request?"); passing it allows this one send. The rule is the domain's
   `CostGate.needsParent`; today's spend comes through the `CostGateStore` port (`CostGatePrefs`: one day and one
@@ -69,7 +70,9 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   costs the answer.
 - `ensureAiConsent(context) → Future<bool>` for a consumer's send button: true at once with the current consent,
   otherwise the parent gate ("Allow sending to OpenRouter?") and the consent dialog; false for a closed gate or
-  "Not now" (nothing stored).
+  "Not now" (nothing stored). The dialog's buttons come after its three points in its scrolling content, so a parent
+  can't agree without passing them, also in phone landscape (plan
+  [exploration-fixes](../plans/m4-single-exploration-fixes.md), U23).
 - `AiSendNotice(request)`: the small notice at a send button: how many pictures and that some text go to OpenRouter,
   and the estimated cost (from `estimate`): "less than 1 cent" below 0.01 USD, otherwise whole cents ("about 0.02 to
   0.05 USD", one value when both round equal), or "the cost can't be estimated right now" (offline, not connected, or
