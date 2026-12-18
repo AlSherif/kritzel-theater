@@ -184,8 +184,8 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
     }
   }
 
-  /// Back with unsaved changes: save and leave (as before), discard and go back
-  /// ([_previousOrLeave]), or stay.
+  /// Back with unsaved changes: save or discard, then go back ([_previousOrLeave]), or stay.
+  /// Saving the only drawing left to review closes as "Save" does (on to the AI's results).
   Future<void> _confirmLeave() async {
     final l10n = AppLocalizations.of(context);
     final choice = await askToLeave(context,
@@ -198,7 +198,12 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
         final controller = _controller;
         if (await controller.save() && mounted && controller == _controller) {
           _showSaved(controller);
-          await _close();
+          _reviewed.add(_index);
+          if (_index > 0 || _unreviewedLater > 0) {
+            await _previousOrLeave();
+          } else {
+            await _close();
+          }
         }
       case LeaveChoice.discard:
         await _previousOrLeave();
