@@ -340,6 +340,30 @@ void main() {
     });
   }
 
+  for (final (size, label) in librarySizes) {
+    testWidgets(
+        'the figure sheet keeps the status bar free and closes with its '
+        'button ($label, U25)', (tester) async {
+      tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+      tester.view.viewPadding = const FakeViewPadding(top: 47, bottom: 34);
+      await h.fill(tester);
+      await h.pump(tester, size, const FiguresTab(), locale: 'de');
+      await h.tapKey(tester, 'figure-${h.figures['Mia']!.id.value}');
+      final sheet = find.byType(BottomSheet);
+      expect(sheet, findsOneWidget);
+      expect(tester.getRect(sheet).top, greaterThanOrEqualTo(47),
+          reason: 'below the status bar');
+      final close = find.byKey(const ValueKey('figureSheetClose'));
+      expect(tester.getSize(close), const Size(48, 48));
+      expect(tester.getRect(close).top, greaterThanOrEqualTo(47));
+      expect(find.byTooltip('Schließen'), findsOneWidget);
+      await tester.tap(close);
+      await h.settle(tester);
+      expect(sheet, findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('without figures the tab says so', (tester) async {
     await tester.runAsync(() => h.library.addDrawing(libraryTestJpeg));
     await h.pump(tester, const Size(390, 844), const FiguresTab(),

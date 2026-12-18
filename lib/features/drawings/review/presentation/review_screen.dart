@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/roomy_title.dart';
 import '../../../../core/widgets/tile_label.dart';
+import '../../../../core/widgets/full_sheet.dart';
 import '../../../../core/widgets/leave_dialog.dart';
 import '../../library/library.dart';
 import '../../ai_scan/ai_scan.dart';
@@ -207,15 +208,10 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
   }
 
   void _openFigure() {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => Padding(
-        padding:
-            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: FigurePanel(controller: _controller),
-      ),
+    showFullSheet<void>(
+      context,
+      closeKey: 'figurePanelClose',
+      builder: (context) => FigurePanel(controller: _controller),
     );
   }
 

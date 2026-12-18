@@ -131,6 +131,7 @@
   "personalVoiceNarratorOnlyHint": "{name} spricht nur die Erzählstimme. Die Figuren behalten die oben gewählte Stimme.",
   "personalVoiceNarratorPreview": "Erzählstimme anhören",
   "cancel": "Abbrechen",
+  "sheetClose": "Schließen",
   "ok": "OK",
   "delete": "Löschen",
   "parentGateTitle": "Für Erwachsene",
