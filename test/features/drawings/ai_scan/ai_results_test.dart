@@ -388,8 +388,8 @@ void main() {
 
     Future<void> next(WidgetTester tester) => h.tapKey(tester, 'aiResultsNext');
 
-    /// The widget of [key] on the page in view (scrolled up or down).
-    T inView<T extends Widget>(WidgetTester tester, String key) {
+    /// The widgets of [key] on the page in view (scrolled up or down).
+    List<T> allInView<T extends Widget>(WidgetTester tester, String key) {
       final width =
           tester.view.physicalSize.width / tester.view.devicePixelRatio;
       final all = find.byKey(ValueKey(key));
@@ -398,8 +398,11 @@ void main() {
           if (tester.getCenter(find.byElementPredicate((e) => e == element))
               case Offset(:final dx) when dx >= 0 && dx <= width)
             element.widget as T
-      ].single;
+      ];
     }
+
+    T inView<T extends Widget>(WidgetTester tester, String key) =>
+        allInView<T>(tester, key).single;
 
     String shownHeading(WidgetTester tester) =>
         inView<Text>(tester, 'aiResultsHeading').data!;
@@ -575,7 +578,22 @@ void main() {
           'the next page shows, the plate is painted again ($label)',
           (tester) async {
         await h.fill(tester);
-        await analyse(tester);
+        // The AI sees every figure (only figures it found can go back).
+        FigureFinding seen(String name, int x, int height) => FigureFinding(
+            box: NormRect(
+                x / 300, 10 / 200, (x + 40) / 300, (10 + height) / 200),
+            name: name);
+        await tester.runAsync(() async {
+          await h.library.applyAnalysis(
+              h.room.id,
+              analysis([
+                mia(),
+                seen('Tree', 80, 180),
+                seen('House', 160, 100),
+              ], title: 'In the room'));
+          await h.library.applyAnalysis(h.sheet.id,
+              analysis([seen('Sun', 10, 60), seen('Ball', 10, 30)]));
+        });
         final l10n = lookupAppLocalizations(const Locale('en'));
         await h.pump(tester, size, AiResultsPager(drawings: [h.room, h.sheet]));
         Future<Figure?> figure(String name) => tester
@@ -647,6 +665,23 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets(
+        'a figure the AI didn\'t find has no "back to the background" '
+        '(code review)', (tester) async {
+      await h.fill(tester);
+      await analyse(tester);
+      await h.pump(
+          tester, librarySizes.first.$1, AiResultsPager(drawings: [h.room]));
+      await next(tester);
+      expect(shownName(tester), 'Mira');
+      expect(allInView<Widget>(tester, 'aiResultsToBackground'), hasLength(1),
+          reason: 'Mia, matched by the AI');
+      // The tree: the AI didn't match it.
+      await next(tester);
+      expect(shownName(tester), 'Tree');
+      expect(allInView<Widget>(tester, 'aiResultsToBackground'), isEmpty);
+    });
 
     testWidgets('a failed delete keeps the page and says so', (tester) async {
       await h.fill(tester);
