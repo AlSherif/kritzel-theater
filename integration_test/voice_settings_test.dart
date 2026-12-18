@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/theater/data/personal_voice_channel.dart';
 import 'package:kritzel_theater/features/theater/data/voice_catalog.dart';
 import 'package:kritzel_theater/features/theater/data/voice_preferences.dart';
+import 'package:kritzel_theater/features/theater/domain/personal_voice.dart';
 import 'package:kritzel_theater/features/theater/domain/voice_choice.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +19,9 @@ import 'package:material_ui/material_ui.dart';
 /// English: open them from the start screen through the settings hub, see the voice lists, pick the slower tempo, go back and play the sample
 /// show to its end (spoken with that tempo by the device voice, or as timed captions at the normal
 /// pace when the device has no voice: the tempo applies to speech only). Screenshot `voice-settings-en`. The device's local voices per language and the
-/// automatic choice go into the job summary.
+/// automatic choice go into the job summary, and so does the Personal Voice access: on iOS the
+/// runner's channel must answer and the Personal Voice card shows unless the device can't have
+/// one; on Android there is no card. (It never asks iOS: the system prompt would stop the test.)
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   // The Flame stage animates continuously: show every frame, not only pumped ones.
@@ -86,6 +92,26 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text(l10n.theaterSettings), findsOneWidget);
     expect(find.text(l10n.voiceAutomatic), findsNWidgets(2));
+
+    final access = await devicePersonalVoice().access();
+    report('personal voice: ${access.name}');
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      // The runner's channel answers (a missing channel would throw).
+      expect(
+          await const MethodChannel('kritzel/personal_voice')
+              .invokeMethod<String>('status'),
+          access.name);
+    } else {
+      expect(access, PersonalVoiceAccess.unsupported);
+    }
+    final card = [
+      'personalVoiceRequest',
+      'personalVoiceDenied',
+      'personalVoiceNone',
+      'personalVoiceReady',
+    ].where((key) => shows(find.byKey(ValueKey(key))));
+    expect(card,
+        access == PersonalVoiceAccess.unsupported ? isEmpty : hasLength(1));
 
     final slower = find.byKey(const ValueKey('tempo-slower'));
     await tester.ensureVisible(slower);

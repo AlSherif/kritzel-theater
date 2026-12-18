@@ -101,6 +101,7 @@ void main() {
         ('Hi', 'de-DE', 1.0, 1.0),
       ],
     );
+    expect([for (final l in voice.lines) l.narrator], [true, false, false]);
   });
 
   test('a together step starts all children and ends after the last one',

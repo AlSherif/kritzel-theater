@@ -196,6 +196,7 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
 - [ADR-0015](adr/0015-role-free-figures-and-stage-sets.md): figures are library items without a story role (amended 2026-12-11: a default role and "makes sounds" stay as placing defaults, renamed in schema v8); every scanned drawing keeps an automatic background plate, a figure with its cut-outs painted out and the holes filled from the surroundings; stage sets (screens with a base, placed figures with roles and the way between screens) are owned by `stories` in `stories.sqlite`; rendering stays in `drawings` (`FlatImages`, `BackgroundPlates`); saved backdrops are handed over to `stories`.
 - [ADR-0016](adr/0016-ai-access-gate.md): the AI access gate: one public `AiGateway` with typed results and failures; an OpenAI-compatible client behind a base URL that adds `data_collection: deny` for OpenRouter; OAuth PKCE with a localhost callback the app serves (or a pasted key), checked and kept only in secure storage; models per generic slot (`vision`, later `text`) as configuration; no request without the current parent consent.
 - [ADR-0017](adr/0017-ai-scan.md): the AI scan: one request per straightened drawing through `drawings`' `DrawingAnalyzer` port with a portable strict schema, a parser that keeps everything, English tags by category; the scan record (applied in the store's transaction, the family's values win, undo), the cut assist (the AI's box, the cut stays on the device), checking the results, stage set drafts and descriptions (`stories`' `StageSetAnalyzer`, one contact sheet), finding a figure's parts on request.
+- [ADR-0018](adr/0018-parts-of-stories.md): `stories` gets enforced inner parts (`stage_sets`, `writing`, `sharing`, `library`) with part barrels checked by the boundary check, one `stories.sqlite` with tables owned per part, figures read through `drawings`' narrow `FigureCatalog` port; no `stage` module and no `.story` sharing module for now (accepted 2026-12-18, built in the rest of M4).
 
 ## 11. Risks and technical debt
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask
@@ -244,9 +245,11 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
   boundary check enforces (one database, one barrel). A real split is due when a part needs its own data or is used
   by another module on its own; `ai_scan` is the first candidate. One store class still serves every part
   (`DriftDrawingLibrary`, review A11).
-- **`stories` is the busiest module** (depends on four others, and owns stage sets since ADR-0015). Seams if it grows:
-  split `.story` sharing into its own module, or stage sets (editor, library tab, database) into a `stage` module that
-  `stories` uses.
+- **`stories` is the busiest module** (depends on four others, and owns stage sets since ADR-0015; about 11,400
+  hand-written lines, 54 % stage sets, with M4's story writing still to come). Decided after the story spike
+  ([ADR-0018](adr/0018-parts-of-stories.md), 2026-12-18): enforced inner parts (`stage_sets`, `writing`, `sharing`,
+  `library`) instead of new modules; a `stage` module stays the next step once another module needs stage sets on
+  their own or they need their own data file.
 
 ## 12. Glossary
 | Term | Meaning |
