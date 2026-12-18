@@ -54,6 +54,20 @@ void main() {
   group('the rule', () {
     const on = CostGate(enabled: true, dailyLimitUsd: 0.5);
 
+    test('the limit is at least one cent', () {
+      expect(CostGate.minLimitUsd, 0.01);
+      expect(CostGate.limitOf(0.001), 0.01);
+      expect(CostGate.limitOf(0.01), 0.01);
+      expect(CostGate.limitOf(1.25), 1.25);
+      for (final broken in [null, 0.0, -3.0, double.nan, double.infinity]) {
+        expect(CostGate.limitOf(broken), isNull, reason: '$broken');
+      }
+      // Not const: the assert runs when the gate is built.
+      final tooSmall = [0.005].single;
+      expect(() => CostGate(dailyLimitUsd: tooSmall),
+          throwsA(isA<AssertionError>()));
+    });
+
     test('off by default: never asks', () {
       const gate = CostGate();
       expect(gate.enabled, isFalse);
@@ -129,6 +143,17 @@ void main() {
       });
       expect(prefs.getString('ai_access.spend.day'), '2026-12-18');
       expect(prefs.getDouble('ai_access.spend.usd'), 0.01);
+    });
+
+    test(
+        'a limit under one cent, stored before the rule, reads as one cent '
+        '(plan exploration-fixes, U19)', () async {
+      SharedPreferences.setMockInitialValues({
+        'ai_access.costGate.on': true,
+        'ai_access.costGate.limitUsd': 0.001
+      });
+      expect(await CostGatePrefs().gate(),
+          const CostGate(enabled: true, dailyLimitUsd: 0.01));
     });
 
     test('a broken limit reads as the default', () async {
@@ -389,6 +414,19 @@ void main() {
           await tester.enterText(field, 'abc');
           await tester.pumpAndSettle();
           expect(find.text(l10n.aiCostGateLimitInvalid), findsOneWidget);
+          // Under one cent: refused, the stored limit stays (plan exploration-fixes, U19).
+          await tester.enterText(field, de ? '0,001' : '0.001');
+          await tester.pumpAndSettle();
+          expect(find.text(l10n.aiCostGateLimitTooSmall), findsOneWidget);
+          expect(find.text(de ? 'Mindestens 0,01 USD' : 'At least 0.01 USD'),
+              findsOneWidget);
+          expect(await CostGatePrefs().gate(),
+              const CostGate(enabled: true, dailyLimitUsd: 0.5));
+          await tester.enterText(field, de ? '0,01' : '0.01');
+          await tester.pumpAndSettle();
+          expect(find.text(l10n.aiCostGateLimitTooSmall), findsNothing);
+          expect(await CostGatePrefs().gate(),
+              const CostGate(enabled: true, dailyLimitUsd: 0.01));
           await tester.enterText(field, de ? '1,25' : '1.25');
           await tester.pumpAndSettle();
           expect(find.text(l10n.aiCostGateLimitInvalid), findsNothing);

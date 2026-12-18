@@ -729,6 +729,30 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     _changed();
   }
 
+  @override
+  Future<void> putBackIntoBackground(FigureId id) async {
+    final deleted = await _db.transaction(() async {
+      final current = await figure(id);
+      if (current == null) return false;
+      if (current.isAutomaticPlate) {
+        throw ArgumentError('The automatic plate goes with its drawing');
+      }
+      await _refuseNewerAnalysis(current.drawing);
+      final record = await analysis(current.drawing);
+      final rejected = record == null ? null : rejectFinding(record, id);
+      if (rejected == null) {
+        throw ArgumentError('Not matched to a finding: ${id.value}');
+      }
+      await (_db.delete(_db.figures)..where((t) => t.id.equals(id.value))).go();
+      await _db.into(_db.drawingAnalyses).insertOnConflictUpdate(
+          storedAnalysisToRow(current.drawing, rejected));
+      return true;
+    });
+    if (!deleted) return;
+    await _files.delete(await _files.figureFiles(id));
+    _changed();
+  }
+
   // Legacy saved backdrops (ADR-0013), read only by the handover.
 
   Future<List<SavedBackdrop>> _legacyBackdrops() async {
@@ -1113,6 +1137,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
         if (finding < 0 ||
             finding >= findings.length ||
             used.contains(finding) ||
+            record.applied.rejected.contains(finding) ||
             record.applied.of(id) != null) {
           continue;
         }
@@ -1132,6 +1157,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
             for (final j in record.applied.unmatched)
               if (!used.contains(j)) j,
           ],
+          rejected: record.applied.rejected,
         ),
       );
       await _db

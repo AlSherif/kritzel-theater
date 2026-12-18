@@ -367,13 +367,106 @@ void main() {
       expect(find.text('1 drawing saved'), findsOneWidget);
       expect(await tester.runAsync(library.drawings), hasLength(1));
       expect([for (final p in photos) p.discarded], [1, 1]);
-      // Done: back leaves.
+      // Done with a drawing saved: back asks first (plan exploration-fixes, U20); "Continue"
+      // stays, "Stop" leaves.
       await tester.tap(find.byType(BackButton));
       await settle(tester);
+      expect(
+          find.byKey(const ValueKey('leaveUnreviewedDialog')), findsOneWidget);
+      expect(
+          find.text('1 picture is saved but its figures aren\'t cut yet. '
+              'You can cut them later in the Images tab.'),
+          findsOneWidget);
+      for (final key in ['leaveUnreviewedStop', 'leaveUnreviewedContinue']) {
+        expect(tester.getSize(find.byKey(ValueKey(key))).height,
+            greaterThanOrEqualTo(56));
+      }
+      await tester.tap(find.byKey(const ValueKey('leaveUnreviewedContinue')));
+      await settle(tester);
+      expect(find.byType(ScanScreen), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('leaveUnreviewedStop')));
+      await settle(tester);
       expect(find.byType(ScanScreen), findsNothing);
+      expect(await tester.runAsync(library.drawings), hasLength(1));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'back while the next photo is read goes to the previous photo; '
+        'leaving from photo 1 with a drawing saved asks and names the '
+        'unsaved photos (U20, $label)', (tester) async {
+      final photos = [
+        _FakePhoto(_jpeg),
+        _FakePhoto(_jpeg, slow: true),
+        _FakePhoto(_jpeg),
+      ];
+      await pump(tester, const ScanScreen(),
+          size: size, photos: photos, locale: const Locale('de'));
+      await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+      await settle(tester);
+      expect(find.text('Bild 1 von 3'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('scanSave')));
+      // Photo 2 is being read: back twice, quickly.
+      final finding = find.textContaining('Suche das Papier');
+      for (var i = 0; i < 50 && finding.evaluate().isEmpty; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump();
+      }
+      expect(finding, findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.byType(ScanScreen), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 200));
+      await settle(tester);
+      expect(find.text('Bild 1 von 3'), findsOneWidget);
+      expect(find.byType(ScanScreen), findsOneWidget);
+      expect([for (final p in photos) p.discarded], [0, 0, 0]);
+
+      // Photo 1 with its drawing saved: back asks; "Aufhören" drops the photos not saved.
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
+      expect(find.text('Hier aufhören?'), findsOneWidget);
+      expect(
+          find.textContaining(
+              'Die 2 noch nicht gespeicherten Fotos werden verworfen.'),
+          findsOneWidget);
+      expect(find.text('Weitermachen'), findsOneWidget);
+      await tester.tap(find.text('Aufhören'));
+      await settle(tester);
+      expect(find.byType(ScanScreen), findsNothing);
+      expect(await tester.runAsync(library.drawings), hasLength(1));
+      expect([for (final p in photos) p.discarded], [1, 1, 1]);
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('back while the first photo is read waits for its crop step',
+      (tester) async {
+    final photos = [_FakePhoto(_jpeg, slow: true), _FakePhoto(_jpeg)];
+    await pump(tester, const ScanScreen(),
+        size: _sizes.first.$1, photos: photos);
+    await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+    for (var i = 0; i < 3; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+    }
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.byType(ScanScreen), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 200));
+    await settle(tester);
+    expect(find.text('Drawing 1 of 2'), findsOneWidget);
+    // Nothing saved: back from the first photo leaves at once.
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.byType(ScanScreen), findsNothing);
+  });
 
   testWidgets('back on the first photo leaves the screen', (tester) async {
     final photos = [_FakePhoto(_jpeg), _FakePhoto(_jpeg)];

@@ -24,12 +24,11 @@ final class CostGatePrefs implements CostGateStore {
   @override
   Future<CostGate> gate() async {
     final store = await _store();
-    final limit = store.getDouble(_limit);
     return CostGate(
       enabled: store.getBool(_on) ?? false,
-      dailyLimitUsd: limit != null && limit > 0 && limit.isFinite
-          ? limit
-          : CostGate.defaultLimitUsd,
+      // A limit under one cent (typed before the rule) reads as one cent.
+      dailyLimitUsd:
+          CostGate.limitOf(store.getDouble(_limit)) ?? CostGate.defaultLimitUsd,
     );
   }
 

@@ -7,6 +7,7 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/widgets/full_sheet.dart';
 import '../../../core/widgets/parent_gate.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_library.dart';
@@ -246,46 +247,41 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
   Future<void> _actions(
       BuildContext context, StageSet set, _Contents contents) async {
     final l10n = AppLocalizations.of(context);
-    final action = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) => Padding(
-        padding:
-            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: TagEditor(
-                    key: const ValueKey('stageSetTags'),
-                    tags: set.tags,
-                    suggestions: contents.tags,
-                    onChanged: (tags) async =>
-                        (await _stageSets.setTags(set.id, tags)).tags,
-                  ),
+    final action = await showFullSheet<String>(
+      context,
+      closeKey: 'stageSetSheetClose',
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: TagEditor(
+                  key: const ValueKey('stageSetTags'),
+                  tags: set.tags,
+                  suggestions: contents.tags,
+                  onChanged: (tags) async =>
+                      (await _stageSets.setTags(set.id, tags)).tags,
                 ),
-                if (widget.onTry != null)
-                  libraryActionTile(
-                      context, 'stageSetTry', Icons.theaters, l10n.tryOnStage),
-                if (set.screens.length > 1)
-                  libraryActionTile(context, 'stageSetPlayThrough',
-                      Icons.play_circle, l10n.stageSetPlayThrough),
+              ),
+              if (widget.onTry != null)
                 libraryActionTile(
-                    context, 'stageSetEdit', Icons.edit, l10n.layoutEdit),
-                libraryActionTile(context, 'stageSetDescribe',
-                    Icons.auto_awesome, l10n.stageSetDescribe),
-                libraryActionTile(context, 'stageSetDuplicate', Icons.copy,
-                    l10n.layoutDuplicate),
-                libraryActionTile(context, 'stageSetRename',
-                    Icons.drive_file_rename_outline, l10n.layoutRename),
-                libraryActionTile(context, 'stageSetDelete',
-                    Icons.delete_outline, l10n.delete),
-              ],
-            ),
+                    context, 'stageSetTry', Icons.theaters, l10n.tryOnStage),
+              if (set.screens.length > 1)
+                libraryActionTile(context, 'stageSetPlayThrough',
+                    Icons.play_circle, l10n.stageSetPlayThrough),
+              libraryActionTile(
+                  context, 'stageSetEdit', Icons.edit, l10n.layoutEdit),
+              libraryActionTile(context, 'stageSetDescribe', Icons.auto_awesome,
+                  l10n.stageSetDescribe),
+              libraryActionTile(context, 'stageSetDuplicate', Icons.copy,
+                  l10n.layoutDuplicate),
+              libraryActionTile(context, 'stageSetRename',
+                  Icons.drive_file_rename_outline, l10n.layoutRename),
+              libraryActionTile(
+                  context, 'stageSetDelete', Icons.delete_outline, l10n.delete),
+            ],
           ),
         ),
       ),

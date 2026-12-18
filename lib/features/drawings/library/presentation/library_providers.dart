@@ -78,6 +78,22 @@ class FigureDeleter {
       unawaited(_plates.refresh(figure.drawing).then((_) {}, onError: (_) {}));
     }
   }
+
+  /// "Not a figure: back to the background" (plan exploration-fixes, Decision 1): deletes
+  /// [figure] like [delete] and records its AI finding as rejected, so the cut assist never
+  /// offers it again for that scan ([DrawingLibrary.putBackIntoBackground]). A figure not
+  /// matched to a finding (e.g. found by the AI but its finding no longer in the record) is
+  /// deleted like [delete]. The plate is painted again as by [delete].
+  Future<void> putBackIntoBackground(Figure figure) async {
+    final record = await _library.analysis(figure.drawing);
+    if (record?.applied.of(figure.id) == null || figure.isAutomaticPlate) {
+      return delete(figure);
+    }
+    await _library.putBackIntoBackground(figure.id);
+    if (!figure.isPlate) {
+      unawaited(_plates.refresh(figure.drawing).then((_) {}, onError: (_) {}));
+    }
+  }
 }
 
 /// The handover of the M2.5 saved backdrops to `stories` (ADR-0015): the library itself, or none

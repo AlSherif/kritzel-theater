@@ -22,13 +22,15 @@ import 'figure_parts_widgets.dart' show findPartsWithAi;
 /// The page of a figure the AI found (matched to one of its findings, or cut by the cut assist)
 /// offers "Not a figure: back to the background" (plan ai-review-fixes, Decision 2): after a
 /// plain confirmation (no parent gate: a correction of the scan) the figure is deleted the
-/// Figures tab's way ([FigureDeleter]), its picture's plate is painted again without it, and the
-/// next page shows (the previous one at the end). Other figures go only through the Figures
+/// Figures tab's way ([FigureDeleter.putBackIntoBackground]), its picture's plate is painted
+/// again without it, its finding is recorded as rejected so the cut assist never offers it again
+/// (plan exploration-fixes), and the next page shows (the previous one at the end). Other figures go only through the Figures
 /// tab's delete, behind the parent gate (code review).
 ///
 /// With [onMakeStageSet] a last page offers "Make a stage set from these" (plan
 /// stage-set-drafts): one stage set with a scene per picture, or with the switch one per
-/// picture; it closes the pager and starts the stories module's flow.
+/// picture; it starts the stories module's flow on top of the pager, which the family comes
+/// back to (plan exploration-fixes, U28).
 class AiResultsPager extends ConsumerStatefulWidget {
   const AiResultsPager(
       {super.key, required this.drawings, this.onMakeStageSet});
@@ -331,7 +333,7 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
     );
     if (yes != true || !mounted) return;
     try {
-      await deleter.delete(page.figure);
+      await deleter.putBackIntoBackground(page.figure);
     } on Object {
       if (mounted) {
         ScaffoldMessenger.maybeOf(context)
@@ -367,15 +369,12 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
     });
   }
 
-  /// "Make a stage set from these": closes the pager, then starts the flow on the navigator
-  /// (it outlives this page).
+  /// "Make a stage set from these": starts the flow on top of the pager, so discarding or
+  /// saving comes back to this last page (plan exploration-fixes, U28).
   void _makeStageSet(List<Drawing> drawings) {
-    final navigator = Navigator.of(context);
     final make = widget.onMakeStageSet!;
     final onePerPhoto = drawings.length > 1 && _onePerPhoto;
-    navigator.pop();
-    make(navigator.context, [for (final d in drawings) d.id],
-        onePerPhoto: onePerPhoto);
+    make(context, [for (final d in drawings) d.id], onePerPhoto: onePerPhoto);
   }
 
   Widget _endPage(AppLocalizations l10n, List<Drawing> drawings) {

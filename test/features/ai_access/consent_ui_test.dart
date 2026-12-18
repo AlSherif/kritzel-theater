@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -118,11 +119,28 @@ void main() {
           await tester.ensureVisible(found);
           expect(found, findsOneWidget);
         }
+        // The buttons come after the points, in the scrolling content (plan
+        // exploration-fixes, U23).
+        final pointsEnd = [
+          l10n.aiConsentWhat,
+          l10n.aiConsentWho,
+          l10n.aiConsentWhen,
+        ].map((t) => tester.getRect(find.text(t)).bottom).reduce(math.max);
         for (final key in ['aiConsentAgree', 'aiConsentNotNow']) {
-          expect(tester.getSize(find.byKey(ValueKey(key))).height,
-              greaterThanOrEqualTo(64));
+          final button = find.byKey(ValueKey(key));
+          expect(tester.getSize(button).height, greaterThanOrEqualTo(64));
+          expect(tester.getRect(button).top, greaterThan(pointsEnd),
+              reason: '$key after the three points');
+          expect(
+              find.ancestor(
+                  of: button, matching: find.byType(SingleChildScrollView)),
+              findsOneWidget,
+              reason: '$key scrolls with the points');
         }
         expect(tester.takeException(), isNull);
+        await tester
+            .ensureVisible(find.byKey(const ValueKey('aiConsentAgree')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('aiConsentAgree')));
         await tester.pumpAndSettle();
         expect(result, ['true']);

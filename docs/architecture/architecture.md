@@ -151,7 +151,11 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
   deleting sit behind the parent gate from `lib/core`.
   Now a minimal one (`confirmByParent` in `lib/core/widgets/parent_gate.dart`): a dialog with an adult wording and a
   button held for 2 s with a progress ring; it guards the settings hub (theater and AI settings) and deleting drawings,
-  figures and stage sets.
+  figures and stage sets. On a short screen (phone landscape) the texts sit beside the ring, which shrinks to the
+  height there is (at least 96 px).
+- **Shared sheet and chip widgets** (`lib/core/widgets`, plan exploration-fixes): full-height modal sheets open with
+  `showFullSheet` (`full_sheet.dart`: safe area, a 48 px close button with "Close", optionally an own snack bar host so
+  a note shows above the sheet); chips with a remove "×" use `RemovableChip` (`removable_chip.dart`, a 48 × 48 target).
   The full gate design is an M5 task.
 - **State:** Riverpod providers in each module's `presentation/`, overridden in tests; `ProviderScope` in `lib/main.dart`.
 - **Database migrations:** a module's drift schema change raises `schemaVersion`, adds a `stepByStep` migration step and

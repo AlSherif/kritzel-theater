@@ -59,13 +59,14 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Batches:** current: none. Next: the UI/UX exploration by the agent (owner, 2026-12-17; `TASKS.md`) and the
-  architecture review of the batch "Story spike" (`isaqb-software-architect`), then the rest of M4, planned from the
-  spike's decisions, that exploration's findings and the review, in the order of `TASKS.md` (owner, 2026-12-18): the own
-  voices with recorded lines, the parts of `stories` (ADR-0018), the M4 script format change, the story modifiers
-  spike, the writer (`ScriptAuthor`), the prompt screen with review and change round, manual adjustment; the AI
-  background clean-up spike alongside; then the offline batch (own endpoint, on-device classifier, tap-to-segment
-  spike). The M4 batch "Story spike" (approved by the owner 2026-12-17; plans 1–3 at revision 2 after the architecture
+- **Batches:** current: none. Next: the single plan exploration-fixes (`docs/plans/m4-single-exploration-fixes.md`,
+  approved by the owner 2026-12-18, revision 1; the resources and audio architecture spike is done, PR #103, decided
+  "all as recommended"), then the rest of M4 in the order of `TASKS.md` (owner, 2026-12-18, after the architecture
+  review of the batch "Story spike", PR #101, and the agent's UI/UX exploration, PR #102): the own neural voice, the
+  parts of `stories` (ADR-0018), the M4 script format change with the recording reference, the story store, the story
+  modifiers spike, the writer (`ScriptAuthor`), the prompt screen with review and change round, record a line in place
+  with the story editor v1, manual adjustment; the AI background clean-up spike alongside; then the offline batch (own
+  endpoint, on-device classifier, tap-to-segment spike). The M4 batch "Story spike" (approved by the owner 2026-12-17; plans 1–3 at revision 2 after the architecture
   review of the batch "AI scan", plans 4 and 5 at revision 1: drawings-inner-parts → scan-follow-ups →
   story-generation-spike → personal-voice, with clean-german-voice in parallel, `docs/plans/m4-story-spike-*`) is done,
   merged as PRs #94, #96, #97, #92 (with its close-out #95) and #99 (the owner's device checks are open); alongside it the single plan ai-review-fixes (fixes from the

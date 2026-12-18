@@ -25,6 +25,19 @@ class _Photo implements PickedPhoto {
   Future<void> discard() async => discarded++;
 }
 
+/// A photo whose reading waits for [gate].
+class _SlowPhoto extends _Photo {
+  _SlowPhoto([super.bytes]);
+
+  final gate = Completer<void>();
+
+  @override
+  Future<Uint8List> readBytes() async {
+    await gate.future;
+    return super.readBytes();
+  }
+}
+
 class _Source implements PhotoSource {
   _Source(this.photos);
 
@@ -420,6 +433,29 @@ void main() {
       expect(broken.discarded, 1, reason: 'not read again');
       await s.skip();
       expect(s.index, 2, reason: 'the unreadable one is passed');
+    });
+
+    test(
+        'back while the last photo is read goes to the previous photo, also '
+        'when that photo turns out unreadable (plan exploration-fixes)',
+        () async {
+      for (final readable in [true, false]) {
+        final first = _Photo();
+        final slow = readable ? _SlowPhoto() : _SlowPhoto(Uint8List(0));
+        final s = session([first, slow]);
+        await s.pickPhotos();
+        final skipping = s.skip();
+        await pumpEventQueue();
+        expect(s.phase, ScanPhase.finding);
+        expect(s.canGoBack, isTrue);
+        await s.back();
+        slow.gate.complete();
+        await skipping;
+        expect(s.phase, ScanPhase.adjust, reason: 'readable: $readable');
+        expect(s.index, 0);
+        expect(first.discarded, 0, reason: 'the round goes on');
+        expect(slow.discarded, readable ? 0 : 1);
+      }
     });
 
     test('ending early discards every photo of the round once', () async {

@@ -111,6 +111,15 @@ abstract interface class DrawingLibrary {
   /// ([AllCutOutsRemoved]), which goes only with its drawing.
   Future<void> deleteFigure(FigureId id);
 
+  /// "Not a figure: back to the background" (plan exploration-fixes, Decision 1): deletes the
+  /// figure as [deleteFigure] does and, in the same transaction, records its matched finding as
+  /// rejected in its drawing's scan record ([AppliedAnalysis.rejected]), so it is never offered
+  /// again for that analysis. Unknown ids are ignored. Throws an [ArgumentError] for the
+  /// automatic plate and for a figure not matched to a finding (those go through
+  /// [deleteFigure]), and a [StateError] when the scan record was written by a newer app
+  /// version (architecture review A8); nothing is deleted then.
+  Future<void> putBackIntoBackground(FigureId id);
+
   // Tags: the family's words for organising, never sent anywhere.
 
   /// Replaces the tags of figure [id] with [tags] (normalized, [normalizeTags]). Throws an

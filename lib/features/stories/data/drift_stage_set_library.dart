@@ -374,12 +374,29 @@ class DriftStageSetLibrary implements StageSetLibrary {
 
   @override
   Future<({StageSet set, StoredStageSetDescription? stored})> undoAnalysis(
-      StageSetId id, StageSetField field) async {
+          StageSetId id, StageSetField field, {bool afterRedo = false}) =>
+      _rewrite(
+          id,
+          (set, stored) =>
+              undoStageSetField(set, stored, field, afterRedo: afterRedo));
+
+  @override
+  Future<({StageSet set, StoredStageSetDescription? stored})> redoAnalysis(
+          StageSetId id, StageSetField field) =>
+      _rewrite(id, (set, stored) => redoStageSetField(set, stored, field));
+
+  /// Writes what [change] makes of the stage set [id] and its description (null: nothing), in
+  /// one transaction; the analysis and its record stay.
+  Future<({StageSet set, StoredStageSetDescription? stored})> _rewrite(
+      StageSetId id,
+      ({StageSet set, StageSetDescription description})? Function(
+              StageSet set, StoredStageSetDescription stored)
+          change) async {
     final result = await _db.transaction(() async {
       final set = await _existing(id);
       final stored = await description(id);
       if (stored == null) return (set: set, stored: null, changed: false);
-      final undone = undoStageSetField(set, stored, field);
+      final undone = change(set, stored);
       if (undone == null) return (set: set, stored: stored, changed: false);
       await _writeDescribed(undone.set, undone.description,
           source: await _sourceOf(id) ?? 'ai',

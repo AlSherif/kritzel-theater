@@ -147,6 +147,20 @@ void main() {
       expect(find.byKey(const ValueKey('figurePart-1')), findsOneWidget);
       await binding.takeScreenshot('figure-parts-$locale');
 
+      // Remove a part (its 48 px ×), then the snack bar's Undo puts it back (plan
+      // exploration-fixes, U18 and U26).
+      final remove = find.byKey(const ValueKey('figurePartRemove-1'));
+      expect(tester.getSize(remove).height, greaterThanOrEqualTo(48));
+      await tapKey(tester, 'figurePartRemove-1');
+      expect(find.byKey(const ValueKey('figurePart-1')), findsNothing);
+      expect((await library.figureMetadata(fox.id))!.description!.parts,
+          hasLength(1));
+      expect(find.text(l10n.partRemoved), findsOneWidget);
+      await tapKey(tester, 'figurePartRemovedUndo');
+      expect(find.byKey(const ValueKey('figurePart-1')), findsOneWidget);
+      expect((await library.figureMetadata(fox.id))!.description!.parts,
+          hasLength(2));
+
       // Undo: no parts again, as the family's.
       await tapKey(tester, 'fieldUndo-parts');
       expect(find.byKey(const ValueKey('figurePartsNone')), findsOneWidget);

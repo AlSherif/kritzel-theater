@@ -223,13 +223,28 @@ final class StoredStageSetDescription {
 
   /// Whether [field] offers an undo back to the value before the AI: the analysis changed it,
   /// it still holds the AI's value ([current]) and the family hasn't set it since (the rule of
-  /// ADR-0017's results review).
-  bool canUndo(StageSetField field, Object? current) {
+  /// ADR-0017's results review). [afterRedo]: the field's last change in the open editor was a
+  /// redo ([redoStageSetField]), whose family mark doesn't count: undo and redo take turns
+  /// (plan exploration-fixes, Decision 4, as `AppliedFigure.canUndo` of `drawings`).
+  bool canUndo(StageSetField field, Object? current, {bool afterRedo = false}) {
     final change = applied.changes[field];
     return change != null &&
-        !description.familyEdited.contains(field) &&
+        (afterRedo || !description.familyEdited.contains(field)) &&
         sameValue(current, change.after);
   }
+
+  /// Whether [field] offers a redo of the AI's value: the analysis changed it and it holds the
+  /// value from before the AI ([current]; after an undo, a hand edit to another value ends it).
+  /// Never together with [canUndo].
+  bool canRedo(StageSetField field, Object? current) {
+    final change = applied.changes[field];
+    return change != null &&
+        !sameValue(change.before, change.after) &&
+        sameValue(current, change.before);
+  }
+
+  /// The AI's value of [field], for a redo ([canRedo]; stored as the family's).
+  Object? redone(StageSetField field) => applied.changes[field]?.after;
 }
 
 /// Whether [a] and [b] are the same field value (lists by their items).
@@ -323,32 +338,53 @@ AppliedStageSet applyStageSetAnalysis(
 /// value before the AI, marked as the family's so a later analysis keeps it. Null when there is
 /// nothing to undo.
 ({StageSet set, StageSetDescription description})? undoStageSetField(
-    StageSet set, StoredStageSetDescription stored, StageSetField field) {
+    StageSet set, StoredStageSetDescription stored, StageSetField field,
+    {bool afterRedo = false}) {
   final description = stored.description;
   if (!stored.canUndo(
+      field, StoredStageSetDescription.valueOf(field, set, description),
+      afterRedo: afterRedo)) {
+    return null;
+  }
+  return _withValue(
+      set, description, field, stored.applied.changes[field]!.before);
+}
+
+/// Redoes [field] of [stored] on [set] (only while [StoredStageSetDescription.canRedo]): the
+/// AI's value put back, marked as the family's (plan exploration-fixes, Decision 4; no new
+/// stored state). Null when there is nothing to redo.
+({StageSet set, StageSetDescription description})? redoStageSetField(
+    StageSet set, StoredStageSetDescription stored, StageSetField field) {
+  final description = stored.description;
+  if (!stored.canRedo(
       field, StoredStageSetDescription.valueOf(field, set, description))) {
     return null;
   }
-  final before = stored.applied.changes[field]!.before;
+  return _withValue(set, description, field, stored.redone(field));
+}
+
+/// [set] and [description] with [field] set to [value], marked as the family's.
+({StageSet set, StageSetDescription description}) _withValue(StageSet set,
+    StageSetDescription description, StageSetField field, Object? value) {
   final marked =
       description.copyWith(familyEdited: {...description.familyEdited, field});
   return switch (field) {
     StageSetField.title => (
-        set: set.withChanges(title: before as String? ?? ''),
+        set: set.withChanges(title: value as String? ?? ''),
         description: marked
       ),
     StageSetField.setting => (
-        set: set.withChanges(setting: before as String? ?? ''),
+        set: set.withChanges(setting: value as String? ?? ''),
         description: marked
       ),
     StageSetField.summary => (
         set: set,
-        description: marked.copyWith(summary: () => before as String?)
+        description: marked.copyWith(summary: () => value as String?)
       ),
     StageSetField.tags => (
         set: set,
         description:
-            marked.copyWith(tags: (before as List?)?.cast<String>() ?? const [])
+            marked.copyWith(tags: (value as List?)?.cast<String>() ?? const [])
       ),
   };
 }

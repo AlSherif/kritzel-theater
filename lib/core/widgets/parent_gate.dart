@@ -27,27 +27,56 @@ class _ParentGateDialog extends StatelessWidget {
 
   final String action;
 
+  /// A screen less high than this (a phone in landscape) puts the circle beside the texts.
+  static const _shortScreen = 560.0;
+
+  /// What a short screen's dialog needs besides the circle (insets, title, cancel button,
+  /// paddings), about.
+  static const _around = 250.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final media = MediaQuery.of(context);
+    final height =
+        media.size.height - media.padding.vertical - media.viewInsets.bottom;
+    // A phone in landscape: the circle beside the texts, as big as the height allows (plan
+    // exploration-fixes, U23).
+    final short = height < _shortScreen;
+    final hold = HoldToConfirmButton(
+      key: const ValueKey('parentGateHold'),
+      label: l10n.parentGateHold,
+      dimension: short
+          ? (height - _around).clamp(HoldToConfirmButton.minDimension,
+              HoldToConfirmButton.maxDimension)
+          : HoldToConfirmButton.maxDimension,
+      onConfirmed: () => Navigator.of(context).pop(true),
+    );
+    final texts = [
+      Text(action, style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: 12),
+      Text(l10n.parentGateHint, textAlign: TextAlign.center),
+    ];
     return AlertDialog(
       key: const ValueKey('parentGate'),
       title: Text(l10n.parentGateTitle),
       content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(action, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 12),
-            Text(l10n.parentGateHint, textAlign: TextAlign.center),
-            const SizedBox(height: 20),
-            HoldToConfirmButton(
-              key: const ValueKey('parentGateHold'),
-              label: l10n.parentGateHold,
-              onConfirmed: () => Navigator.of(context).pop(true),
-            ),
-          ],
-        ),
+        child: short
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child:
+                        Column(mainAxisSize: MainAxisSize.min, children: texts),
+                  ),
+                  const SizedBox(width: 20),
+                  hold,
+                ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [...texts, const SizedBox(height: 20), hold],
+              ),
       ),
       actions: [
         TextButton(
@@ -68,11 +97,21 @@ class HoldToConfirmButton extends StatefulWidget {
     required this.label,
     required this.onConfirmed,
     this.duration = parentGateHold,
-  });
+    this.dimension = maxDimension,
+  }) : assert(dimension >= minDimension);
+
+  /// The circle's size where there is room.
+  static const maxDimension = 132.0;
+
+  /// The smallest circle (a phone in landscape): still a big target.
+  static const minDimension = 96.0;
 
   final String label;
   final VoidCallback onConfirmed;
   final Duration duration;
+
+  /// The size of the circle, ring included; the label scales down to stay inside.
+  final double dimension;
 
   @override
   State<HoldToConfirmButton> createState() => _HoldToConfirmButtonState();
@@ -109,7 +148,7 @@ class _HoldToConfirmButtonState extends State<HoldToConfirmButton>
         onPointerUp: (_) => _release(),
         onPointerCancel: (_) => _release(),
         child: SizedBox.square(
-          dimension: 132,
+          dimension: widget.dimension,
           child: AnimatedBuilder(
             animation: _progress,
             builder: (context, _) => Stack(
@@ -123,17 +162,21 @@ class _HoldToConfirmButtonState extends State<HoldToConfirmButton>
                   ),
                 ),
                 Container(
-                  width: 104,
-                  height: 104,
+                  width: widget.dimension - 28,
+                  height: widget.dimension - 28,
                   decoration: BoxDecoration(
                       color: colors.primaryContainer, shape: BoxShape.circle),
                   alignment: Alignment.center,
                   padding: const EdgeInsets.all(8),
-                  child: Text(widget.label,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                          color: colors.onPrimaryContainer,
-                          fontWeight: FontWeight.bold)),
+                  // The label stays inside the circle, however small it is.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(widget.label,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            color: colors.onPrimaryContainer,
+                            fontWeight: FontWeight.bold)),
+                  ),
                 ),
               ],
             ),

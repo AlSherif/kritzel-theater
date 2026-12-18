@@ -718,7 +718,8 @@ one background = one scene, and a stage set is a sequence of them.
    200 / 2,000, narration line 160 / 2,000, dialogue line 120 / 2,000, stage wish 160 / 2,000.
 9. **Structure:** `stories` gets enforced inner parts (`stage_sets`, `writing`, `sharing`, `library`); no `stage`
    module for now (ADR-0018).
-10. **Order of the rest of M4:** own voices and recorded lines first (2026-12-17), then the parts of `stories` with
+10. **Order of the rest of M4** (changed the same day, see "After the architecture review and the UI/UX
+    exploration"): own voices and recorded lines first (2026-12-17), then the parts of `stories` with
     `FigureCatalog`, the format change, the writer, the prompt screen with review and change round, manual adjustment.
     Before the rest of M4 is planned: the agent's UI/UX exploration (after plan 5).
 
@@ -866,6 +867,37 @@ gate looks fine too"):
 - **Story generation entry point:** the Stories tab has a "Generate story" button: a story from pictures, from stage
   sets or from figures, with or without a prompt (more options later); the same screen opens from the Pictures, Stage
   sets and Figures tabs (reuse-screens rule).
+
+### After the architecture review and the UI/UX exploration (owner, 2026-12-18): **DECIDED; resources PLANNED as a spike**
+After the architecture review of the batch "Story spike" ([report](docs/evaluations/architecture-review-story-spike.md))
+and the agent's UI/UX exploration ([report](docs/evaluations/ui-exploration-story-spike.md)):
+- **Order of the rest of M4** (review B1, "okay as proposed"; replaces decision 10 above): the fixes from the
+  exploration (with "a figure put back into the background is never offered again", "fix that soon"), the resources and
+  audio architecture spike, the own neural voice, the parts of `stories`, the M4 script format change with the
+  recording reference, the story store, the story modifiers spike, the writer, the prompt screen with review and change
+  round, record a line in place with the story editor v1, manual adjustment; the AI background clean-up spike alongside.
+- **Recordings and resources** (review B2): "audio can be a toplevel module i guess. recordings should be handled
+  similarly to drawings and figures. we should track which recordings are used where, similar to figures etc. so we can
+  search for them. we probably should also be able to add tags to recordings. Maybe recordings and drawings etc. all
+  fall under "resources" type with common things like owner, tags, name, description, story and stage relations etc."
+  An architecture spike evaluates it before the own neural voice is planned; the owner decides from its report.
+- **Editing a stage set that stories use** (review B4): the app asks "Overwrite" or "Save as a new copy"; a copy needs a
+  new name and is then the saved, edited version, while the stories keep the original. Deleting one that stories use
+  names them and asks, behind the parent gate.
+- **Exploration findings:** U17–U21, U23, U25, U26 and U28 are fixed now (single plan exploration-fixes); U22, U24,
+  U27, U29 and U30 in the rest of M4; U31–U35 go to the UI design exploration.
+
+### Resources and audio (owner, 2026-12-18): **DECIDED, built in the rest of M4**
+From the [resources and audio spike](docs/evaluations/architecture-spike-resources-audio.md), "all as recommended":
+recordings are the family's own library items like drawings and figures (name, description, tags, where they are
+used, searchable), in a new module `audio` (later also imported sounds, effects and music); downloaded voices and
+spoken-line clips belong to the theater. Drawings, figures, stage sets and recordings share one vocabulary
+("resources": name, description, tags, origin, where used) while each keeps its own data. Editing a stage set that
+stories use asks "Overwrite" or "Save as a new copy" (later the same for recordings); deleting a used resource names
+its users, behind the parent gate. The default voices ship inside the app for now; downloads from the app stores
+come later. On the "owner" of a resource: "we should know the relations: which picture did which figures come from,
+which stagesets own which figures and sounds etc. owner can come later, made by can also come later, might be a cute
+feature." Only the origin (made here, from a shared story, demo) is recorded now.
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:

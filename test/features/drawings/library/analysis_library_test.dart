@@ -270,6 +270,121 @@ void main() {
     expect((await library.figure(again.id))!.name, 'Minka');
   });
 
+  group('put back into the background (plan exploration-fixes, Decision 1)',
+      () {
+    test(
+        'deletes the figure and rejects its finding: never reopened, never '
+        'offered to the cut assist; a new analysis starts without rejections',
+        () async {
+      final drawing = await library.addDrawing(_jpeg());
+      final [catFigure, treeFigure] = await library
+          .saveFigures(drawing.id, [draft(catBox), draft(treeBox)]);
+      await library.applyAnalysis(
+          drawing.id, analysisOf([cat(), tree(), unmatchedBird()]));
+      expect((await library.analysis(drawing.id))!.unmatchedFindings, [2]);
+
+      await library.putBackIntoBackground(treeFigure.id);
+      expect(await library.figure(treeFigure.id), isNull);
+      final record = (await library.analysis(drawing.id))!;
+      expect(record.rejectedFindings, [1]);
+      expect(record.unmatchedFindings, [2]);
+      expect(record.findingsToCut(), [2]);
+      expect(record.applied.of(treeFigure.id), isNull);
+      expect(record.applied.of(catFigure.id)!.finding, 0);
+
+      // A plain delete still reopens its finding (it is meant to be cut again).
+      await library.deleteFigure(catFigure.id);
+      final after = (await library.analysis(drawing.id))!;
+      expect(after.unmatchedFindings, [0, 2]);
+      expect(after.rejectedFindings, [1]);
+      // The review can't match a new cut to the rejected finding.
+      final [again] = await library.addFigures(drawing.id, [draft(treeBox)]);
+      final applied =
+          (await library.applyAnalysisTo(drawing.id, {again.id: 1}))!;
+      expect(applied.applied.of(again.id), isNull);
+      expect(applied.rejectedFindings, [1], reason: 'kept by applyAnalysisTo');
+
+      // Analysing again starts a new record without rejections.
+      final fresh = await library.applyAnalysis(
+          drawing.id, analysisOf([cat(), tree(), unmatchedBird()]));
+      expect(fresh.applied.rejected, isEmpty);
+      expect(fresh.applied.of(again.id)!.finding, 1);
+    });
+
+    test('refuses the automatic plate and a figure not matched to a finding',
+        () async {
+      final drawing = await library.addDrawing(_jpeg());
+      final [catFigure, treeFigure] = await library
+          .saveFigures(drawing.id, [draft(catBox), draft(treeBox)]);
+      final plate = await library.storePlate(
+          drawing.id, _jpeg(), const AllCutOutsRemoved());
+      await library.applyAnalysis(drawing.id, analysisOf([cat()]));
+      await expectLater(
+          library.putBackIntoBackground(plate.id), throwsArgumentError);
+      await expectLater(
+          library.putBackIntoBackground(treeFigure.id), throwsArgumentError,
+          reason: 'not matched: the Figures tab\'s delete');
+      expect(await library.figure(treeFigure.id), isNotNull);
+      expect(await library.figure(plate.id), isNotNull);
+      expect(await library.figure(catFigure.id), isNotNull);
+      // Unknown ids are ignored.
+      await library.putBackIntoBackground(const FigureId('nobody'));
+    });
+
+    test('refuses a scan record of a newer version and keeps the figure',
+        () async {
+      final drawing = await library.addDrawing(_jpeg());
+      final [catFigure] =
+          await library.saveFigures(drawing.id, [draft(catBox)]);
+      await library.applyAnalysis(drawing.id, analysisOf([cat()]));
+      const newer = '{"version":99}';
+      await (db.update(db.drawingAnalyses)
+            ..where((t) => t.drawingId.equals(drawing.id.value)))
+          .write(const DrawingAnalysesCompanion(appliedJson: Value(newer)));
+      await expectLater(
+          library.putBackIntoBackground(catFigure.id), throwsStateError);
+      expect(await library.figure(catFigure.id), isNotNull);
+      final row = await (db.select(db.drawingAnalyses)
+            ..where((t) => t.drawingId.equals(drawing.id.value)))
+          .getSingle();
+      expect(row.appliedJson, newer);
+    });
+
+    test(
+        'the record round-trips its rejections; a version 1 record reads with '
+        'none', () async {
+      final drawing = await library.addDrawing(_jpeg());
+      final [catFigure] =
+          await library.saveFigures(drawing.id, [draft(catBox)]);
+      await library.applyAnalysis(
+          drawing.id, analysisOf([cat(), tree(), unmatchedBird()]));
+      await library.putBackIntoBackground(catFigure.id);
+      final row = await (db.select(db.drawingAnalyses)
+            ..where((t) => t.drawingId.equals(drawing.id.value)))
+          .getSingle();
+      final applied = jsonDecode(row.appliedJson) as Map<String, Object?>;
+      expect(applied['version'], analysisRecordVersion);
+      expect(applied['rejected'], [0]);
+      expect(storedAnalysisFromRow(row)!.rejectedFindings, [0]);
+
+      // As version 1 wrote it: no `rejected`.
+      final v1 = row.copyWith(
+        resultJson: jsonEncode({
+          ...(jsonDecode(row.resultJson) as Map<String, Object?>),
+          'version': 1,
+        }),
+        appliedJson: jsonEncode({
+          ...(Map.of(applied)..remove('rejected')),
+          'version': 1,
+        }),
+      );
+      expect(isNewerAnalysisRecord(v1), isFalse);
+      final old = storedAnalysisFromRow(v1)!;
+      expect(old.rejectedFindings, isEmpty);
+      expect(old.unmatchedFindings, [1, 2]);
+    });
+  });
+
   test('a description this version can\'t read is left as it is', () async {
     final drawing = await library.addDrawing(_jpeg());
     final [catFigure] = await library.saveFigures(drawing.id, [draft(catBox)]);

@@ -6,6 +6,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/apply_rules.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/background_plates.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/figure.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/figure_orientation.dart';
@@ -175,6 +176,48 @@ void main() {
     expect([for (final f in reopened.applied.figures) f.figure],
         [const FigureId('a')]);
     expect(reopened.applied.unmatched, [1, 2]);
+  });
+
+  test(
+      'rejectFinding closes the finding of a figure put back into the '
+      'background; reopenDeletedFindings and the cut assist leave it closed '
+      '(plan exploration-fixes)', () {
+    final stored = StoredAnalysis(
+      analysis: _analysis([
+        for (var i = 0; i < 3; i++)
+          FigureFinding(
+              box: NormRect(i * 0.3, 0.1, i * 0.3 + 0.2, 0.5),
+              role: DefaultRole.movable),
+      ]),
+      analysedAt: DateTime.utc(2026, 12, 18),
+      applied: AppliedAnalysis(figures: [
+        AppliedFigure(figure: const FigureId('a'), finding: 0),
+        AppliedFigure(figure: const FigureId('b'), finding: 2),
+      ], unmatched: [
+        1
+      ]),
+    );
+    expect(rejectFinding(stored, const FigureId('x')), isNull,
+        reason: 'not matched to a finding');
+    final rejected = rejectFinding(stored, const FigureId('b'))!;
+    expect([for (final f in rejected.applied.figures) f.figure],
+        [const FigureId('a')]);
+    expect(rejected.rejectedFindings, [2]);
+    expect(rejected.unmatchedFindings, [1]);
+    expect(rejected.findingsToCut(), [1]);
+    // Its figure is gone: the finding stays closed, a plain delete reopens.
+    final reopened = reopenDeletedFindings(rejected, const {});
+    expect(reopened.unmatchedFindings, [0, 1]);
+    expect(reopened.rejectedFindings, [2]);
+    // Rejections add up, sorted.
+    expect(
+        rejectFinding(rejected, const FigureId('a'))!.rejectedFindings, [0, 2]);
+    // A finding listed as both unmatched and rejected (never written so) isn't offered.
+    final both = StoredAnalysis(
+        analysis: stored.analysis,
+        analysedAt: stored.analysedAt,
+        applied: AppliedAnalysis(unmatched: [1, 2], rejected: [2]));
+    expect(both.findingsToCut(), [1]);
   });
 
   group('a description the family writes', () {

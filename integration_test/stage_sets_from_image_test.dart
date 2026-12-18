@@ -216,6 +216,10 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 100));
         await tester.pump();
       }
+      // Back on the Images tab, with "Stage set saved" and "Open" (plan exploration-fixes,
+      // U28).
+      expect(find.byKey(const ValueKey('libraryImages')), findsOneWidget);
+      expect(find.byKey(const ValueKey('stageSetSavedOpen')), findsOneWidget);
       final [set] = await stageSets.stageSets();
       expect((set.title, set.setting), ('Mia', 'In her room'));
       final screen = set.screens.single;
