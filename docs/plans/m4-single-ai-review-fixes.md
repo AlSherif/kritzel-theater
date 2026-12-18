@@ -1,0 +1,115 @@
+---
+type: Plan
+title: "M4 · Single plan · Fixes from the owner's AI scan device check"
+description: "From the owner's device check of the AI scan (2026-12-18): a figure the AI found wrongly can be put back into the background from the AI results review; the back arrow in a multi-photo scan and in the AI results review goes to the previous picture instead of leaving; and each AI value's undo gets a redo back to the AI's value."
+tags: [plan, drawings, ai-scan, review, scanning, undo, m4]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-18T12:00:00Z }
+contract_version: 3
+plan_id: ai-review-fixes
+milestone: M4
+batch: "Single plan"
+revision: 1
+mode: detailed
+baseline: 1af60f6
+---
+# M4 · Single plan · Fixes from the owner's AI scan device check
+
+Ticket: none. Owner, 2026-12-18, after the device check of the AI scan ("AI scan looks pretty good, parts scan too …
+Parental cost gate looks fine too"):
+- "it should be possible to remove figures found by the ai that are wrong, just delete them … deleting bad one should
+  be added right now. although i guess setting them to unmoving works, but some things just need to go back to being
+  part of the background."
+- "When scanning pictures (multiple) the back arrow should go to the previous picture not cancel."
+- "when resetting ai scan input you should also be able to put back again (undo <-> redo arrows)."
+
+Mode **detailed**: it deletes stored data (a figure, its files and records), touches the parent-gate rule and changes
+the scan session's photo rule. It stays inside `drawings` (parts `ai_scan`, `scanning`, `library_tabs`, `library`); no
+new module dependency, no schema change. It runs as a side task in `../kritzel-theater-fixes`, in parallel with the
+batch plan personal-voice (which works in `theater`).
+
+## Outcome and scope
+1. **Back to the background.** Each figure page of "Check the AI's results" (`AiResultsPager`) gets a button
+   "Not a figure: back to the background" / "Keine Figur: zurück in den Hintergrund". After the parent gate
+   (Decision 2) the figure is deleted exactly as the Figures tab deletes one (record, files, analyses, parts), and the
+   picture's automatic background plate is painted again without that cut-out, so its area shows the original drawing
+   again. The pager drops the page and shows the next one (or the previous one at the end); a picture whose last
+   figure goes keeps its picture page.
+2. **Back goes to the previous picture.**
+   - Scan session with several photos: the app bar's back arrow and Android's system back in a crop step go to the
+     previous photo's crop step (its corners as saved). Saving it again replaces the drawing saved for it in this
+     session. On the first photo, back asks as today (or leaves when nothing was saved). "Cancel"/close stays as it is.
+   - AI results review: back goes to the previous page; on the first page it leaves. "Done" still leaves from any page.
+3. **Undo ↔ redo for AI values.** Each field the AI set shows today a small undo while it holds the AI's value. After
+   an undo it shows a redo arrow that puts the AI's value back, as long as the field still holds the value from
+   before the AI. A hand edit ends both (as today for undo). Same for the parts record's undo on the figure page.
+
+**Out of scope** (into `TASKS.md`, T4): editing a figure and sending it to the AI for a new assessment; the story
+generation entry point (owner, same day; see T4); any change to how the cut assist finds figures.
+
+## Decisions
+1. **One delete rule, in the library part.** Deleting a figure and repainting its drawing's automatic plate is one
+   operation, used by the Figures tab and by the pager. Today `figures_tab.dart` deletes, then calls
+   `plates.refresh(figure.drawing)` itself. Move this into one call in `library/presentation` (e.g.
+   `deleteFigureAndRepaint(ref, figure)` next to the plate providers, or a method on a small library service; the
+   executor picks the Riverpod-idiomatic form) and use it in both places. The automatic plate is never deleted this
+   way (`deleteFigure` already refuses it). Stage sets that used the figure behave as after a delete from the Figures
+   tab today (no new rule).
+2. **Parent gate: kept.** CLAUDE.md's hard rule puts deleting behind the parent gate; this plan keeps it
+   (`confirmByParent` with a question "Put this figure back into the background?" / "Diese Figur zurück in den
+   Hintergrund geben?"). Changing that rule is the owner's decision, not this plan's.
+3. **Photos stay until the session ends.** `ScanSession` today discards each photo once its step is done. To allow
+   back, a saved or skipped photo is kept (still only in the app's temporary storage, never logged) until the
+   session ends (`done`, `cancel`, `dispose`), then discarded with the rest. Unreadable photos are still discarded at
+   once. Re-saving a photo deletes the drawing saved for it in this session (`deleteDrawing`) and adds the new one, so
+   no duplicate appears; drawings of this session have no figures yet at that point. Back is not offered once the
+   session reached `done` (the AI step and review follow there). The session's doc comment and
+   `docs/modules/drawings.md` say the new rule.
+4. **Redo by a pure rule.** In `library/domain/stored_analysis.dart` add, next to `canUndo`/`undone`, `canRedo`
+   (`AppliedFigure`, `AppliedAnalysis`, `StoredParts`): true when the field holds the value from before the AI and that
+   differs from the AI's value; `redone` gives the AI's value. No new stored state: the stored analysis already holds
+   both values. The widgets (`DrawingFields`, `FigureFields`) show undo or redo from these rules, never both.
+
+## Tasks
+- **T1 Back to the background (Decisions 1, 2).** Paths: `lib/features/drawings/library/presentation/` (the shared
+  delete call), `library_tabs/presentation/figures_tab.dart` (use it), `ai_scan/presentation/ai_results_pager.dart`
+  (button, gate, page list update), `lib/core/l10n/app_en.arb` + `app_de.arb`. Tests: unit/widget test that the pager's
+  action deletes the figure and calls the plate repaint once, the gate's "no" changes nothing, the page list shrinks
+  correctly (middle, last figure, last page); widget tests at phone and tablet sizes, portrait and landscape.
+- **T2 Back goes to the previous picture (Decision 3).** Paths: `scanning/presentation/scan_session.dart`,
+  `scanning/presentation/scan_screen.dart` (PopScope / app-bar back per step), `ai_scan/presentation/ai_results_pager.dart`
+  (PopScope + leading back to the previous page). Tests: `ScanSession` unit tests (back keeps and restores the
+  previous photo, re-save replaces the drawing, end discards every kept photo, unreadable photos still go at once);
+  widget tests for both screens' back at phone and tablet sizes.
+- **T3 Undo ↔ redo (Decision 4).** Paths: `library/domain/stored_analysis.dart`, `ai_scan/presentation/drawing_fields.dart`,
+  `ai_scan/presentation/figure_fields.dart`, the ARB files (a "Put the AI's value back" / "Wert der KI wiederherstellen"
+  tooltip). Tests: unit tests for `canRedo`/`redone` (AI value, before value, hand edit, equal values); widget tests
+  that undo turns into redo and back.
+- **T4 Integration test and docs.**
+  - Extend the AI results integration test (the one that covers "Check the AI's results", with the fake gateway) by:
+    put a figure back into the background (gate held), back from a figure page to the previous page, undo then redo a
+    name. Extend the scan integration test with two photos: save the first, back from the second, save the first
+    again, finish: one drawing per photo.
+  - `docs/modules/drawings.md` (session photo rule, the delete rule, redo); `docs/log.md`.
+  - `TASKS.md`: this plan's line (under M4, linked); in the "AI scan" device-check line note what the owner checked on
+    the phone on 2026-12-18 (AI scan, parts scan, cost gate: fine) and what is still open; new lines: "Edit a figure
+    and ask the AI again (owner, 2026-12-18)" under M4; and in the M4 prompt-screen line the owner's entry point:
+    "The Stories tab has a 'Generate story' button: a story from pictures, from stage sets or from figures, with or
+    without a prompt (more options later); the same screen opens from the Pictures, Stage sets and Figures tabs
+    (owner, 2026-12-18; reuse-screens rule)." Record that entry point in `FIRST_DRAFT.md` with the date.
+  - Adjacent tests, generated l10n and fixtures may change as needed.
+
+## Checks (from the repository root of the worktree)
+- `flutter pub get`, `dart format --output=none --set-exit-if-changed lib test integration_test test_driver`,
+  `flutter analyze`, `flutter test`, `python3 scripts/check_boundaries.py`, `python3 scripts/check_spdx.py`,
+  `scripts/check_licenses.sh`, the okf validator: all clean.
+- The changed integration test files on the Android emulator (phone) locally; CI runs Android phone and tablet. No
+  native change, so no local iOS suite (CLAUDE.md "Targets").
+- `/code-review` at medium on the branch; confirmed findings fixed.
+
+## Delivery
+Branch `feat/ai-review-fixes` (this worktree), Conventional Commits with scope `drawings` (docs: `docs`), PR via
+pr-summary with head-SHA links. Merge with a merge commit once CI is green. `TASKS.md` and `docs/log.md` are also
+changed by the batch's close-out: whichever merges second rebases first (CLAUDE.local.md: chain them). Pending manual
+check for the owner: the three fixes on the phone.
+
+## Execution notes (nonbinding)
