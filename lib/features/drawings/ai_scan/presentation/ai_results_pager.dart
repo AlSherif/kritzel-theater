@@ -29,7 +29,8 @@ import 'figure_parts_widgets.dart' show findPartsWithAi;
 ///
 /// With [onMakeStageSet] a last page offers "Make a stage set from these" (plan
 /// stage-set-drafts): one stage set with a scene per picture, or with the switch one per
-/// picture; it closes the pager and starts the stories module's flow.
+/// picture; it starts the stories module's flow on top of the pager, which the family comes
+/// back to (plan exploration-fixes, U28).
 class AiResultsPager extends ConsumerStatefulWidget {
   const AiResultsPager(
       {super.key, required this.drawings, this.onMakeStageSet});
@@ -368,15 +369,12 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
     });
   }
 
-  /// "Make a stage set from these": closes the pager, then starts the flow on the navigator
-  /// (it outlives this page).
+  /// "Make a stage set from these": starts the flow on top of the pager, so discarding or
+  /// saving comes back to this last page (plan exploration-fixes, U28).
   void _makeStageSet(List<Drawing> drawings) {
-    final navigator = Navigator.of(context);
     final make = widget.onMakeStageSet!;
     final onePerPhoto = drawings.length > 1 && _onePerPhoto;
-    navigator.pop();
-    make(navigator.context, [for (final d in drawings) d.id],
-        onePerPhoto: onePerPhoto);
+    make(context, [for (final d in drawings) d.id], onePerPhoto: onePerPhoto);
   }
 
   Widget _endPage(AppLocalizations l10n, List<Drawing> drawings) {

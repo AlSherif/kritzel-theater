@@ -526,8 +526,9 @@ void main() {
           expect(find.text(l10n.aiResultsMakeStageSets(2)), findsOneWidget);
           expect(tester.takeException(), isNull);
           await h.tapKey(tester, 'aiResultsMakeStageSet');
-          // The pager closed, then the flow started with both pictures.
-          expect(find.byKey(const ValueKey('aiResultsPages')), findsNothing);
+          // The flow started with both pictures on top of the pager, which stays (plan
+          // exploration-fixes, U28).
+          expect(find.byKey(const ValueKey('aiResultsEnd')), findsOneWidget);
           expect(made, hasLength(1));
           expect(made.single.$1, [h.room.id, h.sheet.id]);
           expect(made.single.$2, isTrue);
