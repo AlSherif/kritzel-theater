@@ -165,3 +165,4 @@ spike's PR touches no file of this plan. Pending manual check for the owner: bac
 cost limit, the gate dialogs in phone landscape, and putting a figure back then cutting the AI's figures, on a phone.
 
 ## Execution notes (nonbinding)
+- Approved by the owner 2026-12-18 ("i also approve the exploration fixes"), revision 1; rebased onto dc6733f (PR #103, docs only) before execution.
