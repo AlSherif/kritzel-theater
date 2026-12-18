@@ -197,3 +197,6 @@ risk).
 Revision 2 (owner, 2026-12-18, answer to question 4) — role voices for every synthesized voice (Decisions 7, 7a; T1,
 T3, T5); recordings unchanged. Revision 1 — self-review; architecture check with `isaqb-software-architect` (planning mode) on the batch, findings
 folded in; submitted for approval with the batch.
+
+## Execution notes (nonbinding)
+- Approved by the owner 2026-12-18 with the recommendations; plan 1 at revision 2 for role voices on every synthesized voice.
