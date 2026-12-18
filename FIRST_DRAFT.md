@@ -733,6 +733,15 @@ one background = one scene, and a stage set is a sequence of them.
   (paid image requests only with the owner's key and go-ahead). Otherwise figures look nicer on a separate background
   drawing without cut-outs.
 
+**Story modifiers (owner, 2026-12-18):** stories from the same figures and the same basic prompt, or from no prompt at
+all, should vary through general inputs: a mood or tone (funny, serious, sad, and a few more, e.g. exciting, calm
+bedtime, spooky-but-kind), a style (e.g. fairy tale, rhyming, slapstick) and prepared prompts or story seeds to pick
+from. A spike before the writer finds a small set of modifiers that clearly change the stories, measured with the story
+spike's eval tooling on the same inputs (difference between modifiers, story validity, cost; paid requests within the
+rest of the eval key, about 0.96 USD, or the owner's new key), including the "no prompt" case (figures and stage set
+only). Its result, the modifier list and how the writer's prompt and the prompt screen take them, feeds the writer and
+the prompt screen plans (TASKS.md, M4).
+
 ### Stage sets from images, and where things come from (owner, 2026-12-14): **PLANNED, see TASKS.md (M2.6 follow-ups)**
 From the owner's phone check of the M2.6 batch.
 
