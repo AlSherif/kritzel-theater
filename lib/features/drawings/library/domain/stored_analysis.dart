@@ -149,15 +149,18 @@ Object? figureFieldValue(Figure figure, FigureField field) => switch (field) {
       FigureField.orientation => figure.orientation,
     };
 
-/// What one apply of an analysis changed: the drawing's description, the figures it matched and
-/// the findings it left unmatched (stored for the cut assist of plan 4, not shown yet).
+/// What one apply of an analysis changed: the drawing's description, the figures it matched,
+/// the findings it left unmatched (for the cut assist) and the findings the family put back
+/// into the background (plan exploration-fixes, Decision 1).
 final class AppliedAnalysis {
   AppliedAnalysis({
     this.drawing,
     List<AppliedFigure> figures = const [],
     List<int> unmatched = const [],
+    List<int> rejected = const [],
   })  : figures = List.unmodifiable(figures),
-        unmatched = List.unmodifiable(unmatched);
+        unmatched = List.unmodifiable(unmatched),
+        rejected = List.unmodifiable([...rejected]..sort());
 
   /// Nothing applied yet.
   static final none = AppliedAnalysis();
@@ -165,8 +168,13 @@ final class AppliedAnalysis {
   final Change<DrawingDescription?>? drawing;
   final List<AppliedFigure> figures;
 
-  /// Indices in [DrawingAnalysis.figures] no figure was matched to.
+  /// Indices in [DrawingAnalysis.figures] no figure was matched to (never a [rejected] one).
   final List<int> unmatched;
+
+  /// Indices in [DrawingAnalysis.figures] whose figure the family put back into the background
+  /// ("Not a figure"), sorted: never offered again, neither by the cut assist nor by
+  /// [reopenDeletedFindings]. A new analysis starts without them.
+  final List<int> rejected;
 
   /// Whether [field] of the drawing's [current] description can be put back to its value
   /// before the AI, by the rule of [AppliedFigure.canUndo].
@@ -244,13 +252,19 @@ final class StoredAnalysis {
   /// The findings no figure was matched to (indices in [DrawingAnalysis.figures]).
   List<int> get unmatchedFindings => applied.unmatched;
 
+  /// The findings the family put back into the background ([AppliedAnalysis.rejected]).
+  List<int> get rejectedFindings => applied.rejected;
+
   /// The [unmatchedFindings] the cut assist can cut out (plan ai-cut-assist): those with a box,
   /// except a background finding whose centre lies in one of the [background] boxes (the
   /// drawing's saved background figures, in 0..1): that is the saved figure, and "Cut more"
   /// leaves it out too (`assistCut`). Background plates are not passed: they are never matched.
+  /// A [rejectedFindings] one is never offered.
   List<int> findingsToCut({Iterable<NormRect> background = const []}) => [
         for (final i in unmatchedFindings)
-          if (i >= 0 && i < analysis.figures.length)
+          if (i >= 0 &&
+              i < analysis.figures.length &&
+              !applied.rejected.contains(i))
             if (analysis.figures[i] case FigureFinding(:final box?, :final role)
                 when role != DefaultRole.fixed ||
                     !background.any((b) => _holds(b, boxCentre(box))))

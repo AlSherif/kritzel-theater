@@ -22,8 +22,9 @@ import 'figure_parts_widgets.dart' show findPartsWithAi;
 /// The page of a figure the AI found (matched to one of its findings, or cut by the cut assist)
 /// offers "Not a figure: back to the background" (plan ai-review-fixes, Decision 2): after a
 /// plain confirmation (no parent gate: a correction of the scan) the figure is deleted the
-/// Figures tab's way ([FigureDeleter]), its picture's plate is painted again without it, and the
-/// next page shows (the previous one at the end). Other figures go only through the Figures
+/// Figures tab's way ([FigureDeleter.putBackIntoBackground]), its picture's plate is painted
+/// again without it, its finding is recorded as rejected so the cut assist never offers it again
+/// (plan exploration-fixes), and the next page shows (the previous one at the end). Other figures go only through the Figures
 /// tab's delete, behind the parent gate (code review).
 ///
 /// With [onMakeStageSet] a last page offers "Make a stage set from these" (plan
@@ -331,7 +332,7 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
     );
     if (yes != true || !mounted) return;
     try {
-      await deleter.delete(page.figure);
+      await deleter.putBackIntoBackground(page.figure);
     } on Object {
       if (mounted) {
         ScaffoldMessenger.maybeOf(context)

@@ -621,9 +621,21 @@ void main() {
         expect(h.remover.calls, 0);
 
         // "Yes": she goes, the room's plate is painted again once, the tree follows.
+        final miaFinding =
+            (await tester.runAsync(() => h.library.analysis(h.room.id)))!
+                .applied
+                .of(h.figures['Mia']!.id)!
+                .finding;
         await h.tapKey(tester, 'aiResultsToBackground');
         await h.tapKey(tester, 'aiResultsToBackgroundYes');
         expect(await figure('Mia'), isNull);
+        // Her finding is rejected: the cut assist never offers it again (plan
+        // exploration-fixes, Decision 1).
+        final record =
+            (await tester.runAsync(() => h.library.analysis(h.room.id)))!;
+        expect(record.rejectedFindings, [miaFinding]);
+        expect(record.unmatchedFindings, isNot(contains(miaFinding)));
+        expect(record.findingsToCut(), isNot(contains(miaFinding)));
         await paintedOnce(1);
         // The tree and the house painted out, not Mia.
         expect([for (final c in h.remover.last) c.box.x],
@@ -839,4 +851,8 @@ void main() {
 class _FailingDeleter implements FigureDeleter {
   @override
   Future<void> delete(Figure figure) async => throw StateError('failed');
+
+  @override
+  Future<void> putBackIntoBackground(Figure figure) async =>
+      throw StateError('failed');
 }

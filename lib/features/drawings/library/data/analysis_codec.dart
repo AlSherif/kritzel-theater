@@ -20,8 +20,10 @@ import 'metadata_codec.dart';
 // never the prompt.
 
 /// The version of the record's JSON (`result_json`, `applied_json`). Raise it with a migration
-/// in [decodeStoredAnalysis].
-const analysisRecordVersion = 1;
+/// in [decodeAnalysis] / [decodeApplied]. Version 2 (plan exploration-fixes): `applied_json`
+/// has `rejected`, the findings the family put back into the background; a version 1 record
+/// reads with none.
+const analysisRecordVersion = 2;
 
 const _sizes = {
   SizeClass.tiny: 'tiny',
@@ -350,7 +352,7 @@ Object? _figureValueFromJson(FigureField field, Object? json) =>
           (throw const FormatException('orientation: missing')),
     };
 
-/// [applied] and the findings left unmatched as the record's `applied_json`. Descriptions are
+/// [applied], the findings left unmatched and the rejected ones as the record's `applied_json`. Descriptions are
 /// stored with the description section's own codec (version included).
 String encodeApplied(AppliedAnalysis applied,
         {required (String, String)? Function(DrawingDescription?) drawing,
@@ -378,6 +380,7 @@ String encodeApplied(AppliedAnalysis applied,
           },
       ],
       'unmatched': applied.unmatched,
+      'rejected': applied.rejected,
     });
 
 Map<String, Object?>? _description((String, String)? encoded) =>
@@ -425,6 +428,14 @@ AppliedAnalysis decodeApplied(String json,
       for (final i in _list(o['unmatched'], 'unmatched'))
         _intOrNull(i, 'unmatched') ??
             (throw const FormatException('unmatched: null')),
+    ],
+    // Version 1 records have none.
+    rejected: [
+      for (final i in o['rejected'] == null
+          ? const <Object?>[]
+          : _list(o['rejected'], 'rejected'))
+        _intOrNull(i, 'rejected') ??
+            (throw const FormatException('rejected: null')),
     ],
   );
 }
