@@ -356,7 +356,11 @@ to the previous readable photo's crop step with the corners it was left with, an
 saving a photo again stores the new drawing, deletes the one saved for it earlier in the session (`deleteDrawing`; it
 has no figures yet) and puts the new one in its place in `saved`; skip leaves an earlier save as it is; on the first
 photo and once the round is done, back leaves the screen (plan [ai-review-fixes](../plans/m4-single-ai-review-fixes.md),
-Decision 3). A failed save goes back to the crop step with the photo kept; a second tap while a step runs does
+Decision 3). Back while a later photo is read ("Looking for the paper …") goes to the previous photo once the photo is
+read (`ScanSession._backPending`); while the first photo is read or a drawing is stored it is ignored. Leaving with
+drawings saved in this session (back on the first photo or after the round) asks `askToLeaveUnreviewed` first, naming
+the photos not saved yet, which "Stop" drops as before; the summary's "Done" button doesn't ask (plan
+[exploration-fixes](../plans/m4-single-exploration-fixes.md), U20). A failed save goes back to the crop step with the photo kept; a second tap while a step runs does
 nothing; nothing is stored after the session closed during straightening. At the end the family may let the AI analyse the
 session's drawings (see "The AI scan").
 
@@ -419,7 +423,8 @@ parent gate the first time):
 
 Every answer is stored and applied the moment it arrives (`DrawingLibrary.applyAnalysis`, one transaction): the
 record in `drawing_analyses` (the whole answer with its extras and figures without a box, what changed, the unmatched
-findings; `library/data/analysis_codec.dart`, record version 1), the drawing's description, and per matched figure (IoU ≥ 0.3
+findings, and the findings the family put back into the background (`rejected`); `library/data/analysis_codec.dart`,
+record version 2, a version-1 record reads with none rejected), the drawing's description, and per matched figure (IoU ≥ 0.3
 of the boxes in 0..1, then mutual centre containment; `library/domain/finding_match.dart`) the name, default role, "makes
 sounds", orientation and description, each only where the AI gave a value and the family hasn't set one (a figure's
 `familyEdited`, a description's `editedByFamily`; a name the previous analysis set may be replaced). Plates are not matched (their box is the whole drawing); a finding whose figure was deleted is open again; a stored
@@ -480,9 +485,14 @@ through `FigureDeleter` (`library/presentation/library_providers.dart`, `figureD
 Figures tab uses too: `deleteFigure` (record, files, tags, metadata, parts record; stage sets that showed it skip it),
 then for a cut-out its drawing's automatic plate painted again in the background (one cut-out fewer painted out, so its
 area shows the drawing again). The page goes, the picture's other figures are numbered again and the next page shows
-(the previous one at the end); a picture whose last figure goes keeps its picture page. Its finding in the scan record
-opens again (`reopenDeletedFindings`), so "Cut out the N figures the AI found" may offer it again (follow-up in
-`TASKS.md`).
+(the previous one at the end); a picture whose last figure goes keeps its picture page. A figure matched to a finding
+goes through `FigureDeleter.putBackIntoBackground` → `DrawingLibrary.putBackIntoBackground` (plan
+[exploration-fixes](../plans/m4-single-exploration-fixes.md), Decision 1): in the same transaction as the delete its
+finding moves into the record's `rejected` (`rejectFinding`, `apply_rules.dart`; refused for the automatic plate, a
+figure without a match and a newer record), so neither `reopenDeletedFindings` nor "Cut out the N figures the AI
+found" (`findingsToCut`) offers it again, and applying the record to new figures skips it; a new analysis starts a new
+record without rejections. A figure without a match (cut by the cut assist, then not matched) is deleted as before.
+A figure deleted in the Figures tab still opens its finding again (it is meant to be cut again).
 
 **Finding parts** (plan [figure-parts](../plans/m3-ai-scan-7-figure-parts.md), ADR-0017's fifth amendment): never
 part of the scan; only on the family's request, per figure or for figures it picks. The figure fields (figure sheet and
@@ -499,7 +509,10 @@ at 768 px) with the scan's progress rows, "Try again" and "Stop". Each answer is
 before, extras kept) and the description's `parts` replaced as the AI's (the family's parts mark dropped, other fields
 kept). The row shows the parts as chips (label, colour; tooltip with summary, link and what it hangs on) above the
 sprite with each part's box, attach point and a line to its parent (`PartsOverlay`, `parts_overlay.dart`); tapping a
-chip highlights its part, its ✕ removes it (children move to its parent; a family edit). Undo (`StoredParts.canUndo`)
+chip highlights its part, its ✕ (a 48 × 48 target, `RemovableChip` in `lib/core/widgets`, also used by the AI's tag
+chips and the `TagEditor`) removes it (children move to its parent; a family edit) and shows "Part removed" with
+"Undo", which writes the parts back as they were (one level; plan [exploration-fixes](../plans/m4-single-exploration-fixes.md),
+U18 and U26). The figure sheet has its own snack bar host, so the note shows above the sheet. Undo (`StoredParts.canUndo`)
 shows while the parts are still the AI's answer and differ from before, and writes the parts before as the family's;
 then a redo puts the answer back (`StoredParts.canRedo`/`redone`, as for the other fields).
 Parts are suggestions for M6 (animating a part, cutting it out and attaching it again); nothing uses them yet.
@@ -583,6 +596,12 @@ replaces them with fresh candidates (one undo step); a fresh figure that overlap
 neither can be read, the drawing doesn't open (rather than dropping that figure on save) and offers "Try again" and
 "Skip" (on to the next drawing). Leaving with unsaved changes (back, system back) asks "Save", "Discard" or "Cancel";
 the session is clean when its history step is the one loaded or last saved, so undoing back to it counts as no change.
+With several drawings, back on drawing n > 1 opens drawing n − 1 again in the same mode (a drawing whose figures were
+saved loads them; saving again replaces them); "Discard" drops this drawing's changes and goes back too, "Save" saves
+and goes on as before. Back on drawing 1 while later drawings were never left forward (saved or skipped) asks the
+shared question `askToLeaveUnreviewed` (`library/presentation/leave_unreviewed.dart`: "Stop here?", "N pictures are
+saved but their figures aren't cut yet …", "Stop" / "Continue"; plan
+[exploration-fixes](../plans/m4-single-exploration-fixes.md), U17).
 Every successful save re-renders the drawing's automatic background plate in the background.
 
 **"Cut more from this image"** (`FigureReviewScreen(drawings: [d], mode: ReviewMode.more)`, from the drawing's action
