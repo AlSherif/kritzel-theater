@@ -14,9 +14,17 @@ import 'figure_parts_widgets.dart' show findPartsWithAi;
 /// per figure of it (its cut-outs from left to right), for each of [drawings] in turn. Each page
 /// shows the image (on tablets and in landscape on the left, the fields on the right) and the
 /// shared fields ([DrawingFields], [FigureFields]): every value the AI set can be edited in
-/// place and has a small undo back to the value before the AI. Writes happen at once, there is
-/// no save button; big "Back" and "Next" buttons, a page dot row, swiping, and "Done" on every
-/// page.
+/// place and has a small undo back to the value before the AI, then a redo to the AI's value.
+/// Writes happen at once, there is no save button; big "Back" and "Next" buttons, a page dot
+/// row, swiping, and "Done" on every page. The app bar's back and the system back go to the
+/// previous page, and leave on the first (plan ai-review-fixes).
+///
+/// The page of a figure the AI found (matched to one of its findings, or cut by the cut assist)
+/// offers "Not a figure: back to the background" (plan ai-review-fixes, Decision 2): after a
+/// plain confirmation (no parent gate: a correction of the scan) the figure is deleted the
+/// Figures tab's way ([FigureDeleter]), its picture's plate is painted again without it, and the
+/// next page shows (the previous one at the end). Other figures go only through the Figures
+/// tab's delete, behind the parent gate (code review).
 ///
 /// With [onMakeStageSet] a last page offers "Make a stage set from these" (plan
 /// stage-set-drafts): one stage set with a scene per picture, or with the switch one per
@@ -55,6 +63,10 @@ final class _FigurePage extends _Page {
   const _FigurePage(this.figure, this.number, this.count, this.metadata,
       this.applied, this.parts);
 
+  /// The same page as figure [number] of [count].
+  _FigurePage renumbered(int number, int count) =>
+      _FigurePage(figure, number, count, metadata, applied, parts);
+
   final Figure figure;
 
   /// Its place among its picture's figures, 1 first, of [count].
@@ -74,6 +86,14 @@ final class _EndPage extends _Page {
   /// The pictures shown, in order.
   final List<Drawing> drawings;
 }
+
+/// A page's key: the same page keeps its state when pages before it go.
+ValueKey<String> _keyOf(_Page page) => ValueKey(switch (page) {
+      _DrawingPage(:final drawing) =>
+        'aiResultsPage-drawing-${drawing.id.value}',
+      _FigurePage(:final figure) => 'aiResultsPage-figure-${figure.id.value}',
+      _EndPage() => 'aiResultsPage-end',
+    });
 
 /// The pages of [drawings]: each picture, then its cut-outs (no background plates) from left
 /// to right. A picture deleted meanwhile is left out.
@@ -143,6 +163,18 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final pages = _pages;
+    // Back goes to the previous page; on the first one (or without pages) it leaves.
+    return PopScope<Object?>(
+      canPop: pages == null || pages.isEmpty || _index <= 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _index > 0) _go(_index - 1);
+      },
+      child: _scaffold(l10n),
+    );
+  }
+
+  Widget _scaffold(AppLocalizations l10n) {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.aiResultsTitle),
@@ -182,8 +214,13 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
       controller: _controller,
       itemCount: pages.length,
       onPageChanged: (index) => setState(() => _index = index),
+      // Pages keep their state by their key when a page before them goes.
+      findChildIndexCallback: (key) {
+        final index = pages.indexWhere((page) => _keyOf(page) == key);
+        return index < 0 ? null : index;
+      },
       itemBuilder: (context, index) => _KeepAlive(
-        key: ValueKey('aiResultsPage-$index'),
+        key: _keyOf(pages[index]),
         child: _page(context, l10n, pages[index]),
       ),
     );
@@ -259,6 +296,75 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
         ]),
       ),
     );
+  }
+
+  /// "Not a figure: back to the background": after a plain confirmation (no parent gate), the
+  /// figure is deleted with its plate painted again, and its page goes.
+  Future<void> _toBackground(_FigurePage page) async {
+    final l10n = AppLocalizations.of(context);
+    // Read before waiting: the pager may be gone once the dialog closes.
+    final deleter = ref.read(figureDeleterProvider);
+    const style = ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size(96, 56)),
+        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 24)));
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        key: const ValueKey('aiResultsToBackgroundDialog'),
+        content: Text(l10n.aiResultsToBackgroundQuestion,
+            style: Theme.of(context).textTheme.titleMedium),
+        actions: [
+          OutlinedButton(
+            key: const ValueKey('aiResultsToBackgroundNo'),
+            style: style,
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.aiResultsToBackgroundNo),
+          ),
+          FilledButton(
+            key: const ValueKey('aiResultsToBackgroundYes'),
+            style: style,
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.aiResultsToBackgroundYes),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    try {
+      await deleter.delete(page.figure);
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)
+            ?.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      }
+      return;
+    }
+    if (mounted) _dropPage(page);
+  }
+
+  /// Drops [page] (a deleted figure's): its picture's other figures are numbered again, and the
+  /// next page shows, or the previous one if it was the last.
+  void _dropPage(_FigurePage page) {
+    final pages = _pages;
+    // By the figure: its page may have been numbered again meanwhile.
+    final at = pages?.indexWhere(
+            (p) => p is _FigurePage && p.figure.id == page.figure.id) ??
+        -1;
+    if (pages == null || at < 0) return;
+    setState(() {
+      pages.removeAt(at);
+      final siblings = [
+        for (final (i, p) in pages.indexed)
+          if (p is _FigurePage && p.figure.drawing == page.figure.drawing) i
+      ];
+      for (final (n, i) in siblings.indexed) {
+        pages[i] = (pages[i] as _FigurePage).renumbered(n + 1, siblings.length);
+      }
+      _index = at < pages.length ? at : pages.length - 1;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _controller.hasClients) _controller.jumpToPage(_index);
+    });
   }
 
   /// "Make a stage set from these": closes the pager, then starts the flow on the navigator
@@ -377,6 +483,25 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
     final title = Text(heading,
         key: const ValueKey('aiResultsHeading'),
         style: Theme.of(context).textTheme.titleLarge);
+    final content = page is _FigurePage &&
+            (page.applied != null || page.figure.foundByAi)
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              fields,
+              const SizedBox(height: 24),
+              OutlinedButton.icon(
+                key: const ValueKey('aiResultsToBackground'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+                onPressed: () => _toBackground(page),
+                icon: const Icon(Icons.wallpaper),
+                label: Text(l10n.aiResultsToBackground,
+                    textAlign: TextAlign.center),
+              ),
+            ],
+          )
+        : fields;
     return LayoutBuilder(builder: (context, constraints) {
       final wide = constraints.maxWidth > constraints.maxHeight ||
           constraints.maxWidth >= 720;
@@ -392,7 +517,7 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
               padding: const EdgeInsets.fromLTRB(8, 16, 16, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [title, fields],
+                children: [title, content],
               ),
             ),
           ),
@@ -406,7 +531,7 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
             SizedBox(height: 200, child: image),
             const SizedBox(height: 12),
             title,
-            fields,
+            content,
           ],
         ),
       );

@@ -53,27 +53,42 @@ final class AppliedFigure {
 
   /// Whether the results review offers to put [field] of [current] back to its value before
   /// the AI (plan ai-results-review, Decision 2): the AI changed it, [current] still holds the
-  /// AI's value and the family hasn't set it since. The AI's value is never offered back
-  /// (analysing again does that).
-  bool canUndo(Figure current, FigureField field) {
+  /// AI's value and the family hasn't set it since. [afterRedo]: the field's last change in the
+  /// open fields was a [redone] value, whose family mark doesn't count (plan ai-review-fixes,
+  /// Decision 4: undo and redo take turns).
+  bool canUndo(Figure current, FigureField field, {bool afterRedo = false}) {
     final change = fields[field];
     if (change == null ||
         change.before == change.after ||
-        current.familyEdited.contains(field)) {
+        (!afterRedo && current.familyEdited.contains(field))) {
       return false;
     }
     return figureFieldValue(current, field) == change.after;
   }
 
+  /// Whether the results review offers to put the AI's value of [field] back (plan
+  /// ai-review-fixes, Decision 4): the AI changed it and [current] holds the value from before
+  /// the AI (after an undo; a hand edit to another value ends it). Never together with
+  /// [canUndo].
+  bool canRedo(Figure current, FigureField field) {
+    final change = fields[field];
+    if (change == null || change.before == change.after) return false;
+    return figureFieldValue(current, field) == change.before;
+  }
+
+  /// The AI's value of [field], for a redo ([canRedo]; to be stored as the family's).
+  Object? redone(FigureField field) => fields[field]?.after;
+
   /// Whether [field] of the figure's [current] description can be put back to its value before
   /// the AI, by the same rule as [canUndo].
   bool canUndoDescription(
-      FigureDescription? current, FigureDescriptionField field) {
+      FigureDescription? current, FigureDescriptionField field,
+      {bool afterRedo = false}) {
     final after = description?.after;
     if (after == null ||
         current == null ||
         after.sameField(field, description!.before) ||
-        current.editedByFamily.contains(field)) {
+        (!afterRedo && current.editedByFamily.contains(field))) {
       return false;
     }
     return current.sameField(field, after);
@@ -83,6 +98,24 @@ final class AppliedFigure {
   FigureDescription undoneDescription(
           FigureDescription current, FigureDescriptionField field) =>
       current.withFieldFrom(field, description?.before);
+
+  /// Whether the AI's value of [field] can be put back into the figure's [current] description,
+  /// by the rule of [canRedo].
+  bool canRedoDescription(
+      FigureDescription? current, FigureDescriptionField field) {
+    final after = description?.after;
+    if (after == null ||
+        current == null ||
+        after.sameField(field, description!.before)) {
+      return false;
+    }
+    return current.sameField(field, description!.before);
+  }
+
+  /// [current] with the AI's value of [field] put back (to be stored as the family's).
+  FigureDescription redoneDescription(
+          FigureDescription current, FigureDescriptionField field) =>
+      current.withFieldFrom(field, description?.after);
 
   /// The value "before" a new analysis records for [field] of [current]: while [current] still
   /// holds this analysis's value ([canUndo]), the value from before this analysis, so an undo
@@ -138,12 +171,13 @@ final class AppliedAnalysis {
   /// Whether [field] of the drawing's [current] description can be put back to its value
   /// before the AI, by the rule of [AppliedFigure.canUndo].
   bool canUndoDrawing(
-      DrawingDescription? current, DrawingDescriptionField field) {
+      DrawingDescription? current, DrawingDescriptionField field,
+      {bool afterRedo = false}) {
     final after = drawing?.after;
     if (after == null ||
         current == null ||
         after.sameField(field, drawing!.before) ||
-        current.editedByFamily.contains(field)) {
+        (!afterRedo && current.editedByFamily.contains(field))) {
       return false;
     }
     return current.sameField(field, after);
@@ -153,6 +187,24 @@ final class AppliedAnalysis {
   DrawingDescription undoneDrawing(
           DrawingDescription current, DrawingDescriptionField field) =>
       current.withFieldFrom(field, drawing?.before);
+
+  /// Whether the AI's value of [field] can be put back into the drawing's [current]
+  /// description, by the rule of [AppliedFigure.canRedo].
+  bool canRedoDrawing(
+      DrawingDescription? current, DrawingDescriptionField field) {
+    final after = drawing?.after;
+    if (after == null ||
+        current == null ||
+        after.sameField(field, drawing!.before)) {
+      return false;
+    }
+    return current.sameField(field, drawing!.before);
+  }
+
+  /// [current] with the AI's value of [field] put back (to be stored as the family's).
+  DrawingDescription redoneDrawing(
+          DrawingDescription current, DrawingDescriptionField field) =>
+      current.withFieldFrom(field, drawing?.after);
 
   /// The drawing's "before" a new analysis records, by the rule of
   /// [AppliedFigure.firstBeforeDescription].
@@ -230,20 +282,35 @@ final class StoredParts {
   FigureDescription get _after =>
       FigureDescription(parts: result.parts, source: DescriptionSource.ai);
 
+  FigureDescription get _before =>
+      FigureDescription(parts: before, source: DescriptionSource.family);
+
   /// Whether the parts row offers to put the parts of [current] back to [before], by the undo
   /// rule of [AppliedFigure.canUndo] with the parts list as one field: they still are the AI's
-  /// answer, the family hasn't changed them since, and the answer changed them.
-  bool canUndo(FigureDescription? current) =>
+  /// answer, the family hasn't changed them since ([afterRedo]: or only by a redo), and the
+  /// answer changed them.
+  bool canUndo(FigureDescription? current, {bool afterRedo = false}) =>
       current != null &&
-      !current.editedByFamily.contains(FigureDescriptionField.parts) &&
+      (afterRedo ||
+          !current.editedByFamily.contains(FigureDescriptionField.parts)) &&
       current.sameField(FigureDescriptionField.parts, _after) &&
-      !_after.sameField(FigureDescriptionField.parts,
-          FigureDescription(parts: before, source: DescriptionSource.ai));
+      !_after.sameField(FigureDescriptionField.parts, _before);
 
   /// [current] with its parts put back to [before] (to be stored as the family's).
-  FigureDescription undone(FigureDescription current) => current.withFieldFrom(
+  FigureDescription undone(FigureDescription current) =>
+      current.withFieldFrom(FigureDescriptionField.parts, _before);
+
+  /// Whether the parts row offers to put the AI's answer back, by the redo rule of
+  /// [AppliedFigure.canRedo]: [current]'s parts are [before] and the answer changed them.
+  bool canRedo(FigureDescription? current) =>
+      current != null &&
+      current.sameField(FigureDescriptionField.parts, _before) &&
+      !_after.sameField(FigureDescriptionField.parts, _before);
+
+  /// [current] with the AI's parts put back (to be stored as the family's).
+  FigureDescription redone(FigureDescription current) => current.withFieldFrom(
       FigureDescriptionField.parts,
-      FigureDescription(parts: before, source: DescriptionSource.family));
+      FigureDescription(parts: result.parts, source: DescriptionSource.family));
 
   /// The "before" a new run records for the figure's [current] parts: [before] while they
   /// still are this run's answer ([canUndo]), else [current]'s parts (the rule of

@@ -28,9 +28,12 @@ enum ScanPhase {
 
 /// The rules of one scan session: the photo queue (at most [maxPhotosPerSession]), one crop step
 /// per photo, and the drawings saved on the way. Only the cropped, straightened drawing is
-/// stored; every photo is discarded once its step is done (saved, skipped, unreadable) and, when
-/// the session ends early ([cancel] or [dispose]), every photo not yet done. The screen renders
-/// the state and forwards taps; images are never logged.
+/// stored. [back] goes from a crop step to the previous photo's (plan ai-review-fixes, Decision
+/// 3): a saved or skipped photo is kept (only in the app's temporary storage) until the round
+/// ends ([ScanPhase.done]) or the session ends early ([cancel] or [dispose]), then every photo
+/// of the round is discarded; an unreadable photo is discarded at once. Saving a photo again
+/// replaces the drawing saved for it in this session. The screen renders the state and forwards
+/// taps; images are never logged.
 class ScanSession extends ChangeNotifier {
   ScanSession({
     required PhotoSource source,
@@ -49,6 +52,15 @@ class ScanSession extends ChangeNotifier {
 
   List<PickedPhoto> _queue = const [];
   int _index = 0;
+
+  /// The photos of the round already discarded (unreadable ones, by their place).
+  final Set<int> _discarded = {};
+
+  /// The corners each photo of the round had when its step was left (saved, skipped or back).
+  final Map<int, PaperCorners> _leftWith = {};
+
+  /// The drawing saved for each photo of the round.
+  final Map<int, Drawing> _savedFor = {};
 
   /// The number of photos in the current round.
   int get count => _queue.length;
@@ -113,7 +125,35 @@ class ScanSession extends ChangeNotifier {
     await _discardAll(photos.skip(maxPhotosPerSession));
     _queue = List.unmodifiable(photos.take(maxPhotosPerSession));
     _index = 0;
+    _discarded.clear();
+    _leftWith.clear();
+    _savedFor.clear();
     _unreadable = false;
+    await _analyseCurrent();
+  }
+
+  /// Whether [back] goes to an earlier photo's crop step: in a crop step, with a readable photo
+  /// before the current one.
+  bool get canGoBack => _phase == ScanPhase.adjust && _previous() != null;
+
+  /// The place of the readable photo before the current one, or null.
+  int? _previous() {
+    for (var i = _index - 1; i >= 0; i--) {
+      if (!_discarded.contains(i)) return i;
+    }
+    return null;
+  }
+
+  /// Goes from the crop step to the previous photo's, with the corners it was left with (saved,
+  /// skipped); the current photo is kept with its corners. Does nothing without [canGoBack].
+  Future<void> back() async {
+    final previous = _previous();
+    if (_phase != ScanPhase.adjust || previous == null) return;
+    final corners = _corners;
+    if (corners != null) _leftWith[_index] = corners;
+    _unreadable = false;
+    _photo = null;
+    _index = previous;
     await _analyseCurrent();
   }
 
@@ -125,6 +165,8 @@ class ScanSession extends ChangeNotifier {
         _photo = null;
         _detection = null;
         _corners = null;
+        // The round is over: no way back, every kept photo goes.
+        await _discardRound();
         _set(ScanPhase.done);
         return;
       }
@@ -137,13 +179,14 @@ class ScanSession extends ChangeNotifier {
         if (_closed) return;
         _photo = bytes;
         _detection = detection;
-        _corners = detection.corners;
+        _corners = _leftWith[_index] ?? detection.corners;
         _set(ScanPhase.adjust);
         return;
       } on Object {
         // Unreadable or undecodable (also when the session closed and the file is gone). No
         // details are logged: they could describe the family's photo.
         _unreadable = true;
+        _discarded.add(_index);
         _index++;
         await photo.discard();
       }
@@ -173,16 +216,18 @@ class ScanSession extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Leaves the crop step at once (so a second tap does nothing), discards the photo and goes on.
+  /// Leaves the crop step at once (so a second tap does nothing) and goes on; the photo is kept
+  /// for [back], and a drawing saved for it earlier stays.
   Future<void> skip() async {
     if (_phase != ScanPhase.adjust) return;
     _set(ScanPhase.finding);
     await _next();
   }
 
-  /// Straightens the current photo with [corners] and stores the drawing, then discards the
-  /// photo and goes on. On an error the crop step comes back with the photo kept, so the family
-  /// can try again or skip.
+  /// Straightens the current photo with [corners] and stores the drawing, then goes on (the
+  /// photo is kept for [back]). A drawing saved for the photo earlier in this session is
+  /// replaced: deleted once the new one is stored, which takes its place in [saved]. On an
+  /// error the crop step comes back, so the family can try again or skip.
   Future<void> save() async {
     final photo = _photo, corners = _corners;
     if (_phase != ScanPhase.adjust || photo == null || corners == null) return;
@@ -191,7 +236,19 @@ class ScanSession extends ChangeNotifier {
       final jpeg = await _scanner.straighten(photo, corners);
       // Closed meanwhile: the family left the flow, so nothing is saved.
       if (_closed) return;
-      _saved.add(await _library.addDrawing(jpeg));
+      final drawing = await _library.addDrawing(jpeg);
+      final earlier = _savedFor[_index];
+      _savedFor[_index] = drawing;
+      final at = earlier == null ? -1 : _saved.indexOf(earlier);
+      if (at < 0) {
+        _saved.add(drawing);
+      } else {
+        _saved[at] = drawing;
+      }
+      // It has no figures yet: the review comes after the session.
+      if (earlier != null) {
+        await _library.deleteDrawing(earlier.id).catchError((Object _) {});
+      }
     } on Object {
       // Nothing is logged (no images).
       if (!_closed) _set(ScanPhase.adjust);
@@ -201,12 +258,21 @@ class ScanSession extends ChangeNotifier {
   }
 
   Future<void> _next() async {
-    final photo = _queue[_index];
+    final corners = _corners;
+    if (corners != null) _leftWith[_index] = corners;
     _unreadable = false;
     _index++;
     _photo = null;
-    await photo.discard();
     await _analyseCurrent();
+  }
+
+  /// Discards every photo of the round not discarded yet.
+  Future<void> _discardRound() async {
+    final photos = [
+      for (final (i, photo) in _queue.indexed)
+        if (_discarded.add(i)) photo
+    ];
+    await _discardAll(photos);
   }
 
   /// After a round: back to taking or picking photos; the saved drawings stay listed.
@@ -215,16 +281,20 @@ class ScanSession extends ChangeNotifier {
     _unreadable = false;
     _queue = const [];
     _index = 0;
+    _discarded.clear();
+    _leftWith.clear();
+    _savedFor.clear();
     _set(ScanPhase.pick);
   }
 
-  /// Ends the session early: every photo not yet done is discarded, and running steps store
-  /// nothing more (a drawing whose storing already began is kept). Safe to call more than once.
+  /// Ends the session early: every photo of the round is discarded (the ones done and kept for
+  /// [back] too), and running steps store nothing more (a drawing whose storing already began is
+  /// kept). Safe to call more than once.
   Future<void> cancel() async {
     if (_closed) return;
     _closed = true;
     _photo = null;
-    await _discardAll(_queue.skip(_index));
+    await _discardRound();
   }
 
   @override

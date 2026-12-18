@@ -13,6 +13,7 @@ import '../domain/actor_free.dart';
 import '../domain/backdrop_handover.dart';
 import '../domain/background_plates.dart';
 import '../domain/drawing_library.dart';
+import '../domain/figure.dart';
 import '../domain/ids.dart';
 
 /// The family's drawing library on this device. Tests override it (e.g. with a library on an
@@ -53,6 +54,31 @@ final actorRemoverProvider =
 final backgroundPlatesProvider = Provider<BackgroundPlates>((ref) =>
     BackgroundPlates(
         ref.watch(drawingLibraryProvider), ref.watch(actorRemoverProvider)));
+
+/// Deletes a figure the one way the library tabs and the AI results share (plan
+/// ai-review-fixes, Decision 1): [delete].
+final figureDeleterProvider = Provider<FigureDeleter>((ref) => FigureDeleter(
+    ref.watch(drawingLibraryProvider), ref.watch(backgroundPlatesProvider)));
+
+/// Deletes figures: the Figures tab's delete (behind the parent gate) and the AI results'
+/// "Not a figure: back to the background" (a correction of the scan, no gate).
+class FigureDeleter {
+  FigureDeleter(this._library, this._plates);
+
+  final DrawingLibrary _library;
+  final BackgroundPlates _plates;
+
+  /// Deletes [figure] (its record, files, tags, metadata and parts record) and, for a cut-out,
+  /// paints its drawing's automatic plate again in the background: one cut-out fewer is painted
+  /// out, so its area shows the drawing again. Stage sets that showed it skip it. Throws an
+  /// [ArgumentError] for the automatic plate, which goes only with its drawing.
+  Future<void> delete(Figure figure) async {
+    await _library.deleteFigure(figure.id);
+    if (!figure.isPlate) {
+      unawaited(_plates.refresh(figure.drawing).then((_) {}, onError: (_) {}));
+    }
+  }
+}
 
 /// The handover of the M2.5 saved backdrops to `stories` (ADR-0015): the library itself, or none
 /// when a test's library has no legacy tables.

@@ -76,7 +76,8 @@ class AiTagChips extends StatelessWidget {
 /// "makes sounds", orientation, size class, what it is, description, the AI's tags by category,
 /// the parts (plan figure-parts), the measured colours (read-only). A background plate has only
 /// its name and colours. Every field the AI set shows a small undo while it still holds the
-/// AI's value ([AppliedFigure] of [applied], [StoredParts] of [partsRecord]); an edit or an undo
+/// AI's value ([AppliedFigure] of [applied], [StoredParts] of [partsRecord]), and after an undo
+/// a redo back to the AI's value (plan ai-review-fixes, Decision 4); an edit, an undo or a redo
 /// is the family's (the AI never overwrites it; finding parts again, asked for by the family,
 /// replaces the parts).
 ///
@@ -146,6 +147,9 @@ class _FigureFieldsState extends State<FigureFields> {
   var _closing = false;
   late StoredParts? _partsRecord = widget.partsRecord;
 
+  /// The rows (`FieldRow.id`) whose last change here was a redo: their undo is offered again.
+  final _redone = <String>{};
+
   /// The part whose chip was tapped last (drawn strong on the sprite).
   int? _highlightedPart;
   var _findingParts = false;
@@ -207,35 +211,52 @@ class _FigureFieldsState extends State<FigureFields> {
     });
   }
 
+  /// Marks row [id]'s change as a redo or not.
+  void _mark(String id, bool redo) =>
+      redo ? _redone.add(id) : _redone.remove(id);
+
   void _saveName() {
     final name = _name.takeChange();
     if (name == null) return;
+    _mark('name', false);
     _write(_figure.withChanges(name: name, byFamily: true),
         () => widget.onRename(name));
   }
 
-  void _setRole(DefaultRole role, {bool? makesSounds}) {
+  /// Shows and writes [name] (an undo, or with [redo] the AI's name put back).
+  void _putName(String? name, {bool redo = false}) {
+    _mark('name', redo);
+    _name.show(name);
+    _write(_figure.withChanges(name: name ?? '', byFamily: true),
+        () => widget.onRename(name ?? ''));
+  }
+
+  void _setRole(DefaultRole role, {bool? makesSounds, bool redo = false}) {
     if (role == _figure.defaultRole &&
         (makesSounds ?? _figure.makesSounds) == _figure.makesSounds) {
       return;
     }
+    _mark('role', redo);
     final next = _figure.withChanges(
         defaultRole: role, makesSounds: makesSounds, byFamily: true);
     _write(
         next, () => widget.onDefaultRole(next.defaultRole, next.makesSounds));
   }
 
-  void _setOrientation(FigureOrientation orientation) {
+  void _setOrientation(FigureOrientation orientation, {bool redo = false}) {
     final write = widget.onOrientation;
     if (write == null || orientation == _figure.orientation) return;
+    _mark('orientation', redo);
     _write(_figure.withChanges(orientation: orientation, byFamily: true),
         () => write(orientation));
   }
 
-  /// Writes [next] as the family's change of [field].
-  void _describe(FigureDescriptionField field, FigureDescription next) {
+  /// Writes [next] as the family's change of [field] ([redo]: the AI's value put back).
+  void _describe(FigureDescriptionField field, FigureDescription next,
+      {bool redo = false}) {
     final write = widget.onDescription;
     if (write == null) return;
+    _mark(field.name, redo);
     final previous = _description;
     final serial = ++_descriptionWrites;
     _set(() => _description =
@@ -308,6 +329,7 @@ class _FigureFieldsState extends State<FigureFields> {
       if (record == null) return;
       _partsRecord = record;
       _highlightedPart = null;
+      _mark(FigureDescriptionField.parts.name, false);
       final base = _base;
       _description = base
           .withFieldFrom(
@@ -335,12 +357,28 @@ class _FigureFieldsState extends State<FigureFields> {
   VoidCallback? _undoParts() {
     final record = _partsRecord;
     final current = _description;
-    if (record == null || current == null || !record.canUndo(current)) {
+    if (record == null ||
+        current == null ||
+        !record.canUndo(current,
+            afterRedo: _redone.contains(FigureDescriptionField.parts.name))) {
       return null;
     }
     return () {
       _highlightedPart = null;
       _describe(FigureDescriptionField.parts, record.undone(current));
+    };
+  }
+
+  VoidCallback? _redoParts() {
+    final record = _partsRecord;
+    final current = _description;
+    if (record == null || current == null || !record.canRedo(current)) {
+      return null;
+    }
+    return () {
+      _highlightedPart = null;
+      _describe(FigureDescriptionField.parts, record.redone(current),
+          redo: true);
     };
   }
 
@@ -446,25 +484,55 @@ class _FigureFieldsState extends State<FigureFields> {
     );
   }
 
-  VoidCallback? _undo(FigureField field, VoidCallback undo) =>
-      widget.applied?.canUndo(_figure, field) ?? false ? undo : null;
+  /// [undo] while [field] (row [id]) holds the AI's value.
+  VoidCallback? _undo(FigureField field, String id, VoidCallback undo) =>
+      widget.applied
+                  ?.canUndo(_figure, field, afterRedo: _redone.contains(id)) ??
+              false
+          ? undo
+          : null;
+
+  /// [redo] while [field] holds the value from before the AI.
+  VoidCallback? _redo(FigureField field, VoidCallback redo) =>
+      widget.applied?.canRedo(_figure, field) ?? false ? redo : null;
 
   VoidCallback? _undoDescription(FigureDescriptionField field) {
     final applied = widget.applied;
     final current = _description;
     if (applied == null ||
         current == null ||
-        !applied.canUndoDescription(current, field)) {
+        !applied.canUndoDescription(current, field,
+            afterRedo: _redone.contains(field.name))) {
       return null;
     }
     return () {
       final undone = applied.undoneDescription(current, field);
-      if (field == FigureDescriptionField.what) _what.show(undone.what);
-      if (field == FigureDescriptionField.summary) {
-        _summary.show(undone.summary);
-      }
+      _showText(field, undone);
       _describe(field, undone);
     };
+  }
+
+  VoidCallback? _redoDescription(FigureDescriptionField field) {
+    final applied = widget.applied;
+    final current = _description;
+    if (applied == null ||
+        current == null ||
+        !applied.canRedoDescription(current, field)) {
+      return null;
+    }
+    return () {
+      final redone = applied.redoneDescription(current, field);
+      _showText(field, redone);
+      _describe(field, redone, redo: true);
+    };
+  }
+
+  /// Shows [field] of [description] in its text field, if it has one.
+  void _showText(FigureDescriptionField field, FigureDescription description) {
+    if (field == FigureDescriptionField.what) _what.show(description.what);
+    if (field == FigureDescriptionField.summary) {
+      _summary.show(description.summary);
+    }
   }
 
   @override
@@ -473,9 +541,16 @@ class _FigureFieldsState extends State<FigureFields> {
     final figure = _figure;
     final applied = widget.applied;
     final description = _description;
+    final roleRedone = _redone.contains('role');
     final roleUndo = applied != null &&
-        (applied.canUndo(figure, FigureField.defaultRole) ||
-            applied.canUndo(figure, FigureField.makesSounds));
+        (applied.canUndo(figure, FigureField.defaultRole,
+                afterRedo: roleRedone) ||
+            applied.canUndo(figure, FigureField.makesSounds,
+                afterRedo: roleRedone));
+    final roleRedo = applied != null &&
+        !roleUndo &&
+        (applied.canRedo(figure, FigureField.defaultRole) ||
+            applied.canRedo(figure, FigureField.makesSounds));
     return Column(
       key: const ValueKey('figureFields'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -506,12 +581,15 @@ class _FigureFieldsState extends State<FigureFields> {
         FieldRow(
           id: 'name',
           label: l10n.figureNameLabel,
-          onUndo: _undo(FigureField.name, () {
-            final before = applied!.beforeValue(FigureField.name) as String?;
-            _name.show(before);
-            _write(figure.withChanges(name: before ?? '', byFamily: true),
-                () => widget.onRename(before ?? ''));
-          }),
+          onUndo: _undo(
+              FigureField.name,
+              'name',
+              () =>
+                  _putName(applied!.beforeValue(FigureField.name) as String?)),
+          onRedo: _redo(
+              FigureField.name,
+              () => _putName(applied!.redone(FigureField.name) as String?,
+                  redo: true)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -559,15 +637,30 @@ class _FigureFieldsState extends State<FigureFields> {
             label: l10n.figureDefaultRoleHint,
             onUndo: roleUndo
                 ? () => _setRole(
-                      applied.canUndo(figure, FigureField.defaultRole)
+                      applied.canUndo(figure, FigureField.defaultRole,
+                              afterRedo: roleRedone)
                           ? applied.beforeValue(FigureField.defaultRole)!
                               as DefaultRole
                           : figure.defaultRole,
+                      makesSounds: applied.canUndo(
+                              figure, FigureField.makesSounds,
+                              afterRedo: roleRedone)
+                          ? applied.beforeValue(FigureField.makesSounds)!
+                              as bool
+                          : figure.makesSounds,
+                    )
+                : null,
+            onRedo: roleRedo
+                ? () => _setRole(
+                      applied.canRedo(figure, FigureField.defaultRole)
+                          ? applied.redone(FigureField.defaultRole)!
+                              as DefaultRole
+                          : figure.defaultRole,
                       makesSounds:
-                          applied.canUndo(figure, FigureField.makesSounds)
-                              ? applied.beforeValue(FigureField.makesSounds)!
-                                  as bool
+                          applied.canRedo(figure, FigureField.makesSounds)
+                              ? applied.redone(FigureField.makesSounds)! as bool
                               : figure.makesSounds,
+                      redo: true,
                     )
                 : null,
             child: Column(
@@ -596,9 +689,16 @@ class _FigureFieldsState extends State<FigureFields> {
               label: l10n.rolesView,
               onUndo: _undo(
                   FigureField.orientation,
+                  'orientation',
                   () => _setOrientation(
                       applied!.beforeValue(FigureField.orientation)!
                           as FigureOrientation)),
+              onRedo: _redo(
+                  FigureField.orientation,
+                  () => _setOrientation(
+                      applied!.redone(FigureField.orientation)!
+                          as FigureOrientation,
+                      redo: true)),
               child: OrientationChoice(
                 orientation: figure.orientation,
                 thumb: SizedBox.square(
@@ -611,6 +711,7 @@ class _FigureFieldsState extends State<FigureFields> {
               id: 'sizeClass',
               label: l10n.figureSizeLabel,
               onUndo: _undoDescription(FigureDescriptionField.sizeClass),
+              onRedo: _redoDescription(FigureDescriptionField.sizeClass),
               child: Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -637,6 +738,7 @@ class _FigureFieldsState extends State<FigureFields> {
               id: 'what',
               label: l10n.figureWhatLabel,
               onUndo: _undoDescription(FigureDescriptionField.what),
+              onRedo: _redoDescription(FigureDescriptionField.what),
               child: FieldTextInput(
                 inputKey: const ValueKey('figureWhat'),
                 text: _what,
@@ -648,6 +750,7 @@ class _FigureFieldsState extends State<FigureFields> {
               id: 'summary',
               label: l10n.descriptionLabel,
               onUndo: _undoDescription(FigureDescriptionField.summary),
+              onRedo: _redoDescription(FigureDescriptionField.summary),
               child: FieldTextInput(
                 inputKey: const ValueKey('figureSummary'),
                 text: _summary,
@@ -661,6 +764,7 @@ class _FigureFieldsState extends State<FigureFields> {
               id: 'tags',
               label: l10n.aiTagsLabel,
               onUndo: _undoDescription(FigureDescriptionField.tags),
+              onRedo: _redoDescription(FigureDescriptionField.tags),
               child: AiTagChips(
                 tags: description?.tags ?? TagSet.empty,
                 onChanged: (tags) => _setField(
@@ -673,6 +777,7 @@ class _FigureFieldsState extends State<FigureFields> {
               id: 'parts',
               label: l10n.figurePartsLabel,
               onUndo: _undoParts(),
+              onRedo: _redoParts(),
               child: _partsRow(context, l10n),
             ),
           ],

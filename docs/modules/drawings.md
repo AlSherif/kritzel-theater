@@ -348,9 +348,15 @@ plan [scan-session](../plans/m3-ai-scan-1-scan-session.md)); `ScanScreen` render
 `pick`, `finding` (reading the photo, finding the paper), `adjust` (the crop step: `moveCorners`, `resetCorners`,
 `rotate`), `saving` (straighten and `addDrawing`), `done` (the session's saved drawings; `more` starts another round).
 It talks only to the ports `PhotoSource`, `PaperScanner` and `DrawingLibrary`. Rules: at most `maxPhotosPerSession`
-photos per round (more are discarded at once); every photo is discarded once its step is done (saved, skipped,
-unreadable) and, on `cancel` or when the screen closes, every photo not yet done; an unreadable photo is noted and the
-next one follows; a failed save goes back to the crop step with the photo kept; a second tap while a step runs does
+photos per round (more are discarded at once); a saved or skipped photo is kept (only in the app's temporary
+storage, never logged) until the round ends (`done`) or the session ends early (`cancel`, the screen closing), then
+every photo of the round is discarded; an unreadable photo is discarded at once, noted, and the next one follows. In a
+crop step after the first, `back` (the app bar's back arrow and the system back, through the screen's `PopScope`) goes
+to the previous readable photo's crop step with the corners it was left with, and the current photo keeps its own;
+saving a photo again stores the new drawing, deletes the one saved for it earlier in the session (`deleteDrawing`; it
+has no figures yet) and puts the new one in its place in `saved`; skip leaves an earlier save as it is; on the first
+photo and once the round is done, back leaves the screen (plan [ai-review-fixes](../plans/m4-single-ai-review-fixes.md),
+Decision 3). A failed save goes back to the crop step with the photo kept; a second tap while a step runs does
 nothing; nothing is stored after the session closed during straightening. At the end the family may let the AI analyse the
 session's drawings (see "The AI scan").
 
@@ -457,8 +463,26 @@ pictures) and from an analysed image's menu ("AI results", `drawingAiResults`). 
 the field widgets (`figure_fields.dart`: `FieldRow`, `FigureFields`, `AiTagChips`; `drawing_fields.dart`:
 `DrawingFields`); each field edits in place and writes at once as the family's. A field still holding the AI's value
 shows a small undo back to the value before the AI (`AppliedFigure.canUndo`/`canUndoDescription`,
-`AppliedAnalysis.canUndoDrawing`); the undo is the family's too, so analysing again keeps it. Fixed tag words are shown
-localized (`ai_labels.dart`), open ones as stored.
+`AppliedAnalysis.canUndoDrawing`); the undo is the family's too, so analysing again keeps it. After an undo the row
+shows a redo instead (`fieldRedo-<id>`, "Put the AI's value back") while the field holds the value from before the AI
+and that differs from the AI's (`canRedo`/`canRedoDescription`/`canRedoDrawing`, `StoredParts.canRedo`; plan
+[ai-review-fixes](../plans/m4-single-ai-review-fixes.md), Decision 4); it writes the AI's value (`redone…`) as the
+family's, and while the fields stay open its undo shows again (`afterRedo`: the family mark the redo left doesn't
+count), so undo and redo take turns; a hand edit to another value ends both, and opened again later, a redone field
+counts like a hand pick of the AI's value (no undo). No new stored state: the record holds both values. Fixed tag
+words are shown localized (`ai_labels.dart`), open ones as stored.
+
+The pager's app bar back and the system back go to the previous page and leave on the first ("Done" leaves from any
+page). The page of a figure the AI found (matched to a finding, or cut by the cut assist) has "Not a figure: back
+to the background" (`aiResultsToBackground`; other figures go only through the Figures tab's gated delete): after a plain
+confirmation (Yes/No, no parent gate: owner, 2026-12-18, a correction of the scan, not a delete) the figure is deleted
+through `FigureDeleter` (`library/presentation/library_providers.dart`, `figureDeleterProvider`), the one delete the
+Figures tab uses too: `deleteFigure` (record, files, tags, metadata, parts record; stage sets that showed it skip it),
+then for a cut-out its drawing's automatic plate painted again in the background (one cut-out fewer painted out, so its
+area shows the drawing again). The page goes, the picture's other figures are numbered again and the next page shows
+(the previous one at the end); a picture whose last figure goes keeps its picture page. Its finding in the scan record
+opens again (`reopenDeletedFindings`), so "Cut out the N figures the AI found" may offer it again (follow-up in
+`TASKS.md`).
 
 **Finding parts** (plan [figure-parts](../plans/m3-ai-scan-7-figure-parts.md), ADR-0017's fifth amendment): never
 part of the scan; only on the family's request, per figure or for figures it picks. The figure fields (figure sheet and
@@ -476,7 +500,8 @@ before, extras kept) and the description's `parts` replaced as the AI's (the fam
 kept). The row shows the parts as chips (label, colour; tooltip with summary, link and what it hangs on) above the
 sprite with each part's box, attach point and a line to its parent (`PartsOverlay`, `parts_overlay.dart`); tapping a
 chip highlights its part, its ✕ removes it (children move to its parent; a family edit). Undo (`StoredParts.canUndo`)
-shows while the parts are still the AI's answer and differ from before, and writes the parts before as the family's.
+shows while the parts are still the AI's answer and differ from before, and writes the parts before as the family's;
+then a redo puts the answer back (`StoredParts.canRedo`/`redone`, as for the other fields).
 Parts are suggestions for M6 (animating a part, cutting it out and attaching it again); nothing uses them yet.
 
 Failure messages (`aiScanFailureMessage`): the AI's problems through `ai_access`' `aiProblemMessage` (not connected,
@@ -702,7 +727,9 @@ width). The tag editor (`TagEditor`) shows the tags as big chips with ✕, an "A
 suggestion chips (most used first, filtered by what is typed); every change is written at once (only the newest
 write's result is shown; a failed write shows the stored tags again), and a tag typed but not added is kept when the
 sheet closes, like a typed name. Editing names and tags needs no parent gate (organising); deleting a drawing or a
-figure is behind it (`confirmByParent` in `lib/core`: hold a button for 2 s). Plans
+figure is behind it (`confirmByParent` in `lib/core`: hold a button for 2 s). A figure is deleted through
+`FigureDeleter` (the delete and, for a cut-out, the plate painted again), shared with the AI results' "back to the
+background", which needs no gate (a correction of the scan). Plans
 [backdrops-and-preview](../plans/m2-capture-extract-8-backdrops-and-preview.md), [tags-and-library-views](../plans/m2.5-figure-model-library-7-tags-and-library-views.md), [library-tabs](../plans/m2.6-library-stage-sets-2-library-tabs.md), [stage-sets](../plans/m2.6-library-stage-sets-3-stage-sets.md).
 
 - **Flat images** (`FlatImages`, [ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md)):

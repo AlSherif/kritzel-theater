@@ -10,8 +10,10 @@ import '../l10n/app_localizations.dart';
 /// One field of the shared figure, picture and stage set fields (plans ai-results-review,
 /// stage-set-drafts): its [label], the
 /// [child] that shows and edits the value and, while the value is the AI's, a small undo back to
-/// the value it had before the AI ([onUndo]; null: no undo). Keys: `field-<id>` and
-/// `fieldUndo-<id>`. A new field (e.g. a figure's parts) is one more row.
+/// the value it had before the AI ([onUndo]; null: no undo); after an undo a redo back to the
+/// AI's value ([onRedo], plan ai-review-fixes; the undo wins if both are given). Keys:
+/// `field-<id>`, `fieldUndo-<id>` and `fieldRedo-<id>`. A new field (e.g. a figure's parts) is
+/// one more row.
 class FieldRow extends StatelessWidget {
   const FieldRow({
     super.key,
@@ -19,16 +21,19 @@ class FieldRow extends StatelessWidget {
     required this.label,
     required this.child,
     this.onUndo,
+    this.onRedo,
   });
 
   final String id;
   final String label;
   final Widget child;
   final VoidCallback? onUndo;
+  final VoidCallback? onRedo;
 
   @override
   Widget build(BuildContext context) {
     final onUndo = this.onUndo;
+    final onRedo = onUndo == null ? this.onRedo : null;
     return Padding(
       key: ValueKey('field-$id'),
       padding: const EdgeInsets.only(top: 8),
@@ -52,6 +57,15 @@ class FieldRow extends StatelessWidget {
                       const BoxConstraints(minWidth: 48, minHeight: 48),
                   icon: const Icon(Icons.undo),
                   onPressed: onUndo,
+                )
+              else if (onRedo != null)
+                IconButton(
+                  key: ValueKey('fieldRedo-$id'),
+                  tooltip: AppLocalizations.of(context).aiFieldRedo,
+                  constraints:
+                      const BoxConstraints(minWidth: 48, minHeight: 48),
+                  icon: const Icon(Icons.redo),
+                  onPressed: onRedo,
                 ),
             ]),
           ),
