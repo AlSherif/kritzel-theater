@@ -887,6 +887,18 @@ and the agent's UI/UX exploration ([report](docs/evaluations/ui-exploration-stor
 - **Exploration findings:** U17–U21, U23, U25, U26 and U28 are fixed now (single plan exploration-fixes); U22, U24,
   U27, U29 and U30 in the rest of M4; U31–U35 go to the UI design exploration.
 
+### Resources and audio (owner, 2026-12-18): **DECIDED, built in the rest of M4**
+From the [resources and audio spike](docs/evaluations/architecture-spike-resources-audio.md), "all as recommended":
+recordings are the family's own library items like drawings and figures (name, description, tags, where they are
+used, searchable), in a new module `audio` (later also imported sounds, effects and music); downloaded voices and
+spoken-line clips belong to the theater. Drawings, figures, stage sets and recordings share one vocabulary
+("resources": name, description, tags, origin, where used) while each keeps its own data. Editing a stage set that
+stories use asks "Overwrite" or "Save as a new copy" (later the same for recordings); deleting a used resource names
+its users, behind the parent gate. The default voices ship inside the app for now; downloads from the app stores
+come later. On the "owner" of a resource: "we should know the relations: which picture did which figures come from,
+which stagesets own which figures and sounds etc. owner can come later, made by can also come later, might be a cute
+feature." Only the origin (made here, from a shared story, demo) is recorded now.
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key
