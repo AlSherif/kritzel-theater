@@ -19,7 +19,8 @@ class InstantVoice implements VoiceSource {
   Future<void> speak(String text,
       {required String language,
       required double pitch,
-      required double speed}) async {
+      required double speed,
+      bool narrator = false}) async {
     lines.add(text);
   }
 
