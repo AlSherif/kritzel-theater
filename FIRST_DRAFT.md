@@ -899,6 +899,21 @@ come later. On the "owner" of a resource: "we should know the relations: which p
 which stagesets own which figures and sounds etc. owner can come later, made by can also come later, might be a cute
 feature." Only the origin (made here, from a shared story, demo) is recorded now.
 
+### Batch "Story foundations" and languages (owner, 2026-12-18): **DECIDED, M4 batch "Story foundations"**
+- **Effects spike before the format change:** "Do we have effects planned in already? if not we need a spike for that,
+  maybe some particle effect and whatever else is possible, of course it should try to stay as close to the style of a
+  story as possible." Stage effects (sparkle, light, weather) and figure effects get looks in the hand-made style, with
+  colours from the drawing and strength from the story's mood; the owner watches them on the phone, the format change
+  doesn't wait for that.
+- **Languages:** the app gets its own language setting ("Like the device", Deutsch, English). A stored story keeps its
+  language and always plays with the voices of that language; only the app's buttons and menus follow the app
+  language. Later: a separate story language chosen when generating, and "translate this story" with the AI.
+- **Role voices:** "roles sounding different, this should be used for all voices not only own voice. real uploaded or
+  manually recorded audio excluded of course." Every synthesized voice (system voices, the own neural voice, Personal
+  Voice) gives each role its own pitch and speed; recordings play as recorded.
+- **Own voices bundled:** both default neural voices ship in every build (about 160 MB plus the runtime), fetched at
+  build time with pinned hashes, not committed; store downloads later; the F-Droid build is a follow-up.
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key
