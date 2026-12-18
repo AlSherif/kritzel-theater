@@ -145,6 +145,26 @@ void main() {
         expect(field('stageSetTitle').controller!.text, isEmpty);
         expect(find.byKey(const ValueKey('fieldUndo-stageSetTitle')),
             findsNothing);
+        // Undo and redo take turns (plan exploration-fixes, U21).
+        await h.tapKey(tester, 'fieldRedo-stageSetTitle');
+        expect(field('stageSetTitle').controller!.text, 'On the meadow');
+        expect(
+            (await tester.runAsync(
+                    () => h.stageSets.stageSet(const StageSetId('a'))))!
+                .title,
+            'On the meadow');
+        expect(find.byKey(const ValueKey('fieldRedo-stageSetTitle')),
+            findsNothing);
+        await h.tapKey(tester, 'fieldUndo-stageSetTitle');
+        expect(field('stageSetTitle').controller!.text, isEmpty);
+        // The tags too.
+        await h.tapKey(tester, 'fieldUndo-stageSetAiTags');
+        expect(find.byKey(const ValueKey('aiTag-mood-cheerful')), findsNothing);
+        await h.tapKey(tester, 'fieldRedo-stageSetAiTags');
+        expect(
+            find.byKey(const ValueKey('aiTag-mood-cheerful')), findsOneWidget);
+        expect(find.byKey(const ValueKey('fieldUndo-stageSetAiTags')),
+            findsOneWidget);
         final set = await tester
             .runAsync(() => h.stageSets.stageSet(const StageSetId('a')));
         expect(set!.title, isNull);
