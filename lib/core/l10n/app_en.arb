@@ -739,6 +739,8 @@
   "@aiCostGateLimit": {"description": "Label of the daily limit field of the cost gate."},
   "aiCostGateLimitInvalid": "Enter an amount above 0, for example 0.50.",
   "@aiCostGateLimitInvalid": {"description": "Error under the daily limit field when the amount can't be used."},
+  "aiCostGateLimitTooSmall": "At least 0.01 USD",
+  "@aiCostGateLimitTooSmall": {"description": "Error under the daily limit field when the amount is under one cent (plan exploration-fixes, U19)."},
   "aiCostGateSpentToday": "Spent today: {amount} USD",
   "@aiCostGateSpentToday": {"description": "What today's paid AI requests cost so far, under the cost gate.", "placeholders": {"amount": {"type": "String"}}},
   "aiCostGateAction": "Today's AI requests would go over the daily limit of {limit} USD. Allow this request?",

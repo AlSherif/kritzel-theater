@@ -5,10 +5,23 @@
 /// asks for the parent gate first. Free models never trigger it.
 final class CostGate {
   const CostGate({this.enabled = false, this.dailyLimitUsd = defaultLimitUsd})
-      : assert(dailyLimitUsd > 0);
+      : assert(dailyLimitUsd >= minLimitUsd);
 
   /// The daily limit a parent starts with.
   static const defaultLimitUsd = 0.50;
+
+  /// The smallest daily limit: one cent (plan exploration-fixes, U19; amounts show two
+  /// decimals, so a smaller limit would read "0.00 USD").
+  static const minLimitUsd = 0.01;
+
+  /// [usd] as a daily limit: at least [minLimitUsd] (a smaller one, stored before this rule,
+  /// reads as one cent); null when it isn't a usable amount (not finite, 0 or below).
+  static double? limitOf(double? usd) =>
+      usd == null || !usd.isFinite || usd <= 0
+          ? null
+          : usd < minLimitUsd
+              ? minLimitUsd
+              : usd;
 
   /// Whether a parent is asked before paid requests over the limit.
   final bool enabled;
