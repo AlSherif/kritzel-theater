@@ -8,7 +8,7 @@ contract_version: 3
 plan_id: ai-review-fixes
 milestone: M4
 batch: "Single plan"
-revision: 1
+revision: 2
 mode: detailed
 baseline: 1af60f6
 ---
@@ -29,8 +29,8 @@ batch plan personal-voice (which works in `theater`).
 
 ## Outcome and scope
 1. **Back to the background.** Each figure page of "Check the AI's results" (`AiResultsPager`) gets a button
-   "Not a figure: back to the background" / "Keine Figur: zurück in den Hintergrund". After the parent gate
-   (Decision 2) the figure is deleted exactly as the Figures tab deletes one (record, files, analyses, parts), and the
+   "Not a figure: back to the background" / "Keine Figur: zurück in den Hintergrund". After a plain confirmation
+   (no parent gate, Decision 2) the figure is deleted exactly as the Figures tab deletes one (record, files, analyses, parts), and the
    picture's automatic background plate is painted again without that cut-out, so its area shows the original drawing
    again. The pager drops the page and shows the next one (or the previous one at the end); a picture whose last
    figure goes keeps its picture page.
@@ -54,9 +54,12 @@ generation entry point (owner, same day; see T4); any change to how the cut assi
    executor picks the Riverpod-idiomatic form) and use it in both places. The automatic plate is never deleted this
    way (`deleteFigure` already refuses it). Stage sets that used the figure behave as after a delete from the Figures
    tab today (no new rule).
-2. **Parent gate: kept.** CLAUDE.md's hard rule puts deleting behind the parent gate; this plan keeps it
-   (`confirmByParent` with a question "Put this figure back into the background?" / "Diese Figur zurück in den
-   Hintergrund geben?"). Changing that rule is the owner's decision, not this plan's.
+2. **No parent gate (owner, 2026-12-18):** "no parent gate, this is not a delete anyway it's a correction of a bad
+   scan." Putting an AI-found figure back into the background is a correction of the scan, not a delete in the sense
+   of CLAUDE.md's parent-gate rule. A plain one-tap confirmation dialog ("Put this figure back into the background?" /
+   "Diese Figur zurück in den Hintergrund geben?", Yes/No, big buttons) guards against an accidental tap; no
+   `confirmByParent`. The Figures tab's delete keeps its parent gate. CLAUDE.md's "Targets" sentence on the parent gate
+   gets the clarification (T4) and `FIRST_DRAFT.md` the dated decision.
 3. **Photos stay until the session ends.** `ScanSession` today discards each photo once its step is done. To allow
    back, a saved or skipped photo is kept (still only in the app's temporary storage, never logged) until the
    session ends (`done`, `cancel`, `dispose`), then discarded with the rest. Unreadable photos are still discarded at
@@ -72,8 +75,8 @@ generation entry point (owner, same day; see T4); any change to how the cut assi
 ## Tasks
 - **T1 Back to the background (Decisions 1, 2).** Paths: `lib/features/drawings/library/presentation/` (the shared
   delete call), `library_tabs/presentation/figures_tab.dart` (use it), `ai_scan/presentation/ai_results_pager.dart`
-  (button, gate, page list update), `lib/core/l10n/app_en.arb` + `app_de.arb`. Tests: unit/widget test that the pager's
-  action deletes the figure and calls the plate repaint once, the gate's "no" changes nothing, the page list shrinks
+  (button, plain confirmation, page list update), `lib/core/l10n/app_en.arb` + `app_de.arb`. Tests: unit/widget test that the pager's
+  action deletes the figure and calls the plate repaint once, the confirmation's "No" changes nothing, no parent gate shows, the page list shrinks
   correctly (middle, last figure, last page); widget tests at phone and tablet sizes, portrait and landscape.
 - **T2 Back goes to the previous picture (Decision 3).** Paths: `scanning/presentation/scan_session.dart`,
   `scanning/presentation/scan_screen.dart` (PopScope / app-bar back per step), `ai_scan/presentation/ai_results_pager.dart`
@@ -86,7 +89,7 @@ generation entry point (owner, same day; see T4); any change to how the cut assi
   that undo turns into redo and back.
 - **T4 Integration test and docs.**
   - Extend `integration_test/ai_scan_test.dart` (it covers "Check the AI's results" with the fake gateway) by:
-    put a figure back into the background (gate held), back from a figure page to the previous page, undo then redo a
+    put a figure back into the background (confirm, no gate), back from a figure page to the previous page, undo then redo a
     name. Extend `integration_test/scan_test.dart` with two photos: save the first, back from the second, save the first
     again, finish: one drawing per photo.
   - `docs/modules/drawings.md` (session photo rule, the delete rule, redo); `docs/log.md`.
@@ -95,7 +98,9 @@ generation entry point (owner, same day; see T4); any change to how the cut assi
     and ask the AI again (owner, 2026-12-18)" under M4; and in the M4 prompt-screen line the owner's entry point:
     "The Stories tab has a 'Generate story' button: a story from pictures, from stage sets or from figures, with or
     without a prompt (more options later); the same screen opens from the Pictures, Stage sets and Figures tabs
-    (owner, 2026-12-18; reuse-screens rule)." Record that entry point in `FIRST_DRAFT.md` with the date.
+    (owner, 2026-12-18; reuse-screens rule)." Record that entry point and Decision 2 in `FIRST_DRAFT.md` with the date.
+  - `CLAUDE.md` "Targets", the parent-gate sentence: add "(putting an AI-found figure back into the background is a
+    correction of the scan, not a delete: no gate; owner, 2026-12-18)".
   - Adjacent tests, generated l10n and fixtures may change as needed.
 
 ## Checks (from the repository root of the worktree)
