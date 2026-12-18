@@ -20,7 +20,8 @@ import '../test/support/synthetic_photo.dart';
 import 'fixtures/owl_photo.dart';
 
 /// The scan flow on a real device with the real OpenCV: a fake photo source hands over a
-/// synthetic photo and the real owl photo; both are cropped and appear in "My drawings".
+/// synthetic photo and the real owl photo; both are cropped (the first twice, after going back
+/// to it: one drawing per photo) and appear in "My drawings".
 /// Screenshots `scan-corners-<locale>` and `scan-library-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -76,6 +77,15 @@ void main() {
       expect(find.text(l10n.scanStep(1, 2)), findsOneWidget);
       await takeScreenshot(tester, 'scan-corners-${locale.languageCode}');
 
+      await tester.tap(find.byKey(const ValueKey('scanSave')));
+      await settle(tester);
+      expect(find.text(l10n.scanStep(2, 2)), findsOneWidget);
+      // Back goes to the first photo (plan ai-review-fixes); saving it again replaces its
+      // drawing.
+      expect(photos.any((photo) => photo.discarded), isFalse);
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
+      expect(find.text(l10n.scanStep(1, 2)), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('scanSave')));
       await settle(tester);
       expect(find.text(l10n.scanStep(2, 2)), findsOneWidget);
