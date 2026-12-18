@@ -192,14 +192,29 @@ void main() {
       expect(
           find.byKey(const ValueKey('aiResultsOnePerPhoto')), findsOneWidget);
       expect(find.text(l10n.aiResultsMakeStageSet), findsOneWidget);
-      await tapKey(tester, 'aiResultsMakeStageSet');
-      for (var image = 0; image < 2; image++) {
-        await waitFor(tester, find.byKey(const ValueKey('fromImagePreview')));
-        expect(find.byKey(const ValueKey('fromImageAiChose')), findsOneWidget);
-        await tapKey(tester, 'fromImageNext');
+      Future<void> makeDraft() async {
+        await tapKey(tester, 'aiResultsMakeStageSet');
+        for (var image = 0; image < 2; image++) {
+          await waitFor(tester, find.byKey(const ValueKey('fromImagePreview')));
+          expect(
+              find.byKey(const ValueKey('fromImageAiChose')), findsOneWidget);
+          await tapKey(tester, 'fromImageNext');
+        }
+        await waitFor(tester, find.byType(StageSetEditorScreen));
+        await settle(tester);
       }
-      await waitFor(tester, find.byType(StageSetEditorScreen));
-      await settle(tester);
+
+      // Discarding the draft comes back to the AI results' last page (plan
+      // exploration-fixes, U28).
+      await makeDraft();
+      // The system back (the app bar's tooltip is localized).
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tapKey(tester, 'stageSetLeaveDiscard');
+      await waitFor(tester, find.byKey(const ValueKey('aiResultsEnd')));
+      expect(await stageSets.stageSets(), isEmpty);
+
+      await makeDraft();
       expect(find.byKey(const ValueKey('stageSetScreen-1')), findsOneWidget);
       expect(fieldText(tester, 'stageSetTitle'), _stageSetTitle[lang]);
       await takeScreenshot(tester, 'stage-set-drafts-$lang');
@@ -212,7 +227,19 @@ void main() {
           clock.elapsed < const Duration(seconds: 30)) {
         await settle(tester);
       }
+      // Saved: back on the last page, with "Open" (U28).
+      await waitFor(tester, find.byKey(const ValueKey('stageSetSaved')));
+      expect(find.byKey(const ValueKey('aiResultsEnd')), findsOneWidget);
+      expect(find.text(l10n.stageSetSaved), findsOneWidget);
       final set = (await stageSets.stageSets()).single;
+      await tapKey(tester, 'stageSetSavedOpen');
+      await waitFor(tester, find.byType(StageSetEditorScreen));
+      expect(
+          tester
+              .widget<StageSetEditorScreen>(find.byType(StageSetEditorScreen))
+              .stageSet!
+              .id,
+          set.id);
       expect(set.screens, hasLength(2));
       for (final (i, screen) in set.screens.indexed) {
         final placed = {for (final f in screen.figures) f.figure.id};
@@ -220,9 +247,10 @@ void main() {
             reason: 'scene ${i + 1} has its actor at its place');
       }
 
-      // Let the AI describe it: from the library's Stage sets tab.
+      // Let the AI describe it: from the library's Stage sets tab (back through the editor
+      // and the AI results' pages; the system back, as the app bar's tooltip is localized).
       while (!shows(find.byKey(const ValueKey('library')))) {
-        await tester.pageBack();
+        await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
       }
       await tapKey(tester, 'library');
