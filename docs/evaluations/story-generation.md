@@ -1,15 +1,17 @@
 ---
 type: Evaluation
 title: "Story generation: flows, models and the format M4 needs"
-description: The story spike of M4 (plan story-generation-spike). A prototype story writer in test/eval sends text-only requests through the real ai_access gateway (data_collection deny) for nine inputs built offline from the six real photos (single stage sets, a three-screen path, the whole library, two photos without a stage set) and 19 German and English family prompts. It compares flow c (one call per story), b (outline, then scenes) and a (scene by scene), plus a change round, on 8 model settings. It maps every answer to today's StoryScript, validates it with one repair round and records what today's format can't hold. Results 184 jobs for 1.18 USD. Also the per-field lengths with proposed limits, the characters and roles proposal, the stories seam check (Decision 10) with a proposed ADR, a developer player that shows the stories on the real stage, and the owner's decisions.
+description: The story spike of M4 (plan story-generation-spike). A prototype story writer in test/eval sends text-only requests through the real ai_access gateway (data_collection deny) for nine inputs built offline from the six real photos (single stage sets, a three-screen path, the whole library, two photos without a stage set) and 19 German and English family prompts. It compares flow c (one call per story), b (outline, then scenes) and a (scene by scene), plus a change round, on 8 model settings. It maps every answer to today's StoryScript, validates it with one repair round and records what today's format can't hold. 184 jobs cost 1.18 USD. Also the per-field lengths with proposed limits, the characters and roles proposal, the stories seam check (Decision 10) with a proposed ADR, a developer player that shows the stories on the real stage. The owner decided on 2026-12-18 (all recommendations, ADR-0018 accepted) and watched the stories on an iPhone (findings F1–F7).
 tags: [evaluation, stories, story_script, ai, openrouter, story-generation, architecture, m4]
 generated: { by: test/eval/story_eval_test.dart, at: 2026-12-17T17:30:00Z }
 ---
 
 # Story generation: flows, models and the format M4 needs
 Status: measured 2026-12-17 with plan [story-generation-spike](../plans/m4-story-spike-3-story-generation-spike.md)
-(batch "Story spike", 3/4), on the rest of the owner's test key. **Waiting for the owner's decisions** (see
-[Owner decisions](#owner-decisions)). The rest of M4 gets planned from them.
+(batch "Story spike", 3/4), on the rest of the owner's test key. **Decided by the owner on 2026-12-18**: all ten
+recommendations accepted, with a clarification on scenes and backgrounds (see [Owner decisions](#owner-decisions));
+ADR-0018 accepted. The owner watched the stories on an iPhone the same day; their findings are in
+[Owner's viewing](#owners-viewing-2026-12-18). The rest of M4 gets planned from both.
 
 ## Summary
 - **Every paid model writes valid, playable stories.** Flow c (outline and all scenes in one call) gave 18 or 19 of 19
@@ -452,7 +454,62 @@ The debug player replaces the installed debug app of the same id. Run the app ag
 - `room-screen` (a fixed screen that speaks);
 - the `-change` versions next to their `-c` originals.
 
+## Owner's viewing (2026-12-18)
+The owner watched the stories with the developer player on an iPhone. What they saw, and where it comes from:
+
+- **F1 Journeys.** In path-invite and others, the target screen's figure (the owl) was on every screen and stood still
+  while the backgrounds moved; in other stories the cat and the bunny stayed on screen while the background moved.
+  Wanted: figures belong to their screen and scroll in with it (the owl appears only on the last screen); the
+  travelling figure (the bunny) stays in the middle, hopping or walking, while the backgrounds move.
+  **Source: today's theater, by design, plus the spike's mapping.** `TimelineRunner` places the scene's start roles in
+  `beginScene` and then scrolls the travel; `TheaterGame.scroll` keeps the roles at their screen positions ("Roles keep
+  their screen positions"). The models put the target screen's figures into the scene's `start`, so they stood there
+  from the first moment of the journey. The format needs to tell the travelling roles (stay, walk or hop in place)
+  from the screen's own figures (arrive with the last tile), and the theater needs to scroll the latter with the
+  backdrop.
+- **F2 Scale.** A figure's scale during a transition differs from its scale while the scene stands still, and figures
+  change size when a scene starts. Wanted: a figure keeps its scene scale while walking in and travelling, and changes
+  size only when the story asks for it. **Source: today's format.** `Placement` has no scale, so the mapping puts a
+  `ScaleStep` right after the scene starts (and after an enter); the pan and travel show the figure at scale 1 first.
+  The placement scale of the format change (decision 4) fixes it.
+- **F3 library-frog.** No figure change happened, neither a transformation nor another figure; in one story the
+  background changed instead. **Source: the spike's mapping and the models.** Today's format has no transformation, so
+  `transform` was played as a spin. Four models moved to the princess's background (b4) for the transformation scene,
+  and Muse played the prince in a later scene on another background (b1), the only real figure change, which then came
+  with a background change. The format change's `transform` step and a role's figure per scene (decisions 4 and 5) are
+  what's missing.
+- **F4 Travel backgrounds.** The background between two screens should show what you travel through (a city, woods,
+  or a generic moving or blending background, for example in colours taken from the start and end screens), not other
+  versions of the same room. **Source: the spike's mapping.** The path input carried no way tiles, so the mapping used
+  the target plate as the travel tile. A new design need for the format change and the theater: a journey's tile
+  comes from the way (the stage set editor already offers tiles) or a generated blend of the two screens.
+- **F5 Cuts.** The frog (parts missing), the tiny house (half cut), the princess with the bag (parts of other
+  figures) and the girl in scan-home (parts missing) looked bad. **Source: the player's unreviewed cuts:** the
+  bundle cuts with the cut assist alone, without the family's review. Input for the cut quality work (the
+  tap-to-segment spike), with these figures as cases.
+- **F6 Mouths (new feature).** Find mouths as figure parts (the parts request) and move them while the figure speaks
+  (a transform up and down, or a shake).
+- **F7 Backgrounds.** Plates with filled cut-outs still don't look good. The owner wants a spike on an AI step that
+  removes the figures from a background and generates a clean, empty one; otherwise figures look nicer on a separate
+  background drawing without cut-outs, which the writer may prefer.
+
 ## Owner decisions
+Answered by the owner on 2026-12-18 (their words in quotes); the recommendations stand as written below unless noted.
+
+| # | Answer |
+| --- | --- |
+| 1 | "ok": flow c with a change round, the outline shown in the review |
+| 2 | "ok": Muse Ember 1.1 at `low`, Claude Haiku 5.5 as the fallback, a story slot of its own |
+| 3 | "effects are fine. changing the background is also fine - that might be done by doing a screen transition while keeping the relevant figures": stage effects yes; a background change within the story is a screen transition to another stage set screen that keeps the figures the story names; one scene is still one screen |
+| 4 | "Sounds great", with a clarification: in the app a scene refers to its stage set screen by id; only an exported `.story` file carries a snapshot (plate and figures), so it plays on a device without that stage set |
+| 5 | "yes" |
+| 6 | "yup" |
+| 7 | "sure" |
+| 8 | "yes" |
+| 9 | "as recommended": option B, [ADR-0018](../architecture/adr/0018-parts-of-stories.md) accepted |
+| 10 | "ok". The rest of M4 starts with the own voices and recorded lines (owner, 2026-12-17), then: parts of `stories`, the format change, the writer, prompt screen with review and change round, manual adjustment. The agent's UI/UX exploration comes after plan 5, before the rest of M4 is planned |
+
+The questions as asked:
 1. **Flow:** c with a change round, the outline shown in the review and not approved separately (recommended)? Or an
    optional "plan first" step (flow b)?
 2. **Default story model:** Muse Ember 1.1 at `low`, with Claude Haiku 5.5 as the fallback (recommended), after

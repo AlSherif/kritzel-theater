@@ -65,7 +65,7 @@ vision LLM → generate a short story script from a prompt or the user's own lin
   1), `docs/plans/m4-story-spike-*`; plan 4 clean-german-voice runs in parallel in its own worktree
   `../kritzel-theater-voice`, owner 2026-12-17: research only, no code; whichever of plans 4 and 5 merges last closes
   the batch). The architecture review of the batch "AI scan"
-  (`docs/evaluations/architecture-review-ai-scan.md`) is done; its findings are in plans 1–3 and TASKS.md. Next: the rest of M4, planned from the spike's decisions and the
+  (`docs/evaluations/architecture-review-ai-scan.md`) is done; its findings are in plans 1–3 and TASKS.md. Next, after plan 5: the UI/UX exploration by the agent (owner, 2026-12-17; `TASKS.md`), then the rest of M4, planned from the spike's decisions, that exploration's findings and the
   review after this batch, then the offline batch (own endpoint, on-device classifier, tap-to-segment spike). The M3 batch "AI scan" (approved by the owner 2026-12-15; plans 1, 4, 5 and 7 at
   revision 1, plans 2, 3 and 6 at revision 2: scan-session → ai-scan-contract → ai-scan → ai-cut-assist →
   ai-results-review → stage-set-drafts → figure-parts, `docs/plans/m3-ai-scan-*`; figure-parts after the owner's go at
