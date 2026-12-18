@@ -204,6 +204,15 @@ void main() {
       ]);
     });
 
+    test(
+        'gives no voices when the engine gives none, even with a Personal Voice',
+        () async {
+      answerVoices(() => null);
+      expect(
+          await VoiceCatalog(FlutterTts(), const _Personal([listed])).voices(),
+          isEmpty);
+    });
+
     test('lists only the engine\'s voices without a Personal Voice', () async {
       answerVoices(() => [zoe]);
       final voices =
