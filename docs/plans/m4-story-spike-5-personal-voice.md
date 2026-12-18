@@ -123,3 +123,21 @@ Revision 1 — added to the current batch by the owner on 2026-12-17 ("add it to
   `FlutterTtsVoice` picks the narrator's voice for narrator lines and reads the list again once for a choice not in it.
   Adjustment: `VoiceSource.speak` gets `bool narrator = false` (the plan's "FlutterTtsVoice uses it for Narrator lines"
   needs the runner to say which line is the narrator's; callers unchanged, the three test fakes take the parameter).
+- T3 done: `PersonalVoiceCard` (own file, keeps `voice_settings_screen.dart` from growing further) below the voice
+  hint: request row (asks iOS only on tap), denied hint with the iOS Settings path, "No Personal Voice on this device",
+  ready note; nothing when unsupported. Personal Voices first in their language, labelled "Personal Voice"; the
+  "Narrator only" switch (with its own preview) per language card. Decision: the Personal Voice speaks *either* every
+  part (chosen in the list) *or* only the narrator (switch); turning one on ends the other (narrator only while it was
+  chosen for every part sets every part back to Automatic), so the two preferences never disagree. Added: the screen
+  checks the access again on app resume (coming back from the iOS Settings). `chooseLineVoice` (domain): a narrator
+  voice that is gone falls back to every part's voice, not to Automatic. Widget tests: 40 state × size × language cases
+  plus the flows (`personal_voice_settings_test.dart`); the voice settings integration test reports the access and
+  checks on iOS that the runner's channel answers (it never taps the request: the system prompt would block the run).
+  Strings de/en; the German iOS Settings names ("Apps erlauben, die Verwendung anzufordern") are checked on the owner's
+  device.
+- T1 simulator check: the build with the channel compiles (Xcode 27.3, iOS 27.2 simulator) and the runner's channel
+  answers; `AVSpeechSynthesizer.personalVoiceAuthorizationStatus` on the iPhone simulator is `unsupported`, so the card
+  stays hidden there (as on Android). `voice_settings_test.dart` on the iPhone 18 Pro simulator: passed ("personal
+  voice: unsupported"). The not-determined → allowed path and speaking a real Personal Voice stay the owner's device
+  acceptance; the T1 stop condition does not apply (flutter_tts's documented path, nothing found against it).
+
