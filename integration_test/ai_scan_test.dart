@@ -365,7 +365,8 @@ void main() {
 
   testWidgets(
       'the cut assist: a figure the AI sees as two is split and marked; a '
-      'deleted one is offered again from the image menu (en)', (tester) async {
+      'deleted one is offered again from the image menu, one put back into '
+      'the background never (en)', (tester) async {
     const locale = Locale('en');
     final l10n = lookupAppLocalizations(locale);
     final (library, analyzer) = await startApp(
@@ -445,6 +446,37 @@ void main() {
     expect(find.byType(FigureReviewScreen), findsNothing);
     expect((await library.figures(drawing: drawing.id)).map((f) => f.name),
         contains(halves.first.name));
+
+    // "Not a figure: back to the background" on one of the AI's figures in its results: its
+    // finding is rejected, so the cut assist never offers it again (plan exploration-fixes).
+    final matched = (await library.analysis(drawing.id))!;
+    final before = matched.findingsToCut();
+    final putBack = matched.applied.figures.first.figure;
+    await tapKey(tester, 'openDrawing-${drawing.id.value}');
+    await tapKey(tester, 'drawingAiResults');
+    final page = find
+        .byKey(ValueKey('aiResultsPage-figure-${putBack.value}'))
+        .hitTestable();
+    for (var i = 0; i < 30 && page.evaluate().isEmpty; i++) {
+      await tapKey(tester, 'aiResultsNext');
+    }
+    final toBackground = find.descendant(
+        of: find.byKey(ValueKey('aiResultsPage-figure-${putBack.value}')),
+        matching: find.byKey(const ValueKey('aiResultsToBackground')));
+    await tester.ensureVisible(toBackground);
+    await tester.pumpAndSettle();
+    await tester.tap(toBackground);
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'aiResultsToBackgroundYes');
+    await tapKey(tester, 'aiResultsDone');
+    final record = (await library.analysis(drawing.id))!;
+    expect(await library.figure(putBack), isNull);
+    expect(record.rejectedFindings, hasLength(1));
+    expect(record.findingsToCut(), before,
+        reason: 'the rejected finding is not offered');
+    await tapKey(tester, 'openDrawing-${drawing.id.value}');
+    expect(find.byKey(const ValueKey('drawingCutAiFound')),
+        before.isEmpty ? findsNothing : findsOneWidget);
   });
 }
 

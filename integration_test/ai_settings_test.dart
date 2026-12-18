@@ -240,6 +240,18 @@ void main() {
       await tester.tap(toggle);
       final limit = find.byKey(const ValueKey('aiCostGateLimit'));
       await waitFor(tester, limit, 'the daily limit field');
+      // Under one cent is refused (plan exploration-fixes, U19).
+      await typeInto(tester, limit, language == 'de' ? '0,001' : '0.001');
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.aiCostGateLimitTooSmall), findsOneWidget);
+      expect((await costs.gate()).dailyLimitUsd, CostGate.defaultLimitUsd);
+      // Open the screen again: a second typing into the same field gets the old text back
+      // from Android's keyboard (`support/typing.dart`).
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('settingsAi')));
+      await tester.pumpAndSettle();
+      await waitFor(tester, limit, 'the daily limit field again');
       final tiny = language == 'de' ? '0,01' : '0.01';
       await typeInto(tester, limit, tiny);
       for (var i = 0;

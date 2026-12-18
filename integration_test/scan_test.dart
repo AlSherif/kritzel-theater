@@ -21,7 +21,8 @@ import 'fixtures/owl_photo.dart';
 
 /// The scan flow on a real device with the real OpenCV: a fake photo source hands over a
 /// synthetic photo and the real owl photo; both are cropped (the first twice, after going back
-/// to it: one drawing per photo) and appear in "My drawings".
+/// to it: one drawing per photo) and appear in "My drawings". Leaving asks while drawings have
+/// no figures cut; the review goes back to the previous picture (plan exploration-fixes).
 /// Screenshots `scan-corners-<locale>` and `scan-library-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -103,8 +104,31 @@ void main() {
         expect(drawing.heightPx, lessThanOrEqualTo(2048));
       }
 
-      await tester.tap(find.byKey(const ValueKey('scanDone')));
+      // Back with drawings saved asks first; "Continue" stays (plan exploration-fixes, U20).
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
+      expect(find.text(l10n.leaveUnreviewedTitle), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('leaveUnreviewedContinue')));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.scanSaved(2)), findsOneWidget);
+
+      // The review: on to picture 2, back to picture 1 (U17), back again asks, "Stop" leaves.
+      await tester.tap(find.byKey(const ValueKey('scanReviewFigures')));
+      await settle(tester);
+      expect(find.text(l10n.reviewStep(1, 2)), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('reviewSave')));
+      await settle(tester);
+      expect(find.text(l10n.reviewStep(2, 2)), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
+      expect(find.text(l10n.reviewStep(1, 2)), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(
+          find.byKey(const ValueKey('leaveUnreviewedDialog')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('leaveUnreviewedStop')));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('library')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('library')));
       await settle(tester);
       await tester.tap(find.byKey(const ValueKey('libraryTab-images')));
