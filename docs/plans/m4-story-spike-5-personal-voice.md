@@ -154,3 +154,7 @@ Revision 1 — added to the current batch by the owner on 2026-12-17 ("add it to
 - T4 iOS, full suite on the iPad Pro 13-inch (M5) simulator (iOS 27.2): 17 of 17 files passed at first attempt, on
   the final code ("personal voice: unsupported" there too). Both simulators shut down afterwards.
 - Intent: push `feat/personal-voice` to `origin` and open the PR (Android CI runs on it; iOS runs nightly).
+- Pushed `feat/personal-voice` (head 7d32300); PR #99 https://github.com/AlSherif/kritzel-theater/pull/99 (body via
+  pr-summary, head-SHA links). Runs on 7d32300: CI 50202331471, Platform 50202331438, CLA 50202331594 (completed).
+  Next: once green, merge with a merge commit, then the batch close-out on `docs/close-story-spike` (this is the
+  batch's last plan; plan 4 merged as PR #92 with its close-out #95).
