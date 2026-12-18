@@ -6,6 +6,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/core/widgets/removable_chip.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/metadata.dart';
@@ -169,9 +170,12 @@ void main() {
           await h.tapKey(tester, 'figurePart-1');
           expect(
               tester
-                  .widget<InputChip>(find.byKey(const ValueKey('figurePart-1')))
+                  .widget<RemovableChip>(
+                      find.byKey(const ValueKey('figurePart-1')))
                   .selected,
               isTrue);
+          expect(labels(await stored(tester, knight)), ['arm', 'sword'],
+              reason: 'a tap on the chip selects, never removes');
           await h.tapKey(tester, 'fieldUndo-parts');
           expect(find.byKey(const ValueKey('figurePartsNone')), findsOneWidget);
           final d = await stored(tester, knight);
@@ -209,6 +213,35 @@ void main() {
       final d = (await stored(tester, knight))!;
       expect(labels(d), ['sword']);
       expect(d.parts.single.attachedTo, isNull);
+
+      // The snack bar's "Undo" puts the parts back as they were, the undo to the AI's answer
+      // with them (plan exploration-fixes, U18).
+      final undo = find.byKey(const ValueKey('figurePartRemovedUndo'));
+      expect(find.text('Part removed'), findsOneWidget);
+      expect(undo.hitTestable(), findsOneWidget, reason: 'above the sheet');
+      await h.tapKey(tester, 'figurePartRemovedUndo');
+      final back = (await stored(tester, knight))!;
+      expect(labels(back), ['arm', 'sword']);
+      expect(back.parts[1].attachedTo, 0);
+      expect(find.byKey(const ValueKey('figurePart-1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('fieldUndo-parts')), findsOneWidget);
+
+      // The chips' remove targets are 48 px; a tap next to the × (on the label) keeps the part.
+      for (final i in [0, 1]) {
+        final target =
+            tester.getSize(find.byKey(ValueKey('figurePartRemove-$i')));
+        expect(target.width, greaterThanOrEqualTo(48));
+        expect(target.height, greaterThanOrEqualTo(48));
+      }
+      final chip = tester.getRect(find.byKey(const ValueKey('figurePart-0')));
+      final remove =
+          tester.getRect(find.byKey(const ValueKey('figurePartRemove-0')));
+      await tester.tapAt(Offset(remove.left - 6, chip.center.dy));
+      await tester.pumpAndSettle();
+      expect(labels(await stored(tester, knight)), ['arm', 'sword']);
+
+      await h.tapKey(tester, 'figurePartRemove-0');
+      expect(labels(await stored(tester, knight)), ['sword']);
 
       await h.tapKey(tester, 'figurePartsMenu');
       await h.tapKey(tester, 'figureFindPartsAgain');

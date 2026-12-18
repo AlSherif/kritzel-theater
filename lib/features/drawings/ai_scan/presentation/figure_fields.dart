@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/field_row.dart';
+import '../../../../core/widgets/removable_chip.dart';
 import '../../library/library.dart';
 import '../domain/drawing_analyzer.dart' show canFindParts;
 import 'ai_labels.dart';
@@ -38,14 +39,12 @@ class AiTagChips extends StatelessWidget {
             ],
           ),
         );
-    Widget chip(String id, String label, TagSet without) => InputChip(
+    Widget chip(String id, String label, TagSet without) => RemovableChip(
           key: ValueKey('aiTag-$id'),
-          label: Text(label, style: theme.textTheme.titleSmall),
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-          deleteIcon:
-              Icon(Icons.close, size: 22, key: ValueKey('aiTagRemove-$id')),
-          deleteButtonTooltipMessage: l10n.tagRemove(label),
-          onDeleted: () => onChanged(without),
+          label: label,
+          removeKey: ValueKey('aiTagRemove-$id'),
+          removeTooltip: l10n.tagRemove(label),
+          onRemove: () => onChanged(without),
         );
     return Column(
       key: const ValueKey('aiTags'),
@@ -343,15 +342,42 @@ class _FigureFieldsState extends State<FigureFields> {
     });
   }
 
+  /// Removes part [index] and offers to put it back (plan exploration-fixes, Decision 5): the
+  /// snack bar's "Undo" writes the parts back as they were before this removal, while it shows.
   void _removePart(int index) {
     final parts = _description?.parts ?? const [];
     if (index >= parts.length) return;
+    // Whether the parts' undo to the AI's answer was offered before the removal: the put-back
+    // offers it again (it counts like a redo, plan ai-review-fixes, Decision 4).
+    final aiUndoBefore = _undoParts() != null;
     _highlightedPart = null;
     _setField(
         FigureDescriptionField.parts,
         FigureDescription(
             parts: withoutPart(parts, index),
             source: DescriptionSource.family));
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        key: const ValueKey('figurePartRemoved'),
+        content: Text(l10n.partRemoved),
+        action: SnackBarAction(
+          key: const ValueKey('figurePartRemovedUndo'),
+          label: l10n.partRemovedUndo,
+          onPressed: () {
+            if (!mounted) return;
+            _highlightedPart = null;
+            _describe(
+                FigureDescriptionField.parts,
+                _base.withFieldFrom(
+                    FigureDescriptionField.parts,
+                    FigureDescription(
+                        parts: parts, source: DescriptionSource.family)),
+                redo: aiUndoBefore);
+          },
+        ),
+      ));
   }
 
   VoidCallback? _undoParts() {
@@ -438,22 +464,16 @@ class _FigureFieldsState extends State<FigureFields> {
             for (var i = 0; i < parts.length; i++)
               Tooltip(
                 message: partTooltip(l10n, parts, i),
-                child: InputChip(
+                child: RemovableChip(
                   key: ValueKey('figurePart-$i'),
                   avatar: CircleAvatar(backgroundColor: partColour(i)),
-                  label: Text(partLabel(l10n, parts, i),
-                      style: theme.textTheme.titleSmall),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                  label: partLabel(l10n, parts, i),
                   selected: highlighted == i,
-                  showCheckmark: false,
                   onSelected: (on) =>
                       setState(() => _highlightedPart = on ? i : null),
-                  deleteIcon: Icon(Icons.close,
-                      size: 22, key: ValueKey('figurePartRemove-$i')),
-                  deleteButtonTooltipMessage:
-                      l10n.partRemove(partLabel(l10n, parts, i)),
-                  onDeleted: () => _removePart(i),
+                  removeKey: ValueKey('figurePartRemove-$i'),
+                  removeTooltip: l10n.partRemove(partLabel(l10n, parts, i)),
+                  onRemove: () => _removePart(i),
                 ),
               ),
           ],

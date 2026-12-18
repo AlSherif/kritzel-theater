@@ -565,6 +565,8 @@
   "partBody": "Körper",
   "partUnnamed": "Teil {number}",
   "partRemove": "{part} entfernen",
+  "partRemoved": "Teil entfernt",
+  "partRemovedUndo": "Rückgängig",
   "drawingFindParts": "Teile von Figuren finden (KI)",
   "findPartsTitle": "Teile finden",
   "findPartsHint": "Tippt die Figuren an, deren Teile die KI finden soll: Arme, Beine, einen Schwanz, eine Krone. Die Akteure sind schon ausgewählt.",

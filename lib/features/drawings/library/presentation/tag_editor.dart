@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/widgets/removable_chip.dart';
 import '../domain/tags.dart';
 
 /// Most suggestions shown at once.
@@ -112,15 +113,13 @@ class _TagEditorState extends State<TagEditor> {
             runSpacing: 8,
             children: [
               for (final tag in _tags)
-                InputChip(
+                RemovableChip(
                   key: ValueKey('tagChip-$tag'),
-                  label: Text(tag, style: theme.textTheme.titleMedium),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                  deleteIcon: Icon(Icons.close,
-                      size: 24, key: ValueKey('tagRemove-$tag')),
-                  deleteButtonTooltipMessage: l10n.tagRemove(tag),
-                  onDeleted: () => _write([
+                  label: tag,
+                  labelStyle: theme.textTheme.titleMedium,
+                  removeKey: ValueKey('tagRemove-$tag'),
+                  removeTooltip: l10n.tagRemove(tag),
+                  onRemove: () => _write([
                     for (final t in _tags)
                       if (t != tag) t
                   ]),
