@@ -60,8 +60,8 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
 - **Batches:** current: none. Next: the single plan exploration-fixes (`docs/plans/m4-single-exploration-fixes.md`,
-  owner, 2026-12-18) and alongside it the resources and audio architecture spike (`isaqb-software-architect`, a report
-  for the owner's decisions), then the rest of M4 in the order of `TASKS.md` (owner, 2026-12-18, after the architecture
+  approved by the owner 2026-12-18, revision 1; the resources and audio architecture spike is done, PR #103, decided
+  "all as recommended"), then the rest of M4 in the order of `TASKS.md` (owner, 2026-12-18, after the architecture
   review of the batch "Story spike", PR #101, and the agent's UI/UX exploration, PR #102): the own neural voice, the
   parts of `stories` (ADR-0018), the M4 script format change with the recording reference, the story store, the story
   modifiers spike, the writer (`ScriptAuthor`), the prompt screen with review and change round, record a line in place
