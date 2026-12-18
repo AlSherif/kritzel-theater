@@ -230,12 +230,12 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('scanSave')));
       await settle(tester);
       expect(find.text('Drawing 2 of 2'), findsOneWidget);
-      expect(photos[0].discarded, 1);
+      expect(photos[0].discarded, 0, reason: 'kept for back');
 
       await tester.tap(find.byKey(const ValueKey('scanSkip')));
       await settle(tester);
       expect(find.text('1 drawing saved'), findsOneWidget);
-      expect(photos[1].discarded, 1);
+      expect([for (final p in photos) p.discarded], [1, 1]);
       expect(scanner.straightened, hasLength(1));
       expect(await tester.runAsync(library.drawings), hasLength(1));
 
@@ -331,6 +331,63 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  for (final (size, label) in _sizes) {
+    testWidgets(
+        'back in a crop step goes to the previous photo; saving it again '
+        'replaces its drawing ($label)', (tester) async {
+      final photos = [_FakePhoto(_jpeg), _FakePhoto(_jpeg)];
+      await pump(tester, const ScanScreen(), size: size, photos: photos);
+      await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('scanSave')));
+      await settle(tester);
+      expect(find.text('Drawing 2 of 2'), findsOneWidget);
+
+      // The app bar's back arrow: the first photo's crop step, the screen stays.
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
+      expect(find.text('Drawing 1 of 2'), findsOneWidget);
+      expect(find.byType(ScanScreen), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('scanSave')));
+      await settle(tester);
+      expect(find.text('Drawing 2 of 2'), findsOneWidget);
+
+      // The system back: the same.
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(find.text('Drawing 1 of 2'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('scanSave')));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('scanSkip')));
+      await settle(tester);
+
+      // Saved three times, one drawing for the photo.
+      expect(scanner.straightened, hasLength(3));
+      expect(find.text('1 drawing saved'), findsOneWidget);
+      expect(await tester.runAsync(library.drawings), hasLength(1));
+      expect([for (final p in photos) p.discarded], [1, 1]);
+      // Done: back leaves.
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
+      expect(find.byType(ScanScreen), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('back on the first photo leaves the screen', (tester) async {
+    final photos = [_FakePhoto(_jpeg), _FakePhoto(_jpeg)];
+    await pump(tester, const ScanScreen(),
+        size: _sizes.first.$1, photos: photos);
+    await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+    await settle(tester);
+    expect(find.text('Drawing 1 of 2'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+    expect(find.byType(ScanScreen), findsNothing);
+    expect(await tester.runAsync(library.drawings), isEmpty);
+    expect([for (final p in photos) p.discarded], [1, 1]);
+  });
 
   testWidgets('the AI step in German; "Stop" ends after the running picture',
       (tester) async {
@@ -484,7 +541,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     await settle(tester);
     expect(find.text('Drawing 2 of 3'), findsOneWidget);
-    expect([for (final p in photos) p.discarded], [1, 0, 0]);
+    expect([for (final p in photos) p.discarded], [0, 0, 0]);
   });
 
   for (final (size, label) in _sizes) {

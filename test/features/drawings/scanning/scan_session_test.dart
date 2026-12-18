@@ -93,7 +93,11 @@ class _Scanner implements PaperScanner {
 
 class _Library implements DrawingLibrary {
   final added = <Uint8List>[];
+  final deleted = <DrawingId>[];
   bool fail = false;
+
+  @override
+  Future<void> deleteDrawing(DrawingId id) async => deleted.add(id);
 
   @override
   Future<Drawing> addDrawing(Uint8List jpeg,
@@ -127,7 +131,8 @@ void main() {
     library = _Library();
   });
 
-  test('save and skip each discard their photo and go on in order', () async {
+  test('save and skip go on in order; the photos are kept until the round ends',
+      () async {
     final photos = [_Photo(), _Photo(), _Photo()];
     final s = session(photos);
     await s.pickPhotos();
@@ -136,10 +141,10 @@ void main() {
     expect(s.corners, _found);
 
     await s.save();
-    expect([for (final p in photos) p.discarded], [1, 0, 0]);
     expect(s.index, 1);
     await s.skip();
-    expect([for (final p in photos) p.discarded], [1, 1, 0]);
+    expect([for (final p in photos) p.discarded], [0, 0, 0],
+        reason: 'kept for back');
     await s.save();
     expect([for (final p in photos) p.discarded], [1, 1, 1]);
 
@@ -276,7 +281,7 @@ void main() {
     await Future.wait([first, second, skipped]);
     expect(library.added, hasLength(1));
     expect(s.index, 1);
-    expect([for (final p in photos) p.discarded], [1, 0, 0]);
+    expect([for (final p in photos) p.discarded], [0, 0, 0]);
   });
 
   test('a second tap while the picker is open does nothing', () async {
@@ -325,5 +330,108 @@ void main() {
     await s.start([late]);
     expect(late.discarded, 1);
     expect(s.phase, ScanPhase.pick);
+  });
+
+  group('back to the previous photo (plan ai-review-fixes)', () {
+    test('not on the first photo, nor once the round is done', () async {
+      final s = session([_Photo(), _Photo()]);
+      await s.pickPhotos();
+      expect(s.canGoBack, isFalse);
+      await s.back();
+      expect(s.index, 0);
+      await s.save();
+      expect(s.canGoBack, isTrue);
+      await s.save();
+      expect(s.phase, ScanPhase.done);
+      expect(s.canGoBack, isFalse);
+    });
+
+    test(
+        'shows the previous photo with its corners as saved; the current '
+        'one keeps its own', () async {
+      final photos = [_Photo(), _Photo()];
+      final s = session(photos);
+      await s.pickPhotos();
+      s.rotate();
+      final turned = s.corners!;
+      await s.save();
+      final moved = PaperCorners.inset(400, 300, inset: 0.2);
+      s.moveCorners(moved);
+
+      await s.back();
+      expect(s.phase, ScanPhase.adjust);
+      expect(s.index, 0);
+      expect(s.corners, turned);
+      expect([for (final p in photos) p.discarded], [0, 0]);
+      // Skipping keeps the drawing saved for it; the second photo comes back as left.
+      await s.skip();
+      expect(s.index, 1);
+      expect(s.corners, moved);
+      expect([for (final d in s.saved) d.id.value], ['d1']);
+      expect(library.deleted, isEmpty);
+    });
+
+    test('saving a photo again replaces its drawing, in its place', () async {
+      final photos = [_Photo(), _Photo()];
+      final s = session(photos);
+      await s.pickPhotos();
+      await s.save();
+      await s.save();
+      // Round done: start one with two photos again to go back within it.
+      s.more();
+      final again = [_Photo(), _Photo(), _Photo()];
+      await s.start(again);
+      await s.save(); // d3
+      await s.save(); // d4
+      await s.back();
+      expect(s.index, 1);
+      final moved = PaperCorners.inset(400, 300, inset: 0.15);
+      s.moveCorners(moved);
+      await s.save(); // d5 replaces d4
+      expect(library.deleted, [const DrawingId('d4')]);
+      expect([for (final d in s.saved) d.id.value], ['d1', 'd2', 'd3', 'd5']);
+      expect(scanner.straightened.last, moved);
+      await s.save();
+      expect(s.phase, ScanPhase.done);
+      expect([for (final d in s.saved) d.id.value],
+          ['d1', 'd2', 'd3', 'd5', 'd6']);
+      // Every photo discarded exactly once, at the end of its round.
+      expect([
+        for (final p in [...photos, ...again]) p.discarded
+      ], [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]);
+    });
+
+    test('unreadable photos still go at once, and back passes them', () async {
+      final good = _Photo(), broken = _Photo(Uint8List(0)), last = _Photo();
+      final s = session([good, broken, last]);
+      await s.pickPhotos();
+      await s.save();
+      expect(broken.discarded, 1);
+      expect(s.index, 2);
+      expect(s.canGoBack, isTrue);
+      await s.back();
+      expect(s.index, 0);
+      expect(broken.discarded, 1, reason: 'not read again');
+      await s.skip();
+      expect(s.index, 2, reason: 'the unreadable one is passed');
+    });
+
+    test('ending early discards every photo of the round once', () async {
+      final photos = [_Photo(), _Photo(), _Photo()];
+      final s = session(photos);
+      await s.pickPhotos();
+      await s.save();
+      await s.skip();
+      await s.back();
+      await s.cancel();
+      await s.cancel();
+      expect([for (final p in photos) p.discarded], [1, 1, 1]);
+    });
   });
 }
