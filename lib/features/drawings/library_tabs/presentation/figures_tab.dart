@@ -225,46 +225,54 @@ class FiguresTab extends ConsumerWidget {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (context) => Padding(
-        padding:
-            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: SafeArea(
-          child: FigureSheet(
-            figure: figure,
-            suggestions: contents.tags,
-            onRename: (name) async {
-              try {
-                await library.updateFigure(figure.id, name: name);
-              } on ArgumentError {
-                // Deleted meanwhile: nothing to rename.
-              }
-            },
-            onTags: (tags) async =>
-                (await library.setFigureTags(figure.id, tags)).tags,
-            onDefaultRole: (role, makesSounds) async {
-              try {
-                await library.updateFigure(figure.id,
-                    defaultRole: role, makesSounds: makesSounds);
-              } on ArgumentError {
-                // Deleted meanwhile: nothing to change.
-              }
-            },
-            onOrientation: (orientation) async {
-              try {
-                await library.updateFigure(figure.id, orientation: orientation);
-              } on ArgumentError {
-                // Deleted meanwhile: nothing to change.
-              }
-            },
-            onDescription: (description) =>
-                library.setFigureDescription(figure.id, description),
-            metadata: metadata,
-            analysis: analysis,
-            parts: parts,
-            onFindParts: () async => (await findPartsWithAi(context,
-                figures: [figure],
-                analyzer: analyzer,
-                library: library))[figure.id],
+      // Its own messenger, so the sheet's snack bars (a removed part's "Undo", a failed write)
+      // show above it, not behind it (plan exploration-fixes, U18).
+      builder: (context) => ScaffoldMessenger(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: Padding(
+            padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(context).bottom),
+            child: SafeArea(
+              child: FigureSheet(
+                figure: figure,
+                suggestions: contents.tags,
+                onRename: (name) async {
+                  try {
+                    await library.updateFigure(figure.id, name: name);
+                  } on ArgumentError {
+                    // Deleted meanwhile: nothing to rename.
+                  }
+                },
+                onTags: (tags) async =>
+                    (await library.setFigureTags(figure.id, tags)).tags,
+                onDefaultRole: (role, makesSounds) async {
+                  try {
+                    await library.updateFigure(figure.id,
+                        defaultRole: role, makesSounds: makesSounds);
+                  } on ArgumentError {
+                    // Deleted meanwhile: nothing to change.
+                  }
+                },
+                onOrientation: (orientation) async {
+                  try {
+                    await library.updateFigure(figure.id,
+                        orientation: orientation);
+                  } on ArgumentError {
+                    // Deleted meanwhile: nothing to change.
+                  }
+                },
+                onDescription: (description) =>
+                    library.setFigureDescription(figure.id, description),
+                metadata: metadata,
+                analysis: analysis,
+                parts: parts,
+                onFindParts: () async => (await findPartsWithAi(context,
+                    figures: [figure],
+                    analyzer: analyzer,
+                    library: library))[figure.id],
+              ),
+            ),
           ),
         ),
       ),
