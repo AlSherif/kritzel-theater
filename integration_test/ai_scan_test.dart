@@ -250,6 +250,8 @@ void main() {
       // back into the background on the way (plain confirmation, no parent gate).
       final second = (await library.figures(drawing: drawings.first.id))
         ..sort((a, b) => a.box.x.compareTo(b.box.x));
+      expect(second, isNotEmpty);
+      var putBack = false;
       while (tester
               .widget<FilledButton>(find.byKey(const ValueKey('aiResultsNext')))
               .onPressed !=
@@ -260,7 +262,7 @@ void main() {
             .evaluate()
             .isNotEmpty;
         await tapVisible(tester, 'aiResultsNext');
-        if (atSecondPicture && second.isNotEmpty) {
+        if (atSecondPicture) {
           expect(find.text(l10n.aiResultsFigure(1, second.length)),
               findsOneWidget);
           await tapVisible(tester, 'aiResultsToBackground');
@@ -270,8 +272,10 @@ void main() {
           expect(await library.figure(second.first.id), isNull);
           expect(await library.figures(drawing: drawings.first.id),
               hasLength(second.length - 1));
+          putBack = true;
         }
       }
+      expect(putBack, isTrue, reason: 'a figure went back into the background');
       await tapKey(tester, 'aiResultsDone');
       expect(find.byKey(const ValueKey('aiResultsPages')), findsNothing);
       final checked = {
