@@ -316,6 +316,12 @@ default (on iOS usually a "compact" voice). Decisions (2026-12-08):
   play through the clip port of ADR-0010). **Distribution:** the owner wants the voices offered as downloads in the
   app without a server of our own; the options (store-hosted asset packs, a third-party host, the F-Droid build) are
   settled in that increment's plan (see the evaluation, "Distribution as in-app downloads").
+- **The parent's Personal Voice (owner, 2026-12-17; built 2026-12-18, plan
+  [personal-voice](docs/plans/m4-story-spike-5-personal-voice.md)):** the owner's own Apple Personal Voice can't be
+  shipped with the app (iOS keeps it on its owner's devices), but the app uses it there: on iPhone and iPad (iOS 17+)
+  the theater settings offer "Use my Personal Voice", which asks iOS once; the Personal Voice is then listed first in
+  its language and speaks either every part or, with "Narrator only", only the narrator while the figures keep their
+  voice. It stays a local system voice (ADR-0009); Android and devices without one don't show the option.
 
 ### Owner feedback after the M2 batch (2026-12-09): **PLANNED, see TASKS.md**
 Tested on an iPhone and the Android emulator: premium voices, choosing figures and backdrops and playing work well;
