@@ -225,12 +225,14 @@ void main() {
         await tester.ensureVisible(
             find.byKey(const ValueKey('aiResultsHeading')).first);
         await tester.pumpAndSettle();
+        // Three quarters of the width: past the page's snap point even when a slow emulator
+        // loses the fling's speed (half the width failed once on CI's tablet).
         await tester.flingFrom(
             tester.getCenter(visible('aiResultsHeading')),
             Offset(
                 -tester.view.physicalSize.width /
-                    tester.view.devicePixelRatio /
-                    2,
+                    tester.view.devicePixelRatio *
+                    0.75,
                 0),
             1000);
         await settle(tester);
