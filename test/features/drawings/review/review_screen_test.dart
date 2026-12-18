@@ -1014,6 +1014,36 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets(
+        'several drawings: back with changes and "Save" saves and goes back '
+        'too; then leaving the first doesn\'t ask (plan exploration-fixes, '
+        '$label)', (tester) async {
+      final second = (await tester.runAsync(() => library.addDrawing(_jpeg)))!;
+      await pump(tester, FigureReviewScreen(drawings: [drawing, second]),
+          size: size);
+      await saveReview(tester);
+      expect(find.text('Figures: drawing 2 of 2'), findsOneWidget);
+      tester
+          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+          .removeCurrentSnackBar();
+      await tester.pumpAndSettle();
+      await tapImage(tester, 50, 75);
+      await tapTool(tester, 'reviewDelete');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('reviewLeaveSave')));
+      await settle(tester);
+      expect(find.text('Figures: drawing 1 of 2'), findsOneWidget);
+      expect(await tester.runAsync(() => library.figures(drawing: second.id)),
+          hasLength(2));
+      // Every drawing was reviewed: back leaves without the question.
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('leaveUnreviewedDialog')), findsNothing);
+      expect(find.byType(FigureReviewScreen), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('the step title fits on every screen, whole ($label)',
         (tester) async {
       final second = (await tester.runAsync(() => library.addDrawing(_jpeg)))!;
