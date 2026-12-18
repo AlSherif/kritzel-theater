@@ -13,7 +13,9 @@ import 'voice_preferences.dart';
 /// [VoiceSource] over the platform's on-device text-to-speech (`flutter_tts`).
 ///
 /// Per line it sets the language, then the voice [chooseVoice] picks from the device's voices
-/// (read once and cached) and the family's preferred voice, then pitch and rate (the role's speed
+/// (read once and cached; read again when the family's choice isn't in the list, e.g. a Personal
+/// Voice allowed meanwhile) and the family's preferred voice ([preferredVoiceFor]: the narrator's
+/// own voice for the narrator's lines, if one is set), then pitch and rate (the role's speed
 /// times the family's tempo, [applyTempo]); then it speaks and completes when the line has been
 /// spoken. Without a suitable local voice the platform's default voice for the language speaks;
 /// a network voice is never set. It throws [VoiceUnavailable] when the language isn't available, the engine
@@ -28,15 +30,22 @@ class FlutterTtsVoice implements VoiceSource {
   FlutterTtsVoice({
     FlutterTts? tts,
     VoicePreferences? preferences,
+    VoiceCatalog? catalog,
     this.setupTimeout = const Duration(seconds: 10),
   })  : _tts = tts ?? FlutterTts(),
-        _preferences = preferences ?? VoicePreferences();
+        _preferences = preferences ?? VoicePreferences(),
+        _catalogOverride = catalog;
 
   final FlutterTts _tts;
   final VoicePreferences _preferences;
+  final VoiceCatalog? _catalogOverride;
+  late final VoiceCatalog _catalog = _catalogOverride ?? VoiceCatalog(_tts);
 
   /// The device's voices, read on the first line (again while the list is empty).
   Future<List<VoiceOption>>? _voices;
+
+  /// The last preferred voice the list was read again for.
+  String? _reread;
 
   /// Longest wait for the engine while preparing a line (engine start, language, pitch, rate).
   final Duration setupTimeout;
@@ -56,11 +65,13 @@ class FlutterTtsVoice implements VoiceSource {
     required String language,
     required double pitch,
     required double speed,
+    bool narrator = false,
   }) async {
     final stops = _stops;
     try {
       await Future.any([
-        _prepare(language, pitch, speed).timeout(setupTimeout),
+        _prepare(language, pitch, speed, narrator: narrator)
+            .timeout(setupTimeout),
         _stopSignal.future,
       ]);
     } on VoiceUnavailable {
@@ -104,7 +115,8 @@ class FlutterTtsVoice implements VoiceSource {
     }
   }
 
-  Future<void> _prepare(String language, double pitch, double speed) async {
+  Future<void> _prepare(String language, double pitch, double speed,
+      {required bool narrator}) async {
     await (_setUp ??= _setUpOnce());
     if (await _tts.isLanguageAvailable(language) != true) {
       throw VoiceUnavailable('language $language not available');
@@ -112,14 +124,24 @@ class FlutterTtsVoice implements VoiceSource {
     if (await _tts.setLanguage(language) != 1) {
       throw VoiceUnavailable('language $language could not be set');
     }
-    final voices = await (_voices ??= VoiceCatalog(_tts).voices());
+    final preferredId = preferredVoiceFor(
+      narrator: narrator,
+      voiceId: await _preferences.voiceFor(language),
+      narratorVoiceId:
+          narrator ? await _preferences.narratorVoiceFor(language) : null,
+    );
+    var voices = await (_voices ??= _catalog.voices());
+    if (preferredId != null &&
+        preferredId != _reread &&
+        !voices.any((v) => v.id == preferredId)) {
+      // A voice chosen after the list was read (a Personal Voice allowed meanwhile); once per
+      // choice, so a voice that is gone doesn't cost a read per line.
+      _reread = preferredId;
+      voices = await (_voices = _catalog.voices());
+    }
     // An empty list may be a failed read (engine still binding): read again next line.
     if (voices.isEmpty) _voices = null;
-    final voice = chooseVoice(
-      voices,
-      language,
-      preferredId: await _preferences.voiceFor(language),
-    );
+    final voice = chooseVoice(voices, language, preferredId: preferredId);
     if (voice != null) {
       // Set after the language (on iOS setLanguage clears the voice). If the engine refuses it,
       // its default voice for the language speaks.

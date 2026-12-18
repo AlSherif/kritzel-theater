@@ -16,6 +16,7 @@ final class VoiceOption {
     this.requiresNetwork = false,
     this.installed = true,
     this.character = false,
+    this.personal = false,
   });
 
   /// Stable platform id (iOS identifier, Android voice name); stored as the family's choice.
@@ -38,6 +39,22 @@ final class VoiceOption {
   /// A novelty or character voice (iOS "Bubbles", "Grandpa"): listed and selectable, but never
   /// chosen automatically.
   final bool character;
+
+  /// The parent's own Apple Personal Voice (iOS 17+): listed first in its language, never chosen
+  /// automatically. It stays on the device and speaks locally.
+  final bool personal;
+
+  /// This voice marked as a Personal Voice.
+  VoiceOption asPersonal() => VoiceOption(
+        id: id,
+        name: name,
+        locale: locale,
+        quality: quality,
+        requiresNetwork: requiresNetwork,
+        installed: installed,
+        character: character,
+        personal: true,
+      );
 
   /// Usable without the network: never send story text off the device (ADR-0009).
   bool get isLocal => installed && !requiresNetwork;
@@ -66,8 +83,8 @@ double applyTempo(double speed, Tempo tempo) =>
 String languageOf(String tag) =>
     tag.replaceAll('_', '-').split('-').first.toLowerCase();
 
-/// The local voices for the language of [tag], best first: the exact locale before other
-/// regions of the language, then by quality (best first), then by name.
+/// The local voices for the language of [tag], best first: Personal Voices first, then the exact
+/// locale before other regions of the language, then by quality (best first), then by name.
 List<VoiceOption> localVoicesFor(List<VoiceOption> options, String tag) {
   final language = languageOf(tag);
   final voices = [
@@ -75,6 +92,8 @@ List<VoiceOption> localVoicesFor(List<VoiceOption> options, String tag) {
       if (option.isLocal && languageOf(option.locale) == language) option
   ];
   voices.sort((a, b) {
+    final personal = (b.personal ? 1 : 0) - (a.personal ? 1 : 0);
+    if (personal != 0) return personal;
     final exact = (_sameLocale(b.locale, tag) ? 1 : 0) -
         (_sameLocale(a.locale, tag) ? 1 : 0);
     if (exact != 0) return exact;
@@ -89,7 +108,8 @@ List<VoiceOption> localVoicesFor(List<VoiceOption> options, String tag) {
 /// The voice for a line in [language] (BCP 47):
 /// 1. the family's [preferredId], if that voice is still installed, local and of the language;
 /// 2. otherwise the best local voice for the exact locale, then for the same language (quality
-///    premium > enhanced > normal > compact, ties by name), never a character voice;
+///    premium > enhanced > normal > compact, ties by name), never a character voice or a
+///    Personal Voice;
 /// 3. otherwise null: the platform picks its default voice for the language.
 ///
 /// A voice that needs the network is never chosen.
@@ -102,7 +122,7 @@ VoiceOption? chooseVoice(List<VoiceOption> options, String language,
     }
   }
   for (final option in candidates) {
-    if (!option.character) return option;
+    if (!option.character && !option.personal) return option;
   }
   return null;
 }
@@ -110,3 +130,9 @@ VoiceOption? chooseVoice(List<VoiceOption> options, String language,
 bool _sameLocale(String a, String b) =>
     a.replaceAll('_', '-').toLowerCase() ==
     b.replaceAll('_', '-').toLowerCase();
+
+/// The preferred voice id for a line: the family's [narratorVoiceId] for the narrator's lines
+/// when one is set ("Narrator only"), otherwise the [voiceId] of every part (null = automatic).
+String? preferredVoiceFor(
+        {required bool narrator, String? voiceId, String? narratorVoiceId}) =>
+    narrator ? narratorVoiceId ?? voiceId : voiceId;
