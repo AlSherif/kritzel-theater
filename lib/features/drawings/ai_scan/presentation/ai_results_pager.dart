@@ -19,10 +19,12 @@ import 'figure_parts_widgets.dart' show findPartsWithAi;
 /// row, swiping, and "Done" on every page. The app bar's back and the system back go to the
 /// previous page, and leave on the first (plan ai-review-fixes).
 ///
-/// A figure page offers "Not a figure: back to the background" (plan ai-review-fixes, Decision
-/// 2): after a plain confirmation (no parent gate: a correction of the scan) the figure is
-/// deleted the Figures tab's way ([FigureDeleter]), its picture's plate is painted again without
-/// it, and the next page shows (the previous one at the end).
+/// The page of a figure the AI found (matched to one of its findings, or cut by the cut assist)
+/// offers "Not a figure: back to the background" (plan ai-review-fixes, Decision 2): after a
+/// plain confirmation (no parent gate: a correction of the scan) the figure is deleted the
+/// Figures tab's way ([FigureDeleter]), its picture's plate is painted again without it, and the
+/// next page shows (the previous one at the end). Other figures go only through the Figures
+/// tab's delete, behind the parent gate (code review).
 ///
 /// With [onMakeStageSet] a last page offers "Make a stage set from these" (plan
 /// stage-set-drafts): one stage set with a scene per picture, or with the switch one per
@@ -481,7 +483,8 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
     final title = Text(heading,
         key: const ValueKey('aiResultsHeading'),
         style: Theme.of(context).textTheme.titleLarge);
-    final content = page is _FigurePage
+    final content = page is _FigurePage &&
+            (page.applied != null || page.figure.foundByAi)
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
