@@ -797,6 +797,20 @@ Answers while planning the first M4 batch (`docs/plans/m4-story-spike-*`):
   the parent sets a daily limit, and a paid request that would go over it asks for the parent gate first. Free models
   never ask. The parent gate itself probably becomes a code or a maths question later (M5).
 
+### AI scan device check (owner, 2026-12-18): **DECIDED, single plan ai-review-fixes; entry point PLANNED, M4**
+After the owner's device check of the AI scan on the phone ("AI scan looks pretty good, parts scan too … Parental cost
+gate looks fine too"):
+- **Back into the background without a parent gate:** a figure the AI found wrongly can be put back into the picture's
+  background from "Check the AI's results" (it is deleted and the picture's background plate painted again without
+  it). "No parent gate, this is not a delete anyway it's a correction of a bad scan": a plain Yes/No confirmation
+  guards against a mistaken tap; the Figures tab's delete keeps its parent gate. Editing a figure and sending it to the
+  AI again is a later task.
+- **Back goes to the previous picture** in a multi-photo scan and in the AI results, instead of leaving; **undo and
+  redo** take turns on every value the AI set.
+- **Story generation entry point:** the Stories tab has a "Generate story" button: a story from pictures, from stage
+  sets or from figures, with or without a prompt (more options later); the same screen opens from the Pictures, Stage
+  sets and Figures tabs (reuse-screens rule).
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key
