@@ -17,7 +17,9 @@ import 'scan_session.dart';
 /// (photo queue, discarding every photo once its step is done or the screen closes early) live
 /// in [ScanSession]; this screen renders its state and forwards taps. In a crop step after the
 /// first, the app bar's back and the system back go to the previous photo's crop step (plan
-/// ai-review-fixes); otherwise they leave.
+/// ai-review-fixes), also while the next photo is read (once it is read); otherwise they leave,
+/// after asking when drawings saved in this session have no figures cut yet (plan
+/// exploration-fixes, U20). While the first photo is read or a drawing is stored, back waits.
 ///
 /// At the end the family may "Let the AI analyze and name the figures" (plan ai-scan): with the
 /// send notice for the pictures and their estimated cost, after the parent's consent, one
@@ -86,6 +88,23 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     await run.start();
   }
 
+  bool _asking = false;
+
+  /// Back that doesn't simply leave: to the previous photo (also once the photo being read is
+  /// there), nothing while busy, or leave after "Stop here?" with drawings saved.
+  Future<void> _back() async {
+    if (_session.busy || _session.canGoBack) {
+      await _session.back();
+      return;
+    }
+    if (_asking) return;
+    _asking = true;
+    final stop = await askToLeaveUnreviewed(context,
+        saved: _session.saved.length, unsavedPhotos: _session.unsavedPhotos);
+    _asking = false;
+    if (stop && mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -94,9 +113,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         ? l10n.scanStep(_session.index + 1, _session.count)
         : l10n.scanDrawing;
     return PopScope<Object?>(
-      canPop: !_session.canGoBack,
+      canPop: !_session.busy && !_session.canGoBack && _session.saved.isEmpty,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _session.back();
+        if (!didPop) _back();
       },
       child: _scaffold(l10n, phase, title),
     );

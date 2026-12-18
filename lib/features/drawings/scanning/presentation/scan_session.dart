@@ -129,12 +129,29 @@ class ScanSession extends ChangeNotifier {
     _leftWith.clear();
     _savedFor.clear();
     _unreadable = false;
+    _backPending = false;
     await _analyseCurrent();
   }
 
-  /// Whether [back] goes to an earlier photo's crop step: in a crop step, with a readable photo
-  /// before the current one.
-  bool get canGoBack => _phase == ScanPhase.adjust && _previous() != null;
+  /// Whether [back] goes to an earlier photo's crop step: in a crop step or while the next
+  /// photo is read ([ScanPhase.finding]), with a readable photo before the current one.
+  bool get canGoBack =>
+      (_phase == ScanPhase.adjust || _phase == ScanPhase.finding) &&
+      _index < _queue.length &&
+      _previous() != null;
+
+  /// Whether the session is reading a photo or storing a drawing: back then never leaves the
+  /// screen (plan exploration-fixes, U20).
+  bool get busy => _phase == ScanPhase.finding || _phase == ScanPhase.saving;
+
+  /// The photos of the round neither saved nor discarded yet: "Stop" drops them.
+  int get unsavedPhotos => [
+        for (var i = 0; i < _queue.length; i++)
+          if (!_savedFor.containsKey(i) && !_discarded.contains(i)) i
+      ].length;
+
+  /// A [back] asked for while the current photo was being read: done once it is read.
+  bool _backPending = false;
 
   /// The place of the readable photo before the current one, or null.
   int? _previous() {
@@ -145,8 +162,14 @@ class ScanSession extends ChangeNotifier {
   }
 
   /// Goes from the crop step to the previous photo's, with the corners it was left with (saved,
-  /// skipped); the current photo is kept with its corners. Does nothing without [canGoBack].
+  /// skipped); the current photo is kept with its corners. While the next photo is read, it
+  /// goes there once the reading ends (plan exploration-fixes, U20). Does nothing without
+  /// [canGoBack].
   Future<void> back() async {
+    if (_phase == ScanPhase.finding) {
+      if (canGoBack) _backPending = true;
+      return;
+    }
     final previous = _previous();
     if (_phase != ScanPhase.adjust || previous == null) return;
     final corners = _corners;
@@ -162,6 +185,7 @@ class ScanSession extends ChangeNotifier {
   Future<void> _analyseCurrent() async {
     while (!_closed) {
       if (_index >= _queue.length) {
+        _backPending = false;
         _photo = null;
         _detection = null;
         _corners = null;
@@ -177,6 +201,14 @@ class ScanSession extends ChangeNotifier {
         final detection = await _scanner.findPaper(bytes);
         // Closed meanwhile: [cancel] discarded the photo.
         if (_closed) return;
+        if (_backPending) {
+          // Back was asked for while reading: on to the previous photo; this one is kept.
+          _backPending = false;
+          if (_previous() case final previous?) {
+            _index = previous;
+            continue;
+          }
+        }
         _photo = bytes;
         _detection = detection;
         _corners = _leftWith[_index] ?? detection.corners;
@@ -284,6 +316,7 @@ class ScanSession extends ChangeNotifier {
     _discarded.clear();
     _leftWith.clear();
     _savedFor.clear();
+    _backPending = false;
     _set(ScanPhase.pick);
   }
 
