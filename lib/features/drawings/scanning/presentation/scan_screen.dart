@@ -15,7 +15,9 @@ import 'scan_session.dart';
 /// The scan flow: take a photo or pick several, then one crop step per photo (drag the corners,
 /// turn, skip or save), and at the end the drawings saved in this session. The session's rules
 /// (photo queue, discarding every photo once its step is done or the screen closes early) live
-/// in [ScanSession]; this screen renders its state and forwards taps.
+/// in [ScanSession]; this screen renders its state and forwards taps. In a crop step after the
+/// first, the app bar's back and the system back go to the previous photo's crop step (plan
+/// ai-review-fixes); otherwise they leave.
 ///
 /// At the end the family may "Let the AI analyze and name the figures" (plan ai-scan): with the
 /// send notice for the pictures and their estimated cost, after the parent's consent, one
@@ -91,6 +93,16 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     final title = phase == ScanPhase.adjust && _session.count > 1
         ? l10n.scanStep(_session.index + 1, _session.count)
         : l10n.scanDrawing;
+    return PopScope<Object?>(
+      canPop: !_session.canGoBack,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _session.back();
+      },
+      child: _scaffold(l10n, phase, title),
+    );
+  }
+
+  Widget _scaffold(AppLocalizations l10n, ScanPhase phase, String title) {
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: SafeArea(
