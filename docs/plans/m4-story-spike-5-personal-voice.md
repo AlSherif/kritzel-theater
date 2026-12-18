@@ -141,3 +141,9 @@ Revision 1 — added to the current batch by the owner on 2026-12-17 ("add it to
   voice: unsupported"). The not-determined → allowed path and speaking a real Personal Voice stay the owner's device
   acceptance; the T1 stop condition does not apply (flutter_tts's documented path, nothing found against it).
 
+- `/code-review` medium on the branch: 2 findings, both confirmed and fixed (commit "fix(theater): list a Personal
+  Voice created meanwhile…"): (1) on return from the iOS Settings the screen reloaded the voices only when the access
+  changed, so a voice created meanwhile stayed hidden; now it reloads while authorized; (2) with a Personal Voice the
+  catalog returned a non-empty list after a failed engine read, so `FlutterTtsVoice` cached it and lost its retry; now
+  an empty engine list gives an empty catalog. Tests added for both. Gates after the fixes: format, analyze, affected
+  tests; the full `flutter test` (1779 passed) ran before them.
