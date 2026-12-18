@@ -357,7 +357,7 @@ saving a photo again stores the new drawing, deletes the one saved for it earlie
 has no figures yet) and puts the new one in its place in `saved`; skip leaves an earlier save as it is; on the first
 photo and once the round is done, back leaves the screen (plan [ai-review-fixes](../plans/m4-single-ai-review-fixes.md),
 Decision 3). Back while a later photo is read ("Looking for the paper …") goes to the previous photo once the photo is
-read (`ScanSession._backPending`); while the first photo is read or a drawing is stored it is ignored. Leaving with
+read, also when it turns out unreadable (`ScanSession._backPending`); while the first photo is read or a drawing is stored it is ignored. Leaving with
 drawings saved in this session (back on the first photo or after the round) asks `askToLeaveUnreviewed` first, naming
 the photos not saved yet, which "Stop" drops as before; the summary's "Done" button doesn't ask (plan
 [exploration-fixes](../plans/m4-single-exploration-fixes.md), U20). A failed save goes back to the crop step with the photo kept; a second tap while a step runs does
@@ -597,8 +597,9 @@ neither can be read, the drawing doesn't open (rather than dropping that figure 
 "Skip" (on to the next drawing). Leaving with unsaved changes (back, system back) asks "Save", "Discard" or "Cancel";
 the session is clean when its history step is the one loaded or last saved, so undoing back to it counts as no change.
 With several drawings, back on drawing n > 1 opens drawing n − 1 again in the same mode (a drawing whose figures were
-saved loads them; saving again replaces them); "Discard" drops this drawing's changes and goes back too, "Save" saves
-and goes on as before. Back on drawing 1 while later drawings were never left forward (saved or skipped) asks the
+saved loads them; saving again replaces them); in the leave question "Discard" drops this drawing's changes and goes
+back too, "Save" saves and goes back (saving the only drawing left to review closes or goes on to the AI's results, as
+its "Save" button does). Back on drawing 1 while later drawings were never left forward (saved or skipped) asks the
 shared question `askToLeaveUnreviewed` (`library/presentation/leave_unreviewed.dart`: "Stop here?", "N pictures are
 saved but their figures aren't cut yet …", "Stop" / "Continue"; plan
 [exploration-fixes](../plans/m4-single-exploration-fixes.md), U17).
