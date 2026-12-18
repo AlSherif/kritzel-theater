@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "about": "The app's own voices (plan own-neural-voice, ADR-0021): every file at a pinned revision with its SHA-256. scripts/fetch_voices.py downloads them into assets/voices/<pack>/ (not committed); the app reads a pack as missing when its files are not in the build.",
+  "packs": {
+    "de-thorsten-medium": {
+      "files": [
+        {
+          "path": "de_DE-thorsten-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/f91ed70ea42ea6cd64ed84e69e1d005dade0b9d7/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx",
+          "sha256": "fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f",
+          "size": 63221984,
+          "license": "MIT (rhasspy/piper-voices); data: Thorsten-Voice, CC0"
+        },
+        {
+          "path": "de_DE-thorsten-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/f91ed70ea42ea6cd64ed84e69e1d005dade0b9d7/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx.json",
+          "sha256": "e5bb7410dcbbcc0be6f4544f6bc66612b315ab5cb3099ec44bb46d860bc7cca9",
+          "size": 6455,
+          "license": "MIT (rhasspy/piper-voices)"
+        },
+        {
+          "path": "MODEL_CARD",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/f91ed70ea42ea6cd64ed84e69e1d005dade0b9d7/de/de_DE/thorsten/medium/MODEL_CARD",
+          "sha256": "c638118fb06eb07d59e60270097c250cf2de81a037320a8a6306fec652ad13b0",
+          "size": 427,
+          "license": "MIT (rhasspy/piper-voices)"
+        },
+        {
+          "path": "apptor-g2p-de.onnx",
+          "url": "https://huggingface.co/apptor/apptor-tiny-tts/resolve/0b6962273a1d6618f250cdbd621b56ba04b62cef/apptor-g2p-de.onnx",
+          "sha256": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+          "size": 12364141,
+          "license": "Apache-2.0 (apptor-tiny-tts)"
+        },
+        {
+          "path": "apptor-g2p-de.json",
+          "url": "https://huggingface.co/apptor/apptor-tiny-tts/resolve/0b6962273a1d6618f250cdbd621b56ba04b62cef/apptor-g2p-de.json",
+          "sha256": "82759d03b9ff4ae01112a470bb4b34960b3471187a3dd6060292c4fc232fd6d5",
+          "size": 3007,
+          "license": "Apache-2.0 (apptor-tiny-tts)"
+        },
+        {
+          "path": "LICENSE-apptor-tiny-tts",
+          "url": "https://huggingface.co/apptor/apptor-tiny-tts/resolve/0b6962273a1d6618f250cdbd621b56ba04b62cef/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "size": 11358,
+          "license": "Apache-2.0 (licence text)"
+        }
+      ]
+    },
+    "en-hifi-tts-92-medium": {
+      "files": [
+        {
+          "path": "en_US-hifi_tts_92-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/f91ed70ea42ea6cd64ed84e69e1d005dade0b9d7/en/en_US/hifi_tts_92/medium/en_US-hifi_tts_92-medium.onnx",
+          "sha256": "14d19c09e5b08c9416ef856fd669118f91813b0772714e3d989adbd70f05ff91",
+          "size": 63221984,
+          "license": "MIT (rhasspy/piper-voices); data: Hi-Fi TTS (NVIDIA), reader Cori Samuel, CC BY 4.0"
+        },
+        {
+          "path": "en_US-hifi_tts_92-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/f91ed70ea42ea6cd64ed84e69e1d005dade0b9d7/en/en_US/hifi_tts_92/medium/en_US-hifi_tts_92-medium.onnx.json",
+          "sha256": "e593b75cb2795f02e3094831754746d1a9a5abfeb1f05f948c8d1753874e288b",
+          "size": 6409,
+          "license": "MIT (rhasspy/piper-voices)"
+        },
+        {
+          "path": "MODEL_CARD",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/f91ed70ea42ea6cd64ed84e69e1d005dade0b9d7/en/en_US/hifi_tts_92/medium/MODEL_CARD",
+          "sha256": "62cafa98605100626d876aadcfd3dfa961cac263fa338b1fe17fe0989545e700",
+          "size": 1422,
+          "license": "MIT (rhasspy/piper-voices)"
+        },
+        {
+          "path": "cmudict.dict",
+          "url": "https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict",
+          "sha256": "81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22",
+          "size": 3618488,
+          "license": "BSD-2-Clause-like (CMU Pronouncing Dictionary)"
+        },
+        {
+          "path": "LICENSE-cmudict",
+          "url": "https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/LICENSE",
+          "sha256": "bd4ce8e44170a5f9f481310ca85c51de3c4f851a65e679b40e603b143bd3542a",
+          "size": 1754,
+          "license": "BSD-2-Clause-like (licence text)"
+        },
+        {
+          "path": "g2p_encoder_int8.onnx",
+          "url": "https://huggingface.co/northlight-ai/gpl-free-multilingual-g2p-onnx/resolve/2df88f5dbfbafc2dc6f23ea126a779578096bcea/onnx/g2p_encoder_int8.onnx",
+          "sha256": "096c71ce8373bd6d4c364b9fb2b20d8bad069fe3377e8753bd0fe15547d4be7d",
+          "size": 7442863,
+          "license": "Apache-2.0 (northlight G2P)"
+        },
+        {
+          "path": "g2p_decoder_int8.onnx",
+          "url": "https://huggingface.co/northlight-ai/gpl-free-multilingual-g2p-onnx/resolve/2df88f5dbfbafc2dc6f23ea126a779578096bcea/onnx/g2p_decoder_int8.onnx",
+          "sha256": "c49ed6acd4df71eb97cd9c85c91bdb9eb8b2dfbc603c3ce76773e8177b089b1f",
+          "size": 8760593,
+          "license": "Apache-2.0 (northlight G2P)"
+        },
+        {
+          "path": "g2p_tokenizer.json",
+          "url": "https://huggingface.co/northlight-ai/gpl-free-multilingual-g2p-onnx/resolve/2df88f5dbfbafc2dc6f23ea126a779578096bcea/g2p_tokenizer.json",
+          "sha256": "c91cf2b63537edbcd03a45bb27dc5be86ca8f870b972870e791655d9d947f124",
+          "size": 56791,
+          "license": "Apache-2.0 (northlight G2P)"
+        },
+        {
+          "path": "LICENSE-northlight-g2p",
+          "url": "https://huggingface.co/northlight-ai/gpl-free-multilingual-g2p-onnx/resolve/2df88f5dbfbafc2dc6f23ea126a779578096bcea/LICENSE",
+          "sha256": "c453c7b25c9128700edbf46d323dcd6945cafdc2f74e24bf006171627dd5ebf7",
+          "size": 10636,
+          "license": "Apache-2.0 (licence text)"
+        },
+        {
+          "path": "NOTICE-northlight-g2p",
+          "url": "https://huggingface.co/northlight-ai/gpl-free-multilingual-g2p-onnx/resolve/2df88f5dbfbafc2dc6f23ea126a779578096bcea/NOTICE",
+          "sha256": "08223cff9d4e9f3ff798a34e4068df715d1ff834886f38cf5480b3b669a228cd",
+          "size": 18739,
+          "license": "Apache-2.0 NOTICE"
+        }
+      ]
+    }
+  }
+}
