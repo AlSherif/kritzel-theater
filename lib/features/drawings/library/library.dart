@@ -84,6 +84,7 @@ export 'presentation/library_widgets.dart'
         ShowFromDrawing,
         TryOnStage,
         typedNameLimit;
+export 'presentation/leave_unreviewed.dart' show askToLeaveUnreviewed;
 export 'presentation/orientation_choice.dart' show OrientationChoice;
 export 'presentation/role_tiles.dart'
     show DefaultRoleTiles, roleIcon, roleLabel;

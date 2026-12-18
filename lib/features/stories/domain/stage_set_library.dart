@@ -99,7 +99,16 @@ abstract interface class StageSetLibrary {
   /// Undoes [field] back to its value before the AI, as the family's ([undoStageSetField]);
   /// nothing changes when it offers no undo. Returns the stage set and its description as they
   /// are now. Throws an [ArgumentError] for an unknown id.
+  /// [afterRedo]: the field's last change in the open editor was a redo
+  /// ([StoredStageSetDescription.canUndo]).
   Future<({StageSet set, StoredStageSetDescription? stored})> undoAnalysis(
+      StageSetId id, StageSetField field,
+      {bool afterRedo = false});
+
+  /// Puts the AI's value of [field] back after an undo, as the family's ([redoStageSetField],
+  /// plan exploration-fixes); nothing changes when it offers no redo. Returns the stage set and
+  /// its description as they are now. Throws an [ArgumentError] for an unknown id.
+  Future<({StageSet set, StoredStageSetDescription? stored})> redoAnalysis(
       StageSetId id, StageSetField field);
 
   /// Every tag in use on stage sets, with how many carry it: for suggestions.

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/roomy_title.dart';
 import '../../../../core/widgets/tile_label.dart';
+import '../../../../core/widgets/full_sheet.dart';
 import '../../../../core/widgets/leave_dialog.dart';
 import '../../library/library.dart';
 import '../../ai_scan/ai_scan.dart';
@@ -21,7 +22,10 @@ import 'figure_panel.dart';
 /// are in a side panel on tablets and in landscape; on phones in portrait a compact row above
 /// the tools shows its name and opens them in a sheet. The review asks nothing about roles: the
 /// pre-sort sets each new figure's default role (plan default-roles). Leaving with unsaved
-/// changes (back, system back) asks first.
+/// changes (back, system back) asks first. With several drawings, back on drawing n > 1 opens
+/// drawing n − 1 again in the same mode ("Discard" drops this drawing's changes first); on the
+/// first, back leaves, after asking when later drawings haven't been reviewed yet (plan
+/// exploration-fixes, Decisions 2 and 3).
 class FigureReviewScreen extends ConsumerStatefulWidget {
   const FigureReviewScreen(
       {super.key,
@@ -78,6 +82,15 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
 
   bool get _hasNext => _index + 1 < widget.drawings.length;
 
+  /// The drawings left forward (saved or skipped) in this review.
+  final Set<int> _reviewed = {};
+
+  /// How many drawings after the current one haven't been reviewed yet.
+  int get _unreviewedLater => [
+        for (var i = _index + 1; i < widget.drawings.length; i++)
+          if (!_reviewed.contains(i)) i
+      ].length;
+
   Future<void> _save() async {
     final controller = _controller;
     if (!await controller.save() || !mounted || controller != _controller) {
@@ -100,16 +113,37 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
 
   /// Leaves the current drawing unsaved: on to the next one, or closes after the last.
   void _skip() {
+    _reviewed.add(_index);
     if (_hasNext) {
-      final old = _controller;
-      setState(() {
-        _index++;
-        _controller = _open(_index);
-      });
-      old.dispose();
+      _show(_index + 1);
     } else {
       _close();
     }
+  }
+
+  /// Opens drawing [index] in the review's mode.
+  void _show(int index) {
+    final old = _controller;
+    setState(() {
+      _index = index;
+      _controller = _open(index);
+    });
+    old.dispose();
+  }
+
+  /// Back without unsaved changes (or after discarding them): the previous drawing, or leave,
+  /// after asking when later drawings haven't been reviewed.
+  Future<void> _previousOrLeave() async {
+    if (_index > 0) {
+      _show(_index - 1);
+      return;
+    }
+    final unreviewed = _unreviewedLater;
+    if (unreviewed > 0 &&
+        !await askToLeaveUnreviewed(context, saved: unreviewed)) {
+      return;
+    }
+    if (mounted) Navigator.of(context).pop();
   }
 
   bool _closing = false;
@@ -141,7 +175,17 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
     if (mounted) Navigator.of(context).pop();
   }
 
-  /// Back with unsaved changes: save and leave, discard and leave, or stay.
+  /// Back: with unsaved changes asks first ([_confirmLeave]), else [_previousOrLeave].
+  Future<void> _back() async {
+    if (_controller.isDirty) {
+      await _confirmLeave();
+    } else {
+      await _previousOrLeave();
+    }
+  }
+
+  /// Back with unsaved changes: save or discard, then go back ([_previousOrLeave]), or stay.
+  /// Saving the only drawing left to review closes as "Save" does (on to the AI's results).
   Future<void> _confirmLeave() async {
     final l10n = AppLocalizations.of(context);
     final choice = await askToLeave(context,
@@ -154,25 +198,25 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
         final controller = _controller;
         if (await controller.save() && mounted && controller == _controller) {
           _showSaved(controller);
-          await _close();
+          _reviewed.add(_index);
+          if (_index > 0 || _unreviewedLater > 0) {
+            await _previousOrLeave();
+          } else {
+            await _close();
+          }
         }
       case LeaveChoice.discard:
-        Navigator.of(context).pop();
+        await _previousOrLeave();
       case LeaveChoice.cancel:
         break;
     }
   }
 
   void _openFigure() {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => Padding(
-        padding:
-            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: FigurePanel(controller: _controller),
-      ),
+    showFullSheet<void>(
+      context,
+      closeKey: 'figurePanelClose',
+      builder: (context) => FigurePanel(controller: _controller),
     );
   }
 
@@ -195,11 +239,18 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
         return PopScope<Object?>(
           // While saving, refining or finding figures, back waits: the work's end may close
           // the screen or change the figures.
-          canPop: !controller.isDirty && controller.phase != ReviewPhase.busy,
+          // Back on a later drawing goes to the previous one, and leaving the first with later
+          // drawings not reviewed asks (plan exploration-fixes).
+          canPop: !controller.isDirty &&
+              controller.phase != ReviewPhase.busy &&
+              _index == 0 &&
+              _unreviewedLater == 0,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop && controller.phase == ReviewPhase.editing) {
-              _confirmLeave();
+            if (didPop || controller.phase == ReviewPhase.busy) return;
+            if (controller.isDirty && controller.phase != ReviewPhase.editing) {
+              return;
             }
+            _back();
           },
           child: Scaffold(
             appBar: AppBar(

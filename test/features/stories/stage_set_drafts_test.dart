@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_results_pager.dart';
 import 'package:kritzel_theater/features/stories/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/stories/presentation/stage_set_from_images.dart';
@@ -111,6 +112,86 @@ void main() {
       });
     }
   }
+
+  for (final (size, label) in librarySizes) {
+    testWidgets(
+        'saved: back where the flow started, with "Open"; discarded: back '
+        'there too (plan exploration-fixes, U28, $label)', (tester) async {
+      await h.fill(tester);
+      await analyse(tester);
+      await start(tester, size, [h.room.id], locale: 'de');
+      await h.tapKey(tester, 'fromImageNext');
+      expect(find.byType(StageSetEditorScreen), findsOneWidget);
+
+      // Discard: the starting screen, nothing saved, no note.
+      await tester.binding.handlePopRoute();
+      await h.settle(tester);
+      await h.tapKey(tester, 'stageSetLeaveDiscard');
+      expect(find.byType(StageSetEditorScreen), findsNothing);
+      expect(find.byKey(const ValueKey('openPage')), findsOneWidget);
+      expect(find.byKey(const ValueKey('stageSetSaved')), findsNothing);
+      expect(await tester.runAsync(() => h.stageSets.stageSets()), isEmpty);
+
+      // Save: the starting screen with "Kulisse gespeichert" and "Öffnen".
+      await h.tapKey(tester, 'openPage');
+      await h.tapKey(tester, 'fromImageNext');
+      await h.save(tester);
+      expect(find.byType(StageSetEditorScreen), findsNothing);
+      expect(find.byKey(const ValueKey('openPage')), findsOneWidget);
+      expect(find.text('Kulisse gespeichert'), findsOneWidget);
+      expect(find.text('Öffnen'), findsOneWidget);
+      final [saved] = (await tester.runAsync(() => h.stageSets.stageSets()))!;
+      await tester.tap(find.byKey(const ValueKey('stageSetSavedOpen')));
+      await h.settle(tester);
+      final editor = tester
+          .widget<StageSetEditorScreen>(find.byType(StageSetEditorScreen));
+      expect(editor.stageSet!.id, saved.id);
+      expect(editor.fromImage, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets(
+      'from the AI results\' last page: discard and save come back to it '
+      '(plan exploration-fixes, U28)', (tester) async {
+    await h.fill(tester);
+    await analyse(tester);
+    await h.pump(
+        tester,
+        librarySizes.last.$1,
+        Builder(
+            builder: (context) => TextButton(
+                key: const ValueKey('openPager'),
+                onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                        builder: (_) => AiResultsPager(
+                            drawings: [h.room],
+                            onMakeStageSet: makeStageSetDrafts))),
+                child: const Text('open'))),
+        locale: 'en');
+    await h.tapKey(tester, 'openPager');
+    while (find.byKey(const ValueKey('aiResultsEnd')).evaluate().isEmpty) {
+      await h.tapKey(tester, 'aiResultsNext');
+    }
+    Future<void> make() async {
+      await h.tapKey(tester, 'aiResultsMakeStageSet');
+      await h.tapKey(tester, 'fromImageNext');
+      expect(find.byType(StageSetEditorScreen), findsOneWidget);
+    }
+
+    await make();
+    await tester.binding.handlePopRoute();
+    await h.settle(tester);
+    await h.tapKey(tester, 'stageSetLeaveDiscard');
+    expect(find.byKey(const ValueKey('aiResultsEnd')), findsOneWidget);
+
+    await make();
+    await h.save(tester);
+    expect(find.byKey(const ValueKey('aiResultsEnd')), findsOneWidget);
+    expect(find.text('Stage set saved'), findsOneWidget);
+    expect(find.byKey(const ValueKey('stageSetSavedOpen')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   for (final onePerPhoto in [false, true]) {
     testWidgets(

@@ -28,6 +28,10 @@ typedef DraftHint = ({Set<FigureId> takenOut, String? title, String? setting});
 /// with its [DraftHint.takenOut] parts taken out, and the stage set gets the first hinted title
 /// and setting. With [onePerPhoto] every image becomes a stage set of its own with its own title
 /// and setting, saved at once without the editor (Decision 2); a note says how many.
+///
+/// Everything opens on top of the screen the flow started from, and discarding returns there.
+/// Saving in the editor returns there too, with a note "Stage set saved" whose "Open" opens the
+/// saved stage set in the editor (plan exploration-fixes, U28).
 Future<void> makeStageSetFromImages(
     BuildContext context, List<DrawingId> images,
     {Map<DrawingId, DraftHint> hints = const {},
@@ -128,7 +132,8 @@ Future<void> makeStageSetFromImages(
     createdAt: now,
     updatedAt: now,
   );
-  await navigator.push(MaterialPageRoute<void>(
+  // The editor pops with the saved stage set (null: left without saving).
+  final saved = await navigator.push<StageSet>(MaterialPageRoute(
     builder: (_) => StageSetEditorScreen.fromImage(
       draft: draft,
       madePlates: {
@@ -137,6 +142,25 @@ Future<void> makeStageSetFromImages(
       },
     ),
   ));
+  if (saved == null || !navigator.mounted) return;
+  final library = container.read(stageSetLibraryProvider);
+  messenger
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      key: const ValueKey('stageSetSaved'),
+      content: Text(l10n.stageSetSaved),
+      action: SnackBarAction(
+        key: const ValueKey('stageSetSavedOpen'),
+        label: l10n.stageSetSavedOpen,
+        onPressed: () async {
+          // As stored now (it may have changed meanwhile); gone: nothing to open.
+          final current = await library.stageSet(saved.id);
+          if (current == null || !navigator.mounted) return;
+          await navigator.push(MaterialPageRoute<void>(
+              builder: (_) => StageSetEditorScreen(stageSet: current)));
+        },
+      ),
+    ));
 }
 
 /// Saves each of [sets] and paints its flat images (as the editor's save does); per set whether
