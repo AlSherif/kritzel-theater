@@ -219,8 +219,12 @@ class ScanSession extends ChangeNotifier {
         // details are logged: they could describe the family's photo.
         _unreadable = true;
         _discarded.add(_index);
-        _index++;
         await photo.discard();
+        // A back asked for while reading still goes to the previous photo (not on to the next,
+        // or past the last one to the round's end).
+        final previous = _backPending ? _previous() : null;
+        _backPending = false;
+        _index = previous ?? _index + 1;
       }
     }
   }
