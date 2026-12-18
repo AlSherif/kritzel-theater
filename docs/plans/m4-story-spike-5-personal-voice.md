@@ -158,3 +158,8 @@ Revision 1 — added to the current batch by the owner on 2026-12-17 ("add it to
   pr-summary, head-SHA links). Runs on 7d32300: CI 50202331471, Platform 50202331438, CLA 50202331594 (completed).
   Next: once green, merge with a merge commit, then the batch close-out on `docs/close-story-spike` (this is the
   batch's last plan; plan 4 merged as PR #92 with its close-out #95).
+- 2026-12-18: PR #99 merged once green (merge commit 45aaeef; head 7d32300, CI, Platform with 6 Android shards and CLA
+  green); remote branch deleted on merge, local `feat/personal-voice` deleted with `-D` (only this plan file differed),
+  remote refs pruned. The batch close-out goes on `docs/close-story-spike` (this is the batch's last plan).
+- Done: delivered and merged (PR #99); the owner's device check with a real Personal Voice is open (TASKS.md). Not to
+  be resumed.
