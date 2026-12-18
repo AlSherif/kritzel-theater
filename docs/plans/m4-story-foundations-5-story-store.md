@@ -165,3 +165,6 @@ batch pipeline describes, including the batch close-out. Blocking questions: non
 ## Review
 Revision 1 — self-review; architecture check with `isaqb-software-architect` (planning mode) on the batch, findings
 folded in; submitted for approval with the batch.
+
+## Execution notes (nonbinding)
+- Approved by the owner 2026-12-18 with the recommendations; plan 1 at revision 2 for role voices on every synthesized voice.
