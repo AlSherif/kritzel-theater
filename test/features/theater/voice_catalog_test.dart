@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:kritzel_theater/features/theater/data/voice_catalog.dart';
+import 'package:kritzel_theater/features/theater/domain/personal_voice.dart';
 import 'package:kritzel_theater/features/theater/domain/voice_choice.dart';
 
 const channel = MethodChannel('flutter_tts');
@@ -159,4 +160,80 @@ void main() {
         .setMockMethodCallHandler(channel, null);
     expect(await VoiceCatalog(FlutterTts()).voices(), isEmpty);
   });
+
+  group('Personal Voices', () {
+    const zoe = {
+      'name': 'Zoe',
+      'locale': 'en-US',
+      'quality': 'premium',
+      'identifier': 'com.apple.voice.premium.en-US.Zoe',
+    };
+    const listed = VoiceOption(
+        id: 'personal.listed',
+        name: 'Me',
+        locale: 'en-US',
+        quality: VoiceQuality.normal,
+        personal: true);
+    const unlisted = VoiceOption(
+        id: 'personal.unlisted',
+        name: 'Me too',
+        locale: 'de-DE',
+        quality: VoiceQuality.normal,
+        personal: true);
+
+    test('marks the engine\'s Personal Voices and adds the ones it misses',
+        () async {
+      answerVoices(() => [
+            zoe,
+            {
+              'name': 'Me',
+              'locale': 'en-US',
+              'quality': 'default',
+              'identifier': 'personal.listed',
+            },
+          ]);
+      final voices =
+          await VoiceCatalog(FlutterTts(), const _Personal([listed, unlisted]))
+              .voices();
+      expect([
+        for (final v in voices) (v.id, v.personal)
+      ], [
+        ('com.apple.voice.premium.en-US.Zoe', false),
+        ('personal.listed', true),
+        ('personal.unlisted', true),
+      ]);
+    });
+
+    test(
+        'gives no voices when the engine gives none, even with a Personal Voice',
+        () async {
+      answerVoices(() => null);
+      expect(
+          await VoiceCatalog(FlutterTts(), const _Personal([listed])).voices(),
+          isEmpty);
+    });
+
+    test('lists only the engine\'s voices without a Personal Voice', () async {
+      answerVoices(() => [zoe]);
+      final voices =
+          await VoiceCatalog(FlutterTts(), const NoPersonalVoice()).voices();
+      expect([for (final v in voices) v.personal], [false]);
+    });
+  });
+}
+
+class _Personal implements PersonalVoicePort {
+  const _Personal(this._voices);
+
+  final List<VoiceOption> _voices;
+
+  @override
+  Future<PersonalVoiceAccess> access() async => PersonalVoiceAccess.authorized;
+
+  @override
+  Future<PersonalVoiceAccess> requestAccess() async =>
+      PersonalVoiceAccess.authorized;
+
+  @override
+  Future<List<VoiceOption>> voices() async => _voices;
 }

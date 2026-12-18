@@ -4,7 +4,8 @@
 /// later).
 abstract interface class VoiceSource {
   /// Speaks [text] in [language] (BCP 47, e.g. "de-DE") with the given [pitch] and [speed]
-  /// multipliers (1.0 = device default).
+  /// multipliers (1.0 = device default); [narrator] marks the narrator's lines (the family may
+  /// give the narrator its own voice).
   ///
   /// Completes when the line has been spoken, or at once after [stop]. Throws [VoiceUnavailable]
   /// when it can't speak at all (no engine, language not available).
@@ -13,6 +14,7 @@ abstract interface class VoiceSource {
     required String language,
     required double pitch,
     required double speed,
+    bool narrator = false,
   });
 
   /// Ends the current line at once; a pending [speak] completes normally.

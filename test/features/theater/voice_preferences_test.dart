@@ -39,6 +39,18 @@ void main() {
     expect(await preferences.voiceFor('de-DE'), isNull);
   });
 
+  test('stores the narrator\'s own voice per language', () async {
+    final preferences = VoicePreferences();
+    expect(await preferences.narratorVoiceFor('en-US'), isNull);
+    await preferences.setNarratorVoiceFor('en-US', 'me');
+    expect(await VoicePreferences().narratorVoiceFor('en-GB'), 'me');
+    expect(await preferences.voiceFor('en-US'), isNull);
+    final store = await SharedPreferences.getInstance();
+    expect(store.getKeys(), {'theater.narratorVoice.en'});
+    await preferences.setNarratorVoiceFor('en-US', null);
+    expect(await preferences.narratorVoiceFor('en-US'), isNull);
+  });
+
   test('an unknown tempo value reads as normal', () async {
     SharedPreferences.setMockInitialValues({'theater.tempo': 'warp'});
     expect(await VoicePreferences().tempo(), Tempo.normal);
@@ -48,6 +60,7 @@ void main() {
     final preferences =
         VoicePreferences(() => Future.error(StateError('no store')));
     expect(await preferences.voiceFor('de-DE'), isNull);
+    expect(await preferences.narratorVoiceFor('de-DE'), isNull);
     expect(await preferences.tempo(), Tempo.normal);
     await expectLater(preferences.setTempo(Tempo.faster), throwsStateError);
   });

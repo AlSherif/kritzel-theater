@@ -86,12 +86,14 @@ class FakeStage implements StagePort {
 
 /// One [FakeVoice.speak] call.
 class SpokenLine {
-  SpokenLine(this.text, this.language, this.pitch, this.speed);
+  SpokenLine(this.text, this.language, this.pitch, this.speed,
+      {this.narrator = false});
 
   final String text;
   final String language;
   final double pitch;
   final double speed;
+  final bool narrator;
   final Completer<void> done = Completer<void>();
 }
 
@@ -112,9 +114,10 @@ class FakeVoice implements VoiceSource {
     required String language,
     required double pitch,
     required double speed,
+    bool narrator = false,
   }) {
     log.add('speak $text');
-    final line = SpokenLine(text, language, pitch, speed);
+    final line = SpokenLine(text, language, pitch, speed, narrator: narrator);
     lines.add(line);
     if (failing) return Future.error(const VoiceUnavailable('no engine'));
     if (!manual) line.done.complete();

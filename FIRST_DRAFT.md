@@ -316,6 +316,12 @@ default (on iOS usually a "compact" voice). Decisions (2026-12-08):
   play through the clip port of ADR-0010). **Distribution:** the owner wants the voices offered as downloads in the
   app without a server of our own; the options (store-hosted asset packs, a third-party host, the F-Droid build) are
   settled in that increment's plan (see the evaluation, "Distribution as in-app downloads").
+- **The parent's Personal Voice (owner, 2026-12-17; built 2026-12-18, plan
+  [personal-voice](docs/plans/m4-story-spike-5-personal-voice.md)):** the owner's own Apple Personal Voice can't be
+  shipped with the app (iOS keeps it on its owner's devices), but the app uses it there: on iPhone and iPad (iOS 17+)
+  the theater settings offer "Use my Personal Voice", which asks iOS once; the Personal Voice is then listed first in
+  its language and speaks either every part or, with "Narrator only", only the narrator while the figures keep their
+  voice. It stays a local system voice (ADR-0009); Android and devices without one don't show the option.
 
 ### Owner feedback after the M2 batch (2026-12-09): **PLANNED, see TASKS.md**
 Tested on an iPhone and the Android emulator: premium voices, choosing figures and backdrops and playing work well;
@@ -646,7 +652,7 @@ into a scene and no other info is available." Decisions (the owner chose to amen
 - The review stops asking about roles (no role tiles, no "Check the roles").
 - Plan 4 "Role-free figures" becomes "Default roles" (revision 2); plans 3 and 5 get revision 2; ADR-0015 is amended.
 
-### Scenes and AI scan output (owner, 2026-12-13): **PLANNED, M3 + spike first in M4, see TASKS.md**
+### Scenes and AI scan output (owner, 2026-12-13): **PLANNED, M3 + spike first in M4 (decided 2026-12-18), see TASKS.md**
 Idea (owner): the AI scan gives a good first result; the family adjusts it and starts defining scenes. A scene is a stage
 set (or one screen of it) plus figures with lines, sounds and actions over time. The AI generates scenes from the
 family's input, so places and timings come out right without placing everything by hand; the family reviews each scene
@@ -685,6 +691,47 @@ one background = one scene, and a stage set is a sequence of them.
 - The script and storage format this needs (a scene referring to a stage set instead of a copied backdrop, with a
   snapshot for `.story` export), as input to the M4 script format change; quality, cost and time per scene measured on
   the real photos.
+
+**Decided after the story spike (owner, 2026-12-18; [evaluation](docs/evaluations/story-generation.md),
+[ADR-0018](docs/architecture/adr/0018-parts-of-stories.md)):**
+1. **Flow:** one call per story (outline and all scenes), the family reviews all scenes, one call per round of change
+   requests; the outline is shown in the review, not approved separately. The app keeps untouched scenes itself.
+2. **Story model:** Muse Ember 1.1 at `low` as the default, Claude Haiku 5.5 as the fallback, in a story slot of its
+   own in the AI settings (model names stay configuration).
+3. **Scene and stage set:** one scene = one stage set screen, optionally opening with a journey from the previous
+   screen. Stage effects (sparkle, day and night, rain, wind) over the background. A background change within the
+   story is a screen transition to another stage set screen that keeps the figures the story names (owner: "changing
+   the background is also fine - that might be done by doing a screen transition while keeping the relevant
+   figures").
+4. **The M4 format change** holds: a placement scale (0.1–3), a cast cap of 6, stage effects and figure effects (bow,
+   stretch, shake, jump), ways up and down, a `transform` step within a scene and a role's figure per scene, a scene
+   referring to its stage set screen, stored text limits. In the app a scene refers to the stage set screen by id; only
+   an exported `.story` file carries a snapshot (plate and figures), so it plays on a device without that stage set.
+   Not now: loops inside a scene, a speaker-cue style per story.
+5. **Characters:** a character link between figures ("the same being") lives in `drawings`, set by hand and suggested
+   by the same name; a story role plays a figure per scene; stage set figures need no actor or character id.
+6. **Role changes from the prompt:** generation may give a fixed figure a role; the review asks before it is taken out
+   of the background. Figures a story leaves out stay on stage as placed.
+7. **Manual adjustment in v1:** drag a figure's start place and pinch its size per scene; no manual timing (change
+   requests cover it).
+8. **Per-field limits** (asked in the schema / stored): title 40 / 1,000, role name 30 / 1,000, outline summary
+   200 / 2,000, narration line 160 / 2,000, dialogue line 120 / 2,000, stage wish 160 / 2,000.
+9. **Structure:** `stories` gets enforced inner parts (`stage_sets`, `writing`, `sharing`, `library`); no `stage`
+   module for now (ADR-0018).
+10. **Order of the rest of M4:** own voices and recorded lines first (2026-12-17), then the parts of `stories` with
+    `FigureCatalog`, the format change, the writer, the prompt screen with review and change round, manual adjustment.
+    Before the rest of M4 is planned: the agent's UI/UX exploration (after plan 5).
+
+**From watching the stories on the iPhone (owner, 2026-12-18):**
+- On a journey the travelling figure stays in the middle, hopping or walking, while the backgrounds move; the figures
+  of the target screen belong to that screen and arrive with it.
+- A figure keeps its scene scale while walking in and travelling, and changes size only when the story asks for it.
+- The background between two screens shows what you travel through (a city, woods, or a generic moving or blending
+  background, e.g. in the colours of the start and end screens), not versions of the same room.
+- Mouths as figure parts, moved while the figure speaks (up and down, or a shake).
+- A spike on an AI background clean-up: remove the figures from a background and generate a clean, empty one
+  (paid image requests only with the owner's key and go-ahead). Otherwise figures look nicer on a separate background
+  drawing without cut-outs.
 
 ### Stage sets from images, and where things come from (owner, 2026-12-14): **PLANNED, see TASKS.md (M2.6 follow-ups)**
 From the owner's phone check of the M2.6 batch.
