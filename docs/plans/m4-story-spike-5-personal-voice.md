@@ -147,3 +147,10 @@ Revision 1 — added to the current batch by the owner on 2026-12-17 ("add it to
   catalog returned a non-empty list after a failed engine read, so `FlutterTtsVoice` cached it and lost its retry; now
   an empty engine list gives an empty catalog. Tests added for both. Gates after the fixes: format, analyze, affected
   tests; the full `flutter test` (1779 passed) ran before them.
+- T4 iOS, full suite on the iPhone 18 Pro simulator (iOS 27.2, `run_integration_tests.sh`): 17 of 17 files passed
+  at first attempt (the review fixes, Dart only, were committed while it ran: `ai_scan` and `ai_settings` ran on the
+  code before them). Docs: theater module page ("Personal Voice (iOS 17+)", the preference key, the port), ADR-0009
+  note, FIRST_DRAFT.md ("Voice quality"), TASKS.md line ticked plus an "Owner:" device-check line, `docs/log.md`.
+- T4 iOS, full suite on the iPad Pro 13-inch (M5) simulator (iOS 27.2): 17 of 17 files passed at first attempt, on
+  the final code ("personal voice: unsupported" there too). Both simulators shut down afterwards.
+- Intent: push `feat/personal-voice` to `origin` and open the PR (Android CI runs on it; iOS runs nightly).
