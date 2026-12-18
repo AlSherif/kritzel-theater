@@ -200,3 +200,34 @@ folded in; submitted for approval with the batch.
 
 ## Execution notes (nonbinding)
 - Approved by the owner 2026-12-18 with the recommendations; plan 1 at revision 2 for role voices on every synthesized voice.
+- 2026-12-19, start: worktree `kritzel-theater-next`, branch `feat/own-neural-voice` from origin/main ddcd7f7 (docs-only
+  merges since the baseline dc6733f); clean working tree before the first edit. App size before (release, this
+  machine): APK arm64-v8a 34.3 MB, armeabi-v7a 29.4 MB, x86_64 40.2 MB; iOS `Runner.app` 32.6 MB.
+- T2 (partly, 8091d4e): `assets/voices/voices.lock.json` (16 files, pinned rhasspy/piper-voices f91ed70, apptor-tiny-tts
+  0b69622, northlight 2df88f5; CMUdict from github.com/cmusphinx/cmudict 7479086, because it has no Hugging Face home:
+  same kind of public pinned download), `scripts/fetch_voices.py` (fetch + verify; `--check` without network),
+  `.gitignore`, per-pack `credits.txt`. Checked: fetch 8 s, second run no-op, a changed file fails `--check` and is
+  repaired by a fetch; licences match the evaluation (Thorsten SHA-256 fd270eb3… as recorded). Still open in T2: CI
+  steps (`ci.yml`, `platform.yml` with cache), `CLAUDE.md` line; pubspec asset folders are in the working tree.
+- T1 probe (throwaway `integration_test/own_voice_probe_test.dart`, uncommitted): **stop condition hit on iOS.**
+  - `onnxruntime_plus` 1.5.0 (MIT, FFI; Android ORT 1.22.0 16 KB-aligned, arm64 + armv7 only): on the arm64 Android
+    emulator (Pixel 7, API 34) the whole pipeline runs: load 0.7 s per pack (assets read 0.4 s), German RTF 0.062
+    (first line 0.34 s for 5.2 s audio), English RTF 0.052 (first line 0.20 s); phoneme mismatch against the
+    evaluation's reference: German lines 0.0 %, names 0.0 %; English lines 0.0 %, names 0.7 % (Glitzerfee final iː,
+    Trötofant flap); `audioplayers` 6.8.1 played a WAV and sent its completion event (2.0 s clip → 2.2 s). Needed a
+    local compileSdk override for the plugin (it compiles against android-33; AGP's AAR check fails); no x86_64
+    library, so the CI emulators (x86_64) would need Microsoft's `onnxruntime-android` AAR from Maven Central as well.
+  - **iOS does not build with it:** its pinned ORT 1.15.1 binary
+    (`onnxruntimepackages.z14.web.core.windows.net/pod-archive-onnxruntime-c-1.15.1.zip`) returns 404 (SPM and
+    CocoaPods); all official ORT iOS pods 1.18–1.30 point to `download.onnxruntime.ai`, which serves a wrong TLS
+    certificate (`*.azureedge.net`) and 404 today; official pods from 1.21 on need iOS 15.1. `onnxruntime` (gtbluesky)
+    has the same dead 1.15.1 pod. `flutter_onnxruntime` 1.10.0 (MIT, ORT 1.28.0, iOS via a GitHub-hosted SPM fork,
+    Android via Maven incl. x86_64) needs **iOS 16.0** (plan T1: owner decision). `sherpa_onnx` can't run the G2P models.
+  - Personal Voice (7a): the simulator has none; Apple's forum reports that `AVSpeechSynthesizer.write` (buffer
+    callback) is not supported for Personal Voices ("Cannot use AVSpeechSynthesizerBufferCallback with Personal
+    Voices"), so the write path is out; flutter_tts passes pitch and rate to every voice already; whether iOS honours
+    pitch for a Personal Voice is left to the owner's device check (record as limitation if not).
+  - Working tree (uncommitted, kept for the resume): pubspec deps `onnxruntime_plus`, `audioplayers` + asset folders;
+    domain ports (`spoken_line`, `role_voices`, `audio_playback`, `voice_packs`); `data/neural/` (normalizers,
+    German/English G2P, Piper ids, PCM/WAV, `onnx_voice.dart` on onnxruntime_plus); `bundled_voice_packs`,
+    `clip_cache`; fixture `test/fixtures/voices/reference_phonemes.json`; probe files. Stopped here for the owner.
