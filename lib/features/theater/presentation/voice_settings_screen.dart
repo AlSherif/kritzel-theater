@@ -155,12 +155,17 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
     await _reloadVoices();
   }
 
+  /// On return to the app: the access may have changed, or a Personal Voice may have been
+  /// created meanwhile (iOS Settings).
   Future<void> _refreshPersonal() async {
     if (_personalAccess == PersonalVoiceAccess.unsupported) return;
     final access = await _personalVoice.access();
-    if (!mounted || access == _personalAccess) return;
-    setState(() => _personalAccess = access);
-    await _reloadVoices();
+    if (!mounted) return;
+    final changed = access != _personalAccess;
+    if (changed) setState(() => _personalAccess = access);
+    if (changed || access == PersonalVoiceAccess.authorized) {
+      await _reloadVoices();
+    }
   }
 
   Future<void> _reloadVoices() async {

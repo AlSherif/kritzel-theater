@@ -20,7 +20,7 @@ class FakePersonalVoice implements PersonalVoicePort {
 
   PersonalVoiceAccess current;
   final PersonalVoiceAccess afterRequest;
-  final List<VoiceOption> devicesVoices;
+  List<VoiceOption> devicesVoices;
   var requests = 0;
 
   @override
@@ -219,6 +219,20 @@ void main() {
     final port = FakePersonalVoice(PersonalVoiceAccess.denied);
     await pumpScreen(tester, port);
     port.current = PersonalVoiceAccess.authorized;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(key('personalVoiceReady'), findsOneWidget);
+    expect(key('voice-en-personal.me'), findsOneWidget);
+  });
+
+  testWidgets('a Personal Voice created meanwhile: listed on return',
+      (tester) async {
+    final port =
+        FakePersonalVoice(PersonalVoiceAccess.authorized, devicesVoices: []);
+    await pumpScreen(tester, port);
+    expect(key('personalVoiceNone'), findsOneWidget);
+    port.devicesVoices = const [me];
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();

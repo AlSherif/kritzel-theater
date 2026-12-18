@@ -25,9 +25,11 @@ class VoiceCatalog {
   final PersonalVoicePort _personal;
 
   /// Every voice the engine reports, network voices included (marked), and the device's
-  /// Personal Voices (marked); empty when the engine gives none or fails.
+  /// Personal Voices (marked); empty when the engine gives none or fails (so a caller reads again
+  /// later, as after a failed read).
   Future<List<VoiceOption>> voices() async {
     final engine = await _engineVoices();
+    if (engine.isEmpty) return engine;
     final personal = {
       for (final voice in await _personal.voices()) voice.id: voice
     };
