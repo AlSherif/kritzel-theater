@@ -41,3 +41,6 @@ accordingly. Without a local voice for the language the adapter only sets the la
 - An engine that streams without reporting it can't be detected by the app; the rule covers what the platform reports.
 - An own neural voice (option B in `TASKS.md`, e.g. Piper via sherpa_onnx) would run on the device and keep this rule.
 - Evaluated 2026-12-10: [neural-voice](../../evaluations/neural-voice.md) (own Piper voice: not yet; owner decision pending).
+- Note 2026-12-18 (plan [personal-voice](../../plans/m4-story-spike-5-personal-voice.md)): the parent's Apple Personal
+  Voice (iOS 17+) is a local system voice: iOS keeps it on the device and synthesizes it there, and the app uses it only
+  after the system's permission, through the same `flutter_tts` path. The rule holds; the app ships and sends no voice.
