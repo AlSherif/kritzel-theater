@@ -127,7 +127,9 @@ DrawingFindingsApplied applyDrawingFindings(DrawingDescription? description,
 }
 
 /// [stored] with the findings of the figures that no longer exist (not in [existing]) open
-/// again, so a new cut of them can take them; [stored] itself if all its figures exist.
+/// again, so a new cut of them can take them; [stored] itself if all its figures exist. A
+/// finding the family put back into the background ([AppliedAnalysis.rejected]) stays closed
+/// (plan exploration-fixes, Decision 1).
 StoredAnalysis reopenDeletedFindings(
     StoredAnalysis stored, Set<FigureId> existing) {
   final applied = stored.applied;
@@ -145,10 +147,38 @@ StoredAnalysis reopenDeletedFindings(
         for (final f in applied.figures)
           if (existing.contains(f.figure)) f
       ],
-      unmatched: [
+      unmatched: {
         ...applied.unmatched,
-        for (final f in gone) f.finding,
-      ]..sort(),
+        for (final f in gone)
+          if (!applied.rejected.contains(f.finding)) f.finding,
+      }.toList()
+        ..sort(),
+      rejected: applied.rejected,
+    ),
+  );
+}
+
+/// [stored] with the finding of [figure] rejected: the family put the figure back into the
+/// background ("Not a figure"), so its finding is never offered again for this analysis (plan
+/// exploration-fixes, Decision 1). Null when [figure] isn't matched to a finding in [stored].
+StoredAnalysis? rejectFinding(StoredAnalysis stored, FigureId figure) {
+  final applied = stored.applied;
+  final match = applied.of(figure);
+  if (match == null) return null;
+  return StoredAnalysis(
+    analysis: stored.analysis,
+    analysedAt: stored.analysedAt,
+    applied: AppliedAnalysis(
+      drawing: applied.drawing,
+      figures: [
+        for (final f in applied.figures)
+          if (f.figure != figure) f
+      ],
+      unmatched: [
+        for (final i in applied.unmatched)
+          if (i != match.finding) i
+      ],
+      rejected: {...applied.rejected, match.finding}.toList(),
     ),
   );
 }

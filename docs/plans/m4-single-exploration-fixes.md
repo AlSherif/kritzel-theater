@@ -166,3 +166,5 @@ cost limit, the gate dialogs in phone landscape, and putting a figure back then 
 
 ## Execution notes (nonbinding)
 - Approved by the owner 2026-12-18 ("i also approve the exploration fixes"), revision 1; rebased onto dc6733f (PR #103, docs only) before execution.
+- Baseline: 588f354; actual base dc6733f (PR #103, docs only) plus the four notes commits up to f5d5990. Worktree clean before the first edit.
+- T1 done: `AppliedAnalysis.rejected`, `rejectFinding` (pure, `apply_rules.dart`), `reopenDeletedFindings` and `findingsToCut` leave rejected findings closed; `DrawingLibrary.putBackIntoBackground` (refuses the automatic plate, an unmatched figure and a newer record), `FigureDeleter.putBackIntoBackground` (an unmatched figure falls back to `delete`: the pager also offers the put-back for `foundByAi` figures without a match), pager uses it; record version 1 → 2 (`applied_json.rejected`, absent in v1 = none). No drift schema change. There are no JSON fixtures for the scan record: the v1 read is tested by rewriting a stored row as v1 (`analysis_library_test.dart`).
