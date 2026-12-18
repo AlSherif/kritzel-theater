@@ -10,8 +10,9 @@ import 'figure_fields.dart';
 /// A picture's fields in the AI results (plan ai-results-review, Decision 1), built from the
 /// same rows as [FigureFields]: title, description, the AI's tags by category, the title for a
 /// stage set and where it takes place. Each field the AI set shows a small undo while it still
-/// holds the AI's value ([AppliedAnalysis.canUndoDrawing] of [applied]); an edit or an undo is
-/// the family's. Writes happen at once through [onDescription] (texts when submitted, left or
+/// holds the AI's value ([AppliedAnalysis.canUndoDrawing] of [applied]), and after an undo a
+/// redo back to the AI's value ([AppliedAnalysis.canRedoDrawing]; plan ai-review-fixes); an
+/// edit, an undo or a redo is the family's. Writes happen at once through [onDescription] (texts when submitted, left or
 /// when the fields close); a failed write shows the value before again.
 class DrawingFields extends StatefulWidget {
   const DrawingFields({
@@ -43,6 +44,9 @@ class _DrawingFieldsState extends State<DrawingFields> {
   };
   var _writes = 0;
   var _closing = false;
+
+  /// The fields whose last change here was a redo: their undo is offered again.
+  final _redone = <DrawingDescriptionField>{};
 
   static const _textFields = [
     DrawingDescriptionField.title,
@@ -89,8 +93,10 @@ class _DrawingFieldsState extends State<DrawingFields> {
     super.dispose();
   }
 
-  /// Writes [next] as the family's change of [field].
-  void _describe(DrawingDescriptionField field, DrawingDescription next) {
+  /// Writes [next] as the family's change of [field] ([redo]: the AI's value put back).
+  void _describe(DrawingDescriptionField field, DrawingDescription next,
+      {bool redo = false}) {
+    redo ? _redone.add(field) : _redone.remove(field);
     final previous = _description;
     final serial = ++_writes;
     void show() => _description =
@@ -145,7 +151,8 @@ class _DrawingFieldsState extends State<DrawingFields> {
     final current = _description;
     if (applied == null ||
         current == null ||
-        !applied.canUndoDrawing(current, field)) {
+        !applied.canUndoDrawing(current, field,
+            afterRedo: _redone.contains(field))) {
       return null;
     }
     return () {
@@ -155,12 +162,28 @@ class _DrawingFieldsState extends State<DrawingFields> {
     };
   }
 
+  VoidCallback? _redo(DrawingDescriptionField field) {
+    final applied = widget.applied;
+    final current = _description;
+    if (applied == null ||
+        current == null ||
+        !applied.canRedoDrawing(current, field)) {
+      return null;
+    }
+    return () {
+      final redone = applied.redoneDrawing(current, field);
+      _texts[field]?.show(_textOf(redone, field));
+      _describe(field, redone, redo: true);
+    };
+  }
+
   Widget _text(DrawingDescriptionField field, String label, int limit,
           {bool multiline = false}) =>
       FieldRow(
         id: field.name,
         label: label,
         onUndo: _undo(field),
+        onRedo: _redo(field),
         child: FieldTextInput(
           inputKey: ValueKey('drawingField-${field.name}'),
           text: _texts[field]!,
@@ -187,6 +210,7 @@ class _DrawingFieldsState extends State<DrawingFields> {
           id: DrawingDescriptionField.tags.name,
           label: l10n.aiTagsLabel,
           onUndo: _undo(DrawingDescriptionField.tags),
+          onRedo: _redo(DrawingDescriptionField.tags),
           child: AiTagChips(
             tags: _description?.tags ?? TagSet.empty,
             onChanged: (tags) => _setField(

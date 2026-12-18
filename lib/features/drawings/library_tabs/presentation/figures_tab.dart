@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -200,14 +198,10 @@ class FiguresTab extends ConsumerWidget {
       BuildContext context, WidgetRef ref, Figure figure) async {
     final l10n = AppLocalizations.of(context);
     // Read before waiting: the tab may be gone once the gate is passed.
-    final library = ref.read(drawingLibraryProvider);
-    final plates = ref.read(backgroundPlatesProvider);
+    final deleter = ref.read(figureDeleterProvider);
     if (await confirmByParent(context, action: l10n.deleteFigureQuestion)) {
-      await library.deleteFigure(figure.id);
-      // The automatic plate shows every cut-out painted out: one fewer now.
-      if (!figure.isPlate) {
-        unawaited(plates.refresh(figure.drawing).then((_) {}, onError: (_) {}));
-      }
+      // The automatic plate follows: one cut-out fewer painted out.
+      await deleter.delete(figure);
     }
   }
 

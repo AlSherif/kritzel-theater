@@ -71,14 +71,16 @@ class FakeRenderer implements BackdropRenderer {
 }
 
 /// Paints nothing out (returns the drawing, or [painted] if set); remembers what it was asked
-/// to remove.
+/// to remove, and how often.
 class FakeRemover implements ActorRemover {
   List<ActorCutout> last = const [];
   Uint8List? painted;
+  int calls = 0;
 
   @override
   Future<Uint8List> removeActors(
       Uint8List drawingJpeg, List<ActorCutout> actors) async {
+    calls++;
     last = actors;
     return painted ?? drawingJpeg;
   }
