@@ -1,0 +1,10 @@
+Kritzel-Theater German voice "Thorsten" (pack de-thorsten-medium)
+
+Voice: Piper voice de_DE-thorsten-medium, rhasspy/piper-voices (MIT licence),
+https://huggingface.co/rhasspy/piper-voices - fine-tuned from the rdh base model (CC0).
+Recordings: Thorsten-Voice by Thorsten Müller, CC0 1.0, https://github.com/thorstenMueller/Thorsten-Voice
+Thank you, Thorsten.
+
+Phonemizer: apptor-g2p-de from apptor-tiny-tts, Apache License 2.0,
+https://huggingface.co/apptor/apptor-tiny-tts - the app runs the published model and a Dart port of the
+word exceptions of tinyvoca/g2p_de.py. The licence text ships with the pack (LICENSE-apptor-tiny-tts).
