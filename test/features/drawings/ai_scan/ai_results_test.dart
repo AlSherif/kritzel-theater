@@ -16,6 +16,8 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_results_pager.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/drawing_fields.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_scan_providers.dart';
+import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart'
+    show FigureDeleter, figureDeleterProvider;
 import 'package:kritzel_theater/features/drawings/library_tabs/presentation/figure_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -53,6 +55,8 @@ void main() {
       .text;
 
   Finder undo(String field) => find.byKey(ValueKey('fieldUndo-$field'));
+
+  Finder redo(String field) => find.byKey(ValueKey('fieldRedo-$field'));
 
   Future<Figure> stored(WidgetTester tester, Figure figure) async =>
       (await tester.runAsync(() => h.library.figure(figure.id)))!;
@@ -147,6 +151,74 @@ void main() {
           await h.closeSheet(tester);
         });
       }
+    }
+
+    for (final (size, label) in librarySizes) {
+      testWidgets(
+          'undo turns into a redo to the AI\'s value and back; a hand edit '
+          'ends both ($label)', (tester) async {
+        await h.fill(tester);
+        await analyse(tester);
+        final l10n = lookupAppLocalizations(const Locale('en'));
+        await h.pump(tester, size, const FiguresTab());
+        final girl = h.figures['Mia']!;
+        await h.tapKey(tester, 'figure-${girl.id.value}');
+
+        // The name: undo, redo, undo again.
+        expect(redo('name'), findsNothing);
+        await h.tapKey(tester, 'fieldUndo-name');
+        expect(undo('name'), findsNothing);
+        expect(redo('name'), findsOneWidget);
+        expect(
+            tester.widget<IconButton>(redo('name')).tooltip, l10n.aiFieldRedo);
+        await h.tapKey(tester, 'fieldRedo-name');
+        expect(nameShown(tester), 'Mira');
+        expect((await stored(tester, girl)).name, 'Mira');
+        expect(redo('name'), findsNothing);
+        expect(undo('name'), findsOneWidget);
+        await h.tapKey(tester, 'fieldUndo-name');
+        expect(nameShown(tester), 'Mia');
+        expect(redo('name'), findsOneWidget);
+        // A hand edit to another name ends both.
+        await tester.enterText(
+            find.byKey(const ValueKey('figureName')), 'Lena');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await h.settle(tester);
+        expect(undo('name'), findsNothing);
+        expect(redo('name'), findsNothing);
+
+        // The role with "makes sounds".
+        await h.tapKey(tester, 'fieldUndo-role');
+        expect(redo('role'), findsOneWidget);
+        await h.tapKey(tester, 'fieldRedo-role');
+        var figure = await stored(tester, girl);
+        expect((figure.defaultRole, figure.makesSounds),
+            (DefaultRole.movable, false));
+        expect(undo('role'), findsOneWidget);
+        expect(redo('role'), findsNothing);
+
+        // A description field.
+        await h.tapKey(tester, 'fieldUndo-what');
+        expect((await description(tester, girl))!.what, isNull);
+        expect(redo('what'), findsOneWidget);
+        await h.tapKey(tester, 'fieldRedo-what');
+        expect((await description(tester, girl))!.what, 'girl');
+        expect(
+            tester
+                .widget<TextField>(find.byKey(const ValueKey('figureWhat')))
+                .controller!
+                .text,
+            'girl');
+        expect(undo('what'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await h.closeSheet(tester);
+
+        // Opened again: the redo is the family's pick of the AI's value, no undo then.
+        await h.tapKey(tester, 'figure-${girl.id.value}');
+        expect(undo('what'), findsNothing);
+        expect(redo('what'), findsNothing);
+        await h.closeSheet(tester);
+      });
     }
 
     testWidgets(
@@ -316,6 +388,25 @@ void main() {
 
     Future<void> next(WidgetTester tester) => h.tapKey(tester, 'aiResultsNext');
 
+    /// The widget of [key] on the page in view (scrolled up or down).
+    T inView<T extends Widget>(WidgetTester tester, String key) {
+      final width =
+          tester.view.physicalSize.width / tester.view.devicePixelRatio;
+      final all = find.byKey(ValueKey(key));
+      return [
+        for (final element in all.evaluate())
+          if (tester.getCenter(find.byElementPredicate((e) => e == element))
+              case Offset(:final dx) when dx >= 0 && dx <= width)
+            element.widget as T
+      ].single;
+    }
+
+    String shownHeading(WidgetTester tester) =>
+        inView<Text>(tester, 'aiResultsHeading').data!;
+
+    String shownName(WidgetTester tester) =>
+        inView<TextField>(tester, 'figureName').controller!.text;
+
     for (final (size, label) in librarySizes) {
       for (final locale in ['en', 'de']) {
         testWidgets(
@@ -478,6 +569,167 @@ void main() {
       }
     }
 
+    for (final (size, label) in librarySizes) {
+      testWidgets(
+          'a figure goes back into the background after a plain confirmation: '
+          'the next page shows, the plate is painted again ($label)',
+          (tester) async {
+        await h.fill(tester);
+        await analyse(tester);
+        final l10n = lookupAppLocalizations(const Locale('en'));
+        await h.pump(tester, size, AiResultsPager(drawings: [h.room, h.sheet]));
+        Future<Figure?> figure(String name) => tester
+            .runAsync<Figure?>(() => h.library.figure(h.figures[name]!.id));
+        Future<void> paintedOnce(int calls) async {
+          for (var i = 0; i < 200 && h.remover.calls < calls; i++) {
+            await tester.runAsync(
+                () => Future<void>.delayed(const Duration(milliseconds: 20)));
+          }
+          // Settled: no repaint beyond the one per figure.
+          await h.settle(tester);
+          expect(h.remover.calls, calls);
+        }
+
+        // Mia, figure 1 of 3: "No" keeps her.
+        await next(tester);
+        expect(shownHeading(tester), l10n.aiResultsFigure(1, 3));
+        await h.tapKey(tester, 'aiResultsToBackground');
+        expect(find.text(l10n.aiResultsToBackgroundQuestion), findsOneWidget);
+        expect(find.byKey(const ValueKey('parentGateHold')), findsNothing,
+            reason: 'a correction of the scan: no parent gate');
+        await h.tapKey(tester, 'aiResultsToBackgroundNo');
+        expect(await figure('Mia'), isNotNull);
+        expect(shownHeading(tester), l10n.aiResultsFigure(1, 3));
+        expect(h.remover.calls, 0);
+
+        // "Yes": she goes, the room's plate is painted again once, the tree follows.
+        await h.tapKey(tester, 'aiResultsToBackground');
+        await h.tapKey(tester, 'aiResultsToBackgroundYes');
+        expect(await figure('Mia'), isNull);
+        await paintedOnce(1);
+        // The tree and the house painted out, not Mia.
+        expect([for (final c in h.remover.last) c.box.x],
+            unorderedEquals([80, 160]));
+        expect(shownHeading(tester), l10n.aiResultsFigure(1, 2));
+        expect(shownName(tester), 'Tree');
+
+        // The room's last figure (the house): the sheet's picture follows.
+        await next(tester);
+        expect(shownHeading(tester), l10n.aiResultsFigure(2, 2));
+        await h.tapKey(tester, 'aiResultsToBackground');
+        await h.tapKey(tester, 'aiResultsToBackgroundYes');
+        expect(await figure('House'), isNull);
+        await paintedOnce(2);
+        expect(shownHeading(tester), l10n.aiScanPicture(2));
+
+        // The very last page (the ball): the page before it shows.
+        await next(tester);
+        await next(tester);
+        expect(shownHeading(tester), l10n.aiResultsFigure(2, 2));
+        expect(shownName(tester), 'Ball');
+        await h.tapKey(tester, 'aiResultsToBackground');
+        await h.tapKey(tester, 'aiResultsToBackgroundYes');
+        expect(await figure('Ball'), isNull);
+        expect(shownHeading(tester), l10n.aiResultsFigure(1, 1));
+        expect(shownName(tester), 'Sun');
+
+        // The room's last figure: its picture page stays.
+        await h.tapKey(tester, 'aiResultsPrevious');
+        await h.tapKey(tester, 'aiResultsPrevious');
+        expect(shownHeading(tester), l10n.aiResultsFigure(1, 1));
+        expect(shownName(tester), 'Tree');
+        await h.tapKey(tester, 'aiResultsToBackground');
+        await h.tapKey(tester, 'aiResultsToBackgroundYes');
+        expect(await figure('Tree'), isNull);
+        expect(shownHeading(tester), l10n.aiScanPicture(2));
+        await h.tapKey(tester, 'aiResultsPrevious');
+        expect(shownHeading(tester), l10n.aiScanPicture(1));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('a failed delete keeps the page and says so', (tester) async {
+      await h.fill(tester);
+      await analyse(tester);
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      await h.pump(
+          tester, librarySizes.first.$1, AiResultsPager(drawings: [h.room]),
+          extra: [figureDeleterProvider.overrideWithValue(_FailingDeleter())]);
+      await next(tester);
+      await h.tapKey(tester, 'aiResultsToBackground');
+      await h.tapKey(tester, 'aiResultsToBackgroundYes');
+      expect(find.text(l10n.actionFailed), findsOneWidget);
+      expect(shownHeading(tester), l10n.aiResultsFigure(1, 3));
+    });
+
+    for (final (size, label) in librarySizes) {
+      testWidgets(
+          'back goes to the previous page and leaves on the first; Done leaves '
+          'from any page ($label)', (tester) async {
+        await h.fill(tester);
+        await analyse(tester);
+        final l10n = lookupAppLocalizations(const Locale('en'));
+        await h.pump(
+            tester,
+            size,
+            Builder(
+                builder: (context) => TextButton(
+                    key: const ValueKey('openPager'),
+                    onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                            builder: (_) =>
+                                AiResultsPager(drawings: [h.room]))),
+                    child: const Text('open'))));
+        Future<void> back() async {
+          await tester.tap(find.byType(BackButton));
+          await h.settle(tester);
+        }
+
+        await h.tapKey(tester, 'openPager');
+        await next(tester);
+        await next(tester);
+        expect(shownHeading(tester), l10n.aiResultsFigure(2, 3));
+        // The app bar's back arrow.
+        await back();
+        expect(shownHeading(tester), l10n.aiResultsFigure(1, 3));
+        // The system back.
+        await tester.binding.handlePopRoute();
+        await h.settle(tester);
+        expect(shownHeading(tester), l10n.aiResultsPicture);
+        // On the first page back leaves.
+        await back();
+        expect(find.byKey(const ValueKey('aiResultsPages')), findsNothing);
+        // "Done" leaves from a later page.
+        await h.tapKey(tester, 'openPager');
+        await next(tester);
+        await h.tapKey(tester, 'aiResultsDone');
+        expect(find.byKey(const ValueKey('aiResultsPages')), findsNothing);
+        expect(find.byKey(const ValueKey('openPager')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('a picture\'s field: undo, redo, undo', (tester) async {
+      await h.fill(tester);
+      await analyse(tester);
+      await h.pump(
+          tester, librarySizes.first.$1, AiResultsPager(drawings: [h.room]));
+      Future<String?> title() async =>
+          (await tester.runAsync(() => h.library.drawingMetadata(h.room.id)))!
+              .description!
+              .title;
+      await h.tapKey(tester, 'fieldUndo-title');
+      expect(await title(), isNull);
+      expect(undo('title'), findsNothing);
+      await h.tapKey(tester, 'fieldRedo-title');
+      expect(await title(), 'In the room');
+      expect(redo('title'), findsNothing);
+      await h.tapKey(tester, 'fieldUndo-title');
+      expect(await title(), isNull);
+      expect(redo('title'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('one picture: no switch; without the wiring no last page',
         (tester) async {
       await h.fill(tester);
@@ -546,4 +798,10 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+}
+
+/// Deletes nothing: every delete fails.
+class _FailingDeleter implements FigureDeleter {
+  @override
+  Future<void> delete(Figure figure) async => throw StateError('failed');
 }

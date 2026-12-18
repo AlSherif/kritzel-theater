@@ -59,7 +59,11 @@ export 'domain/tags.dart' show groupByDrawing, groupByTag, TagCount;
 export 'presentation/drawing_thumbnail.dart' show DrawingThumbnail;
 export 'presentation/figure_sprite.dart' show FigureSprite;
 export 'presentation/library_providers.dart'
-    show backgroundPlatesProvider, drawingLibraryProvider;
+    show
+        backgroundPlatesProvider,
+        drawingLibraryProvider,
+        FigureDeleter,
+        figureDeleterProvider;
 export 'presentation/library_widgets.dart'
     show
         figuresFocusProvider,

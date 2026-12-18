@@ -36,8 +36,10 @@ import '../test/support/synthetic_photo.dart';
 /// saved without the AI is analysed from its menu: the AI's names fill the unnamed figures, the
 /// family's name stays; analysing again asks first, and cancel sends nothing. In (a) the
 /// review then goes on to "Check the AI's results" (plan ai-results-review): the family undoes
-/// the AI's name (and role or view) of the first figure, swipes on, renames the next and pages
-/// to the end; the library keeps it. (c) The cut
+/// the AI's name (redoes and undoes it again, plan ai-review-fixes) and role or view of the
+/// first figure, swipes on, renames the next, goes back a page with the app bar's back and
+/// pages to the end, putting the second picture's first figure back into the background on the
+/// way; the library keeps it. (c) The cut
 /// assist (plan ai-cut-assist): the AI sees one figure as two, the review splits it on the
 /// device and marks both "found by the AI"; after one of them is deleted, the image's menu
 /// offers to cut out the figure the AI found, in a "Cut more" round with only that. Screenshots
@@ -203,6 +205,14 @@ void main() {
       // Undo the AI's name: the figure has none again, as the family's choice; and the role or
       // view the AI changed goes back as well.
       await tapVisible(tester, 'fieldUndo-name');
+      // Redo puts the AI's name back, then undo takes it away again (plan ai-review-fixes).
+      expect(visible('fieldUndo-name'), findsNothing);
+      await tapVisible(tester, 'fieldRedo-name');
+      expect((await library.figure(first.first.id))!.name,
+          firstRecord.applied.of(first.first.id)!.aiName);
+      expect(visible('fieldRedo-name'), findsNothing);
+      await tapVisible(tester, 'fieldUndo-name');
+      expect(visible('fieldRedo-name'), findsOneWidget);
       for (final field in ['role', 'orientation']) {
         if (visible('fieldUndo-$field').evaluate().isNotEmpty) {
           await tapVisible(tester, 'fieldUndo-$field');
@@ -229,13 +239,38 @@ void main() {
         await tester.enterText(visible('figureName'), 'Lotta');
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await settle(tester);
+        // The app bar's back goes to the previous page (plan ai-review-fixes), not out.
+        await tester.tap(find.byType(BackButton));
+        await settle(tester);
+        expect(
+            find.text(l10n.aiResultsFigure(1, first.length)), findsOneWidget);
+        await tapVisible(tester, 'aiResultsNext');
       }
-      // Through every page to the end, then done.
+      // Through every page to the end, then done; the second picture's first figure goes
+      // back into the background on the way (plain confirmation, no parent gate).
+      final second = (await library.figures(drawing: drawings.first.id))
+        ..sort((a, b) => a.box.x.compareTo(b.box.x));
       while (tester
               .widget<FilledButton>(find.byKey(const ValueKey('aiResultsNext')))
               .onPressed !=
           null) {
+        final atSecondPicture = find
+            .text(l10n.aiScanPicture(2))
+            .hitTestable()
+            .evaluate()
+            .isNotEmpty;
         await tapVisible(tester, 'aiResultsNext');
+        if (atSecondPicture && second.isNotEmpty) {
+          expect(find.text(l10n.aiResultsFigure(1, second.length)),
+              findsOneWidget);
+          await tapVisible(tester, 'aiResultsToBackground');
+          expect(find.text(l10n.aiResultsToBackgroundQuestion), findsOneWidget);
+          expect(find.byKey(const ValueKey('parentGateHold')), findsNothing);
+          await tapKey(tester, 'aiResultsToBackgroundYes');
+          expect(await library.figure(second.first.id), isNull);
+          expect(await library.figures(drawing: drawings.first.id),
+              hasLength(second.length - 1));
+        }
       }
       await tapKey(tester, 'aiResultsDone');
       expect(find.byKey(const ValueKey('aiResultsPages')), findsNothing);
