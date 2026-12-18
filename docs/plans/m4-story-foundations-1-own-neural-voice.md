@@ -1,14 +1,14 @@
 ---
 type: Plan
 title: "M4 · Story foundations · 1/5 · Own neural voice"
-description: "The app's own offline voices become the default: German rhasspy Thorsten medium (rdh base) with apptor-g2p-de, English Piper hifi_tts_92 medium with CMUdict and northlight G2P, bundled in every build behind a VoicePacks port in theater. VoiceSource.speak takes a SpokenLine with the speaker (review B6), lines render to clips that play through ADR-0010's AudioPlayback, ADR-0021 is written as accepted, native code gets its home rule (review B10; the Personal Voice channel leaves AppDelegate.swift), the CC BY 4.0 credits go on a licences page, the voice settings keep system voices and Personal Voice, and the settings hub gets an app language setting. Theater only: no story store, no format change."
+description: "The app's own offline voices become the default: German rhasspy Thorsten medium (rdh base) with apptor-g2p-de, English Piper hifi_tts_92 medium with CMUdict and northlight G2P, bundled in every build behind a VoicePacks port in theater. VoiceSource.speak takes a SpokenLine with the speaker (review B6), lines render to clips that play through ADR-0010's AudioPlayback, ADR-0021 is written as accepted, native code gets its home rule (review B10; the Personal Voice channel leaves AppDelegate.swift), every synthesized voice gives each role its own pitch and speed (owner, revision 2), the CC BY 4.0 credits go on a licences page, the voice settings keep system voices and Personal Voice, and the settings hub gets an app language setting. Theater only: no story store, no format change."
 tags: [plan, theater, voice, tts, piper, onnx, audio, licence, settings, language, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-18T22:00:00Z }
 contract_version: 3
 plan_id: own-neural-voice
 milestone: M4
 batch: "Story foundations"
-revision: 1
+revision: 2
 mode: detailed
 baseline: dc6733f
 ---
@@ -27,7 +27,8 @@ exploration-fixes is merged and starts from the `main` of that time (adapt paths
   clean "rdh" base) with the apptor-g2p-de phonemizer, English `en_US-hifi_tts_92` medium with CMUdict + northlight
   G2P ([evaluation](../evaluations/clean-german-voice.md), "Owner's answers"). They are the automatic default ("Ship
   them and make them the defaults"); the theater settings still offer every local system voice and, on iOS 17+, the
-  Personal Voice (every part or narrator only). Roles keep sounding different by pitch and speed. If the own voice
+  Personal Voice (every part or narrator only). **Roles sound different with every synthesized voice** (owner,
+  2026-12-18, revision 2): system voices, the own voice and the Personal Voice; recordings never change. If the own voice
   fails, the show goes on with the system voice, then with timed captions (today's fallback).
 - **App language (owner, 2026-12-18):** the settings hub gets "Language": "Like the device" (default), "Deutsch",
   "English", persisted; `MaterialApp.locale` follows it, so the UI, the sample show, new AI texts (scan and stage set
@@ -79,7 +80,8 @@ flowchart LR
 | 4. Voice files into the build | **Owner question 1**, default: fetched at build time, not committed: a lock file `assets/voices/voices.lock.json` (per file: URL at a pinned Hugging Face revision, SHA-256, size, licence), a script `scripts/fetch_voices.py` that downloads into `assets/voices/<pack>/` (gitignored except the lock file and a `README.md`), verifies the hash and fails on a mismatch; CI runs it before every build and integration-test job with `actions/cache` keyed by the lock file's hash; `CLAUDE.md` "Build & test" gets the line. A build without the files still works: the pack reads as missing and the system voice speaks | About 160 MB of binaries would stay in git history forever (Git LFS has bandwidth quotas that cost money); the download happens on the developer's or CI's machine, never in the app (the hard rule is about the app) | owner question |
 | 5. Files per pack | German: `de_DE-thorsten-medium.onnx` + `.onnx.json` (the rhasspy file measured in the research, SHA-256 starting `fd270eb3`), apptor-g2p-de ONNX + its exception list; English: `en_US-hifi_tts_92-medium.onnx` + `.onnx.json`, CMUdict text, northlight G2P int8 encoder + decoder (the homograph model left out); each pack's licence texts and notices next to it. fp32 voices (int8 was 3.5× slower) | The owner's chosen samples; evaluation "Bundling vs download" | evaluation |
 | 6. G2P and text | German: apptor-g2p-de (word level, with its exception list; port its preprocessing from the publisher's `g2p_de.py`) after a small German normalizer (digits 0–9999 and simple ordinals to words, `&`, `%`, common abbreviations); English: CMUdict lookup, northlight for unknown words, a US convention map as measured (evaluation, Phonemizers), digits to words. **No word is ever dropped:** an unknown symbol is spelled letter by letter; punctuation becomes Piper's pause tokens. Golden tests use the phoneme strings of `../kritzel-voice-samples/results/` (copied as small fixtures) | Owner: names must always be spoken | evaluation, owner |
-| 7. Role voices | Speed: the model's `length_scale` (1 / speed). Pitch (`Voice.pitch`, 0.5–2, from the LLM format's deep/normal/high later): render at a compensated length scale and resample the PCM by the pitch factor, so the duration stays and the pitch moves; clamp the neural pitch to 0.75–1.35 (tune by ear, record the values). **Owner question 4** | One speaker per language; roles must stay tellable apart | owner question |
+| 7. Role voices (revision 2) | **A pure rule in `theater/domain`** (`role_voices.dart`: `roleVoices(List<CastMember>) → Map<RoleId, Voice>`; the theater owns how lines sound, `story_script` only holds the script's value): a role whose script `Voice` is the standard (1.0/1.0) gets a distinct default from a fixed table in cast order (e.g. pitch 1.0, 1.2, 0.85, 1.3, 0.78, 1.1 and slightly varied speeds within 0.9–1.1; at most six roles, the M4 cast cap), deterministic for the same cast; a non-standard script value always wins; the narrator keeps 1.0/1.0 (the family's narrator voice choice still applies). Size-based defaults (deeper for large figures, higher for small) wait for the placement scale of plan 4 and are left out. The **runner** applies the rule once per show and puts the effective `Voice` into `SpokenLine`, so every synthesized adapter gets the same values: `FlutterTtsVoice` (system voices) passes them to `setPitch`/`setSpeechRate` as today; the neural voice uses `length_scale` for speed and renders at a compensated length scale, then resamples the PCM by the pitch factor (duration kept); the Personal Voice as found in T1 (Decision 7a). Neural pitch clamped to 0.75–1.35 (tune by ear, record). **Clips never change:** a recording (plan 4's `TheaterClips`, later imported audio) plays at its own pitch and speed; `AudioPlayback` has no pitch or rate parameter | Owner's answer to question 4: "this should be used for all voices not only own voice. real uploaded or manually recorded audio excluded of course" | owner |
+| 7a. Personal Voice pitch | T1 checks on the iPhone simulator (and the owner's device later) whether `AVSpeechUtterance.pitchMultiplier` and `rate` apply to a Personal Voice spoken through `flutter_tts`. If not: render the line to a buffer with `AVSpeechSynthesizer.write` in the theater's Personal Voice channel (Decision 10), resample like the neural voice and play it through `AudioPlayback`, if that works on iOS 17+. Otherwise the Personal Voice keeps one pitch for all roles: record the limitation in the execution notes, the PR and `docs/modules/theater.md` (no stop) | Owner, revision 2 | owner |
 | 8. Choosing the voice | `chooseLineVoice` learns a voice option of source "app voice" (`VoiceOption` gets a source marker; quality above premium). Automatic = the app voice of the line's language when its pack is present, else today's rule. The family can pick a system voice per language as today; the Personal Voice (all or narrator only) works as today. A `RoutingVoice` in `theater/data` sends each line to `NeuralVoice` or `FlutterTtsVoice`; after an own-voice failure it uses the system voice for the rest of the show; the runner's caption fallback stays. The choice itself stays a pure rule in `theater/domain` (`chooseLineVoice` with the pack list as input); `RoutingVoice` only dispatches (architecture check) | Owner: own voices as defaults, system voices and Personal Voice kept | owner |
 | 9. Rendering | `NeuralVoice` owns the ONNX sessions in one long-lived worker isolate (load once per pack, lazily on the first line of that language); `prepare` renders the show's lines in order in the background; `speak` awaits its line's clip and plays it. Clip cache `<app cache>/theater/voice-clips/`, key = hash(pack id + version, phonemes, length scale, pitch), at most 50 MB (oldest deleted first); never exported, never logged; "Delete all data" (if present) clears it | Phones are slower than the Mac (RTF 0.05 there); the stage must not stutter | spike decision 5 |
 | 10. Native code home (B10, §8) | Prefer allowlisted plugins; own platform code only as one file per channel next to the runner (`ios/Runner/<Module><Name>Channel.swift`, `android/app/src/main/kotlin/…/<Module><Name>Channel.kt`), channel name `kritzel/<module>/<name>`, Dart side only in that module's `data/`; native code logs no content and opens no network connection. The Personal Voice channel moves to `ios/Runner/TheaterPersonalVoiceChannel.swift`, renamed `kritzel/theater/personal_voice` (both sides). A guard test in `test/architecture/` checks that every `kritzel/<module>/` channel string under `lib/` sits in `lib/features/<module>/data/` | Spike decision 9 | spike, owner |
@@ -94,6 +96,8 @@ flowchart LR
   and plays one through each candidate player, on an Android emulator and an iPhone simulator; measure RTF, first-line
   latency, memory, the size the runtime adds (APK arm64, iOS app), the minimum iOS and Android versions each needs, and
   run `scripts/check_licenses.sh` with it added. Record the choice and the numbers in the execution notes.
+- Also (revision 2): whether a Personal Voice honours `pitchMultiplier` and `rate` through `flutter_tts`, and if not,
+  whether `AVSpeechSynthesizer.write` delivers its buffer (Decision 7a); record the path taken.
 - Stop if: no candidate within the allowlist runs on both platforms; or the best one needs an iOS target above 15.0 or
   a `minSdk` above Flutter's default (owner decision, with the numbers); or RTF on the emulator is above 1 (report).
 
@@ -104,11 +108,14 @@ flowchart LR
 - Check: the script fetches and verifies locally; a second run is a no-op; a corrupted file fails the check.
 - Stop if: a file's licence differs from the evaluation's record.
 
-### T3 — Ports and runner (Decision 1)
+### T3 — Ports, runner and role voices (Decisions 1, 7)
 - Paths: `theater/domain/voice_source.dart` (+ `spoken_line.dart`, `audio_playback.dart`, `voice_packs.dart` as the
   executor splits them), `timeline_runner.dart`, `voice_choice.dart`, `flutter_tts_voice.dart` (maps `SpokenLine`;
   narrator rule from the speaker), `voice_settings_screen.dart` preview, `TryOnStageScreen`, the theater barrel (export
   the new public types other modules or tests need), all fakes in `test/` and `integration_test/support/`.
+- Role voices: `theater/domain/role_voices.dart` with unit tests: distinct defaults for up to six standard roles,
+  the same result for the same cast, a non-standard script value wins, the narrator unchanged; runner tests: the
+  `SpokenLine`s carry the effective voices; `FlutterTtsVoice` test: the role's pitch and speed reach the engine.
 - Check: `flutter test test/features/theater` green with the runner tests extended (prepare called once with the
   show's lines; narrator and role speakers; failure fallback unchanged).
 
@@ -122,6 +129,9 @@ flowchart LR
 ### T5 — NeuralVoice, AudioPlayback, RoutingVoice (Decisions 3, 7, 8, 9)
 - Paths: `theater/data/neural_voice.dart` (+ worker isolate), `theater/data/audio_player_playback.dart`,
   `theater/data/routing_voice.dart`, `theater/data/clip_cache.dart`, `TheaterScreen`'s default voice.
+- Role voices in the neural voice: pitch by resampling with the compensated length scale (unit test: duration kept
+  within one frame, pitch factor applied); the Personal Voice path of Decision 7a; a test that a `Clip` handed to
+  `AudioPlayback` is played as is (no resampling, no rate change).
 - Check: unit tests with fake sessions and a fake playback (ordering, cache hits, fallback to the system voice, stop
   mid-line); the sample show on the emulator speaks with the own voice.
 
@@ -170,7 +180,8 @@ All gates of CLAUDE.md "Build & test" (format, analyze, `flutter test`, boundary
 clean), the voice fetch check in CI, Android integration tests in CI, the full local iOS suite on both simulators.
 Runtime evidence, not mocks, for: the own voice speaking on a device or simulator, no dropped word on the 30 names, the
 stage frame rate during rendering (Flutter's performance overlay or `FrameTiming` on the Android emulator; record).
-Owner acceptance (pending, listed in the PR): listening on their phone and tablet (German and English, a high and a
+Owner acceptance (pending, listed in the PR): listening on their phone and tablet with the own voice, a system voice
+and the Personal Voice (roles tellable apart in each; German and English, a high and a
 deep role), the app size, the licences page.
 
 ## Authority
@@ -179,8 +190,10 @@ and `CLAUDE.md` "Build & test". **Extensions to agree at approval:** adding the 
 player package chosen in T1 (allowlisted licences only, checked by `scripts/check_licenses.sh`); public downloads of the
 voice and G2P files from their Hugging Face repositories at pinned revisions (no account, no payment), locally and in
 CI. Local simulators, emulators and a connected device. VCS writes as the batch pipeline describes. Blocking
-questions: none (owner questions 1, 4 and 5 have defaults; T1's stop conditions cover the dependency risk).
+questions: none (the owner approved the recommendations on 2026-12-18; T1's stop conditions cover the dependency
+risk).
 
 ## Review
-Revision 1 — self-review; architecture check with `isaqb-software-architect` (planning mode) on the batch, findings
+Revision 2 (owner, 2026-12-18, answer to question 4) — role voices for every synthesized voice (Decisions 7, 7a; T1,
+T3, T5); recordings unchanged. Revision 1 — self-review; architecture check with `isaqb-software-architect` (planning mode) on the batch, findings
 folded in; submitted for approval with the batch.
