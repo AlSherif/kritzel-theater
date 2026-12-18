@@ -120,6 +120,12 @@ void main() {
       'quality': 'premium',
       'identifier': 'com.apple.voice.premium.en-US.Zoe',
     };
+    const personal = {
+      'name': 'Patric',
+      'locale': 'en-US',
+      'quality': 'default',
+      'identifier': 'com.apple.speech.personalvoice.1234',
+    };
     const network = {
       'name': 'en-us-x-network',
       'locale': 'en-US',
@@ -147,6 +153,52 @@ void main() {
           .setVoiceFor('en-US', 'com.apple.voice.compact.en-US.Anna');
       await speak(FlutterTtsVoice());
       expect((tts.argumentOf('setVoice') as Map)['name'], 'Anna');
+    });
+
+    test('the narrator\'s own voice speaks only the narrator\'s lines',
+        () async {
+      tts.voices = [anna, zoe];
+      await VoicePreferences()
+          .setNarratorVoiceFor('en-US', 'com.apple.voice.compact.en-US.Anna');
+      final voice = FlutterTtsVoice();
+
+      await voice.speak('Once',
+          language: 'en-US', pitch: 1, speed: 1, narrator: true);
+      expect((tts.argumentOf('setVoice') as Map)['name'], 'Anna');
+
+      await speak(voice);
+      expect((tts.argumentOf('setVoice') as Map)['name'], 'Zoe');
+    });
+
+    test('the narrator speaks with every part\'s voice without its own',
+        () async {
+      tts.voices = [anna, zoe];
+      await VoicePreferences()
+          .setVoiceFor('en-US', 'com.apple.voice.compact.en-US.Anna');
+      await FlutterTtsVoice()
+          .speak('Once', language: 'en-US', pitch: 1, speed: 1, narrator: true);
+      expect((tts.argumentOf('setVoice') as Map)['name'], 'Anna');
+    });
+
+    test('reads the voices again once for a choice not in the list', () async {
+      tts.voices = [zoe];
+      final voice = FlutterTtsVoice();
+      await speak(voice);
+      expect(tts.methods.where((m) => m == 'getVoices'), hasLength(1));
+
+      // A Personal Voice allowed and chosen after the list was read.
+      tts.voices = [zoe, personal];
+      await VoicePreferences().setVoiceFor('en-US', personal['identifier']);
+      await speak(voice);
+      expect(tts.methods.where((m) => m == 'getVoices'), hasLength(2));
+      expect((tts.argumentOf('setVoice') as Map)['identifier'],
+          personal['identifier']);
+
+      // A choice that is gone is not read again for every line.
+      await VoicePreferences().setVoiceFor('en-US', 'gone');
+      await speak(voice);
+      await speak(voice);
+      expect(tts.methods.where((m) => m == 'getVoices'), hasLength(3));
     });
 
     test('sets only the language without a local voice', () async {

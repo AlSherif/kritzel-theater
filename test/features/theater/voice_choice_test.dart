@@ -8,7 +8,8 @@ VoiceOption voice(String id, String locale, VoiceQuality quality,
         {String? name,
         bool network = false,
         bool installed = true,
-        bool character = false}) =>
+        bool character = false,
+        bool personal = false}) =>
     VoiceOption(
       id: id,
       name: name ?? id,
@@ -17,6 +18,7 @@ VoiceOption voice(String id, String locale, VoiceQuality quality,
       requiresNetwork: network,
       installed: installed,
       character: character,
+      personal: personal,
     );
 
 void main() {
@@ -127,6 +129,17 @@ void main() {
       expect(chooseVoice(options.take(1).toList(), 'en-US'), isNull);
     });
 
+    test('never chooses a Personal Voice automatically, only when preferred',
+        () {
+      final options = [
+        voice('me', 'en-US', VoiceQuality.premium, personal: true),
+        voice('Samantha', 'en-US', VoiceQuality.normal),
+      ];
+      expect(chooseVoice(options, 'en-US')?.id, 'Samantha');
+      expect(chooseVoice(options.take(1).toList(), 'en-US'), isNull);
+      expect(chooseVoice(options, 'en-US', preferredId: 'me')?.id, 'me');
+    });
+
     test('gives null without a voice for the language', () {
       expect(chooseVoice(const [], 'de-DE'), isNull);
       expect(
@@ -146,6 +159,51 @@ void main() {
     ];
     expect([for (final v in localVoicesFor(options, 'de-DE')) v.id],
         ['a', 'b', 'at']);
+  });
+
+  test('localVoicesFor lists Personal Voices first in their language', () {
+    final options = [
+      voice('a', 'en-US', VoiceQuality.premium),
+      voice('me', 'en-GB', VoiceQuality.normal, personal: true),
+      voice('b', 'en-US', VoiceQuality.enhanced),
+    ];
+    expect([for (final v in localVoicesFor(options, 'en-US')) v.id],
+        ['me', 'a', 'b']);
+  });
+
+  test('asPersonal keeps the voice and marks it', () {
+    final marked = voice('a', 'en-US', VoiceQuality.enhanced).asPersonal();
+    expect((marked.id, marked.locale, marked.quality, marked.personal),
+        ('a', 'en-US', VoiceQuality.enhanced, true));
+  });
+
+  test('chooseLineVoice gives the narrator its own voice while it is there',
+      () {
+    final options = [
+      voice('me', 'en-US', VoiceQuality.normal, personal: true),
+      voice('v', 'en-US', VoiceQuality.normal),
+      voice('best', 'en-US', VoiceQuality.premium),
+    ];
+    VoiceOption? line(bool narrator, String? own, [List<VoiceOption>? from]) =>
+        chooseLineVoice(from ?? options, 'en-US',
+            narrator: narrator, voiceId: 'v', narratorVoiceId: own);
+    expect(line(true, 'me')?.id, 'me');
+    expect(line(false, 'me')?.id, 'v');
+    expect(line(true, null)?.id, 'v');
+    // The narrator's own voice is gone: every part's voice, not automatic.
+    expect(line(true, 'me', options.skip(1).toList())?.id, 'v');
+  });
+
+  test('preferredVoiceFor gives the narrator its own voice when one is set',
+      () {
+    expect(
+        preferredVoiceFor(narrator: true, voiceId: 'v', narratorVoiceId: 'me'),
+        'me');
+    expect(preferredVoiceFor(narrator: true, voiceId: 'v'), 'v');
+    expect(
+        preferredVoiceFor(narrator: false, voiceId: 'v', narratorVoiceId: 'me'),
+        'v');
+    expect(preferredVoiceFor(narrator: false, narratorVoiceId: 'me'), isNull);
   });
 
   group('applyTempo', () {

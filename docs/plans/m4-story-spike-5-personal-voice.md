@@ -104,3 +104,53 @@ describes. No new dependency. Blocking questions: none.
 
 ## Review
 Revision 1 — added to the current batch by the owner on 2026-12-17 ("add it to the current batch").
+
+## Execution notes (nonbinding)
+- Start 2026-12-18 on `feat/personal-voice` (head d1c776d on main 1af60f6; the branch carries plan 3's close-out and the
+  coordinator's docs commits). Working tree clean before the first edit. Since the baseline 326a5f6 the theater module
+  changed only in `theater_game.dart` (not used by this plan); the voice code is as the plan describes.
+- T1 (path, from code; the simulator check of the status values follows with T4's simulator build): flutter_tts 4.2.5
+  lists voices from `AVSpeechSynthesisVoice.speechVoices()` (Apple: Personal Voices appear there once the app is
+  authorized, with `voiceTraits.isPersonalVoice`) and `setVoice` finds a voice by `AVSpeechSynthesisVoice(identifier:)`
+  first, then speaks it with `AVSpeechSynthesizer`: the documented local path, so no native `VoiceSource`. The runner's
+  channel (`kritzel/personal_voice` in `AppDelegate.swift`, no new Swift file so `project.pbxproj` stays untouched)
+  answers `status`, `request` and `voices` (the Personal Voices, maps like `getVoices`); the catalog marks a listed
+  one and adds one flutter_tts misses. No `Info.plist` usage string: the Personal Voice API needs none.
+- T2 done: `PersonalVoicePort` + `NoPersonalVoice` (`domain/personal_voice.dart`), `PersonalVoiceChannel` +
+  `devicePersonalVoice()` (`data/personal_voice_channel.dart`), `VoiceOption.personal`/`asPersonal`, Personal Voices
+  first in `localVoicesFor` and never automatic in `chooseVoice`, `preferredVoiceFor` (domain rule for the narrator's
+  own voice), `VoicePreferences.narratorVoiceFor`/`setNarratorVoiceFor` (`theater.narratorVoice.<lang>`), catalog merge,
+  `FlutterTtsVoice` picks the narrator's voice for narrator lines and reads the list again once for a choice not in it.
+  Adjustment: `VoiceSource.speak` gets `bool narrator = false` (the plan's "FlutterTtsVoice uses it for Narrator lines"
+  needs the runner to say which line is the narrator's; callers unchanged, the three test fakes take the parameter).
+- T3 done: `PersonalVoiceCard` (own file, keeps `voice_settings_screen.dart` from growing further) below the voice
+  hint: request row (asks iOS only on tap), denied hint with the iOS Settings path, "No Personal Voice on this device",
+  ready note; nothing when unsupported. Personal Voices first in their language, labelled "Personal Voice"; the
+  "Narrator only" switch (with its own preview) per language card. Decision: the Personal Voice speaks *either* every
+  part (chosen in the list) *or* only the narrator (switch); turning one on ends the other (narrator only while it was
+  chosen for every part sets every part back to Automatic), so the two preferences never disagree. Added: the screen
+  checks the access again on app resume (coming back from the iOS Settings). `chooseLineVoice` (domain): a narrator
+  voice that is gone falls back to every part's voice, not to Automatic. Widget tests: 40 state × size × language cases
+  plus the flows (`personal_voice_settings_test.dart`); the voice settings integration test reports the access and
+  checks on iOS that the runner's channel answers (it never taps the request: the system prompt would block the run).
+  Strings de/en; the German iOS Settings names ("Apps erlauben, die Verwendung anzufordern") are checked on the owner's
+  device.
+- T1 simulator check: the build with the channel compiles (Xcode 27.3, iOS 27.2 simulator) and the runner's channel
+  answers; `AVSpeechSynthesizer.personalVoiceAuthorizationStatus` on the iPhone simulator is `unsupported`, so the card
+  stays hidden there (as on Android). `voice_settings_test.dart` on the iPhone 18 Pro simulator: passed ("personal
+  voice: unsupported"). The not-determined → allowed path and speaking a real Personal Voice stay the owner's device
+  acceptance; the T1 stop condition does not apply (flutter_tts's documented path, nothing found against it).
+
+- `/code-review` medium on the branch: 2 findings, both confirmed and fixed (commit "fix(theater): list a Personal
+  Voice created meanwhile…"): (1) on return from the iOS Settings the screen reloaded the voices only when the access
+  changed, so a voice created meanwhile stayed hidden; now it reloads while authorized; (2) with a Personal Voice the
+  catalog returned a non-empty list after a failed engine read, so `FlutterTtsVoice` cached it and lost its retry; now
+  an empty engine list gives an empty catalog. Tests added for both. Gates after the fixes: format, analyze, affected
+  tests; the full `flutter test` (1779 passed) ran before them.
+- T4 iOS, full suite on the iPhone 18 Pro simulator (iOS 27.2, `run_integration_tests.sh`): 17 of 17 files passed
+  at first attempt (the review fixes, Dart only, were committed while it ran: `ai_scan` and `ai_settings` ran on the
+  code before them). Docs: theater module page ("Personal Voice (iOS 17+)", the preference key, the port), ADR-0009
+  note, FIRST_DRAFT.md ("Voice quality"), TASKS.md line ticked plus an "Owner:" device-check line, `docs/log.md`.
+- T4 iOS, full suite on the iPad Pro 13-inch (M5) simulator (iOS 27.2): 17 of 17 files passed at first attempt, on
+  the final code ("personal voice: unsupported" there too). Both simulators shut down afterwards.
+- Intent: push `feat/personal-voice` to `origin` and open the PR (Android CI runs on it; iOS runs nightly).

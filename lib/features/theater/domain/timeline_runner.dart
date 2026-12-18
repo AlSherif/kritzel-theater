@@ -112,6 +112,7 @@ class TimelineRunner {
           language: _language,
           pitch: voice.pitch,
           speed: voice.speed,
+          narrator: speaker is Narrator,
         ));
       } on _Cancelled {
         rethrow;

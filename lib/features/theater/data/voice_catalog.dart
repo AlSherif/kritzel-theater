@@ -2,7 +2,9 @@
 
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../domain/personal_voice.dart';
 import '../domain/voice_choice.dart';
+import 'personal_voice_channel.dart';
 
 /// The text-to-speech voices the device offers, read from `flutter_tts` `getVoices`.
 ///
@@ -11,14 +13,35 @@ import '../domain/voice_choice.dart';
 /// adds `quality` ("very high", "high", "normal", "low", "very low", "unknown"),
 /// `network_required` ("1"/"0") and `features` (tab-separated engine features, e.g.
 /// "networkTts", "notInstalled").
+///
+/// The parent's Personal Voices (iOS 17+, once allowed) come from the [PersonalVoicePort]: a
+/// voice the engine lists too (iOS lists them in `speechVoices()`) is marked
+/// [VoiceOption.personal], one it doesn't list is added.
 class VoiceCatalog {
-  VoiceCatalog(this._tts);
+  VoiceCatalog(this._tts, [PersonalVoicePort? personal])
+      : _personal = personal ?? devicePersonalVoice();
 
   final FlutterTts _tts;
+  final PersonalVoicePort _personal;
 
-  /// Every voice the engine reports, network voices included (marked); empty when the engine
-  /// gives none or fails.
+  /// Every voice the engine reports, network voices included (marked), and the device's
+  /// Personal Voices (marked); empty when the engine gives none or fails (so a caller reads again
+  /// later, as after a failed read).
   Future<List<VoiceOption>> voices() async {
+    final engine = await _engineVoices();
+    if (engine.isEmpty) return engine;
+    final personal = {
+      for (final voice in await _personal.voices()) voice.id: voice
+    };
+    if (personal.isEmpty) return engine;
+    return [
+      for (final voice in engine)
+        personal.remove(voice.id) == null ? voice : voice.asPersonal(),
+      ...personal.values,
+    ];
+  }
+
+  Future<List<VoiceOption>> _engineVoices() async {
     final Object? raw;
     try {
       raw = await _tts.getVoices;

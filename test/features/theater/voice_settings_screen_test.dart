@@ -447,7 +447,8 @@ class _SavedVoiceRecorder implements VoiceSource {
   Future<void> speak(String text,
       {required String language,
       required double pitch,
-      required double speed}) async {
+      required double speed,
+      bool narrator = false}) async {
     savedWhenSpoken.add(await VoicePreferences().voiceFor(language));
   }
 
