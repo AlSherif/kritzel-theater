@@ -473,7 +473,8 @@ counts like a hand pick of the AI's value (no undo). No new stored state: the re
 words are shown localized (`ai_labels.dart`), open ones as stored.
 
 The pager's app bar back and the system back go to the previous page and leave on the first ("Done" leaves from any
-page). Each figure page has "Not a figure: back to the background" (`aiResultsToBackground`): after a plain
+page). The page of a figure the AI found (matched to a finding, or cut by the cut assist) has "Not a figure: back
+to the background" (`aiResultsToBackground`; other figures go only through the Figures tab's gated delete): after a plain
 confirmation (Yes/No, no parent gate: owner, 2026-12-18, a correction of the scan, not a delete) the figure is deleted
 through `FigureDeleter` (`library/presentation/library_providers.dart`, `figureDeleterProvider`), the one delete the
 Figures tab uses too: `deleteFigure` (record, files, tags, metadata, parts record; stage sets that showed it skip it),
