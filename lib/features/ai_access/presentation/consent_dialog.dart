@@ -21,7 +21,9 @@ Future<bool> askForAiConsent(BuildContext context) async {
 }
 
 /// The consent in short points: what is sent, to whom, when, the cost, and how to withdraw it;
-/// big "Agree" and "Not now" buttons. Pops with true for "Agree".
+/// big "Agree" and "Not now" buttons after the points, in the scrolling content: where the
+/// dialog can't show everything at once (a phone in landscape), a parent reaches them only past
+/// the points (plan exploration-fixes, U23). Pops with true for "Agree".
 class AiConsentDialog extends StatelessWidget {
   const AiConsentDialog({super.key});
 
@@ -72,23 +74,33 @@ class AiConsentDialog extends StatelessWidget {
                 l10n.aiConsentCostTitle, l10n.aiConsentCost),
             point(Icons.undo, l10n.aiConsentWithdrawTitle,
                 l10n.aiConsentWithdraw),
+            const SizedBox(height: 24),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Wrap(
+                key: const ValueKey('aiConsentButtons'),
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton(
+                    key: const ValueKey('aiConsentNotNow'),
+                    style: OutlinedButton.styleFrom(minimumSize: buttonSize),
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: Text(l10n.aiConsentNotNow),
+                  ),
+                  FilledButton(
+                    key: const ValueKey('aiConsentAgree'),
+                    style: FilledButton.styleFrom(minimumSize: buttonSize),
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: Text(l10n.aiConsentAgree),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
-      actions: [
-        OutlinedButton(
-          key: const ValueKey('aiConsentNotNow'),
-          style: OutlinedButton.styleFrom(minimumSize: buttonSize),
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.aiConsentNotNow),
-        ),
-        FilledButton(
-          key: const ValueKey('aiConsentAgree'),
-          style: FilledButton.styleFrom(minimumSize: buttonSize),
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(l10n.aiConsentAgree),
-        ),
-      ],
     );
   }
 }
