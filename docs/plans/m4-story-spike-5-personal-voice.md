@@ -104,3 +104,22 @@ describes. No new dependency. Blocking questions: none.
 
 ## Review
 Revision 1 — added to the current batch by the owner on 2026-12-17 ("add it to the current batch").
+
+## Execution notes (nonbinding)
+- Start 2026-12-18 on `feat/personal-voice` (head d1c776d on main 1af60f6; the branch carries plan 3's close-out and the
+  coordinator's docs commits). Working tree clean before the first edit. Since the baseline 326a5f6 the theater module
+  changed only in `theater_game.dart` (not used by this plan); the voice code is as the plan describes.
+- T1 (path, from code; the simulator check of the status values follows with T4's simulator build): flutter_tts 4.2.5
+  lists voices from `AVSpeechSynthesisVoice.speechVoices()` (Apple: Personal Voices appear there once the app is
+  authorized, with `voiceTraits.isPersonalVoice`) and `setVoice` finds a voice by `AVSpeechSynthesisVoice(identifier:)`
+  first, then speaks it with `AVSpeechSynthesizer`: the documented local path, so no native `VoiceSource`. The runner's
+  channel (`kritzel/personal_voice` in `AppDelegate.swift`, no new Swift file so `project.pbxproj` stays untouched)
+  answers `status`, `request` and `voices` (the Personal Voices, maps like `getVoices`); the catalog marks a listed
+  one and adds one flutter_tts misses. No `Info.plist` usage string: the Personal Voice API needs none.
+- T2 done: `PersonalVoicePort` + `NoPersonalVoice` (`domain/personal_voice.dart`), `PersonalVoiceChannel` +
+  `devicePersonalVoice()` (`data/personal_voice_channel.dart`), `VoiceOption.personal`/`asPersonal`, Personal Voices
+  first in `localVoicesFor` and never automatic in `chooseVoice`, `preferredVoiceFor` (domain rule for the narrator's
+  own voice), `VoicePreferences.narratorVoiceFor`/`setNarratorVoiceFor` (`theater.narratorVoice.<lang>`), catalog merge,
+  `FlutterTtsVoice` picks the narrator's voice for narrator lines and reads the list again once for a choice not in it.
+  Adjustment: `VoiceSource.speak` gets `bool narrator = false` (the plan's "FlutterTtsVoice uses it for Narrator lines"
+  needs the runner to say which line is the narrator's; callers unchanged, the three test fakes take the parameter).
