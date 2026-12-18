@@ -265,6 +265,8 @@
   "@personalVoiceNarratorPreview": { "description": "Tooltip of the button that speaks the sample sentence with the narrator's voice." },
   "cancel": "Cancel",
   "@cancel": { "description": "Cancel button of dialogs." },
+  "sheetClose": "Close",
+  "@sheetClose": { "description": "Tooltip and screen-reader label of the close button of a sheet (plan exploration-fixes, U25)." },
   "ok": "OK",
   "@ok": { "description": "Confirms a dialog." },
   "delete": "Delete",

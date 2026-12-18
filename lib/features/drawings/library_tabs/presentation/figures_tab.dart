@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/widgets/full_sheet.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/tile_label.dart';
 import '../../library/library.dart';
@@ -221,59 +222,49 @@ class FiguresTab extends ConsumerWidget {
     metadata.ignore();
     analysis.ignore();
     parts.ignore();
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      // Its own messenger, so the sheet's snack bars (a removed part's "Undo", a failed write)
-      // show above it, not behind it (plan exploration-fixes, U18).
-      builder: (context) => ScaffoldMessenger(
-        child: Scaffold(
-          backgroundColor: Colors.transparent,
-          body: Padding(
-            padding: EdgeInsets.only(
-                bottom: MediaQuery.viewInsetsOf(context).bottom),
-            child: SafeArea(
-              child: FigureSheet(
-                figure: figure,
-                suggestions: contents.tags,
-                onRename: (name) async {
-                  try {
-                    await library.updateFigure(figure.id, name: name);
-                  } on ArgumentError {
-                    // Deleted meanwhile: nothing to rename.
-                  }
-                },
-                onTags: (tags) async =>
-                    (await library.setFigureTags(figure.id, tags)).tags,
-                onDefaultRole: (role, makesSounds) async {
-                  try {
-                    await library.updateFigure(figure.id,
-                        defaultRole: role, makesSounds: makesSounds);
-                  } on ArgumentError {
-                    // Deleted meanwhile: nothing to change.
-                  }
-                },
-                onOrientation: (orientation) async {
-                  try {
-                    await library.updateFigure(figure.id,
-                        orientation: orientation);
-                  } on ArgumentError {
-                    // Deleted meanwhile: nothing to change.
-                  }
-                },
-                onDescription: (description) =>
-                    library.setFigureDescription(figure.id, description),
-                metadata: metadata,
-                analysis: analysis,
-                parts: parts,
-                onFindParts: () async => (await findPartsWithAi(context,
-                    figures: [figure],
-                    analyzer: analyzer,
-                    library: library))[figure.id],
-              ),
-            ),
-          ),
+    // Full height with a close button; its own messenger, so the sheet's snack bars (a removed
+    // part's "Undo", a failed write) show above it (plan exploration-fixes, U18 and U25).
+    await showFullSheet<void>(
+      context,
+      closeKey: 'figureSheetClose',
+      messenger: true,
+      builder: (context) => SafeArea(
+        child: FigureSheet(
+          figure: figure,
+          suggestions: contents.tags,
+          onRename: (name) async {
+            try {
+              await library.updateFigure(figure.id, name: name);
+            } on ArgumentError {
+              // Deleted meanwhile: nothing to rename.
+            }
+          },
+          onTags: (tags) async =>
+              (await library.setFigureTags(figure.id, tags)).tags,
+          onDefaultRole: (role, makesSounds) async {
+            try {
+              await library.updateFigure(figure.id,
+                  defaultRole: role, makesSounds: makesSounds);
+            } on ArgumentError {
+              // Deleted meanwhile: nothing to change.
+            }
+          },
+          onOrientation: (orientation) async {
+            try {
+              await library.updateFigure(figure.id, orientation: orientation);
+            } on ArgumentError {
+              // Deleted meanwhile: nothing to change.
+            }
+          },
+          onDescription: (description) =>
+              library.setFigureDescription(figure.id, description),
+          metadata: metadata,
+          analysis: analysis,
+          parts: parts,
+          onFindParts: () async => (await findPartsWithAi(context,
+              figures: [figure],
+              analyzer: analyzer,
+              library: library))[figure.id],
         ),
       ),
     );

@@ -5,6 +5,7 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/widgets/full_sheet.dart';
 import '../domain/stage_set.dart';
 import 'stage_set_canvas.dart';
 import 'stage_set_editor_screen.dart' show PaperPreset;
@@ -202,10 +203,9 @@ Future<void> showWaySheet(
   required List<Figure> figures,
   required void Function(ScreenWay way) onChanged,
 }) =>
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
+    showFullSheet<void>(
+      context,
+      closeKey: 'waySheetClose',
       builder: (context) =>
           _WaySheet(way: way, figures: figures, onChanged: onChanged),
     );
