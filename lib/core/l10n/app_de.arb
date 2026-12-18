@@ -368,6 +368,7 @@
   "aiCostGateHint": "Wenn die kostenpflichtigen Anfragen von heute mehr als das Tageslimit kosten würden, bestätigt erst ein Erwachsener. Kostenlose Modelle fragen nie.",
   "aiCostGateLimit": "Tageslimit (USD)",
   "aiCostGateLimitInvalid": "Gib einen Betrag über 0 ein, zum Beispiel 0,50.",
+  "aiCostGateLimitTooSmall": "Mindestens 0,01 USD",
   "aiCostGateSpentToday": "Heute ausgegeben: {amount} USD",
   "aiCostGateAction": "Die KI-Anfragen von heute würden das Tageslimit von {limit} USD überschreiten. Diese Anfrage erlauben?",
   "aiConsentHeading": "Zustimmung",

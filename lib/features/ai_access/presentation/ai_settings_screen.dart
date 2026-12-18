@@ -13,6 +13,7 @@ import '../domain/ai_connection.dart';
 import '../domain/ai_failure.dart';
 import '../domain/ai_model.dart';
 import '../domain/ai_request.dart';
+import '../domain/cost_gate.dart';
 import 'ai_limit_message.dart';
 import 'ai_providers.dart';
 import 'consent_dialog.dart';
@@ -304,7 +305,9 @@ class _CostGateCard extends ConsumerStatefulWidget {
 
 class _CostGateCardState extends ConsumerState<_CostGateCard> {
   final _limit = TextEditingController();
-  bool _invalid = false;
+
+  /// Why the typed limit isn't used (null: it is).
+  String? Function(AppLocalizations)? _error;
   double? _shown;
 
   @override
@@ -373,14 +376,22 @@ class _CostGateCardState extends ConsumerState<_CostGateCard> {
                           const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
                         labelText: l10n.aiCostGateLimit,
-                        errorText:
-                            _invalid ? l10n.aiCostGateLimitInvalid : null,
+                        errorText: _error?.call(l10n),
                         errorMaxLines: 3,
                         border: const OutlineInputBorder(),
                       ),
                       onChanged: (text) {
-                        final amount = _amountOf(text);
-                        setState(() => _invalid = amount == null);
+                        final typed = _amountOf(text);
+                        // At least one cent (plan exploration-fixes, U19).
+                        final amount =
+                            typed != null && typed >= CostGate.minLimitUsd
+                                ? typed
+                                : null;
+                        setState(() => _error = typed == null
+                            ? (l) => l.aiCostGateLimitInvalid
+                            : amount == null
+                                ? (l) => l.aiCostGateLimitTooSmall
+                                : null);
                         if (amount != null) {
                           _shown = amount;
                           ref

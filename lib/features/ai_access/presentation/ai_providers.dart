@@ -61,7 +61,7 @@ class AiCostGateNotifier extends AsyncNotifier<CostGate> {
   Future<void> setEnabled(bool enabled) =>
       _save((state.value ?? const CostGate()).copyWith(enabled: enabled));
 
-  /// Sets the daily limit (above 0 USD).
+  /// Sets the daily limit (at least [CostGate.minLimitUsd]).
   Future<void> setLimit(double usd) =>
       _save((state.value ?? const CostGate()).copyWith(dailyLimitUsd: usd));
 
