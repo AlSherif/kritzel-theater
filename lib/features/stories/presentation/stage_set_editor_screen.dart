@@ -202,6 +202,10 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   /// null for a new stage set, a copy, or one without any.
   StoredStageSetDescription? _stored;
 
+  /// The fields whose last change here was a redo: their undo is offered again (plan
+  /// exploration-fixes, Decision 4).
+  final _redone = <StageSetField>{};
+
   /// The description's text field.
   late final FieldText _summary = FieldText(null);
   bool _describing = false;
@@ -904,6 +908,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
             id: 'stageSetTitle',
             label: l10n.stageSetTitle,
             onUndo: _undoFor(StageSetField.title, _title.text),
+            onRedo: _redoFor(StageSetField.title, _title.text),
             child: TextField(
               key: const ValueKey('stageSetTitle'),
               controller: _title,
@@ -916,6 +921,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
             id: 'stageSetSetting',
             label: l10n.stageSetSetting,
             onUndo: _undoFor(StageSetField.setting, _setting.text),
+            onRedo: _redoFor(StageSetField.setting, _setting.text),
             child: TextField(
               key: const ValueKey('stageSetSetting'),
               controller: _setting,
@@ -937,20 +943,40 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   VoidCallback? _undoFor(StageSetField field, Object? typed) {
     final stored = _stored;
     if (stored == null || _describing) return null;
-    final current = switch (typed) {
-      final String text => text.trim().isEmpty ? null : text.trim(),
-      final other => other,
-    };
-    return stored.canUndo(field, current) ? () => _undo(field) : null;
+    return stored.canUndo(field, _currentOf(typed),
+            afterRedo: _redone.contains(field))
+        ? () => _rewrite(field, redo: false)
+        : null;
   }
 
-  /// Undoes [field] back to its value before the AI, written at once as the family's.
-  Future<void> _undo(StageSetField field) async {
+  /// The redo of [field] after an undo, while it holds the value from before the AI (plan
+  /// exploration-fixes, Decision 4); null otherwise.
+  VoidCallback? _redoFor(StageSetField field, Object? typed) {
+    final stored = _stored;
+    if (stored == null || _describing) return null;
+    return stored.canRedo(field, _currentOf(typed))
+        ? () => _rewrite(field, redo: true)
+        : null;
+  }
+
+  /// [typed] as a field value (the editor's text: trimmed, empty is none).
+  static Object? _currentOf(Object? typed) => switch (typed) {
+        final String text => text.trim().isEmpty ? null : text.trim(),
+        final other => other,
+      };
+
+  /// Undoes [field] back to its value before the AI, or with [redo] puts the AI's value back,
+  /// written at once as the family's.
+  Future<void> _rewrite(StageSetField field, {required bool redo}) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
     try {
-      final (:set, :stored) = await _stageSets.undoAnalysis(_source!.id, field);
+      final (:set, :stored) = redo
+          ? await _stageSets.redoAnalysis(_source!.id, field)
+          : await _stageSets.undoAnalysis(_source!.id, field,
+              afterRedo: _redone.contains(field));
       if (!mounted) return;
+      redo ? _redone.add(field) : _redone.remove(field);
       _stored = stored;
       _showStored(set, field);
       _summary.show(stored?.description.summary);
@@ -982,6 +1008,9 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
 
   Future<void> _editDescription(
       {String? Function()? summary, List<String>? tags}) async {
+    // The family's own edit: no longer a redo.
+    if (summary != null) _redone.remove(StageSetField.summary);
+    if (tags != null) _redone.remove(StageSetField.tags);
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
     final before = _stored;
@@ -1008,6 +1037,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
       final described = await describeStageSetWithAi(context, ref, current,
           offerCheck: false);
       if (described == null || !mounted) return;
+      _redone.clear();
       _stored = described.stored;
       _showStored(described.set);
       _summary.show(described.stored.description.summary);
@@ -1027,6 +1057,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
         id: 'stageSetSummary',
         label: l10n.descriptionLabel,
         onUndo: _undoFor(StageSetField.summary, description?.summary),
+        onRedo: _redoFor(StageSetField.summary, description?.summary),
         child: FieldTextInput(
           inputKey: const ValueKey('stageSetSummary'),
           text: _summary,
@@ -1039,6 +1070,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
         id: 'stageSetAiTags',
         label: l10n.aiTagsLabel,
         onUndo: _undoFor(StageSetField.tags, description?.tags ?? const []),
+        onRedo: _redoFor(StageSetField.tags, description?.tags ?? const []),
         child: AiTagChips(
           tags: TagSet.fromPrefixed(description?.tags ?? const []),
           onChanged: (tags) => _editDescription(tags: tags.prefixed),

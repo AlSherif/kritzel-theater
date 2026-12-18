@@ -138,6 +138,65 @@ void main() {
       expect(again.set.title, isNull);
     });
 
+    test(
+        'redo puts the AI\'s value back after an undo; undo and redo take '
+        'turns (plan exploration-fixes, Decision 4)', () {
+      final r = applyStageSetAnalysis(_set(), null, _analysis());
+      final ai = StoredStageSetDescription(
+          description: r.description, applied: r.applied);
+      expect(ai.canRedo(StageSetField.title, r.set.title), isFalse,
+          reason: 'still the AI\'s: undo, not redo');
+      expect(redoStageSetField(r.set, ai, StageSetField.title), isNull);
+
+      final undone = undoStageSetField(r.set, ai, StageSetField.title)!;
+      final afterUndo = StoredStageSetDescription(
+          description: undone.description, applied: r.applied);
+      expect(afterUndo.canUndo(StageSetField.title, undone.set.title), isFalse);
+      expect(afterUndo.canRedo(StageSetField.title, undone.set.title), isTrue);
+      expect(afterUndo.canRedo(StageSetField.title, 'typed'), isFalse,
+          reason: 'a hand edit to another value ends it');
+      expect(afterUndo.redone(StageSetField.title), r.set.title);
+
+      final redone =
+          redoStageSetField(undone.set, afterUndo, StageSetField.title)!;
+      expect(redone.set.title, r.set.title);
+      expect(redone.description.familyEdited, contains(StageSetField.title),
+          reason: 'the family\'s value: a later analysis keeps it');
+      final afterRedo = StoredStageSetDescription(
+          description: redone.description, applied: r.applied);
+      expect(afterRedo.canUndo(StageSetField.title, redone.set.title), isFalse);
+      expect(
+          afterRedo.canUndo(StageSetField.title, redone.set.title,
+              afterRedo: true),
+          isTrue);
+      expect(afterRedo.canRedo(StageSetField.title, redone.set.title), isFalse);
+      expect(
+          undoStageSetField(redone.set, afterRedo, StageSetField.title,
+                  afterRedo: true)!
+              .set
+              .title,
+          isNull);
+
+      // The tags and the summary by the same rule.
+      final tags = undoStageSetField(r.set, ai, StageSetField.tags)!;
+      final tagsUndone = StoredStageSetDescription(
+          description: tags.description, applied: r.applied);
+      final tagsBack =
+          redoStageSetField(tags.set, tagsUndone, StageSetField.tags)!;
+      expect(tagsBack.description.tags, r.description.tags);
+      expect(redoStageSetField(r.set, ai, StageSetField.summary), isNull,
+          reason: 'nothing undone');
+    });
+
+    test('a field the AI didn\'t change offers neither', () {
+      final r = applyStageSetAnalysis(
+          _set(title: 'Ours'), null, _analysis(title: 'Ours'));
+      final stored = StoredStageSetDescription(
+          description: r.description, applied: r.applied);
+      expect(stored.canUndo(StageSetField.title, 'Ours'), isFalse);
+      expect(stored.canRedo(StageSetField.title, 'Ours'), isFalse);
+    });
+
     test('the family\'s edits are marked', () {
       final edited = familyEditedDescription(
           StageSetDescription(summary: 'AI', tags: const ['mood:calm']),
@@ -219,8 +278,25 @@ void main() {
       // The family removes a tag; undo the title.
       await library.editDescription(const StageSetId('s1'),
           tags: const ['theme:friendship']);
-      final undone = await library.undoAnalysis(
+      var undone = await library.undoAnalysis(
           const StageSetId('s1'), StageSetField.title);
+      expect(undone.set.title, isNull);
+      // Redo puts the AI's title back, as the family's; undo after it again.
+      final redone = await library.redoAnalysis(
+          const StageSetId('s1'), StageSetField.title);
+      expect(redone.set.title, 'On the meadow');
+      expect((await library.stageSet(const StageSetId('s1')))!.title,
+          'On the meadow');
+      expect(
+          (await library.undoAnalysis(
+                  const StageSetId('s1'), StageSetField.title))
+              .set
+              .title,
+          'On the meadow',
+          reason: 'the family\'s mark: no undo without afterRedo');
+      undone = await library.undoAnalysis(
+          const StageSetId('s1'), StageSetField.title,
+          afterRedo: true);
       expect(undone.set.title, isNull);
       read = (await library.description(const StageSetId('s1')))!;
       expect(read.description.familyEdited,
