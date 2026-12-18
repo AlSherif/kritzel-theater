@@ -136,3 +136,15 @@ bool _sameLocale(String a, String b) =>
 String? preferredVoiceFor(
         {required bool narrator, String? voiceId, String? narratorVoiceId}) =>
     narrator ? narratorVoiceId ?? voiceId : voiceId;
+
+/// The voice for a line: for the narrator's lines the family's [narratorVoiceId] while that
+/// voice is still there ("Narrator only"), otherwise [chooseVoice] with [voiceId], the voice of
+/// every part.
+VoiceOption? chooseLineVoice(List<VoiceOption> options, String language,
+    {required bool narrator, String? voiceId, String? narratorVoiceId}) {
+  if (narrator && narratorVoiceId != null) {
+    final own = chooseVoice(options, language, preferredId: narratorVoiceId);
+    if (own?.id == narratorVoiceId) return own;
+  }
+  return chooseVoice(options, language, preferredId: voiceId);
+}

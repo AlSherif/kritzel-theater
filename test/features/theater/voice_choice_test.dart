@@ -177,6 +177,23 @@ void main() {
         ('a', 'en-US', VoiceQuality.enhanced, true));
   });
 
+  test('chooseLineVoice gives the narrator its own voice while it is there',
+      () {
+    final options = [
+      voice('me', 'en-US', VoiceQuality.normal, personal: true),
+      voice('v', 'en-US', VoiceQuality.normal),
+      voice('best', 'en-US', VoiceQuality.premium),
+    ];
+    VoiceOption? line(bool narrator, String? own, [List<VoiceOption>? from]) =>
+        chooseLineVoice(from ?? options, 'en-US',
+            narrator: narrator, voiceId: 'v', narratorVoiceId: own);
+    expect(line(true, 'me')?.id, 'me');
+    expect(line(false, 'me')?.id, 'v');
+    expect(line(true, null)?.id, 'v');
+    // The narrator's own voice is gone: every part's voice, not automatic.
+    expect(line(true, 'me', options.skip(1).toList())?.id, 'v');
+  });
+
   test('preferredVoiceFor gives the narrator its own voice when one is set',
       () {
     expect(
