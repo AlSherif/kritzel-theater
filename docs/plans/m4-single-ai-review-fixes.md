@@ -85,9 +85,9 @@ generation entry point (owner, same day; see T4); any change to how the cut assi
   tooltip). Tests: unit tests for `canRedo`/`redone` (AI value, before value, hand edit, equal values); widget tests
   that undo turns into redo and back.
 - **T4 Integration test and docs.**
-  - Extend the AI results integration test (the one that covers "Check the AI's results", with the fake gateway) by:
+  - Extend `integration_test/ai_scan_test.dart` (it covers "Check the AI's results" with the fake gateway) by:
     put a figure back into the background (gate held), back from a figure page to the previous page, undo then redo a
-    name. Extend the scan integration test with two photos: save the first, back from the second, save the first
+    name. Extend `integration_test/scan_test.dart` with two photos: save the first, back from the second, save the first
     again, finish: one drawing per photo.
   - `docs/modules/drawings.md` (session photo rule, the delete rule, redo); `docs/log.md`.
   - `TASKS.md`: this plan's line (under M4, linked); in the "AI scan" device-check line note what the owner checked on
