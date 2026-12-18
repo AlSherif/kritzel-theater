@@ -14,8 +14,8 @@ import 'voice_preferences.dart';
 ///
 /// Per line it sets the language, then the voice [chooseVoice] picks from the device's voices
 /// (read once and cached; read again when the family's choice isn't in the list, e.g. a Personal
-/// Voice allowed meanwhile) and the family's preferred voice ([preferredVoiceFor]: the narrator's
-/// own voice for the narrator's lines, if one is set), then pitch and rate (the role's speed
+/// Voice allowed meanwhile) and the family's preferred voice ([chooseLineVoice]: the narrator's
+/// own voice for the narrator's lines while it is there), then pitch and rate (the role's speed
 /// times the family's tempo, [applyTempo]); then it speaks and completes when the line has been
 /// spoken. Without a suitable local voice the platform's default voice for the language speaks;
 /// a network voice is never set. It throws [VoiceUnavailable] when the language isn't available, the engine
@@ -124,12 +124,11 @@ class FlutterTtsVoice implements VoiceSource {
     if (await _tts.setLanguage(language) != 1) {
       throw VoiceUnavailable('language $language could not be set');
     }
+    final voiceId = await _preferences.voiceFor(language);
+    final narratorVoiceId =
+        narrator ? await _preferences.narratorVoiceFor(language) : null;
     final preferredId = preferredVoiceFor(
-      narrator: narrator,
-      voiceId: await _preferences.voiceFor(language),
-      narratorVoiceId:
-          narrator ? await _preferences.narratorVoiceFor(language) : null,
-    );
+        narrator: narrator, voiceId: voiceId, narratorVoiceId: narratorVoiceId);
     var voices = await (_voices ??= _catalog.voices());
     if (preferredId != null &&
         preferredId != _reread &&
@@ -141,7 +140,8 @@ class FlutterTtsVoice implements VoiceSource {
     }
     // An empty list may be a failed read (engine still binding): read again next line.
     if (voices.isEmpty) _voices = null;
-    final voice = chooseVoice(voices, language, preferredId: preferredId);
+    final voice = chooseLineVoice(voices, language,
+        narrator: narrator, voiceId: voiceId, narratorVoiceId: narratorVoiceId);
     if (voice != null) {
       // Set after the language (on iOS setLanguage clears the voice). If the engine refuses it,
       // its default voice for the language speaks.
