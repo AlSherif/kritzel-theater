@@ -16,6 +16,8 @@ import 'package:kritzel_theater/features/drawings/library/data/drawings_database
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
+import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/library/presentation/story_providers.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set.dart';
@@ -96,6 +98,10 @@ void main() {
           StoriesDatabase(NativeDatabase.memory()),
           () async => Directory('${root.path}/stories'));
       addTearDown(stageSets.close);
+      // The Stories tab is visited: an empty story store of its own.
+      final stories =
+          DriftStoryLibrary(StoriesDatabase(NativeDatabase.memory()));
+      addTearDown(stories.close);
 
       // Two drawings (synthetic sheets) with demo figures as sprites (dart:ui work, so in
       // runAsync).
@@ -149,6 +155,7 @@ void main() {
         overrides: [
           drawingLibraryProvider.overrideWithValue(library),
           stageSetLibraryProvider.overrideWithValue(stageSets),
+          storyLibraryProvider.overrideWithValue(stories),
         ],
         child: const KritzelTheaterApp(),
       ));
