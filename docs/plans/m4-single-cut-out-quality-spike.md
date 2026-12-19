@@ -156,3 +156,64 @@ doesn't run in `flutter test`).
 Approved by the owner 2026-12-19 (revision 1; coordinator's proposal, owner: "2.yes" / "Either way it should suffice").
 
 ## Execution notes (nonbinding)
+- Start 2026-12-19: worktree `../kritzel-theater-cutout`, branch `feat/cut-out-quality-spike` from `origin/main`
+  d8d6711 (the plan's baseline e259f3c plus PRs that touch none of the files this plan relies on); no files changed
+  beforehand. The coordinator's instructions: budget 1.00 USD; images from the six photos may be committed (owner,
+  2026-12-19, "Images: yes use those six at will"); a model only if it clearly solves what the model-free repairs
+  don't (owner: "better of course if we can do without"). Commit b08a0e2 records the owner's answers on curtains,
+  images and a segmentation model (FIRST_DRAFT.md, lighting spike revision 2, TASKS.md), as the coordinator asked.
+- T1 done: `expected.json` version 2 with 54 region points (drafted from gridded crops of each actor, on the
+  figure's own strokes; overlays `build/eval/cut-out/regions/`), `parseTruth` reads versions 1 and 2,
+  `checkWholeFigure` with `WholeFigureRules`, README "Whole-figure check", `test/support/real_photos_test.dart`.
+  Decision 2 adjusted: the height slack adds the truth boxes' margin of 1 % of the sheet (without it the two red
+  birds, cut whole, failed "top": their margin alone is 8 % of their height). `flutter test test/support` green.
+- T2 done: `test/features/drawings/review/cut_out_quality_eval_test.dart` with helpers in `test/eval/cut_out/`
+  (runs in `flutter test`, offline, about 14 s; every model, repair, hints answer and model mask with
+  `KRITZEL_EVAL_DETAILS=1`, which also writes overlays, cut-out strips and `prompts.json` under
+  `build/eval/cut-out/`). Default model: presort 4/18, taps A 4, taps B 6, cut assist 11, its sprite 11 (`cutOut`
+  loses nothing measurable: every loss is in the mask). The losses come from the assist's split (step 1): a head or
+  the lower half stays a leftover (tallest, cat, child, frog with the fence, girl); the smallest's toe tips lie
+  outside the AI box; the large princess holds the child's head. Decision 2 tightened: "clean" also fails when more
+  than 1 % of a mask lies in another figure's box outside its own (the owner's "parts of other figures"; the points
+  alone let the large princess pass).
+- T3 done: repairs in `test/eval/cut_out/repair.dart`; best model-free: leftovers joined (whole when ≥ 60 % in the
+  grown box, else their part in the box touching the figure), trimmed to ink (gap 4 px), the actors' boxes
+  arbitrating, holes filled: 17/18 with the default answers (sprite 17/18), free 16, Haiku 15 (their misses are box
+  misses: no child box, the birds' boxes merged). Hints request (`test/eval/cut_out/hints*.dart`, answers in
+  `docs/evaluations/cut-out-quality/raw/`): spend 0.0006 USD probe (default, cat) + 0.0040 USD default (6 photos) +
+  0.0112 USD Haiku (6 photos) = 0.0164 USD; key usage 0 before; 0 privacy violations. The hint points themselves
+  don't help (kept as must-keep: 11/18); the hints answer's own boxes give 16/18 (default) and 17/18 (Haiku).
+- T4 done: EfficientSAM Ti and S, the authors' ONNX exports (Hugging Face Space `yunyangx/EfficientSAM`,
+  Apache-2.0) in the gitignored `build/eval/models/`, SHA-256: Ti encoder
+  `84ed466ffcc5c1f8d08409bc34a23bb364ab2c15e402cb12d4335a42be0e0951` (24,799,761 B), Ti decoder
+  `a62f8fa5ea080447c0689418d69e58f1e83e0b7adf9c142e2bd9bcc8045c0b11` (16,565,728 B), S encoder
+  `3eea4544db4647570ca5bea8ab6bbe057f2fc767ad089c14b8f67f482a2493ed` (89,558,337 B), S decoder
+  `d40a537f617c8ced3b2034b6971bc16cc291c49d3d80f740a394cdb78f0e1d06` (16,565,728 B). Host (`scripts/cut_out_sam.py`,
+  ONNX Runtime 1.32, M2 Pro CPU): encoder 656 ms (Ti) and 1,386 ms (S) per photo, decoder 17 ms per figure, peak RSS
+  1.85 GB. Check: S with the AI box 17/18 (18/18 grown with ink pieces), Ti 14/18 (15), seed only 5 and 3. Device bench
+  `tool/cut_out_bench_main.dart`: iPhone 17 simulator Ti 732 ms, S 1,541 ms per photo, 23–25 ms per figure; Android
+  emulator (Medium Phone API 37, my own AVD; Pixel_7 was another session's) Ti 3,341 ms, S 7,191 ms, 73 ms per figure;
+  masks identical to the host's (IoU 1.00). Not measured: MobileSAM (no published ONNX encoder; export needs PyTorch,
+  outside the approved downloads) and int8 (the quantizer needs the `onnx` package, likewise). Adjustment: the model
+  masks are grown with the ink pieces they touch (Decision 5's growth), which brings back the owl's feet on the
+  branch. The recommended repair adds "boxes arbitrate" between actors (fixed and movable things excluded: the
+  branch's box covers the owl's feet), found after the stricter "clean" rule; the eval's default run covers only the
+  default model and that repair (about 14 s), the rest with `KRITZEL_EVAL_DETAILS=1`.
+- T5 done: `docs/evaluations/cut-out-quality.md` (results, where the pixels go, repairs, hints, the model with host and
+  device numbers, licences with the SA-1B terms quoted from a mirror of the licence text, research: EdgeSAM is
+  non-commercial, U²-Net Apache-2.0, BiRefNet MIT, Apple Vision iOS 17+), images under
+  `docs/evaluations/cut-out-quality/` (6 region overlays, 19 before and after strips; 1.2 MB with the raw answers),
+  `docs/evaluations/index.md`, the fix's scope in the `TASKS.md` placeholder line, the spike line ticked, the offline
+  numbers on the tap-to-segment line, `docs/log.md`. Recommendation per the owner's rule: the model-free repair (17/18),
+  no model now. The half-cut house of F5 doesn't reproduce (whole with today's code and the default answers).
+- Review: `/code-review` at medium on the branch: 3 findings, all in the paid hints runner, all fixed (privacy
+  violations counted per model, the record reset before each request, a missing `figures` list no longer crashes
+  after a paid answer).
+- Gates 2026-12-19: format, analyze, `flutter test` (2,214 passed, 398 s; the new files alone about 16 s: the eval 14 s,
+  the check and hints tests about 2 s, so the suite grows by under 30 s), boundary check 0, SPDX 0, OKF validator
+  conformant (2 known warnings); no `lib/` file changed. Rebased on `origin/main` db4ba67. Intent: push the branch
+  and open a PR (not merged by this session; PR #116, audio-voices, also touches `TASKS.md` and `docs/log.md`, so the
+  later of the two rebases before merging).
+- Pushed 85e1839 and opened PR #119 (https://github.com/AlSherif/kritzel-theater/pull/119); CI runs 50515459941 (CI),
+  50515459980 (Platform), 50515460133 (CLA). Not merged by this session (the coordinator merges); the venv and the
+  downloaded models are deleted; the worktree stays until the merge.
