@@ -246,3 +246,6 @@ folded in; submitted for approval with the batch.
   (it lasts until the scene end).
 - Push intent: `git push -u origin feat/script-format-change`, then the PR "feat: story script format v2" with the
   body from pr-summary.
+- Pushed `feat/script-format-change` (head 6f000e6c2c19be37ef3ebf0c3b9cb7f2238236ec, upstream set); PR #110
+  https://github.com/AlSherif/kritzel-theater/pull/110; runs: CI 50462461872, Platform 50462461879, CLA 50462461858
+  (completed). Waiting for CI; then merge, cleanup and the `Done` line on `feat/story-store`.
