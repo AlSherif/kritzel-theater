@@ -200,3 +200,4 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   test fails on the old code and passes now. Checks after the fix: audio, app, theater, architecture tests 528 passed;
   analyze, format clean.
 - Push intent: `git push -u origin feat/audio-voices` and a PR to `main` (local iOS and Android integration runs still going; their results go into the PR body).
+- Pushed 6f4e97c (upstream set); PR https://github.com/AlSherif/kritzel-theater/pull/116; runs CI 50502843565, Platform 50502843566, CLA 50502843625 (passed).
