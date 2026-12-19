@@ -45,7 +45,7 @@ merged in parallel (CLAUDE.local.md).
 | --- | --- | --- | --- |
 | 1. A11 | `DatabaseAccessor`s per part (as `stories`' `StoryStoreAccess`); every table keeps its owner; `DriftDrawingLibrary` keeps its public ports (`DrawingLibrary`, `FigureCatalog`, `BackdropHandover`, `BackgroundPlates`) and delegates; a table-ownership test like plan script-author's C8 test (each part's tables only in its `data/`) | Review A11; no data moves | review |
 | 2. B9 | `FigureDeleter` uses only the `DrawingLibrary` and `BackgroundPlates` ports, so it moves to `library/domain`; the `unawaited` refresh becomes a recorded refresh: on failure the drawing is marked (an existing field or the backfill's own record; no schema change) and `plate_backfill.dart` repaints it at the next start | Review B9 | review |
-| 3. U29 | English: **"picture"** everywhere a drawing is meant (tab "Pictures", "Scan a picture", "By picture", "Picture 1 of 2"), German "Bild" as today; code and docs keep the domain term "drawing" (glossary: "Drawing — shown as 'picture' in the English UI, 'Bild' in German"). Alternative: "drawing" everywhere (the glossary's word, today the most used: 92 against 49 "picture" and 67 "image" in `app_en.arb`) | The owner's own word in the decisions ("a story from pictures") and the German "Bild"; the exploration asked for one word, either; the owner may pick the alternative at approval | owner Q (recommended) |
+| 3. U29 | English: **"picture"** everywhere a drawing is meant (tab "Pictures", "Scan a picture", "By picture", "Picture 1 of 2"), German "Bild" as today; code and docs keep the domain term "drawing" (glossary: "Drawing — shown as 'picture' in the English UI, 'Bild' in German"). Alternative: "drawing" everywhere (the glossary's word, today the most used: 92 against 49 "picture" and 67 "image" in `app_en.arb`) | The owner's own word in the decisions ("a story from pictures") and the German "Bild"; the exploration asked for one word, either; confirmed by the owner on 2026-12-19 ("picture is okay") | owner |
 | 4. U30 | Plate names "Background of <picture title or date>", numbered when a picture has several; the automatic plate's tile: "Goes with its picture" with an info button; the badge shows only the kind (no name) | Exploration U30 | exploration |
 
 ## Tasks
@@ -75,9 +75,11 @@ change (no local iOS run). Owner acceptance (optional): the Pictures tab and the
 
 ## Authority
 Repository edits as listed; no new dependency; no schema or format change. VCS writes: its own branch and PR. AI budget:
-none. Blocking questions: none (Decision 3 uses the recommended word).
+none. Blocking questions: none (Decision 3 confirmed by the owner on 2026-12-19).
 
 ## Review
 Revision 1 — self-review; submitted for approval with the batch "Story writing".
+
+Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)

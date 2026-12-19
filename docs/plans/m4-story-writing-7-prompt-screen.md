@@ -78,7 +78,7 @@ flowchart LR
 | 3. The maker | Picked inputs as chips (add more from the library choosers that exist: stage sets, figures via `DrawingFigureChooser`); prompt field with `DictationButton`; tone, genre and seed chips (plan 3's list, optional, "Surprise me" picks a seed); "My own lines" mode (a text area, `Name: line` per line, explained in one sentence); `AiSendNotice` with the estimate for the three sends of one tap; Write → `ensureAiSend(slot: story, maxCostUsd: estimate)` → `ScriptAuthor.write`; busy state with cancel; `tooMuch` asks to pick fewer | FIRST_DRAFT Q10; review B7 | owner |
 | 4. The review | Title (editable), cast with each role's figure, outline, then scenes as cards (screen thumbnail, lines in order, stage wish shown small); "Play the story" (`StoryStage.playDraft(context, Story)`: the theater resolves screens through `stories`' `playableOf(Story)` and plays); a change field per scene and one for the whole story, collected and sent as one change round (`ScriptAuthor.change`); figures in `takenFromBackground` get one question each ("The castle should speak in this story. Take it out of the background?"; no: the writer's change round keeps it fixed); "Write again" starts a new story from the same brief | Flow c with a change round (2026-12-18); roles from the prompt (2026-12-18) | spike |
 | 5. Saving | A written story is stored at once through `StoryLibrary.save` as a **draft** (system mark `draft`, plan 4) with `origin: madeHere`, `sources` = the picked pictures (and the drawings behind picked stage sets' plates), `brief` (plan 4), `language` = the picked story language; every change round saves the draft again; "Done" removes the `draft` mark (a normal story); a save failure keeps the session and says so | Drafts survive a restart (owner, 2026-12-19); story store rules (ADR-0006) | owner |
-| 6. Drafts | A draft is a stored story with the `draft` mark (owner, 2026-12-19; replaces revision 1's in-memory draft): listed in the Stories tab under the filter "Drafts", reopened in the review where the family left it, never shared; leaving the review keeps it (no leave question); "Throw away this draft" in the review deletes it after a plain Yes/No confirmation without the parent gate (the family's unfinished work, like correcting a scan); deleting any story, drafts included, from the Stories tab keeps the parent gate | Owner: "a draft is just a version of a story that is not published". The no-gate throw-away is a recommendation the owner may change | owner |
+| 6. Drafts | A draft is a stored story with the `draft` mark (owner, 2026-12-19; replaces revision 1's in-memory draft): listed in the Stories tab under the filter "Drafts", reopened in the review where the family left it, never shared; leaving the review keeps it (no leave question); "Throw away this draft" in the review deletes it after a plain Yes/No confirmation without the parent gate (the family's unfinished work, like correcting a scan); deleting any story, drafts included, from the Stories tab keeps the parent gate | Owner: "a draft is just a version of a story that is not published". The no-gate throw-away confirmed by the owner on 2026-12-19 ("1. ok") | owner |
 | 7. Errors | `AuthorProblem.ai` shows `AiProblem`'s message (no key, consent, limit reached with the reset time, offline); `invalid` after repair: "The story didn't come out right. Try again?" (no story text logged); `ownLinesLost`: says which line was lost and offers to try again | Friendly errors, quality goal 2 | ADR-0003 |
 | 8. U24 | The picture's action sheet groups its actions under five headings (look, cut, AI, stage, delete) or a short first level, with "Make a story" under "stage"; delete stays last | It gains an action; exploration U24 | exploration |
 | 9. `StoryStage.playDraft` | New member of the port (plan 2), implemented by `theater/performance`; the play path is the stored story's, without loading | One play path | plan 2 |
@@ -93,7 +93,8 @@ flowchart LR
   story from a picture with an optional prompt that may name roles and figures (the first plan of the next batch).
 - Drafts and versions: Decisions 5, 6, 10–12, 14 (owner, after discussion; replaces the in-memory draft).
 - Story language picker: Decision 13. U24 confirmed ("i guess yes").
-- Open for the owner (recommended answer used): throwing away a draft from its own review without the parent gate.
+- Throwing away a draft from its own review needs no parent gate; deleting from the Stories tab keeps the gate (owner,
+  2026-12-19: "1. ok").
 
 ## Tasks
 ### T1 — Controller and rules
@@ -146,10 +147,12 @@ Stories tab.
 Repository edits as listed, including `drawings` (tabs, callback type), `lib/app` and the `stories.sqlite` schema v4
 with its migration. No new dependency. VCS writes as
 the batch pipeline describes. AI budget for the agent: none (fake gateway); the owner's device check uses their key.
-Blocking questions: none (the owner answered on 2026-12-19; the draft throw-away without a gate is the recommended answer).
+Blocking questions: none (the owner answered on 2026-12-19, including the draft throw-away without a gate).
 
 ## Review
 Revision 1 — self-review; submitted for approval with the batch.
 Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story writing\": the owner's answers"): the batch has 11 plans (sample stories added last); the changes to this plan are listed under "Owner's answers (revision 2)".
+
+Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)

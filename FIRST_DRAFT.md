@@ -1042,7 +1042,11 @@ Answers to the questions of the batch's planning (PR #114); "The rest sounds ver
   spends stops at its cap and reports.
 - **Story language:** the family picks the story's language when making a story (default: the app language).
   "Translate this story" comes with the next batch, together with versions.
-- **Library polish alongside the batch** (single plan): review B9, A11, exploration U29 and U30.
+- **Library polish alongside the batch** (single plan): review B9, A11, exploration U29 and U30; English names a
+  drawing "picture" everywhere, as German says "Bild" ("picture is okay").
+- **Approval:** "1. ok 2.picture is okay. I approve as proposed": the batch at revision 2 (library polish at
+  revision 1); a draft can be thrown away from its own review without the parent gate, deleting a story from the
+  Stories tab keeps the gate.
 - **Where the rest goes:** next batch: the one-tap story from a picture (first), story types b and c, grouping
   versions and "Translate this story", mouths, "Edit a figure and ask the AI again", the effects follow-ups. Before
   the beta: the offline batch ("can be pushed further back, before the beta", still its own batch), sharing a `.story`
