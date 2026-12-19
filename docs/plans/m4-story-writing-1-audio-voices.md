@@ -217,3 +217,5 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   0.7 %, `voice_settings_test` (the "Voices" entry and the Personal Voice channel) and `speaker_cues_test` (the
   "Stage" entry) passed. `flutter build ios --simulator --debug` built. CI on cedab45: CI and Platform green (Android
   phone 2/3 rerun once after a Maven Central download failure).
+- Local Android (emulators Pixel 7 and Pixel Tablet, `run_integration_tests.sh`, head with both fixes): phone 19/19
+  and tablet 19/19 passed without a retry.
