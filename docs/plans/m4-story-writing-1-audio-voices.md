@@ -208,3 +208,4 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   here in its own commit (one `Flexible` so the title shrinks with its ellipsis) with a widget test at 874 × 402 with
   62 px side insets that fails before the fix; tonight's nightly would have failed on it otherwise. Stage set tests
   259 passed.
+- Push intent: the chip fix (CI run 50502843566 had two Android shards fail on a Maven Central download, infrastructure).
