@@ -190,3 +190,12 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   count); boundaries: only the expected `stories → theater` edges, the cycle and the diagrams (T3, T5) and the
   closure findings (T4) remain. The checker's closure rule (T4) and the ADR-0023 draft (T5) are written but
   committed with their tasks.
+- T2 done: `theater` split with `git mv` into `effects` (`domain/`: `effect_look.dart`, `effect_palette.dart` and the
+  new `effect_rules.dart` with `replacedBy` and `ParticleBudget`, moved out of `stage_effects.dart` and
+  `paper_particles.dart`; `presentation/`: the Flame effects) and `stage` (runner, ports, game, captions, screen,
+  settings, preferences); entries `effects/effects.dart` and `stage/stage.dart`; `parts.theater`, `partDiagrams.theater`
+  and the level-2 section on `docs/modules/theater.md`; tests mirror the parts (`test/features/theater/stage/`,
+  `effects/`), with a new test of `replacedBy` and the budget. Decision: `StageGeometry` sits in
+  `effects/presentation` (effects draw on the same 1600 × 900 stage, and `effects` is the bottom part: `stage → effects`
+  only). Checks: analyze clean, theater, tool, eval, app and architecture tests 343 passed / 3 skipped; boundaries:
+  the theater parts clean (the remaining findings are T3, T4, T5's).
