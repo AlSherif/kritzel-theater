@@ -119,3 +119,35 @@ Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story
 Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)
+- Start 2026-12-19, baseline c6e61ec, branch `feat/script-format-v3` from `origin/main` c7a8b3c (plans 1–3 merged as
+  PRs #116, #120, #121; PRs #117–#119 landed), with plan 3's notes commits and 0f92f6a (the owner's modifier answers)
+  on top, plus 7690427 (the owner's "only the tints, rain and snow stay." for the weather setting, at the
+  coordinator's request); worktree clean before the first edit. Adjustments to what plans 1–3 delivered: the script
+  is the part `stories/script` (paths `lib/features/stories/script/domain/…`, tests `test/features/stories/script/`);
+  the stage's enter/exit is in `theater/stage/presentation/theater_game.dart` and `theater/stage/domain/sprite_turn.dart`;
+  the brief keeps tone, genre and seed as plain strings, so plan 3's list as the owner widened it (8 tones, 7 genres,
+  21 seeds) needs nothing here.
+- T1–T3 done together (c12adcb resources, 4611058 the format; one commit because changing `EnterStep.from`'s type
+  doesn't compile without the codec and the stage). T1: `EnterStep(role, to, {from: StageDirection.left, scale: 1.0,
+  duration})`, `ExitStep(role, {toward: StageDirection.right})`; validation reports an entering scale outside 0.1–3
+  (incl. NaN) as `parameterOutOfRange`; `StageSide` stays (a figure effect's side, Decision 2's check). T2:
+  `SystemMark {draft, sample}` with `SystemMark.sorted` (stored order: by name, each once) in `resources`;
+  `Story.marks`/`basedOn`/`brief`, `StoryBrief` + `StoryBriefLimits` and `withinLimits` (the limits are checked at
+  save by plan 7's store use, the codec stays structural); `story_versions.dart` (`versionOf`, `rebaseAfterDelete`);
+  codec v3 (story keys `marks` after `tags`, `basedOn` and `brief` after `origin`; a repeated mark is rejected at its
+  path), `story.v3.schema.json` (`uniqueItems` for marks), fixtures `v3/good` (the four v2 good ones migrated by the
+  codec, plus `every_feature_v3.json` = `everyTypeStory`, now with every v3 field) and `v3/bad` (the v2 bad ones in
+  v3 form plus 6 new), `v2/bad/v3_*` (3). T3: the stage enters from above (foot just above the top edge) or below
+  (the figure's top just below the bottom edge, at its size) straight to its point, exits likewise at its x, and
+  sets the scene size from the step; side views entering vertically keep their drawn look (`enterFacing`).
+  Decisions: (1) the v2 → v3 migration writes each enter's `scale` as the size the v2 stage gave the role (placement
+  scale or last scale step in the scene before, else 1.0), not a flat 1.0 as the plan said: with v3's "enter at the
+  step's size" a flat 1.0 would shrink a scaled role that exits and re-enters, i.e. change a stored story (the plan's
+  stop-if); tested. (2) `DriftStoryLibrary.save` rebuilt the story without the new fields; it now keeps them (tested
+  with a brief). (3) The v2 stage test "keeps the scale when it re-enters" now enters with `scale: 3` (Decision 1
+  changes that rule). (4) The eval maps `top`/`bottom` to up/down and the entering size to `EnterStep.scale` (no grow
+  step, no format need); the developer player's version check (`< 2` plays effects itself) needs no change.
+  (5) `StoryBrief` and `StoryBriefLimits` are exported from `stories.dart` (a `Story` field's type);
+  `versionOf`/`rebaseAfterDelete` only from `library.dart` (plan 7 uses them inside `stories`). Checks: analyze clean,
+  `flutter test` of theater, stories, resources, app and the eval dry run: 920 passed; new widget tests at the four
+  sizes (phone and tablet, portrait and landscape) play an entrance from above at 0.5 and an exit downward.
