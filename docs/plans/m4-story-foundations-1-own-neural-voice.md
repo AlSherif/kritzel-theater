@@ -236,3 +236,13 @@ folded in; submitted for approval with the batch.
   Devices dropped: iPhone 6s/7/SE (1st gen), iPad Air 2 / mini 4. Accepted cost: on Android the bundled models are
   copied once into app storage (~150 MB; copy once per pack version, verify size and hash, delete old versions).
   Personal Voice pitch: unverified, listed as a pending owner device check. Resuming at T1's choice.
+- T1 done (2026-12-19, `flutter_onnxruntime` 1.10.0, MIT, ORT 1.28.0; `audioplayers` 6.8.1, MIT; licence check
+  passes, 147 packages): iPhone 18 Pro simulator: packs used in place in the app bundle (open 1–63 ms), load 0.6 s
+  (de) / 0.8 s (en), German RTF 0.059 (first line 0.34 s for 5.2 s), English RTF 0.049 (first line 0.18 s), player
+  completion 2.1–2.8 s for a 2.0 s clip; Android emulator (Pixel 7, API 34, arm64): first open copies the pack
+  (1.2–1.4 s, then 0 ms), load 0.5–0.7 s, German RTF 0.063–0.067, English RTF 0.054–0.060; phoneme mismatch on both:
+  lines 0.0 %, names de 0.0 %, en 0.7 % (as with the first binding). Minimum versions: iOS 16.0 (raised, owner),
+  Android minSdk 21 for the plugin (the app keeps Flutter's default 24). Personal Voice pitch: unverified (owner's
+  device). iOS needs the plugin's Swift package (ORT xcframework from its GitHub fork, pinned in `Package.resolved`).
+  Local note: SwiftPM's artifact download hung on a keychain prompt while the owner's Xcode held the shared cache;
+  resolved once into a private package cache (`xcodebuild -resolvePackageDependencies -packageCachePath …`).

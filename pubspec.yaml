@@ -8,6 +8,7 @@ environment:
 
 # Dependencies are added with the milestone that first needs them (see TASKS.md).
 dependencies:
+  audioplayers: ^6.8.1
   crypto: ^3.0.8
   drift: ^2.36.0
   flame: ^1.38.2
@@ -15,6 +16,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  flutter_onnxruntime: ^1.10.0
   flutter_riverpod: ^3.5.0
   flutter_secure_storage: ^11.2.0
   flutter_tts: ^4.2.5
