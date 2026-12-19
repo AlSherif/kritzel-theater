@@ -42,3 +42,7 @@ as with images. An own neural voice would be a `VoiceSource` that renders a clip
   (`audioplayers` adapter in `theater/data`, plays a clip unchanged); the own neural voice is a `VoiceSource` that renders
   clips and plays them through it, as decided here. `TheaterClips` follows with recorded lines (plan 4 of the batch
   "Story foundations").
+
+- Note 2026-12-19 (plan [audio-voices](../../plans/m4-story-writing-1-audio-voices.md)): `AudioPlayback`, `Clip` and
+  the `audioplayers` adapter now live in `audio`'s part `playback` ([ADR-0019](0019-sounds-and-voices-live-in-audio.md));
+  `TheaterClips` stays in `theater` and returns `audio`'s `Clip`.

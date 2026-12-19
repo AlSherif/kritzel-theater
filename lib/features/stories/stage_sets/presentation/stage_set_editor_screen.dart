@@ -1365,11 +1365,15 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
                 SizedBox.square(
                     dimension: 48, child: DrawingThumbnail(drawing: drawing)),
                 const SizedBox(width: 8),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 200),
-                  child: Text(
-                      data.titles[drawing.id] ?? drawingLabels[drawing.id]!,
-                      overflow: TextOverflow.ellipsis),
+                // Shrinks with an ellipsis where the panel is narrow (phone landscape beside a
+                // notch).
+                Flexible(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 200),
+                    child: Text(
+                        data.titles[drawing.id] ?? drawingLabels[drawing.id]!,
+                        overflow: TextOverflow.ellipsis),
+                  ),
                 ),
               ]),
               selected: _drawingFilter == drawing.id,

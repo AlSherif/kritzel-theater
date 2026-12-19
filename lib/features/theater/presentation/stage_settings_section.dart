@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/stage_style.dart';
 import 'stage_preview.dart';
 
-/// The stage part: the cue and caption choices and the live preview.
+/// The stage settings' body: the cue and caption choices and the live preview.
 class StageSettingsSection extends StatelessWidget {
   const StageSettingsSection({
     super.key,
@@ -86,28 +86,21 @@ class StageSettingsSection extends StatelessWidget {
         ),
       ],
     );
-    return Column(
+    return LayoutBuilder(
       key: const ValueKey('stageSection'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l10n.stageSection, style: textTheme.headlineSmall),
-        const SizedBox(height: 12),
-        LayoutBuilder(
-          builder: (context, constraints) => constraints.maxWidth >= 640
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: choices),
-                    const SizedBox(width: 16),
-                    Expanded(child: preview),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [choices, const SizedBox(height: 16), preview],
-                ),
-        ),
-      ],
+      builder: (context, constraints) => constraints.maxWidth >= 640
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: choices),
+                const SizedBox(width: 16),
+                Expanded(child: preview),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [choices, const SizedBox(height: 16), preview],
+            ),
     );
   }
 

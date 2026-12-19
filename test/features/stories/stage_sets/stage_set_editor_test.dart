@@ -189,6 +189,30 @@ void main() {
     });
   }
 
+  testWidgets(
+      'a long drawing title fits its chip in a narrow panel (phone landscape '
+      'with the side insets of a phone with a notch)', (tester) async {
+    await h.fill(tester);
+    await tester.runAsync(() => h.library.setDrawingDescription(
+        h.room.id,
+        DrawingDescription(
+            title: 'Mia in her room with the ball and the lamp',
+            source: DescriptionSource.ai),
+        byFamily: false));
+    tester.view.padding = const FakeViewPadding(left: 62, right: 62);
+    addTearDown(tester.view.resetPadding);
+    await open(tester, const Size(874, 402), const StageSetEditorScreen());
+    await h.settle(tester);
+    final chip = find.byKey(ValueKey('stageSetFilter-${h.room.id.value}'));
+    await tester.ensureVisible(chip);
+    await h.settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(
+        find.descendant(
+            of: chip, matching: find.textContaining('Mia in her room')),
+        findsOneWidget);
+  });
+
   testWidgets('the editor fits at text scale 2.0 on a phone', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

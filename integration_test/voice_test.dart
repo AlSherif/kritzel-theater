@@ -2,9 +2,9 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/features/theater/data/flutter_tts_voice.dart';
-import 'package:kritzel_theater/features/theater/domain/spoken_line.dart';
-import 'package:kritzel_theater/features/theater/domain/voice_source.dart';
+import 'package:kritzel_theater/features/audio/voices/data/flutter_tts_voice.dart';
+import 'package:kritzel_theater/features/audio/voices/domain/spoken_line.dart';
+import 'package:kritzel_theater/features/audio/voices/domain/voice_source.dart';
 
 /// The text-to-speech voice source on a real device (iOS simulator, Android emulator).
 ///

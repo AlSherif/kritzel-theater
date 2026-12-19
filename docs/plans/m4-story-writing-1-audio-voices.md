@@ -161,3 +161,64 @@ Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story
 Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)
+- Start 2026-12-19, baseline c6e61ec, branch `feat/audio-voices` from `origin/main` e259f3c (only docs and test helpers
+  landed since the baseline); worktree clean before the first edit.
+- T1 done: `lib/features/audio/` with `audio.dart` and the part `playback` (`AudioPlayback`, `Clip`, `ClipFormat`,
+  `PlaybackUnavailable` moved with `git mv`); `parts.audio` with `recordings` and `dictation` ahead, `partDiagrams.audio`,
+  level-1 block `audio`. Decision: the theater needs a player for recorded lines without reaching `audio/data`, so the
+  playback part exports a small `DevicePlayback` (play, stop, dispose over the private `AudioPlayerPlayback`) instead
+  of widening the port with `dispose`. Checks: analyze clean, boundaries 0 and self-test, theater and architecture tests
+  pass.
+- T2–T4 done together (one code commit: the old Voices screen hosted the stage section, and the channel guard fails
+  while a `kritzel/theater/…` channel sits in `audio`, so no step compiles and passes alone). T2: `voices` moved with
+  `git mv` (domain, data, `neural/`, presentation, tests); `SpokenLine` without script types (`RoleLineSpeaker(role,
+  VoiceShape)`, `VoiceLimits`); the runner maps with `voiceShapeOf`; `flutter_tts_voice.dart` comment updated.
+  Decisions: `VoicePacks` gains `registerLicences()` so the licence page takes the one instance
+  (`registerVoiceLicences(VoicePacks)`, called in `main.dart` from a `ProviderContainer`); `NeuralVoice.shared` gave way
+  to `NeuralVoice.device(packs:, playback:)` behind `ownVoiceProvider`; `deviceVoiceProvider` is a provider of a
+  factory (each show gets its own `RoutingVoice` over the one own voice, as before); `TheaterScreen` became a
+  `ConsumerStatefulWidget` to read it, so its tests and the developer player (`tool/story_player_main.dart`) got a
+  `ProviderScope`. `grep -rn "BundledVoicePacks(" lib` shows the constructor declaration plus exactly one call
+  (`voice_providers.dart`); `grep -rn story_script lib/features/audio` empty. Shared test fakes moved to
+  `test/features/audio/voices/voice_fakes.dart` (re-exported by `theater_fakes.dart`). T3: `StageSettingsScreen` in the
+  theater ("Stage", key `stageSettingsList`), `VoiceSettingsScreen` without the stage section ("Voices"); the hub's
+  entries `settingsStage` and `settingsVoices` replace `settingsTheater`; the screens' own "Stage" and "Voice and
+  tempo" headings dropped (the app bar now names them). T4: `AudioPersonalVoiceChannel.swift`,
+  `kritzel/audio/personal_voice`; decision: the channel guard accepts a part's `data/`
+  (`lib/features/<module>/<part>/data/`), as the plan's home rule implies for parts. Open for plan 2 (C7): `theater`'s
+  domain imports the `audio` barrel, whose export closure includes Flutter widgets; plan 2's purity rule settles it.
+  Checks: format (0 changed), analyze clean, `flutter test` 2206 passed / 3 skipped, boundaries 0 (planted
+  `audio → story_script` and `playback → voices` imports found, 5 violations incl. cycle and both diagrams, reverted),
+  SPDX, licences.
+- T5 done: ADR-0019 (accepted), ADR-0021 amendment, ADR-0009/0010 notes, ADR index; `audio.md` (voices sections moved),
+  `theater.md`, modules index; architecture §2, §4, §5, §8, §9, §11, §12; `CLAUDE.md` "Project specifics"; `TASKS.md`
+  ticked; `docs/log.md`. OKF validator conformant (2 known warnings), boundaries 0 with both diagrams.
+- `/code-review` medium on the branch: 1 finding, confirmed and fixed: the Voices screen read `ownVoiceProvider` (and
+  `voicePacksProvider`) lazily after an `await`, so leaving it while a preview waited for its save threw "Using ref
+  when a widget is … unmounted" (the load path's read was swallowed by its `try`). Both are now read in `initState`
+  (the own voice only when no preview is injected), and a preview no longer starts once the screen is gone; a widget
+  test fails on the old code and passes now. Checks after the fix: audio, app, theater, architecture tests 528 passed;
+  analyze, format clean.
+- Push intent: `git push -u origin feat/audio-voices` and a PR to `main` (local iOS and Android integration runs still going; their results go into the PR body).
+- Pushed 6f4e97c (upstream set); PR https://github.com/AlSherif/kritzel-theater/pull/116; runs CI 50502843565, Platform 50502843566, CLA 50502843625 (passed).
+- Local iOS run on the iPhone 18 Pro simulator found a bug on `main`, not from this plan: in phone landscape beside
+  the notch's insets the stage set editor's drawing chips (U27, merged after the last nightly) overflow (RenderFlex
+  in `stage_set_editor_screen.dart`), which fails `stage_preview_test`, `stage_set_drafts_test` and
+  `stage_sets_from_image_test` on that simulator (Android CI and the nightly's iPhone passed them). Decision: fixed
+  here in its own commit (one `Flexible` so the title shrinks with its ellipsis) with a widget test at 874 × 402 with
+  62 px side insets that fails before the fix; tonight's nightly would have failed on it otherwise. Stage set tests
+  259 passed.
+- Push intent: the chip fix (CI run 50502843566 had two Android shards fail on a Maven Central download, infrastructure).
+- Pushed cedab45; runs CI 50506126853, Platform 50506126893, CLA 50506124870.
+- Platform 50506126893: all Android shards passed but phone 2/3 (Maven Central download failure, infrastructure); rerun of the failed job started.
+- Local iOS (iOS 27.2 simulators, `run_integration_tests.sh`, all 19 files): iPad Pro 13-inch (M5) 19/19 passed
+  without a retry (all with both fixes); iPhone 18 Pro 16/19 passed in the suite run (the review fix from file 3 on), the 3 stage set files failed on the chip overflow above and passed when rerun with the
+  fix (`flutter drive`, one file each). Own voice on both: Thorsten and Cori load and speak, names PER de 0.0 % / en
+  0.7 %, `voice_settings_test` (the "Voices" entry and the Personal Voice channel) and `speaker_cues_test` (the
+  "Stage" entry) passed. `flutter build ios --simulator --debug` built. CI on cedab45: CI and Platform green (Android
+  phone 2/3 rerun once after a Maven Central download failure).
+- Local Android (emulators Pixel 7 and Pixel Tablet, `run_integration_tests.sh`, head with both fixes): phone 19/19
+  and tablet 19/19 passed without a retry.
+- PR #116 body updated with the fixes and the local iOS/Android results (links at cedab45). Head cedab45 is green (CI 50506126853, Platform 50506126893 after one Android rerun); the notes commits after it stay local (no notes-only push). Next: merge once the orchestrator confirms, then `feat/theater-performance` with these notes and the Done line.
+- Merge intent: PR #116 with a merge commit at head cedab45 (orchestrator's go).
+- Merge blocked: `main` moved (PRs #117, #118) and `docs/log.md` conflicted. Merged `origin/main` into the branch (log entries kept from both sides; `tool/story_player_main.dart` merged cleanly with the ProviderScope); analyze, format, boundaries, OKF and tool/eval/theater/audio/app/architecture tests (545 passed) pass. Push intent: the merged branch, then CI, then merge.
