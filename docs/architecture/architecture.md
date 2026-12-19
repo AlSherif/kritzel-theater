@@ -202,6 +202,11 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
 - **Shared sheet and chip widgets** (`lib/core/widgets`, plan exploration-fixes): full-height modal sheets open with
   `showFullSheet` (`full_sheet.dart`: safe area, a 48 px close button with "Close", optionally an own snack bar host so
   a note shows above the sheet); chips with a remove "×" use `RemovableChip` (`removable_chip.dart`, a 48 × 48 target).
+  Every search and text filter is `SearchField` (`search_field.dart`, plan
+  [library-polish](../plans/m4-single-library-polish.md), owner 2026-12-19): the search icon and, while it holds text,
+  an "X" (48 × 48, "Clear search") that clears it, tells the screen and keeps the focus; today the model picker's
+  search, later the Stories tab's and the pickers'. `test/architecture/search_field_guard_test.dart` finds a search
+  field built outside it. Chip filters hold no text and keep their "All" chip as the reset.
   The full gate design is an M5 task.
 - **Story format and stage sets** ([ADR-0022](adr/0022-story-script-format-v2.md)): a stored story refers to a stage
   set screen by an opaque `ScreenRef`; `stories` resolves it to the screen's current flat image and palette for each
@@ -233,7 +238,9 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
   Architecture tests in `test/architecture` guard rules the compiler can't: the network guard (only `ai_access/data`
   uses network APIs, including the login's loopback `HttpServer`), the no-logging guard (no `print`, `debugPrint` or
   `dart:developer` logging in `lib/`) and the OpenCV memory guard (in every `data/` folder, Mat pixels only through `opencv_memory.dart`, and OpenCV
-  imported only in `drawings`' `data/` folders, [drawings](../modules/drawings.md#opencv-memory)).
+  imported only in `drawings`' `data/` folders, [drawings](../modules/drawings.md#opencv-memory)), the drawings tables
+  guard (each table of `drawings.sqlite` queried only by its one accessor) and the search field guard (every search is
+  `SearchField`).
 
 ## 9. Architecture decisions
 - [ADR-0001](adr/0001-flutter-app-without-backend.md): one Flutter app without own backend; given stack.
@@ -318,8 +325,10 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
 - **`drawings` grows** (about 21,500 hand-written lines after the AI scan, ADR-0017 Consequences): since plan
   [drawings-inner-parts](../plans/m4-story-spike-1-drawings-inner-parts.md) (2026-12-17) it has six parts that the
   boundary check enforces (one database, one barrel). A real split is due when a part needs its own data or is used
-  by another module on its own; `ai_scan` is the first candidate. One store class still serves every part
-  (`DriftDrawingLibrary`, review A11).
+  by another module on its own; `ai_scan` is the first candidate. The one store class (`DriftDrawingLibrary`) queries
+  through one drift accessor per concern since plan [library-polish](../plans/m4-single-library-polish.md) (review A11
+  done, 2026-12-20; [drawings](../modules/drawings.md#data-access-architecture-review-a11)); the accessors stay in
+  `library/data` until a part gets its own data.
 - **`stories` is the busiest module** (depends on five others, and owns stage sets since ADR-0015; about 8,440
   hand-written lines, about 88 % stage set code, with M4's story writing still to come; an earlier count of 11,400
   lines and 54 % included the generated drift code, review B11). Decided after the story spike
@@ -337,7 +346,7 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
 ## 12. Glossary
 | Term | Meaning |
 |---|---|
-| Drawing | The photographed paper, cropped to the sheet (`drawings`). |
+| Drawing | The photographed paper, cropped to the sheet (`drawings`). Shown as "picture" in the English UI, "Bild" in German (exploration U29). |
 | Speaker cue | How the stage shows who is speaking while a line plays (glow, wiggle, spotlight, breathe, hop or none; the narrator gets a vignette); an app setting of `theater`. |
 | Candidate | A cut-out the segmenter found but the family hasn't confirmed yet (`drawings`). |
 | Figure | Any confirmed cut-out, with a sprite (transparent PNG), mask, name, default role and orientation, kept in the library (`drawings`); any story may use it in any part. A background plate is a figure too (an opaque image, no mask). |
