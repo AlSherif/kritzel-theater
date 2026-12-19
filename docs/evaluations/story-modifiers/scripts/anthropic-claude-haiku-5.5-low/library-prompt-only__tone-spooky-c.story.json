@@ -1,0 +1,215 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-library-prompt-only__tone-spooky-c",
+  "title": "A Snowy Night Friend",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:library-prompt-only__tone-spooky",
+   "tone:spooky"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "spookyButKind",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "girl",
+      "name": "the girl",
+      "figure": "girl-in-her-room/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [
+       {
+        "role": "girl",
+        "at": {
+         "x": 0.5,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.8285714285714287,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "It is a snowy winter night. The girl hears a soft rustle in the dark room.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Who is there? I hear a little noise in the dark.",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "hoppel",
+        "to": {
+         "x": 0.2,
+         "y": 0.85
+        },
+        "from": "left",
+        "durationMs": 2000
+       },
+       {
+        "type": "scale",
+        "role": "hoppel",
+        "factor": 0.34571428571428575,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Hop, hop! I lost my way in the snow.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Snowflakes fall outside the windows."
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [
+       {
+        "role": "girl",
+        "at": {
+         "x": 0.5,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.8285714285714287,
+        "figure": null
+       },
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.2,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Come inside. It is warm by the little lamp.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "hoppel",
+        "to": {
+         "x": 0.4,
+         "y": 0.85
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Thank you! Snow is falling all around me.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "hoppel",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Hoppel and the girl sit close together. The dark room feels warm and cosy now, and they are friends.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

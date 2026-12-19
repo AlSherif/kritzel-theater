@@ -1,0 +1,402 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "The branch is grumpy and talks to the owl.",
+ "input": "painted-owl-on-branch",
+ "language": "en",
+ "flow": "c",
+ "tone": "cozy",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0014689,
+ "writingMs": 9097,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 30.5,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   29
+  ],
+  "outline summary": [
+   134
+  ],
+  "role name": [
+   7,
+   10,
+   12
+  ],
+  "stage wish": [
+   50
+  ],
+  "dialogue line": [
+   52,
+   49,
+   65,
+   53,
+   41,
+   55
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/painted-owl-on-branch__tone-cozy-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2104,
+ "reasoningTokens": 1035,
+ "promptId": "painted-owl-on-branch__tone-cozy",
+ "first": {
+  "title": "The Grumpy Branch and the Owl",
+  "mood": "calm",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "A sleepy owl rests on a branch with bright autumn leaves. The grumpy branch complains, and the owl and the red leaf help it feel cosy."
+   }
+  ],
+  "cast": [
+   {
+    "role": "owl",
+    "name": "the owl",
+    "figure": "painted-owl-on-branch/0",
+    "voice": "normal"
+   },
+   {
+    "role": "branch",
+    "name": "the branch",
+    "figure": "painted-owl-on-branch/5",
+    "voice": "deep"
+   },
+   {
+    "role": "leaf",
+    "name": "the red leaf",
+    "figure": "painted-owl-on-branch/1",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "owl",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "branch",
+      "figure": "painted-owl-on-branch/5",
+      "x": 0.49,
+      "y": 0.99,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "leaf",
+      "figure": "painted-owl-on-branch/1",
+      "x": 0.68,
+      "y": 0.31,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "branch",
+      "text": "Hmph. Why is everything so noisy and tickly up here?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "owl",
+      "text": "Good morning, branch. I was only resting my eyes.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "branch",
+      "text": "tilt",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "branch",
+      "text": "Grumble. The leaves keep tickling me, and nobody asks how I feel.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "owl",
+      "text": "Then let me sit a little closer and keep you company.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "owl",
+      "text": "",
+      "x": 0.5,
+      "y": 0.84,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "leaf",
+      "text": "We can keep you warm, branch. Lean on us!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "owl",
+      "text": "stretch",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "branch",
+      "text": "Well... thank you. Maybe I am a little less grumpy now.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Soft golden autumn light on the branch and leaves."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 9097,
+   "costUsd": 0.0014689,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 4169,
+   "outputTokens": 2104,
+   "reasoningTokens": 1035,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Grumpy Branch and the Owl",
+    "mood": "calm",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "A sleepy owl rests on a branch with bright autumn leaves. The grumpy branch complains, and the owl and the red leaf help it feel cosy."
+     }
+    ],
+    "cast": [
+     {
+      "role": "owl",
+      "name": "the owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": "normal"
+     },
+     {
+      "role": "branch",
+      "name": "the branch",
+      "figure": "painted-owl-on-branch/5",
+      "voice": "deep"
+     },
+     {
+      "role": "leaf",
+      "name": "the red leaf",
+      "figure": "painted-owl-on-branch/1",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "owl",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "branch",
+        "figure": "painted-owl-on-branch/5",
+        "x": 0.49,
+        "y": 0.99,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "leaf",
+        "figure": "painted-owl-on-branch/1",
+        "x": 0.68,
+        "y": 0.31,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "branch",
+        "text": "Hmph. Why is everything so noisy and tickly up here?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Good morning, branch. I was only resting my eyes.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "branch",
+        "text": "tilt",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "branch",
+        "text": "Grumble. The leaves keep tickling me, and nobody asks how I feel.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Then let me sit a little closer and keep you company.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "owl",
+        "text": "",
+        "x": 0.5,
+        "y": 0.84,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "leaf",
+        "text": "We can keep you warm, branch. Lean on us!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "owl",
+        "text": "stretch",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "branch",
+        "text": "Well... thank you. Maybe I am a little less grumpy now.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Soft golden autumn light on the branch and leaves."
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,163 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-path-three-screens__seed-brave-c",
+  "title": "Hoppel's Brave First Hop",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:path-three-screens__seed-brave",
+   "seed:brave"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.31,
+         "y": 0.36
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.42,
+         "y": 0.44
+        },
+        "facing": "left",
+        "scale": 0.5428571428571429,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Hoppel the little white rabbit wanted to hop over the pink box for the very first time.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "I am scared. What if I fall down?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Take a deep breath, Hoppel. I will count with you!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "One... two... three!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "hoppel",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "move",
+        "role": "hoppel",
+        "to": {
+         "x": 0.5,
+         "y": 0.5
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "I did it! I was brave!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Hooray, Hoppel! You were brave, and you did it all by yourself!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

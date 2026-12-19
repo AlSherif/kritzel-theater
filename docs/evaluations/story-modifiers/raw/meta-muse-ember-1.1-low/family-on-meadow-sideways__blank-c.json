@@ -1,0 +1,795 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "",
+ "input": "family-on-meadow-sideways",
+ "language": "en",
+ "flow": "c",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.00140783,
+ "writingMs": 7492,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 68.0,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   26
+  ],
+  "outline summary": [
+   87,
+   70
+  ],
+  "role name": [
+   4,
+   3,
+   3,
+   4,
+   4
+  ],
+  "narration line": [
+   79,
+   64,
+   76
+  ],
+  "dialogue line": [
+   47,
+   46,
+   51,
+   52,
+   46,
+   55
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/family-on-meadow-sideways__blank-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3984,
+ "reasoningTokens": 1548,
+ "promptId": "family-on-meadow-sideways__blank",
+ "first": {
+  "cast": [
+   {
+    "figure": "family-on-meadow-sideways/0",
+    "name": "Nina",
+    "role": "nina",
+    "voice": "normal"
+   },
+   {
+    "figure": "family-on-meadow-sideways/1",
+    "name": "Mia",
+    "role": "mia",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/2",
+    "name": "Ben",
+    "role": "ben",
+    "voice": "normal"
+   },
+   {
+    "figure": "family-on-meadow-sideways/3",
+    "name": "Sara",
+    "role": "sara",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/4",
+    "name": "Lili",
+    "role": "lili",
+    "voice": "high"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Five friends stand on the meadow under the big sun and the rainbow cloud and say hello."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "The friends take a happy little walk and dance together under the sun."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "left",
+      "role": "nina",
+      "size": 1,
+      "x": 0.18,
+      "y": 0.61
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "looks": "left",
+      "role": "mia",
+      "size": 1,
+      "x": 0.47,
+      "y": 0.5
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "looks": "left",
+      "role": "ben",
+      "size": 1,
+      "x": 0.33,
+      "y": 0.54
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "left",
+      "role": "sara",
+      "size": 1,
+      "x": 0.59,
+      "y": 0.48
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "looks": "left",
+      "role": "lili",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.48
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "On a sunny meadow stand five friends, under a big sun and a soft rainbow cloud.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hello! I am Nina. Shall we play together today?",
+      "who": "nina",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Yes! I am Mia. Look how bright the sun shines!",
+      "who": "mia",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "And I am Ben. I see the rainbow on the white cloud.",
+      "who": "ben",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I am Sara. I like standing here with all my friends.",
+      "who": "sara",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "And I am Lili, the smallest one. Hello, hello!",
+      "who": "lili",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "lili",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": true,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "right",
+      "role": "nina",
+      "size": 1,
+      "x": 0.18,
+      "y": 0.61
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "looks": "right",
+      "role": "mia",
+      "size": 1,
+      "x": 0.47,
+      "y": 0.5
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "looks": "right",
+      "role": "ben",
+      "size": 1,
+      "x": 0.33,
+      "y": 0.54
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "right",
+      "role": "sara",
+      "size": 1,
+      "x": 0.59,
+      "y": 0.48
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "looks": "right",
+      "role": "lili",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.48
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Now the five friends take a little walk across the sunny meadow.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "nina",
+      "withPrevious": false,
+      "x": 0.25,
+      "y": 0.61
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "ben",
+      "withPrevious": false,
+      "x": 0.4,
+      "y": 0.54
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "mia",
+      "withPrevious": false,
+      "x": 0.53,
+      "y": 0.5
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "sara",
+      "withPrevious": false,
+      "x": 0.64,
+      "y": 0.48
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "lili",
+      "withPrevious": false,
+      "x": 0.73,
+      "y": 0.48
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "One, two, three, four, five! All five friends are here!",
+      "who": "ben",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "spin",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "mia",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "nina",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Five friends, one sunny day, and a rainbow cloud above. What a happy ending!",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Five Friends Under the Sun"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 7492,
+   "costUsd": 0.00140783,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 1921,
+   "outputTokens": 3984,
+   "reasoningTokens": 1548,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "name": "Nina",
+      "role": "nina",
+      "voice": "normal"
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "name": "Mia",
+      "role": "mia",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "name": "Ben",
+      "role": "ben",
+      "voice": "normal"
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "name": "Sara",
+      "role": "sara",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "name": "Lili",
+      "role": "lili",
+      "voice": "high"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Five friends stand on the meadow under the big sun and the rainbow cloud and say hello."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "The friends take a happy little walk and dance together under the sun."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "left",
+        "role": "nina",
+        "size": 1,
+        "x": 0.18,
+        "y": 0.61
+       },
+       {
+        "figure": "family-on-meadow-sideways/1",
+        "looks": "left",
+        "role": "mia",
+        "size": 1,
+        "x": 0.47,
+        "y": 0.5
+       },
+       {
+        "figure": "family-on-meadow-sideways/2",
+        "looks": "left",
+        "role": "ben",
+        "size": 1,
+        "x": 0.33,
+        "y": 0.54
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "left",
+        "role": "sara",
+        "size": 1,
+        "x": 0.59,
+        "y": 0.48
+       },
+       {
+        "figure": "family-on-meadow-sideways/4",
+        "looks": "left",
+        "role": "lili",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.48
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "On a sunny meadow stand five friends, under a big sun and a soft rainbow cloud.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hello! I am Nina. Shall we play together today?",
+        "who": "nina",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Yes! I am Mia. Look how bright the sun shines!",
+        "who": "mia",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "And I am Ben. I see the rainbow on the white cloud.",
+        "who": "ben",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I am Sara. I like standing here with all my friends.",
+        "who": "sara",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "And I am Lili, the smallest one. Hello, hello!",
+        "who": "lili",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "lili",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": true,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "right",
+        "role": "nina",
+        "size": 1,
+        "x": 0.18,
+        "y": 0.61
+       },
+       {
+        "figure": "family-on-meadow-sideways/1",
+        "looks": "right",
+        "role": "mia",
+        "size": 1,
+        "x": 0.47,
+        "y": 0.5
+       },
+       {
+        "figure": "family-on-meadow-sideways/2",
+        "looks": "right",
+        "role": "ben",
+        "size": 1,
+        "x": 0.33,
+        "y": 0.54
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "right",
+        "role": "sara",
+        "size": 1,
+        "x": 0.59,
+        "y": 0.48
+       },
+       {
+        "figure": "family-on-meadow-sideways/4",
+        "looks": "right",
+        "role": "lili",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.48
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Now the five friends take a little walk across the sunny meadow.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "nina",
+        "withPrevious": false,
+        "x": 0.25,
+        "y": 0.61
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "ben",
+        "withPrevious": false,
+        "x": 0.4,
+        "y": 0.54
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "mia",
+        "withPrevious": false,
+        "x": 0.53,
+        "y": 0.5
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "sara",
+        "withPrevious": false,
+        "x": 0.64,
+        "y": 0.48
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "lili",
+        "withPrevious": false,
+        "x": 0.73,
+        "y": 0.48
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "One, two, three, four, five! All five friends are here!",
+        "who": "ben",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "spin",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "mia",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "nina",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Five friends, one sunny day, and a rainbow cloud above. What a happy ending!",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Five Friends Under the Sun"
+   }
+  }
+ ]
+}

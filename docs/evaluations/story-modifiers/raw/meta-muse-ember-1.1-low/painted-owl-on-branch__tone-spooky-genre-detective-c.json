@@ -1,0 +1,826 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "The branch is grumpy and talks to the owl.",
+ "input": "painted-owl-on-branch",
+ "language": "en",
+ "flow": "c",
+ "tone": "spooky",
+ "genre": "detective",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0014807,
+ "writingMs": 7303,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 50.0,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "an action effect on a figure (other)": 2
+ },
+ "lengths": {
+  "title": [
+   29
+  ],
+  "outline summary": [
+   85,
+   93
+  ],
+  "role name": [
+   7,
+   10,
+   12,
+   15,
+   14,
+   13
+  ],
+  "stage wish": [
+   63,
+   57
+  ],
+  "narration line": [
+   77,
+   51,
+   69
+  ],
+  "dialogue line": [
+   37,
+   30,
+   44,
+   46,
+   38,
+   54,
+   55
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/painted-owl-on-branch__tone-spooky-genre-detective-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 4194,
+ "reasoningTokens": 1632,
+ "promptId": "painted-owl-on-branch__tone-spooky-genre-detective",
+ "first": {
+  "cast": [
+   {
+    "figure": "painted-owl-on-branch/0",
+    "name": "the Owl",
+    "role": "owl",
+    "voice": "normal"
+   },
+   {
+    "figure": "painted-owl-on-branch/5",
+    "name": "the Branch",
+    "role": "branch",
+    "voice": "deep"
+   },
+   {
+    "figure": "painted-owl-on-branch/1",
+    "name": "the red leaf",
+    "role": "redleaf",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/2",
+    "name": "the little leaf",
+    "role": "smallleaf",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/3",
+    "name": "the heart leaf",
+    "role": "heartleaf",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/4",
+    "name": "the pink leaf",
+    "role": "pinkleaf",
+    "voice": "high"
+   }
+  ],
+  "mood": "spookyButKind",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "At night, the sleepy owl hears the grumpy branch and finds a trembling red leaf clue."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "The owl checks the leaves like a detective and learns they are friendly, cosy autumn friends."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "Soft shadows move across the leaves, but nothing scary appears.",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "owl",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.86
+     },
+     {
+      "figure": "painted-owl-on-branch/5",
+      "looks": "right",
+      "role": "branch",
+      "size": 1,
+      "x": 0.49,
+      "y": 0.99
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "looks": "right",
+      "role": "redleaf",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.31
+     },
+     {
+      "figure": "painted-owl-on-branch/2",
+      "looks": "left",
+      "role": "smallleaf",
+      "size": 1,
+      "x": 0.34,
+      "y": 0.28
+     },
+     {
+      "figure": "painted-owl-on-branch/3",
+      "looks": "left",
+      "role": "heartleaf",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.89
+     },
+     {
+      "figure": "painted-owl-on-branch/4",
+      "looks": "right",
+      "role": "pinkleaf",
+      "size": 1,
+      "x": 0.63,
+      "y": 0.94
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "night",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Night came. The owl slept on the branch, and a strange rustle went shhh-shhh.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hmph! Who is tickling me in the dark?",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Branch, is that you grumbling?",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I am grumpy. Something keeps wiggling on me!",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wiggle",
+      "who": "redleaf",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "A clue! The red leaf trembled, though no wind blew.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "Warm, gentle light makes the branch look cosy at the end.",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "owl",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.86
+     },
+     {
+      "figure": "painted-owl-on-branch/5",
+      "looks": "right",
+      "role": "branch",
+      "size": 1,
+      "x": 0.49,
+      "y": 0.99
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "looks": "left",
+      "role": "redleaf",
+      "size": 1,
+      "x": 0.62,
+      "y": 0.45
+     },
+     {
+      "figure": "painted-owl-on-branch/2",
+      "looks": "right",
+      "role": "smallleaf",
+      "size": 1,
+      "x": 0.42,
+      "y": 0.4
+     },
+     {
+      "figure": "painted-owl-on-branch/3",
+      "looks": "left",
+      "role": "heartleaf",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.89
+     },
+     {
+      "figure": "painted-owl-on-branch/4",
+      "looks": "right",
+      "role": "pinkleaf",
+      "size": 1,
+      "x": 0.63,
+      "y": 0.94
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Let us look for clues, like little detectives.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "spin",
+      "amount": 1,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "smallleaf",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "The little leaf is dancing on my twig.",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wiggle",
+      "who": "pinkleaf",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Aha! The leaves are not spooky. They are just playing.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "heartleaf",
+      "withPrevious": false,
+      "x": 0.4,
+      "y": 0.88
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh... they tickle. But they are my cosy autumn friends.",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "day",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "The mystery was friendly. The owl rested, and the leaves stayed near.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "The Owl and the Grumpy Branch"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 7303,
+   "costUsd": 0.0014807,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 1912,
+   "outputTokens": 4194,
+   "reasoningTokens": 1632,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "name": "the Owl",
+      "role": "owl",
+      "voice": "normal"
+     },
+     {
+      "figure": "painted-owl-on-branch/5",
+      "name": "the Branch",
+      "role": "branch",
+      "voice": "deep"
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "name": "the red leaf",
+      "role": "redleaf",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/2",
+      "name": "the little leaf",
+      "role": "smallleaf",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/3",
+      "name": "the heart leaf",
+      "role": "heartleaf",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/4",
+      "name": "the pink leaf",
+      "role": "pinkleaf",
+      "voice": "high"
+     }
+    ],
+    "mood": "spookyButKind",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "At night, the sleepy owl hears the grumpy branch and finds a trembling red leaf clue."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "The owl checks the leaves like a detective and learns they are friendly, cosy autumn friends."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "Soft shadows move across the leaves, but nothing scary appears.",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "owl",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.86
+       },
+       {
+        "figure": "painted-owl-on-branch/5",
+        "looks": "right",
+        "role": "branch",
+        "size": 1,
+        "x": 0.49,
+        "y": 0.99
+       },
+       {
+        "figure": "painted-owl-on-branch/1",
+        "looks": "right",
+        "role": "redleaf",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.31
+       },
+       {
+        "figure": "painted-owl-on-branch/2",
+        "looks": "left",
+        "role": "smallleaf",
+        "size": 1,
+        "x": 0.34,
+        "y": 0.28
+       },
+       {
+        "figure": "painted-owl-on-branch/3",
+        "looks": "left",
+        "role": "heartleaf",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.89
+       },
+       {
+        "figure": "painted-owl-on-branch/4",
+        "looks": "right",
+        "role": "pinkleaf",
+        "size": 1,
+        "x": 0.63,
+        "y": 0.94
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "night",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Night came. The owl slept on the branch, and a strange rustle went shhh-shhh.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hmph! Who is tickling me in the dark?",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Branch, is that you grumbling?",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I am grumpy. Something keeps wiggling on me!",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wiggle",
+        "who": "redleaf",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "A clue! The red leaf trembled, though no wind blew.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "Warm, gentle light makes the branch look cosy at the end.",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "owl",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.86
+       },
+       {
+        "figure": "painted-owl-on-branch/5",
+        "looks": "right",
+        "role": "branch",
+        "size": 1,
+        "x": 0.49,
+        "y": 0.99
+       },
+       {
+        "figure": "painted-owl-on-branch/1",
+        "looks": "left",
+        "role": "redleaf",
+        "size": 1,
+        "x": 0.62,
+        "y": 0.45
+       },
+       {
+        "figure": "painted-owl-on-branch/2",
+        "looks": "right",
+        "role": "smallleaf",
+        "size": 1,
+        "x": 0.42,
+        "y": 0.4
+       },
+       {
+        "figure": "painted-owl-on-branch/3",
+        "looks": "left",
+        "role": "heartleaf",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.89
+       },
+       {
+        "figure": "painted-owl-on-branch/4",
+        "looks": "right",
+        "role": "pinkleaf",
+        "size": 1,
+        "x": 0.63,
+        "y": 0.94
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Let us look for clues, like little detectives.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "spin",
+        "amount": 1,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "smallleaf",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "The little leaf is dancing on my twig.",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wiggle",
+        "who": "pinkleaf",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Aha! The leaves are not spooky. They are just playing.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "heartleaf",
+        "withPrevious": false,
+        "x": 0.4,
+        "y": 0.88
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh... they tickle. But they are my cosy autumn friends.",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "The mystery was friendly. The owl rested, and the leaves stayed near.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "The Owl and the Grumpy Branch"
+   }
+  }
+ ]
+}

@@ -1,0 +1,431 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Die kleine Katze verliert ihre Herzen und sucht sie überall.",
+ "input": "cat-by-tree-sideways",
+ "language": "de",
+ "flow": "c",
+ "genre": "rhyme",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0018642,
+ "writingMs": 13689,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 36.0,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a way in or out up or down": 1
+ },
+ "lengths": {
+  "title": [
+   34
+  ],
+  "outline summary": [
+   123
+  ],
+  "role name": [
+   16,
+   15,
+   15,
+   15
+  ],
+  "narration line": [
+   79,
+   59
+  ],
+  "dialogue line": [
+   78,
+   88,
+   77
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/cat-by-tree-sideways__genre-rhyme-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2965,
+ "reasoningTokens": 1691,
+ "promptId": "cat-by-tree-sideways__genre-rhyme",
+ "first": {
+  "title": "Die kleine Katze sucht ihre Herzen",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Die kleine Katze hat ihre Herzen verloren und sucht sie in Reimen. Die Herzen fliegen davon, und die Katze ruft nach ihnen."
+   }
+  ],
+  "cast": [
+   {
+    "role": "katze",
+    "name": "die kleine Katze",
+    "figure": "cat-by-tree-sideways/0",
+    "voice": "normal"
+   },
+   {
+    "role": "herzoben",
+    "name": "das kleine Herz",
+    "figure": "cat-by-tree-sideways/1",
+    "voice": "high"
+   },
+   {
+    "role": "herzlinks",
+    "name": "das kleine Herz",
+    "figure": "cat-by-tree-sideways/2",
+    "voice": "high"
+   },
+   {
+    "role": "herzrechts",
+    "name": "das kleine Herz",
+    "figure": "cat-by-tree-sideways/3",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "katze",
+      "figure": "cat-by-tree-sideways/0",
+      "x": 0.66,
+      "y": 0.63,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "herzoben",
+      "figure": "cat-by-tree-sideways/1",
+      "x": 0.62,
+      "y": 0.2,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "herzlinks",
+      "figure": "cat-by-tree-sideways/2",
+      "x": 0.53,
+      "y": 0.31,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "herzrechts",
+      "figure": "cat-by-tree-sideways/3",
+      "x": 0.74,
+      "y": 0.31,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Eine kleine Katze sitzt im Gras, ihr Herz ist fort, das ist ihr Spaß nicht was.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Oh je, mein Herz ist fort, wo ist es nur? Ich such es überall, auf jeder Spur.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Ich schau nach links und schau nach rechts, wo sind meine Herzen? Ach, das ist schlecht!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "exit",
+      "who": "herzoben",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "top",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "exit",
+      "who": "herzlinks",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "exit",
+      "who": "herzrechts",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die Herzen hüpfen weg ins Blaue, die Katze ruft ihnen nach.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Ihr kleinen Herzen, kommt doch zurück, ich hab euch lieb, das ist mein Glück!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "katze",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 13689,
+   "costUsd": 0.0018642,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Anthropic",
+   "finishReason": "stop",
+   "inputTokens": 3817,
+   "outputTokens": 2965,
+   "reasoningTokens": 1691,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die kleine Katze sucht ihre Herzen",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Die kleine Katze hat ihre Herzen verloren und sucht sie in Reimen. Die Herzen fliegen davon, und die Katze ruft nach ihnen."
+     }
+    ],
+    "cast": [
+     {
+      "role": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": "normal"
+     },
+     {
+      "role": "herzoben",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/1",
+      "voice": "high"
+     },
+     {
+      "role": "herzlinks",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": "high"
+     },
+     {
+      "role": "herzrechts",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "cat-by-tree-sideways/0",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "herzoben",
+        "figure": "cat-by-tree-sideways/1",
+        "x": 0.62,
+        "y": 0.2,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "herzlinks",
+        "figure": "cat-by-tree-sideways/2",
+        "x": 0.53,
+        "y": 0.31,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "herzrechts",
+        "figure": "cat-by-tree-sideways/3",
+        "x": 0.74,
+        "y": 0.31,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Eine kleine Katze sitzt im Gras, ihr Herz ist fort, das ist ihr Spaß nicht was.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Oh je, mein Herz ist fort, wo ist es nur? Ich such es überall, auf jeder Spur.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Ich schau nach links und schau nach rechts, wo sind meine Herzen? Ach, das ist schlecht!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "exit",
+        "who": "herzoben",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "top",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "exit",
+        "who": "herzlinks",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "exit",
+        "who": "herzrechts",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Herzen hüpfen weg ins Blaue, die Katze ruft ihnen nach.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Ihr kleinen Herzen, kommt doch zurück, ich hab euch lieb, das ist mein Glück!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "katze",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,510 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Die Prinzessinnen suchen das große Herz. Das gerahmte Gesicht an der Wand gibt ihnen Tipps.",
+ "input": "pencil-princesses-sideways",
+ "language": "de",
+ "flow": "c",
+ "genre": "adventure",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0020197,
+ "writingMs": 12499,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 30.8,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   14
+  ],
+  "outline summary": [
+   126
+  ],
+  "role name": [
+   21,
+   16,
+   25,
+   17,
+   20,
+   14
+  ],
+  "narration line": [
+   67
+  ],
+  "dialogue line": [
+   41,
+   53,
+   48,
+   43,
+   52
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/pencil-princesses-sideways__genre-adventure-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3119,
+ "reasoningTokens": 1615,
+ "promptId": "pencil-princesses-sideways__genre-adventure",
+ "first": {
+  "title": "Das große Herz",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Die Prinzessinnen suchen das große Herz. Das gerahmte Gesicht gibt ihnen einen Tipp, und sie finden das Herz neben dem Rahmen."
+   }
+  ],
+  "cast": [
+   {
+    "role": "prinzessin",
+    "name": "Prinzessin mit Tasche",
+    "figure": "pencil-princesses-sideways/1",
+    "voice": "high"
+   },
+   {
+    "role": "zopf",
+    "name": "Mädchen mit Zopf",
+    "figure": "pencil-princesses-sideways/2",
+    "voice": "normal"
+   },
+   {
+    "role": "pferd",
+    "name": "Mädchen mit Pferdeschwanz",
+    "figure": "pencil-princesses-sideways/3",
+    "voice": "high"
+   },
+   {
+    "role": "klein",
+    "name": "Kleine Prinzessin",
+    "figure": "pencil-princesses-sideways/4",
+    "voice": "high"
+   },
+   {
+    "role": "gesicht",
+    "name": "Das gerahmte Gesicht",
+    "figure": "pencil-princesses-sideways/5",
+    "voice": "normal"
+   },
+   {
+    "role": "herz",
+    "name": "Das große Herz",
+    "figure": "pencil-princesses-sideways/6",
+    "voice": "normal"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "prinzessin",
+      "figure": "pencil-princesses-sideways/1",
+      "x": 0.56,
+      "y": 1.0,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "zopf",
+      "figure": "pencil-princesses-sideways/2",
+      "x": 0.35,
+      "y": 0.99,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "pferd",
+      "figure": "pencil-princesses-sideways/3",
+      "x": 0.25,
+      "y": 0.98,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "klein",
+      "figure": "pencil-princesses-sideways/4",
+      "x": 0.46,
+      "y": 0.99,
+      "size": 0.6,
+      "looks": "right"
+     },
+     {
+      "role": "gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "x": 0.25,
+      "y": 0.29,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "herz",
+      "figure": "pencil-princesses-sideways/6",
+      "x": 0.34,
+      "y": 0.23,
+      "size": 0.6,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die Prinzessinnen wollen das große Herz finden. Wo mag es nur sein?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "prinzessin",
+      "text": "Wir suchen das große Herz! Wo ist es nur?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "gesicht",
+      "text": "Schaut doch neben den Rahmen, dort ist es gezeichnet!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "prinzessin",
+      "text": "",
+      "x": 0.4,
+      "y": 0.98,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "zopf",
+      "text": "Ich sehe es noch nicht. Schauen wir genauer hin!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "klein",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "pferd",
+      "text": "Da ist es! Das große Herz neben dem Rahmen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "herz",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 3,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "prinzessin",
+      "text": "Hurra, wir haben es gefunden! Danke, liebes Gesicht!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 12499,
+   "costUsd": 0.0020197,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 4602,
+   "outputTokens": 3119,
+   "reasoningTokens": 1615,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Das große Herz",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Die Prinzessinnen suchen das große Herz. Das gerahmte Gesicht gibt ihnen einen Tipp, und sie finden das Herz neben dem Rahmen."
+     }
+    ],
+    "cast": [
+     {
+      "role": "prinzessin",
+      "name": "Prinzessin mit Tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": "high"
+     },
+     {
+      "role": "zopf",
+      "name": "Mädchen mit Zopf",
+      "figure": "pencil-princesses-sideways/2",
+      "voice": "normal"
+     },
+     {
+      "role": "pferd",
+      "name": "Mädchen mit Pferdeschwanz",
+      "figure": "pencil-princesses-sideways/3",
+      "voice": "high"
+     },
+     {
+      "role": "klein",
+      "name": "Kleine Prinzessin",
+      "figure": "pencil-princesses-sideways/4",
+      "voice": "high"
+     },
+     {
+      "role": "gesicht",
+      "name": "Das gerahmte Gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "voice": "normal"
+     },
+     {
+      "role": "herz",
+      "name": "Das große Herz",
+      "figure": "pencil-princesses-sideways/6",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "prinzessin",
+        "figure": "pencil-princesses-sideways/1",
+        "x": 0.56,
+        "y": 1.0,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "zopf",
+        "figure": "pencil-princesses-sideways/2",
+        "x": 0.35,
+        "y": 0.99,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "pferd",
+        "figure": "pencil-princesses-sideways/3",
+        "x": 0.25,
+        "y": 0.98,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "klein",
+        "figure": "pencil-princesses-sideways/4",
+        "x": 0.46,
+        "y": 0.99,
+        "size": 0.6,
+        "looks": "right"
+       },
+       {
+        "role": "gesicht",
+        "figure": "pencil-princesses-sideways/5",
+        "x": 0.25,
+        "y": 0.29,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "herz",
+        "figure": "pencil-princesses-sideways/6",
+        "x": 0.34,
+        "y": 0.23,
+        "size": 0.6,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Prinzessinnen wollen das große Herz finden. Wo mag es nur sein?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "prinzessin",
+        "text": "Wir suchen das große Herz! Wo ist es nur?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "gesicht",
+        "text": "Schaut doch neben den Rahmen, dort ist es gezeichnet!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "prinzessin",
+        "text": "",
+        "x": 0.4,
+        "y": 0.98,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "zopf",
+        "text": "Ich sehe es noch nicht. Schauen wir genauer hin!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "klein",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "pferd",
+        "text": "Da ist es! Das große Herz neben dem Rahmen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "herz",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "prinzessin",
+        "text": "Hurra, wir haben es gefunden! Danke, liebes Gesicht!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

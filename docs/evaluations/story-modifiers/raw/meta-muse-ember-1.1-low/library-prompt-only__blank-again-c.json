@@ -1,0 +1,880 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "",
+ "input": "library-prompt-only",
+ "language": "en",
+ "flow": "c",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001337182,
+ "writingMs": 6477,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 72.3,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 2
+ },
+ "lengths": {
+  "title": [
+   36
+  ],
+  "outline summary": [
+   73,
+   57,
+   63
+  ],
+  "role name": [
+   10,
+   3,
+   6,
+   8
+  ],
+  "narration line": [
+   55,
+   57,
+   60
+  ],
+  "dialogue line": [
+   58,
+   66,
+   55,
+   49,
+   45,
+   43,
+   47
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/library-prompt-only__blank-again-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3785,
+ "reasoningTokens": 1234,
+ "promptId": "library-prompt-only__blank-again",
+ "first": {
+  "cast": [
+   {
+    "figure": "cat-by-tree-sideways/0",
+    "name": "Little Cat",
+    "role": "cat",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/0",
+    "name": "Owl",
+    "role": "owl",
+    "voice": "deep"
+   },
+   {
+    "figure": "animals-in-enclosures/0",
+    "name": "Hoppel",
+    "role": "bunny",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/1",
+    "name": "Red Leaf",
+    "role": "leaf",
+    "voice": "normal"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "b3",
+    "scene": 1,
+    "summary": "Little Cat meets the sleepy Owl on a branch with colourful autumn leaves."
+   },
+   {
+    "place": "b5",
+    "scene": 2,
+    "summary": "Cat and Owl walk to the meadow and meet Hoppel the bunny."
+   },
+   {
+    "place": "b1",
+    "scene": 3,
+    "summary": "All three friends enjoy the sun and the rainbow cloud together."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "b3",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "owl",
+      "size": 1,
+      "x": 0.55,
+      "y": 0.9
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "looks": "left",
+      "role": "leaf",
+      "size": 1,
+      "x": 0.78,
+      "y": 0.3
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "night",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "On a branch in autumn, Owl is resting with sleepy eyes.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "cat",
+      "withPrevious": false,
+      "x": 0.3,
+      "y": 0.9
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hello, Owl! It is getting chilly. Do you know a cosy spot?",
+      "who": "cat",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hello, little cat. A red leaf is falling. Follow me to the meadow.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "spin",
+      "amount": 1,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "leaf",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 3,
+      "side": "none",
+      "text": "",
+      "who": "leaf",
+      "withPrevious": false,
+      "x": 0.68,
+      "y": 0.85
+     },
+     {
+      "action": "wiggle",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "cat",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": true,
+    "place": "b5",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "owl",
+      "size": 1,
+      "x": 0.25,
+      "y": 0.85
+     },
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "looks": "left",
+      "role": "cat",
+      "size": 1,
+      "x": 0.45,
+      "y": 0.85
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Cat and Owl walk across the meadow to find a sunny place.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "right",
+      "text": "",
+      "who": "bunny",
+      "withPrevious": false,
+      "x": 0.7,
+      "y": 0.85
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hello! I am Hoppel. I know a bright spot under the sun.",
+      "who": "bunny",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "That sounds lovely! Let us all go there together.",
+      "who": "cat",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "bunny",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0.35,
+      "y": 0.85
+     }
+    ],
+    "transition": "fade"
+   },
+   {
+    "journey": false,
+    "place": "b1",
+    "scene": 3,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "looks": "left",
+      "role": "cat",
+      "size": 1,
+      "x": 0.3,
+      "y": 0.85
+     },
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "owl",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.85
+     },
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "left",
+      "role": "bunny",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.85
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "day",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Here is the big sun and a rainbow cloud. What a happy place!",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I feel warm and cosy now. Thank you, friends!",
+      "who": "cat",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Friends make every sunny day even brighter.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hooray! Let us stay and play under the rainbow!",
+      "who": "bunny",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "cat",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "hop",
+      "who": "bunny",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "bow",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "The Cat, the Owl and the Rainbow Sun"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6477,
+   "costUsd": 0.001337182,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 5264,
+   "outputTokens": 3785,
+   "reasoningTokens": 1234,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "name": "Little Cat",
+      "role": "cat",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/0",
+      "name": "Owl",
+      "role": "owl",
+      "voice": "deep"
+     },
+     {
+      "figure": "animals-in-enclosures/0",
+      "name": "Hoppel",
+      "role": "bunny",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "name": "Red Leaf",
+      "role": "leaf",
+      "voice": "normal"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "b3",
+      "scene": 1,
+      "summary": "Little Cat meets the sleepy Owl on a branch with colourful autumn leaves."
+     },
+     {
+      "place": "b5",
+      "scene": 2,
+      "summary": "Cat and Owl walk to the meadow and meet Hoppel the bunny."
+     },
+     {
+      "place": "b1",
+      "scene": 3,
+      "summary": "All three friends enjoy the sun and the rainbow cloud together."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "b3",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "owl",
+        "size": 1,
+        "x": 0.55,
+        "y": 0.9
+       },
+       {
+        "figure": "painted-owl-on-branch/1",
+        "looks": "left",
+        "role": "leaf",
+        "size": 1,
+        "x": 0.78,
+        "y": 0.3
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "night",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "On a branch in autumn, Owl is resting with sleepy eyes.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "cat",
+        "withPrevious": false,
+        "x": 0.3,
+        "y": 0.9
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hello, Owl! It is getting chilly. Do you know a cosy spot?",
+        "who": "cat",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hello, little cat. A red leaf is falling. Follow me to the meadow.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "spin",
+        "amount": 1,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "leaf",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "leaf",
+        "withPrevious": false,
+        "x": 0.68,
+        "y": 0.85
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "cat",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": true,
+      "place": "b5",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "owl",
+        "size": 1,
+        "x": 0.25,
+        "y": 0.85
+       },
+       {
+        "figure": "cat-by-tree-sideways/0",
+        "looks": "left",
+        "role": "cat",
+        "size": 1,
+        "x": 0.45,
+        "y": 0.85
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Cat and Owl walk across the meadow to find a sunny place.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "right",
+        "text": "",
+        "who": "bunny",
+        "withPrevious": false,
+        "x": 0.7,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hello! I am Hoppel. I know a bright spot under the sun.",
+        "who": "bunny",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "That sounds lovely! Let us all go there together.",
+        "who": "cat",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "bunny",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0.35,
+        "y": 0.85
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "journey": false,
+      "place": "b1",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "cat-by-tree-sideways/0",
+        "looks": "left",
+        "role": "cat",
+        "size": 1,
+        "x": 0.3,
+        "y": 0.85
+       },
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "owl",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.85
+       },
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "left",
+        "role": "bunny",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.85
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Here is the big sun and a rainbow cloud. What a happy place!",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I feel warm and cosy now. Thank you, friends!",
+        "who": "cat",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Friends make every sunny day even brighter.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hooray! Let us stay and play under the rainbow!",
+        "who": "bunny",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "cat",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "hop",
+        "who": "bunny",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "bow",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "The Cat, the Owl and the Rainbow Sun"
+   }
+  }
+ ]
+}

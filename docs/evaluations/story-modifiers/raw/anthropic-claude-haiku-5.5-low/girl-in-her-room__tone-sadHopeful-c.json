@@ -1,0 +1,531 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Der Bildschirm wacht auf und erzählt dem Mädchen einen Witz.",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "c",
+ "tone": "sadHopeful",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0022617,
+ "writingMs": 14409,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 46.2,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   23
+  ],
+  "outline summary": [
+   117,
+   88
+  ],
+  "role name": [
+   11,
+   14
+  ],
+  "stage wish": [
+   69
+  ],
+  "narration line": [
+   83,
+   90
+  ],
+  "dialogue line": [
+   70,
+   62,
+   30,
+   50,
+   39,
+   52,
+   58
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/girl-in-her-room__tone-sadHopeful-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3554,
+ "reasoningTokens": 1950,
+ "promptId": "girl-in-her-room__tone-sadHopeful",
+ "first": {
+  "title": "Der Witz vom Bildschirm",
+  "mood": "calm",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Das Mädchen ist traurig, weil der Bildschirm lange nichts sagt. Dann wacht der Bildschirm auf und erzählt einen Witz."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "summary": "Das Mädchen lacht und freut sich. Der Bildschirm verspricht einen neuen Witz für morgen."
+   }
+  ],
+  "cast": [
+   {
+    "role": "maedchen",
+    "name": "Das Mädchen",
+    "figure": "girl-in-her-room/0",
+    "voice": "normal"
+   },
+   {
+    "role": "bildschirm",
+    "name": "Der Bildschirm",
+    "figure": "girl-in-her-room/6",
+    "voice": "deep"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "maedchen",
+      "figure": "girl-in-her-room/0",
+      "x": 0.52,
+      "y": 0.65,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "bildschirm",
+      "figure": "girl-in-her-room/6",
+      "x": 0.45,
+      "y": 0.63,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Im Zimmer ist es still. Das Mädchen steht allein da, und der Bildschirm ist dunkel.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Ich vermisse mein Lachen. Der Bildschirm sagt schon lange nichts mehr.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "stage",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "light",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bildschirm",
+      "text": "Hallo du! Ich bin wieder da. Soll ich dir einen Witz erzählen?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Ja, bitte! Ich mag Witze sehr.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bildschirm",
+      "text": "Was ist gelb und kann nicht schwimmen? Ein Bagger!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "maedchen",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Haha! Danke, das hat mich froh gemacht.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Das Licht im Zimmer wird warm und hell, wenn der Bildschirm aufwacht."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "maedchen",
+      "figure": "girl-in-her-room/0",
+      "x": 0.52,
+      "y": 0.65,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "bildschirm",
+      "figure": "girl-in-her-room/6",
+      "x": 0.45,
+      "y": 0.63,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Das Mädchen lacht, und der Bildschirm leuchtet warm. Nun ist das Zimmer nicht mehr allein.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bildschirm",
+      "text": "Morgen erzähle ich dir noch einen Witz, versprochen.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Dann freue ich mich darauf. Gute Nacht, lieber Bildschirm!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 14409,
+   "costUsd": 0.0022617,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 4847,
+   "outputTokens": 3554,
+   "reasoningTokens": 1950,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Der Witz vom Bildschirm",
+    "mood": "calm",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Das Mädchen ist traurig, weil der Bildschirm lange nichts sagt. Dann wacht der Bildschirm auf und erzählt einen Witz."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "summary": "Das Mädchen lacht und freut sich. Der Bildschirm verspricht einen neuen Witz für morgen."
+     }
+    ],
+    "cast": [
+     {
+      "role": "maedchen",
+      "name": "Das Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": "normal"
+     },
+     {
+      "role": "bildschirm",
+      "name": "Der Bildschirm",
+      "figure": "girl-in-her-room/6",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "girl-in-her-room/0",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "bildschirm",
+        "figure": "girl-in-her-room/6",
+        "x": 0.45,
+        "y": 0.63,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Im Zimmer ist es still. Das Mädchen steht allein da, und der Bildschirm ist dunkel.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Ich vermisse mein Lachen. Der Bildschirm sagt schon lange nichts mehr.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "stage",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "light",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Hallo du! Ich bin wieder da. Soll ich dir einen Witz erzählen?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Ja, bitte! Ich mag Witze sehr.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Was ist gelb und kann nicht schwimmen? Ein Bagger!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "maedchen",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Haha! Danke, das hat mich froh gemacht.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Das Licht im Zimmer wird warm und hell, wenn der Bildschirm aufwacht."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "girl-in-her-room/0",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "bildschirm",
+        "figure": "girl-in-her-room/6",
+        "x": 0.45,
+        "y": 0.63,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Das Mädchen lacht, und der Bildschirm leuchtet warm. Nun ist das Zimmer nicht mehr allein.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Morgen erzähle ich dir noch einen Witz, versprochen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Dann freue ich mich darauf. Gute Nacht, lieber Bildschirm!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

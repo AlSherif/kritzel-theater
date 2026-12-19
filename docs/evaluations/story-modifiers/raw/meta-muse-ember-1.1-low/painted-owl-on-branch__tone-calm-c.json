@@ -1,0 +1,518 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "The branch is grumpy and talks to the owl.",
+ "input": "painted-owl-on-branch",
+ "language": "en",
+ "flow": "c",
+ "tone": "calm",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.00075585,
+ "writingMs": 4489,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 42.6,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   36
+  ],
+  "role name": [
+   7,
+   10
+  ],
+  "stage wish": [
+   63
+  ],
+  "narration line": [
+   73,
+   49,
+   47
+  ],
+  "dialogue line": [
+   48,
+   47,
+   45,
+   49,
+   44,
+   52,
+   37
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/painted-owl-on-branch__tone-calm-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2132,
+ "reasoningTokens": 1239,
+ "promptId": "painted-owl-on-branch__tone-calm",
+ "first": {
+  "cast": [
+   {
+    "figure": "painted-owl-on-branch/0",
+    "name": "the Owl",
+    "role": "owl",
+    "voice": "normal"
+   },
+   {
+    "figure": "painted-owl-on-branch/5",
+    "name": "the Branch",
+    "role": "branch",
+    "voice": "deep"
+   }
+  ],
+  "mood": "calm",
+  "outline": [],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "Soft, warm evening light falls gently on the branch and leaves.",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "owl",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.86
+     },
+     {
+      "figure": "painted-owl-on-branch/5",
+      "looks": "right",
+      "role": "branch",
+      "size": 1,
+      "x": 0.49,
+      "y": 0.99
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Once, on a branch with colourful autumn leaves, a sleepy owl was resting.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hey, little owl. You are taking up my best spot.",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh... hello, Branch. I am just resting my feet.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Resting? I am the branch. I hold everyone up.",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Then thank you, Branch, for holding me so kindly.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wiggle",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Well... hmm. That does sound a little nicer.",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "The branch stopped grumbling and held very still.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Fine. You may stay. But shh... it is nearly bedtime.",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "night",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Goodnight, Branch. Goodnight, leaves.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "branch",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "And together, on the quiet branch, they rested.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   }
+  ],
+  "title": "The Grumpy Branch and the Sleepy Owl"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 4489,
+   "costUsd": 0.00075585,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 1867,
+   "outputTokens": 2132,
+   "reasoningTokens": 1239,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "name": "the Owl",
+      "role": "owl",
+      "voice": "normal"
+     },
+     {
+      "figure": "painted-owl-on-branch/5",
+      "name": "the Branch",
+      "role": "branch",
+      "voice": "deep"
+     }
+    ],
+    "mood": "calm",
+    "outline": [],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "Soft, warm evening light falls gently on the branch and leaves.",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "owl",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.86
+       },
+       {
+        "figure": "painted-owl-on-branch/5",
+        "looks": "right",
+        "role": "branch",
+        "size": 1,
+        "x": 0.49,
+        "y": 0.99
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Once, on a branch with colourful autumn leaves, a sleepy owl was resting.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hey, little owl. You are taking up my best spot.",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh... hello, Branch. I am just resting my feet.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Resting? I am the branch. I hold everyone up.",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Then thank you, Branch, for holding me so kindly.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Well... hmm. That does sound a little nicer.",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "The branch stopped grumbling and held very still.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Fine. You may stay. But shh... it is nearly bedtime.",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "night",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Goodnight, Branch. Goodnight, leaves.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "branch",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "And together, on the quiet branch, they rested.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     }
+    ],
+    "title": "The Grumpy Branch and the Sleepy Owl"
+   }
+  }
+ ]
+}

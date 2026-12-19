@@ -1,0 +1,222 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-path-three-screens__blank-c",
+  "title": "The Friends in the Pen",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:path-three-screens__blank"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "brauni",
+      "name": "Brauni",
+      "figure": "animals-in-enclosures/2",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "piepsi",
+      "name": "Piepsi",
+      "figure": "animals-in-enclosures/5",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.31,
+         "y": 0.36
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.42,
+         "y": 0.44
+        },
+        "facing": "right",
+        "scale": 0.5428571428571429,
+        "figure": null
+       },
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.57,
+         "y": 0.45
+        },
+        "facing": "left",
+        "scale": 0.64,
+        "figure": null
+       },
+       {
+        "role": "piepsi",
+        "at": {
+         "x": 0.8,
+         "y": 0.6
+        },
+        "facing": "left",
+        "scale": 0.38285714285714284,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Once upon a time, in a fenced meadow, the friends woke up to a bright and sunny day.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Good morning, friends! Shall we play a game?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Yes! Let us hop along the fence together.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "quaki",
+        "to": {
+         "x": 0.45,
+         "y": 0.5
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "bounce",
+        "role": "hoppel",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Hoo, hoo! I will be the judge of the game.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "piepsi"
+        },
+        "text": "Chirp, chirp! Can I play too?",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "piepsi",
+        "to": {
+         "x": 0.62,
+         "y": 0.6
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Of course! Come and hop with us.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "wiggle",
+        "role": "piepsi",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The friends hopped and played together until the sun smiled down on the happy meadow.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,173 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-library-prompt-only__tone-calm-c",
+  "title": "Two Friends in the Snow",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:library-prompt-only__tone-calm",
+   "tone:calm"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "brauni",
+      "name": "Brauni",
+      "figure": "animals-in-enclosures/2",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.3,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.7,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.64,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "snow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "It is cold and snowy tonight, Brauni.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Come closer, my friend. We will keep each other warm.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "hoppel",
+        "to": {
+         "x": 0.42,
+         "y": 0.85
+        },
+        "durationMs": 4000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Thank you for being my friend all through this winter.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Every snowflake that falls is quiet, just like our friendship.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 3000
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "figureEffect",
+          "role": "hoppel",
+          "kind": "rest",
+          "strength": 0.6,
+          "direction": null,
+          "durationMs": 400
+         },
+         {
+          "type": "figureEffect",
+          "role": "brauni",
+          "kind": "rest",
+          "strength": 0.6,
+          "direction": null,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Two friends rest side by side in the soft snow. Good night, sleep well.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Soft snow falls slowly over the meadow and the sun is gone to rest."
+     }
+    ]
+   }
+  }
+ }
+}

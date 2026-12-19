@@ -1,0 +1,187 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-painted-owl-on-branch__seed-sharing-c",
+  "title": "The Owl and the Two Leaves",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:painted-owl-on-branch__seed-sharing",
+   "seed:sharing"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "owl",
+      "name": "The Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "redleaf",
+      "name": "Big Red Leaf",
+      "figure": "painted-owl-on-branch/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "smallleaf",
+      "name": "Little Red Leaf",
+      "figure": "painted-owl-on-branch/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "right",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "redleaf",
+        "at": {
+         "x": 0.68,
+         "y": 0.31
+        },
+        "facing": "right",
+        "scale": 0.8714285714285714,
+        "figure": null
+       },
+       {
+        "role": "smallleaf",
+        "at": {
+         "x": 0.34,
+         "y": 0.28
+        },
+        "facing": "left",
+        "scale": 0.47714285714285726,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "High up in the tree, the owl is fast asleep, and two little leaves want the same spot beside her.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "redleaf"
+        },
+        "text": "I want the spot by the owl! It is my spot!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "redleaf",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "smallleaf"
+        },
+        "text": "No, it is MY spot! I was here first!",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "owl",
+        "kind": "stretch",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 1100
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Shh... what is all this noise? Two leaves, one nice spot. Let's share it!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "smallleaf"
+        },
+        "text": "Okay. I will rest here first, then it is your turn.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "redleaf",
+        "to": {
+         "x": 0.66,
+         "y": 0.6
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "redleaf"
+        },
+        "text": "Deal! I will sit close by the owl, and we can take turns.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The owl smiles, the leaves take turns, and everyone settles down to sleep in the autumn tree.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

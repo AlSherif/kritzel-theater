@@ -1,0 +1,497 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "",
+ "input": "cat-by-tree-sideways",
+ "language": "de",
+ "flow": "c",
+ "seed": "birthdaySurprise",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0021599,
+ "writingMs": 15110,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 32.4,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   27
+  ],
+  "outline summary": [
+   143
+  ],
+  "role name": [
+   16,
+   13,
+   14,
+   15
+  ],
+  "narration line": [
+   71,
+   70,
+   66
+  ],
+  "dialogue line": [
+   48,
+   57,
+   42
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/cat-by-tree-sideways__seed-birthdaySurprise-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3562,
+ "reasoningTokens": 2142,
+ "promptId": "cat-by-tree-sideways__seed-birthdaySurprise",
+ "first": {
+  "title": "Ein Geheimnis für die Katze",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Die kleine Katze hat Geburtstag. Ihre Herzen halten ein Geheimnis. Fast hätte die müde Katze etwas bemerkt, doch die Herzen bleiben ganz still."
+   }
+  ],
+  "cast": [
+   {
+    "role": "katze",
+    "name": "die kleine Katze",
+    "figure": "cat-by-tree-sideways/0",
+    "voice": "normal"
+   },
+   {
+    "role": "oben",
+    "name": "das Herz oben",
+    "figure": "cat-by-tree-sideways/1",
+    "voice": "high"
+   },
+   {
+    "role": "links",
+    "name": "das Herz links",
+    "figure": "cat-by-tree-sideways/2",
+    "voice": "high"
+   },
+   {
+    "role": "rechts",
+    "name": "das Herz rechts",
+    "figure": "cat-by-tree-sideways/3",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "cut",
+    "journey": false,
+    "start": [
+     {
+      "role": "katze",
+      "figure": "cat-by-tree-sideways/0",
+      "x": 0.66,
+      "y": 0.63,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "oben",
+      "figure": "cat-by-tree-sideways/1",
+      "x": 0.62,
+      "y": 0.2,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "links",
+      "figure": "cat-by-tree-sideways/2",
+      "x": 0.53,
+      "y": 0.31,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "rechts",
+      "figure": "cat-by-tree-sideways/3",
+      "x": 0.74,
+      "y": 0.31,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Heute hat die kleine Katze Geburtstag! Ihre Herzen haben ein Geheimnis.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "oben",
+      "text": "",
+      "x": 0.5,
+      "y": 0.2,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Hm, ich bin so müde. Warum flüstert ihr da oben?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "links",
+      "text": "",
+      "x": 0.46,
+      "y": 0.33,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "rechts",
+      "text": "",
+      "x": 0.78,
+      "y": 0.3,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "katze",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Riecht es hier nach Kuchen? Ich glaube, da ist etwas los!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Ach, nein, das war bestimmt nur ein Traum.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Pst! Die Herzen halten ganz still. Ein Geheimnis bleibt ein Geheimnis.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "katze",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Überraschung! Alle rufen: Alles Gute zum Geburtstag, kleine Katze!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 15110,
+   "costUsd": 0.0021599,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 3789,
+   "outputTokens": 3562,
+   "reasoningTokens": 2142,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Ein Geheimnis für die Katze",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Die kleine Katze hat Geburtstag. Ihre Herzen halten ein Geheimnis. Fast hätte die müde Katze etwas bemerkt, doch die Herzen bleiben ganz still."
+     }
+    ],
+    "cast": [
+     {
+      "role": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": "normal"
+     },
+     {
+      "role": "oben",
+      "name": "das Herz oben",
+      "figure": "cat-by-tree-sideways/1",
+      "voice": "high"
+     },
+     {
+      "role": "links",
+      "name": "das Herz links",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": "high"
+     },
+     {
+      "role": "rechts",
+      "name": "das Herz rechts",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "cat-by-tree-sideways/0",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "oben",
+        "figure": "cat-by-tree-sideways/1",
+        "x": 0.62,
+        "y": 0.2,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "links",
+        "figure": "cat-by-tree-sideways/2",
+        "x": 0.53,
+        "y": 0.31,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "rechts",
+        "figure": "cat-by-tree-sideways/3",
+        "x": 0.74,
+        "y": 0.31,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Heute hat die kleine Katze Geburtstag! Ihre Herzen haben ein Geheimnis.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "oben",
+        "text": "",
+        "x": 0.5,
+        "y": 0.2,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Hm, ich bin so müde. Warum flüstert ihr da oben?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "links",
+        "text": "",
+        "x": 0.46,
+        "y": 0.33,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "rechts",
+        "text": "",
+        "x": 0.78,
+        "y": 0.3,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "katze",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Riecht es hier nach Kuchen? Ich glaube, da ist etwas los!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Ach, nein, das war bestimmt nur ein Traum.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Pst! Die Herzen halten ganz still. Ein Geheimnis bleibt ein Geheimnis.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "katze",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Überraschung! Alle rufen: Alles Gute zum Geburtstag, kleine Katze!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

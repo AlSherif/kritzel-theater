@@ -1,0 +1,536 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "",
+ "input": "library-prompt-only",
+ "language": "en",
+ "flow": "c",
+ "seed": "lostAndFound",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0022572,
+ "writingMs": 10716,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 32.4,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   17
+  ],
+  "outline summary": [
+   116,
+   108
+  ],
+  "role name": [
+   6,
+   5,
+   6,
+   6
+  ],
+  "stage wish": [
+   50
+  ],
+  "dialogue line": [
+   34,
+   50,
+   42,
+   41,
+   53,
+   37,
+   46
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/library-prompt-only__seed-lostAndFound-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2559,
+ "reasoningTokens": 1111,
+ "promptId": "library-prompt-only__seed-lostAndFound",
+ "first": {
+  "title": "The Lost Pink Box",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b5",
+    "summary": "Hoppel has lost his pink box. His friends Quaki and Brauni say they will help him look for it near the little house."
+   },
+   {
+    "scene": 2,
+    "place": "b5",
+    "summary": "The friends search together. Hoppel finds the pink box and everyone cheers, and Piepsi joins the happy game."
+   }
+  ],
+  "cast": [
+   {
+    "role": "hoppel",
+    "name": "Hoppel",
+    "figure": "animals-in-enclosures/0",
+    "voice": "high"
+   },
+   {
+    "role": "quaki",
+    "name": "Quaki",
+    "figure": "animals-in-enclosures/1",
+    "voice": "normal"
+   },
+   {
+    "role": "brauni",
+    "name": "Brauni",
+    "figure": "animals-in-enclosures/2",
+    "voice": "deep"
+   },
+   {
+    "role": "piepsi",
+    "name": "Piepsi",
+    "figure": "animals-in-enclosures/5",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b5",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "hoppel",
+      "figure": "animals-in-enclosures/0",
+      "x": 0.3,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "quaki",
+      "figure": "animals-in-enclosures/1",
+      "x": 0.55,
+      "y": 0.85,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "brauni",
+      "figure": "animals-in-enclosures/2",
+      "x": 0.8,
+      "y": 0.85,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Oh no! My little pink box is gone!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Don't worry, Hoppel. We will look for it together.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "brauni",
+      "text": "Let us look behind the little house first.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "hoppel",
+      "text": "",
+      "x": 0.7,
+      "y": 0.85,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "I think I see something pink peeking out!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "The pink box appears behind the little pink house."
+   },
+   {
+    "scene": 2,
+    "place": "b5",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "hoppel",
+      "figure": "animals-in-enclosures/0",
+      "x": 0.7,
+      "y": 0.85,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "quaki",
+      "figure": "animals-in-enclosures/1",
+      "x": 0.55,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "brauni",
+      "figure": "animals-in-enclosures/2",
+      "x": 0.8,
+      "y": 0.85,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "piepsi",
+      "figure": "animals-in-enclosures/5",
+      "x": 0.9,
+      "y": 0.85,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "There it is! My pink box is back. Thank you, friends!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "hoppel",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "piepsi",
+      "text": "Hooray! Now we can all play together.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Let's hop in a circle around the little house!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 10716,
+   "costUsd": 0.0022572,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Anthropic",
+   "finishReason": "stop",
+   "inputTokens": 9777,
+   "outputTokens": 2559,
+   "reasoningTokens": 1111,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Lost Pink Box",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b5",
+      "summary": "Hoppel has lost his pink box. His friends Quaki and Brauni say they will help him look for it near the little house."
+     },
+     {
+      "scene": 2,
+      "place": "b5",
+      "summary": "The friends search together. Hoppel finds the pink box and everyone cheers, and Piepsi joins the happy game."
+     }
+    ],
+    "cast": [
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": "high"
+     },
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": "normal"
+     },
+     {
+      "role": "brauni",
+      "name": "Brauni",
+      "figure": "animals-in-enclosures/2",
+      "voice": "deep"
+     },
+     {
+      "role": "piepsi",
+      "name": "Piepsi",
+      "figure": "animals-in-enclosures/5",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b5",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "animals-in-enclosures/0",
+        "x": 0.3,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "animals-in-enclosures/1",
+        "x": 0.55,
+        "y": 0.85,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "brauni",
+        "figure": "animals-in-enclosures/2",
+        "x": 0.8,
+        "y": 0.85,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Oh no! My little pink box is gone!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Don't worry, Hoppel. We will look for it together.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "brauni",
+        "text": "Let us look behind the little house first.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "hoppel",
+        "text": "",
+        "x": 0.7,
+        "y": 0.85,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "I think I see something pink peeking out!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "The pink box appears behind the little pink house."
+     },
+     {
+      "scene": 2,
+      "place": "b5",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "animals-in-enclosures/0",
+        "x": 0.7,
+        "y": 0.85,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "quaki",
+        "figure": "animals-in-enclosures/1",
+        "x": 0.55,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "brauni",
+        "figure": "animals-in-enclosures/2",
+        "x": 0.8,
+        "y": 0.85,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "piepsi",
+        "figure": "animals-in-enclosures/5",
+        "x": 0.9,
+        "y": 0.85,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "There it is! My pink box is back. Thank you, friends!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "hoppel",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "Hooray! Now we can all play together.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Let's hop in a circle around the little house!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,621 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Die Prinzessinnen suchen das große Herz. Das gerahmte Gesicht an der Wand gibt ihnen Tipps.",
+ "input": "pencil-princesses-sideways",
+ "language": "de",
+ "flow": "c",
+ "genre": "slapstick",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0022063,
+ "writingMs": 14741,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 27.6,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   14
+  ],
+  "outline summary": [
+   125
+  ],
+  "role name": [
+   21,
+   16,
+   25,
+   20,
+   14
+  ],
+  "narration line": [
+   40,
+   34
+  ],
+  "dialogue line": [
+   26,
+   56,
+   28,
+   26
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/pencil-princesses-sideways__genre-slapstick-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3487,
+ "reasoningTokens": 1800,
+ "promptId": "pencil-princesses-sideways__genre-slapstick",
+ "first": {
+  "title": "Das große Herz",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Die Prinzessinnen suchen das große Herz. Das gerahmte Gesicht gibt Tipps, ein Zopf stolpert, und am Ende taucht das Herz auf."
+   }
+  ],
+  "cast": [
+   {
+    "role": "tasche",
+    "name": "Prinzessin mit Tasche",
+    "figure": "pencil-princesses-sideways/1",
+    "voice": "normal"
+   },
+   {
+    "role": "zopf",
+    "name": "Mädchen mit Zopf",
+    "figure": "pencil-princesses-sideways/2",
+    "voice": "high"
+   },
+   {
+    "role": "pferd",
+    "name": "Mädchen mit Pferdeschwanz",
+    "figure": "pencil-princesses-sideways/3",
+    "voice": "high"
+   },
+   {
+    "role": "gesicht",
+    "name": "Das gerahmte Gesicht",
+    "figure": "pencil-princesses-sideways/5",
+    "voice": "deep"
+   },
+   {
+    "role": "herz",
+    "name": "Das große Herz",
+    "figure": "pencil-princesses-sideways/6",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "cut",
+    "journey": false,
+    "start": [
+     {
+      "role": "tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "x": 0.56,
+      "y": 1.0,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "zopf",
+      "figure": "pencil-princesses-sideways/2",
+      "x": 0.35,
+      "y": 0.99,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "pferd",
+      "figure": "pencil-princesses-sideways/3",
+      "x": 0.25,
+      "y": 0.98,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "x": 0.25,
+      "y": 0.29,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die Prinzessinnen suchen das große Herz.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "tasche",
+      "text": "Wo ist nur das große Herz?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "gesicht",
+      "text": "Schaut doch mal am Rand nach, dort ist es oft versteckt!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "zopf",
+      "text": "wobble",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "zopf",
+      "text": "",
+      "x": 0.5,
+      "y": 0.99,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "zopf",
+      "text": "fall over",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "zopf",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "zopf",
+      "text": "rest",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "pferd",
+      "text": "Ich laufe schnell hinterher!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "pferd",
+      "text": "",
+      "x": 0.7,
+      "y": 0.98,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "spin",
+      "who": "pferd",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "herz",
+      "text": "",
+      "x": 0.9,
+      "y": 0.7,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "tasche",
+      "text": "Da ist es! Das große Herz!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "tasche",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 3,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "zopf",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": true
+     },
+     {
+      "action": "bounce",
+      "who": "pferd",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Alle lachen und hüpfen vor Freude.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 14741,
+   "costUsd": 0.0022063,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Anthropic",
+   "finishReason": "stop",
+   "inputTokens": 4628,
+   "outputTokens": 3487,
+   "reasoningTokens": 1800,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Das große Herz",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Die Prinzessinnen suchen das große Herz. Das gerahmte Gesicht gibt Tipps, ein Zopf stolpert, und am Ende taucht das Herz auf."
+     }
+    ],
+    "cast": [
+     {
+      "role": "tasche",
+      "name": "Prinzessin mit Tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": "normal"
+     },
+     {
+      "role": "zopf",
+      "name": "Mädchen mit Zopf",
+      "figure": "pencil-princesses-sideways/2",
+      "voice": "high"
+     },
+     {
+      "role": "pferd",
+      "name": "Mädchen mit Pferdeschwanz",
+      "figure": "pencil-princesses-sideways/3",
+      "voice": "high"
+     },
+     {
+      "role": "gesicht",
+      "name": "Das gerahmte Gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "voice": "deep"
+     },
+     {
+      "role": "herz",
+      "name": "Das große Herz",
+      "figure": "pencil-princesses-sideways/6",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "tasche",
+        "figure": "pencil-princesses-sideways/1",
+        "x": 0.56,
+        "y": 1.0,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "zopf",
+        "figure": "pencil-princesses-sideways/2",
+        "x": 0.35,
+        "y": 0.99,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "pferd",
+        "figure": "pencil-princesses-sideways/3",
+        "x": 0.25,
+        "y": 0.98,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "gesicht",
+        "figure": "pencil-princesses-sideways/5",
+        "x": 0.25,
+        "y": 0.29,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Prinzessinnen suchen das große Herz.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "tasche",
+        "text": "Wo ist nur das große Herz?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "gesicht",
+        "text": "Schaut doch mal am Rand nach, dort ist es oft versteckt!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "zopf",
+        "text": "wobble",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "zopf",
+        "text": "",
+        "x": 0.5,
+        "y": 0.99,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "zopf",
+        "text": "fall over",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "zopf",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "zopf",
+        "text": "rest",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "pferd",
+        "text": "Ich laufe schnell hinterher!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "pferd",
+        "text": "",
+        "x": 0.7,
+        "y": 0.98,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "spin",
+        "who": "pferd",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "herz",
+        "text": "",
+        "x": 0.9,
+        "y": 0.7,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "tasche",
+        "text": "Da ist es! Das große Herz!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "tasche",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "zopf",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": true
+       },
+       {
+        "action": "bounce",
+        "who": "pferd",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Alle lachen und hüpfen vor Freude.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

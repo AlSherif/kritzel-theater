@@ -1,0 +1,808 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "",
+ "input": "library-prompt-only",
+ "language": "en",
+ "flow": "c",
+ "seed": "wish",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.000904092,
+ "writingMs": 4812,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 61.8,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 2,
+  "a way in or out up or down": 1
+ },
+ "lengths": {
+  "title": [
+   21
+  ],
+  "outline summary": [
+   93,
+   84,
+   77
+  ],
+  "role name": [
+   8,
+   16,
+   14,
+   15
+  ],
+  "narration line": [
+   69,
+   64
+  ],
+  "dialogue line": [
+   55,
+   57,
+   77,
+   37,
+   58,
+   44
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/library-prompt-only__seed-wish-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2542,
+ "reasoningTokens": 1080,
+ "promptId": "library-prompt-only__seed-wish",
+ "first": {
+  "cast": [
+   {
+    "figure": "painted-owl-on-branch/0",
+    "name": "die Eule",
+    "role": "eule",
+    "voice": "normal"
+   },
+   {
+    "figure": "cat-by-tree-sideways/0",
+    "name": "die kleine Katze",
+    "role": "katze",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/1",
+    "name": "das rote Blatt",
+    "role": "blatt",
+    "voice": "high"
+   },
+   {
+    "figure": "cat-by-tree-sideways/1",
+    "name": "das kleine Herz",
+    "role": "herz",
+    "voice": "high"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "b3",
+    "scene": 1,
+    "summary": "On a branch with autumn leaves, the owl closes its eyes and wishes for a friend to play with."
+   },
+   {
+    "place": "b3",
+    "scene": 2,
+    "summary": "A little cat comes instead of a bird, and the owl happily finds a new friend anyway."
+   },
+   {
+    "place": "b1",
+    "scene": 3,
+    "summary": "Under the sun and rainbow cloud, owl and cat play together with the red leaf."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "b3",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "eule",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.95
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "looks": "left",
+      "role": "blatt",
+      "size": 1,
+      "x": 0.78,
+      "y": 0.3
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "On the autumn branch, the owl is a little sleepy and a little lonely.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I wish a friend would come to play a leaf game with me.",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 1.5,
+      "side": "none",
+      "text": "",
+      "who": "",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wiggle",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "blatt",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "b3",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "eule",
+      "size": 1,
+      "x": 0.58,
+      "y": 0.95
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "looks": "left",
+      "role": "blatt",
+      "size": 1,
+      "x": 0.78,
+      "y": 0.45
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.32,
+      "y": 0.95
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hello! I heard a wish and came to see who needs a friend.",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh! I wished for a bird friend, but you are a cat. That is a lovely surprise!",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 1.5,
+      "side": "top",
+      "text": "",
+      "who": "herz",
+      "withPrevious": false,
+      "x": 0.32,
+      "y": 0.6
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "blatt",
+      "withPrevious": false,
+      "x": 0.45,
+      "y": 0.65
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Shall we toss this red leaf together?",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wiggle",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   },
+   {
+    "journey": false,
+    "place": "b1",
+    "scene": 3,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "eule",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.9
+     },
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "looks": "left",
+      "role": "katze",
+      "size": 1,
+      "x": 0.58,
+      "y": 0.9
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "looks": "left",
+      "role": "blatt",
+      "size": 1,
+      "x": 0.48,
+      "y": 0.55
+     },
+     {
+      "figure": "cat-by-tree-sideways/1",
+      "looks": "left",
+      "role": "herz",
+      "size": 1,
+      "x": 0.58,
+      "y": 0.62
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "My wish came true in a different way, and now we all play.",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Yay! Friends are best when they surprise us!",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "blatt",
+      "withPrevious": true,
+      "x": 0.5,
+      "y": 0.7
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "The owl and the cat laughed under the sun and the rainbow cloud.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "The Owl's Little Wish"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 4812,
+   "costUsd": 0.000904092,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 5292,
+   "outputTokens": 2542,
+   "reasoningTokens": 1080,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "name": "die Eule",
+      "role": "eule",
+      "voice": "normal"
+     },
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "name": "die kleine Katze",
+      "role": "katze",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "name": "das rote Blatt",
+      "role": "blatt",
+      "voice": "high"
+     },
+     {
+      "figure": "cat-by-tree-sideways/1",
+      "name": "das kleine Herz",
+      "role": "herz",
+      "voice": "high"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "b3",
+      "scene": 1,
+      "summary": "On a branch with autumn leaves, the owl closes its eyes and wishes for a friend to play with."
+     },
+     {
+      "place": "b3",
+      "scene": 2,
+      "summary": "A little cat comes instead of a bird, and the owl happily finds a new friend anyway."
+     },
+     {
+      "place": "b1",
+      "scene": 3,
+      "summary": "Under the sun and rainbow cloud, owl and cat play together with the red leaf."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "b3",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "eule",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.95
+       },
+       {
+        "figure": "painted-owl-on-branch/1",
+        "looks": "left",
+        "role": "blatt",
+        "size": 1,
+        "x": 0.78,
+        "y": 0.3
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "On the autumn branch, the owl is a little sleepy and a little lonely.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I wish a friend would come to play a leaf game with me.",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 1.5,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "blatt",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "b3",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "eule",
+        "size": 1,
+        "x": 0.58,
+        "y": 0.95
+       },
+       {
+        "figure": "painted-owl-on-branch/1",
+        "looks": "left",
+        "role": "blatt",
+        "size": 1,
+        "x": 0.78,
+        "y": 0.45
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.32,
+        "y": 0.95
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hello! I heard a wish and came to see who needs a friend.",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh! I wished for a bird friend, but you are a cat. That is a lovely surprise!",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 1.5,
+        "side": "top",
+        "text": "",
+        "who": "herz",
+        "withPrevious": false,
+        "x": 0.32,
+        "y": 0.6
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "blatt",
+        "withPrevious": false,
+        "x": 0.45,
+        "y": 0.65
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Shall we toss this red leaf together?",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "journey": false,
+      "place": "b1",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "eule",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.9
+       },
+       {
+        "figure": "cat-by-tree-sideways/0",
+        "looks": "left",
+        "role": "katze",
+        "size": 1,
+        "x": 0.58,
+        "y": 0.9
+       },
+       {
+        "figure": "painted-owl-on-branch/1",
+        "looks": "left",
+        "role": "blatt",
+        "size": 1,
+        "x": 0.48,
+        "y": 0.55
+       },
+       {
+        "figure": "cat-by-tree-sideways/1",
+        "looks": "left",
+        "role": "herz",
+        "size": 1,
+        "x": 0.58,
+        "y": 0.62
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "My wish came true in a different way, and now we all play.",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Yay! Friends are best when they surprise us!",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "blatt",
+        "withPrevious": true,
+        "x": 0.5,
+        "y": 0.7
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "The owl and the cat laughed under the sun and the rainbow cloud.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "The Owl's Little Wish"
+   }
+  }
+ ]
+}

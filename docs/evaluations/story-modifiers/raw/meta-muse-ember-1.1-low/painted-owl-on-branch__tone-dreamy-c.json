@@ -1,0 +1,2010 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "The branch is grumpy and talks to the owl.",
+ "input": "painted-owl-on-branch",
+ "language": "en",
+ "flow": "c",
+ "tone": "dreamy",
+ "failure": null,
+ "calls": 2,
+ "costUsd": 0.002338872,
+ "writingMs": 6786,
+ "repairMs": 3889,
+ "scenes": 3,
+ "estimatedSeconds": 67.0,
+ "validFirst": false,
+ "validRepaired": true,
+ "problemsFirst": [
+  "scene 2, step 4, role \"smallleaf\": one role does two things together (withPrevious)"
+ ],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   29
+  ],
+  "outline summary": [
+   84,
+   84,
+   89
+  ],
+  "role name": [
+   7,
+   10,
+   12,
+   15,
+   14,
+   13
+  ],
+  "narration line": [
+   72,
+   73,
+   89
+  ],
+  "dialogue line": [
+   62,
+   62,
+   64,
+   61,
+   71,
+   66
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/painted-owl-on-branch__tone-dreamy-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 5927,
+ "reasoningTokens": 1224,
+ "promptId": "painted-owl-on-branch__tone-dreamy",
+ "first": {
+  "title": "The Grumpy Branch and the Owl",
+  "mood": "calm",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "The sleepy owl rests on the branch, but the old branch creaks and grumbles grumpily."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "summary": "The colorful leaves dance with soft sparkles, and the branch begins to feel gentler."
+   },
+   {
+    "scene": 3,
+    "place": "s1",
+    "summary": "The branch apologizes softly, and the owl and leaves settle together in the dreamy light."
+   }
+  ],
+  "cast": [
+   {
+    "role": "owl",
+    "name": "the Owl",
+    "figure": "painted-owl-on-branch/0",
+    "voice": "normal"
+   },
+   {
+    "role": "branch",
+    "name": "the Branch",
+    "figure": "painted-owl-on-branch/5",
+    "voice": "deep"
+   },
+   {
+    "role": "redleaf",
+    "name": "the red Leaf",
+    "figure": "painted-owl-on-branch/1",
+    "voice": "high"
+   },
+   {
+    "role": "smallleaf",
+    "name": "the little Leaf",
+    "figure": "painted-owl-on-branch/2",
+    "voice": "high"
+   },
+   {
+    "role": "heartleaf",
+    "name": "the heart Leaf",
+    "figure": "painted-owl-on-branch/3",
+    "voice": "high"
+   },
+   {
+    "role": "pinkleaf",
+    "name": "the pink Leaf",
+    "figure": "painted-owl-on-branch/4",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "owl",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "branch",
+      "figure": "painted-owl-on-branch/5",
+      "x": 0.49,
+      "y": 0.99,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "redleaf",
+      "figure": "painted-owl-on-branch/1",
+      "x": 0.68,
+      "y": 0.31,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "smallleaf",
+      "figure": "painted-owl-on-branch/2",
+      "x": 0.34,
+      "y": 0.28,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "heartleaf",
+      "figure": "painted-owl-on-branch/3",
+      "x": 0.35,
+      "y": 0.89,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "pinkleaf",
+      "figure": "painted-owl-on-branch/4",
+      "x": 0.63,
+      "y": 0.94,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "A sleepy owl rests on an old branch, with soft autumn leaves all around.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "branch",
+      "text": "shake",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "branch",
+      "text": "Creak, creak! Why do you sit so heavy, Owl? My old wood aches!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "owl",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "owl",
+      "text": "Oh, I am sorry, Branch. I will sit very softly and rest quiet.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "narrator",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "owl",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "branch",
+      "figure": "painted-owl-on-branch/5",
+      "x": 0.49,
+      "y": 0.99,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "redleaf",
+      "figure": "painted-owl-on-branch/1",
+      "x": 0.68,
+      "y": 0.31,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "smallleaf",
+      "figure": "painted-owl-on-branch/2",
+      "x": 0.34,
+      "y": 0.28,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "heartleaf",
+      "figure": "painted-owl-on-branch/3",
+      "x": 0.35,
+      "y": 0.89,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "pinkleaf",
+      "figure": "painted-owl-on-branch/4",
+      "x": 0.63,
+      "y": 0.94,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Then the little leaves begin to float and twirl, shining like tiny stars.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "redleaf",
+      "text": "",
+      "x": 0.62,
+      "y": 0.55,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "spin",
+      "who": "redleaf",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "smallleaf",
+      "text": "",
+      "x": 0.4,
+      "y": 0.52,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "spin",
+      "who": "smallleaf",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": true
+     },
+     {
+      "action": "move",
+      "who": "pinkleaf",
+      "text": "",
+      "x": 0.58,
+      "y": 0.78,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "branch",
+      "text": "Oh... you leaves are dancing so prettig. I feel less grumpy now.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "owl",
+      "text": "See? The magic leaves are giving you a gentle hug with light.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "owl",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 3,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "owl",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "branch",
+      "figure": "painted-owl-on-branch/5",
+      "x": 0.49,
+      "y": 0.99,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "redleaf",
+      "figure": "painted-owl-on-branch/1",
+      "x": 0.62,
+      "y": 0.55,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "smallleaf",
+      "figure": "painted-owl-on-branch/2",
+      "x": 0.4,
+      "y": 0.52,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "heartleaf",
+      "figure": "painted-owl-on-branch/3",
+      "x": 0.35,
+      "y": 0.89,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "pinkleaf",
+      "figure": "painted-owl-on-branch/4",
+      "x": 0.58,
+      "y": 0.78,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "branch",
+      "text": "I am sorry I grumbled, Owl. Stay soft and rest. I will hold you kindly.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "heartleaf",
+      "text": "",
+      "x": 0.42,
+      "y": 0.9,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "owl",
+      "text": "Thank you, Branch. This is cozy, with you and the floating leaves.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "light",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "And so the owl sleeps peacefully, while the leaves glow softly above the kind old branch.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "owl",
+      "text": "rest",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": {
+  "cast": [
+   {
+    "figure": "painted-owl-on-branch/0",
+    "name": "the Owl",
+    "role": "owl",
+    "voice": "normal"
+   },
+   {
+    "figure": "painted-owl-on-branch/5",
+    "name": "the Branch",
+    "role": "branch",
+    "voice": "deep"
+   },
+   {
+    "figure": "painted-owl-on-branch/1",
+    "name": "the red Leaf",
+    "role": "redleaf",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/2",
+    "name": "the little Leaf",
+    "role": "smallleaf",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/3",
+    "name": "the heart Leaf",
+    "role": "heartleaf",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/4",
+    "name": "the pink Leaf",
+    "role": "pinkleaf",
+    "voice": "high"
+   }
+  ],
+  "mood": "calm",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "The sleepy owl rests on the branch, but the old branch creaks and grumbles grumpily."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "The colorful leaves dance with soft sparkles, and the branch begins to feel gentler."
+   },
+   {
+    "place": "s1",
+    "scene": 3,
+    "summary": "The branch apologizes softly, and the owl and leaves settle together in the dreamy light."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "right",
+      "role": "owl",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.86
+     },
+     {
+      "figure": "painted-owl-on-branch/5",
+      "looks": "right",
+      "role": "branch",
+      "size": 1,
+      "x": 0.49,
+      "y": 0.99
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "looks": "right",
+      "role": "redleaf",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.31
+     },
+     {
+      "figure": "painted-owl-on-branch/2",
+      "looks": "left",
+      "role": "smallleaf",
+      "size": 1,
+      "x": 0.34,
+      "y": 0.28
+     },
+     {
+      "figure": "painted-owl-on-branch/3",
+      "looks": "left",
+      "role": "heartleaf",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.89
+     },
+     {
+      "figure": "painted-owl-on-branch/4",
+      "looks": "right",
+      "role": "pinkleaf",
+      "size": 1,
+      "x": 0.63,
+      "y": 0.94
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "A sleepy owl rests on an old branch, with soft autumn leaves all around.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "shake",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Creak, creak! Why do you sit so heavy, Owl? My old wood aches!",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wiggle",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh, I am sorry, Branch. I will sit very softly and rest quiet.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "owl",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.86
+     },
+     {
+      "figure": "painted-owl-on-branch/5",
+      "looks": "right",
+      "role": "branch",
+      "size": 1,
+      "x": 0.49,
+      "y": 0.99
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "looks": "right",
+      "role": "redleaf",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.31
+     },
+     {
+      "figure": "painted-owl-on-branch/2",
+      "looks": "left",
+      "role": "smallleaf",
+      "size": 1,
+      "x": 0.34,
+      "y": 0.28
+     },
+     {
+      "figure": "painted-owl-on-branch/3",
+      "looks": "left",
+      "role": "heartleaf",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.89
+     },
+     {
+      "figure": "painted-owl-on-branch/4",
+      "looks": "right",
+      "role": "pinkleaf",
+      "size": 1,
+      "x": 0.63,
+      "y": 0.94
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Then the little leaves begin to float and twirl, shining like tiny stars.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "redleaf",
+      "withPrevious": false,
+      "x": 0.62,
+      "y": 0.55
+     },
+     {
+      "action": "spin",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "redleaf",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "smallleaf",
+      "withPrevious": true,
+      "x": 0.4,
+      "y": 0.52
+     },
+     {
+      "action": "spin",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "smallleaf",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "pinkleaf",
+      "withPrevious": true,
+      "x": 0.58,
+      "y": 0.78
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh... you leaves are dancing so prettig. I feel less grumpy now.",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "See? The magic leaves are giving you a gentle hug with light.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 3,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "right",
+      "role": "owl",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.86
+     },
+     {
+      "figure": "painted-owl-on-branch/5",
+      "looks": "right",
+      "role": "branch",
+      "size": 1,
+      "x": 0.49,
+      "y": 0.99
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "looks": "right",
+      "role": "redleaf",
+      "size": 1,
+      "x": 0.62,
+      "y": 0.55
+     },
+     {
+      "figure": "painted-owl-on-branch/2",
+      "looks": "left",
+      "role": "smallleaf",
+      "size": 1,
+      "x": 0.4,
+      "y": 0.52
+     },
+     {
+      "figure": "painted-owl-on-branch/3",
+      "looks": "left",
+      "role": "heartleaf",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.89
+     },
+     {
+      "figure": "painted-owl-on-branch/4",
+      "looks": "right",
+      "role": "pinkleaf",
+      "size": 1,
+      "x": 0.58,
+      "y": 0.78
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I am sorry I grumbled, Owl. Stay soft and rest. I will hold you kindly.",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "heartleaf",
+      "withPrevious": true,
+      "x": 0.42,
+      "y": 0.9
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Thank you, Branch. This is cozy, with you and the floating leaves.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "light",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "And so the owl sleeps peacefully, while the leaves glow softly above the kind old branch.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "The Grumpy Branch and the Owl"
+ },
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6786,
+   "costUsd": 0.001227418,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 2350,
+   "outputTokens": 3333,
+   "reasoningTokens": 625,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Grumpy Branch and the Owl",
+    "mood": "calm",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "The sleepy owl rests on the branch, but the old branch creaks and grumbles grumpily."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "summary": "The colorful leaves dance with soft sparkles, and the branch begins to feel gentler."
+     },
+     {
+      "scene": 3,
+      "place": "s1",
+      "summary": "The branch apologizes softly, and the owl and leaves settle together in the dreamy light."
+     }
+    ],
+    "cast": [
+     {
+      "role": "owl",
+      "name": "the Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": "normal"
+     },
+     {
+      "role": "branch",
+      "name": "the Branch",
+      "figure": "painted-owl-on-branch/5",
+      "voice": "deep"
+     },
+     {
+      "role": "redleaf",
+      "name": "the red Leaf",
+      "figure": "painted-owl-on-branch/1",
+      "voice": "high"
+     },
+     {
+      "role": "smallleaf",
+      "name": "the little Leaf",
+      "figure": "painted-owl-on-branch/2",
+      "voice": "high"
+     },
+     {
+      "role": "heartleaf",
+      "name": "the heart Leaf",
+      "figure": "painted-owl-on-branch/3",
+      "voice": "high"
+     },
+     {
+      "role": "pinkleaf",
+      "name": "the pink Leaf",
+      "figure": "painted-owl-on-branch/4",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "owl",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "branch",
+        "figure": "painted-owl-on-branch/5",
+        "x": 0.49,
+        "y": 0.99,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "redleaf",
+        "figure": "painted-owl-on-branch/1",
+        "x": 0.68,
+        "y": 0.31,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "smallleaf",
+        "figure": "painted-owl-on-branch/2",
+        "x": 0.34,
+        "y": 0.28,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "heartleaf",
+        "figure": "painted-owl-on-branch/3",
+        "x": 0.35,
+        "y": 0.89,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "pinkleaf",
+        "figure": "painted-owl-on-branch/4",
+        "x": 0.63,
+        "y": 0.94,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "A sleepy owl rests on an old branch, with soft autumn leaves all around.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "branch",
+        "text": "shake",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "branch",
+        "text": "Creak, creak! Why do you sit so heavy, Owl? My old wood aches!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "owl",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Oh, I am sorry, Branch. I will sit very softly and rest quiet.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "narrator",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "owl",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "branch",
+        "figure": "painted-owl-on-branch/5",
+        "x": 0.49,
+        "y": 0.99,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "redleaf",
+        "figure": "painted-owl-on-branch/1",
+        "x": 0.68,
+        "y": 0.31,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "smallleaf",
+        "figure": "painted-owl-on-branch/2",
+        "x": 0.34,
+        "y": 0.28,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "heartleaf",
+        "figure": "painted-owl-on-branch/3",
+        "x": 0.35,
+        "y": 0.89,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "pinkleaf",
+        "figure": "painted-owl-on-branch/4",
+        "x": 0.63,
+        "y": 0.94,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Then the little leaves begin to float and twirl, shining like tiny stars.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "redleaf",
+        "text": "",
+        "x": 0.62,
+        "y": 0.55,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "spin",
+        "who": "redleaf",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "smallleaf",
+        "text": "",
+        "x": 0.4,
+        "y": 0.52,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "spin",
+        "who": "smallleaf",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": true
+       },
+       {
+        "action": "move",
+        "who": "pinkleaf",
+        "text": "",
+        "x": 0.58,
+        "y": 0.78,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "branch",
+        "text": "Oh... you leaves are dancing so prettig. I feel less grumpy now.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "See? The magic leaves are giving you a gentle hug with light.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "owl",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "owl",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "branch",
+        "figure": "painted-owl-on-branch/5",
+        "x": 0.49,
+        "y": 0.99,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "redleaf",
+        "figure": "painted-owl-on-branch/1",
+        "x": 0.62,
+        "y": 0.55,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "smallleaf",
+        "figure": "painted-owl-on-branch/2",
+        "x": 0.4,
+        "y": 0.52,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "heartleaf",
+        "figure": "painted-owl-on-branch/3",
+        "x": 0.35,
+        "y": 0.89,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "pinkleaf",
+        "figure": "painted-owl-on-branch/4",
+        "x": 0.58,
+        "y": 0.78,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "branch",
+        "text": "I am sorry I grumbled, Owl. Stay soft and rest. I will hold you kindly.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "heartleaf",
+        "text": "",
+        "x": 0.42,
+        "y": 0.9,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Thank you, Branch. This is cozy, with you and the floating leaves.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "light",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "And so the owl sleeps peacefully, while the leaves glow softly above the kind old branch.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "owl",
+        "text": "rest",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  },
+  {
+   "kind": "repair",
+   "latencyMs": 3889,
+   "costUsd": 0.001111454,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 3891,
+   "outputTokens": 2594,
+   "reasoningTokens": 599,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "name": "the Owl",
+      "role": "owl",
+      "voice": "normal"
+     },
+     {
+      "figure": "painted-owl-on-branch/5",
+      "name": "the Branch",
+      "role": "branch",
+      "voice": "deep"
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "name": "the red Leaf",
+      "role": "redleaf",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/2",
+      "name": "the little Leaf",
+      "role": "smallleaf",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/3",
+      "name": "the heart Leaf",
+      "role": "heartleaf",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/4",
+      "name": "the pink Leaf",
+      "role": "pinkleaf",
+      "voice": "high"
+     }
+    ],
+    "mood": "calm",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "The sleepy owl rests on the branch, but the old branch creaks and grumbles grumpily."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "The colorful leaves dance with soft sparkles, and the branch begins to feel gentler."
+     },
+     {
+      "place": "s1",
+      "scene": 3,
+      "summary": "The branch apologizes softly, and the owl and leaves settle together in the dreamy light."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "right",
+        "role": "owl",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.86
+       },
+       {
+        "figure": "painted-owl-on-branch/5",
+        "looks": "right",
+        "role": "branch",
+        "size": 1,
+        "x": 0.49,
+        "y": 0.99
+       },
+       {
+        "figure": "painted-owl-on-branch/1",
+        "looks": "right",
+        "role": "redleaf",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.31
+       },
+       {
+        "figure": "painted-owl-on-branch/2",
+        "looks": "left",
+        "role": "smallleaf",
+        "size": 1,
+        "x": 0.34,
+        "y": 0.28
+       },
+       {
+        "figure": "painted-owl-on-branch/3",
+        "looks": "left",
+        "role": "heartleaf",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.89
+       },
+       {
+        "figure": "painted-owl-on-branch/4",
+        "looks": "right",
+        "role": "pinkleaf",
+        "size": 1,
+        "x": 0.63,
+        "y": 0.94
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "A sleepy owl rests on an old branch, with soft autumn leaves all around.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "shake",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Creak, creak! Why do you sit so heavy, Owl? My old wood aches!",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh, I am sorry, Branch. I will sit very softly and rest quiet.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "owl",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.86
+       },
+       {
+        "figure": "painted-owl-on-branch/5",
+        "looks": "right",
+        "role": "branch",
+        "size": 1,
+        "x": 0.49,
+        "y": 0.99
+       },
+       {
+        "figure": "painted-owl-on-branch/1",
+        "looks": "right",
+        "role": "redleaf",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.31
+       },
+       {
+        "figure": "painted-owl-on-branch/2",
+        "looks": "left",
+        "role": "smallleaf",
+        "size": 1,
+        "x": 0.34,
+        "y": 0.28
+       },
+       {
+        "figure": "painted-owl-on-branch/3",
+        "looks": "left",
+        "role": "heartleaf",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.89
+       },
+       {
+        "figure": "painted-owl-on-branch/4",
+        "looks": "right",
+        "role": "pinkleaf",
+        "size": 1,
+        "x": 0.63,
+        "y": 0.94
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Then the little leaves begin to float and twirl, shining like tiny stars.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "redleaf",
+        "withPrevious": false,
+        "x": 0.62,
+        "y": 0.55
+       },
+       {
+        "action": "spin",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "redleaf",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "smallleaf",
+        "withPrevious": true,
+        "x": 0.4,
+        "y": 0.52
+       },
+       {
+        "action": "spin",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "smallleaf",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "pinkleaf",
+        "withPrevious": true,
+        "x": 0.58,
+        "y": 0.78
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh... you leaves are dancing so prettig. I feel less grumpy now.",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "See? The magic leaves are giving you a gentle hug with light.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "right",
+        "role": "owl",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.86
+       },
+       {
+        "figure": "painted-owl-on-branch/5",
+        "looks": "right",
+        "role": "branch",
+        "size": 1,
+        "x": 0.49,
+        "y": 0.99
+       },
+       {
+        "figure": "painted-owl-on-branch/1",
+        "looks": "right",
+        "role": "redleaf",
+        "size": 1,
+        "x": 0.62,
+        "y": 0.55
+       },
+       {
+        "figure": "painted-owl-on-branch/2",
+        "looks": "left",
+        "role": "smallleaf",
+        "size": 1,
+        "x": 0.4,
+        "y": 0.52
+       },
+       {
+        "figure": "painted-owl-on-branch/3",
+        "looks": "left",
+        "role": "heartleaf",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.89
+       },
+       {
+        "figure": "painted-owl-on-branch/4",
+        "looks": "right",
+        "role": "pinkleaf",
+        "size": 1,
+        "x": 0.58,
+        "y": 0.78
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I am sorry I grumbled, Owl. Stay soft and rest. I will hold you kindly.",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "heartleaf",
+        "withPrevious": true,
+        "x": 0.42,
+        "y": 0.9
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Thank you, Branch. This is cozy, with you and the floating leaves.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "light",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "And so the owl sleeps peacefully, while the leaves glow softly above the kind old branch.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "The Grumpy Branch and the Owl"
+   }
+  }
+ ]
+}

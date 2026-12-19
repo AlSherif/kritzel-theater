@@ -1,0 +1,367 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-photos-without-stage-set__genre-adventure-c",
+  "title": "Die große Schwester kommt nach Hause",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:photos-without-stage-set__genre-adventure",
+   "genre:adventure"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "schwester",
+      "name": "die große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "blau",
+      "name": "der Freund in Blau",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "klein",
+      "name": "das kleine Mädchen",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.08,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 1.3142857142857143,
+        "figure": null
+       },
+       {
+        "role": "blau",
+        "at": {
+         "x": 0.24,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 1.1714285714285715,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.32,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.7999999999999999,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Ein sonniger Tag. Die große Schwester spielt mit ihren Freunden auf der Wiese.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Ich will nah zur Regenbogenwolke. Gleich danach gehe ich nach Hause.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "blau"
+        },
+        "text": "Wir kommen mit!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "schwester",
+          "to": {
+           "x": 0.42,
+           "y": 0.85
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "blau",
+          "to": {
+           "x": 0.52,
+           "y": 0.85
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "klein",
+          "to": {
+           "x": 0.6,
+           "y": 0.85
+          },
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "stageEffect",
+        "kind": "light",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Oh, die Sonne blendet!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Bleibt dicht bei mir. Zusammen sehen wir besser.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "blau"
+        },
+        "text": "Dort ist sie! Wir haben sie gefunden!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Geschafft! Jetzt erzähle ich zu Hause alles.",
+        "recording": null
+       },
+       {
+        "type": "exit",
+        "role": "schwester",
+        "toward": "left",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.3,
+         "y": 0.88
+        },
+        "facing": "left",
+        "scale": 0.8285714285714287,
+        "figure": "girl-in-her-room/0"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "move",
+        "role": "schwester",
+        "to": {
+         "x": 0.45,
+         "y": 0.88
+        },
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Hallo! Auf der Wiese wollte ich nah zur Wolke.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Die Sonne blendete, doch wir blieben beieinander und fanden den Regenbogen.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "schwester",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.18,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 1.3142857142857143,
+        "figure": null
+       },
+       {
+        "role": "blau",
+        "at": {
+         "x": 0.34,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 1.1714285714285715,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.44,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.7999999999999999,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Später ist sie wieder bei ihren Freunden.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Zu Hause habe ich von unserem Abenteuer erzählt.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "klein",
+        "times": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Schön, dass wir wieder zusammen sind!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

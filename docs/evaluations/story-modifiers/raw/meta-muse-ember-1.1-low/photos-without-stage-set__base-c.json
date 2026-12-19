@@ -1,0 +1,629 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Die große Schwester kommt von der Wiese nach Hause in ihr Zimmer und erzählt, was sie erlebt hat.",
+ "input": "photos-without-stage-set",
+ "language": "de",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.000843494,
+ "writingMs": 4752,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 58.0,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   26
+  ],
+  "outline summary": [
+   104,
+   111
+  ],
+  "role name": [
+   15,
+   15
+  ],
+  "narration line": [
+   72,
+   51,
+   43
+  ],
+  "dialogue line": [
+   38,
+   49,
+   61,
+   61,
+   18,
+   54,
+   74,
+   63
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/photos-without-stage-set__base-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2059,
+ "reasoningTokens": 911,
+ "promptId": "photos-without-stage-set__base",
+ "first": {
+  "cast": [
+   {
+    "figure": "family-on-meadow-sideways/0",
+    "name": "große Schwester",
+    "role": "schwester",
+    "voice": "normal"
+   },
+   {
+    "figure": "family-on-meadow-sideways/3",
+    "name": "kleine Freundin",
+    "role": "freundin",
+    "voice": "high"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "b1",
+    "scene": 1,
+    "summary": "Die große Schwester spielt mit ihrer kleinen Freundin auf der sonnigen Wiese unter Regenbogen und Wolke."
+   },
+   {
+    "place": "b2",
+    "scene": 2,
+    "summary": "Zu Hause erzählt die große Schwester in ihrem Zimmer von Sonne, Regenbogen und dem schönen Spiel auf der Wiese."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "b1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "left",
+      "role": "schwester",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.85
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "right",
+      "role": "freundin",
+      "size": 1,
+      "x": 0.62,
+      "y": 0.85
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Auf der Wiese ist es warm und sonnig. Zwei Freundinnen spielen zusammen.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Schau, die große Sonne lacht über uns!",
+      "who": "freundin",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Und darüber schwebt die Wolke mit dem Regenbogen.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "freundin",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Wir haben gesprungen und gelacht, bis unsere Füße müde waren.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Jetzt gehe ich nach Hause und erzähle alles weiter. Bis bald!",
+      "who": "freundin",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "exit",
+      "amount": 0,
+      "seconds": 2,
+      "side": "right",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "b2",
+    "scene": 2,
+    "stageWish": "",
+    "start": [],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Die große Schwester kommt in ihr Zimmer nach Hause.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.5,
+      "y": 0.88
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich bin wieder da!",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "transform",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "girl-in-her-room/0",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Auf der Wiese spielte ich mit meiner kleinen Freundin.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Die Sonne war groß und gelb, und eine Wolke hatte einen bunten Regenbogen.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.58,
+      "y": 0.88
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Es war ein schöner Tag. Jetzt ruhe ich mich hier im Zimmer aus.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Und die Geschichte ist zu Ende. Gute Nacht.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   }
+  ],
+  "title": "Auf der Wiese und zu Hause"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 4752,
+   "costUsd": 0.000843494,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2738,
+   "outputTokens": 2059,
+   "reasoningTokens": 911,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "name": "große Schwester",
+      "role": "schwester",
+      "voice": "normal"
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "name": "kleine Freundin",
+      "role": "freundin",
+      "voice": "high"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "b1",
+      "scene": 1,
+      "summary": "Die große Schwester spielt mit ihrer kleinen Freundin auf der sonnigen Wiese unter Regenbogen und Wolke."
+     },
+     {
+      "place": "b2",
+      "scene": 2,
+      "summary": "Zu Hause erzählt die große Schwester in ihrem Zimmer von Sonne, Regenbogen und dem schönen Spiel auf der Wiese."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "b1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "left",
+        "role": "schwester",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.85
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "right",
+        "role": "freundin",
+        "size": 1,
+        "x": 0.62,
+        "y": 0.85
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Auf der Wiese ist es warm und sonnig. Zwei Freundinnen spielen zusammen.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Schau, die große Sonne lacht über uns!",
+        "who": "freundin",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Und darüber schwebt die Wolke mit dem Regenbogen.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "freundin",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Wir haben gesprungen und gelacht, bis unsere Füße müde waren.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Jetzt gehe ich nach Hause und erzähle alles weiter. Bis bald!",
+        "who": "freundin",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "exit",
+        "amount": 0,
+        "seconds": 2,
+        "side": "right",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "b2",
+      "scene": 2,
+      "stageWish": "",
+      "start": [],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Die große Schwester kommt in ihr Zimmer nach Hause.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.5,
+        "y": 0.88
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich bin wieder da!",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "transform",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "girl-in-her-room/0",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Auf der Wiese spielte ich mit meiner kleinen Freundin.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Die Sonne war groß und gelb, und eine Wolke hatte einen bunten Regenbogen.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.58,
+        "y": 0.88
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Es war ein schöner Tag. Jetzt ruhe ich mich hier im Zimmer aus.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Und die Geschichte ist zu Ende. Gute Nacht.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     }
+    ],
+    "title": "Auf der Wiese und zu Hause"
+   }
+  }
+ ]
+}

@@ -1,0 +1,559 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Der Bildschirm wacht auf und erzählt dem Mädchen einen Witz.",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "c",
+ "genre": "detective",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.000714032,
+ "writingMs": 6204,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 47.0,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "an action effect on a figure (other)": 1
+ },
+ "lengths": {
+  "title": [
+   36
+  ],
+  "outline summary": [
+   125,
+   104
+  ],
+  "role name": [
+   11,
+   14,
+   16
+  ],
+  "narration line": [
+   84,
+   79,
+   65
+  ],
+  "dialogue line": [
+   40,
+   74,
+   62,
+   65,
+   30,
+   60
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/girl-in-her-room__genre-detective-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2011,
+ "reasoningTokens": 603,
+ "promptId": "girl-in-her-room__genre-detective",
+ "first": {
+  "title": "Der Bildschirm und der fehlende Witz",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Im Zimmer wacht der Bildschirm auf und möchte einen Witz erzählen, aber die Pointe fehlt. Das Mädchen sucht nach dem Hinweis."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "summary": "An der kleinen Kiste findet das Mädchen den Hinweis. Der Bildschirm erzählt die Pointe und beide lachen."
+   }
+  ],
+  "cast": [
+   {
+    "role": "maedchen",
+    "name": "das Mädchen",
+    "figure": "girl-in-her-room/0",
+    "voice": "high"
+   },
+   {
+    "role": "bildschirm",
+    "name": "der Bildschirm",
+    "figure": "girl-in-her-room/6",
+    "voice": "normal"
+   },
+   {
+    "role": "kiste",
+    "name": "die kleine Kiste",
+    "figure": "girl-in-her-room/8",
+    "voice": "normal"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "maedchen",
+      "figure": "girl-in-her-room/0",
+      "x": 0.52,
+      "y": 0.65,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "bildschirm",
+      "figure": "girl-in-her-room/6",
+      "x": 0.45,
+      "y": 0.63,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "In einem Zimmer wacht der Bildschirm auf. Er möchte dem Mädchen einen Witz erzählen.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "bildschirm",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bildschirm",
+      "text": "Hallo! Warum geht der Computer zum Arzt?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Weil ... hmm! Die Pointe fehlt! Das müssen wir als Detektive herausfinden.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bildschirm",
+      "text": "Oh je! Ich habe meinen Witz verloren. Bitte sucht den Hinweis!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "maedchen",
+      "text": "",
+      "x": 0.6,
+      "y": 0.68,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "maedchen",
+      "figure": "girl-in-her-room/0",
+      "x": 0.6,
+      "y": 0.68,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "bildschirm",
+      "figure": "girl-in-her-room/6",
+      "x": 0.45,
+      "y": 0.63,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "kiste",
+      "figure": "girl-in-her-room/8",
+      "x": 0.55,
+      "y": 0.62,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Das Mädchen schaut zur kleinen Kiste auf dem Boden. Da blinkt etwas ganz leise.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "kiste",
+      "text": "wiggle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Gefunden! Hier ist der Hinweis. Jetzt darfst du die Pointe sagen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bildschirm",
+      "text": "Weil er einen Virus hat! Haha!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "maedchen",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Das ist ja lustig! Fall gelöst, kleiner Detektiv-Bildschirm!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Und so lachen das Mädchen und der Bildschirm noch lange zusammen.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6204,
+   "costUsd": 0.000714032,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 2745,
+   "outputTokens": 2011,
+   "reasoningTokens": 603,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Der Bildschirm und der fehlende Witz",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Im Zimmer wacht der Bildschirm auf und möchte einen Witz erzählen, aber die Pointe fehlt. Das Mädchen sucht nach dem Hinweis."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "summary": "An der kleinen Kiste findet das Mädchen den Hinweis. Der Bildschirm erzählt die Pointe und beide lachen."
+     }
+    ],
+    "cast": [
+     {
+      "role": "maedchen",
+      "name": "das Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": "high"
+     },
+     {
+      "role": "bildschirm",
+      "name": "der Bildschirm",
+      "figure": "girl-in-her-room/6",
+      "voice": "normal"
+     },
+     {
+      "role": "kiste",
+      "name": "die kleine Kiste",
+      "figure": "girl-in-her-room/8",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "girl-in-her-room/0",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "bildschirm",
+        "figure": "girl-in-her-room/6",
+        "x": 0.45,
+        "y": 0.63,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "In einem Zimmer wacht der Bildschirm auf. Er möchte dem Mädchen einen Witz erzählen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "bildschirm",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Hallo! Warum geht der Computer zum Arzt?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Weil ... hmm! Die Pointe fehlt! Das müssen wir als Detektive herausfinden.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Oh je! Ich habe meinen Witz verloren. Bitte sucht den Hinweis!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "maedchen",
+        "text": "",
+        "x": 0.6,
+        "y": 0.68,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "girl-in-her-room/0",
+        "x": 0.6,
+        "y": 0.68,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "bildschirm",
+        "figure": "girl-in-her-room/6",
+        "x": 0.45,
+        "y": 0.63,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "kiste",
+        "figure": "girl-in-her-room/8",
+        "x": 0.55,
+        "y": 0.62,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Das Mädchen schaut zur kleinen Kiste auf dem Boden. Da blinkt etwas ganz leise.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "kiste",
+        "text": "wiggle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Gefunden! Hier ist der Hinweis. Jetzt darfst du die Pointe sagen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Weil er einen Virus hat! Haha!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "maedchen",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Das ist ja lustig! Fall gelöst, kleiner Detektiv-Bildschirm!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Und so lachen das Mädchen und der Bildschirm noch lange zusammen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

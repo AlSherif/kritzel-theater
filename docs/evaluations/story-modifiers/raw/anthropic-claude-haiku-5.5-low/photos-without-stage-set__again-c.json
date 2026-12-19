@@ -1,0 +1,347 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Die große Schwester kommt von der Wiese nach Hause in ihr Zimmer und erzählt, was sie erlebt hat.",
+ "input": "photos-without-stage-set",
+ "language": "de",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0016269,
+ "writingMs": 9596,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 31.0,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   36
+  ],
+  "outline summary": [
+   101,
+   87
+  ],
+  "role name": [
+   19
+  ],
+  "dialogue line": [
+   51,
+   54,
+   41,
+   71,
+   30
+  ],
+  "stage wish": [
+   57
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/photos-without-stage-set__again-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2119,
+ "reasoningTokens": 1168,
+ "promptId": "photos-without-stage-set__again",
+ "first": {
+  "title": "Die große Schwester kommt nach Hause",
+  "mood": "calm",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b1",
+    "summary": "Die große Schwester geht von der sonnigen Wiese nach Hause und freut sich über den bunten Regenbogen."
+   },
+   {
+    "scene": 2,
+    "place": "b2",
+    "summary": "Zu Hause in ihrem Zimmer erzählt die große Schwester, was sie auf der Wiese erlebt hat."
+   }
+  ],
+  "cast": [
+   {
+    "role": "schwester",
+    "name": "die große Schwester",
+    "figure": "family-on-meadow-sideways/0",
+    "voice": "normal"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b1",
+    "transition": "cut",
+    "journey": true,
+    "start": [
+     {
+      "role": "schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.2,
+      "y": 0.9,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Hallo Sonne! Ich komme gerade von der Wiese zurück.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "schwester",
+      "text": "",
+      "x": 0.7,
+      "y": 0.9,
+      "side": "none",
+      "seconds": 4,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Schaut mal, der Regenbogen über der Wolke ist so bunt!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "b2",
+    "transition": "pan",
+    "journey": false,
+    "start": [
+     {
+      "role": "schwester",
+      "figure": "girl-in-her-room/0",
+      "x": 0.5,
+      "y": 0.9,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Ich bin wieder in meinem Zimmer zu Hause.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Auf der Wiese habe ich viele Blumen gesehen und mit der Sonne gespielt.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "schwester",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Das war ein wunderschöner Tag!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Das Licht im Zimmer ist warm und gemütlich, wie am Abend."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 9596,
+   "costUsd": 0.0016269,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Anthropic",
+   "finishReason": "stop",
+   "inputTokens": 5674,
+   "outputTokens": 2119,
+   "reasoningTokens": 1168,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die große Schwester kommt nach Hause",
+    "mood": "calm",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b1",
+      "summary": "Die große Schwester geht von der sonnigen Wiese nach Hause und freut sich über den bunten Regenbogen."
+     },
+     {
+      "scene": 2,
+      "place": "b2",
+      "summary": "Zu Hause in ihrem Zimmer erzählt die große Schwester, was sie auf der Wiese erlebt hat."
+     }
+    ],
+    "cast": [
+     {
+      "role": "schwester",
+      "name": "die große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b1",
+      "transition": "cut",
+      "journey": true,
+      "start": [
+       {
+        "role": "schwester",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.2,
+        "y": 0.9,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Hallo Sonne! Ich komme gerade von der Wiese zurück.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "schwester",
+        "text": "",
+        "x": 0.7,
+        "y": 0.9,
+        "side": "none",
+        "seconds": 4,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Schaut mal, der Regenbogen über der Wolke ist so bunt!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "b2",
+      "transition": "pan",
+      "journey": false,
+      "start": [
+       {
+        "role": "schwester",
+        "figure": "girl-in-her-room/0",
+        "x": 0.5,
+        "y": 0.9,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Ich bin wieder in meinem Zimmer zu Hause.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Auf der Wiese habe ich viele Blumen gesehen und mit der Sonne gespielt.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "schwester",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Das war ein wunderschöner Tag!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Das Licht im Zimmer ist warm und gemütlich, wie am Abend."
+     }
+    ]
+   }
+  }
+ ]
+}

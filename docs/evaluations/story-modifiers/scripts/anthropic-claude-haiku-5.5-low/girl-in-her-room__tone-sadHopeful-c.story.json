@@ -1,0 +1,231 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-girl-in-her-room__tone-sadHopeful-c",
+  "title": "Der Witz vom Bildschirm",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:girl-in-her-room__tone-sadHopeful",
+   "tone:sadHopeful"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "maedchen",
+      "name": "Das Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bildschirm",
+      "name": "Der Bildschirm",
+      "figure": "girl-in-her-room/6",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room:6"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.52,
+         "y": 0.65
+        },
+        "facing": "left",
+        "scale": 0.8285714285714287,
+        "figure": null
+       },
+       {
+        "role": "bildschirm",
+        "at": {
+         "x": 0.45,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 0.5285714285714285,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Im Zimmer ist es still. Das Mädchen steht allein da, und der Bildschirm ist dunkel.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Ich vermisse mein Lachen. Der Bildschirm sagt schon lange nichts mehr.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 2000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "light",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Hallo du! Ich bin wieder da. Soll ich dir einen Witz erzählen?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Ja, bitte! Ich mag Witze sehr.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Was ist gelb und kann nicht schwimmen? Ein Bagger!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "maedchen",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Haha! Danke, das hat mich froh gemacht.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Das Licht im Zimmer wird warm und hell, wenn der Bildschirm aufwacht."
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room:6"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.52,
+         "y": 0.65
+        },
+        "facing": "left",
+        "scale": 0.8285714285714287,
+        "figure": null
+       },
+       {
+        "role": "bildschirm",
+        "at": {
+         "x": 0.45,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 0.5285714285714285,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Das Mädchen lacht, und der Bildschirm leuchtet warm. Nun ist das Zimmer nicht mehr allein.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Morgen erzähle ich dir noch einen Witz, versprochen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Dann freue ich mich darauf. Gute Nacht, lieber Bildschirm!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

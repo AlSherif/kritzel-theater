@@ -1,0 +1,501 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-library-prompt-only__seed-race-c",
+  "title": "The Little Race to the Rainbow",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:library-prompt-only__seed-race",
+   "seed:race"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "brauni",
+      "name": "Brauni",
+      "figure": "animals-in-enclosures/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bird",
+      "name": "Little Red Bird",
+      "figure": "animals-in-enclosures/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "eule",
+      "name": "The Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.25,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.4,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.5428571428571429,
+        "figure": null
+       },
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.55,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.64,
+        "figure": null
+       },
+       {
+        "role": "bird",
+        "at": {
+         "x": 0.7,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.3628571428571428,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "A sunny race is starting! Who will be first to the rainbow cloud?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Ready, everyone? Let's go together!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "I will hop as fast as I can!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "One, two, three... go!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "quaki",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "hoppel",
+          "to": {
+           "x": 0.38,
+           "y": 0.85
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "quaki",
+          "to": {
+           "x": 0.52,
+           "y": 0.85
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "brauni",
+          "to": {
+           "x": 0.66,
+           "y": 0.85
+          },
+          "durationMs": 2000
+         }
+        ]
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.28,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.42,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.5428571428571429,
+        "figure": null
+       },
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.56,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.64,
+        "figure": null
+       },
+       {
+        "role": "bird",
+        "at": {
+         "x": 0.7,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.3628571428571428,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "image",
+        "drawing": "plate:family-on-meadow-sideways"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "hoppel",
+        "quaki",
+        "brauni",
+        "bird"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Whoosh! A gentle wind blows leaves everywhere. Oh, look ahead!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bird"
+        },
+        "text": "The leaves are falling on the path. We should stop and help.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Yes! Racing is fine, but helping is kinder.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "hoppel",
+        "durationMs": 1000
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "hoppel",
+          "to": {
+           "x": 0.35,
+           "y": 0.85
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "quaki",
+          "to": {
+           "x": 0.47,
+           "y": 0.85
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "brauni",
+          "to": {
+           "x": 0.59,
+           "y": 0.85
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "bird",
+          "to": {
+           "x": 0.71,
+           "y": 0.85
+          },
+          "durationMs": 2000
+         }
+        ]
+       }
+      ],
+      "stageWish": "A few big autumn leaves drift down and land softly on the path."
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "eule",
+        "at": {
+         "x": 0.5,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.2,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.32,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.5428571428571429,
+        "figure": null
+       },
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.68,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 0.64,
+        "figure": null
+       },
+       {
+        "role": "bird",
+        "at": {
+         "x": 0.8,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 0.3628571428571428,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "They follow the leaves to Owl's branch. Owl is glad to see friends.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Thank you for coming. Let's gather these leaves together.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "I don't mind who wins. I like being with you all!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Me too. Together is the best way to finish.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "hoppel",
+          "to": {
+           "x": 0.38,
+           "y": 0.9
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "brauni",
+          "to": {
+           "x": 0.62,
+           "y": 0.9
+          },
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "No one hurried to be first. They finished together, and that was wonderful.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Warm evening light glows gently on the autumn leaves."
+     }
+    ]
+   }
+  }
+ }
+}

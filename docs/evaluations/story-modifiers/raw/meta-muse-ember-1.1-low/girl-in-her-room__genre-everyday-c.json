@@ -1,0 +1,492 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Der Bildschirm wacht auf und erzählt dem Mädchen einen Witz.",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "c",
+ "genre": "everyday",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.000821508,
+ "writingMs": 4663,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 42.8,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   33
+  ],
+  "outline summary": [
+   118
+  ],
+  "role name": [
+   11,
+   14,
+   16
+  ],
+  "narration line": [
+   70,
+   57
+  ],
+  "dialogue line": [
+   56,
+   36,
+   51,
+   35,
+   48,
+   56,
+   46
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/girl-in-her-room__genre-everyday-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2315,
+ "reasoningTokens": 1135,
+ "promptId": "girl-in-her-room__genre-everyday",
+ "first": {
+  "cast": [
+   {
+    "figure": "girl-in-her-room/0",
+    "name": "das Mädchen",
+    "role": "madchen",
+    "voice": "high"
+   },
+   {
+    "figure": "girl-in-her-room/6",
+    "name": "der Bildschirm",
+    "role": "bildschirm",
+    "voice": "normal"
+   },
+   {
+    "figure": "girl-in-her-room/8",
+    "name": "die kleine Kiste",
+    "role": "kiste",
+    "voice": "normal"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Der Bildschirm wacht im Zimmer auf, erzählt dem Mädchen einen Witz, und danach räumt das Mädchen die kleine Kiste auf."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "girl-in-her-room/0",
+      "looks": "left",
+      "role": "madchen",
+      "size": 1,
+      "x": 0.52,
+      "y": 0.65
+     },
+     {
+      "figure": "girl-in-her-room/6",
+      "looks": "right",
+      "role": "bildschirm",
+      "size": 1,
+      "x": 0.45,
+      "y": 0.63
+     },
+     {
+      "figure": "girl-in-her-room/8",
+      "looks": "right",
+      "role": "kiste",
+      "size": 1,
+      "x": 0.55,
+      "y": 0.62
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Im Zimmer ist es ruhig, und das Mädchen steht neben der kleinen Kiste.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hallo! Ich bin wach. Soll ich dir etwas Lustiges zeigen?",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ja, gern! Was hast du denn für mich?",
+      "who": "madchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Also, was sagt der große Schrank zum kleinen Stuhl?",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hm, das weiß ich nicht. Sag es mir!",
+      "who": "madchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Setz dich doch mal, du stehst ja die ganze Zeit!",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "madchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ha, ha! Der Schrank hat den Stuhl zum Sitzen eingeladen!",
+      "who": "madchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Und jetzt räume ich noch die kleine Kiste auf.",
+      "who": "madchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "madchen",
+      "withPrevious": false,
+      "x": 0.55,
+      "y": 0.62
+     },
+     {
+      "action": "wiggle",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "kiste",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Fertig aufgeräumt. Das war ein lustiger Moment im Zimmer.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   }
+  ],
+  "title": "Der Bildschirm erzählt einen Witz"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 4663,
+   "costUsd": 0.000821508,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2263,
+   "outputTokens": 2315,
+   "reasoningTokens": 1135,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "girl-in-her-room/0",
+      "name": "das Mädchen",
+      "role": "madchen",
+      "voice": "high"
+     },
+     {
+      "figure": "girl-in-her-room/6",
+      "name": "der Bildschirm",
+      "role": "bildschirm",
+      "voice": "normal"
+     },
+     {
+      "figure": "girl-in-her-room/8",
+      "name": "die kleine Kiste",
+      "role": "kiste",
+      "voice": "normal"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Der Bildschirm wacht im Zimmer auf, erzählt dem Mädchen einen Witz, und danach räumt das Mädchen die kleine Kiste auf."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "girl-in-her-room/0",
+        "looks": "left",
+        "role": "madchen",
+        "size": 1,
+        "x": 0.52,
+        "y": 0.65
+       },
+       {
+        "figure": "girl-in-her-room/6",
+        "looks": "right",
+        "role": "bildschirm",
+        "size": 1,
+        "x": 0.45,
+        "y": 0.63
+       },
+       {
+        "figure": "girl-in-her-room/8",
+        "looks": "right",
+        "role": "kiste",
+        "size": 1,
+        "x": 0.55,
+        "y": 0.62
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Im Zimmer ist es ruhig, und das Mädchen steht neben der kleinen Kiste.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hallo! Ich bin wach. Soll ich dir etwas Lustiges zeigen?",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ja, gern! Was hast du denn für mich?",
+        "who": "madchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Also, was sagt der große Schrank zum kleinen Stuhl?",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hm, das weiß ich nicht. Sag es mir!",
+        "who": "madchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Setz dich doch mal, du stehst ja die ganze Zeit!",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "madchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ha, ha! Der Schrank hat den Stuhl zum Sitzen eingeladen!",
+        "who": "madchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Und jetzt räume ich noch die kleine Kiste auf.",
+        "who": "madchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "madchen",
+        "withPrevious": false,
+        "x": 0.55,
+        "y": 0.62
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Fertig aufgeräumt. Das war ein lustiger Moment im Zimmer.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     }
+    ],
+    "title": "Der Bildschirm erzählt einen Witz"
+   }
+  }
+ ]
+}

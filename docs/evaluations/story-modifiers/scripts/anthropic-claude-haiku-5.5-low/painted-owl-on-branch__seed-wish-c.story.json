@@ -1,0 +1,144 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-painted-owl-on-branch__seed-wish-c",
+  "title": "The Owl's Wish",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:painted-owl-on-branch__seed-wish",
+   "seed:wish"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "owl",
+      "name": "the owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "littleleaf",
+      "name": "the little leaf",
+      "figure": "painted-owl-on-branch/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "right",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "littleleaf",
+        "at": {
+         "x": 0.34,
+         "y": 0.28
+        },
+        "facing": "right",
+        "scale": 0.47714285714285726,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Up on the branch, the owl was sleeping with her eyes closed.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "littleleaf"
+        },
+        "text": "I wish I could keep the owl warm!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "scale",
+        "role": "littleleaf",
+        "factor": 1.4314285714285717,
+        "durationMs": 500
+       },
+       {
+        "type": "move",
+        "role": "littleleaf",
+        "to": {
+         "x": 0.5,
+         "y": 0.6
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The wish came true, but the little leaf became a soft, warm blanket over the owl.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Oh! What a cosy blanket. Thank you, little leaf!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

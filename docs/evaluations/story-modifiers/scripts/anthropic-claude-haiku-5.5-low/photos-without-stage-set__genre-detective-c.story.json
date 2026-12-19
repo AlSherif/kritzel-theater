@@ -1,0 +1,228 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-photos-without-stage-set__genre-detective-c",
+  "title": "Wo ist die rote Schleife?",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:photos-without-stage-set__genre-detective",
+   "genre:detective"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "schwester",
+      "name": "die große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.3,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 1.3142857142857143,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "image",
+        "drawing": "plate:family-on-meadow-sideways"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "schwester"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die große Schwester kommt von der Wiese nach Hause.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Oh nein, meine rote Schleife ist weg!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Ich gehe nach Hause und suche sie.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "schwester",
+        "to": {
+         "x": 0.6,
+         "y": 0.9
+        },
+        "durationMs": 3000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.5,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.8285714285714287,
+        "figure": "girl-in-her-room/0"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Im Zimmer schaut die Schwester ganz genau hin.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Ist die Schleife unter dem Tisch?",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "schwester",
+        "to": {
+         "x": 0.37,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Nein. Vielleicht neben dem Stuhl?",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "schwester",
+        "to": {
+         "x": 0.58,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Auch nicht. Wo könnte sie nur sein?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Dann fällt der Schwester etwas ein.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Ich habe sie vorhin in die kleine Kiste gelegt!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Hurra, der Fall ist gelöst!",
+        "recording": null
+       }
+      ],
+      "stageWish": "Die Lampe leuchtet warm am Ende."
+     }
+    ]
+   }
+  }
+ }
+}

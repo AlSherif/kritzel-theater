@@ -1,0 +1,437 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-cat-by-tree-sideways__genre-fairyTale-c",
+  "title": "Die kleine Katze und ihre Herzen",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:cat-by-tree-sideways__genre-fairyTale",
+   "genre:fairyTale"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "katze",
+      "name": "kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herza",
+      "name": "kleines Herz",
+      "figure": "cat-by-tree-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzb",
+      "name": "kleines Herz",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzc",
+      "name": "kleines Herz",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 1.2057142857142857,
+        "figure": null
+       },
+       {
+        "role": "herza",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "left",
+        "scale": 0.1085714285714286,
+        "figure": null
+       },
+       {
+        "role": "herzb",
+        "at": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzc",
+        "at": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.10285714285714277,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Es war einmal eine kleine Katze mit drei roten Herzen über ihr. Wie liebte sie ihre Herzen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ach, meine lieben Herzen, bleibt doch bei mir!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "herza",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "herza",
+          "to": {
+           "x": 0.2,
+           "y": 0.25
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "herzb",
+          "to": {
+           "x": 0.35,
+           "y": 0.35
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "herzc",
+          "to": {
+           "x": 0.85,
+           "y": 0.3
+          },
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "exit",
+          "role": "herza",
+          "toward": "left",
+          "durationMs": 1500
+         },
+         {
+          "type": "exit",
+          "role": "herzb",
+          "toward": "left",
+          "durationMs": 1500
+         },
+         {
+          "type": "exit",
+          "role": "herzc",
+          "toward": "right",
+          "durationMs": 1500
+         }
+        ]
+       },
+       {
+        "type": "bounce",
+        "role": "katze",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Oh nein! Meine Herzen sind weg. Ich suche euch überall!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.5,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 1.2057142857142857,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die kleine Katze suchte ihre Herzen. Erst schaute sie nach links.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.2,
+         "y": 0.85
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "flip",
+        "role": "katze",
+        "durationMs": 300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Links ist niemand. Wo seid ihr nur?",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.8,
+         "y": 0.85
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Auch hier rechts sehe ich euch nicht.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.5,
+         "y": 0.85
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "wiggle",
+        "role": "katze",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "In der Mitte auch nicht. Ich wünsche mir meine Herzen zurück!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.5,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 1.2057142857142857,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "enter",
+        "role": "herza",
+        "to": {
+         "x": 0.5,
+         "y": 0.2
+        },
+        "from": "right",
+        "durationMs": 2000
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "herza",
+          "factor": 0.1085714285714286,
+          "durationMs": 400
+         },
+         {
+          "type": "enter",
+          "role": "herzb",
+          "to": {
+           "x": 0.38,
+           "y": 0.32
+          },
+          "from": "left",
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "herzb",
+          "factor": 0.1,
+          "durationMs": 400
+         },
+         {
+          "type": "enter",
+          "role": "herzc",
+          "to": {
+           "x": 0.66,
+           "y": 0.32
+          },
+          "from": "right",
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "scale",
+        "role": "herzc",
+        "factor": 0.10285714285714277,
+        "durationMs": 400
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "bounce",
+        "role": "katze",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Meine Herzen! Da seid ihr! Ich habe euch so vermisst!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und wenn sie nicht gestorben sind, dann leben sie noch heute glücklich miteinander.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,508 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "",
+ "input": "family-on-meadow-sideways",
+ "language": "en",
+ "flow": "c",
+ "seed": "wish",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0018224,
+ "writingMs": 11864,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 39.2,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   22
+  ],
+  "outline summary": [
+   150
+  ],
+  "role name": [
+   10,
+   8,
+   8,
+   11,
+   8
+  ],
+  "stage wish": [
+   58
+  ],
+  "narration line": [
+   70,
+   70
+  ],
+  "dialogue line": [
+   34,
+   50,
+   40,
+   54,
+   61
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/family-on-meadow-sideways__seed-wish-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2779,
+ "reasoningTokens": 1346,
+ "promptId": "family-on-meadow-sideways__seed-wish",
+ "first": {
+  "title": "Our Wish Under the Sun",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Five friends under a big sun and a rainbow cloud make a wish for a picnic. The wish comes true in a rainbow-colored way, with a surprise for everyone."
+   }
+  ],
+  "cast": [
+   {
+    "role": "bigsister",
+    "name": "Big Sister",
+    "figure": "family-on-meadow-sideways/0",
+    "voice": "normal"
+   },
+   {
+    "role": "middle",
+    "name": "Ponytail",
+    "figure": "family-on-meadow-sideways/1",
+    "voice": "normal"
+   },
+   {
+    "role": "blue",
+    "name": "Blue Top",
+    "figure": "family-on-meadow-sideways/2",
+    "voice": "deep"
+   },
+   {
+    "role": "littlegirl",
+    "name": "Little Girl",
+    "figure": "family-on-meadow-sideways/3",
+    "voice": "high"
+   },
+   {
+    "role": "tiny",
+    "name": "Tiny One",
+    "figure": "family-on-meadow-sideways/4",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "bigsister",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.18,
+      "y": 0.61,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "middle",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.47,
+      "y": 0.5,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "blue",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.33,
+      "y": 0.54,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "littlegirl",
+      "figure": "family-on-meadow-sideways/3",
+      "x": 0.59,
+      "y": 0.48,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "tiny",
+      "figure": "family-on-meadow-sideways/4",
+      "x": 0.68,
+      "y": 0.48,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Five friends stood in the meadow under a warm sun and a rainbow cloud.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "tiny",
+      "text": "I wish for a big picnic with cake!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "tiny",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "The rainbow cloud heard the wish and sent down a soft, colored breeze.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "littlegirl",
+      "text": "Look! The picnic came, but it is a rainbow picnic!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "middle",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "middle",
+      "text": "Rainbow sandwiches and sunny fruit. Yum!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "blue",
+      "text": "The cake is a round rainbow cake, just like the cloud!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "bigsister",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bigsister",
+      "text": "A wish under the sun, and it came true in its own bright way!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "A soft rainbow ribbon should glow over the picnic blanket."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 11864,
+   "costUsd": 0.0018224,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Anthropic",
+   "finishReason": "stop",
+   "inputTokens": 4329,
+   "outputTokens": 2779,
+   "reasoningTokens": 1346,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Our Wish Under the Sun",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Five friends under a big sun and a rainbow cloud make a wish for a picnic. The wish comes true in a rainbow-colored way, with a surprise for everyone."
+     }
+    ],
+    "cast": [
+     {
+      "role": "bigsister",
+      "name": "Big Sister",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": "normal"
+     },
+     {
+      "role": "middle",
+      "name": "Ponytail",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": "normal"
+     },
+     {
+      "role": "blue",
+      "name": "Blue Top",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": "deep"
+     },
+     {
+      "role": "littlegirl",
+      "name": "Little Girl",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": "high"
+     },
+     {
+      "role": "tiny",
+      "name": "Tiny One",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "bigsister",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.18,
+        "y": 0.61,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "middle",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.47,
+        "y": 0.5,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "blue",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.33,
+        "y": 0.54,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "littlegirl",
+        "figure": "family-on-meadow-sideways/3",
+        "x": 0.59,
+        "y": 0.48,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "tiny",
+        "figure": "family-on-meadow-sideways/4",
+        "x": 0.68,
+        "y": 0.48,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Five friends stood in the meadow under a warm sun and a rainbow cloud.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "tiny",
+        "text": "I wish for a big picnic with cake!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "tiny",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "The rainbow cloud heard the wish and sent down a soft, colored breeze.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "littlegirl",
+        "text": "Look! The picnic came, but it is a rainbow picnic!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "middle",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "middle",
+        "text": "Rainbow sandwiches and sunny fruit. Yum!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "blue",
+        "text": "The cake is a round rainbow cake, just like the cloud!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "bigsister",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bigsister",
+        "text": "A wish under the sun, and it came true in its own bright way!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "A soft rainbow ribbon should glow over the picnic blanket."
+     }
+    ]
+   }
+  }
+ ]
+}

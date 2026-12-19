@@ -1,0 +1,905 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "The big sister teaches the little ones a dance.",
+ "input": "family-on-meadow-sideways",
+ "language": "en",
+ "flow": "c",
+ "genre": "fable",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001352716,
+ "writingMs": 6381,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 45.3,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   22
+  ],
+  "outline summary": [
+   97,
+   89
+  ],
+  "role name": [
+   10,
+   3,
+   3,
+   4,
+   4
+  ],
+  "narration line": [
+   63,
+   51,
+   52
+  ],
+  "dialogue line": [
+   53,
+   37,
+   36,
+   52,
+   36,
+   41
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/family-on-meadow-sideways__genre-fable-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3843,
+ "reasoningTokens": 1106,
+ "promptId": "family-on-meadow-sideways__genre-fable",
+ "first": {
+  "cast": [
+   {
+    "figure": "family-on-meadow-sideways/0",
+    "name": "Big Sister",
+    "role": "sister",
+    "voice": "normal"
+   },
+   {
+    "figure": "family-on-meadow-sideways/1",
+    "name": "Mia",
+    "role": "mia",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/2",
+    "name": "Leo",
+    "role": "leo",
+    "voice": "normal"
+   },
+   {
+    "figure": "family-on-meadow-sideways/3",
+    "name": "Lili",
+    "role": "lili",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/4",
+    "name": "Nina",
+    "role": "nina",
+    "voice": "high"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "On a sunny meadow, Big Sister teaches four friends a happy dance under the sun and rainbow cloud."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "After a small dizzy mistake, Nina listens and tries slowly, and everyone dances together."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "left",
+      "role": "sister",
+      "size": 1,
+      "x": 0.16,
+      "y": 0.75
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "looks": "left",
+      "role": "mia",
+      "size": 1,
+      "x": 0.34,
+      "y": 0.75
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "looks": "left",
+      "role": "leo",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.75
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "left",
+      "role": "lili",
+      "size": 1,
+      "x": 0.66,
+      "y": 0.75
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "looks": "left",
+      "role": "nina",
+      "size": 1,
+      "x": 0.82,
+      "y": 0.75
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Five friends are on a sunny meadow, ready to learn a new dance.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hello, little dancers! Watch me, then copy me slowly.",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Bounce, bounce, and step to the side!",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0.22,
+      "y": 0.75
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "mia",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "leo",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "lili",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "spin",
+      "amount": 3,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "nina",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "fall over",
+      "who": "nina",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oops! I spun too fast and got dizzy!",
+      "who": "nina",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "nina",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "That is all right. Try again, but go slowly with us.",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "right",
+      "role": "sister",
+      "size": 1,
+      "x": 0.16,
+      "y": 0.75
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "looks": "right",
+      "role": "mia",
+      "size": 1,
+      "x": 0.34,
+      "y": 0.75
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "looks": "right",
+      "role": "leo",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.75
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "right",
+      "role": "lili",
+      "size": 1,
+      "x": 0.66,
+      "y": 0.75
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "looks": "right",
+      "role": "nina",
+      "size": 1,
+      "x": 0.82,
+      "y": 0.75
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Now everyone listens carefully and dances together.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Slowly now: bounce, step, and smile!",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "mia",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "leo",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "lili",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "nina",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "spin",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "nina",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I did it slowly, and I did not get dizzy!",
+      "who": "nina",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "nina",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Listening and trying slowly helps us learn together.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "The Sunny Dance Lesson"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6381,
+   "costUsd": 0.001352716,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 1963,
+   "outputTokens": 3843,
+   "reasoningTokens": 1106,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "name": "Big Sister",
+      "role": "sister",
+      "voice": "normal"
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "name": "Mia",
+      "role": "mia",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "name": "Leo",
+      "role": "leo",
+      "voice": "normal"
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "name": "Lili",
+      "role": "lili",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "name": "Nina",
+      "role": "nina",
+      "voice": "high"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "On a sunny meadow, Big Sister teaches four friends a happy dance under the sun and rainbow cloud."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "After a small dizzy mistake, Nina listens and tries slowly, and everyone dances together."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "left",
+        "role": "sister",
+        "size": 1,
+        "x": 0.16,
+        "y": 0.75
+       },
+       {
+        "figure": "family-on-meadow-sideways/1",
+        "looks": "left",
+        "role": "mia",
+        "size": 1,
+        "x": 0.34,
+        "y": 0.75
+       },
+       {
+        "figure": "family-on-meadow-sideways/2",
+        "looks": "left",
+        "role": "leo",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.75
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "left",
+        "role": "lili",
+        "size": 1,
+        "x": 0.66,
+        "y": 0.75
+       },
+       {
+        "figure": "family-on-meadow-sideways/4",
+        "looks": "left",
+        "role": "nina",
+        "size": 1,
+        "x": 0.82,
+        "y": 0.75
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Five friends are on a sunny meadow, ready to learn a new dance.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hello, little dancers! Watch me, then copy me slowly.",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Bounce, bounce, and step to the side!",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0.22,
+        "y": 0.75
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "mia",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "leo",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "lili",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "spin",
+        "amount": 3,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "nina",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "fall over",
+        "who": "nina",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oops! I spun too fast and got dizzy!",
+        "who": "nina",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "nina",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "That is all right. Try again, but go slowly with us.",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "right",
+        "role": "sister",
+        "size": 1,
+        "x": 0.16,
+        "y": 0.75
+       },
+       {
+        "figure": "family-on-meadow-sideways/1",
+        "looks": "right",
+        "role": "mia",
+        "size": 1,
+        "x": 0.34,
+        "y": 0.75
+       },
+       {
+        "figure": "family-on-meadow-sideways/2",
+        "looks": "right",
+        "role": "leo",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.75
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "right",
+        "role": "lili",
+        "size": 1,
+        "x": 0.66,
+        "y": 0.75
+       },
+       {
+        "figure": "family-on-meadow-sideways/4",
+        "looks": "right",
+        "role": "nina",
+        "size": 1,
+        "x": 0.82,
+        "y": 0.75
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Now everyone listens carefully and dances together.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Slowly now: bounce, step, and smile!",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "mia",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "leo",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "lili",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "nina",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "spin",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "nina",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I did it slowly, and I did not get dizzy!",
+        "who": "nina",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "nina",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Listening and trying slowly helps us learn together.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "The Sunny Dance Lesson"
+   }
+  }
+ ]
+}

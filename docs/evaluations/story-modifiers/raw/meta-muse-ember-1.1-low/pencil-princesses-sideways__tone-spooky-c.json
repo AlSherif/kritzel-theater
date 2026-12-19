@@ -1,0 +1,997 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Die Prinzessinnen suchen das große Herz. Das gerahmte Gesicht an der Wand gibt ihnen Tipps.",
+ "input": "pencil-princesses-sideways",
+ "language": "de",
+ "flow": "c",
+ "tone": "spooky",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001418606,
+ "writingMs": 9359,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 70.5,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a way in or out up or down": 1,
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   36
+  ],
+  "outline summary": [
+   128,
+   135,
+   86
+  ],
+  "role name": [
+   16,
+   16,
+   26,
+   15,
+   23,
+   14
+  ],
+  "stage wish": [
+   61
+  ],
+  "narration line": [
+   80,
+   76,
+   70
+  ],
+  "dialogue line": [
+   35,
+   39,
+   77,
+   61,
+   51,
+   74,
+   47,
+   61,
+   82,
+   76
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/pencil-princesses-sideways__tone-spooky-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 4023,
+ "reasoningTokens": 1303,
+ "promptId": "pencil-princesses-sideways__tone-spooky",
+ "first": {
+  "title": "Die Prinzessinnen und das große Herz",
+  "mood": "spookyButKind",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Am Abend merken die Prinzessinnen, dass das große Herz fehlt. Das gerahmte Gesicht an der Wand flüstert ihnen einen ersten Tipp."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "summary": "Die Prinzessinnen suchen bei der Pflanze und unter den Schatten. Das Gesicht verrät, wo sie noch schauen sollen: oben neben dem Rahmen."
+   },
+   {
+    "scene": 3,
+    "place": "s1",
+    "summary": "Das große Herz wird entdeckt und fröhlich begrüßt. Am Ende wird es hell und gemütlich."
+   }
+  ],
+  "cast": [
+   {
+    "role": "lilly",
+    "name": "Prinzessin Lilly",
+    "figure": "pencil-princesses-sideways/1",
+    "voice": "normal"
+   },
+   {
+    "role": "mia",
+    "name": "Mia mit dem Zopf",
+    "figure": "pencil-princesses-sideways/2",
+    "voice": "high"
+   },
+   {
+    "role": "emma",
+    "name": "Emma mit dem Pferdeschwanz",
+    "figure": "pencil-princesses-sideways/3",
+    "voice": "normal"
+   },
+   {
+    "role": "lina",
+    "name": "Die kleine Lina",
+    "figure": "pencil-princesses-sideways/4",
+    "voice": "high"
+   },
+   {
+    "role": "gesicht",
+    "name": "Das Gesicht an der Wand",
+    "figure": "pencil-princesses-sideways/5",
+    "voice": "deep"
+   },
+   {
+    "role": "herz",
+    "name": "Das große Herz",
+    "figure": "pencil-princesses-sideways/6",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "lilly",
+      "figure": "pencil-princesses-sideways/1",
+      "x": 0.56,
+      "y": 0.95,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "mia",
+      "figure": "pencil-princesses-sideways/2",
+      "x": 0.35,
+      "y": 0.95,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "emma",
+      "figure": "pencil-princesses-sideways/3",
+      "x": 0.24,
+      "y": 0.95,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "lina",
+      "figure": "pencil-princesses-sideways/4",
+      "x": 0.46,
+      "y": 0.95,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "x": 0.25,
+      "y": 0.35,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "An einem ruhigen Abend flackert ein sanfter Schatten über die Wand. Etwas fehlt!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "night",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "lilly",
+      "text": "Oh nein! Wo ist nur das große Herz?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "lina",
+      "text": "Es war doch eben noch neben dem Rahmen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "gesicht",
+      "text": "tilt",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "gesicht",
+      "text": "Psst! Keine Sorge. Hört auf den Schatten: Er zeigt euch, wo ihr suchen müsst.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "mia",
+      "text": "Wir suchen zusammen! Schaut ihr bei der kleinen Pflanze nach?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Ein sanfter, harmloser Schatten huscht langsam über die Wand."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "lilly",
+      "figure": "pencil-princesses-sideways/1",
+      "x": 0.5,
+      "y": 0.95,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "mia",
+      "figure": "pencil-princesses-sideways/2",
+      "x": 0.38,
+      "y": 0.95,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "emma",
+      "figure": "pencil-princesses-sideways/3",
+      "x": 0.28,
+      "y": 0.95,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "lina",
+      "figure": "pencil-princesses-sideways/4",
+      "x": 0.44,
+      "y": 0.95,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "x": 0.25,
+      "y": 0.35,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die Prinzessinnen tippen leise umher und schauen hinter die Pflanze im Topf.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "mia",
+      "text": "",
+      "x": 0.42,
+      "y": 0.9,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "emma",
+      "text": "",
+      "x": 0.34,
+      "y": 0.9,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "mia",
+      "text": "Hier ist es nicht. Nur ein freundlicher Blumentopf!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "turn",
+      "who": "gesicht",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "gesicht",
+      "text": "Schaut einmal ganz nach oben, direkt neben meinen Rahmen. Da glänzt etwas!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "emma",
+      "text": "Oben neben dem Rahmen? Wir schauen gleich nach!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 3,
+    "place": "s1",
+    "transition": "cut",
+    "journey": false,
+    "start": [
+     {
+      "role": "lilly",
+      "figure": "pencil-princesses-sideways/1",
+      "x": 0.58,
+      "y": 0.95,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "mia",
+      "figure": "pencil-princesses-sideways/2",
+      "x": 0.4,
+      "y": 0.95,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "emma",
+      "figure": "pencil-princesses-sideways/3",
+      "x": 0.3,
+      "y": 0.95,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "lina",
+      "figure": "pencil-princesses-sideways/4",
+      "x": 0.48,
+      "y": 0.95,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "x": 0.25,
+      "y": 0.35,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "who": "herz",
+      "text": "",
+      "x": 0.34,
+      "y": 0.35,
+      "side": "top",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "herz",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "lina",
+      "text": "Da bist du ja! Das große Herz hat sich im Schatten versteckt!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "herz",
+      "text": "Ich wollte euch ein bisschen neugierig machen. Schön, dass ihr mich gefunden habt!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "lina",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "day",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "gesicht",
+      "text": "Seht ihr? Alles war freundlich und harmlos. Jetzt ist es warm und gemütlich.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die Prinzessinnen umarmen das Herz mit ihren Blicken und lachen. Ende.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 9359,
+   "costUsd": 0.001418606,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 2626,
+   "outputTokens": 4023,
+   "reasoningTokens": 1303,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die Prinzessinnen und das große Herz",
+    "mood": "spookyButKind",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Am Abend merken die Prinzessinnen, dass das große Herz fehlt. Das gerahmte Gesicht an der Wand flüstert ihnen einen ersten Tipp."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "summary": "Die Prinzessinnen suchen bei der Pflanze und unter den Schatten. Das Gesicht verrät, wo sie noch schauen sollen: oben neben dem Rahmen."
+     },
+     {
+      "scene": 3,
+      "place": "s1",
+      "summary": "Das große Herz wird entdeckt und fröhlich begrüßt. Am Ende wird es hell und gemütlich."
+     }
+    ],
+    "cast": [
+     {
+      "role": "lilly",
+      "name": "Prinzessin Lilly",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": "normal"
+     },
+     {
+      "role": "mia",
+      "name": "Mia mit dem Zopf",
+      "figure": "pencil-princesses-sideways/2",
+      "voice": "high"
+     },
+     {
+      "role": "emma",
+      "name": "Emma mit dem Pferdeschwanz",
+      "figure": "pencil-princesses-sideways/3",
+      "voice": "normal"
+     },
+     {
+      "role": "lina",
+      "name": "Die kleine Lina",
+      "figure": "pencil-princesses-sideways/4",
+      "voice": "high"
+     },
+     {
+      "role": "gesicht",
+      "name": "Das Gesicht an der Wand",
+      "figure": "pencil-princesses-sideways/5",
+      "voice": "deep"
+     },
+     {
+      "role": "herz",
+      "name": "Das große Herz",
+      "figure": "pencil-princesses-sideways/6",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "lilly",
+        "figure": "pencil-princesses-sideways/1",
+        "x": 0.56,
+        "y": 0.95,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "mia",
+        "figure": "pencil-princesses-sideways/2",
+        "x": 0.35,
+        "y": 0.95,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "emma",
+        "figure": "pencil-princesses-sideways/3",
+        "x": 0.24,
+        "y": 0.95,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "lina",
+        "figure": "pencil-princesses-sideways/4",
+        "x": 0.46,
+        "y": 0.95,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "gesicht",
+        "figure": "pencil-princesses-sideways/5",
+        "x": 0.25,
+        "y": 0.35,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "An einem ruhigen Abend flackert ein sanfter Schatten über die Wand. Etwas fehlt!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "lilly",
+        "text": "Oh nein! Wo ist nur das große Herz?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "lina",
+        "text": "Es war doch eben noch neben dem Rahmen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "gesicht",
+        "text": "tilt",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "gesicht",
+        "text": "Psst! Keine Sorge. Hört auf den Schatten: Er zeigt euch, wo ihr suchen müsst.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "mia",
+        "text": "Wir suchen zusammen! Schaut ihr bei der kleinen Pflanze nach?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Ein sanfter, harmloser Schatten huscht langsam über die Wand."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "lilly",
+        "figure": "pencil-princesses-sideways/1",
+        "x": 0.5,
+        "y": 0.95,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "mia",
+        "figure": "pencil-princesses-sideways/2",
+        "x": 0.38,
+        "y": 0.95,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "emma",
+        "figure": "pencil-princesses-sideways/3",
+        "x": 0.28,
+        "y": 0.95,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "lina",
+        "figure": "pencil-princesses-sideways/4",
+        "x": 0.44,
+        "y": 0.95,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "gesicht",
+        "figure": "pencil-princesses-sideways/5",
+        "x": 0.25,
+        "y": 0.35,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Prinzessinnen tippen leise umher und schauen hinter die Pflanze im Topf.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "mia",
+        "text": "",
+        "x": 0.42,
+        "y": 0.9,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "emma",
+        "text": "",
+        "x": 0.34,
+        "y": 0.9,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "mia",
+        "text": "Hier ist es nicht. Nur ein freundlicher Blumentopf!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "turn",
+        "who": "gesicht",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "gesicht",
+        "text": "Schaut einmal ganz nach oben, direkt neben meinen Rahmen. Da glänzt etwas!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "emma",
+        "text": "Oben neben dem Rahmen? Wir schauen gleich nach!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "place": "s1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "lilly",
+        "figure": "pencil-princesses-sideways/1",
+        "x": 0.58,
+        "y": 0.95,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "mia",
+        "figure": "pencil-princesses-sideways/2",
+        "x": 0.4,
+        "y": 0.95,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "emma",
+        "figure": "pencil-princesses-sideways/3",
+        "x": 0.3,
+        "y": 0.95,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "lina",
+        "figure": "pencil-princesses-sideways/4",
+        "x": 0.48,
+        "y": 0.95,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "gesicht",
+        "figure": "pencil-princesses-sideways/5",
+        "x": 0.25,
+        "y": 0.35,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "who": "herz",
+        "text": "",
+        "x": 0.34,
+        "y": 0.35,
+        "side": "top",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "herz",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "lina",
+        "text": "Da bist du ja! Das große Herz hat sich im Schatten versteckt!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "herz",
+        "text": "Ich wollte euch ein bisschen neugierig machen. Schön, dass ihr mich gefunden habt!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "lina",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "gesicht",
+        "text": "Seht ihr? Alles war freundlich und harmlos. Jetzt ist es warm und gemütlich.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Prinzessinnen umarmen das Herz mit ihren Blicken und lachen. Ende.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

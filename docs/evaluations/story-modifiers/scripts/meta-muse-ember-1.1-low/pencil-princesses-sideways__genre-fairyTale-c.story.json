@@ -1,0 +1,436 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-pencil-princesses-sideways__genre-fairyTale-c",
+  "title": "Prinzessinnen suchen das große Herz",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:pencil-princesses-sideways__genre-fairyTale",
+   "genre:fairyTale"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "tasche",
+      "name": "die Prinzessin mit Tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "zopf",
+      "name": "das Mädchen mit Zopf",
+      "figure": "pencil-princesses-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "pferde",
+      "name": "das Mädchen mit Pferdeschwanz",
+      "figure": "pencil-princesses-sideways/3",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kleine",
+      "name": "die ganz kleine Figur",
+      "figure": "pencil-princesses-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "gesicht",
+      "name": "das gerahmte Gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herz",
+      "name": "das große Herz",
+      "figure": "pencil-princesses-sideways/6",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "tasche",
+        "at": {
+         "x": 0.56,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 2.1285714285714286,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.35,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 1.5714285714285716,
+        "figure": null
+       },
+       {
+        "role": "pferde",
+        "at": {
+         "x": 0.25,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 1.342857142857143,
+        "figure": null
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.46,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 0.8571428571428573,
+        "figure": null
+       },
+       {
+        "role": "gesicht",
+        "at": {
+         "x": 0.25,
+         "y": 0.29
+        },
+        "facing": "left",
+        "scale": 0.41428571428571426,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Es war einmal eine fröhliche Prinzessinnenfamilie. Sie vermisste ihr großes Herz.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Wir suchen das große Herz! Wer hilft uns, es zu finden?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gesicht"
+        },
+        "text": "Schaut zuerst einmal nach rechts, liebe Prinzessinnen!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "zopf",
+        "to": {
+         "x": 0.72,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "tasche",
+        "to": {
+         "x": 0.78,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "Hier rechts ist es nicht. Wir schauen weiter!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gesicht"
+        },
+        "text": "Jetzt sucht einmal auf der linken Seite!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "pferde",
+        "to": {
+         "x": 0.14,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "kleine",
+        "to": {
+         "x": 0.2,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "bounce",
+        "role": "pferde",
+        "times": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "pferde"
+        },
+        "text": "Auch hier ist es nicht. Wo kann es denn sein?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gesicht"
+        },
+        "text": "Ein dritter Tipp: Schaut einmal weit nach oben!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "tasche",
+          "to": {
+           "x": 0.28,
+           "y": 0.9
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "zopf",
+          "to": {
+           "x": 0.4,
+           "y": 0.9
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "kleine",
+          "to": {
+           "x": 0.48,
+           "y": 0.9
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "pferde",
+          "to": {
+           "x": 0.56,
+           "y": 0.9
+          },
+          "durationMs": 2000
+         }
+        ]
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "tasche",
+        "at": {
+         "x": 0.56,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 2.1285714285714286,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.35,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 1.5714285714285716,
+        "figure": null
+       },
+       {
+        "role": "pferde",
+        "at": {
+         "x": 0.25,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 1.342857142857143,
+        "figure": null
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.46,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 0.8571428571428573,
+        "figure": null
+       },
+       {
+        "role": "gesicht",
+        "at": {
+         "x": 0.25,
+         "y": 0.29
+        },
+        "facing": "left",
+        "scale": 0.41428571428571426,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "enter",
+        "role": "herz",
+        "to": {
+         "x": 0.34,
+         "y": 0.23
+        },
+        "from": "left",
+        "durationMs": 2000
+       },
+       {
+        "type": "scale",
+        "role": "herz",
+        "factor": 0.41428571428571426,
+        "durationMs": 400
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Seht doch! Da oben ist ja unser großes Herz!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "kleine",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "bounce",
+        "role": "zopf",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tasche"
+        },
+        "text": "Wie schön! Das Herz ist wieder bei uns!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gesicht"
+        },
+        "text": "Ich freue mich mit euch. Ihr habt es gefunden!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und wenn sie nicht gestorben sind, sind sie noch heute fröhlich beisammen.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

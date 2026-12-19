@@ -1,0 +1,936 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "",
+ "input": "library-prompt-only",
+ "language": "en",
+ "flow": "c",
+ "seed": "hideAndSeek",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001183042,
+ "writingMs": 6007,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 82.8,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   21
+  ],
+  "outline summary": [
+   98,
+   101,
+   95
+  ],
+  "role name": [
+   6,
+   5,
+   11,
+   16,
+   8
+  ],
+  "narration line": [
+   60,
+   51
+  ],
+  "dialogue line": [
+   47,
+   45,
+   36,
+   51,
+   45,
+   59,
+   44,
+   52,
+   56,
+   49,
+   41,
+   44
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/library-prompt-only__seed-hideAndSeek-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3338,
+ "reasoningTokens": 955,
+ "promptId": "library-prompt-only__seed-hideAndSeek",
+ "first": {
+  "cast": [
+   {
+    "figure": "animals-in-enclosures/0",
+    "name": "Hoppel",
+    "role": "hoppel",
+    "voice": "high"
+   },
+   {
+    "figure": "animals-in-enclosures/1",
+    "name": "Quaki",
+    "role": "quaki",
+    "voice": "high"
+   },
+   {
+    "figure": "animals-in-enclosures/4",
+    "name": "Rotkäppchen",
+    "role": "roti",
+    "voice": "high"
+   },
+   {
+    "figure": "cat-by-tree-sideways/0",
+    "name": "die kleine Katze",
+    "role": "katze",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/0",
+    "name": "die Eule",
+    "role": "eule",
+    "voice": "normal"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "b5",
+    "scene": 1,
+    "summary": "On the meadow enclosure, Hoppel starts a game of hide and seek and the friends hurry away to hide."
+   },
+   {
+    "place": "b3",
+    "scene": 2,
+    "summary": "On the autumn branch, the little cat and the owl look for Quaki and begin to feel a tiny bit worried."
+   },
+   {
+    "place": "b1",
+    "scene": 3,
+    "summary": "Under the sunny rainbow cloud, Quaki pops out again and everyone is happy to find their friend."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "b5",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "left",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.85
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "looks": "left",
+      "role": "quaki",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.85
+     },
+     {
+      "figure": "animals-in-enclosures/4",
+      "looks": "left",
+      "role": "roti",
+      "size": 1,
+      "x": 0.65,
+      "y": 0.85
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "On a sunny meadow, three friends want to play hide and seek.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Let us play hide and seek! I will count to ten.",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "One, two, three... I am ready! Where are you?",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "exit",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I will hide behind the little house!",
+      "who": "roti",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "exit",
+      "amount": 0,
+      "seconds": 2,
+      "side": "right",
+      "text": "",
+      "who": "roti",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ten! Here I come! I hope nobody is hiding too well.",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 3,
+      "side": "none",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0.72,
+      "y": 0.85
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "b3",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "looks": "right",
+      "role": "katze",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.85
+     },
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "eule",
+      "size": 1,
+      "x": 0.65,
+      "y": 0.82
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "We found Rotkäppchen. But where is Quaki now?",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I do not see Quaki on this branch. Let us look very gently.",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 3,
+      "side": "none",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.55,
+      "y": 0.85
+     },
+     {
+      "action": "wiggle",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh dear. Is Quaki lost in the autumn leaves?",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Do not worry. Friends can look again with kind eyes.",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   },
+   {
+    "journey": false,
+    "place": "b1",
+    "scene": 3,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "right",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.3,
+      "y": 0.85
+     },
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "looks": "right",
+      "role": "katze",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.85
+     },
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "eule",
+      "size": 1,
+      "x": 0.72,
+      "y": 0.85
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Look under the rainbow cloud! Something is moving there.",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0.42,
+      "y": 0.85
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Surprise! I hid so well, even I almost forgot me!",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Quaki, we are so glad we found you again!",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "And now we can all play together in the sun.",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hiding is fun, and finding a friend is even better.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Quaki Hides Very Well"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6007,
+   "costUsd": 0.001183042,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 5297,
+   "outputTokens": 3338,
+   "reasoningTokens": 955,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "name": "Hoppel",
+      "role": "hoppel",
+      "voice": "high"
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "high"
+     },
+     {
+      "figure": "animals-in-enclosures/4",
+      "name": "Rotkäppchen",
+      "role": "roti",
+      "voice": "high"
+     },
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "name": "die kleine Katze",
+      "role": "katze",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/0",
+      "name": "die Eule",
+      "role": "eule",
+      "voice": "normal"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "b5",
+      "scene": 1,
+      "summary": "On the meadow enclosure, Hoppel starts a game of hide and seek and the friends hurry away to hide."
+     },
+     {
+      "place": "b3",
+      "scene": 2,
+      "summary": "On the autumn branch, the little cat and the owl look for Quaki and begin to feel a tiny bit worried."
+     },
+     {
+      "place": "b1",
+      "scene": 3,
+      "summary": "Under the sunny rainbow cloud, Quaki pops out again and everyone is happy to find their friend."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "b5",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "left",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.85
+       },
+       {
+        "figure": "animals-in-enclosures/1",
+        "looks": "left",
+        "role": "quaki",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.85
+       },
+       {
+        "figure": "animals-in-enclosures/4",
+        "looks": "left",
+        "role": "roti",
+        "size": 1,
+        "x": 0.65,
+        "y": 0.85
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "On a sunny meadow, three friends want to play hide and seek.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Let us play hide and seek! I will count to ten.",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "One, two, three... I am ready! Where are you?",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "exit",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I will hide behind the little house!",
+        "who": "roti",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "exit",
+        "amount": 0,
+        "seconds": 2,
+        "side": "right",
+        "text": "",
+        "who": "roti",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ten! Here I come! I hope nobody is hiding too well.",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0.72,
+        "y": 0.85
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "b3",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "cat-by-tree-sideways/0",
+        "looks": "right",
+        "role": "katze",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.85
+       },
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "eule",
+        "size": 1,
+        "x": 0.65,
+        "y": 0.82
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "We found Rotkäppchen. But where is Quaki now?",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I do not see Quaki on this branch. Let us look very gently.",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.55,
+        "y": 0.85
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh dear. Is Quaki lost in the autumn leaves?",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Do not worry. Friends can look again with kind eyes.",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "journey": false,
+      "place": "b1",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.3,
+        "y": 0.85
+       },
+       {
+        "figure": "cat-by-tree-sideways/0",
+        "looks": "right",
+        "role": "katze",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.85
+       },
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "eule",
+        "size": 1,
+        "x": 0.72,
+        "y": 0.85
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Look under the rainbow cloud! Something is moving there.",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0.42,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Surprise! I hid so well, even I almost forgot me!",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Quaki, we are so glad we found you again!",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "And now we can all play together in the sun.",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hiding is fun, and finding a friend is even better.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Quaki Hides Very Well"
+   }
+  }
+ ]
+}

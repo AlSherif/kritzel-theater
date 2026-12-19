@@ -1,0 +1,328 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-animals-in-enclosures__tone-calm-c",
+  "title": "Das kleine Fest am Abend",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:animals-in-enclosures__tone-calm",
+   "tone:calm"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "brauni",
+      "name": "Brauni",
+      "figure": "animals-in-enclosures/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rotkaeppchen",
+      "name": "Rotkäppchen",
+      "figure": "animals-in-enclosures/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "piepsi",
+      "name": "Piepsi",
+      "figure": "animals-in-enclosures/5",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.31,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.57,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.64,
+        "figure": null
+       },
+       {
+        "role": "rotkaeppchen",
+        "at": {
+         "x": 0.71,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.3628571428571428,
+        "figure": null
+       },
+       {
+        "role": "piepsi",
+        "at": {
+         "x": 0.84,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.38285714285714284,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Am Abend feiern die Freunde im Gehege ein kleines, ruhiges Fest.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Wie schön, dass wir alle hier zusammen sind!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Ich habe ein sanftes Lied für unser Fest mitgebracht.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "rotkaeppchen",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rotkaeppchen"
+        },
+        "text": "Und ich freue mich auf Kakao und ganz viel Ruhe danach.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "piepsi"
+        },
+        "text": "Pst, hört ihr das? Da kommt jemand leise angetippelt.",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "quaki",
+        "to": {
+         "x": 0.44,
+         "y": 0.86
+        },
+        "from": "left",
+        "durationMs": 3000
+       },
+       {
+        "type": "scale",
+        "role": "quaki",
+        "factor": 0.5428571428571429,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Oh, verzeiht bitte. Ich bin ein bisschen zu spät gekommen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Kein Problem, Quaki. Beim Fest geht es ganz langsam zu.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Komm zu uns und ruh dich erst einmal gemütlich aus.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Gut, dass du da bist. Jetzt sind wir alle beisammen.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rotkaeppchen"
+        },
+        "text": "Leise singen wir noch zusammen und dann wird es Zeit zum Schlafen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "piepsi"
+        },
+        "text": "Gute Nacht, ihr Lieben. Schlafet schön und träumt sanft.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "stageEffect",
+          "kind": "night",
+          "target": null,
+          "intensity": 0.6,
+          "colour": null,
+          "at": null,
+          "direction": null,
+          "durationMs": null
+         },
+         {
+          "type": "figureEffect",
+          "role": "hoppel",
+          "kind": "rest",
+          "strength": 0.6,
+          "direction": null,
+          "durationMs": 400
+         },
+         {
+          "type": "figureEffect",
+          "role": "quaki",
+          "kind": "rest",
+          "strength": 0.6,
+          "direction": null,
+          "durationMs": 400
+         },
+         {
+          "type": "figureEffect",
+          "role": "brauni",
+          "kind": "rest",
+          "strength": 0.6,
+          "direction": null,
+          "durationMs": 400
+         },
+         {
+          "type": "figureEffect",
+          "role": "rotkaeppchen",
+          "kind": "rest",
+          "strength": 0.6,
+          "direction": null,
+          "durationMs": 400
+         },
+         {
+          "type": "figureEffect",
+          "role": "piepsi",
+          "kind": "rest",
+          "strength": 0.6,
+          "direction": null,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Alle Tiere ruhen nun beisammen und schlafen friedlich ein. Gute Nacht.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 3000
+       }
+      ],
+      "stageWish": "Ein sanftes, warmes Abendlicht über dem Gehege, ganz ruhig und gemütlich."
+     }
+    ]
+   }
+  }
+ }
+}

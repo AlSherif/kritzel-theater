@@ -1,0 +1,1106 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "The branch is grumpy and talks to the owl.",
+ "input": "painted-owl-on-branch",
+ "language": "en",
+ "flow": "c",
+ "genre": "slapstick",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.00185317,
+ "writingMs": 8728,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 56.5,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   29
+  ],
+  "outline summary": [
+   92,
+   91
+  ],
+  "role name": [
+   7,
+   10,
+   12,
+   14,
+   14,
+   13
+  ],
+  "dialogue line": [
+   48,
+   39,
+   33,
+   36,
+   41,
+   44,
+   34,
+   38,
+   38
+  ],
+  "narration line": [
+   49,
+   47
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/painted-owl-on-branch__genre-slapstick-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 5266,
+ "reasoningTokens": 1876,
+ "promptId": "painted-owl-on-branch__genre-slapstick",
+ "first": {
+  "cast": [
+   {
+    "figure": "painted-owl-on-branch/0",
+    "name": "the Owl",
+    "role": "owl",
+    "voice": "normal"
+   },
+   {
+    "figure": "painted-owl-on-branch/5",
+    "name": "the Branch",
+    "role": "branch",
+    "voice": "deep"
+   },
+   {
+    "figure": "painted-owl-on-branch/1",
+    "name": "the Red Leaf",
+    "role": "redleaf",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/2",
+    "name": "the Small Leaf",
+    "role": "smallleaf",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/3",
+    "name": "the Heart Leaf",
+    "role": "heartleaf",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/4",
+    "name": "the Pink Leaf",
+    "role": "pinkleaf",
+    "voice": "high"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "The grumpy branch complains to the sleepy owl, who hops and tumbles softly among the leaves."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "Owl invites the leaves to dance, and even the grumpy branch joins the happy, twirly finale."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "owl",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.86
+     },
+     {
+      "figure": "painted-owl-on-branch/5",
+      "looks": "right",
+      "role": "branch",
+      "size": 1,
+      "x": 0.49,
+      "y": 0.99
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "looks": "left",
+      "role": "redleaf",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.31
+     },
+     {
+      "figure": "painted-owl-on-branch/2",
+      "looks": "right",
+      "role": "smallleaf",
+      "size": 1,
+      "x": 0.34,
+      "y": 0.28
+     },
+     {
+      "figure": "painted-owl-on-branch/3",
+      "looks": "right",
+      "role": "heartleaf",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.89
+     },
+     {
+      "figure": "painted-owl-on-branch/4",
+      "looks": "left",
+      "role": "pinkleaf",
+      "size": 1,
+      "x": 0.63,
+      "y": 0.94
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh, my poor branch! I am tired and grumpy today!",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "shake",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Shh... I am just having a tiny owl nap.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "tilt",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Nap? You are heavy as a wet leaf!",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "redleaf",
+      "withPrevious": false,
+      "x": 0.6,
+      "y": 0.4
+     },
+     {
+      "action": "spin",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "redleaf",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oops! I hopped, but I landed softly!",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "fall over",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "You see? Even the branch is bouncing now!",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wobble",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "The grumpy branch could not stay grumpy for long.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "owl",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.86
+     },
+     {
+      "figure": "painted-owl-on-branch/5",
+      "looks": "right",
+      "role": "branch",
+      "size": 1,
+      "x": 0.49,
+      "y": 0.99
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "looks": "left",
+      "role": "redleaf",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.31
+     },
+     {
+      "figure": "painted-owl-on-branch/2",
+      "looks": "right",
+      "role": "smallleaf",
+      "size": 1,
+      "x": 0.34,
+      "y": 0.28
+     },
+     {
+      "figure": "painted-owl-on-branch/3",
+      "looks": "right",
+      "role": "heartleaf",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.89
+     },
+     {
+      "figure": "painted-owl-on-branch/4",
+      "looks": "left",
+      "role": "pinkleaf",
+      "size": 1,
+      "x": 0.63,
+      "y": 0.94
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Come on, leaves! Let us dance on the branch!",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 3,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "pinkleaf",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "spin",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "smallleaf",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "heartleaf",
+      "withPrevious": false,
+      "x": 0.42,
+      "y": 0.8
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "heartleaf",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Stop bouncing! ...Oh, this is fun!",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "grow",
+      "amount": 1.2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "spin",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Whee! Your grumps turned into giggles!",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I am still grumpy... but I am smiling!",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "redleaf",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "smallleaf",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "pinkleaf",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "And with a happy twirl, they all waved goodbye!",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "spin",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "cut"
+   }
+  ],
+  "title": "The Grumpy Branch and the Owl"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 8728,
+   "costUsd": 0.00185317,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 1873,
+   "outputTokens": 5266,
+   "reasoningTokens": 1876,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "name": "the Owl",
+      "role": "owl",
+      "voice": "normal"
+     },
+     {
+      "figure": "painted-owl-on-branch/5",
+      "name": "the Branch",
+      "role": "branch",
+      "voice": "deep"
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "name": "the Red Leaf",
+      "role": "redleaf",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/2",
+      "name": "the Small Leaf",
+      "role": "smallleaf",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/3",
+      "name": "the Heart Leaf",
+      "role": "heartleaf",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/4",
+      "name": "the Pink Leaf",
+      "role": "pinkleaf",
+      "voice": "high"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "The grumpy branch complains to the sleepy owl, who hops and tumbles softly among the leaves."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "Owl invites the leaves to dance, and even the grumpy branch joins the happy, twirly finale."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "owl",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.86
+       },
+       {
+        "figure": "painted-owl-on-branch/5",
+        "looks": "right",
+        "role": "branch",
+        "size": 1,
+        "x": 0.49,
+        "y": 0.99
+       },
+       {
+        "figure": "painted-owl-on-branch/1",
+        "looks": "left",
+        "role": "redleaf",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.31
+       },
+       {
+        "figure": "painted-owl-on-branch/2",
+        "looks": "right",
+        "role": "smallleaf",
+        "size": 1,
+        "x": 0.34,
+        "y": 0.28
+       },
+       {
+        "figure": "painted-owl-on-branch/3",
+        "looks": "right",
+        "role": "heartleaf",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.89
+       },
+       {
+        "figure": "painted-owl-on-branch/4",
+        "looks": "left",
+        "role": "pinkleaf",
+        "size": 1,
+        "x": 0.63,
+        "y": 0.94
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh, my poor branch! I am tired and grumpy today!",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "shake",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Shh... I am just having a tiny owl nap.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "tilt",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Nap? You are heavy as a wet leaf!",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "redleaf",
+        "withPrevious": false,
+        "x": 0.6,
+        "y": 0.4
+       },
+       {
+        "action": "spin",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "redleaf",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oops! I hopped, but I landed softly!",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "fall over",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "You see? Even the branch is bouncing now!",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wobble",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "The grumpy branch could not stay grumpy for long.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "owl",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.86
+       },
+       {
+        "figure": "painted-owl-on-branch/5",
+        "looks": "right",
+        "role": "branch",
+        "size": 1,
+        "x": 0.49,
+        "y": 0.99
+       },
+       {
+        "figure": "painted-owl-on-branch/1",
+        "looks": "left",
+        "role": "redleaf",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.31
+       },
+       {
+        "figure": "painted-owl-on-branch/2",
+        "looks": "right",
+        "role": "smallleaf",
+        "size": 1,
+        "x": 0.34,
+        "y": 0.28
+       },
+       {
+        "figure": "painted-owl-on-branch/3",
+        "looks": "right",
+        "role": "heartleaf",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.89
+       },
+       {
+        "figure": "painted-owl-on-branch/4",
+        "looks": "left",
+        "role": "pinkleaf",
+        "size": 1,
+        "x": 0.63,
+        "y": 0.94
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Come on, leaves! Let us dance on the branch!",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 3,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "pinkleaf",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "spin",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "smallleaf",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "heartleaf",
+        "withPrevious": false,
+        "x": 0.42,
+        "y": 0.8
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "heartleaf",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Stop bouncing! ...Oh, this is fun!",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "grow",
+        "amount": 1.2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "spin",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Whee! Your grumps turned into giggles!",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I am still grumpy... but I am smiling!",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "redleaf",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "smallleaf",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "pinkleaf",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "And with a happy twirl, they all waved goodbye!",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "spin",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     }
+    ],
+    "title": "The Grumpy Branch and the Owl"
+   }
+  }
+ ]
+}

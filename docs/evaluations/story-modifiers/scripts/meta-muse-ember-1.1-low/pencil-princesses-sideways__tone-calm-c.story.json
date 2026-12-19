@@ -1,0 +1,352 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-pencil-princesses-sideways__tone-calm-c",
+  "title": "Die Suche nach dem großen Herz",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:pencil-princesses-sideways__tone-calm",
+   "tone:calm"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "tasche",
+      "name": "Die Prinzessin mit Tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "zopf",
+      "name": "Das Mädchen mit Zopf",
+      "figure": "pencil-princesses-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "klein",
+      "name": "Die ganz kleine Figur",
+      "figure": "pencil-princesses-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "gesicht",
+      "name": "Das gerahmte Gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herz",
+      "name": "Das große Herz",
+      "figure": "pencil-princesses-sideways/6",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "tasche",
+        "at": {
+         "x": 0.56,
+         "y": 1.0
+        },
+        "facing": "left",
+        "scale": 2.1285714285714286,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.35,
+         "y": 0.99
+        },
+        "facing": "left",
+        "scale": 1.5714285714285716,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.46,
+         "y": 0.99
+        },
+        "facing": "left",
+        "scale": 0.8571428571428573,
+        "figure": null
+       },
+       {
+        "role": "gesicht",
+        "at": {
+         "x": 0.25,
+         "y": 0.29
+        },
+        "facing": "right",
+        "scale": 0.41428571428571426,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Abends auf dem Blatt Papier suchen die Prinzessinnen das große Herz.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tasche"
+        },
+        "text": "Wo ist nur das große Herz? Es war doch ganz bei uns.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gesicht"
+        },
+        "text": "Schaut ganz leise, liebe Freundinnen. Vielleicht ist es zur Seite gerollt.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "zopf",
+        "to": {
+         "x": 0.42,
+         "y": 0.99
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "Ich schaue mal dort. Ist es hinter uns versteckt?",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "klein",
+        "to": {
+         "x": 0.5,
+         "y": 0.99
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Ich sehe es noch nicht. Aber ich glaube, es ist ganz nah.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gesicht"
+        },
+        "text": "Folgt eurem Herzen, Schritt für Schritt, ganz langsam und sanft.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "tasche",
+        "at": {
+         "x": 0.56,
+         "y": 1.0
+        },
+        "facing": "left",
+        "scale": 2.1285714285714286,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.42,
+         "y": 0.99
+        },
+        "facing": "left",
+        "scale": 1.5714285714285716,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.5,
+         "y": 0.99
+        },
+        "facing": "left",
+        "scale": 0.8571428571428573,
+        "figure": null
+       },
+       {
+        "role": "gesicht",
+        "at": {
+         "x": 0.25,
+         "y": 0.29
+        },
+        "facing": "right",
+        "scale": 0.41428571428571426,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "enter",
+        "role": "herz",
+        "to": {
+         "x": 0.45,
+         "y": 0.85
+        },
+        "from": "left",
+        "durationMs": 4000
+       },
+       {
+        "type": "scale",
+        "role": "herz",
+        "factor": 0.41428571428571426,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tasche"
+        },
+        "text": "Da ist es! Das große Herz kommt zu uns zurück.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "herz"
+        },
+        "text": "Ich bin da. Ich habe euch die ganze Zeit lieb.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "herz",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "Nun ruhen wir alle zusammen aus. Gute Nacht, kleines Herz.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "figureEffect",
+          "role": "klein",
+          "kind": "rest",
+          "strength": 0.6,
+          "direction": null,
+          "durationMs": 400
+         },
+         {
+          "type": "figureEffect",
+          "role": "tasche",
+          "kind": "rest",
+          "strength": 0.6,
+          "direction": null,
+          "durationMs": 400
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und so schlafen die Prinzessinnen und das große Herz friedlich ein.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Ein sanftes, ruhiges Nachtlicht, passend zum Schlafengehen."
+     }
+    ]
+   }
+  }
+ }
+}

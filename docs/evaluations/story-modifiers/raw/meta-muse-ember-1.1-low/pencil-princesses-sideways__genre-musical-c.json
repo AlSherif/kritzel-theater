@@ -1,0 +1,814 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Die Prinzessinnen suchen das große Herz. Das gerahmte Gesicht an der Wand gibt ihnen Tipps.",
+ "input": "pencil-princesses-sideways",
+ "language": "de",
+ "flow": "c",
+ "genre": "musical",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001367602,
+ "writingMs": 6570,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 47.6,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a way in or out up or down": 1,
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   30
+  ],
+  "outline summary": [
+   85,
+   72
+  ],
+  "role name": [
+   25,
+   20,
+   21,
+   20,
+   14
+  ],
+  "narration line": [
+   66,
+   40,
+   57,
+   49
+  ],
+  "dialogue line": [
+   42,
+   48,
+   38,
+   35,
+   34,
+   37,
+   33,
+   32,
+   33
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/pencil-princesses-sideways__genre-musical-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3876,
+ "reasoningTokens": 1346,
+ "promptId": "pencil-princesses-sideways__genre-musical",
+ "first": {
+  "cast": [
+   {
+    "figure": "pencil-princesses-sideways/1",
+    "name": "die Prinzessin mit Tasche",
+    "role": "prinzessin",
+    "voice": "high"
+   },
+   {
+    "figure": "pencil-princesses-sideways/2",
+    "name": "das Mädchen mit Zopf",
+    "role": "zopf",
+    "voice": "high"
+   },
+   {
+    "figure": "pencil-princesses-sideways/4",
+    "name": "die ganz kleine Figur",
+    "role": "mini",
+    "voice": "high"
+   },
+   {
+    "figure": "pencil-princesses-sideways/5",
+    "name": "das gerahmte Gesicht",
+    "role": "gesicht",
+    "voice": "normal"
+   },
+   {
+    "figure": "pencil-princesses-sideways/6",
+    "name": "das große Herz",
+    "role": "herz",
+    "voice": "high"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Die Prinzessinnen suchen das große Herz. Das gerahmte Gesicht singt ihnen einen Tipp."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "Oben am Rahmen finden sie das große Herz und singen und tanzen zusammen."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "pencil-princesses-sideways/1",
+      "looks": "left",
+      "role": "prinzessin",
+      "size": 1,
+      "x": 0.56,
+      "y": 0.95
+     },
+     {
+      "figure": "pencil-princesses-sideways/2",
+      "looks": "left",
+      "role": "zopf",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.95
+     },
+     {
+      "figure": "pencil-princesses-sideways/4",
+      "looks": "left",
+      "role": "mini",
+      "size": 1,
+      "x": 0.46,
+      "y": 0.95
+     },
+     {
+      "figure": "pencil-princesses-sideways/5",
+      "looks": "right",
+      "role": "gesicht",
+      "size": 1,
+      "x": 0.25,
+      "y": 0.29
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Die Prinzessinnen suchen das große Herz. Wo hat es sich versteckt?",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh, Herz, wo bist du? Wir schauen überall!",
+      "who": "prinzessin",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich sehe dich nicht. Hast du einen Tipp für uns?",
+      "who": "zopf",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Das gerahmte Gesicht fängt an zu singen:",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hoch oben, schaut mal, ganz nah dabei,",
+      "who": "gesicht",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "hängt euer Herz, kommt alle herbei!",
+      "who": "gesicht",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "prinzessin",
+      "withPrevious": false,
+      "x": 0.41,
+      "y": 0.9
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "zopf",
+      "withPrevious": true,
+      "x": 0.3,
+      "y": 0.9
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1.5,
+      "side": "none",
+      "text": "",
+      "who": "mini",
+      "withPrevious": true,
+      "x": 0.36,
+      "y": 0.9
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Da oben! Seht nur, das große Herz!",
+      "who": "mini",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "pencil-princesses-sideways/1",
+      "looks": "left",
+      "role": "prinzessin",
+      "size": 1,
+      "x": 0.56,
+      "y": 0.95
+     },
+     {
+      "figure": "pencil-princesses-sideways/2",
+      "looks": "left",
+      "role": "zopf",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.95
+     },
+     {
+      "figure": "pencil-princesses-sideways/4",
+      "looks": "left",
+      "role": "mini",
+      "size": 1,
+      "x": 0.46,
+      "y": 0.95
+     },
+     {
+      "figure": "pencil-princesses-sideways/5",
+      "looks": "right",
+      "role": "gesicht",
+      "size": 1,
+      "x": 0.25,
+      "y": 0.29
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Sie schauen nach oben. Die Prinzessin fängt an zu singen:",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "top",
+      "text": "",
+      "who": "herz",
+      "withPrevious": false,
+      "x": 0.34,
+      "y": 0.45
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Wir haben dich gefunden, Herz, hurra,",
+      "who": "prinzessin",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "du warst die ganze Zeit schon da!",
+      "who": "zopf",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Jetzt tanzen wir im Kreis herum,",
+      "who": "mini",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "und singen fröhlich: Bum-bum-bum!",
+      "who": "gesicht",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "herz",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "prinzessin",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "zopf",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "mini",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hurra! Das große Herz ist wieder bei allen. Ende!",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Die Suche nach dem großen Herz"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6570,
+   "costUsd": 0.001367602,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2135,
+   "outputTokens": 3876,
+   "reasoningTokens": 1346,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "pencil-princesses-sideways/1",
+      "name": "die Prinzessin mit Tasche",
+      "role": "prinzessin",
+      "voice": "high"
+     },
+     {
+      "figure": "pencil-princesses-sideways/2",
+      "name": "das Mädchen mit Zopf",
+      "role": "zopf",
+      "voice": "high"
+     },
+     {
+      "figure": "pencil-princesses-sideways/4",
+      "name": "die ganz kleine Figur",
+      "role": "mini",
+      "voice": "high"
+     },
+     {
+      "figure": "pencil-princesses-sideways/5",
+      "name": "das gerahmte Gesicht",
+      "role": "gesicht",
+      "voice": "normal"
+     },
+     {
+      "figure": "pencil-princesses-sideways/6",
+      "name": "das große Herz",
+      "role": "herz",
+      "voice": "high"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Die Prinzessinnen suchen das große Herz. Das gerahmte Gesicht singt ihnen einen Tipp."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "Oben am Rahmen finden sie das große Herz und singen und tanzen zusammen."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "pencil-princesses-sideways/1",
+        "looks": "left",
+        "role": "prinzessin",
+        "size": 1,
+        "x": 0.56,
+        "y": 0.95
+       },
+       {
+        "figure": "pencil-princesses-sideways/2",
+        "looks": "left",
+        "role": "zopf",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.95
+       },
+       {
+        "figure": "pencil-princesses-sideways/4",
+        "looks": "left",
+        "role": "mini",
+        "size": 1,
+        "x": 0.46,
+        "y": 0.95
+       },
+       {
+        "figure": "pencil-princesses-sideways/5",
+        "looks": "right",
+        "role": "gesicht",
+        "size": 1,
+        "x": 0.25,
+        "y": 0.29
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Die Prinzessinnen suchen das große Herz. Wo hat es sich versteckt?",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh, Herz, wo bist du? Wir schauen überall!",
+        "who": "prinzessin",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich sehe dich nicht. Hast du einen Tipp für uns?",
+        "who": "zopf",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Das gerahmte Gesicht fängt an zu singen:",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hoch oben, schaut mal, ganz nah dabei,",
+        "who": "gesicht",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "hängt euer Herz, kommt alle herbei!",
+        "who": "gesicht",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "prinzessin",
+        "withPrevious": false,
+        "x": 0.41,
+        "y": 0.9
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "zopf",
+        "withPrevious": true,
+        "x": 0.3,
+        "y": 0.9
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1.5,
+        "side": "none",
+        "text": "",
+        "who": "mini",
+        "withPrevious": true,
+        "x": 0.36,
+        "y": 0.9
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Da oben! Seht nur, das große Herz!",
+        "who": "mini",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "pencil-princesses-sideways/1",
+        "looks": "left",
+        "role": "prinzessin",
+        "size": 1,
+        "x": 0.56,
+        "y": 0.95
+       },
+       {
+        "figure": "pencil-princesses-sideways/2",
+        "looks": "left",
+        "role": "zopf",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.95
+       },
+       {
+        "figure": "pencil-princesses-sideways/4",
+        "looks": "left",
+        "role": "mini",
+        "size": 1,
+        "x": 0.46,
+        "y": 0.95
+       },
+       {
+        "figure": "pencil-princesses-sideways/5",
+        "looks": "right",
+        "role": "gesicht",
+        "size": 1,
+        "x": 0.25,
+        "y": 0.29
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Sie schauen nach oben. Die Prinzessin fängt an zu singen:",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "top",
+        "text": "",
+        "who": "herz",
+        "withPrevious": false,
+        "x": 0.34,
+        "y": 0.45
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Wir haben dich gefunden, Herz, hurra,",
+        "who": "prinzessin",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "du warst die ganze Zeit schon da!",
+        "who": "zopf",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Jetzt tanzen wir im Kreis herum,",
+        "who": "mini",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "und singen fröhlich: Bum-bum-bum!",
+        "who": "gesicht",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herz",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "prinzessin",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "zopf",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "mini",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hurra! Das große Herz ist wieder bei allen. Ende!",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Die Suche nach dem großen Herz"
+   }
+  }
+ ]
+}

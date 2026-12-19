@@ -1,0 +1,435 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-path-three-screens__seed-wish-c",
+  "title": "Hoppy's Wish, A Little Different",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:path-three-screens__seed-wish",
+   "seed:wish"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "hoppy",
+      "name": "Hoppy",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "brownie",
+      "name": "Brownie",
+      "figure": "animals-in-enclosures/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "peep",
+      "name": "Peep",
+      "figure": "animals-in-enclosures/5",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kitty",
+      "name": "Kitty",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "olive",
+      "name": "Olive the Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppy",
+        "at": {
+         "x": 0.31,
+         "y": 0.78
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.45,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 0.5428571428571429,
+        "figure": null
+       },
+       {
+        "role": "brownie",
+        "at": {
+         "x": 0.58,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 0.64,
+        "figure": null
+       },
+       {
+        "role": "peep",
+        "at": {
+         "x": 0.82,
+         "y": 0.78
+        },
+        "facing": "left",
+        "scale": 0.38285714285714284,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "In the sunny meadow, Hoppy has a big wish.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppy"
+        },
+        "text": "I wish a new friend would come for a party!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "A party? Hooray!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brownie"
+        },
+        "text": "Let us look along the path.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "peep"
+        },
+        "text": "Follow me!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "kitty",
+        "at": {
+         "x": 0.66,
+         "y": 0.82
+        },
+        "facing": "left",
+        "scale": 1.2057142857142857,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "image",
+        "drawing": "plate:cat-by-tree-sideways"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "kitty"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Peep and Brownie find Kitty on the path.",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "peep",
+        "to": {
+         "x": 0.3,
+         "y": 0.82
+        },
+        "from": "left",
+        "durationMs": 1000
+       },
+       {
+        "type": "scale",
+        "role": "peep",
+        "factor": 0.38285714285714284,
+        "durationMs": 400
+       },
+       {
+        "type": "enter",
+        "role": "brownie",
+        "to": {
+         "x": 0.45,
+         "y": 0.84
+        },
+        "from": "left",
+        "durationMs": 1000
+       },
+       {
+        "type": "scale",
+        "role": "brownie",
+        "factor": 0.64,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "peep"
+        },
+        "text": "Hello, Kitty! Hoppy wishes for a friend.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kitty"
+        },
+        "text": "I will come. I wish for something soft and cozy.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "kitty",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brownie"
+        },
+        "text": "Cozy is good. Who can help?",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "olive",
+        "at": {
+         "x": 0.5,
+         "y": 0.88
+        },
+        "facing": "right",
+        "scale": 2.3514285714285714,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "image",
+        "drawing": "plate:painted-owl-on-branch"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "olive"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Wise Olive smiles on the branch.",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "kitty",
+        "to": {
+         "x": 0.28,
+         "y": 0.88
+        },
+        "from": "left",
+        "durationMs": 1000
+       },
+       {
+        "type": "scale",
+        "role": "kitty",
+        "factor": 1.2057142857142857,
+        "durationMs": 400
+       },
+       {
+        "type": "enter",
+        "role": "hoppy",
+        "to": {
+         "x": 0.42,
+         "y": 0.9
+        },
+        "from": "left",
+        "durationMs": 1000
+       },
+       {
+        "type": "scale",
+        "role": "hoppy",
+        "factor": 0.34571428571428575,
+        "durationMs": 400
+       },
+       {
+        "type": "enter",
+        "role": "peep",
+        "to": {
+         "x": 0.68,
+         "y": 0.9
+        },
+        "from": "right",
+        "durationMs": 1000
+       },
+       {
+        "type": "scale",
+        "role": "peep",
+        "factor": 0.38285714285714284,
+        "durationMs": 400
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "olive"
+        },
+        "text": "Your wish came true, a little differently. Soft leaves make a cozy party!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kitty"
+        },
+        "text": "Oh, how soft! A quiet party suits me.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppy"
+        },
+        "text": "A new friend and a cozy party. Happy wish!",
+        "recording": null
+       }
+      ],
+      "stageWish": "Gentle autumn leaves drift down around the friends."
+     }
+    ]
+   }
+  }
+ }
+}

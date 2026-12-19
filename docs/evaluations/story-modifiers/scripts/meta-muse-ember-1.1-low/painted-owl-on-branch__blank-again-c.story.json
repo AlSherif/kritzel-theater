@@ -1,0 +1,380 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-painted-owl-on-branch__blank-again-c",
+  "title": "The Owl and the Autumn Leaves",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:painted-owl-on-branch__blank-again"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "owl",
+      "name": "The Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "redleaf",
+      "name": "The Red Leaf",
+      "figure": "painted-owl-on-branch/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "smallleaf",
+      "name": "The Small Leaf",
+      "figure": "painted-owl-on-branch/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "heartleaf",
+      "name": "The Heart Leaf",
+      "figure": "painted-owl-on-branch/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "pinkleaf",
+      "name": "The Pink Leaf",
+      "figure": "painted-owl-on-branch/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "left",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "redleaf",
+        "at": {
+         "x": 0.68,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.8714285714285714,
+        "figure": null
+       },
+       {
+        "role": "smallleaf",
+        "at": {
+         "x": 0.34,
+         "y": 0.28
+        },
+        "facing": "left",
+        "scale": 0.47714285714285726,
+        "figure": null
+       },
+       {
+        "role": "heartleaf",
+        "at": {
+         "x": 0.35,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.42857142857142866,
+        "figure": null
+       },
+       {
+        "role": "pinkleaf",
+        "at": {
+         "x": 0.63,
+         "y": 0.94
+        },
+        "facing": "left",
+        "scale": 0.6714285714285717,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "On a branch with colorful autumn leaves, a sleepy owl is taking a little nap.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "wiggle",
+        "role": "redleaf",
+        "durationMs": 1000
+       },
+       {
+        "type": "spin",
+        "role": "smallleaf",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "bounce",
+        "role": "heartleaf",
+        "times": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "wiggle",
+        "role": "pinkleaf",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Shh... just a tiny bit more sleep, please.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Whoosh! A gentle wind tickles all the leaves.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "redleaf",
+          "to": {
+           "x": 0.6,
+           "y": 0.45
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "smallleaf",
+          "to": {
+           "x": 0.4,
+           "y": 0.45
+          },
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "left",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "redleaf",
+        "at": {
+         "x": 0.6,
+         "y": 0.45
+        },
+        "facing": "left",
+        "scale": 0.8714285714285714,
+        "figure": null
+       },
+       {
+        "role": "smallleaf",
+        "at": {
+         "x": 0.4,
+         "y": 0.45
+        },
+        "facing": "left",
+        "scale": 0.47714285714285726,
+        "figure": null
+       },
+       {
+        "role": "heartleaf",
+        "at": {
+         "x": 0.35,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.42857142857142866,
+        "figure": null
+       },
+       {
+        "role": "pinkleaf",
+        "at": {
+         "x": 0.63,
+         "y": 0.94
+        },
+        "facing": "left",
+        "scale": 0.6714285714285717,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Then the owl wakes up and smiles at her rustling friends.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Good morning! You leaves are dancing so nicely.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "owl",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "spin",
+          "role": "redleaf",
+          "turns": 1,
+          "durationMs": 1000
+         },
+         {
+          "type": "spin",
+          "role": "smallleaf",
+          "turns": 2,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "heartleaf",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "pinkleaf",
+          "times": 2,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Come twirl with me, in the cozy autumn light.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "And together they enjoy the happy autumn morning.",
+        "recording": null
+       }
+      ],
+      "stageWish": "The owl should look awake and happy."
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,245 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-family-on-meadow-sideways__seed-lostAndFound-c",
+  "title": "The Lost Ribbon",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:family-on-meadow-sideways__seed-lostAndFound",
+   "seed:lostAndFound"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "schwester",
+      "name": "die große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "pferdeschwanz",
+      "name": "Mädchen mit Pferdeschwanz",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "blau",
+      "name": "Figur in blauem Oberteil",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "klein",
+      "name": "kleines Mädchen",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kleinst",
+      "name": "kleinstes Mädchen",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.18,
+         "y": 0.61
+        },
+        "facing": "right",
+        "scale": 1.3142857142857143,
+        "figure": null
+       },
+       {
+        "role": "pferdeschwanz",
+        "at": {
+         "x": 0.47,
+         "y": 0.5
+        },
+        "facing": "left",
+        "scale": 1.0571428571428572,
+        "figure": null
+       },
+       {
+        "role": "blau",
+        "at": {
+         "x": 0.33,
+         "y": 0.54
+        },
+        "facing": "right",
+        "scale": 1.1714285714285715,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.59,
+         "y": 0.48
+        },
+        "facing": "left",
+        "scale": 0.7999999999999999,
+        "figure": null
+       },
+       {
+        "role": "kleinst",
+        "at": {
+         "x": 0.68,
+         "y": 0.48
+        },
+        "facing": "left",
+        "scale": 0.6285714285714286,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Five friends played together on a sunny day, under the big yellow sun and the rainbow cloud.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleinst"
+        },
+        "text": "Oh no! My ribbon is gone!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Don't worry. We will search for it together.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "I looked by the tall girl's feet. It is not there.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "pferdeschwanz",
+        "to": {
+         "x": 0.5,
+         "y": 0.8
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "pferdeschwanz"
+        },
+        "text": "Not here. Let us look in the grass over there.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "blau"
+        },
+        "text": "Wait! I see something shiny up high!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "blau",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The ribbon was caught on the edge of the rainbow cloud, shining in the sun.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleinst"
+        },
+        "text": "My ribbon! Thank you, friends!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Hooray! Now we can all play together again.",
+        "recording": null
+       }
+      ],
+      "stageWish": "A small shiny glow near the rainbow cloud where the ribbon is caught."
+     }
+    ]
+   }
+  }
+ }
+}

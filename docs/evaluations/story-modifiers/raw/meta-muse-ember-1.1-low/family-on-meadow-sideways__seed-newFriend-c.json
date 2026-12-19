@@ -1,0 +1,745 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "",
+ "input": "family-on-meadow-sideways",
+ "language": "en",
+ "flow": "c",
+ "seed": "newFriend",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.000731254,
+ "writingMs": 5177,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 53.2,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   30
+  ],
+  "outline summary": [
+   83,
+   92
+  ],
+  "role name": [
+   4,
+   3,
+   4,
+   4,
+   3
+  ],
+  "narration line": [
+   71,
+   83
+  ],
+  "dialogue line": [
+   53,
+   49,
+   56,
+   51,
+   44,
+   41,
+   50,
+   43
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/family-on-meadow-sideways__seed-newFriend-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2046,
+ "reasoningTokens": 640,
+ "promptId": "family-on-meadow-sideways__seed-newFriend",
+ "first": {
+  "title": "A New Friend Under the Rainbow",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Four friends wait on the sunny meadow and wonder about a new friend coming to play."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "summary": "Tiny Pip arrives shyly, the friends welcome her, and they all dance under the rainbow cloud."
+   }
+  ],
+  "cast": [
+   {
+    "role": "bigsister",
+    "name": "Lina",
+    "figure": "family-on-meadow-sideways/0",
+    "voice": "high"
+   },
+   {
+    "role": "ponytail",
+    "name": "Mia",
+    "figure": "family-on-meadow-sideways/1",
+    "voice": "high"
+   },
+   {
+    "role": "bluefriend",
+    "name": "Theo",
+    "figure": "family-on-meadow-sideways/2",
+    "voice": "normal"
+   },
+   {
+    "role": "smallsister",
+    "name": "Ella",
+    "figure": "family-on-meadow-sideways/3",
+    "voice": "high"
+   },
+   {
+    "role": "tinynew",
+    "name": "Pip",
+    "figure": "family-on-meadow-sideways/4",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "bigsister",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.18,
+      "y": 0.61,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "ponytail",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.47,
+      "y": 0.5,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "bluefriend",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.33,
+      "y": 0.54,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "smallsister",
+      "figure": "family-on-meadow-sideways/3",
+      "x": 0.59,
+      "y": 0.48,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "On a sunny meadow, under a big rainbow cloud, four friends are waiting.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bigsister",
+      "text": "I heard a new friend is coming to play with us today.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "ponytail",
+      "text": "Oh! I hope she likes our meadow as much as we do.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bluefriend",
+      "text": "Maybe she is a little shy. We can be kind and say hello.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "smallsister",
+      "text": "Yes! We can show her the sun and the rainbow cloud.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "narrator",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "bigsister",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.18,
+      "y": 0.61,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "ponytail",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.47,
+      "y": 0.5,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "bluefriend",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.33,
+      "y": 0.54,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "smallsister",
+      "figure": "family-on-meadow-sideways/3",
+      "x": 0.59,
+      "y": 0.48,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "who": "tinynew",
+      "text": "",
+      "x": 0.8,
+      "y": 0.62,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "tinynew",
+      "text": "Hello... I am Pip. This meadow is so pretty.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bigsister",
+      "text": "Hello, Pip! We are so happy you are here.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bluefriend",
+      "text": "Would you like to dance with us under the rainbow?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "tinynew",
+      "text": "Yes, please! I love dancing under rainbows.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "tinynew",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": true
+     },
+     {
+      "action": "bounce",
+      "who": "bigsister",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": true
+     },
+     {
+      "action": "bounce",
+      "who": "ponytail",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": true
+     },
+     {
+      "action": "bounce",
+      "who": "bluefriend",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": true
+     },
+     {
+      "action": "bounce",
+      "who": "smallsister",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Now all five friends are dancing together in the sunshine. Hooray for a new friend!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 5177,
+   "costUsd": 0.000731254,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 2443,
+   "outputTokens": 2046,
+   "reasoningTokens": 640,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "A New Friend Under the Rainbow",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Four friends wait on the sunny meadow and wonder about a new friend coming to play."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "summary": "Tiny Pip arrives shyly, the friends welcome her, and they all dance under the rainbow cloud."
+     }
+    ],
+    "cast": [
+     {
+      "role": "bigsister",
+      "name": "Lina",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": "high"
+     },
+     {
+      "role": "ponytail",
+      "name": "Mia",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": "high"
+     },
+     {
+      "role": "bluefriend",
+      "name": "Theo",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": "normal"
+     },
+     {
+      "role": "smallsister",
+      "name": "Ella",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": "high"
+     },
+     {
+      "role": "tinynew",
+      "name": "Pip",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "bigsister",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.18,
+        "y": 0.61,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "ponytail",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.47,
+        "y": 0.5,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "bluefriend",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.33,
+        "y": 0.54,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "smallsister",
+        "figure": "family-on-meadow-sideways/3",
+        "x": 0.59,
+        "y": 0.48,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "On a sunny meadow, under a big rainbow cloud, four friends are waiting.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bigsister",
+        "text": "I heard a new friend is coming to play with us today.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "ponytail",
+        "text": "Oh! I hope she likes our meadow as much as we do.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bluefriend",
+        "text": "Maybe she is a little shy. We can be kind and say hello.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "smallsister",
+        "text": "Yes! We can show her the sun and the rainbow cloud.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "narrator",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "bigsister",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.18,
+        "y": 0.61,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "ponytail",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.47,
+        "y": 0.5,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "bluefriend",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.33,
+        "y": 0.54,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "smallsister",
+        "figure": "family-on-meadow-sideways/3",
+        "x": 0.59,
+        "y": 0.48,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "who": "tinynew",
+        "text": "",
+        "x": 0.8,
+        "y": 0.62,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "tinynew",
+        "text": "Hello... I am Pip. This meadow is so pretty.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bigsister",
+        "text": "Hello, Pip! We are so happy you are here.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bluefriend",
+        "text": "Would you like to dance with us under the rainbow?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "tinynew",
+        "text": "Yes, please! I love dancing under rainbows.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "tinynew",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": true
+       },
+       {
+        "action": "bounce",
+        "who": "bigsister",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": true
+       },
+       {
+        "action": "bounce",
+        "who": "ponytail",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": true
+       },
+       {
+        "action": "bounce",
+        "who": "bluefriend",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": true
+       },
+       {
+        "action": "bounce",
+        "who": "smallsister",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Now all five friends are dancing together in the sunshine. Hooray for a new friend!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

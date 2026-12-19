@@ -1,0 +1,371 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-cat-by-tree-sideways__tone-sadHopeful-c",
+  "title": "Die kleine Katze und ihre Herzen",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:cat-by-tree-sideways__tone-sadHopeful",
+   "tone:sadHopeful"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzoben",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzlinks",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzrechts",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 1.2057142857142857,
+        "figure": null
+       },
+       {
+        "role": "herzoben",
+        "at": {
+         "x": 0.62,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 0.1085714285714286,
+        "figure": null
+       },
+       {
+        "role": "herzlinks",
+        "at": {
+         "x": 0.53,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzrechts",
+        "at": {
+         "x": 0.74,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 0.10285714285714277,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "herzoben",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Guten Morgen, meine kleinen Herzen. Wie schön, dass ihr bei mir seid.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "wiggle",
+          "role": "herzoben",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "herzlinks",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "herzrechts",
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Oh! Der sanfte Wind trägt meine Herzen fort. Wartet bitte auf mich!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "exit",
+          "role": "herzoben",
+          "toward": "right",
+          "durationMs": 2000
+         },
+         {
+          "type": "exit",
+          "role": "herzlinks",
+          "toward": "left",
+          "durationMs": 2000
+         },
+         {
+          "type": "exit",
+          "role": "herzrechts",
+          "toward": "right",
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.32,
+         "y": 0.7
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Meine Herzen? Seid ihr hier? Ich schaue mich überall um.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.82,
+         "y": 0.7
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Hier auch nicht. Ich vermisse euch so sehr.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.55,
+         "y": 0.68
+        },
+        "facing": "right",
+        "scale": 1.2057142857142857,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ich bleibe hier sitzen und warte ein kleines bisschen. Vielleicht kommen meine Herzen zurück.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 2000
+       },
+       {
+        "type": "enter",
+        "role": "herzlinks",
+        "to": {
+         "x": 0.47,
+         "y": 0.31
+        },
+        "from": "left",
+        "durationMs": 2000
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "herzlinks",
+          "factor": 0.1,
+          "durationMs": 400
+         },
+         {
+          "type": "enter",
+          "role": "herzrechts",
+          "to": {
+           "x": 0.63,
+           "y": 0.31
+          },
+          "from": "right",
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "herzrechts",
+          "factor": 0.10285714285714277,
+          "durationMs": 400
+         },
+         {
+          "type": "enter",
+          "role": "herzoben",
+          "to": {
+           "x": 0.55,
+           "y": 0.2
+          },
+          "from": "right",
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "scale",
+        "role": "herzoben",
+        "factor": 0.1085714285714286,
+        "durationMs": 400
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "katze",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "bounce",
+        "role": "katze",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ihr seid wieder da! Ich habe euch gefunden, und ich habe euch so lieb.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und wenn die kleine Katze ihre Herzen einmal verliert, sucht sie ganz in Ruhe weiter. Am Ende findet sie sie wieder, und alles ist warm und gut.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Das Licht ist warm und sanft, wie ein gemütlicher Sonnenschein."
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,905 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Die kleine Katze verliert ihre Herzen und sucht sie überall.",
+ "input": "cat-by-tree-sideways",
+ "language": "de",
+ "flow": "c",
+ "tone": "exciting",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001577138,
+ "writingMs": 8264,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 57.0,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   31
+  ],
+  "outline summary": [
+   80,
+   94
+  ],
+  "role name": [
+   16,
+   15,
+   15,
+   15
+  ],
+  "narration line": [
+   61,
+   41,
+   71,
+   56
+  ],
+  "dialogue line": [
+   39,
+   47,
+   33,
+   33,
+   66,
+   41
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/cat-by-tree-sideways__tone-exciting-v2-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 4476,
+ "reasoningTokens": 1688,
+ "promptId": "cat-by-tree-sideways__tone-exciting-v2",
+ "first": {
+  "cast": [
+   {
+    "figure": "cat-by-tree-sideways/0",
+    "name": "die kleine Katze",
+    "role": "katze",
+    "voice": "high"
+   },
+   {
+    "figure": "cat-by-tree-sideways/1",
+    "name": "das kleine Herz",
+    "role": "herza",
+    "voice": "high"
+   },
+   {
+    "figure": "cat-by-tree-sideways/2",
+    "name": "das kleine Herz",
+    "role": "herzb",
+    "voice": "high"
+   },
+   {
+    "figure": "cat-by-tree-sideways/3",
+    "name": "das kleine Herz",
+    "role": "herzc",
+    "voice": "high"
+   }
+  ],
+  "mood": "exciting",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Wind weht, die drei Herzen fliegen fort, und die kleine Katze sucht sie schnell."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "Zweimal fast geschafft, dann bleibt die Katze still und lächelt, und die Herzen kommen zurück."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "looks": "left",
+      "role": "katze",
+      "size": 1,
+      "x": 0.66,
+      "y": 0.63
+     },
+     {
+      "figure": "cat-by-tree-sideways/1",
+      "looks": "left",
+      "role": "herza",
+      "size": 1,
+      "x": 0.62,
+      "y": 0.2
+     },
+     {
+      "figure": "cat-by-tree-sideways/2",
+      "looks": "left",
+      "role": "herzb",
+      "size": 1,
+      "x": 0.53,
+      "y": 0.31
+     },
+     {
+      "figure": "cat-by-tree-sideways/3",
+      "looks": "left",
+      "role": "herzc",
+      "size": 1,
+      "x": 0.74,
+      "y": 0.31
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Die kleine Katze sitzt. Über ihr schweben drei kleine Herzen.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh, meine Herzen! Bleibt schön bei mir!",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wind",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1.5,
+      "side": "none",
+      "text": "",
+      "who": "herza",
+      "withPrevious": false,
+      "x": 0.15,
+      "y": 0.35
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1.5,
+      "side": "none",
+      "text": "",
+      "who": "herzb",
+      "withPrevious": true,
+      "x": 0.85,
+      "y": 0.3
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1.5,
+      "side": "none",
+      "text": "",
+      "who": "herzc",
+      "withPrevious": true,
+      "x": 0.3,
+      "y": 0.18
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh nein! Sie fliegen fort! Ich muss sie suchen!",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.25,
+      "y": 0.65
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Schnell, schnell! Wo sind die Herzen nur?",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "looks": "left",
+      "role": "katze",
+      "size": 1,
+      "x": 0.25,
+      "y": 0.65
+     },
+     {
+      "figure": "cat-by-tree-sideways/1",
+      "looks": "left",
+      "role": "herza",
+      "size": 1,
+      "x": 0.15,
+      "y": 0.35
+     },
+     {
+      "figure": "cat-by-tree-sideways/2",
+      "looks": "left",
+      "role": "herzb",
+      "size": 1,
+      "x": 0.85,
+      "y": 0.3
+     },
+     {
+      "figure": "cat-by-tree-sideways/3",
+      "looks": "left",
+      "role": "herzc",
+      "size": 1,
+      "x": 0.3,
+      "y": 0.18
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Die Katze sucht links und rechts. Gleich sind die Herzen ganz weit weg!",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "stretch",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.8,
+      "y": 0.65
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Warte! Warte! Fast habe ich dich!",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "herzb",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.35,
+      "y": 0.65
+     },
+     {
+      "action": "wiggle",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "So knapp! Ich schaffe es... fast!",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.66,
+      "y": 0.63
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ah! Wenn ich still sitze und lächle, kommen sie vielleicht zu mir.",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "herza",
+      "withPrevious": false,
+      "x": 0.62,
+      "y": 0.2
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "herzb",
+      "withPrevious": true,
+      "x": 0.53,
+      "y": 0.31
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "herzc",
+      "withPrevious": true,
+      "x": 0.74,
+      "y": 0.31
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ihr seid wieder da! Ich hab euch so lieb!",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Und die Herzen bleiben bei der Katze. Gut gemacht! Ende.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Die kleine Katze und die Herzen"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 8264,
+   "costUsd": 0.001577138,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 1631,
+   "outputTokens": 4476,
+   "reasoningTokens": 1688,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "name": "die kleine Katze",
+      "role": "katze",
+      "voice": "high"
+     },
+     {
+      "figure": "cat-by-tree-sideways/1",
+      "name": "das kleine Herz",
+      "role": "herza",
+      "voice": "high"
+     },
+     {
+      "figure": "cat-by-tree-sideways/2",
+      "name": "das kleine Herz",
+      "role": "herzb",
+      "voice": "high"
+     },
+     {
+      "figure": "cat-by-tree-sideways/3",
+      "name": "das kleine Herz",
+      "role": "herzc",
+      "voice": "high"
+     }
+    ],
+    "mood": "exciting",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Wind weht, die drei Herzen fliegen fort, und die kleine Katze sucht sie schnell."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "Zweimal fast geschafft, dann bleibt die Katze still und lächelt, und die Herzen kommen zurück."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "cat-by-tree-sideways/0",
+        "looks": "left",
+        "role": "katze",
+        "size": 1,
+        "x": 0.66,
+        "y": 0.63
+       },
+       {
+        "figure": "cat-by-tree-sideways/1",
+        "looks": "left",
+        "role": "herza",
+        "size": 1,
+        "x": 0.62,
+        "y": 0.2
+       },
+       {
+        "figure": "cat-by-tree-sideways/2",
+        "looks": "left",
+        "role": "herzb",
+        "size": 1,
+        "x": 0.53,
+        "y": 0.31
+       },
+       {
+        "figure": "cat-by-tree-sideways/3",
+        "looks": "left",
+        "role": "herzc",
+        "size": 1,
+        "x": 0.74,
+        "y": 0.31
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Die kleine Katze sitzt. Über ihr schweben drei kleine Herzen.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh, meine Herzen! Bleibt schön bei mir!",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wind",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1.5,
+        "side": "none",
+        "text": "",
+        "who": "herza",
+        "withPrevious": false,
+        "x": 0.15,
+        "y": 0.35
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1.5,
+        "side": "none",
+        "text": "",
+        "who": "herzb",
+        "withPrevious": true,
+        "x": 0.85,
+        "y": 0.3
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1.5,
+        "side": "none",
+        "text": "",
+        "who": "herzc",
+        "withPrevious": true,
+        "x": 0.3,
+        "y": 0.18
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh nein! Sie fliegen fort! Ich muss sie suchen!",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.25,
+        "y": 0.65
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Schnell, schnell! Wo sind die Herzen nur?",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "cat-by-tree-sideways/0",
+        "looks": "left",
+        "role": "katze",
+        "size": 1,
+        "x": 0.25,
+        "y": 0.65
+       },
+       {
+        "figure": "cat-by-tree-sideways/1",
+        "looks": "left",
+        "role": "herza",
+        "size": 1,
+        "x": 0.15,
+        "y": 0.35
+       },
+       {
+        "figure": "cat-by-tree-sideways/2",
+        "looks": "left",
+        "role": "herzb",
+        "size": 1,
+        "x": 0.85,
+        "y": 0.3
+       },
+       {
+        "figure": "cat-by-tree-sideways/3",
+        "looks": "left",
+        "role": "herzc",
+        "size": 1,
+        "x": 0.3,
+        "y": 0.18
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Die Katze sucht links und rechts. Gleich sind die Herzen ganz weit weg!",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "stretch",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.8,
+        "y": 0.65
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Warte! Warte! Fast habe ich dich!",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herzb",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.35,
+        "y": 0.65
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "So knapp! Ich schaffe es... fast!",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.66,
+        "y": 0.63
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ah! Wenn ich still sitze und lächle, kommen sie vielleicht zu mir.",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "herza",
+        "withPrevious": false,
+        "x": 0.62,
+        "y": 0.2
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "herzb",
+        "withPrevious": true,
+        "x": 0.53,
+        "y": 0.31
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "herzc",
+        "withPrevious": true,
+        "x": 0.74,
+        "y": 0.31
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ihr seid wieder da! Ich hab euch so lieb!",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Und die Herzen bleiben bei der Katze. Gut gemacht! Ende.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Die kleine Katze und die Herzen"
+   }
+  }
+ ]
+}

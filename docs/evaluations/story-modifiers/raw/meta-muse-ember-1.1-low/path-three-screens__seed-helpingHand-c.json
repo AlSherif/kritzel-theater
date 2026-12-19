@@ -1,0 +1,1958 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "",
+ "input": "path-three-screens",
+ "language": "en",
+ "flow": "c",
+ "seed": "helpingHand",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 2,
+ "costUsd": 0.0027827299999999998,
+ "writingMs": 7456,
+ "repairMs": 4578,
+ "scenes": 4,
+ "estimatedSeconds": 70.2,
+ "validFirst": false,
+ "validRepaired": true,
+ "problemsFirst": [
+  "the story is longer than 90 seconds: fewer or shorter lines, fewer steps",
+  "scene 4, step 4, role \"hoppel\": one role does two things together (withPrevious)"
+ ],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 5
+ },
+ "lengths": {
+  "title": [
+   24
+  ],
+  "outline summary": [
+   92,
+   105,
+   78,
+   88
+  ],
+  "role name": [
+   6,
+   5,
+   6,
+   12,
+   14,
+   7
+  ],
+  "narration line": [
+   43,
+   22
+  ],
+  "dialogue line": [
+   41,
+   42,
+   35,
+   27,
+   41,
+   25,
+   33,
+   33,
+   35,
+   38
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/path-three-screens__seed-helpingHand-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 7370,
+ "reasoningTokens": 2351,
+ "promptId": "path-three-screens__seed-helpingHand",
+ "first": {
+  "cast": [
+   {
+    "figure": "animals-in-enclosures/0",
+    "name": "Hoppel",
+    "role": "hoppel",
+    "voice": "high"
+   },
+   {
+    "figure": "animals-in-enclosures/1",
+    "name": "Quaki",
+    "role": "quaki",
+    "voice": "normal"
+   },
+   {
+    "figure": "animals-in-enclosures/2",
+    "name": "Brauni",
+    "role": "brauni",
+    "voice": "normal"
+   },
+   {
+    "figure": "animals-in-enclosures/3",
+    "name": "the pink box",
+    "role": "kiste",
+    "voice": "normal"
+   },
+   {
+    "figure": "cat-by-tree-sideways/0",
+    "name": "the little cat",
+    "role": "katze",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/0",
+    "name": "the owl",
+    "role": "eule",
+    "voice": "deep"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Hoppel is stuck behind the pink box. Quaki and Brauni try to help, but the box is too heavy."
+   },
+   {
+    "place": "s2",
+    "scene": 2,
+    "summary": "Hoppel walks to the little cat. The cat tries to pull the box, but one friend alone is not strong enough."
+   },
+   {
+    "place": "s3",
+    "scene": 3,
+    "summary": "On the branch, the wise owl wakes up and has an idea: everybody push together."
+   },
+   {
+    "place": "s1",
+    "scene": 4,
+    "summary": "All friends return, count to three, and together they move the pink box. Hoppel is free!"
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "left",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.31,
+      "y": 0.65
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "looks": "left",
+      "role": "quaki",
+      "size": 1,
+      "x": 0.42,
+      "y": 0.7
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "looks": "left",
+      "role": "brauni",
+      "size": 1,
+      "x": 0.57,
+      "y": 0.72
+     },
+     {
+      "figure": "animals-in-enclosures/3",
+      "looks": "left",
+      "role": "kiste",
+      "size": 1,
+      "x": 0.32,
+      "y": 0.72
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "On the meadow, Hoppel is peeking out from behind a pink box. Oh dear, the box is in the way!",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Help! I cannot move this heavy box alone. Can someone help me?",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hop hop, I will push! One, two... oh, it will not move.",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "bow",
+      "who": "brauni",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Let me try with my hands. Hmm... still too heavy for one friend.",
+      "who": "brauni",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": true,
+    "place": "s2",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "looks": "left",
+      "role": "katze",
+      "size": 1,
+      "x": 0.66,
+      "y": 0.85
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0.35,
+      "y": 0.85
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Little cat, please help me. My pink box is too heavy.",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.5,
+      "y": 0.85
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I will pull with you! One, two... oh, it is still too heavy for us.",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Who can help us think of a good idea?",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "pan"
+   },
+   {
+    "journey": true,
+    "place": "s3",
+    "scene": 3,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "eule",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.9
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.3,
+      "y": 0.9
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": true,
+      "x": 0.18,
+      "y": 0.9
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Dear owl, the box will not move. What can we do?",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "tilt",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ho-ho. One friend is not strong, but many friends together are!",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Go back, stand side by side, count to three, and push together.",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "pan"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 4,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "left",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.31,
+      "y": 0.65
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "looks": "left",
+      "role": "quaki",
+      "size": 1,
+      "x": 0.42,
+      "y": 0.7
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "looks": "left",
+      "role": "brauni",
+      "size": 1,
+      "x": 0.57,
+      "y": 0.72
+     },
+     {
+      "figure": "animals-in-enclosures/3",
+      "looks": "left",
+      "role": "kiste",
+      "size": 1,
+      "x": 0.32,
+      "y": 0.72
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "right",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.72,
+      "y": 0.8
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "right",
+      "text": "",
+      "who": "eule",
+      "withPrevious": true,
+      "x": 0.85,
+      "y": 0.8
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ready, friends? One... two... three... push!",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "kiste",
+      "withPrevious": true,
+      "x": 0.62,
+      "y": 0.78
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": true,
+      "x": 0.3,
+      "y": 0.8
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 3,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hooray, I am free! Thank you, friends. Together we did it!",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Hoppel and the Heavy Box"
+ },
+ "repaired": {
+  "cast": [
+   {
+    "figure": "animals-in-enclosures/0",
+    "name": "Hoppel",
+    "role": "hoppel",
+    "voice": "high"
+   },
+   {
+    "figure": "animals-in-enclosures/1",
+    "name": "Quaki",
+    "role": "quaki",
+    "voice": "normal"
+   },
+   {
+    "figure": "animals-in-enclosures/2",
+    "name": "Brauni",
+    "role": "brauni",
+    "voice": "normal"
+   },
+   {
+    "figure": "animals-in-enclosures/3",
+    "name": "the pink box",
+    "role": "kiste",
+    "voice": "normal"
+   },
+   {
+    "figure": "cat-by-tree-sideways/0",
+    "name": "the little cat",
+    "role": "katze",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/0",
+    "name": "the owl",
+    "role": "eule",
+    "voice": "deep"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Hoppel is stuck behind the pink box. Quaki and Brauni try to help, but the box is too heavy."
+   },
+   {
+    "place": "s2",
+    "scene": 2,
+    "summary": "Hoppel walks to the little cat. The cat tries to pull the box, but one friend alone is not strong enough."
+   },
+   {
+    "place": "s3",
+    "scene": 3,
+    "summary": "On the branch, the wise owl wakes up and has an idea: everybody push together."
+   },
+   {
+    "place": "s1",
+    "scene": 4,
+    "summary": "All friends return, count to three, and together they move the pink box. Hoppel is free!"
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "left",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.31,
+      "y": 0.65
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "looks": "left",
+      "role": "quaki",
+      "size": 1,
+      "x": 0.42,
+      "y": 0.7
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "looks": "left",
+      "role": "brauni",
+      "size": 1,
+      "x": 0.57,
+      "y": 0.72
+     },
+     {
+      "figure": "animals-in-enclosures/3",
+      "looks": "left",
+      "role": "kiste",
+      "size": 1,
+      "x": 0.32,
+      "y": 0.72
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "On the meadow, Hoppel is behind a pink box.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Help! I cannot move this heavy box alone.",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I will push! One, two... it will not move.",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Let me try. Hmm... still too heavy.",
+      "who": "brauni",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": true,
+    "place": "s2",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "looks": "left",
+      "role": "katze",
+      "size": 1,
+      "x": 0.66,
+      "y": 0.85
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0.35,
+      "y": 0.85
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Little cat, please help me.",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.5,
+      "y": 0.85
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I will pull! One, two... still too heavy.",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Who can help us think?",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "pan"
+   },
+   {
+    "journey": true,
+    "place": "s3",
+    "scene": 3,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "eule",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.9
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.3,
+      "y": 0.9
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": true,
+      "x": 0.18,
+      "y": 0.9
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Dear owl, what can we do?",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "tilt",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Many friends together are strong!",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Count to three and push together!",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "pan"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 4,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "left",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.31,
+      "y": 0.65
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "looks": "left",
+      "role": "quaki",
+      "size": 1,
+      "x": 0.42,
+      "y": 0.7
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "looks": "left",
+      "role": "brauni",
+      "size": 1,
+      "x": 0.57,
+      "y": 0.72
+     },
+     {
+      "figure": "animals-in-enclosures/3",
+      "looks": "left",
+      "role": "kiste",
+      "size": 1,
+      "x": 0.32,
+      "y": 0.72
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "right",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.72,
+      "y": 0.8
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "right",
+      "text": "",
+      "who": "eule",
+      "withPrevious": true,
+      "x": 0.85,
+      "y": 0.8
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ready? One... two... three... push!",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "kiste",
+      "withPrevious": false,
+      "x": 0.62,
+      "y": 0.78
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": true,
+      "x": 0.3,
+      "y": 0.8
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 3,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hooray, I am free! Thank you, friends!",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Hoppel and the Heavy Box"
+ },
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 7456,
+   "costUsd": 0.00157223,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 3183,
+   "outputTokens": 4450,
+   "reasoningTokens": 1230,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "name": "Hoppel",
+      "role": "hoppel",
+      "voice": "high"
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "normal"
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "name": "Brauni",
+      "role": "brauni",
+      "voice": "normal"
+     },
+     {
+      "figure": "animals-in-enclosures/3",
+      "name": "the pink box",
+      "role": "kiste",
+      "voice": "normal"
+     },
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "name": "the little cat",
+      "role": "katze",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/0",
+      "name": "the owl",
+      "role": "eule",
+      "voice": "deep"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Hoppel is stuck behind the pink box. Quaki and Brauni try to help, but the box is too heavy."
+     },
+     {
+      "place": "s2",
+      "scene": 2,
+      "summary": "Hoppel walks to the little cat. The cat tries to pull the box, but one friend alone is not strong enough."
+     },
+     {
+      "place": "s3",
+      "scene": 3,
+      "summary": "On the branch, the wise owl wakes up and has an idea: everybody push together."
+     },
+     {
+      "place": "s1",
+      "scene": 4,
+      "summary": "All friends return, count to three, and together they move the pink box. Hoppel is free!"
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "left",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.31,
+        "y": 0.65
+       },
+       {
+        "figure": "animals-in-enclosures/1",
+        "looks": "left",
+        "role": "quaki",
+        "size": 1,
+        "x": 0.42,
+        "y": 0.7
+       },
+       {
+        "figure": "animals-in-enclosures/2",
+        "looks": "left",
+        "role": "brauni",
+        "size": 1,
+        "x": 0.57,
+        "y": 0.72
+       },
+       {
+        "figure": "animals-in-enclosures/3",
+        "looks": "left",
+        "role": "kiste",
+        "size": 1,
+        "x": 0.32,
+        "y": 0.72
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "On the meadow, Hoppel is peeking out from behind a pink box. Oh dear, the box is in the way!",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Help! I cannot move this heavy box alone. Can someone help me?",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hop hop, I will push! One, two... oh, it will not move.",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "bow",
+        "who": "brauni",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Let me try with my hands. Hmm... still too heavy for one friend.",
+        "who": "brauni",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": true,
+      "place": "s2",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "cat-by-tree-sideways/0",
+        "looks": "left",
+        "role": "katze",
+        "size": 1,
+        "x": 0.66,
+        "y": 0.85
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0.35,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Little cat, please help me. My pink box is too heavy.",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.5,
+        "y": 0.85
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I will pull with you! One, two... oh, it is still too heavy for us.",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Who can help us think of a good idea?",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     },
+     {
+      "journey": true,
+      "place": "s3",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "eule",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.9
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.3,
+        "y": 0.9
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": true,
+        "x": 0.18,
+        "y": 0.9
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Dear owl, the box will not move. What can we do?",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "tilt",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ho-ho. One friend is not strong, but many friends together are!",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Go back, stand side by side, count to three, and push together.",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 4,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "left",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.31,
+        "y": 0.65
+       },
+       {
+        "figure": "animals-in-enclosures/1",
+        "looks": "left",
+        "role": "quaki",
+        "size": 1,
+        "x": 0.42,
+        "y": 0.7
+       },
+       {
+        "figure": "animals-in-enclosures/2",
+        "looks": "left",
+        "role": "brauni",
+        "size": 1,
+        "x": 0.57,
+        "y": 0.72
+       },
+       {
+        "figure": "animals-in-enclosures/3",
+        "looks": "left",
+        "role": "kiste",
+        "size": 1,
+        "x": 0.32,
+        "y": 0.72
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "right",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.72,
+        "y": 0.8
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "right",
+        "text": "",
+        "who": "eule",
+        "withPrevious": true,
+        "x": 0.85,
+        "y": 0.8
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ready, friends? One... two... three... push!",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "withPrevious": true,
+        "x": 0.62,
+        "y": 0.78
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": true,
+        "x": 0.3,
+        "y": 0.8
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 3,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hooray, I am free! Thank you, friends. Together we did it!",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Hoppel and the Heavy Box"
+   }
+  },
+  {
+   "kind": "repair",
+   "latencyMs": 4578,
+   "costUsd": 0.0012105,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 4422,
+   "outputTokens": 2920,
+   "reasoningTokens": 1121,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "name": "Hoppel",
+      "role": "hoppel",
+      "voice": "high"
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "normal"
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "name": "Brauni",
+      "role": "brauni",
+      "voice": "normal"
+     },
+     {
+      "figure": "animals-in-enclosures/3",
+      "name": "the pink box",
+      "role": "kiste",
+      "voice": "normal"
+     },
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "name": "the little cat",
+      "role": "katze",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/0",
+      "name": "the owl",
+      "role": "eule",
+      "voice": "deep"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Hoppel is stuck behind the pink box. Quaki and Brauni try to help, but the box is too heavy."
+     },
+     {
+      "place": "s2",
+      "scene": 2,
+      "summary": "Hoppel walks to the little cat. The cat tries to pull the box, but one friend alone is not strong enough."
+     },
+     {
+      "place": "s3",
+      "scene": 3,
+      "summary": "On the branch, the wise owl wakes up and has an idea: everybody push together."
+     },
+     {
+      "place": "s1",
+      "scene": 4,
+      "summary": "All friends return, count to three, and together they move the pink box. Hoppel is free!"
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "left",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.31,
+        "y": 0.65
+       },
+       {
+        "figure": "animals-in-enclosures/1",
+        "looks": "left",
+        "role": "quaki",
+        "size": 1,
+        "x": 0.42,
+        "y": 0.7
+       },
+       {
+        "figure": "animals-in-enclosures/2",
+        "looks": "left",
+        "role": "brauni",
+        "size": 1,
+        "x": 0.57,
+        "y": 0.72
+       },
+       {
+        "figure": "animals-in-enclosures/3",
+        "looks": "left",
+        "role": "kiste",
+        "size": 1,
+        "x": 0.32,
+        "y": 0.72
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "On the meadow, Hoppel is behind a pink box.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Help! I cannot move this heavy box alone.",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I will push! One, two... it will not move.",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Let me try. Hmm... still too heavy.",
+        "who": "brauni",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": true,
+      "place": "s2",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "cat-by-tree-sideways/0",
+        "looks": "left",
+        "role": "katze",
+        "size": 1,
+        "x": 0.66,
+        "y": 0.85
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0.35,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Little cat, please help me.",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.5,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I will pull! One, two... still too heavy.",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Who can help us think?",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     },
+     {
+      "journey": true,
+      "place": "s3",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "eule",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.9
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.3,
+        "y": 0.9
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": true,
+        "x": 0.18,
+        "y": 0.9
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Dear owl, what can we do?",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "tilt",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Many friends together are strong!",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Count to three and push together!",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 4,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "left",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.31,
+        "y": 0.65
+       },
+       {
+        "figure": "animals-in-enclosures/1",
+        "looks": "left",
+        "role": "quaki",
+        "size": 1,
+        "x": 0.42,
+        "y": 0.7
+       },
+       {
+        "figure": "animals-in-enclosures/2",
+        "looks": "left",
+        "role": "brauni",
+        "size": 1,
+        "x": 0.57,
+        "y": 0.72
+       },
+       {
+        "figure": "animals-in-enclosures/3",
+        "looks": "left",
+        "role": "kiste",
+        "size": 1,
+        "x": 0.32,
+        "y": 0.72
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "right",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.72,
+        "y": 0.8
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "right",
+        "text": "",
+        "who": "eule",
+        "withPrevious": true,
+        "x": 0.85,
+        "y": 0.8
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ready? One... two... three... push!",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "withPrevious": false,
+        "x": 0.62,
+        "y": 0.78
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": true,
+        "x": 0.3,
+        "y": 0.8
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 3,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hooray, I am free! Thank you, friends!",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Hoppel and the Heavy Box"
+   }
+  }
+ ]
+}

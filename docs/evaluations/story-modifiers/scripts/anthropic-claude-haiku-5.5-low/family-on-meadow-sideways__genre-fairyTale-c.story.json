@@ -1,0 +1,209 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-family-on-meadow-sideways__genre-fairyTale-c",
+  "title": "The Dance Under the Sun",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:family-on-meadow-sideways__genre-fairyTale",
+   "genre:fairyTale"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "bigsister",
+      "name": "Big Sister",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "tallgirl",
+      "name": "Tall Girl",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "littlegirl",
+      "name": "Little Girl",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "smallest",
+      "name": "Smallest Girl",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "bigsister",
+        "at": {
+         "x": 0.18,
+         "y": 0.61
+        },
+        "facing": "right",
+        "scale": 1.3142857142857143,
+        "figure": null
+       },
+       {
+        "role": "tallgirl",
+        "at": {
+         "x": 0.47,
+         "y": 0.5
+        },
+        "facing": "left",
+        "scale": 1.0571428571428572,
+        "figure": null
+       },
+       {
+        "role": "littlegirl",
+        "at": {
+         "x": 0.59,
+         "y": 0.48
+        },
+        "facing": "left",
+        "scale": 0.7999999999999999,
+        "figure": null
+       },
+       {
+        "role": "smallest",
+        "at": {
+         "x": 0.68,
+         "y": 0.48
+        },
+        "facing": "left",
+        "scale": 0.6285714285714286,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Once upon a time, under the big bright sun and the rainbow cloud, four friends wanted to learn a dance.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bigsister"
+        },
+        "text": "Come, little ones, I will teach you a dance!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "bigsister",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "littlegirl"
+        },
+        "text": "Yes! First, hop, then turn around!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "They tried the dance once, twice, and three times. Each time the steps got a little mixed up.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "smallest",
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "smallest"
+        },
+        "text": "Hop, turn, wiggle! Look, I can do it now!",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "littlegirl",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tallgirl"
+        },
+        "text": "Hooray, we all learned the dance together!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "So the friends danced happily ever after, under the warm sun and the rainbow cloud.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

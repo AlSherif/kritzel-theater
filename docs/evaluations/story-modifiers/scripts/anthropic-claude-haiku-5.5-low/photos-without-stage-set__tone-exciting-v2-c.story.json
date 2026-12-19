@@ -1,0 +1,231 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-photos-without-stage-set__tone-exciting-v2-c",
+  "title": "Der rollende Ball",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:photos-without-stage-set__tone-exciting-v2",
+   "tone:exciting"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "exciting",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "schwester",
+      "name": "die große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "freundin",
+      "name": "die Freundin",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.3,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 1.3142857142857143,
+        "figure": null
+       },
+       {
+        "role": "freundin",
+        "at": {
+         "x": 0.6,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 1.0571428571428572,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die große Schwester kommt von der Wiese nach Hause.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Oh nein, mein Ball rollt den Hügel hinunter!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "schwester",
+        "to": {
+         "x": 0.12,
+         "y": 0.9
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "freundin"
+        },
+        "text": "Schnell, hinterher! Wir müssen ihn einholen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Ich komme nicht hin, er ist zu schnell!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "schwester",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "move",
+        "role": "freundin",
+        "to": {
+         "x": 0.25,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "freundin"
+        },
+        "text": "Halt! Ich hab eine Idee: Wir legen den Schal als Brücke aus!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Puh, der Ball ist gerettet!",
+        "recording": null
+       }
+      ],
+      "stageWish": "Die große Sonne oben rechts scheint hell in den Himmel."
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.5,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.8285714285714287,
+        "figure": "girl-in-her-room/0"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Zu Hause im Zimmer erzählt die große Schwester ihre Geschichte.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Stell dir vor, mein Ball wollte ganz allein weglaufen!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "schwester",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Aber wir haben ihn mit dem Schal gefangen. Hurra!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

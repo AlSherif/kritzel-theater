@@ -1,0 +1,398 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-photos-without-stage-set__tone-exciting-c",
+  "title": "Die große Schwester und der Wind",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:photos-without-stage-set__tone-exciting",
+   "tone:exciting"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "exciting",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "schwester",
+      "name": "die große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "blau",
+      "name": "Figur in Blau",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "klein",
+      "name": "kleines Mädchen in Rosa",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bildschirm",
+      "name": "der Bildschirm",
+      "figure": "girl-in-her-room/6",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.3,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 1.3142857142857143,
+        "figure": null
+       },
+       {
+        "role": "blau",
+        "at": {
+         "x": 0.45,
+         "y": 0.88
+        },
+        "facing": "left",
+        "scale": 1.1714285714285715,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.6,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 0.7999999999999999,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Auf der Wiese scheint die große Sonne. Da zieht plötzlich ein kleiner Wind vorbei!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Oh! Der Wind schiebt die Regenbogenwolke weg. Wir müssen schnell zu ihr laufen!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "schwester",
+          "to": {
+           "x": 0.18,
+           "y": 0.85
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "blau",
+          "to": {
+           "x": 0.08,
+           "y": 0.88
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "klein",
+          "to": {
+           "x": 0.24,
+           "y": 0.92
+          },
+          "durationMs": 3000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Ich halte die Wolke fest! Ihr schafft das!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "schwester",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Geschafft! Die Wolke bleibt bei der Sonne. Jetzt muss ich nach Hause und alles erzählen!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room:6"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.52,
+         "y": 0.88
+        },
+        "facing": "left",
+        "scale": 0.8285714285714287,
+        "figure": "girl-in-her-room/0"
+       },
+       {
+        "role": "bildschirm",
+        "at": {
+         "x": 0.38,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.5285714285714285,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Da bin ich zu Hause! Ihr glaubt es nicht, was auf der Wiese passiert ist!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Oh! Erzähl doch schnell! War der Wind ganz stark?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Ja! Er schob die Regenbogenwolke weg. Wir sind ganz schnell gelaufen, alle zusammen!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "schwester",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Und dann? Ist die Wolke wieder da, wo sie hingehört?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Ja! Das kleine Mädchen hat sie festgehalten. Jetzt scheint die Sonne wieder ganz fröhlich!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "schwester",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Das war ein richtig aufregendes Abenteuer. Gut, dass wir zusammen waren!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.35,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 1.3142857142857143,
+        "figure": null
+       },
+       {
+        "role": "blau",
+        "at": {
+         "x": 0.5,
+         "y": 0.88
+        },
+        "facing": "right",
+        "scale": 1.1714285714285715,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.65,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.7999999999999999,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und jetzt tanzen alle fröhlich auf der Wiese, unter Sonne und Regenbogenwolke.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "schwester",
+          "times": 3,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "blau",
+          "times": 3,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "klein",
+          "times": 3,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Hurra! Zusammen schaffen wir jedes kleine Abenteuer!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

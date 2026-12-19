@@ -1,0 +1,682 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Die große Schwester kommt von der Wiese nach Hause in ihr Zimmer und erzählt, was sie erlebt hat.",
+ "input": "photos-without-stage-set",
+ "language": "de",
+ "flow": "c",
+ "genre": "fable",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001110372,
+ "writingMs": 6714,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 71.1,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 3
+ },
+ "lengths": {
+  "title": [
+   35
+  ],
+  "outline summary": [
+   34,
+   35
+  ],
+  "role name": [
+   19,
+   26,
+   28
+  ],
+  "narration line": [
+   87,
+   57
+  ],
+  "dialogue line": [
+   82,
+   63,
+   43,
+   33,
+   30,
+   93,
+   69,
+   39,
+   89,
+   57
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/photos-without-stage-set__genre-fable-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3136,
+ "reasoningTokens": 1374,
+ "promptId": "photos-without-stage-set__genre-fable",
+ "first": {
+  "cast": [
+   {
+    "figure": "family-on-meadow-sideways/0",
+    "name": "die große Schwester",
+    "role": "schwester",
+    "voice": "normal"
+   },
+   {
+    "figure": "family-on-meadow-sideways/3",
+    "name": "das kleine Mädchen in Rosa",
+    "role": "kleine",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/4",
+    "name": "das kleinste Mädchen in Rosa",
+    "role": "kleinste",
+    "voice": "high"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "b1",
+    "scene": 1,
+    "summary": "commentary_on_the_first_scene_text"
+   },
+   {
+    "place": "b2",
+    "scene": 2,
+    "summary": "commentary_on_the_second_scene_text"
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "b1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "left",
+      "role": "schwester",
+      "size": 1,
+      "x": 0.3,
+      "y": 0.82
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "left",
+      "role": "kleine",
+      "size": 1,
+      "x": 0.42,
+      "y": 0.82
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "looks": "left",
+      "role": "kleinste",
+      "size": 1,
+      "x": 0.53,
+      "y": 0.82
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Auf der Wiese unter der großen Sonne spielt die große Schwester mit den beiden Kleinen.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Kommt! Wir gehen jetzt schnell nach Hause. Ich will erzählen, was ich erlebt habe!",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Warte doch einen Moment! Wir möchten noch ein bisschen spielen.",
+      "who": "kleine",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Nein, es geht jetzt gleich los. Nach Hause!",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 3,
+      "side": "none",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.9,
+      "y": 0.82
+     },
+     {
+      "action": "exit",
+      "amount": 0,
+      "seconds": 1,
+      "side": "right",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh, sie wartet gar nicht auf uns.",
+      "who": "kleine",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Wir kommen trotzdem hinterher.",
+      "who": "kleinste",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "b2",
+    "scene": 2,
+    "stageWish": "",
+    "start": [],
+    "steps": [
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.5,
+      "y": 0.85
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "So, zu Hause bin ich! Jetzt erzähle ich mein Erlebnis. Zuerst war die Sonne so groß und gelb.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "kleine",
+      "withPrevious": false,
+      "x": 0.32,
+      "y": 0.85
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "kleinste",
+      "withPrevious": false,
+      "x": 0.2,
+      "y": 0.85
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Wir sind auch da. Aber wir waren traurig, weil du uns vergessen hast.",
+      "who": "kleine",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ja, wir wollten mit dir zusammen gehen.",
+      "who": "kleinste",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "bow",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh je, das tut mir leid. Ich war zu schnell und habe nicht zugehört. Das war mein Fehler.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Nächstes Mal gehen wir langsam und zusammen. Versprochen!",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Die Lehre: Wer zuhört und wartet, kommt mit allen gut an.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Die große Schwester eilt nach Hause"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6714,
+   "costUsd": 0.001110372,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2782,
+   "outputTokens": 3136,
+   "reasoningTokens": 1374,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "name": "die große Schwester",
+      "role": "schwester",
+      "voice": "normal"
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "name": "das kleine Mädchen in Rosa",
+      "role": "kleine",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "name": "das kleinste Mädchen in Rosa",
+      "role": "kleinste",
+      "voice": "high"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "b1",
+      "scene": 1,
+      "summary": "commentary_on_the_first_scene_text"
+     },
+     {
+      "place": "b2",
+      "scene": 2,
+      "summary": "commentary_on_the_second_scene_text"
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "b1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "left",
+        "role": "schwester",
+        "size": 1,
+        "x": 0.3,
+        "y": 0.82
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "left",
+        "role": "kleine",
+        "size": 1,
+        "x": 0.42,
+        "y": 0.82
+       },
+       {
+        "figure": "family-on-meadow-sideways/4",
+        "looks": "left",
+        "role": "kleinste",
+        "size": 1,
+        "x": 0.53,
+        "y": 0.82
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Auf der Wiese unter der großen Sonne spielt die große Schwester mit den beiden Kleinen.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Kommt! Wir gehen jetzt schnell nach Hause. Ich will erzählen, was ich erlebt habe!",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Warte doch einen Moment! Wir möchten noch ein bisschen spielen.",
+        "who": "kleine",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Nein, es geht jetzt gleich los. Nach Hause!",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.9,
+        "y": 0.82
+       },
+       {
+        "action": "exit",
+        "amount": 0,
+        "seconds": 1,
+        "side": "right",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh, sie wartet gar nicht auf uns.",
+        "who": "kleine",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Wir kommen trotzdem hinterher.",
+        "who": "kleinste",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "b2",
+      "scene": 2,
+      "stageWish": "",
+      "start": [],
+      "steps": [
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.5,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "So, zu Hause bin ich! Jetzt erzähle ich mein Erlebnis. Zuerst war die Sonne so groß und gelb.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "kleine",
+        "withPrevious": false,
+        "x": 0.32,
+        "y": 0.85
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "kleinste",
+        "withPrevious": false,
+        "x": 0.2,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Wir sind auch da. Aber wir waren traurig, weil du uns vergessen hast.",
+        "who": "kleine",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ja, wir wollten mit dir zusammen gehen.",
+        "who": "kleinste",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "bow",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh je, das tut mir leid. Ich war zu schnell und habe nicht zugehört. Das war mein Fehler.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Nächstes Mal gehen wir langsam und zusammen. Versprochen!",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Die Lehre: Wer zuhört und wartet, kommt mit allen gut an.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Die große Schwester eilt nach Hause"
+   }
+  }
+ ]
+}

@@ -1,0 +1,889 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "",
+ "input": "cat-by-tree-sideways",
+ "language": "de",
+ "flow": "c",
+ "seed": "hideAndSeek",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001454288,
+ "writingMs": 7257,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 66.6,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   25
+  ],
+  "outline summary": [
+   80,
+   91
+  ],
+  "role name": [
+   16,
+   13,
+   14,
+   15
+  ],
+  "narration line": [
+   98,
+   86,
+   77,
+   83,
+   71
+  ],
+  "dialogue line": [
+   78,
+   77
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/cat-by-tree-sideways__seed-hideAndSeek-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 4133,
+ "reasoningTokens": 1382,
+ "promptId": "cat-by-tree-sideways__seed-hideAndSeek",
+ "first": {
+  "cast": [
+   {
+    "figure": "cat-by-tree-sideways/0",
+    "name": "die kleine Katze",
+    "role": "katze",
+    "voice": "high"
+   },
+   {
+    "figure": "cat-by-tree-sideways/1",
+    "name": "das Herz oben",
+    "role": "herzoben",
+    "voice": "high"
+   },
+   {
+    "figure": "cat-by-tree-sideways/2",
+    "name": "das Herz links",
+    "role": "herzlinks",
+    "voice": "high"
+   },
+   {
+    "figure": "cat-by-tree-sideways/3",
+    "name": "das Herz rechts",
+    "role": "herzrechts",
+    "voice": "high"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Die kleine Katze versteckt sich. Die drei Herzen suchen und schauen überall hin."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "Die Herzen sorgen sich ein wenig, dann springt die Katze fröhlich hervor. Alle freuen sich."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "looks": "left",
+      "role": "katze",
+      "size": 1,
+      "x": 0.66,
+      "y": 0.63
+     },
+     {
+      "figure": "cat-by-tree-sideways/1",
+      "looks": "left",
+      "role": "herzoben",
+      "size": 1,
+      "x": 0.62,
+      "y": 0.2
+     },
+     {
+      "figure": "cat-by-tree-sideways/2",
+      "looks": "left",
+      "role": "herzlinks",
+      "size": 1,
+      "x": 0.53,
+      "y": 0.31
+     },
+     {
+      "figure": "cat-by-tree-sideways/3",
+      "looks": "left",
+      "role": "herzrechts",
+      "size": 1,
+      "x": 0.74,
+      "y": 0.31
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Die kleine Katze und ihre drei Herzen spielen heute Verstecken. Wer möchte sich zuerst verstecken?",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich! Ich verstecke mich ganz, ganz gut. Zählt ein bisschen, ihr lieben Herzen.",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1.5,
+      "side": "none",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.9,
+      "y": 0.8
+     },
+     {
+      "action": "exit",
+      "amount": 0,
+      "seconds": 1.5,
+      "side": "right",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Wo ist sie nur? Kommt, wir suchen die kleine Katze überall auf dem grauen Bodenstrich.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1.5,
+      "side": "none",
+      "text": "",
+      "who": "herzlinks",
+      "withPrevious": false,
+      "x": 0.25,
+      "y": 0.65
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1.5,
+      "side": "none",
+      "text": "",
+      "who": "herzrechts",
+      "withPrevious": false,
+      "x": 0.85,
+      "y": 0.65
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1.5,
+      "side": "none",
+      "text": "",
+      "who": "herzoben",
+      "withPrevious": false,
+      "x": 0.55,
+      "y": 0.5
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "herzlinks",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "herzrechts",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "cat-by-tree-sideways/2",
+      "looks": "right",
+      "role": "herzlinks",
+      "size": 1,
+      "x": 0.25,
+      "y": 0.65
+     },
+     {
+      "figure": "cat-by-tree-sideways/3",
+      "looks": "left",
+      "role": "herzrechts",
+      "size": 1,
+      "x": 0.85,
+      "y": 0.65
+     },
+     {
+      "figure": "cat-by-tree-sideways/1",
+      "looks": "left",
+      "role": "herzoben",
+      "size": 1,
+      "x": 0.55,
+      "y": 0.5
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh je, wo ist die kleine Katze nur? Sie hat sich wirklich sehr gut versteckt.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "tilt",
+      "who": "herzoben",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wobble",
+      "who": "herzlinks",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wobble",
+      "who": "herzrechts",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Die Herzen schauen nach links und rechts. Vielleicht kommt die Katze gleich zurück?",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "turn",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "herzlinks",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "turn",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "herzrechts",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 1.5,
+      "side": "left",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.5,
+      "y": 0.8
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Huhu! Hier bin ich! Habt ihr mich gefunden? Ich habe mich ganz gut versteckt.",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ja! Da ist sie! Die Herzen hüpfen vor Freude um die kleine Katze herum.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 3,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "herzoben",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "herzlinks",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "herzrechts",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Verstecken mit den Herzen"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 7257,
+   "costUsd": 0.001454288,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 1591,
+   "outputTokens": 4133,
+   "reasoningTokens": 1382,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "name": "die kleine Katze",
+      "role": "katze",
+      "voice": "high"
+     },
+     {
+      "figure": "cat-by-tree-sideways/1",
+      "name": "das Herz oben",
+      "role": "herzoben",
+      "voice": "high"
+     },
+     {
+      "figure": "cat-by-tree-sideways/2",
+      "name": "das Herz links",
+      "role": "herzlinks",
+      "voice": "high"
+     },
+     {
+      "figure": "cat-by-tree-sideways/3",
+      "name": "das Herz rechts",
+      "role": "herzrechts",
+      "voice": "high"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Die kleine Katze versteckt sich. Die drei Herzen suchen und schauen überall hin."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "Die Herzen sorgen sich ein wenig, dann springt die Katze fröhlich hervor. Alle freuen sich."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "cat-by-tree-sideways/0",
+        "looks": "left",
+        "role": "katze",
+        "size": 1,
+        "x": 0.66,
+        "y": 0.63
+       },
+       {
+        "figure": "cat-by-tree-sideways/1",
+        "looks": "left",
+        "role": "herzoben",
+        "size": 1,
+        "x": 0.62,
+        "y": 0.2
+       },
+       {
+        "figure": "cat-by-tree-sideways/2",
+        "looks": "left",
+        "role": "herzlinks",
+        "size": 1,
+        "x": 0.53,
+        "y": 0.31
+       },
+       {
+        "figure": "cat-by-tree-sideways/3",
+        "looks": "left",
+        "role": "herzrechts",
+        "size": 1,
+        "x": 0.74,
+        "y": 0.31
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Die kleine Katze und ihre drei Herzen spielen heute Verstecken. Wer möchte sich zuerst verstecken?",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich! Ich verstecke mich ganz, ganz gut. Zählt ein bisschen, ihr lieben Herzen.",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1.5,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.9,
+        "y": 0.8
+       },
+       {
+        "action": "exit",
+        "amount": 0,
+        "seconds": 1.5,
+        "side": "right",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Wo ist sie nur? Kommt, wir suchen die kleine Katze überall auf dem grauen Bodenstrich.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1.5,
+        "side": "none",
+        "text": "",
+        "who": "herzlinks",
+        "withPrevious": false,
+        "x": 0.25,
+        "y": 0.65
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1.5,
+        "side": "none",
+        "text": "",
+        "who": "herzrechts",
+        "withPrevious": false,
+        "x": 0.85,
+        "y": 0.65
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1.5,
+        "side": "none",
+        "text": "",
+        "who": "herzoben",
+        "withPrevious": false,
+        "x": 0.55,
+        "y": 0.5
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herzlinks",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herzrechts",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "cat-by-tree-sideways/2",
+        "looks": "right",
+        "role": "herzlinks",
+        "size": 1,
+        "x": 0.25,
+        "y": 0.65
+       },
+       {
+        "figure": "cat-by-tree-sideways/3",
+        "looks": "left",
+        "role": "herzrechts",
+        "size": 1,
+        "x": 0.85,
+        "y": 0.65
+       },
+       {
+        "figure": "cat-by-tree-sideways/1",
+        "looks": "left",
+        "role": "herzoben",
+        "size": 1,
+        "x": 0.55,
+        "y": 0.5
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh je, wo ist die kleine Katze nur? Sie hat sich wirklich sehr gut versteckt.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "tilt",
+        "who": "herzoben",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wobble",
+        "who": "herzlinks",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wobble",
+        "who": "herzrechts",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Die Herzen schauen nach links und rechts. Vielleicht kommt die Katze gleich zurück?",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "turn",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herzlinks",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "turn",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herzrechts",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 1.5,
+        "side": "left",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.5,
+        "y": 0.8
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Huhu! Hier bin ich! Habt ihr mich gefunden? Ich habe mich ganz gut versteckt.",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ja! Da ist sie! Die Herzen hüpfen vor Freude um die kleine Katze herum.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 3,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herzoben",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herzlinks",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herzrechts",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Verstecken mit den Herzen"
+   }
+  }
+ ]
+}

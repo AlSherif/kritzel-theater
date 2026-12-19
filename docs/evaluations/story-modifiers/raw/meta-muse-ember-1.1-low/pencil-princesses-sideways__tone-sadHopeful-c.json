@@ -1,0 +1,765 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Die Prinzessinnen suchen das große Herz. Das gerahmte Gesicht an der Wand gibt ihnen Tipps.",
+ "input": "pencil-princesses-sideways",
+ "language": "de",
+ "flow": "c",
+ "tone": "sadHopeful",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001326092,
+ "writingMs": 6592,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 49.0,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a way in or out up or down": 1,
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   33
+  ],
+  "outline summary": [
+   94,
+   87
+  ],
+  "role name": [
+   25,
+   20,
+   21,
+   20,
+   14
+  ],
+  "narration line": [
+   80,
+   70
+  ],
+  "dialogue line": [
+   55,
+   62,
+   81,
+   67,
+   38,
+   48
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/pencil-princesses-sideways__tone-sadHopeful-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3758,
+ "reasoningTokens": 1387,
+ "promptId": "pencil-princesses-sideways__tone-sadHopeful",
+ "first": {
+  "cast": [
+   {
+    "figure": "pencil-princesses-sideways/1",
+    "name": "die Prinzessin mit Tasche",
+    "role": "prinzessin",
+    "voice": "high"
+   },
+   {
+    "figure": "pencil-princesses-sideways/2",
+    "name": "das Mädchen mit Zopf",
+    "role": "zopf",
+    "voice": "high"
+   },
+   {
+    "figure": "pencil-princesses-sideways/4",
+    "name": "die ganz kleine Figur",
+    "role": "kleine",
+    "voice": "high"
+   },
+   {
+    "figure": "pencil-princesses-sideways/5",
+    "name": "das gerahmte Gesicht",
+    "role": "gesicht",
+    "voice": "normal"
+   },
+   {
+    "figure": "pencil-princesses-sideways/6",
+    "name": "das große Herz",
+    "role": "herz",
+    "voice": "normal"
+   }
+  ],
+  "mood": "calm",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Der kleinen Figur fehlt das große Herz. Das gerahmte Gesicht gibt ihr einen freundlichen Tipp."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "Alle schauen nach oben und finden das große Herz. Es ist ein warmer, fröhlicher Moment."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "pencil-princesses-sideways/1",
+      "looks": "left",
+      "role": "prinzessin",
+      "size": 1,
+      "x": 0.56,
+      "y": 0.98
+     },
+     {
+      "figure": "pencil-princesses-sideways/2",
+      "looks": "right",
+      "role": "zopf",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.97
+     },
+     {
+      "figure": "pencil-princesses-sideways/4",
+      "looks": "left",
+      "role": "kleine",
+      "size": 1,
+      "x": 0.46,
+      "y": 0.98
+     },
+     {
+      "figure": "pencil-princesses-sideways/5",
+      "looks": "right",
+      "role": "gesicht",
+      "size": 1,
+      "x": 0.25,
+      "y": 0.42
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Auf dem Blatt Papier stehen drei Freundinnen. Etwas Wichtiges fehlt ihnen heute.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich vermisse das große Herz. Es war doch immer bei uns.",
+      "who": "kleine",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "tilt",
+      "who": "kleine",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Nicht traurig sein. Wir suchen zusammen. Du bist nicht allein.",
+      "who": "prinzessin",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Schaut einmal ganz nach oben. Manchmal wartet etwas Kleines an einem hohen Platz.",
+      "who": "gesicht",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Nach oben? Dann gehen wir in die Mitte und schauen zusammen hinauf.",
+      "who": "zopf",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "pencil-princesses-sideways/1",
+      "looks": "left",
+      "role": "prinzessin",
+      "size": 1,
+      "x": 0.56,
+      "y": 0.98
+     },
+     {
+      "figure": "pencil-princesses-sideways/2",
+      "looks": "right",
+      "role": "zopf",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.97
+     },
+     {
+      "figure": "pencil-princesses-sideways/4",
+      "looks": "left",
+      "role": "kleine",
+      "size": 1,
+      "x": 0.46,
+      "y": 0.98
+     },
+     {
+      "figure": "pencil-princesses-sideways/5",
+      "looks": "right",
+      "role": "gesicht",
+      "size": 1,
+      "x": 0.25,
+      "y": 0.42
+     }
+    ],
+    "steps": [
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "kleine",
+      "withPrevious": false,
+      "x": 0.4,
+      "y": 0.97
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "prinzessin",
+      "withPrevious": true,
+      "x": 0.52,
+      "y": 0.98
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "zopf",
+      "withPrevious": true,
+      "x": 0.31,
+      "y": 0.97
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "top",
+      "text": "",
+      "who": "herz",
+      "withPrevious": false,
+      "x": 0.34,
+      "y": 0.55
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Da bist du ja! Ich habe dich vermisst.",
+      "who": "kleine",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "kleine",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "spin",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "herz",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich bin hier oben und freue mich, euch zu sehen.",
+      "who": "herz",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "zopf",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "prinzessin",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Nun sind wir wieder alle zusammen. Das ist ein schöner, warmer Moment.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Die Prinzessinnen suchen das Herz"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6592,
+   "costUsd": 0.001326092,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2132,
+   "outputTokens": 3758,
+   "reasoningTokens": 1387,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "pencil-princesses-sideways/1",
+      "name": "die Prinzessin mit Tasche",
+      "role": "prinzessin",
+      "voice": "high"
+     },
+     {
+      "figure": "pencil-princesses-sideways/2",
+      "name": "das Mädchen mit Zopf",
+      "role": "zopf",
+      "voice": "high"
+     },
+     {
+      "figure": "pencil-princesses-sideways/4",
+      "name": "die ganz kleine Figur",
+      "role": "kleine",
+      "voice": "high"
+     },
+     {
+      "figure": "pencil-princesses-sideways/5",
+      "name": "das gerahmte Gesicht",
+      "role": "gesicht",
+      "voice": "normal"
+     },
+     {
+      "figure": "pencil-princesses-sideways/6",
+      "name": "das große Herz",
+      "role": "herz",
+      "voice": "normal"
+     }
+    ],
+    "mood": "calm",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Der kleinen Figur fehlt das große Herz. Das gerahmte Gesicht gibt ihr einen freundlichen Tipp."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "Alle schauen nach oben und finden das große Herz. Es ist ein warmer, fröhlicher Moment."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "pencil-princesses-sideways/1",
+        "looks": "left",
+        "role": "prinzessin",
+        "size": 1,
+        "x": 0.56,
+        "y": 0.98
+       },
+       {
+        "figure": "pencil-princesses-sideways/2",
+        "looks": "right",
+        "role": "zopf",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.97
+       },
+       {
+        "figure": "pencil-princesses-sideways/4",
+        "looks": "left",
+        "role": "kleine",
+        "size": 1,
+        "x": 0.46,
+        "y": 0.98
+       },
+       {
+        "figure": "pencil-princesses-sideways/5",
+        "looks": "right",
+        "role": "gesicht",
+        "size": 1,
+        "x": 0.25,
+        "y": 0.42
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Auf dem Blatt Papier stehen drei Freundinnen. Etwas Wichtiges fehlt ihnen heute.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich vermisse das große Herz. Es war doch immer bei uns.",
+        "who": "kleine",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "tilt",
+        "who": "kleine",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Nicht traurig sein. Wir suchen zusammen. Du bist nicht allein.",
+        "who": "prinzessin",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Schaut einmal ganz nach oben. Manchmal wartet etwas Kleines an einem hohen Platz.",
+        "who": "gesicht",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Nach oben? Dann gehen wir in die Mitte und schauen zusammen hinauf.",
+        "who": "zopf",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "pencil-princesses-sideways/1",
+        "looks": "left",
+        "role": "prinzessin",
+        "size": 1,
+        "x": 0.56,
+        "y": 0.98
+       },
+       {
+        "figure": "pencil-princesses-sideways/2",
+        "looks": "right",
+        "role": "zopf",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.97
+       },
+       {
+        "figure": "pencil-princesses-sideways/4",
+        "looks": "left",
+        "role": "kleine",
+        "size": 1,
+        "x": 0.46,
+        "y": 0.98
+       },
+       {
+        "figure": "pencil-princesses-sideways/5",
+        "looks": "right",
+        "role": "gesicht",
+        "size": 1,
+        "x": 0.25,
+        "y": 0.42
+       }
+      ],
+      "steps": [
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "kleine",
+        "withPrevious": false,
+        "x": 0.4,
+        "y": 0.97
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "prinzessin",
+        "withPrevious": true,
+        "x": 0.52,
+        "y": 0.98
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "zopf",
+        "withPrevious": true,
+        "x": 0.31,
+        "y": 0.97
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "top",
+        "text": "",
+        "who": "herz",
+        "withPrevious": false,
+        "x": 0.34,
+        "y": 0.55
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Da bist du ja! Ich habe dich vermisst.",
+        "who": "kleine",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "kleine",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "spin",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herz",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich bin hier oben und freue mich, euch zu sehen.",
+        "who": "herz",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "zopf",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "prinzessin",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Nun sind wir wieder alle zusammen. Das ist ein schöner, warmer Moment.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Die Prinzessinnen suchen das Herz"
+   }
+  }
+ ]
+}

@@ -1,0 +1,349 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-painted-owl-on-branch__seed-brave-c",
+  "title": "Owl's First Little Flutter",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:painted-owl-on-branch__seed-brave",
+   "seed:brave"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "owl",
+      "name": "the Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "redleaf",
+      "name": "the Red Leaf",
+      "figure": "painted-owl-on-branch/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "smallleaf",
+      "name": "the Small Leaf",
+      "figure": "painted-owl-on-branch/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "heartleaf",
+      "name": "the Heart Leaf",
+      "figure": "painted-owl-on-branch/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "pinkleaf",
+      "name": "the Pink Leaf",
+      "figure": "painted-owl-on-branch/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "left",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "redleaf",
+        "at": {
+         "x": 0.68,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.8714285714285714,
+        "figure": null
+       },
+       {
+        "role": "smallleaf",
+        "at": {
+         "x": 0.34,
+         "y": 0.28
+        },
+        "facing": "right",
+        "scale": 0.47714285714285726,
+        "figure": null
+       },
+       {
+        "role": "heartleaf",
+        "at": {
+         "x": 0.35,
+         "y": 0.89
+        },
+        "facing": "right",
+        "scale": 0.42857142857142866,
+        "figure": null
+       },
+       {
+        "role": "pinkleaf",
+        "at": {
+         "x": 0.63,
+         "y": 0.94
+        },
+        "facing": "left",
+        "scale": 0.6714285714285717,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "On a branch with colorful autumn leaves, little Owl opens sleepy eyes.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Good morning, leaves. Today I want to try fluttering down.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "owl",
+        "kind": "shake",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 800
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Oh, my wings feel wobbly. What if I do not get it right?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The leaves rustle gently, as if to say: you can try, one tiny bit at a time.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "wiggle",
+          "role": "redleaf",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "smallleaf",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "pinkleaf",
+          "durationMs": 1000
+         }
+        ]
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "left",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "redleaf",
+        "at": {
+         "x": 0.68,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.8714285714285714,
+        "figure": null
+       },
+       {
+        "role": "smallleaf",
+        "at": {
+         "x": 0.34,
+         "y": 0.28
+        },
+        "facing": "right",
+        "scale": 0.47714285714285726,
+        "figure": null
+       },
+       {
+        "role": "heartleaf",
+        "at": {
+         "x": 0.35,
+         "y": 0.89
+        },
+        "facing": "right",
+        "scale": 0.42857142857142866,
+        "figure": null
+       },
+       {
+        "role": "pinkleaf",
+        "at": {
+         "x": 0.63,
+         "y": 0.94
+        },
+        "facing": "left",
+        "scale": 0.6714285714285717,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "I will take one tiny hop first. Here I go!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "owl",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "move",
+        "role": "owl",
+        "to": {
+         "x": 0.57,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "pinkleaf",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "I did it! I fluttered, and I am okay!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "spin",
+          "role": "redleaf",
+          "turns": 1,
+          "durationMs": 1000
+         },
+         {
+          "type": "spin",
+          "role": "heartleaf",
+          "turns": 1,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Proud and cozy, Owl rests on the branch among the colorful leaves.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

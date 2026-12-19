@@ -1,0 +1,583 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Die große Schwester kommt von der Wiese nach Hause in ihr Zimmer und erzählt, was sie erlebt hat.",
+ "input": "photos-without-stage-set",
+ "language": "de",
+ "flow": "c",
+ "tone": "serious",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.000709622,
+ "writingMs": 4662,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 70.2,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   25
+  ],
+  "outline summary": [
+   138,
+   141
+  ],
+  "role name": [
+   19,
+   18
+  ],
+  "narration line": [
+   124,
+   118
+  ],
+  "dialogue line": [
+   82,
+   38,
+   73,
+   56,
+   59,
+   95,
+   56,
+   59,
+   72,
+   55
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/photos-without-stage-set__tone-serious-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 1992,
+ "reasoningTokens": 844,
+ "promptId": "photos-without-stage-set__tone-serious",
+ "first": {
+  "cast": [
+   {
+    "figure": "family-on-meadow-sideways/0",
+    "name": "die große Schwester",
+    "role": "schwester",
+    "voice": "normal"
+   },
+   {
+    "figure": "family-on-meadow-sideways/3",
+    "name": "das kleine Mädchen",
+    "role": "kleine",
+    "voice": "high"
+   }
+  ],
+  "mood": "calm",
+  "outline": [
+   {
+    "place": "b1",
+    "scene": 1,
+    "summary": "Auf der Wiese unter Sonne und Regenbogenwolke erzählt die kleine Schwester, dass sie sich ausgeschlossen fühlt, weil alle schon loslaufen."
+   },
+   {
+    "place": "b2",
+    "scene": 2,
+    "summary": "Zu Hause im Zimmer denkt die große Schwester nach, gesteht ihre Sorge ein und verspricht, morgen zuerst zuzuhören und niemanden zu übergehen."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "b1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "left",
+      "role": "schwester",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.85
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "right",
+      "role": "kleine",
+      "size": 1,
+      "x": 0.55,
+      "y": 0.85
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "An einem hellen Tag stehen die Schwestern auf der Wiese. Die Sonne scheint, und über ihnen hängt eine bunte Regenbogenwolke.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich muss dir etwas sagen. Vorhin sind alle losgerannt, und ich stand noch am Rand.",
+      "who": "kleine",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Da hast du dich sicher allein gefühlt.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wiggle",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "kleine",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ja. Ich wollte mitspielen, aber ich habe mich nicht getraut, es zu sagen.",
+      "who": "kleine",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Das tut mir leid. Ich habe es nicht rechtzeitig bemerkt.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.48,
+      "y": 0.85
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Komm, wir gehen erst langsam heim und reden in Ruhe weiter.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "b2",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "girl-in-her-room/0",
+      "looks": "left",
+      "role": "schwester",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.85
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Zu Hause ist es still im Zimmer. Fenster, Schrank und Lampe sind da, doch die große Schwester denkt noch an die Wiese.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "kleine",
+      "withPrevious": false,
+      "x": 0.35,
+      "y": 0.85
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich erzähle dir, was mich beschäftigt. Meine kleine Schwester fühlte sich auf der Wiese allein.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Und du hast gedacht, du hättest besser aufpassen können.",
+      "who": "kleine",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ja. Ich möchte morgen zuerst zuhören, bevor alle loslaufen.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Dann sagst du mir: Möchtest du mitspielen? Und wartest meine Antwort ab.",
+      "who": "kleine",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "So machen wir es. Niemand wird übergangen. Versprochen.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "cut"
+   }
+  ],
+  "title": "Vom Wiesenrand ins Zimmer"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 4662,
+   "costUsd": 0.000709622,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2777,
+   "outputTokens": 1992,
+   "reasoningTokens": 844,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "name": "die große Schwester",
+      "role": "schwester",
+      "voice": "normal"
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "name": "das kleine Mädchen",
+      "role": "kleine",
+      "voice": "high"
+     }
+    ],
+    "mood": "calm",
+    "outline": [
+     {
+      "place": "b1",
+      "scene": 1,
+      "summary": "Auf der Wiese unter Sonne und Regenbogenwolke erzählt die kleine Schwester, dass sie sich ausgeschlossen fühlt, weil alle schon loslaufen."
+     },
+     {
+      "place": "b2",
+      "scene": 2,
+      "summary": "Zu Hause im Zimmer denkt die große Schwester nach, gesteht ihre Sorge ein und verspricht, morgen zuerst zuzuhören und niemanden zu übergehen."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "b1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "left",
+        "role": "schwester",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.85
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "right",
+        "role": "kleine",
+        "size": 1,
+        "x": 0.55,
+        "y": 0.85
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "An einem hellen Tag stehen die Schwestern auf der Wiese. Die Sonne scheint, und über ihnen hängt eine bunte Regenbogenwolke.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich muss dir etwas sagen. Vorhin sind alle losgerannt, und ich stand noch am Rand.",
+        "who": "kleine",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Da hast du dich sicher allein gefühlt.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "kleine",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ja. Ich wollte mitspielen, aber ich habe mich nicht getraut, es zu sagen.",
+        "who": "kleine",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Das tut mir leid. Ich habe es nicht rechtzeitig bemerkt.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.48,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Komm, wir gehen erst langsam heim und reden in Ruhe weiter.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "b2",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "girl-in-her-room/0",
+        "looks": "left",
+        "role": "schwester",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.85
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Zu Hause ist es still im Zimmer. Fenster, Schrank und Lampe sind da, doch die große Schwester denkt noch an die Wiese.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "kleine",
+        "withPrevious": false,
+        "x": 0.35,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich erzähle dir, was mich beschäftigt. Meine kleine Schwester fühlte sich auf der Wiese allein.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Und du hast gedacht, du hättest besser aufpassen können.",
+        "who": "kleine",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ja. Ich möchte morgen zuerst zuhören, bevor alle loslaufen.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Dann sagst du mir: Möchtest du mitspielen? Und wartest meine Antwort ab.",
+        "who": "kleine",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "So machen wir es. Niemand wird übergangen. Versprochen.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     }
+    ],
+    "title": "Vom Wiesenrand ins Zimmer"
+   }
+  }
+ ]
+}

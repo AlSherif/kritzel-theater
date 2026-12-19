@@ -1,0 +1,507 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-pencil-princesses-sideways__tone-cozy-c",
+  "title": "Die Prinzessinnen suchen das große Herz",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:pencil-princesses-sideways__tone-cozy",
+   "tone:cozy"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "tasche",
+      "name": "Prinzessin mit Tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "zopf",
+      "name": "Mädchen mit Zopf",
+      "figure": "pencil-princesses-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "pferd",
+      "name": "Mädchen mit Pferdeschwanz",
+      "figure": "pencil-princesses-sideways/3",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "klein",
+      "name": "ganz kleine Figur",
+      "figure": "pencil-princesses-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "gesicht",
+      "name": "gerahmtes Gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herz",
+      "name": "großes Herz",
+      "figure": "pencil-princesses-sideways/6",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "tasche",
+        "at": {
+         "x": 0.56,
+         "y": 0.95
+        },
+        "facing": "left",
+        "scale": 2.1285714285714286,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.35,
+         "y": 0.95
+        },
+        "facing": "right",
+        "scale": 1.5714285714285716,
+        "figure": null
+       },
+       {
+        "role": "pferd",
+        "at": {
+         "x": 0.25,
+         "y": 0.94
+        },
+        "facing": "right",
+        "scale": 1.342857142857143,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.46,
+         "y": 0.95
+        },
+        "facing": "left",
+        "scale": 0.8571428571428573,
+        "figure": null
+       },
+       {
+        "role": "gesicht",
+        "at": {
+         "x": 0.25,
+         "y": 0.35
+        },
+        "facing": "right",
+        "scale": 0.41428571428571426,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Auf dem Papier stehen die Figuren mit Kronen. Aber das große Herz ist nicht da. Wo ist es nur?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tasche"
+        },
+        "text": "Oh nein, unser großes Herz ist weg. Wir müssen es zusammen suchen!",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "tasche",
+        "kind": "tilt",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 600
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gesicht"
+        },
+        "text": "Ich sehe von der Wand aus etwas Rotes glitzern. Schaut euch gut um!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "Vielleicht ist es hinter der kleinen Pflanze im Topf?",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "zopf",
+        "durationMs": 300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Ich schaue mit dir. Gemeinsam geht es leichter!",
+        "recording": null
+       }
+      ],
+      "stageWish": "Das rote Glitzern oben links soll sanft funkeln."
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "tasche",
+        "at": {
+         "x": 0.56,
+         "y": 0.95
+        },
+        "facing": "left",
+        "scale": 2.1285714285714286,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.35,
+         "y": 0.95
+        },
+        "facing": "right",
+        "scale": 1.5714285714285716,
+        "figure": null
+       },
+       {
+        "role": "pferd",
+        "at": {
+         "x": 0.25,
+         "y": 0.94
+        },
+        "facing": "right",
+        "scale": 1.342857142857143,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.46,
+         "y": 0.95
+        },
+        "facing": "left",
+        "scale": 0.8571428571428573,
+        "figure": null
+       },
+       {
+        "role": "gesicht",
+        "at": {
+         "x": 0.25,
+         "y": 0.35
+        },
+        "facing": "right",
+        "scale": 0.41428571428571426,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Mädchen laufen ein Stück nach links und ein Stück nach rechts und schauen überall.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "zopf",
+          "to": {
+           "x": 0.42,
+           "y": 0.95
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "pferd",
+          "to": {
+           "x": 0.18,
+           "y": 0.94
+          },
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "pferd"
+        },
+        "text": "Hier bei der Pflanze ist es nicht. Aber ich gebe nicht auf!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gesicht"
+        },
+        "text": "Ganz ruhig. Antwort: Hört auf euren Bauch und schaut in die Mitte!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "tasche",
+        "to": {
+         "x": 0.5,
+         "y": 0.95
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "In der Mitte? Ich komme auch schnell dazu!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "klein",
+        "times": 2,
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "tasche",
+        "at": {
+         "x": 0.62,
+         "y": 0.95
+        },
+        "facing": "left",
+        "scale": 2.1285714285714286,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.42,
+         "y": 0.95
+        },
+        "facing": "right",
+        "scale": 1.5714285714285716,
+        "figure": null
+       },
+       {
+        "role": "pferd",
+        "at": {
+         "x": 0.18,
+         "y": 0.94
+        },
+        "facing": "right",
+        "scale": 1.342857142857143,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.5,
+         "y": 0.95
+        },
+        "facing": "right",
+        "scale": 0.8571428571428573,
+        "figure": null
+       },
+       {
+        "role": "gesicht",
+        "at": {
+         "x": 0.25,
+         "y": 0.35
+        },
+        "facing": "right",
+        "scale": 0.41428571428571426,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Ich höre es klopfen! Es ist ganz nah bei uns!",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "herz",
+        "to": {
+         "x": 0.52,
+         "y": 0.82
+        },
+        "from": "right",
+        "durationMs": 2000
+       },
+       {
+        "type": "scale",
+        "role": "herz",
+        "factor": 0.41428571428571426,
+        "durationMs": 400
+       },
+       {
+        "type": "wiggle",
+        "role": "herz",
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "herz",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gesicht"
+        },
+        "text": "Da ist es ja! Man findet ein Herz am besten, wenn man zusammen sucht.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tasche"
+        },
+        "text": "Danke, liebes Gesicht! Jetzt sind wir wieder alle zusammen.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "zopf",
+          "times": 3,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "pferd",
+          "times": 3,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und so tanzen die Prinzessinnen mit dem großen Herz und freuen sich, dass sie zusammen sind.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Ein warmes, gemütliches Licht soll über alle scheinen."
+     }
+    ]
+   }
+  }
+ }
+}

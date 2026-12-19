@@ -1,0 +1,746 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Die Tiere feiern ein Fest, aber Quaki kommt zu spät. Alle Tiere sollen etwas sagen.",
+ "input": "animals-in-enclosures",
+ "language": "de",
+ "flow": "c",
+ "genre": "detective",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001098172,
+ "writingMs": 5358,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 58.4,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   28
+  ],
+  "outline summary": [
+   114,
+   114
+  ],
+  "role name": [
+   6,
+   5,
+   6,
+   11,
+   6
+  ],
+  "narration line": [
+   87,
+   60,
+   66
+  ],
+  "dialogue line": [
+   54,
+   51,
+   54,
+   59,
+   44,
+   56,
+   58,
+   55,
+   60
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/animals-in-enclosures__genre-detective-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3117,
+ "reasoningTokens": 1201,
+ "promptId": "animals-in-enclosures__genre-detective",
+ "first": {
+  "cast": [
+   {
+    "figure": "animals-in-enclosures/0",
+    "name": "Hoppel",
+    "role": "hoppel",
+    "voice": "high"
+   },
+   {
+    "figure": "animals-in-enclosures/1",
+    "name": "Quaki",
+    "role": "quaki",
+    "voice": "normal"
+   },
+   {
+    "figure": "animals-in-enclosures/2",
+    "name": "Brauni",
+    "role": "brauni",
+    "voice": "normal"
+   },
+   {
+    "figure": "animals-in-enclosures/4",
+    "name": "Rotkäppchen",
+    "role": "rotkaeppchen",
+    "voice": "high"
+   },
+   {
+    "figure": "animals-in-enclosures/5",
+    "name": "Piepsi",
+    "role": "piepsi",
+    "voice": "high"
+   }
+  ],
+  "mood": "exciting",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Die Tiere feiern ein Fest im Gehege, aber Quaki fehlt. Sie suchen als Detektive nach Hinweisen bei der rosa Kiste."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "Quaki kommt zu spät und erklärt: Er hat einen Blumenkranz für das Fest geholt. Das Rätsel ist gelöst, alle feiern."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "left",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.31,
+      "y": 0.65
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "looks": "right",
+      "role": "brauni",
+      "size": 1,
+      "x": 0.57,
+      "y": 0.7
+     },
+     {
+      "figure": "animals-in-enclosures/4",
+      "looks": "left",
+      "role": "rotkaeppchen",
+      "size": 1,
+      "x": 0.65,
+      "y": 0.75
+     },
+     {
+      "figure": "animals-in-enclosures/5",
+      "looks": "right",
+      "role": "piepsi",
+      "size": 1,
+      "x": 0.85,
+      "y": 0.75
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Heute feiern die Tiere im Gehege ein Fest auf der Wiese. Alle sind da, nur Quaki fehlt!",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich habe die Blumen mitgebracht. Wo bleibt Quaki denn?",
+      "who": "rotkaeppchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich habe lustige Lieder mitgebracht. Kommt er noch?",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Wir sind kleine Detektive. Schauen wir nach Hinweisen!",
+      "who": "brauni",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0.42,
+      "y": 0.65
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hier steht eine rosa Kiste. Hat Quaki sich darin versteckt?",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Kein Quaki in der Kiste. Aber wer hüpft denn da auf dem Weg?",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "right",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.42,
+      "y": 0.65
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "looks": "right",
+      "role": "brauni",
+      "size": 1,
+      "x": 0.57,
+      "y": 0.7
+     },
+     {
+      "figure": "animals-in-enclosures/4",
+      "looks": "right",
+      "role": "rotkaeppchen",
+      "size": 1,
+      "x": 0.65,
+      "y": 0.75
+     },
+     {
+      "figure": "animals-in-enclosures/5",
+      "looks": "right",
+      "role": "piepsi",
+      "size": 1,
+      "x": 0.85,
+      "y": 0.75
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 3,
+      "side": "right",
+      "text": "",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0.7,
+      "y": 0.8
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Quaki, quaki! Ich bin spät, aber ich bin da!",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Quaki war nicht verloren. Er hat einen kleinen Blumenkranz geholt.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Detektive fragen: Warum bist du zu spät gekommen, Quaki?",
+      "who": "brauni",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich wollte den Blumenkranz für unser Fest nicht vergessen.",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Gefunden! Das Rätsel ist gelöst. Jetzt feiern wir alle!",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Und Quaki bekommt den schönsten Platz beim kleinen Häuschen!",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 3,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "rotkaeppchen",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Quaki kommt zu spät zum Fest"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 5358,
+   "costUsd": 0.001098172,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2081,
+   "outputTokens": 3117,
+   "reasoningTokens": 1201,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "name": "Hoppel",
+      "role": "hoppel",
+      "voice": "high"
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "normal"
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "name": "Brauni",
+      "role": "brauni",
+      "voice": "normal"
+     },
+     {
+      "figure": "animals-in-enclosures/4",
+      "name": "Rotkäppchen",
+      "role": "rotkaeppchen",
+      "voice": "high"
+     },
+     {
+      "figure": "animals-in-enclosures/5",
+      "name": "Piepsi",
+      "role": "piepsi",
+      "voice": "high"
+     }
+    ],
+    "mood": "exciting",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Die Tiere feiern ein Fest im Gehege, aber Quaki fehlt. Sie suchen als Detektive nach Hinweisen bei der rosa Kiste."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "Quaki kommt zu spät und erklärt: Er hat einen Blumenkranz für das Fest geholt. Das Rätsel ist gelöst, alle feiern."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "left",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.31,
+        "y": 0.65
+       },
+       {
+        "figure": "animals-in-enclosures/2",
+        "looks": "right",
+        "role": "brauni",
+        "size": 1,
+        "x": 0.57,
+        "y": 0.7
+       },
+       {
+        "figure": "animals-in-enclosures/4",
+        "looks": "left",
+        "role": "rotkaeppchen",
+        "size": 1,
+        "x": 0.65,
+        "y": 0.75
+       },
+       {
+        "figure": "animals-in-enclosures/5",
+        "looks": "right",
+        "role": "piepsi",
+        "size": 1,
+        "x": 0.85,
+        "y": 0.75
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Heute feiern die Tiere im Gehege ein Fest auf der Wiese. Alle sind da, nur Quaki fehlt!",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich habe die Blumen mitgebracht. Wo bleibt Quaki denn?",
+        "who": "rotkaeppchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich habe lustige Lieder mitgebracht. Kommt er noch?",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Wir sind kleine Detektive. Schauen wir nach Hinweisen!",
+        "who": "brauni",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0.42,
+        "y": 0.65
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hier steht eine rosa Kiste. Hat Quaki sich darin versteckt?",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Kein Quaki in der Kiste. Aber wer hüpft denn da auf dem Weg?",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.42,
+        "y": 0.65
+       },
+       {
+        "figure": "animals-in-enclosures/2",
+        "looks": "right",
+        "role": "brauni",
+        "size": 1,
+        "x": 0.57,
+        "y": 0.7
+       },
+       {
+        "figure": "animals-in-enclosures/4",
+        "looks": "right",
+        "role": "rotkaeppchen",
+        "size": 1,
+        "x": 0.65,
+        "y": 0.75
+       },
+       {
+        "figure": "animals-in-enclosures/5",
+        "looks": "right",
+        "role": "piepsi",
+        "size": 1,
+        "x": 0.85,
+        "y": 0.75
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 3,
+        "side": "right",
+        "text": "",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0.7,
+        "y": 0.8
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Quaki, quaki! Ich bin spät, aber ich bin da!",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Quaki war nicht verloren. Er hat einen kleinen Blumenkranz geholt.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Detektive fragen: Warum bist du zu spät gekommen, Quaki?",
+        "who": "brauni",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich wollte den Blumenkranz für unser Fest nicht vergessen.",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Gefunden! Das Rätsel ist gelöst. Jetzt feiern wir alle!",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Und Quaki bekommt den schönsten Platz beim kleinen Häuschen!",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 3,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "rotkaeppchen",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Quaki kommt zu spät zum Fest"
+   }
+  }
+ ]
+}

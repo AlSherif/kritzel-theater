@@ -1,0 +1,327 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "",
+ "input": "painted-owl-on-branch",
+ "language": "en",
+ "flow": "c",
+ "seed": "wish",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0012349,
+ "writingMs": 7481,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 25.9,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   14
+  ],
+  "outline summary": [
+   140
+  ],
+  "role name": [
+   7,
+   15
+  ],
+  "narration line": [
+   60,
+   81
+  ],
+  "dialogue line": [
+   33,
+   48
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/painted-owl-on-branch__seed-wish-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 1639,
+ "reasoningTokens": 813,
+ "promptId": "painted-owl-on-branch__seed-wish",
+ "first": {
+  "title": "The Owl's Wish",
+  "mood": "calm",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "A sleepy owl sits on a branch in autumn. The little red leaf makes a wish to keep the owl warm, and the wish comes true in a surprising way."
+   }
+  ],
+  "cast": [
+   {
+    "role": "owl",
+    "name": "the owl",
+    "figure": "painted-owl-on-branch/0",
+    "voice": "normal"
+   },
+   {
+    "role": "littleleaf",
+    "name": "the little leaf",
+    "figure": "painted-owl-on-branch/2",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "owl",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "littleleaf",
+      "figure": "painted-owl-on-branch/2",
+      "x": 0.34,
+      "y": 0.28,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Up on the branch, the owl was sleeping with her eyes closed.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "littleleaf",
+      "text": "I wish I could keep the owl warm!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "grow",
+      "who": "littleleaf",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 2,
+      "amount": 3,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "littleleaf",
+      "text": "",
+      "x": 0.5,
+      "y": 0.6,
+      "side": "none",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "The wish came true, but the little leaf became a soft, warm blanket over the owl.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "owl",
+      "text": "Oh! What a cosy blanket. Thank you, little leaf!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 7481,
+   "costUsd": 0.0012349,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Anthropic",
+   "finishReason": "stop",
+   "inputTokens": 4154,
+   "outputTokens": 1639,
+   "reasoningTokens": 813,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Owl's Wish",
+    "mood": "calm",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "A sleepy owl sits on a branch in autumn. The little red leaf makes a wish to keep the owl warm, and the wish comes true in a surprising way."
+     }
+    ],
+    "cast": [
+     {
+      "role": "owl",
+      "name": "the owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": "normal"
+     },
+     {
+      "role": "littleleaf",
+      "name": "the little leaf",
+      "figure": "painted-owl-on-branch/2",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "owl",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "littleleaf",
+        "figure": "painted-owl-on-branch/2",
+        "x": 0.34,
+        "y": 0.28,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Up on the branch, the owl was sleeping with her eyes closed.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "littleleaf",
+        "text": "I wish I could keep the owl warm!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "grow",
+        "who": "littleleaf",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 2,
+        "amount": 3,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "littleleaf",
+        "text": "",
+        "x": 0.5,
+        "y": 0.6,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "The wish came true, but the little leaf became a soft, warm blanket over the owl.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Oh! What a cosy blanket. Thank you, little leaf!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

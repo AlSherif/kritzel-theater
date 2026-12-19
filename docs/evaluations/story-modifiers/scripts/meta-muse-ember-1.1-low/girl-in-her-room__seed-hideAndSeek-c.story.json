@@ -1,0 +1,337 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-girl-in-her-room__seed-hideAndSeek-c",
+  "title": "Verstecken im Zimmer",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:girl-in-her-room__seed-hideAndSeek",
+   "seed:hideAndSeek"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "maedchen",
+      "name": "das Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bildschirm",
+      "name": "der Bildschirm",
+      "figure": "girl-in-her-room/6",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kiste",
+      "name": "die kleine Kiste",
+      "figure": "girl-in-her-room/8",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room:6"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.52,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 0.8285714285714287,
+        "figure": null
+       },
+       {
+        "role": "bildschirm",
+        "at": {
+         "x": 0.45,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 0.5285714285714285,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.58,
+         "y": 0.68
+        },
+        "facing": "right",
+        "scale": 0.18571428571428553,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Das Mädchen möchte Verstecken spielen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Ich zähle bis zehn. Versteck dich gut!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Ja! Ich verstecke mich hinter der Kiste.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "maedchen",
+        "to": {
+         "x": 0.6,
+         "y": 0.68
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "scale",
+        "role": "maedchen",
+        "factor": 0.45571428571428585,
+        "durationMs": 500
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room:6"
+      },
+      "onStage": [
+       {
+        "role": "bildschirm",
+        "at": {
+         "x": 0.45,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 0.5285714285714285,
+        "figure": null
+       },
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.6,
+         "y": 0.68
+        },
+        "facing": "left",
+        "scale": 0.45571428571428585,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.56,
+         "y": 0.68
+        },
+        "facing": "right",
+        "scale": 0.18571428571428553,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Bereit? Wo bist du denn?",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "bildschirm",
+        "to": {
+         "x": 0.38,
+         "y": 0.7
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Nicht hinter dem Tisch. Wo kann sie sein?",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "kiste",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Huch, die kleine Kiste hat gewackelt!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room:6"
+      },
+      "onStage": [
+       {
+        "role": "bildschirm",
+        "at": {
+         "x": 0.42,
+         "y": 0.68
+        },
+        "facing": "right",
+        "scale": 0.5285714285714285,
+        "figure": null
+       },
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.6,
+         "y": 0.68
+        },
+        "facing": "left",
+        "scale": 0.45571428571428585,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.56,
+         "y": 0.68
+        },
+        "facing": "right",
+        "scale": 0.18571428571428553,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "move",
+        "role": "bildschirm",
+        "to": {
+         "x": 0.5,
+         "y": 0.68
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "bounce",
+        "role": "maedchen",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "scale",
+        "role": "maedchen",
+        "factor": 1.4914285714285718,
+        "durationMs": 500
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Gefunden! Hier bin ich!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "maedchen",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Ja! Gut versteckt hast du dich!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

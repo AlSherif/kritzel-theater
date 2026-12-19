@@ -15,6 +15,8 @@ import 'ai_scan_eval.dart' show RecordingClient;
 import 'story_eval.dart';
 import 'story_format.dart';
 import 'story_inputs.dart';
+import 'story_modifiers.dart';
+import 'story_modifiers_signals.dart';
 
 /// The story spike's dry run (plan story-generation-spike, T1/T2): builds every input and request
 /// of the evaluation, checks them against the gateway's limits, and runs the runner end to end on
@@ -472,5 +474,170 @@ void main() {
       expect(file.readAsStringSync(), isNot(contains(_fakeKey)),
           reason: file.path);
     }
+  });
+
+  test('the modifier runs: candidates and the prompts each run derives', () {
+    expect(tones.length, inInclusiveRange(4, 8));
+    expect(genres.length, inInclusiveRange(4, 8));
+    expect(seeds, hasLength(10));
+    for (final list in [tones, genres, seeds]) {
+      expect({for (final m in list) m.id}, hasLength(list.length));
+      for (final m in list) {
+        expect(m.id, matches(RegExp(r'^[a-z][A-Za-z]*$')));
+        expect([m.en, m.de, m.instruction], everyElement(isNotEmpty));
+      }
+    }
+    final all = modifierPrompts(ModifierRun.values.toSet());
+    expect({for (final p in all) p.id}, hasLength(all.length));
+    int count(ModifierRun run) => modifierPrompts({run}).length;
+    expect(count(ModifierRun.base), 9);
+    expect(count(ModifierRun.again), 9);
+    expect(count(ModifierRun.blank), seedInputs.length);
+    expect(count(ModifierRun.tones), 9 * tones.length);
+    expect(count(ModifierRun.genres), 9 * genres.length);
+    expect(count(ModifierRun.seeds), seedInputs.length * seeds.length);
+    expect(count(ModifierRun.combos), comboInputs.length * 6);
+    expect(count(ModifierRun.revised), 9 * revisedTones.length);
+    // An id filter starts its own run only when no run is named.
+    expect(modifierRunsFrom({}), isEmpty);
+    expect(
+        modifierRunsFrom({'KRITZEL_STORY_TONES': 'calm'}), {ModifierRun.tones});
+    expect(
+        modifierRunsFrom({
+          'KRITZEL_STORY_MODIFIER_RUNS': 'revised',
+          'KRITZEL_STORY_TONES': 'exciting',
+        }),
+        {ModifierRun.revised});
+    expect(
+        modifierPrompts({ModifierRun.tones},
+            toneIds: {'calm'}, inputIds: {'girl-in-her-room'}).map((p) => p.id),
+        ['girl-in-her-room__tone-calm']);
+    final languages = [
+      for (final p in modifierPrompts({ModifierRun.base})) p.language
+    ];
+    expect(languages.where((l) => l == 'de'), hasLength(5));
+    for (final p in modifierPrompts({ModifierRun.seeds, ModifierRun.blank})) {
+      expect(p.text, isEmpty, reason: p.id);
+    }
+  });
+
+  test(
+      'a modifier request says the tone, genre and idea and keeps to the limits',
+      () {
+    final story = _story();
+    for (final prompt in modifierPrompts(ModifierRun.values.toSet())) {
+      final input = inputsById(inputs)[prompt.input]!;
+      final text = describeInput(input, prompt);
+      for (final m in [prompt.tone, prompt.genre, prompt.seed]) {
+        if (m != null) expect(text, contains(m.instruction), reason: prompt.id);
+      }
+      if (prompt.text.isEmpty) {
+        expect(text, contains('The family gave no prompt'), reason: prompt.id);
+        expect(text, isNot(contains('The family asks for')));
+      } else {
+        expect(text, contains(prompt.text));
+      }
+      for (final request in [
+        oneCallRequest(input, prompt),
+        repairRequest(input, prompt, story, ['scene 1: a problem']),
+      ]) {
+        // The modifiers travel with the repair too.
+        if (prompt.tone case final tone?) {
+          expect((request.parts.single as AiText).text,
+              contains(tone.instruction));
+        }
+        expect(() => checkRequestLimits(request), returnsNormally,
+            reason: prompt.id);
+      }
+    }
+    // Without a modifier the request is the story spike's, word for word.
+    final plain = storyPrompts.first;
+    expect(
+        describeWish(plain), 'The family asks for (German): ${plain.text}\n');
+  });
+
+  test('the runner writes modifier runs to their own folder, in shards',
+      () async {
+    final out = Directory.systemTemp.createTempSync('story-modifiers-dry');
+    addTearDown(() => out.deleteSync(recursive: true));
+    final prompts = modifierPrompts(
+        {ModifierRun.base, ModifierRun.again, ModifierRun.tones},
+        toneIds: {'funny', 'calm'}, inputIds: {'girl-in-her-room'});
+    final jobs = await runStoryEvaluation(
+      StoryEvalConfig(
+        apiKey: _fakeKey,
+        models: ['test/paid@low'],
+        prompts: prompts,
+        flows: [Flow.c],
+        promptShards: 2,
+        out: out.path,
+      ),
+      inputs: inputs,
+      http: () => RecordingClient(_fakeOpenRouter(), _fakeKey),
+    );
+    expect(
+        jobs.map((j) => j.prompt.id).toSet(), {for (final p in prompts) p.id});
+    expect(jobs.every((j) => j.valid), isTrue);
+    final raw = jsonDecode(
+        File('${out.path}/raw/test-paid-low/girl-in-her-room__tone-calm-c.json')
+            .readAsStringSync()) as Map<String, Object?>;
+    expect(raw['tone'], 'calm');
+    final calm = jobs.firstWhere((j) => j.prompt.tone?.id == 'calm');
+    final stored =
+        decodeStory(jsonDecode(File(calm.scriptPath!).readAsStringSync()));
+    expect(stored.tags, contains('tone:calm'));
+
+    final answers = readModifierAnswers('${out.path}/raw');
+    expect(answers.map((a) => a.what).toSet(),
+        {'base', 'again', 'tone-funny', 'tone-calm'});
+    final signals = modifierSignals(answers);
+    final funny = signals['tone-funny']! as Map<String, Object?>;
+    expect(funny['marker'], 'funny');
+    expect(funny['pairs'], 1);
+    expect((signals['base']! as Map)['pairs'], 1, reason: 'base vs again');
+    for (final file in out.listSync(recursive: true).whereType<File>()) {
+      expect(file.readAsStringSync(), isNot(contains(_fakeKey)),
+          reason: file.path);
+    }
+  });
+
+  test('the signals: rhymes, marker words, word distance', () {
+    DraftStory story(List<String> lines, {String? mood}) => readStory({
+          'title': 'T',
+          'mood': mood ?? 'cheerful',
+          'outline': const [],
+          'cast': const [],
+          'scenes': [
+            {
+              'scene': 1,
+              'place': 's1',
+              'transition': 'cut',
+              'journey': false,
+              'start': const [],
+              'steps': [
+                for (final l in lines) _step('say', text: l),
+                _step('effect', who: 'stage', text: 'night'),
+                _step('bounce', who: 'lina', amount: 2),
+              ],
+              'stageWish': '',
+            }
+          ],
+        });
+    final rhymed = StorySignals(story([
+      'Die Katze sitzt im Haus,',
+      'da kommt die kleine Maus.',
+      'Sie lacht und lacht so laut,',
+      'das Lachen klingt vertraut.',
+    ]));
+    expect(rhymed.rhymeShare, closeTo(2 / 3, 0.01));
+    expect(rhymed.markers['funny'], 3, reason: 'lacht, lacht, Lachen');
+    expect(rhymed.markers['calm'], 0, reason: '"flach" is no "lach"');
+    expect(rhymed.stageEffects, ['night']);
+    expect(rhymed.moves, 1);
+    final plain = StorySignals(story(['The cat sleeps.', 'Good night, cat.']));
+    expect(plain.rhymeShare, 0, reason: 'the same word is no rhyme');
+    expect(plain.markers['calm'], 2);
+    expect(wordDistance(plain, plain), 0);
+    expect(wordDistance(plain, rhymed), 1);
   });
 }

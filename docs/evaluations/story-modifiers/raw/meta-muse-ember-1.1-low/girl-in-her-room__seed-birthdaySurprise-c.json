@@ -1,0 +1,707 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "c",
+ "seed": "birthdaySurprise",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001105708,
+ "writingMs": 5444,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 43.1,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   35
+  ],
+  "outline summary": [
+   124,
+   124
+  ],
+  "role name": [
+   11,
+   16,
+   14,
+   16
+  ],
+  "narration line": [
+   92,
+   58
+  ],
+  "dialogue line": [
+   39,
+   42,
+   42,
+   46,
+   26,
+   39,
+   58
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/girl-in-her-room__seed-birthdaySurprise-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3131,
+ "reasoningTokens": 970,
+ "promptId": "girl-in-her-room__seed-birthdaySurprise",
+ "first": {
+  "cast": [
+   {
+    "figure": "girl-in-her-room/0",
+    "name": "das Mädchen",
+    "role": "maedchen",
+    "voice": "high"
+   },
+   {
+    "figure": "girl-in-her-room/8",
+    "name": "die kleine Kiste",
+    "role": "kiste",
+    "voice": "normal"
+   },
+   {
+    "figure": "girl-in-her-room/6",
+    "name": "der Bildschirm",
+    "role": "bildschirm",
+    "voice": "normal"
+   },
+   {
+    "figure": "girl-in-her-room/9",
+    "name": "die kleine Lampe",
+    "role": "lampe",
+    "voice": "high"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Im Zimmer soll das Mädchen Geburtstag haben, doch Bildschirm und Kiste tun geheimnisvoll, und die Kiste raschelt verdächtig."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "Die kleine Lampe leuchtet, alle gratulieren dem Mädchen, und die Überraschung wird mit einem fröhlichen Geburtstag gefeiert."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "girl-in-her-room/0",
+      "looks": "left",
+      "role": "maedchen",
+      "size": 1,
+      "x": 0.52,
+      "y": 0.65
+     },
+     {
+      "figure": "girl-in-her-room/8",
+      "looks": "right",
+      "role": "kiste",
+      "size": 1,
+      "x": 0.55,
+      "y": 0.62
+     },
+     {
+      "figure": "girl-in-her-room/6",
+      "looks": "right",
+      "role": "bildschirm",
+      "size": 1,
+      "x": 0.45,
+      "y": 0.63
+     },
+     {
+      "figure": "girl-in-her-room/9",
+      "looks": "right",
+      "role": "lampe",
+      "size": 1,
+      "x": 0.32,
+      "y": 0.65
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Heute ist ein ganz besonderer Tag im Zimmer, aber alle tun so, als wäre es ein normaler Tag.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Psst! Die Überraschung ist fast fertig.",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wiggle",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "kiste",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "turn",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Was raschelt denn da in der kleinen Kiste?",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "shake",
+      "who": "kiste",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Nichts! Äh ... wir spielen nur Verstecken!",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0.46,
+      "y": 0.65
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Verstecken? Hmm, ihr seid aber ganz aufgeregt.",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "girl-in-her-room/0",
+      "looks": "left",
+      "role": "maedchen",
+      "size": 1,
+      "x": 0.46,
+      "y": 0.65
+     },
+     {
+      "figure": "girl-in-her-room/8",
+      "looks": "left",
+      "role": "kiste",
+      "size": 1,
+      "x": 0.55,
+      "y": 0.62
+     },
+     {
+      "figure": "girl-in-her-room/6",
+      "looks": "right",
+      "role": "bildschirm",
+      "size": 1,
+      "x": 0.45,
+      "y": 0.63
+     },
+     {
+      "figure": "girl-in-her-room/9",
+      "looks": "right",
+      "role": "lampe",
+      "size": 1,
+      "x": 0.32,
+      "y": 0.65
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "lampe",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "kiste",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Alles Gute zum Geburtstag!",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh! Deshalb war alles so geheimnisvoll!",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 3,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Danke! Die kleine Lampe leuchtet, und wir feiern zusammen.",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Und das war die geheime Geburtstagsüberraschung im Zimmer.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Die geheime Geburtstagsüberraschung"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 5444,
+   "costUsd": 0.001105708,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2243,
+   "outputTokens": 3131,
+   "reasoningTokens": 970,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "girl-in-her-room/0",
+      "name": "das Mädchen",
+      "role": "maedchen",
+      "voice": "high"
+     },
+     {
+      "figure": "girl-in-her-room/8",
+      "name": "die kleine Kiste",
+      "role": "kiste",
+      "voice": "normal"
+     },
+     {
+      "figure": "girl-in-her-room/6",
+      "name": "der Bildschirm",
+      "role": "bildschirm",
+      "voice": "normal"
+     },
+     {
+      "figure": "girl-in-her-room/9",
+      "name": "die kleine Lampe",
+      "role": "lampe",
+      "voice": "high"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Im Zimmer soll das Mädchen Geburtstag haben, doch Bildschirm und Kiste tun geheimnisvoll, und die Kiste raschelt verdächtig."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "Die kleine Lampe leuchtet, alle gratulieren dem Mädchen, und die Überraschung wird mit einem fröhlichen Geburtstag gefeiert."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "girl-in-her-room/0",
+        "looks": "left",
+        "role": "maedchen",
+        "size": 1,
+        "x": 0.52,
+        "y": 0.65
+       },
+       {
+        "figure": "girl-in-her-room/8",
+        "looks": "right",
+        "role": "kiste",
+        "size": 1,
+        "x": 0.55,
+        "y": 0.62
+       },
+       {
+        "figure": "girl-in-her-room/6",
+        "looks": "right",
+        "role": "bildschirm",
+        "size": 1,
+        "x": 0.45,
+        "y": 0.63
+       },
+       {
+        "figure": "girl-in-her-room/9",
+        "looks": "right",
+        "role": "lampe",
+        "size": 1,
+        "x": 0.32,
+        "y": 0.65
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Heute ist ein ganz besonderer Tag im Zimmer, aber alle tun so, als wäre es ein normaler Tag.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Psst! Die Überraschung ist fast fertig.",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "turn",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Was raschelt denn da in der kleinen Kiste?",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "shake",
+        "who": "kiste",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Nichts! Äh ... wir spielen nur Verstecken!",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0.46,
+        "y": 0.65
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Verstecken? Hmm, ihr seid aber ganz aufgeregt.",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "girl-in-her-room/0",
+        "looks": "left",
+        "role": "maedchen",
+        "size": 1,
+        "x": 0.46,
+        "y": 0.65
+       },
+       {
+        "figure": "girl-in-her-room/8",
+        "looks": "left",
+        "role": "kiste",
+        "size": 1,
+        "x": 0.55,
+        "y": 0.62
+       },
+       {
+        "figure": "girl-in-her-room/6",
+        "looks": "right",
+        "role": "bildschirm",
+        "size": 1,
+        "x": 0.45,
+        "y": 0.63
+       },
+       {
+        "figure": "girl-in-her-room/9",
+        "looks": "right",
+        "role": "lampe",
+        "size": 1,
+        "x": 0.32,
+        "y": 0.65
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "lampe",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Alles Gute zum Geburtstag!",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh! Deshalb war alles so geheimnisvoll!",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 3,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Danke! Die kleine Lampe leuchtet, und wir feiern zusammen.",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Und das war die geheime Geburtstagsüberraschung im Zimmer.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Die geheime Geburtstagsüberraschung"
+   }
+  }
+ ]
+}

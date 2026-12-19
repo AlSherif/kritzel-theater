@@ -1,0 +1,847 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Die Prinzessinnen suchen das große Herz. Das gerahmte Gesicht an der Wand gibt ihnen Tipps.",
+ "input": "pencil-princesses-sideways",
+ "language": "de",
+ "flow": "c",
+ "genre": "everyday",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001052016,
+ "writingMs": 6994,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 53.3,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   30
+  ],
+  "outline summary": [
+   106,
+   93
+  ],
+  "role name": [
+   22,
+   25,
+   20,
+   29,
+   21,
+   20
+  ],
+  "narration line": [
+   72,
+   55
+  ],
+  "dialogue line": [
+   48,
+   42,
+   37,
+   51,
+   47,
+   44,
+   46,
+   49,
+   59,
+   45,
+   39
+  ],
+  "stage wish": [
+   78
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/pencil-princesses-sideways__genre-everyday-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2976,
+ "reasoningTokens": 688,
+ "promptId": "pencil-princesses-sideways__genre-everyday",
+ "first": {
+  "title": "Die Suche nach dem großen Herz",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Im Zimmer suchen die Prinzessinnen das große Herz. Das gerahmte Gesicht an der Wand gibt ihnen einen Tipp."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "summary": "Die Prinzessinnen folgen dem Tipp, finden das Herz neben dem Rahmen und hängen es wieder auf."
+   }
+  ],
+  "cast": [
+   {
+    "role": "grosse",
+    "name": "die große Figur rechts",
+    "figure": "pencil-princesses-sideways/0",
+    "voice": "deep"
+   },
+   {
+    "role": "tasche",
+    "name": "die Prinzessin mit Tasche",
+    "figure": "pencil-princesses-sideways/1",
+    "voice": "normal"
+   },
+   {
+    "role": "zopf",
+    "name": "das Mädchen mit Zopf",
+    "figure": "pencil-princesses-sideways/2",
+    "voice": "high"
+   },
+   {
+    "role": "pferd",
+    "name": "das Mädchen mit Pferdeschwanz",
+    "figure": "pencil-princesses-sideways/3",
+    "voice": "normal"
+   },
+   {
+    "role": "kleine",
+    "name": "die ganz kleine Figur",
+    "figure": "pencil-princesses-sideways/4",
+    "voice": "high"
+   },
+   {
+    "role": "gesicht",
+    "name": "das gerahmte Gesicht",
+    "figure": "pencil-princesses-sideways/5",
+    "voice": "normal"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "grosse",
+      "figure": "pencil-princesses-sideways/0",
+      "x": 0.72,
+      "y": 0.9,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "x": 0.58,
+      "y": 0.9,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "zopf",
+      "figure": "pencil-princesses-sideways/2",
+      "x": 0.4,
+      "y": 0.9,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "pferd",
+      "figure": "pencil-princesses-sideways/3",
+      "x": 0.28,
+      "y": 0.88,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "kleine",
+      "figure": "pencil-princesses-sideways/4",
+      "x": 0.48,
+      "y": 0.88,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "x": 0.25,
+      "y": 0.45,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Heute räumen alle das Zimmer auf. Doch das große Herz ist nicht mehr da.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "kleine",
+      "text": "Wo ist nur das große Herz? Ich sehe es nirgends.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "zopf",
+      "text": "Ich habe schon unter der Pflanze geschaut.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "pferd",
+      "text": "",
+      "x": 0.32,
+      "y": 0.88,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "pferd",
+      "text": "Hier auf dem Boden ist es auch nicht.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "gesicht",
+      "text": "Schaut einmal nach oben, links neben meinem Rahmen.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "tasche",
+      "text": "Nach oben? Wir versuchen es zusammen von unten.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "kleine",
+      "text": "",
+      "x": 0.36,
+      "y": 0.85,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "zopf",
+      "text": "",
+      "x": 0.42,
+      "y": 0.85,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "turn",
+      "who": "grosse",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "grosse",
+      "figure": "pencil-princesses-sideways/0",
+      "x": 0.72,
+      "y": 0.9,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "x": 0.58,
+      "y": 0.9,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "zopf",
+      "figure": "pencil-princesses-sideways/2",
+      "x": 0.42,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "pferd",
+      "figure": "pencil-princesses-sideways/3",
+      "x": 0.3,
+      "y": 0.88,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "kleine",
+      "figure": "pencil-princesses-sideways/4",
+      "x": 0.36,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "x": 0.25,
+      "y": 0.45,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Alle schauen nach oben. Da ist es ja, neben dem Rahmen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "kleine",
+      "text": "Ich sehe es! Das große Herz hängt dort oben.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "grosse",
+      "text": "Gut geräumt. Wir holen es vorsichtig herunter.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "pferd",
+      "text": "",
+      "x": 0.38,
+      "y": 0.82,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "pferd",
+      "text": "Ich halte es fest, dann hängen wir es gerade auf.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "gesicht",
+      "text": "Das habt ihr fein gemacht. Jetzt sieht es wieder schön aus.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "kleine",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "zopf",
+      "text": "Gefunden! Und das Zimmer ist auch aufgeräumt.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "tasche",
+      "text": "Gemeinsam schauen macht alles leichter.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Das große Herz hängt bei seinem Platz neben dem gerahmten Gesicht an der Wand."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6994,
+   "costUsd": 0.001052016,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 2624,
+   "outputTokens": 2976,
+   "reasoningTokens": 688,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die Suche nach dem großen Herz",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Im Zimmer suchen die Prinzessinnen das große Herz. Das gerahmte Gesicht an der Wand gibt ihnen einen Tipp."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "summary": "Die Prinzessinnen folgen dem Tipp, finden das Herz neben dem Rahmen und hängen es wieder auf."
+     }
+    ],
+    "cast": [
+     {
+      "role": "grosse",
+      "name": "die große Figur rechts",
+      "figure": "pencil-princesses-sideways/0",
+      "voice": "deep"
+     },
+     {
+      "role": "tasche",
+      "name": "die Prinzessin mit Tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": "normal"
+     },
+     {
+      "role": "zopf",
+      "name": "das Mädchen mit Zopf",
+      "figure": "pencil-princesses-sideways/2",
+      "voice": "high"
+     },
+     {
+      "role": "pferd",
+      "name": "das Mädchen mit Pferdeschwanz",
+      "figure": "pencil-princesses-sideways/3",
+      "voice": "normal"
+     },
+     {
+      "role": "kleine",
+      "name": "die ganz kleine Figur",
+      "figure": "pencil-princesses-sideways/4",
+      "voice": "high"
+     },
+     {
+      "role": "gesicht",
+      "name": "das gerahmte Gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "grosse",
+        "figure": "pencil-princesses-sideways/0",
+        "x": 0.72,
+        "y": 0.9,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "tasche",
+        "figure": "pencil-princesses-sideways/1",
+        "x": 0.58,
+        "y": 0.9,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "zopf",
+        "figure": "pencil-princesses-sideways/2",
+        "x": 0.4,
+        "y": 0.9,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "pferd",
+        "figure": "pencil-princesses-sideways/3",
+        "x": 0.28,
+        "y": 0.88,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "kleine",
+        "figure": "pencil-princesses-sideways/4",
+        "x": 0.48,
+        "y": 0.88,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "gesicht",
+        "figure": "pencil-princesses-sideways/5",
+        "x": 0.25,
+        "y": 0.45,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Heute räumen alle das Zimmer auf. Doch das große Herz ist nicht mehr da.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "kleine",
+        "text": "Wo ist nur das große Herz? Ich sehe es nirgends.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "zopf",
+        "text": "Ich habe schon unter der Pflanze geschaut.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "pferd",
+        "text": "",
+        "x": 0.32,
+        "y": 0.88,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "pferd",
+        "text": "Hier auf dem Boden ist es auch nicht.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "gesicht",
+        "text": "Schaut einmal nach oben, links neben meinem Rahmen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "tasche",
+        "text": "Nach oben? Wir versuchen es zusammen von unten.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "kleine",
+        "text": "",
+        "x": 0.36,
+        "y": 0.85,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "zopf",
+        "text": "",
+        "x": 0.42,
+        "y": 0.85,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "turn",
+        "who": "grosse",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "grosse",
+        "figure": "pencil-princesses-sideways/0",
+        "x": 0.72,
+        "y": 0.9,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "tasche",
+        "figure": "pencil-princesses-sideways/1",
+        "x": 0.58,
+        "y": 0.9,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "zopf",
+        "figure": "pencil-princesses-sideways/2",
+        "x": 0.42,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "pferd",
+        "figure": "pencil-princesses-sideways/3",
+        "x": 0.3,
+        "y": 0.88,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "kleine",
+        "figure": "pencil-princesses-sideways/4",
+        "x": 0.36,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "gesicht",
+        "figure": "pencil-princesses-sideways/5",
+        "x": 0.25,
+        "y": 0.45,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Alle schauen nach oben. Da ist es ja, neben dem Rahmen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "kleine",
+        "text": "Ich sehe es! Das große Herz hängt dort oben.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "grosse",
+        "text": "Gut geräumt. Wir holen es vorsichtig herunter.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "pferd",
+        "text": "",
+        "x": 0.38,
+        "y": 0.82,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "pferd",
+        "text": "Ich halte es fest, dann hängen wir es gerade auf.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "gesicht",
+        "text": "Das habt ihr fein gemacht. Jetzt sieht es wieder schön aus.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "kleine",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "zopf",
+        "text": "Gefunden! Und das Zimmer ist auch aufgeräumt.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "tasche",
+        "text": "Gemeinsam schauen macht alles leichter.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Das große Herz hängt bei seinem Platz neben dem gerahmten Gesicht an der Wand."
+     }
+    ]
+   }
+  }
+ ]
+}

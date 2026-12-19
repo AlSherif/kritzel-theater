@@ -1,0 +1,282 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-girl-in-her-room__seed-race-c",
+  "title": "Das große Rennen im Zimmer",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:girl-in-her-room__seed-race",
+   "seed:race"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "bildschirm",
+      "name": "der Bildschirm",
+      "figure": "girl-in-her-room/6",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "maedchen",
+      "name": "das Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kiste",
+      "name": "die kleine Kiste",
+      "figure": "girl-in-her-room/8",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room:6"
+      },
+      "onStage": [
+       {
+        "role": "bildschirm",
+        "at": {
+         "x": 0.45,
+         "y": 0.78
+        },
+        "facing": "left",
+        "scale": 0.5285714285714285,
+        "figure": null
+       },
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.28,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.8285714285714287,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.38,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.18571428571428553,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Heute ist im Zimmer ein ganz besonderes Rennen. Wer kommt zuerst bis zum Schrank?",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "say",
+          "speaker": {
+           "type": "role",
+           "role": "bildschirm"
+          },
+          "text": "Auf die Plätze, fertig, los!",
+          "recording": null
+         },
+         {
+          "type": "move",
+          "role": "maedchen",
+          "to": {
+           "x": 0.55,
+           "y": 0.9
+          },
+          "durationMs": 1500
+         },
+         {
+          "type": "move",
+          "role": "kiste",
+          "to": {
+           "x": 0.65,
+           "y": 0.9
+          },
+          "durationMs": 1500
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Hopp, hopp, ich bin schon ein Stück vorn!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "maedchen",
+          "to": {
+           "x": 0.78,
+           "y": 0.9
+          },
+          "durationMs": 1500
+         },
+         {
+          "type": "move",
+          "role": "kiste",
+          "to": {
+           "x": 0.88,
+           "y": 0.9
+          },
+          "durationMs": 1500
+         }
+        ]
+       },
+       {
+        "type": "wiggle",
+        "role": "kiste",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Oh, die kleine Kiste wackelt! Gleich fällt sie um!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "maedchen",
+          "to": {
+           "x": 0.82,
+           "y": 0.9
+          },
+          "durationMs": 1000
+         },
+         {
+          "type": "figureEffect",
+          "role": "kiste",
+          "kind": "tilt",
+          "strength": 0.6,
+          "direction": null,
+          "durationMs": 600
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Warte, ich helfe dir! Zusammen sind wir schneller.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "kiste",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "maedchen",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "kiste",
+          "times": 2,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Geschafft! Wir sind zusammen am Schrank angekommen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Das war das schönste Rennen, weil wir Freunde sind!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und so haben das Mädchen und die kleine Kiste gelernt: Gemeinsam lachen ist noch schöner als gewinnen.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

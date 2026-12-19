@@ -1,0 +1,394 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Die große Schwester kommt von der Wiese nach Hause in ihr Zimmer und erzählt, was sie erlebt hat.",
+ "input": "photos-without-stage-set",
+ "language": "de",
+ "flow": "c",
+ "tone": "exciting",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0018695,
+ "writingMs": 11182,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 32.6,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   36
+  ],
+  "outline summary": [
+   105,
+   90
+  ],
+  "role name": [
+   19
+  ],
+  "dialogue line": [
+   68,
+   59,
+   52,
+   90
+  ],
+  "stage wish": [
+   39
+  ],
+  "narration line": [
+   45
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/photos-without-stage-set__tone-exciting-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2591,
+ "reasoningTokens": 1508,
+ "promptId": "photos-without-stage-set__tone-exciting",
+ "first": {
+  "title": "Die große Schwester kommt nach Hause",
+  "mood": "exciting",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b1",
+    "summary": "Die große Schwester läuft über die Wiese, weil die Sonne schon untergeht und sie schnell nach Hause muss."
+   },
+   {
+    "scene": 2,
+    "place": "b2",
+    "summary": "Die große Schwester ist endlich in ihrem Zimmer und erzählt glücklich von ihrem Abenteuer."
+   }
+  ],
+  "cast": [
+   {
+    "role": "schwester",
+    "name": "die große Schwester",
+    "figure": "family-on-meadow-sideways/0",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.3,
+      "y": 0.9,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Oje, die Sonne geht schon unter! Ich muss schnell nach Hause laufen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "schwester",
+      "text": "",
+      "x": 0.6,
+      "y": 0.9,
+      "side": "none",
+      "seconds": 4,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "wind",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Da oben zeigt mir der Regenbogen den Weg! Schnell, schnell!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "b2",
+    "transition": "pan",
+    "journey": false,
+    "start": [
+     {
+      "role": "schwester",
+      "figure": "girl-in-her-room/0",
+      "x": 0.5,
+      "y": 0.9,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Geschafft! Ich bin wieder zu Hause in meinem Zimmer!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "light",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Stellt euch vor, die große Sonne hat mir zugewinkt, und der Regenbogen hat mich begleitet!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "schwester",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die große Schwester lacht, und alles ist gut.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Das Licht im Zimmer wird warm und gelb."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 11182,
+   "costUsd": 0.0018695,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 5740,
+   "outputTokens": 2591,
+   "reasoningTokens": 1508,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die große Schwester kommt nach Hause",
+    "mood": "exciting",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b1",
+      "summary": "Die große Schwester läuft über die Wiese, weil die Sonne schon untergeht und sie schnell nach Hause muss."
+     },
+     {
+      "scene": 2,
+      "place": "b2",
+      "summary": "Die große Schwester ist endlich in ihrem Zimmer und erzählt glücklich von ihrem Abenteuer."
+     }
+    ],
+    "cast": [
+     {
+      "role": "schwester",
+      "name": "die große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "schwester",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.3,
+        "y": 0.9,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Oje, die Sonne geht schon unter! Ich muss schnell nach Hause laufen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "schwester",
+        "text": "",
+        "x": 0.6,
+        "y": 0.9,
+        "side": "none",
+        "seconds": 4,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "wind",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Da oben zeigt mir der Regenbogen den Weg! Schnell, schnell!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "b2",
+      "transition": "pan",
+      "journey": false,
+      "start": [
+       {
+        "role": "schwester",
+        "figure": "girl-in-her-room/0",
+        "x": 0.5,
+        "y": 0.9,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Geschafft! Ich bin wieder zu Hause in meinem Zimmer!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "light",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Stellt euch vor, die große Sonne hat mir zugewinkt, und der Regenbogen hat mich begleitet!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "schwester",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die große Schwester lacht, und alles ist gut.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Das Licht im Zimmer wird warm und gelb."
+     }
+    ]
+   }
+  }
+ ]
+}

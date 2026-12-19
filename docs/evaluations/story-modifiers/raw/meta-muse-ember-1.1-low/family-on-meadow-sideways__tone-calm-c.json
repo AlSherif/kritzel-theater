@@ -1,0 +1,1712 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "The big sister teaches the little ones a dance.",
+ "input": "family-on-meadow-sideways",
+ "language": "en",
+ "flow": "c",
+ "tone": "calm",
+ "failure": null,
+ "calls": 2,
+ "costUsd": 0.002464096,
+ "writingMs": 6529,
+ "repairMs": 5213,
+ "scenes": 2,
+ "estimatedSeconds": 49.6,
+ "validFirst": false,
+ "validRepaired": true,
+ "problemsFirst": [
+  "scene 1, step 3, role \"sister\": one role does two things together (withPrevious)",
+  "scene 2, step 4, role \"sister\": one role does two things together (withPrevious)"
+ ],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   29
+  ],
+  "outline summary": [
+   109,
+   84
+  ],
+  "role name": [
+   10,
+   11,
+   11,
+   13,
+   15
+  ],
+  "narration line": [
+   101,
+   73
+  ],
+  "dialogue line": [
+   57,
+   53,
+   26,
+   32,
+   48,
+   30,
+   53
+  ],
+  "stage wish": [
+   41
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/family-on-meadow-sideways__tone-calm-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 6660,
+ "reasoningTokens": 2314,
+ "promptId": "family-on-meadow-sideways__tone-calm",
+ "first": {
+  "cast": [
+   {
+    "figure": "family-on-meadow-sideways/0",
+    "name": "Big Sister",
+    "role": "sister",
+    "voice": "normal"
+   },
+   {
+    "figure": "family-on-meadow-sideways/1",
+    "name": "Tall Friend",
+    "role": "tall",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/2",
+    "name": "Blue Friend",
+    "role": "blue",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/3",
+    "name": "Little Friend",
+    "role": "little",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/4",
+    "name": "Smallest Friend",
+    "role": "smallest",
+    "voice": "high"
+   }
+  ],
+  "mood": "calm",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "On the meadow under the sun and rainbow cloud, Big Sister shows the four little friends a slow, gentle dance."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "Everyone dances very softly together, then slows down and rests quietly for bedtime."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "left",
+      "role": "sister",
+      "size": 1,
+      "x": 0.18,
+      "y": 0.61
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "looks": "left",
+      "role": "tall",
+      "size": 1,
+      "x": 0.47,
+      "y": 0.5
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "looks": "left",
+      "role": "blue",
+      "size": 1,
+      "x": 0.33,
+      "y": 0.54
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "left",
+      "role": "little",
+      "size": 1,
+      "x": 0.59,
+      "y": 0.48
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "looks": "left",
+      "role": "smallest",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.48
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Five friends stand on the meadow. The big sun shines, and the rainbow cloud floats softly above them.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Come close, little ones. I will teach you a gentle dance.",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 3,
+      "side": "none",
+      "text": "",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0.25,
+      "y": 0.61
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "tilt",
+      "who": "sister",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "First, step slowly to the side. Very soft, very slow.",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Like this? Slowly, slowly?",
+      "who": "little",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Yes. You are doing it so gently.",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "Soft, warm evening light over the meadow.",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "right",
+      "role": "sister",
+      "size": 1,
+      "x": 0.25,
+      "y": 0.61
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "looks": "right",
+      "role": "tall",
+      "size": 1,
+      "x": 0.47,
+      "y": 0.5
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "looks": "right",
+      "role": "blue",
+      "size": 1,
+      "x": 0.33,
+      "y": 0.54
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "right",
+      "role": "little",
+      "size": 1,
+      "x": 0.59,
+      "y": 0.48
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "looks": "right",
+      "role": "smallest",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.48
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Now we sway together, like grass on a quiet day.",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wobble",
+      "who": "tall",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wobble",
+      "who": "blue",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wobble",
+      "who": "little",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wobble",
+      "who": "smallest",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 3,
+      "side": "none",
+      "text": "",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "The dance feels calm and cosy.",
+      "who": "blue",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Now let us rest. Close your eyes and breathe quietly.",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "sister",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "tall",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "blue",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "little",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "smallest",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "All five friends rest on the meadow. Good night, little ones. Sleep well.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "The Big Sister's Gentle Dance"
+ },
+ "repaired": {
+  "cast": [
+   {
+    "figure": "family-on-meadow-sideways/0",
+    "name": "Big Sister",
+    "role": "sister",
+    "voice": "normal"
+   },
+   {
+    "figure": "family-on-meadow-sideways/1",
+    "name": "Tall Friend",
+    "role": "tall",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/2",
+    "name": "Blue Friend",
+    "role": "blue",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/3",
+    "name": "Little Friend",
+    "role": "little",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/4",
+    "name": "Smallest Friend",
+    "role": "smallest",
+    "voice": "high"
+   }
+  ],
+  "mood": "calm",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "On the meadow under the sun and rainbow cloud, Big Sister shows the four little friends a slow, gentle dance."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "Everyone dances very softly together, then slows down and rests quietly for bedtime."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "left",
+      "role": "sister",
+      "size": 1,
+      "x": 0.18,
+      "y": 0.61
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "looks": "left",
+      "role": "tall",
+      "size": 1,
+      "x": 0.47,
+      "y": 0.5
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "looks": "left",
+      "role": "blue",
+      "size": 1,
+      "x": 0.33,
+      "y": 0.54
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "left",
+      "role": "little",
+      "size": 1,
+      "x": 0.59,
+      "y": 0.48
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "looks": "left",
+      "role": "smallest",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.48
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Five friends stand on the meadow. The big sun shines, and the rainbow cloud floats softly above them.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Come close, little ones. I will teach you a gentle dance.",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 3,
+      "side": "none",
+      "text": "",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0.25,
+      "y": 0.61
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "tilt",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "First, step slowly to the side. Very soft, very slow.",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Like this? Slowly, slowly?",
+      "who": "little",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Yes. You are doing it so gently.",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "Soft, warm evening light over the meadow.",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "right",
+      "role": "sister",
+      "size": 1,
+      "x": 0.25,
+      "y": 0.61
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "looks": "right",
+      "role": "tall",
+      "size": 1,
+      "x": 0.47,
+      "y": 0.5
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "looks": "right",
+      "role": "blue",
+      "size": 1,
+      "x": 0.33,
+      "y": 0.54
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "right",
+      "role": "little",
+      "size": 1,
+      "x": 0.59,
+      "y": 0.48
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "looks": "right",
+      "role": "smallest",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.48
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Now we sway together, like grass on a quiet day.",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wobble",
+      "who": "tall",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wobble",
+      "who": "blue",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wobble",
+      "who": "little",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wobble",
+      "who": "smallest",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 3,
+      "side": "none",
+      "text": "",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "The dance feels calm and cosy.",
+      "who": "blue",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Now let us rest. Close your eyes and breathe quietly.",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "sister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "tall",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "blue",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "little",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "smallest",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "All five friends rest on the meadow. Good night, little ones. Sleep well.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "The Big Sister's Gentle Dance"
+ },
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6529,
+   "costUsd": 0.001342286,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 1964,
+   "outputTokens": 3813,
+   "reasoningTokens": 1097,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "name": "Big Sister",
+      "role": "sister",
+      "voice": "normal"
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "name": "Tall Friend",
+      "role": "tall",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "name": "Blue Friend",
+      "role": "blue",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "name": "Little Friend",
+      "role": "little",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "name": "Smallest Friend",
+      "role": "smallest",
+      "voice": "high"
+     }
+    ],
+    "mood": "calm",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "On the meadow under the sun and rainbow cloud, Big Sister shows the four little friends a slow, gentle dance."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "Everyone dances very softly together, then slows down and rests quietly for bedtime."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "left",
+        "role": "sister",
+        "size": 1,
+        "x": 0.18,
+        "y": 0.61
+       },
+       {
+        "figure": "family-on-meadow-sideways/1",
+        "looks": "left",
+        "role": "tall",
+        "size": 1,
+        "x": 0.47,
+        "y": 0.5
+       },
+       {
+        "figure": "family-on-meadow-sideways/2",
+        "looks": "left",
+        "role": "blue",
+        "size": 1,
+        "x": 0.33,
+        "y": 0.54
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "left",
+        "role": "little",
+        "size": 1,
+        "x": 0.59,
+        "y": 0.48
+       },
+       {
+        "figure": "family-on-meadow-sideways/4",
+        "looks": "left",
+        "role": "smallest",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.48
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Five friends stand on the meadow. The big sun shines, and the rainbow cloud floats softly above them.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Come close, little ones. I will teach you a gentle dance.",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0.25,
+        "y": 0.61
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "tilt",
+        "who": "sister",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "First, step slowly to the side. Very soft, very slow.",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Like this? Slowly, slowly?",
+        "who": "little",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Yes. You are doing it so gently.",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "Soft, warm evening light over the meadow.",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "right",
+        "role": "sister",
+        "size": 1,
+        "x": 0.25,
+        "y": 0.61
+       },
+       {
+        "figure": "family-on-meadow-sideways/1",
+        "looks": "right",
+        "role": "tall",
+        "size": 1,
+        "x": 0.47,
+        "y": 0.5
+       },
+       {
+        "figure": "family-on-meadow-sideways/2",
+        "looks": "right",
+        "role": "blue",
+        "size": 1,
+        "x": 0.33,
+        "y": 0.54
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "right",
+        "role": "little",
+        "size": 1,
+        "x": 0.59,
+        "y": 0.48
+       },
+       {
+        "figure": "family-on-meadow-sideways/4",
+        "looks": "right",
+        "role": "smallest",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.48
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Now we sway together, like grass on a quiet day.",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wobble",
+        "who": "tall",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wobble",
+        "who": "blue",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wobble",
+        "who": "little",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wobble",
+        "who": "smallest",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "The dance feels calm and cosy.",
+        "who": "blue",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Now let us rest. Close your eyes and breathe quietly.",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "sister",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "tall",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "blue",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "little",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "smallest",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "All five friends rest on the meadow. Good night, little ones. Sleep well.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "The Big Sister's Gentle Dance"
+   }
+  },
+  {
+   "kind": "repair",
+   "latencyMs": 5213,
+   "costUsd": 0.00112181,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 3520,
+   "outputTokens": 2847,
+   "reasoningTokens": 1217,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "name": "Big Sister",
+      "role": "sister",
+      "voice": "normal"
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "name": "Tall Friend",
+      "role": "tall",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "name": "Blue Friend",
+      "role": "blue",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "name": "Little Friend",
+      "role": "little",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "name": "Smallest Friend",
+      "role": "smallest",
+      "voice": "high"
+     }
+    ],
+    "mood": "calm",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "On the meadow under the sun and rainbow cloud, Big Sister shows the four little friends a slow, gentle dance."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "Everyone dances very softly together, then slows down and rests quietly for bedtime."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "left",
+        "role": "sister",
+        "size": 1,
+        "x": 0.18,
+        "y": 0.61
+       },
+       {
+        "figure": "family-on-meadow-sideways/1",
+        "looks": "left",
+        "role": "tall",
+        "size": 1,
+        "x": 0.47,
+        "y": 0.5
+       },
+       {
+        "figure": "family-on-meadow-sideways/2",
+        "looks": "left",
+        "role": "blue",
+        "size": 1,
+        "x": 0.33,
+        "y": 0.54
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "left",
+        "role": "little",
+        "size": 1,
+        "x": 0.59,
+        "y": 0.48
+       },
+       {
+        "figure": "family-on-meadow-sideways/4",
+        "looks": "left",
+        "role": "smallest",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.48
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Five friends stand on the meadow. The big sun shines, and the rainbow cloud floats softly above them.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Come close, little ones. I will teach you a gentle dance.",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0.25,
+        "y": 0.61
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "tilt",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "First, step slowly to the side. Very soft, very slow.",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Like this? Slowly, slowly?",
+        "who": "little",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Yes. You are doing it so gently.",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "Soft, warm evening light over the meadow.",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "right",
+        "role": "sister",
+        "size": 1,
+        "x": 0.25,
+        "y": 0.61
+       },
+       {
+        "figure": "family-on-meadow-sideways/1",
+        "looks": "right",
+        "role": "tall",
+        "size": 1,
+        "x": 0.47,
+        "y": 0.5
+       },
+       {
+        "figure": "family-on-meadow-sideways/2",
+        "looks": "right",
+        "role": "blue",
+        "size": 1,
+        "x": 0.33,
+        "y": 0.54
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "right",
+        "role": "little",
+        "size": 1,
+        "x": 0.59,
+        "y": 0.48
+       },
+       {
+        "figure": "family-on-meadow-sideways/4",
+        "looks": "right",
+        "role": "smallest",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.48
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Now we sway together, like grass on a quiet day.",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wobble",
+        "who": "tall",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wobble",
+        "who": "blue",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wobble",
+        "who": "little",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wobble",
+        "who": "smallest",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "The dance feels calm and cosy.",
+        "who": "blue",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Now let us rest. Close your eyes and breathe quietly.",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "sister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "tall",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "blue",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "little",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "smallest",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "All five friends rest on the meadow. Good night, little ones. Sleep well.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "The Big Sister's Gentle Dance"
+   }
+  }
+ ]
+}

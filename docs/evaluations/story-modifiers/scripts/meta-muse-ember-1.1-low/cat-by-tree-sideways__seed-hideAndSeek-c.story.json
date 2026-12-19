@@ -1,0 +1,376 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-cat-by-tree-sideways__seed-hideAndSeek-c",
+  "title": "Verstecken mit den Herzen",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:cat-by-tree-sideways__seed-hideAndSeek",
+   "seed:hideAndSeek"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzoben",
+      "name": "das Herz oben",
+      "figure": "cat-by-tree-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzlinks",
+      "name": "das Herz links",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzrechts",
+      "name": "das Herz rechts",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 1.2057142857142857,
+        "figure": null
+       },
+       {
+        "role": "herzoben",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "left",
+        "scale": 0.1085714285714286,
+        "figure": null
+       },
+       {
+        "role": "herzlinks",
+        "at": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzrechts",
+        "at": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.10285714285714277,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die kleine Katze und ihre drei Herzen spielen heute Verstecken. Wer möchte sich zuerst verstecken?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ich! Ich verstecke mich ganz, ganz gut. Zählt ein bisschen, ihr lieben Herzen.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "katze",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.9,
+         "y": 0.8
+        },
+        "durationMs": 1500
+       },
+       {
+        "type": "exit",
+        "role": "katze",
+        "toward": "right",
+        "durationMs": 1500
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Wo ist sie nur? Kommt, wir suchen die kleine Katze überall auf dem grauen Bodenstrich.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "herzlinks",
+        "to": {
+         "x": 0.25,
+         "y": 0.65
+        },
+        "durationMs": 1500
+       },
+       {
+        "type": "move",
+        "role": "herzrechts",
+        "to": {
+         "x": 0.85,
+         "y": 0.65
+        },
+        "durationMs": 1500
+       },
+       {
+        "type": "move",
+        "role": "herzoben",
+        "to": {
+         "x": 0.55,
+         "y": 0.5
+        },
+        "durationMs": 1500
+       },
+       {
+        "type": "bounce",
+        "role": "herzlinks",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "bounce",
+        "role": "herzrechts",
+        "times": 2,
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "herzlinks",
+        "at": {
+         "x": 0.25,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzrechts",
+        "at": {
+         "x": 0.85,
+         "y": 0.65
+        },
+        "facing": "left",
+        "scale": 0.10285714285714277,
+        "figure": null
+       },
+       {
+        "role": "herzoben",
+        "at": {
+         "x": 0.55,
+         "y": 0.5
+        },
+        "facing": "left",
+        "scale": 0.1085714285714286,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Oh je, wo ist die kleine Katze nur? Sie hat sich wirklich sehr gut versteckt.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "herzoben",
+        "kind": "tilt",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 600
+       },
+       {
+        "type": "figureEffect",
+        "role": "herzlinks",
+        "kind": "wobble",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 1300
+       },
+       {
+        "type": "figureEffect",
+        "role": "herzrechts",
+        "kind": "wobble",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 1300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Herzen schauen nach links und rechts. Vielleicht kommt die Katze gleich zurück?",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "herzlinks",
+        "durationMs": 300
+       },
+       {
+        "type": "flip",
+        "role": "herzrechts",
+        "durationMs": 300
+       },
+       {
+        "type": "enter",
+        "role": "katze",
+        "to": {
+         "x": 0.5,
+         "y": 0.8
+        },
+        "from": "left",
+        "durationMs": 1500
+       },
+       {
+        "type": "scale",
+        "role": "katze",
+        "factor": 1.2057142857142857,
+        "durationMs": 400
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Huhu! Hier bin ich! Habt ihr mich gefunden? Ich habe mich ganz gut versteckt.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Ja! Da ist sie! Die Herzen hüpfen vor Freude um die kleine Katze herum.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "katze",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "bounce",
+        "role": "herzoben",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "bounce",
+        "role": "herzlinks",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "bounce",
+        "role": "herzrechts",
+        "times": 2,
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

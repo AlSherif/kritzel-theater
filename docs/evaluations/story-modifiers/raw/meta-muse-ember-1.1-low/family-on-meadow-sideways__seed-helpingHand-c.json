@@ -1,0 +1,1579 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "",
+ "input": "family-on-meadow-sideways",
+ "language": "en",
+ "flow": "c",
+ "seed": "helpingHand",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 2,
+ "costUsd": 0.002250526,
+ "writingMs": 7140,
+ "repairMs": 3234,
+ "scenes": 2,
+ "estimatedSeconds": 60.9,
+ "validFirst": false,
+ "validRepaired": true,
+ "problemsFirst": [
+  "scene 2, step 1, role \"littlegirl\": one role does two things together (withPrevious)"
+ ],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   26
+  ],
+  "outline summary": [
+   103,
+   79
+  ],
+  "role name": [
+   10,
+   9,
+   15,
+   11,
+   13
+  ],
+  "narration line": [
+   77,
+   61,
+   66
+  ],
+  "dialogue line": [
+   64,
+   35,
+   51,
+   50,
+   46,
+   43,
+   49,
+   40
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/family-on-meadow-sideways__seed-helpingHand-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 6070,
+ "reasoningTokens": 1917,
+ "promptId": "family-on-meadow-sideways__seed-helpingHand",
+ "first": {
+  "cast": [
+   {
+    "figure": "family-on-meadow-sideways/0",
+    "name": "Big Sister",
+    "role": "bigsister",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/1",
+    "name": "Pony Girl",
+    "role": "ponygirl",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/2",
+    "name": "Blue Top Friend",
+    "role": "bluefriend",
+    "voice": "normal"
+   },
+   {
+    "figure": "family-on-meadow-sideways/3",
+    "name": "Little Girl",
+    "role": "littlegirl",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/4",
+    "name": "Smallest Girl",
+    "role": "smallestgirl",
+    "voice": "high"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "The smallest girl wants to wave to the big sun but is too small, so her friends try helpers one by one."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "Two friends lift her together, and she reaches up and waves happily to the sun."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "left",
+      "role": "bigsister",
+      "size": 1,
+      "x": 0.18,
+      "y": 0.61
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "looks": "left",
+      "role": "ponygirl",
+      "size": 1,
+      "x": 0.47,
+      "y": 0.5
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "looks": "left",
+      "role": "bluefriend",
+      "size": 1,
+      "x": 0.33,
+      "y": 0.54
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "left",
+      "role": "littlegirl",
+      "size": 1,
+      "x": 0.59,
+      "y": 0.48
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "looks": "left",
+      "role": "smallestgirl",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.48
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Five friends are standing on the sunny meadow. The sun is shining above them.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I want to wave to the big sun, but I am too small and down here!",
+      "who": "smallestgirl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "smallestgirl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Boing! She jumps and jumps, but the sun still looks far away.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I can stretch up tall and help you!",
+      "who": "bluefriend",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "stretch",
+      "who": "bluefriend",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh! I stretch and stretch, but it is still too far.",
+      "who": "bluefriend",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Maybe two friends together can make a friend-step!",
+      "who": "ponygirl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "littlegirl",
+      "withPrevious": false,
+      "x": 0.61,
+      "y": 0.52
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "We will try together! Come close, Little Girl.",
+      "who": "bigsister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "bigsister",
+      "withPrevious": false,
+      "x": 0.76,
+      "y": 0.56
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "left",
+      "role": "bigsister",
+      "size": 1,
+      "x": 0.76,
+      "y": 0.56
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "looks": "left",
+      "role": "ponygirl",
+      "size": 1,
+      "x": 0.47,
+      "y": 0.5
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "looks": "left",
+      "role": "bluefriend",
+      "size": 1,
+      "x": 0.33,
+      "y": 0.54
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "left",
+      "role": "littlegirl",
+      "size": 1,
+      "x": 0.61,
+      "y": 0.52
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "looks": "left",
+      "role": "smallestgirl",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.48
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ready? We will lift you gently, up, up, up!",
+      "who": "littlegirl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "bigsister",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "littlegirl",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "smallestgirl",
+      "withPrevious": false,
+      "x": 0.68,
+      "y": 0.42
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "smallestgirl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hooray! Now I can wave to you, sun! Hello, hello!",
+      "who": "smallestgirl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Thank you, friends! Together, we did it!",
+      "who": "smallestgirl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Five friends under the sun, helping each other, makes a happy day.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Five Friends Under the Sun"
+ },
+ "repaired": {
+  "cast": [
+   {
+    "figure": "family-on-meadow-sideways/0",
+    "name": "Big Sister",
+    "role": "bigsister",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/1",
+    "name": "Pony Girl",
+    "role": "ponygirl",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/2",
+    "name": "Blue Top Friend",
+    "role": "bluefriend",
+    "voice": "normal"
+   },
+   {
+    "figure": "family-on-meadow-sideways/3",
+    "name": "Little Girl",
+    "role": "littlegirl",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/4",
+    "name": "Smallest Girl",
+    "role": "smallestgirl",
+    "voice": "high"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "The smallest girl wants to wave to the big sun but is too small, so her friends try helpers one by one."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "Two friends lift her together, and she reaches up and waves happily to the sun."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "left",
+      "role": "bigsister",
+      "size": 1,
+      "x": 0.18,
+      "y": 0.61
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "looks": "left",
+      "role": "ponygirl",
+      "size": 1,
+      "x": 0.47,
+      "y": 0.5
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "looks": "left",
+      "role": "bluefriend",
+      "size": 1,
+      "x": 0.33,
+      "y": 0.54
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "left",
+      "role": "littlegirl",
+      "size": 1,
+      "x": 0.59,
+      "y": 0.48
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "looks": "left",
+      "role": "smallestgirl",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.48
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Five friends are standing on the sunny meadow. The sun is shining above them.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I want to wave to the big sun, but I am too small and down here!",
+      "who": "smallestgirl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "smallestgirl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Boing! She jumps and jumps, but the sun still looks far away.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I can stretch up tall and help you!",
+      "who": "bluefriend",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "stretch",
+      "who": "bluefriend",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh! I stretch and stretch, but it is still too far.",
+      "who": "bluefriend",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Maybe two friends together can make a friend-step!",
+      "who": "ponygirl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "littlegirl",
+      "withPrevious": false,
+      "x": 0.61,
+      "y": 0.52
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "We will try together! Come close, Little Girl.",
+      "who": "bigsister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "bigsister",
+      "withPrevious": false,
+      "x": 0.76,
+      "y": 0.56
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "left",
+      "role": "bigsister",
+      "size": 1,
+      "x": 0.76,
+      "y": 0.56
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "looks": "left",
+      "role": "ponygirl",
+      "size": 1,
+      "x": 0.47,
+      "y": 0.5
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "looks": "left",
+      "role": "bluefriend",
+      "size": 1,
+      "x": 0.33,
+      "y": 0.54
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "left",
+      "role": "littlegirl",
+      "size": 1,
+      "x": 0.61,
+      "y": 0.52
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "looks": "left",
+      "role": "smallestgirl",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.48
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ready? We will lift you gently, up, up, up!",
+      "who": "littlegirl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "bigsister",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "littlegirl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "smallestgirl",
+      "withPrevious": false,
+      "x": 0.68,
+      "y": 0.42
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "smallestgirl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hooray! Now I can wave to you, sun! Hello, hello!",
+      "who": "smallestgirl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Thank you, friends! Together, we did it!",
+      "who": "smallestgirl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Five friends under the sun, helping each other, makes a happy day.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Five Friends Under the Sun"
+ },
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 7140,
+   "costUsd": 0.001384986,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 1949,
+   "outputTokens": 3938,
+   "reasoningTokens": 1366,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "name": "Big Sister",
+      "role": "bigsister",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "name": "Pony Girl",
+      "role": "ponygirl",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "name": "Blue Top Friend",
+      "role": "bluefriend",
+      "voice": "normal"
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "name": "Little Girl",
+      "role": "littlegirl",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "name": "Smallest Girl",
+      "role": "smallestgirl",
+      "voice": "high"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "The smallest girl wants to wave to the big sun but is too small, so her friends try helpers one by one."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "Two friends lift her together, and she reaches up and waves happily to the sun."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "left",
+        "role": "bigsister",
+        "size": 1,
+        "x": 0.18,
+        "y": 0.61
+       },
+       {
+        "figure": "family-on-meadow-sideways/1",
+        "looks": "left",
+        "role": "ponygirl",
+        "size": 1,
+        "x": 0.47,
+        "y": 0.5
+       },
+       {
+        "figure": "family-on-meadow-sideways/2",
+        "looks": "left",
+        "role": "bluefriend",
+        "size": 1,
+        "x": 0.33,
+        "y": 0.54
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "left",
+        "role": "littlegirl",
+        "size": 1,
+        "x": 0.59,
+        "y": 0.48
+       },
+       {
+        "figure": "family-on-meadow-sideways/4",
+        "looks": "left",
+        "role": "smallestgirl",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.48
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Five friends are standing on the sunny meadow. The sun is shining above them.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I want to wave to the big sun, but I am too small and down here!",
+        "who": "smallestgirl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "smallestgirl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Boing! She jumps and jumps, but the sun still looks far away.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I can stretch up tall and help you!",
+        "who": "bluefriend",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "stretch",
+        "who": "bluefriend",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh! I stretch and stretch, but it is still too far.",
+        "who": "bluefriend",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Maybe two friends together can make a friend-step!",
+        "who": "ponygirl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "littlegirl",
+        "withPrevious": false,
+        "x": 0.61,
+        "y": 0.52
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "We will try together! Come close, Little Girl.",
+        "who": "bigsister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "bigsister",
+        "withPrevious": false,
+        "x": 0.76,
+        "y": 0.56
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "left",
+        "role": "bigsister",
+        "size": 1,
+        "x": 0.76,
+        "y": 0.56
+       },
+       {
+        "figure": "family-on-meadow-sideways/1",
+        "looks": "left",
+        "role": "ponygirl",
+        "size": 1,
+        "x": 0.47,
+        "y": 0.5
+       },
+       {
+        "figure": "family-on-meadow-sideways/2",
+        "looks": "left",
+        "role": "bluefriend",
+        "size": 1,
+        "x": 0.33,
+        "y": 0.54
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "left",
+        "role": "littlegirl",
+        "size": 1,
+        "x": 0.61,
+        "y": 0.52
+       },
+       {
+        "figure": "family-on-meadow-sideways/4",
+        "looks": "left",
+        "role": "smallestgirl",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.48
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ready? We will lift you gently, up, up, up!",
+        "who": "littlegirl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "bigsister",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "littlegirl",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "smallestgirl",
+        "withPrevious": false,
+        "x": 0.68,
+        "y": 0.42
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "smallestgirl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hooray! Now I can wave to you, sun! Hello, hello!",
+        "who": "smallestgirl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Thank you, friends! Together, we did it!",
+        "who": "smallestgirl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Five friends under the sun, helping each other, makes a happy day.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Five Friends Under the Sun"
+   }
+  },
+  {
+   "kind": "repair",
+   "latencyMs": 3234,
+   "costUsd": 0.00086554,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 3434,
+   "outputTokens": 2132,
+   "reasoningTokens": 551,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "name": "Big Sister",
+      "role": "bigsister",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "name": "Pony Girl",
+      "role": "ponygirl",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "name": "Blue Top Friend",
+      "role": "bluefriend",
+      "voice": "normal"
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "name": "Little Girl",
+      "role": "littlegirl",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "name": "Smallest Girl",
+      "role": "smallestgirl",
+      "voice": "high"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "The smallest girl wants to wave to the big sun but is too small, so her friends try helpers one by one."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "Two friends lift her together, and she reaches up and waves happily to the sun."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "left",
+        "role": "bigsister",
+        "size": 1,
+        "x": 0.18,
+        "y": 0.61
+       },
+       {
+        "figure": "family-on-meadow-sideways/1",
+        "looks": "left",
+        "role": "ponygirl",
+        "size": 1,
+        "x": 0.47,
+        "y": 0.5
+       },
+       {
+        "figure": "family-on-meadow-sideways/2",
+        "looks": "left",
+        "role": "bluefriend",
+        "size": 1,
+        "x": 0.33,
+        "y": 0.54
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "left",
+        "role": "littlegirl",
+        "size": 1,
+        "x": 0.59,
+        "y": 0.48
+       },
+       {
+        "figure": "family-on-meadow-sideways/4",
+        "looks": "left",
+        "role": "smallestgirl",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.48
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Five friends are standing on the sunny meadow. The sun is shining above them.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I want to wave to the big sun, but I am too small and down here!",
+        "who": "smallestgirl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "smallestgirl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Boing! She jumps and jumps, but the sun still looks far away.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I can stretch up tall and help you!",
+        "who": "bluefriend",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "stretch",
+        "who": "bluefriend",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh! I stretch and stretch, but it is still too far.",
+        "who": "bluefriend",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Maybe two friends together can make a friend-step!",
+        "who": "ponygirl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "littlegirl",
+        "withPrevious": false,
+        "x": 0.61,
+        "y": 0.52
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "We will try together! Come close, Little Girl.",
+        "who": "bigsister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "bigsister",
+        "withPrevious": false,
+        "x": 0.76,
+        "y": 0.56
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "left",
+        "role": "bigsister",
+        "size": 1,
+        "x": 0.76,
+        "y": 0.56
+       },
+       {
+        "figure": "family-on-meadow-sideways/1",
+        "looks": "left",
+        "role": "ponygirl",
+        "size": 1,
+        "x": 0.47,
+        "y": 0.5
+       },
+       {
+        "figure": "family-on-meadow-sideways/2",
+        "looks": "left",
+        "role": "bluefriend",
+        "size": 1,
+        "x": 0.33,
+        "y": 0.54
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "left",
+        "role": "littlegirl",
+        "size": 1,
+        "x": 0.61,
+        "y": 0.52
+       },
+       {
+        "figure": "family-on-meadow-sideways/4",
+        "looks": "left",
+        "role": "smallestgirl",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.48
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ready? We will lift you gently, up, up, up!",
+        "who": "littlegirl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "bigsister",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "littlegirl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "smallestgirl",
+        "withPrevious": false,
+        "x": 0.68,
+        "y": 0.42
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "smallestgirl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hooray! Now I can wave to you, sun! Hello, hello!",
+        "who": "smallestgirl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Thank you, friends! Together, we did it!",
+        "who": "smallestgirl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Five friends under the sun, helping each other, makes a happy day.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Five Friends Under the Sun"
+   }
+  }
+ ]
+}
