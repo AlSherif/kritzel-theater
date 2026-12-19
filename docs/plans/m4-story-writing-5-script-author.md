@@ -260,3 +260,24 @@ Approved by the owner 2026-12-19 (revision 4): the owner's answers quoted under 
   unknown look plays paper and is counted as a need, the tone's mood wins over the answer's
   (both kept in the answer). Checks: `flutter test test/features/stories/writing` 35 passed,
   analyze clean, boundaries 0, SPDX 0.
+- T4 done: C8 guard `test/architecture/stories_tables_test.dart` (table getters, companions and
+  row classes only in their part's `data/`, the database files excepted; with a self-test).
+  B8: `test/eval/story_format.dart` deleted; `story_eval.dart` builds the app's request
+  (`buildStoryRequest`; the spike's inputs become stage sets with plate bases and placed
+  figures, and figure facts) and writes through `OpenRouterScriptAuthor` on a recording
+  gateway (budget, sends, answers), with the live check's counts (`sceneChecks`: lines that
+  stop weather without an end step, scenes without a weather or light step) into
+  `build/eval/script-author/` (not committed); `story_eval_test.dart` gains
+  `KRITZEL_WRITER_MODIFIERS`, `…_LANGUAGE`, `…_OWN_LINES`; the dry run checks every prompt
+  (316 with the modifier runs and the app's list) against the limits and for opaque ids only,
+  and runs a write, a repair and a change round on a fake OpenRouter. Decisions: (15) the
+  spike's committed records stay readable through a frozen reader
+  (`test/eval/story_spike_records.dart`: the old answer shape, for the developer player's
+  bundle, the effects inventory and the modifiers' signals): they can't be re-read in the new
+  shape; (16) `maxStoryInputCharacters` 14,000 (was 12,000): the longest instructions are about
+  5,000 characters, the spike's inputs 2,000 to 7,100; the whole library (14,500) is reported as
+  too much (the family picks fewer); (17) the prototype's mapping tests are replaced by the
+  app's (`story_llm_format_test.dart`: the end-step cases of the spike's dry run). The developer
+  player needs no change (it loads the storage format). Checks: `flutter test
+  test/features/stories/writing test/eval test/architecture` passed (65, 5 skipped live runs),
+  analyze clean.
