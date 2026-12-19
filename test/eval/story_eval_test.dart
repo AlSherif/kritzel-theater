@@ -25,7 +25,8 @@ import 'story_modifiers.dart' show modifierPrompts, modifierRunsFrom;
 /// Prompts: `KRITZEL_STORY_PROMPTS` (ids of `storyPrompts`, default all), or the spike's
 /// modifier runs (`KRITZEL_STORY_MODIFIER_RUNS` and its id filters, see `story_modifiers.dart`),
 /// or `KRITZEL_WRITER_MODIFIERS` (`tone:dreamy,genre:ballad,seed:rescue` …, Decision 16) each on
-/// the prompt `KRITZEL_WRITER_BASE` (default `room-box`). `KRITZEL_WRITER_LANGUAGE` (`de`, `en`)
+/// the prompt `KRITZEL_WRITER_BASE` (default `room-box`; `KRITZEL_WRITER_BLANK=1`: without its
+/// text, as a family that gave no prompt). `KRITZEL_WRITER_LANGUAGE` (`de`, `en`)
 /// asks every story in that language; `KRITZEL_WRITER_OWN_LINES` (lines split by `|`, e.g.
 /// `Lina: Hallo!|Erzähler: Es war einmal.`) gives the family's own lines.
 /// `KRITZEL_STORY_FLOWS` (`write`, `change`; default `write`), `KRITZEL_EVAL_BUDGET_USD` (this
@@ -51,10 +52,13 @@ void main() {
     final modifiers = list(env['KRITZEL_WRITER_MODIFIERS']);
     var prompts = [
       if (modifiers.isNotEmpty)
-        ...modifierCheckPrompts(
-            WriterPrompt.of(storyPrompts.firstWhere(
-                (p) => p.id == (env['KRITZEL_WRITER_BASE'] ?? 'room-box'))),
-            modifiers)
+        ...modifierCheckPrompts(() {
+          final base = WriterPrompt.of(storyPrompts.firstWhere(
+              (p) => p.id == (env['KRITZEL_WRITER_BASE'] ?? 'room-box')));
+          return env['KRITZEL_WRITER_BLANK'] == '1'
+              ? base.copyWith(id: '${base.id}-blank', text: '')
+              : base;
+        }(), modifiers)
       else if (runs.isNotEmpty)
         for (final p in modifierPrompts(runs,
             toneIds: ids('KRITZEL_STORY_TONES'),
