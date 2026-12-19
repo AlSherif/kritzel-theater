@@ -1,0 +1,112 @@
+---
+type: Plan
+title: "M4 · Story writing · 10/11 · Spike: AI background clean-up and hole filling (alongside)"
+description: "Runs alongside the batch in its own worktree: can an AI image model remove the figures from a drawing and return a clean, empty background, and how do the app's fill, paler fades, classical methods and a learned on-device inpainter compare? Measured on the background-plates set (six real photos with the owner's go-ahead, three synthetic cases); records what an image answer needs in ai_access (review B12) and the fallback (figures on a separate background drawing). Paid image requests within 2.00 USD on the owner's key (fewer image models; the report says whether more spend is worth it), only the cropped paper area, data_collection deny. Result docs/evaluations/background-clean-up.md; no app code."
+tags: [plan, spike, drawings, background-plate, ai, inpainting, evaluation, m4]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T22:00:00Z }
+contract_version: 3
+plan_id: background-clean-up-spike
+milestone: M4
+batch: "Story writing"
+revision: 2
+mode: detailed
+baseline: c6e61ec
+---
+# M4 · Story writing · 10/11 · Spike: AI background clean-up and hole filling (alongside)
+
+Ticket: none. TASKS.md, M4: "Spike in the rest of M4: AI background clean-up and hole filling" (owner, 2026-12-18:
+"Maybe we can have background fix ai step that removes figures from the background and generates a clean empty
+background? let's have a spike for that. otherwise it will be nicer to combine figures with a specific backkground
+drawing without figure cutouts."), with review B12 ([Story spike review](../evaluations/architecture-review-story-spike.md)).
+Batch plan 10 of 11, **alongside** plans 1–9: it runs in its own worktree (`../kritzel-theater-bg`) from `origin/main`
+whenever a session is free after plan 2 is merged (its eval code imports `ai_access` and `drawings` paths), touches no
+`lib/` code, and merges as its own PR; it never blocks the sequential plans. Mode **detailed**: paid image requests
+with real children's drawings, licence checks of models.
+
+## Outcome and scope
+- **Outcome:** `docs/evaluations/background-clean-up.md` with: per method, the clean plates of the set side by side
+  (images stay local, only synthetic cases may be committed), a rubric score (figure gone, no ghost lines, paper
+  texture kept, colours kept, style kept, nothing invented), time, size and cost; the recommendation (keep the app's
+  fill, paler fades, a learned model, an AI image step behind consent, or the fallback "figures on a separate
+  background drawing" for the writer to prefer); what an image answer needs in `ai_access` (B12: an image result type,
+  size and format checks, price per image in the estimate and `AiSendNotice`, the outgoing image in quality goal 1)
+  as a draft ADR-0016 amendment; the paler-fade variants the owner asked for.
+- **Acceptance:** every method run on the same masks; spend within the budget; the report's decisions for the owner.
+- **Non-goals:** no app change (the AI hole filling line comes only if the owner takes the recommendation); no
+  images of real photos in git; no on-device model shipped.
+
+## Repository and architecture
+- The app's fill: `drawings` (`BackgroundPlates`, the actor remover: Telea, exemplar fill, fade to 35 %);
+  [background-fill](../evaluations/background-fill.md) (method, rubric, the CI artefact `background-fill` with masks);
+  real photos `test/fixtures/drawings/real/` (six, with `expected.json`), synthetic cases in the background-fill tests.
+- AI path for the eval: `ai_access`' client through the gateway (as `test/eval/ai_scan_eval.dart` does), consent and
+  `data_collection: deny`; `AiGateway.complete` returns JSON only today (B12), so the spike calls the image model
+  through the client in `test/eval/` and records what the gateway would need.
+- Downloads approved by the owner (2026-12-10), local only, in a gitignored throwaway folder deleted afterwards:
+  `numpy`, `opencv-python`, `opencv-contrib-python`, `onnxruntime`, model weights from official release pages (LaMa,
+  MI-GAN or others), licences read first.
+
+```mermaid
+flowchart LR
+  set["background-plates set: 6 real photos (owner's go) + 3 synthetic, masks"] --> app["app fill + paler fades"]
+  set --> classic["classical: Telea, NS, FSR, shift-map, PatchMatch (local Python)"]
+  set --> learned["learned on device: LaMa, MI-GAN (ONNX, local)"]
+  set -- "cropped paper only, consent, data_collection deny" --> ai["AI image models via ai_access client (test/eval)"]
+  app --> report["background-clean-up.md (new)"]
+  classic --> report
+  learned --> report
+  ai --> report
+```
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. Inputs | The background-plates set: the six real photos (the owner's go-ahead, 2026-12-19: "yes"; they went to vision models in the AI scan evaluation under the same rules), plus the three synthetic cases; only the straightened paper area is sent | Kids' privacy: only the cropped paper, after consent, `data_collection: deny` | CLAUDE.md |
+| 2. AI models | The image-output models OpenRouter lists at run time that accept an image and honour `data_collection: deny` (checked per provider before the first request); at most two models (the cheapest and the best-looking candidate by published examples), a third only if the budget allows after both; one request per photo and model, the instruction "remove every figure, keep the paper and drawn background, invent nothing" | Measure a few, not all | spike |
+| 3. Budget | At most **2.00 USD** on the owner's key (owner, 2026-12-19: the new key's 4.00 USD split over the batch) (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)"`, never printed); a run stops at its cap; the report states the key's usage before and after and whether more models or photos would be worth more spend (with an estimate) | Image requests cost cents to tens of cents each | owner |
+| 4. Learned models | Only weights whose code, weight and training-data licences fit the allowlist and the AGPL, App Store and F-Droid rules are measured; others are reported as excluded with the reason | Hard rules | CLAUDE.md |
+| 5. B12 | Recorded as a draft amendment in the report, not applied | The owner decides whether the AI step enters the app | review |
+| 6. Fallback | The report says whether the writer should prefer a separate background drawing (no cut-outs) when the family has one, and what the prompt screen would need for it | Owner's fallback, 2026-12-18 | owner |
+
+## Owner's answers (revision 2)
+- The six real photos may be sent (owner: "yes"); budget **2.00 USD** (was 3.00) with fewer image models; the report
+  says whether more spend is worth it.
+- The same six photos also become the shipped sample stories (plan 11); this spike's clean plates may serve them if the
+  owner takes its recommendation, otherwise plan 11 uses the app's plates.
+
+## Tasks
+### T1 — Set and harness
+- Paths: `test/eval/background_clean_up_eval.dart` (+ dry-run test), `scripts/` only if a local Python helper is
+  needed (not run in CI), gitignored `build/eval/background/` for images.
+
+### T2 — Local methods
+- Classical and learned methods on the masks, times and memory on the host (and published mobile figures); paler
+  fades (25 %, 15 %, 0 %) of the app's fill.
+
+### T3 — AI runs (paid)
+- The owner's go-ahead is given (Decision 1); spend logged per run in the execution notes; stop at 2.00 USD and report.
+
+### T4 — Report
+- `docs/evaluations/background-clean-up.md` (type Evaluation), `docs/evaluations/index.md`; `TASKS.md` line ticked;
+  `docs/log.md`. Committed images: synthetic cases only.
+
+### T5 — Delivery
+- Its own branch `spike/background-clean-up` in the worktree `../kritzel-theater-bg`, `/code-review` medium (eval
+  code), PR (docs and `test/eval` only), CI green, merge; remove the worktree and delete the throwaway folder.
+
+## Verification
+Format, analyze, `flutter test` (eval tests skip without the key), OKF validator. The runs are the spike's evidence.
+Owner acceptance: look at the side-by-side plates on the owner's machine (local folder) and decide.
+
+## Authority
+Edits in `test/eval/`, `docs/`; local downloads as approved on 2026-12-10 (throwaway folder, deleted); paid image
+requests within 2.00 USD on the owner's key, the six real photos included (go-ahead 2026-12-19). VCS writes: its own
+branch and PR. Blocking questions: none.
+
+## Review
+Revision 1 — self-review; submitted for approval with the batch.
+Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story writing\": the owner's answers"): the batch has 11 plans (sample stories added last); the changes to this plan are listed under "Owner's answers (revision 2)".
+
+Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
+
+## Execution notes (nonbinding)

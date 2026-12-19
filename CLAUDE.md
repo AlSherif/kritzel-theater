@@ -59,14 +59,19 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Batches:** current: none. The M4 batch "Story foundations" (approved by the owner 2026-12-18 with the recommended
-  answers; plan 1 at revision 2 (role voices for every synthesized voice), plans 2–5 at revision 1: own-neural-voice →
-  stories-parts → effects-spike → script-format-change → story-store, `docs/plans/m4-story-foundations-*`) is done,
-  merged as PRs #107, #108, #109, #110 and #111 (with its close-out PR; the owner's device checks are open). Next: the
-  architecture review of that batch, then the batch "Story writing" in the order of `TASKS.md`: the story modifiers
-  spike, the writer (`ScriptAuthor`), the prompt screen with review and change round, record a line in place with the
-  story editor v1, manual adjustment; the AI background clean-up spike alongside; then the offline batch (own
-  endpoint, on-device classifier, tap-to-segment spike). The single plan exploration-fixes (fixes from the agent's
+- **Batches:** current: the M4 batch "Story writing" (approved by the owner 2026-12-19: "1. ok 2.picture is okay. I
+  approve as proposed"; plans at revision 2, `docs/plans/m4-story-writing-*`, 11 plans): audio-voices →
+  theater-performance → story-modifiers-spike → script-format-v3 → script-author → speech-recognition → prompt-screen
+  → record-in-place → manual-adjustment → sample-stories (with the batch close-out), with background-clean-up-spike
+  (plan 10) and the single plan library-polish (`docs/plans/m4-single-library-polish.md`, revision 1, approved the
+  same day) alongside in their own worktrees after plan 2; budget on the owner's new key 4.00 USD (1.20 + 0.40 + 2.00
+  + 0.40). Next: the architecture review of that batch, then the next batch (first: the one-tap story from a
+  picture); the offline batch moves to before the beta. The M4 batch "Story foundations" (approved by the owner
+  2026-12-18 with the recommended answers; plan 1 at revision 2 (role voices for every synthesized voice), plans 2–5 at
+  revision 1: own-neural-voice → stories-parts → effects-spike → script-format-change → story-store,
+  `docs/plans/m4-story-foundations-*`) is done, merged as PRs #107, #108, #109, #110 and #111 (with its close-out PR;
+  the owner's device checks are open). Its architecture review merged as PR #113 (findings C1–C11, placed by the owner
+  on 2026-12-19 with the new module structure). The single plan exploration-fixes (fixes from the agent's
   UI/UX exploration, PR #102, and the architecture review of the batch "Story spike", PR #101) merged as PR #104 with
   its close-out #105; the resources and audio architecture spike merged as PR #103 ("all as recommended"). The M4 batch "Story spike" (approved by the owner 2026-12-17; plans 1–3 at revision 2 after the architecture
   review of the batch "AI scan", plans 4 and 5 at revision 1: drawings-inner-parts → scan-follow-ups →
@@ -124,7 +129,8 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 - **CLA:** no outside contribution is merged until its author has signed the CLA (needed for App Store builds and dual licensing).
 - **Kids' privacy:** drawings stay on device. Only the cropped paper area goes to OpenRouter, only after parent consent,
   never in the background, always with `provider.data_collection: "deny"`. No analytics, no accounts, no logging of
-  images, prompts or story text.
+  images, prompts or story text. Speech is recognized on the device; exception: the platform speech recognition,
+  which may send the voice to Apple or Google, only when a parent switched it on (owner, 2026-12-19).
 - **No secrets in code.** The OpenRouter key lives only in `flutter_secure_storage`. Model names are config, not hard-coded.
 - **The story model is the central contract** between LLM, player and editor (ADR-0003): Dart types in `story_script`
   (script) and `stories` (Story, sealed StoryContent); JSON formats are serializers. Any change to the persisted storage
@@ -227,5 +233,5 @@ Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulat
 - **Boundary check:** `python3 scripts/check_boundaries.py` (config `architecture-rules.json`; also compares the level-1 diagram with the code).
 - **Tests:** `flutter test` (unit, widget, network guard); format and analyze as in "Build & test".
 - **Commit scopes:** the module names (`resources` included) plus `app`, `core`, `docs`, `ci`, `deps`.
-- **Non-negotiables:** only `ai_access` sends data off the device (consent + `data_collection: deny` enforced there); the theater plays only scripts validated by `story_script`; domains reach AI only through their own ports.
+- **Non-negotiables:** only `ai_access` sends data off the device (consent + `data_collection: deny` enforced there), except the platform speech recognition, only when a parent switched it on (owner, 2026-12-19); the theater plays only scripts validated by `story_script`; domains reach AI only through their own ports.
 <!-- /arch:project-specifics -->
