@@ -344,3 +344,8 @@ Approved by the owner 2026-12-19 (revision 4): the owner's answers quoted under 
   passed (5 skipped: the paid live runs), check_boundaries 0, check_spdx 0, check_licenses
   (MIT, BSD, Apache only), build_runner current, OKF validator conformant. origin/main had no
   new commits (no rebase needed). Intent: push `feat/script-author` and open the PR.
+- PR #125 opened (https://github.com/AlSherif/kritzel-theater/pull/125, head b4d5731); it then
+  conflicted with main (the cut-out fix, PR #123, merged meanwhile) in architecture.md §5 and
+  docs/log.md: origin/main merged in (no force push on a pushed branch), both sides kept (main's
+  `drawings` row, this branch's `stories` row; both log entries). Merged state: format, analyze,
+  boundaries, SPDX, OKF clean; flutter test 2,422 passed, 5 skipped. Intent: push the merge.
