@@ -288,7 +288,7 @@ are the app's own `assistCut` (`test/features/drawings/review/cut_out_quality_ev
 
   | Path | Actors whole | Items (height and clean) | Figures without a finding (family, cat, owl, princesses, animals, girl) |
   | --- | --- | --- | --- |
-  | Before the fix (the cut assist alone) | 11/18 | 16/36 | – |
+  | Before the fix (the cut assist alone) | 11/18 | 15/36 | – |
   | Fallback: the steps before, then the repair | **17/18** | 15/36 | 4, 1, 0, 2, 6, 0 |
   | Model path (EfficientSAM-S, recorded masks) | **18/18** | 21/36 | 5, 1, 2, 3, 6, 0 |
 
