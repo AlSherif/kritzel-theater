@@ -79,3 +79,7 @@ decides: everything above that says `theater/domain` or `theater/data` for the v
 - The native channel is `kritzel/audio/personal_voice` (`ios/Runner/AudioPersonalVoiceChannel.swift`); the home rule's
   guard accepts a part's `data/` (`lib/features/<module>/<part>/data/`).
 - iOS applies the role pitch to a Personal Voice, lightly (the owner's iPhone, 2026-12-19).
+
+## Note (2026-12-19, [ADR-0023](0023-theater-performs-stories-keep-formats.md))
+`ClipRef` now lives in `stories/script` (the former `story_script`), reached through `stories.dart`; `TheaterClips` is
+in the theater's part `stage`. Nothing else changes.

@@ -58,3 +58,10 @@ Option 3.
 - Sealed classes make adding a kind a compile-time checklist: deliberate, but it touches every `switch`.
 - Implementation details (ids for steps and scenes, how attachments are referenced, where the caps apply) are settled
   and adjusted during development; this ADR fixes only the direction.
+
+## Amendment (2026-12-19, [ADR-0023](0023-theater-performs-stories-keep-formats.md))
+The script model and its validation moved from the module `story_script` into the part `script` of `stories`
+(`lib/features/stories/script/`, domain only, re-exported whole by `stories.dart`), built by plan [theater-performance](../../plans/m4-story-writing-2-theater-performance.md). `stories` owns
+every story format: the script model, `Story` with `StoryContent`, the storage and the LLM formats. The theater reads
+the script through `stories.dart` and still plays only a `ValidScript`; editors validate through the same part. The
+types, the rules and the stored format are unchanged.
